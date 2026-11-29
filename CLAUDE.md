@@ -421,6 +421,10 @@ choreography, gallery copy. In priority order:
 
 ## Gotchas
 
+- `next/dynamic` adds no Suspense boundary of its own unless given `loading` (or `ssr: false`),
+  so a lazy client component's first render suspends up to the nearest boundary above. In
+  `/ui/<slug>` that is the page's, which hid the whole workspace behind its skeleton when the code
+  panel first opened. Wrap every `dynamic()` component in its own `<Suspense>`.
 - A dev preview that renders blank means the preview dev server isn't running: `next dev` alone
   doesn't start it. Use `pnpm dev:web`, or run `pnpm dev:previews` beside it. A built preview
   that renders unstyled means `public/previews` is stale: run `pnpm build:previews`.

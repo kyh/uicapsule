@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   ArrowLeftIcon,
@@ -378,12 +378,14 @@ export const ComponentWorkspace = ({ initialSlug, feed }: ComponentWorkspaceProp
             {codeMounted && (
               <div inert={!layout.code.open} className="h-full overflow-hidden">
                 <div className="h-(--code-size) max-h-[calc(100dvh-(--spacing(56)))] border-t">
-                  <CodeDock
-                    component={active}
-                    onClose={() => {
-                      setPanel("code", { open: false });
-                    }}
-                  />
+                  <Suspense>
+                    <CodeDock
+                      component={active}
+                      onClose={() => {
+                        setPanel("code", { open: false });
+                      }}
+                    />
+                  </Suspense>
                 </div>
               </div>
             )}
