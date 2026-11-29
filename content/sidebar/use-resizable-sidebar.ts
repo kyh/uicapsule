@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import type { MouseEvent as ReactMouseEvent } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 
 interface UseResizableSidebarOptions {
   defaultWidth?: number;
@@ -13,10 +13,16 @@ const writeWidth = (sidebar: HTMLDivElement | null, width: number) => {
   }
 };
 
+const setDragStyles = (dragging: boolean) => {
+  document.body.style.cursor = dragging ? "col-resize" : "";
+  document.body.style.userSelect = dragging ? "none" : "";
+};
+
 /**
  * Resizes the element behind `sidebarRef` by writing its inline width, so a drag never
- * re-renders React. The bounds stretch to include `defaultWidth`, so the starting width is
- * never clamped away by `minWidth`/`maxWidth`.
+ * re-renders React. The handle captures the pointer, so a drag keeps tracking and ends cleanly
+ * even when the pointer is released outside the page or frame. The bounds stretch to include
+ * `defaultWidth`, so the starting width is never clamped away by `minWidth`/`maxWidth`.
  */
 export const useResizableSidebar = ({
   defaultWidth = 240,
@@ -25,21 +31,52 @@ export const useResizableSidebar = ({
 }: UseResizableSidebarOptions = {}) => {
   const sidebarRef = useRef<HTMLDivElement>(null);
   const widthRef = useRef<number>(defaultWidth);
-  const startXRef = useRef<number>(0);
-  const startWidthRef = useRef<number>(0);
-  const isResizingRef = useRef<boolean>(false);
+  const dragRef = useRef<{ pointerId: number; startWidth: number; startX: number } | null>(null);
 
   const lowerBound = Math.min(minWidth, defaultWidth);
   const upperBound = Math.max(maxWidth, defaultWidth);
 
-  const handleMouseDown = (e: ReactMouseEvent) => {
-    e.preventDefault();
-    isResizingRef.current = true;
-    startXRef.current = e.clientX;
-    startWidthRef.current = widthRef.current;
+  const applyWidth = (width: number) => {
+    widthRef.current = Math.min(Math.max(width, lowerBound), upperBound);
+    writeWidth(sidebarRef.current, widthRef.current);
+  };
 
-    document.body.style.cursor = "col-resize";
-    document.body.style.userSelect = "none";
+  const endDrag = () => {
+    if (dragRef.current) {
+      dragRef.current = null;
+      setDragStyles(false);
+    }
+  };
+
+  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) {
+      return;
+    }
+
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startWidth: widthRef.current,
+      startX: event.clientX,
+    };
+    setDragStyles(true);
+  };
+
+  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+
+    if (drag?.pointerId !== event.pointerId) {
+      return;
+    }
+
+    if (event.buttons === 0) {
+      endDrag();
+
+      return;
+    }
+
+    applyWidth(drag.startWidth + (event.clientX - drag.startX));
   };
 
   useEffect(() => {
@@ -48,44 +85,25 @@ export const useResizableSidebar = ({
   }, [defaultWidth]);
 
   useEffect(() => {
-    const applyWidth = (width: number) => {
-      widthRef.current = Math.min(Math.max(width, lowerBound), upperBound);
-      writeWidth(sidebarRef.current, widthRef.current);
-    };
-
-    applyWidth(widthRef.current);
-
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!isResizingRef.current) {
-        return;
-      }
-
-      applyWidth(startWidthRef.current + (e.clientX - startXRef.current));
-    };
-
-    const handleMouseUp = () => {
-      if (!isResizingRef.current) {
-        return;
-      }
-
-      isResizingRef.current = false;
-      document.body.style.cursor = "";
-      document.body.style.userSelect = "";
-    };
-
-    document.addEventListener("mousemove", handleMouseMove);
-    document.addEventListener("mouseup", handleMouseUp);
-
-    return () => {
-      document.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseup", handleMouseUp);
-      document.body.style.cursor = "";
-      document.body.style.userSelect = "";
-    };
+    widthRef.current = Math.min(Math.max(widthRef.current, lowerBound), upperBound);
+    writeWidth(sidebarRef.current, widthRef.current);
   }, [lowerBound, upperBound]);
 
+  useEffect(
+    () => () => {
+      setDragStyles(false);
+    },
+    [],
+  );
+
   return {
-    handleMouseDown,
+    handleProps: {
+      onLostPointerCapture: endDrag,
+      onPointerCancel: endDrag,
+      onPointerDown,
+      onPointerMove,
+      onPointerUp: endDrag,
+    },
     sidebarRef,
   };
 };

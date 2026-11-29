@@ -5,7 +5,7 @@ import { noop } from "@tanstack/react-query";
 
 import type { ControlValue, PreviewControls } from "@/lib/preview-controls";
 import { parseFrameMessage } from "@/lib/preview-protocol";
-import type { InspectBox, ParentMessage, PreviewTheme } from "@/lib/preview-protocol";
+import type { InspectBox, ParentMessage } from "@/lib/preview-protocol";
 
 interface FrameSession {
   readonly controls: PreviewControls | null;
@@ -13,7 +13,6 @@ interface FrameSession {
 }
 
 interface PreviewChannelOptions {
-  theme: PreviewTheme | null;
   inspect: boolean;
   values: Readonly<Record<string, ControlValue>>;
   onControlsChange: (controls: PreviewControls | null) => void;
@@ -26,14 +25,14 @@ const send = (frame: HTMLIFrameElement, message: ParentMessage) => {
 
 /**
  * The site's half of the preview protocol for one local preview frame (null for none). Every
- * `uicapsule:ready` opens a session that receives the current theme, inspect state and prop
+ * `uicapsule:ready` opens a session that receives the current inspect state and prop
  * values, so a reload or HMR re-run keeps them; later changes are posted as they happen, props
  * at most once per animation frame. `onControlsChange` hears each session's controls, null when
  * the preview declares none; `onInspectBox` gets boxes in viewport coordinates.
  */
 export const usePreviewChannel = (
   frame: HTMLIFrameElement | null,
-  { theme, inspect, values, onControlsChange, onInspectBox }: PreviewChannelOptions,
+  { inspect, values, onControlsChange, onInspectBox }: PreviewChannelOptions,
 ) => {
   const [session, setSession] = useState<FrameSession | null>(null);
   const ready = session?.frame === frame ? session : null;
@@ -84,12 +83,6 @@ export const usePreviewChannel = (
       reportControls(ready.controls);
     }
   }, [ready]);
-
-  useEffect(() => {
-    if (ready && theme) {
-      send(ready.frame, { theme, type: "uicapsule:theme" });
-    }
-  }, [ready, theme]);
 
   useEffect(() => {
     if (ready) {
