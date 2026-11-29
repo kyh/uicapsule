@@ -85,8 +85,12 @@ Content is filesystem-driven; the web app never depends on content packages by n
   embedding iframe carries the same `sandbox`: a preview runs on an opaque origin with no
   cookies and no storage, even when its URL is opened top-level (so `/previews/*` answers
   CORS with `*`, since module scripts from an opaque origin are CORS fetches). The site talks
-  to a frame only through `postMessage` (`lib/preview-protocol.ts`: theme, inspect and control
-  values in; ready with its controls and inspect boxes out; all zod-parsed), never `contentDocument`. `NEXT_PUBLIC_PREVIEW_URL` (e.g.
+  to a frame only through `postMessage` (`lib/preview-protocol.ts`: inspect and control
+  values in; ready with its controls and inspect boxes out; all zod-parsed), never `contentDocument`.
+  A frame never follows the site's light/dark theme: the shell is always `color-scheme: light`
+  with the light tokens, and each component paints its own background. Most are built for one
+  look, so following the site flipped the frame's tokens under hard-coded colors. A component
+  that ships both looks exposes the mode as a control, like any other setting. `NEXT_PUBLIC_PREVIEW_URL` (e.g.
   `https://preview.uicapsule.com`, a domain alias of this same Vercel project) moves frames to
   their own host, and `next.config.ts` redirects every other path on that host to www.
 - **Preview controls.** A `preview.tsx` may export `controls` beside its default `Preview`: an
@@ -445,6 +449,10 @@ choreography, gallery copy. In priority order:
 
 ## Gotchas
 
+- `next/dynamic` adds no Suspense boundary of its own unless given `loading` (or `ssr: false`),
+  so a lazy client component's first render suspends up to the nearest boundary above. In
+  `/ui/<slug>` that is the page's, which hid the whole workspace behind its skeleton when the code
+  panel first opened. Wrap every `dynamic()` component in its own `<Suspense>`.
 - A dev preview that renders blank means the preview dev server isn't running: `next dev` alone
   doesn't start it. Use `pnpm dev:web`, or run `pnpm dev:previews` beside it. A built preview
   that renders unstyled means `public/previews` is stale: run `pnpm build:previews`.

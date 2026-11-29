@@ -14,10 +14,6 @@ export const PREVIEW_SANDBOX =
 /** Permissions a preview may ask for: the `allow` attribute of its iframe. */
 export const PREVIEW_ALLOW = "camera; microphone; clipboard-write; fullscreen";
 
-export const previewThemeSchema = z.enum(["light", "dark"]);
-
-export type PreviewTheme = z.infer<typeof previewThemeSchema>;
-
 const inspectBoxSchema = z.object({
   height: z.number(),
   label: z.string(),
@@ -29,7 +25,6 @@ const inspectBoxSchema = z.object({
 export type InspectBox = z.infer<typeof inspectBoxSchema>;
 
 const parentMessageSchema = z.discriminatedUnion("type", [
-  z.object({ theme: previewThemeSchema, type: z.literal("uicapsule:theme") }),
   z.object({ enabled: z.boolean(), type: z.literal("uicapsule:inspect") }),
   z.object({
     type: z.literal("uicapsule:props"),

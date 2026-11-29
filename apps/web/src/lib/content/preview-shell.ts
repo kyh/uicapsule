@@ -36,9 +36,6 @@ const ESCAPES = new Map([
 const escapeHtml = (value: string) =>
   value.replaceAll(/["&'<>]/gu, (char) => ESCAPES.get(char) ?? char);
 
-const THEME_BOOT =
-  'document.documentElement.classList.add(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")';
-
 /** Where `pnpm dev:previews` serves previews with hot reload; dev frames load from here. */
 export const PREVIEW_DEV_ORIGIN = "http://localhost:5174";
 
@@ -91,7 +88,7 @@ export const renderPreviewShell = ({
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     '<meta name="robots" content="noindex, nofollow">',
     `<title>${escapeHtml(name)} · UICapsule preview</title>`,
-    `<script>${THEME_BOOT}</script>`,
+    '<meta name="color-scheme" content="light">',
     ...assetTags(slug, dev),
     "</head>",
     `<body class="${PREVIEW_SHELL_CLASSES.body}">`,
