@@ -88,7 +88,7 @@ test("a user-published preview may only run scripts from the frame and its bundl
   assert.ok(csp.startsWith(`sandbox ${PREVIEW_SANDBOX}; `));
   assert.match(
     csp,
-    /script-src https:\/\/preview\.example https:\/\/blob\.example 'sha256-[\w+/]+=*' 'sha256-[\w+/]+=*';/u,
+    /script-src https:\/\/preview\.example https:\/\/blob\.example 'sha256-[\w+/]+=*';/u,
   );
   assert.match(csp, /object-src 'none'/u);
   assert.ok(!csp.includes("unsafe"));

@@ -40,9 +40,6 @@ const ESCAPES = new Map([
 const escapeHtml = (value: string) =>
   value.replaceAll(/["&'<>]/gu, (char) => ESCAPES.get(char) ?? char);
 
-const THEME_BOOT =
-  'document.documentElement.classList.add(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")';
-
 /** Where the frame's shared copy of one bare import lives, beside the curated previews. */
 export const ugcSharedModulePath = (specifier: string) =>
   `/previews/_ugc/${specifier.replaceAll("/", "-")}.js`;
@@ -58,7 +55,7 @@ const scriptHash = (source: string) =>
  * The document and headers for a user-published preview. `entry` is the public URL of its build;
  * `shellOrigin` is the host serving this frame and the shared modules. The import map points the
  * bundle's bare imports at the frame's one copy of React, and the CSP lets scripts run only from
- * those two origins plus the two inline scripts, so a bundle cannot pull in code from elsewhere.
+ * those two origins plus the inline import map, so a bundle cannot pull in code from elsewhere.
  */
 export const renderUgcShell = ({
   entry,
@@ -90,7 +87,7 @@ export const renderUgcShell = ({
     '<meta name="robots" content="noindex, nofollow">',
     `<meta name="uicapsule-entry" content="${href}/index.js">`,
     `<title>${escapeHtml(name)} · UICapsule preview</title>`,
-    `<script>${THEME_BOOT}</script>`,
+    '<meta name="color-scheme" content="light">',
     `<script type="importmap">${importMap}</script>`,
     `<link rel="stylesheet" href="${shell}${UGC_BASE_STYLESHEET_PATH}">`,
     `<link rel="stylesheet" href="${href}/index.css">`,
@@ -107,7 +104,7 @@ export const renderUgcShell = ({
     "Cache-Control": "public, max-age=0, s-maxage=60",
     "Content-Security-Policy": [
       `sandbox ${PREVIEW_SANDBOX}`,
-      `script-src ${shellOrigin} ${new URL(entry).origin} ${scriptHash(THEME_BOOT)} ${scriptHash(importMap)}`,
+      `script-src ${shellOrigin} ${new URL(entry).origin} ${scriptHash(importMap)}`,
       "object-src 'none'",
       "base-uri 'none'",
     ].join("; "),
@@ -168,7 +165,7 @@ export const renderPreviewShell = ({
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     '<meta name="robots" content="noindex, nofollow">',
     `<title>${escapeHtml(name)} · UICapsule preview</title>`,
-    `<script>${THEME_BOOT}</script>`,
+    '<meta name="color-scheme" content="light">',
     ...assetTags(slug, dev),
     "</head>",
     `<body class="${PREVIEW_SHELL_CLASSES.body}">`,

@@ -5,7 +5,7 @@ import { MotionConfig } from "motion/react";
 import * as z from "zod/mini";
 
 import { parseParentMessage } from "../preview-protocol";
-import type { FrameMessage, PreviewTheme } from "../preview-protocol";
+import type { FrameMessage } from "../preview-protocol";
 import {
   defaultControlValues,
   mergeControlValues,
@@ -23,13 +23,6 @@ interface PreviewModule {
 
 const post = (message: FrameMessage) => {
   window.parent.postMessage(message, "*");
-};
-
-const applyTheme = (theme: PreviewTheme) => {
-  const root = document.documentElement;
-  root.classList.remove("light", "dark");
-  root.classList.add(theme);
-  root.style.colorScheme = theme;
 };
 
 const describe = (element: Element) => {
@@ -169,10 +162,6 @@ export const startPreview = (previewModule: PreviewModule) => {
     }
 
     const message = parseParentMessage(event);
-
-    if (message?.type === "uicapsule:theme") {
-      applyTheme(message.theme);
-    }
 
     if (message?.type === "uicapsule:inspect") {
       stopInspector?.();

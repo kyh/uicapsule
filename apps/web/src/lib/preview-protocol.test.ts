@@ -28,11 +28,7 @@ test("the preview sandbox never grants the serving origin back", () => {
   assert.ok(!flags.some((flag) => flag.startsWith("allow-top-navigation")));
 });
 
-test("parent messages parse only the theme, inspect and props shapes", () => {
-  assert.deepEqual(parseParentMessage(event({ theme: "dark", type: "uicapsule:theme" })), {
-    theme: "dark",
-    type: "uicapsule:theme",
-  });
+test("parent messages parse only the inspect and props shapes", () => {
   assert.deepEqual(parseParentMessage(event({ enabled: true, type: "uicapsule:inspect" })), {
     enabled: true,
     type: "uicapsule:inspect",
@@ -44,8 +40,7 @@ test("parent messages parse only the theme, inspect and props shapes", () => {
     { type: "uicapsule:props", values: { hue: 90, label: "a", on: true } },
   );
   assert.equal(parseParentMessage(event({ type: "uicapsule:props", values: [90] })), null);
-  assert.equal(parseParentMessage(event({ theme: "sepia", type: "uicapsule:theme" })), null);
-  assert.equal(parseParentMessage(event("uicapsule:theme")), null);
+  assert.equal(parseParentMessage(event({ theme: "dark", type: "uicapsule:theme" })), null);
   assert.equal(parseParentMessage(event({ type: "uicapsule:ready" })), null);
 });
 
