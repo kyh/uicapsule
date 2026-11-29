@@ -1,7 +1,6 @@
 "use client";
 
 import { memo, useRef, useState } from "react";
-import { useTheme } from "next-themes";
 import { noop } from "@tanstack/react-query";
 import { cn } from "cn";
 
@@ -15,14 +14,6 @@ import { Resizable } from "./resizable";
 import { usePreviewChannel } from "./use-preview-channel";
 
 const NO_VALUES: Readonly<Record<string, ControlValue>> = {};
-
-const previewTheme = (resolvedTheme: string | undefined) => {
-  if (resolvedTheme === undefined || resolvedTheme === "") {
-    return null;
-  }
-
-  return resolvedTheme === "dark" ? "dark" : "light";
-};
 
 export const PREVIEW_WIDTH = { full: 4000, md: 720, sm: 375 } as const;
 
@@ -46,7 +37,6 @@ const PreviewStageBase = ({
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState<HTMLIFrameElement | null>(null);
   const [box, setBox] = useState<InspectBox | null>(null);
-  const { resolvedTheme } = useTheme();
 
   usePreviewChannel(component.type === "local" ? frame : null, {
     inspect,
@@ -60,7 +50,6 @@ const PreviewStageBase = ({
           : null,
       );
     },
-    theme: previewTheme(resolvedTheme),
     values,
   });
 
