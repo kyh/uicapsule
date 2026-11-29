@@ -7,6 +7,7 @@
     ".": "./src/index.ts",
     "./auth": "./src/auth/auth.ts",
     "./request/github-attachment": "./src/request/github-attachment.ts",
+    "./request/github-upload": "./src/request/github-upload.ts",
     "./ugc/ugc-publish": "./src/ugc/ugc-publish.ts",
     "./ugc/ugc-store": "./src/ugc/ugc-store.ts",
     "./ugc/ugc-upload": "./src/ugc/ugc-upload.ts"
