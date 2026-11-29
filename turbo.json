@@ -78,7 +78,8 @@
     "RESEND_API_KEY",
     "AUTH_EMAIL_FROM",
     "GITHUB_ISSUES_TOKEN",
-    "EXTENSION_ORIGINS"
+    "EXTENSION_ORIGINS",
+    "OPENAI_APPS_CHALLENGE"
   ],
   "globalPassThroughEnv": [
     "NODE_ENV",
