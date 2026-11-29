@@ -9,6 +9,6 @@
     "plugins": [{ "name": "next" }],
     "module": "esnext"
   },
-  "include": [".", ".next/types/**/*.ts"],
+  "include": [".", "src/app/.well-known/**/*.ts", ".next/types/**/*.ts"],
   "exclude": ["node_modules", "public", "../../content/**"]
 }

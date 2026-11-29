@@ -1,0 +1,93 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "uicapsule",
+  "version": "1.0.0",
+  "description": "Find and install interactive React components with unusual motion, from the UICapsule gallery.",
+  "author": {
+    "name": "UICapsule",
+    "url": "https://www.uicapsule.com"
+  },
+  "homepage": "https://www.uicapsule.com",
+  "repository": "https://github.com/kyh/uicapsule",
+  "license": "MIT",
+  "keywords": ["react", "components", "ui", "animation", "motion", "tailwind", "shadcn"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "UICapsule",
+        "shortDescription": "Components that spark joy",
+        "longDescription": "A curated gallery of interactive React components with unusual motion: hardware gestures, OS animations and physical mechanisms. Search the gallery by what a component does or looks like, browse the results, and get any component's full source and install command to drop into a React 19 and Tailwind CSS v4 project.",
+        "developerName": "UICapsule",
+        "category": "Developer Tools",
+        "capabilities": ["Read"],
+        "websiteURL": "https://www.uicapsule.com",
+        "supportURL": "https://github.com/kyh/uicapsule/issues",
+        "privacyPolicyURL": "https://www.uicapsule.com/privacy",
+        "termsOfServiceURL": "https://www.uicapsule.com/terms",
+        "defaultPrompt": [
+          "Show me components with playful motion.",
+          "Find an iOS-style volume slider I can use in my React app.",
+          "Get the source for the card stack component."
+        ],
+        "brandColor": "#000000",
+        "brandColorDark": "#FFFFFF",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Browse the gallery",
+              "prompt": "Show me the newest UICapsule components.",
+              "tools_triggered": "search_components",
+              "expected_behavior": "List recent components with their names, descriptions and links."
+            },
+            {
+              "description": "Search by what a component does",
+              "prompt": "Find a UICapsule component that works like an iOS volume slider.",
+              "tools_triggered": "search_components",
+              "expected_behavior": "Return the ios-volume-slider component among the results."
+            },
+            {
+              "description": "Filter by tag",
+              "prompt": "Which UICapsule components are tagged pixel art?",
+              "tools_triggered": "search_components",
+              "expected_behavior": "Return only components tagged pixel-art."
+            },
+            {
+              "description": "Get a component's source",
+              "prompt": "Get the source code for the UICapsule card stack component.",
+              "tools_triggered": "get_component",
+              "expected_behavior": "Return card-stack's install command, dependencies and file contents."
+            },
+            {
+              "description": "Install a component",
+              "prompt": "How do I add the UICapsule dynamic island component to my Next.js app?",
+              "tools_triggered": "search_components, get_component",
+              "expected_behavior": "Give dynamic-island's shadcn install command and its dependencies."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Unrelated coding task",
+              "prompt": "Write a Python script that renames every file in a folder."
+            },
+            {
+              "description": "Image generation",
+              "prompt": "Draw me a logo for my coffee shop."
+            },
+            {
+              "description": "Other UI libraries",
+              "prompt": "Show me the Material UI documentation for the DataGrid component."
+            }
+          ]
+        },
+        "commerce": false
+      },
+      "publication": {
+        "release_notes": "First release: search the UICapsule gallery and get any component's source and install command, with the results shown as a browsable gallery."
+      }
+    }
+  }
+}
