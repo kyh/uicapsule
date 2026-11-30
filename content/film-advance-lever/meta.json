@@ -1,0 +1,17 @@
+{
+  "name": "Film Advance Lever",
+  "description": "A film-camera advance lever as a carousel's next control — thumb it through a 140° arc that ratchets in detents, and the frame counter rolls only when the stroke completes.",
+  "addedAt": "2026-11-30",
+  "inspiredBy": [
+    {
+      "label": "Request #215",
+      "url": "https://github.com/kyh/uicapsule/issues/215"
+    },
+    {
+      "label": "Film advance lever",
+      "url": "https://en.wikipedia.org/wiki/Film_advance_lever"
+    }
+  ],
+  "cover": "film-advance-lever/film-advance-lever.20261130.mp4",
+  "tags": ["controls", "skeuomorphism"]
+}
