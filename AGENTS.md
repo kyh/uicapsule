@@ -33,7 +33,7 @@ Liveness: `curl -s -o /dev/null -w '%{http_code}' localhost:3000/` → `200`.
 ## Login
 
 **There is no seeded user.** Auth exists and works, but nothing in the gallery is gated by
-it (`user.me` has zero callers — see CLAUDE.md "Decisions"). Sign-in is an
+it (`user.me` and `bookmark.*` serve the browser extension — see CLAUDE.md "Decisions"). Sign-in is an
 emailed six-digit code (better-auth's `emailOTP`: five minutes, three tries), and the same
 call signs a new address up, so it is idempotent. `pnpm sign-in-code [email]` mints a code
 straight into the database (`auth.api.createVerificationOTP`, default `dev@uicapsule.local`),
@@ -63,7 +63,7 @@ client, then run authorization code + PKCE with the session cookie:
    `client_id`, `redirect_uri`, `resource`) → a JWT `access_token`; send it as `Authorization: Bearer`.
 
 `resource` must be exactly `MCP_RESOURCE`, or the token's audience won't verify. The
-upload URLs the tools return point at `/api/ugc/upload` and write to the real Blob store named
+upload URLs the tools return point at `/api/upload` and write to the real Blob store named
 by `BLOB_READ_WRITE_TOKEN`; to stay offline, point `VERCEL_BLOB_API_URL` at a local stand-in.
 
 Mind the rate limit: better-auth
@@ -227,11 +227,13 @@ worker: `chrome.scripting.executeScript({ files: ["/overlay.js"], target })` the
 `chrome.tabs.sendMessage(tabId, { type: "overlay:toggle" })` (the icon), or `{ type: "overlay:start", tool }`
 with `tool` `region`, `visible`, or `media` plus `src` (the image or video URL a right-click would
 pass). Drive the bar by coordinates and keyboard (hover + click snaps, drag draws; 1/2 switch
-Capture/Annotate, D/N/T/S pick Arrow/Pen/Text/Select, ⌘Z undoes, Enter requests, the name field is
-focused in the dialog, Ctrl+Enter files); its shadow root is open, so
+Capture/Annotate, D/N/T/S pick Arrow/Pen/Text/Select, ⌘Z undoes, Enter saves, the name field is
+focused in the dialog, Ctrl+Enter saves); its shadow root is open, so
 `document.querySelector("uicapsule-capture").shadowRoot` reads field values; copy the build and move `<all_urls>` into
-`host_permissions` so nothing prompts. Set `serviceUrl` in `chrome.storage.local` to `http://localhost:3000` with `EXTENSION_ORIGINS` set: without `GITHUB_ISSUES_TOKEN` a
-submit ends at the attachments route's 503, which proves the Origin guard let it through.
+`host_permissions` so nothing prompts. Set `serviceUrl` in `chrome.storage.local` to `http://localhost:3000` with `EXTENSION_ORIGINS` set. Signed out, the
+dialog's footer links to `/auth/login`; sign in from the page (`fetch` to `/api/auth/sign-in/email-otp` with a
+`pnpm sign-in-code` code), dispatch a window `focus` and it reads "Saves to <email>". Saving needs
+`BLOB_READ_WRITE_TOKEN`, or `VERCEL_BLOB_API_URL` pointed at a local stand-in.
 
 ## Rules that matter
 

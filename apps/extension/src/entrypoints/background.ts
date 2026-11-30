@@ -1,15 +1,18 @@
-import { componentRequestSchema } from "@repo/contract/request/request-schema";
+import { ORPCError } from "@orpc/client";
+import { bookmarkExtension, bookmarkFieldsSchema } from "@repo/contract/bookmark/bookmark-schema";
 
-import { fileRequest, uploadAttachment } from "@/lib/api";
+import { clientFor, putFile } from "@/lib/api";
 import { cropScreenshot, downloadVideo } from "@/lib/capture";
 import { decodeFile, encodeBlob } from "@/lib/encoding";
 import { clampToViewport } from "@repo/inspector/geometry";
 import { workerRequestSchema } from "@/lib/messages";
 import type {
+  Encoded,
   FileResult,
   OverlayMessage,
   OverlayStart,
-  SubmitResult,
+  SaveResult,
+  Session,
   WorkerRequest,
 } from "@/lib/messages";
 import { serviceUrlItem } from "@/lib/storage";
@@ -55,25 +58,89 @@ const video = async (src: string) => {
   } satisfies FileResult;
 };
 
-const submit = async (request: Extract<WorkerRequest, { type: "submit" }>) => {
-  const parsed = componentRequestSchema.safeParse({ ...request.draft, attachments: [] });
+const isSignedOut = (error: Error | null) =>
+  error instanceof ORPCError && error.code === "UNAUTHORIZED";
+
+const session = async () => {
+  const serviceUrl = await serviceUrlItem.getValue();
+
+  try {
+    const user = await clientFor(serviceUrl).user.me();
+
+    return { email: user.email, state: "signed-in" } satisfies Session;
+  } catch (error) {
+    const failure = error instanceof Error ? error : null;
+
+    if (isSignedOut(failure)) {
+      return {
+        loginUrl: new URL("/auth/login", serviceUrl).href,
+        state: "signed-out",
+      } satisfies Session;
+    }
+
+    return {
+      reason: reasonFor(failure),
+      state: "unreachable",
+    } satisfies Session;
+  }
+};
+
+const namedFile = (file: Encoded, index: number) => {
+  const decoded = decodeFile(file);
+  const extension = bookmarkExtension(decoded.type);
+
+  if (extension === undefined) {
+    throw new Error(`Can't save a ${decoded.type || "file"} of that type.`);
+  }
+
+  const name = `${index === 0 ? "capture" : `video-${index}`}${extension}`;
+
+  return new File([decoded], name, { type: decoded.type });
+};
+
+const save = async (request: Extract<WorkerRequest, { type: "save" }>) => {
+  const parsed = bookmarkFieldsSchema.safeParse(request.draft);
 
   if (!parsed.success) {
     return {
       ok: false,
       reason: parsed.error.issues[0]?.message ?? "Check the form.",
-    } satisfies SubmitResult;
+      signedOut: false,
+    } satisfies SaveResult;
   }
 
-  const serviceUrl = await serviceUrlItem.getValue();
+  const client = clientFor(await serviceUrlItem.getValue());
+  const files = request.files.map((file, index) => namedFile(file, index));
 
-  const attachments = await Promise.all(
-    request.files.map(async (file) => await uploadAttachment(serviceUrl, decodeFile(file))),
-  );
+  try {
+    const { id, uploads } = await client.bookmark.prepare({
+      files: files.map((file) => ({ name: file.name, size: file.size })),
+    });
 
-  const filed = await fileRequest(serviceUrl, { ...parsed.data, attachments });
+    await Promise.all(
+      uploads.map(async (upload) => {
+        const file = files.find((candidate) => candidate.name === upload.name);
 
-  return { number: filed.number, ok: true, url: filed.url } satisfies SubmitResult;
+        if (file) {
+          await putFile(upload.url, file);
+        }
+      }),
+    );
+
+    await client.bookmark.create({ ...parsed.data, files: files.map((file) => file.name), id });
+
+    return { id, ok: true } satisfies SaveResult;
+  } catch (error) {
+    if (isSignedOut(error instanceof Error ? error : null)) {
+      return {
+        ok: false,
+        reason: "You're signed out. Sign in, then save again.",
+        signedOut: true,
+      } satisfies SaveResult;
+    }
+
+    throw error;
+  }
 };
 
 const handle = async (request: WorkerRequest, windowId: number | undefined) => {
@@ -86,8 +153,12 @@ const handle = async (request: WorkerRequest, windowId: number | undefined) => {
       return await video(request.src);
     }
 
-    case "submit": {
-      return await submit(request);
+    case "save": {
+      return await save(request);
+    }
+
+    case "session": {
+      return await session();
     }
 
     default: {
@@ -109,12 +180,12 @@ const respond = async (
 };
 
 const UNREACHABLE = "UICapsule can't capture this page. Open a regular web page and try again.";
-const TITLE = "Request a component";
+const TITLE = "Save a component";
 
 const MENUS = {
-  "uicapsule-image": { contexts: ["image"], title: "Request from this image", tool: "media" },
+  "uicapsule-image": { contexts: ["image"], title: "Save this image", tool: "media" },
   "uicapsule-region": { contexts: ["all"], title: "Capture region", tool: "region" },
-  "uicapsule-video": { contexts: ["video"], title: "Request from this video", tool: "media" },
+  "uicapsule-video": { contexts: ["video"], title: "Save this video", tool: "media" },
   "uicapsule-visible": { contexts: ["all"], title: "Capture visible area", tool: "visible" },
 } satisfies Record<
   string,

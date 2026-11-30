@@ -18,7 +18,7 @@ const TOOL_KEYS = new Map<string, AnnotationTool>([
 export const toolKey = (tool: AnnotationTool) =>
   [...TOOL_KEYS].find(([, value]) => value === tool)?.[0].toUpperCase() ?? "";
 
-/** The bar's keyboard map: letters pick tools, 1 and 2 switch groups, Enter requests. */
+/** The bar's keyboard map: letters pick tools, 1 and 2 switch groups, Enter saves. */
 export const barCommand = (event: {
   altKey: boolean;
   ctrlKey: boolean;

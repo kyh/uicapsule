@@ -1,17 +1,18 @@
 import { createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
-import type { ContractClient, RouterInputs } from "@repo/contract";
+import type { ContractClient } from "@repo/contract";
 import { z } from "zod";
 
-const uploadResponseSchema = z.object({
-  message: z.string().optional(),
-  url: z.string().optional(),
-});
+const uploadErrorSchema = z.object({ error: z.string() });
 
-const clientFor = (serviceUrl: string) => {
+/**
+ * The service's API as the signed-in user. The session cookie rides along because the extension
+ * holds host permission for the service, which also lets Chrome send it as same-site.
+ */
+export const clientFor = (serviceUrl: string) => {
   const client: ContractClient = createORPCClient(
     new RPCLink({
-      fetch: async (request, init) => await fetch(request, { ...init, credentials: "omit" }),
+      fetch: async (request, init) => await fetch(request, { ...init, credentials: "include" }),
       origin: serviceUrl,
       url: "/api/orpc",
     }),
@@ -20,25 +21,18 @@ const clientFor = (serviceUrl: string) => {
   return client;
 };
 
-export const uploadAttachment = async (serviceUrl: string, file: File) => {
-  const body = new FormData();
-  body.set("file", file);
-
-  const response = await fetch(`${serviceUrl}/api/request/attachments`, {
-    body,
+/** PUTs one file to a signed upload URL, which carries its own authorization. */
+export const putFile = async (url: string, file: File) => {
+  const response = await fetch(url, {
+    body: file,
     credentials: "omit",
-    method: "POST",
+    headers: { "content-type": file.type },
+    method: "PUT",
   });
 
-  const parsed = uploadResponseSchema.safeParse(await response.json().catch(() => ({})));
-  const url = parsed.data?.url;
+  if (!response.ok) {
+    const body = uploadErrorSchema.safeParse(await response.json().catch(() => null));
 
-  if (!response.ok || url === undefined || url === "") {
-    throw new Error(parsed.data?.message ?? `Upload failed (${response.status}).`);
+    throw new Error(body.success ? body.data.error : `Upload failed (${response.status}).`);
   }
-
-  return url;
 };
-
-export const fileRequest = async (serviceUrl: string, request: RouterInputs["request"]["create"]) =>
-  await clientFor(serviceUrl).request.create(request);

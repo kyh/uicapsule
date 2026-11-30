@@ -114,16 +114,16 @@ Content is filesystem-driven; the web app never depends on content packages by n
     `ugc.createUpload` / `get_upload_urls` (one signed URL per file not already stored) → `PUT`
     each file → `ugc.publish` / `publish_component` (checks every file is in Blob, upserts the
     row). Logic lives once in `@repo/service/ugc/ugc-publish`; the oRPC router and the MCP route
-    are thin wrappers. A signed URL is `/api/ugc/upload?token=<grant>.<HMAC>` (`ugc-upload-token.ts`,
-    keyed off the auth secret), pinning pathname, content type and size for 15 minutes; the route
+    are thin wrappers. A signed URL is `/api/upload?token=<grant>.<HMAC>` (`service/src/storage/`,
+    shared with bookmarks: `signedUploadUrl`, `upload-token.ts` keyed off the auth secret), pinning pathname, content type and size for 15 minutes; the route
     streams the body with a size cap and `put`s it with `allowOverwrite: false`, so a build is
     immutable (409 on a second write). Uploads pass through our function rather than Blob client
     tokens so a plain `curl` can do it, which caps a file at 4MB (Vercel's body limit). Blob keys
     use the user id, never the username: `ugc/<userId>/<slug>/<build>/<file>`.
-  - **MCP publishing is four tools on the one `/mcp` server, and only they need sign-in.**
-    `/mcp` serves everyone anonymously and lists the publish tools to everyone (`app/mcp/publish-tools.ts`,
-    `PUBLISH_TOOL_NAMES`). A request with an `Authorization` header, or a `tools/call` naming a
-    publish tool, goes through the token check instead; so an anonymous client's first publish call
+  - **MCP account tools (publishing, bookmarks) are on the one `/mcp` server, and only they need
+    sign-in.** `/mcp` serves everyone anonymously and lists them to everyone (`app/mcp/publish-tools.ts`
+    `PUBLISH_TOOL_NAMES`, `app/mcp/bookmark-tools.ts` `BOOKMARK_TOOL_NAMES`). A request with an
+    `Authorization` header, or a `tools/call` naming one of them, goes through the token check instead; so an anonymous client's first publish call
     gets a 401 challenge, which MCP clients answer by running OAuth and retrying (the TS SDK does on
     any request, not only `initialize`), and nothing else ever asks for an account. `/mcp` is an
     OAuth 2.1 resource for that: better-auth's `@better-auth/mcp` plugin
@@ -147,6 +147,15 @@ Content is filesystem-driven; the web app never depends on content packages by n
     session token (better-auth `bearer`, admitted by `/api/orpc`'s Origin guard because it sends no
     Origin). Not done yet: gallery cards or `/u` pages, source upload, moderation, revoking an
     app, and cleanup of builds uploaded but never published.
+- **Bookmarks: the extension saves captures to the signed-in account** (contract `bookmark/`,
+  service `bookmark/`, table `bookmark` in `@repo/db/drizzle-schema-bookmark`), and the user's own
+  agent builds them through `list_bookmarks` / `get_bookmark` / `delete_bookmark` on `/mcp`.
+  `bookmark.prepare` (quota, server-generated id, one signed `/api/upload` URL per file) → `PUT`
+  each file → `bookmark.create` (checks every named file is in Blob under
+  `bookmarks/<userId>/<id>/`, inserts the row). Private by listing only: the row is per-account,
+  but Blob is public, so a file URL is unguessable rather than protected. `bookmark.remove`
+  deletes the row, then the prefix. Logic lives once in `@repo/service/bookmark/bookmark-service`;
+  the oRPC router and the MCP tools are thin wrappers.
 - **Preview controls.** A `preview.tsx` may export `controls` beside its default `Preview`: an
   `as const` literal mapping prop name → descriptor (`number` with `min`/`max`/`step?`,
   `boolean`, `select` with `options` of strings or `{ value, label }`, `color` as hex, `text`
@@ -210,24 +219,28 @@ Visitor text has `@` neutralized so it can't trigger the `@claude` workflow.
 
 **Browser extension** (`apps/extension`, WXT, scaffolded from kyh/init's) works like Pond's
 (raphaelsalaja/pond) with Mesurer's inspect bar: the toolbar icon toggles a bar at the bottom of
-the page, as do the keyboard commands (⌥⇧R, ⌥⇧V) and the right-click menu, which adds "Request
-from this image/video". Each runs `entrypoints/overlay.ts` in the tab (`lib/overlay/`, React in an
+the page, as do the keyboard commands (⌥⇧R, ⌥⇧V) and the right-click menu, which adds "Save
+this image/video". Each runs `entrypoints/overlay.ts` in the tab (`lib/overlay/`, React in an
 open shadow root so no page CSS leaks either way; open because a closed root hides the focused
 field from window key listeners). The bar's UI lives in `packages/inspector` (`@repo/inspector`,
 plain CSS scoped under `.uic-inspector` so it works in a shadow root or the web app; subpath
 exports, no barrel), shared with the web app: Capture (Inspect: hover highlights, click snaps, drag
 draws a box, handles move or resize it; Visible area) and Annotate (Select, Arrow, Pen, Text, with
-undo). Request hides the bar's chrome, screenshots the selection grown to fit the annotations, then
-a request dialog over the page, then a toast. The background crops `captureVisibleTab` to the box; files cross to it as base64
-(`lib/encoding.ts`) and it files through the same `/api/request/attachments` + `request.create` as
-the form, adding `capture` (page URL, element selector, scrubbed HTML) that the issue body renders
-under "Captured from". Selector and HTML exist only for a snapped, unadjusted box. Settings
+undo). Save hides the bar's chrome, screenshots the selection grown to fit the annotations, then
+a save dialog over the page, then a toast. The background crops `captureVisibleTab` to the box; files cross to it as base64
+(`lib/encoding.ts`) and it saves a bookmark (`bookmark.prepare` → `PUT` → `bookmark.create`) with
+`capture` (page URL, element selector, scrubbed HTML). Selector and HTML exist only for a snapped,
+unadjusted box. The extension has no auth of its own: its oRPC calls send `credentials: "include"`,
+so the session cookie from signing in on the site rides along (Chrome treats a request to a host the
+extension holds permission for as same-site, so `SameSite=Lax` doesn't stop it). The dialog asks the
+background for `user.me` when it opens, links to `/auth/login` when signed out, and asks again on
+window focus. Public requests are the `/request` form's job only. Settings
 (service URL, attach video, include HTML, the optional `<all_urls>` grant video downloads need)
 live on the options page. A picked `<video>` (or the only video inside the picked
 element) is attached as its file when it is ≤4MB and an allowed type; otherwise the page records a
 6s clip via `captureStream` + `MediaRecorder`; if that is refused (cross-origin without CORS, DRM)
-the video URL goes under references. Both routes' Origin guard (`lib/request-origin.ts`) admits
-only the extension origins in `EXTENSION_ORIGINS`. The dev build pins its ID
+the video URL goes under references. `/api/orpc`'s Origin guard (`lib/request-origin.ts`) admits
+only the extension origins in `EXTENSION_ORIGINS`; signed upload URLs need no Origin check. The dev build pins its ID
 (`gndnanbepebpjjifhogmdlabbpddfgml`) with the public `key` in `wxt.config.ts`; `pnpm -F
 @repo/extension zip` (`--mode store`) drops it, so the Web Store ID must be added to
 `EXTENSION_ORIGINS` too.
@@ -303,8 +316,8 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   README, install prompt, `/install/mcp`, `/llms.txt`, about page) names both: **skills** help an agent build
   better UI in any project, and **tools** serve this gallery's components as templates. A new
   skill belongs only if it serves the first job; a new tool only if it serves the second.
-  Publishing your own component is neither: its four tools are the one part that needs sign-in
-  (see Content architecture), and copy says so wherever it says "no account".
+  Publishing your own component and building your bookmarks are neither: their tools are the one
+  part that needs sign-in (see Content architecture), and copy says so wherever it says "no account".
   It is a stateless Streamable HTTP MCP server with two read-only gallery tools,
   `search_components` and `get_component`: oRPC procedures in the route, registered by
   `@orpc/mcp`'s `McpRegistrar` on a fresh `McpServer` per request (`createMcpHandler` from
@@ -452,8 +465,8 @@ asked for, so a foreign page holding a code could sign its visitor in.
 ## Decisions (do not re-litigate)
 
 - **auth + oRPC are kept.** oRPC serves `request.create`, called by the `/request` form, the
-  `ugc.*` publishing procedures, called by `pnpm publish:ugc`, and `user.me`, with zero callers,
-  deliberately retained with auth for a future feature. Make them correct; don't propose
+  `ugc.*` publishing procedures, called by `pnpm publish:ugc`, the `bookmark.*` procedures and
+  `user.me`, called by the browser extension. Make them correct; don't propose
   deleting them.
 - **Assets live in the `uicapsule-assets` Vercel Blob store.** Covers, illustrations, share
   stills and the home og video resolve against `NEXT_PUBLIC_ASSETS_URL`; `meta.json`,

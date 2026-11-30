@@ -4,10 +4,11 @@ Item ID: `gnmicdmjhhjjpfjmfliegaeondebgick`. Every field the dashboard asks for,
 
 ## Before you submit
 
-- [x] Vercel production: `EXTENSION_ORIGINS=chrome-extension://gnmicdmjhhjjpfjmfliegaeondebgick,chrome-extension://gndnanbepebpjjifhogmdlabbpddfgml`. Check: a POST to `/api/request/attachments` with that Origin answers 400, any other extension 403.
-- [x] Push main, so /privacy goes live with the Limited Use line.
-- [ ] Package tab: upload `apps/extension/.output/repoextension-0.2.0-chrome-store.zip` (`pnpm -F @repo/extension zip`; the version comes from `package.json`).
-- [ ] Store listing tab: replace all screenshots with the four below, in order. The old toolbar-popup one is gone.
+- [x] Vercel production: `EXTENSION_ORIGINS=chrome-extension://gnmicdmjhhjjpfjmfliegaeondebgick,chrome-extension://gndnanbepebpjjifhogmdlabbpddfgml`. Check: a POST to `/api/orpc` with that Origin answers 4xx other than 403, any other extension 403.
+- [ ] 0.3.0 (save to account) needs the bookmark schema on production Turso (`pnpm db:push-remote`) and `BLOB_READ_WRITE_TOKEN` before it ships, and /privacy live with the bookmark copy.
+- [ ] Package tab: upload `apps/extension/.output/repoextension-0.3.0-chrome-store.zip` (`pnpm -F @repo/extension zip`; the version comes from `package.json`).
+- [ ] Store listing tab: re-shoot the screenshots for 0.3.0 (the dialog now says Save and shows the account), then upload them in order.
+- [ ] Privacy practices tab: paste the 0.3.0 answers below; Authentication information is newly ticked.
 - [ ] Account tab: verify the contact email, fill in the trader declaration, and pay the one-time fee if you haven't.
 
 ## Store listing
@@ -27,32 +28,35 @@ Item ID: `gnmicdmjhhjjpfjmfliegaeondebgick`. Every field the dashboard asks for,
 | Support URL        | `https://github.com/kyh/uicapsule/issues`                                                                                  |
 | Mature content     | Off                                                                                                                        |
 
-Name and summary come from the manifest: "UICapsule" and "Select part of any page and request it as a UICapsule component."
+Name and summary come from the manifest: "UICapsule" and "Select part of any page and save it to your UICapsule account for your agent to build."
 
 Description:
 
 ```text
-See an interaction you want built? UICapsule lets you select it on any web page and file it as a component request for the UICapsule gallery, with a screenshot and a link back to where you saw it.
+See an interaction you want built? UICapsule lets you select it on any web page and save it to your UICapsule account, with a screenshot and a link back to where you saw it. Then ask your coding agent to build it.
 
 HOW IT WORKS
+• Sign in on uicapsule.com with a code we email you. The extension saves to that account.
 • Click the toolbar icon (or press Alt+Shift+R, Option+Shift+R on Mac) to open the inspect bar at the bottom of the page.
 • Hover to highlight an element and click to snap to it, or drag a box and move or resize it. Or press V (Alt+Shift+V from anywhere) to take the whole visible area.
 • Switch to Annotate to draw arrows, sketch, or pin notes on top. The screenshot grows to include what you draw.
-• Press Request (or Enter) when it's ready.
-• Right-click any image or video and choose "Request from this image" or "Request from this video".
-• Name the component, describe what it does, add a credit name and link if you want one, and press File request.
+• Press Save (or Enter) when it's ready.
+• Right-click any image or video and choose "Save this image" or "Save this video".
+• Name it, add notes for your agent if you like, and press Save.
+
+BUILD IT WITH YOUR AGENT
+Connect Claude Code, Cursor or any MCP client to https://www.uicapsule.com/mcp and ask it to "build my latest UICapsule bookmark". It reads the screenshot, the page and your notes, and builds it in your project.
 
 VIDEO KEEPS THE MOTION
 A picked video is attached as its file when it's small enough, as a few seconds' recording when it isn't, and as a link when the page allows neither. To attach video files served from other sites, allow it once in Settings.
 
 ONLY WHAT YOU CAPTURE
 • Nothing on a page is read until you start a capture, and only in the tab you start it in.
-• Nothing is sent until you press File request.
-• A request includes your screenshot, the page address, the name and description you write, any credit you add and, for a snapped element, its CSS selector and HTML with scripts removed. You can turn off HTML and video in Settings.
-• Requests are posted as public issues in the UICapsule GitHub repository, so don't capture anything private.
-• No account, no sign-in, no analytics.
+• Nothing is sent until you press Save.
+• A capture includes your screenshot, the page address, the name and notes you write and, for a snapped element, its CSS selector and HTML with scripts removed. You can turn off HTML and video in Settings.
+• Captures are private to your account. No analytics.
 
-Accepted requests are built into components in the UICapsule gallery, credited to you if you asked. The extension is open source: https://github.com/kyh/uicapsule
+The extension is open source: https://github.com/kyh/uicapsule
 
 Privacy Policy: https://www.uicapsule.com/privacy
 ```
@@ -62,7 +66,7 @@ Privacy Policy: https://www.uicapsule.com/privacy
 Single purpose:
 
 ```text
-UICapsule lets the user capture part of the web page they are on (an element, a dragged region, the visible area, or a picked image or video) and file it as a component request to UICapsule (uicapsule.com). Every feature serves that one flow: starting a capture, selecting what to capture, filling in the request, and filing it.
+UICapsule lets the user capture part of the web page they are on (an element, a dragged region, the visible area, or a picked image or video) and save it to their UICapsule account (uicapsule.com), so their coding agent can build it. Every feature serves that one flow: starting a capture, selecting what to capture, naming it, and saving it.
 ```
 
 activeTab:
@@ -74,25 +78,25 @@ Grants temporary access to the current tab only when the user starts a capture f
 scripting:
 
 ```text
-Used with activeTab to inject the extension's own bundled capture overlay (overlay.js) into the tab where the user started a capture, with scripting.executeScript. The overlay draws the selection box and the request form. Nothing is injected into any other page, or without a user action.
+Used with activeTab to inject the extension's own bundled capture overlay (overlay.js) into the tab where the user started a capture, with scripting.executeScript. The overlay draws the selection box and the save dialog. Nothing is injected into any other page, or without a user action.
 ```
 
 contextMenus:
 
 ```text
-Adds four right-click items: Capture region, Capture visible area, Request from this image and Request from this video. Each starts a capture in the current tab.
+Adds four right-click items: Capture region, Capture visible area, Save this image and Save this video. Each starts a capture in the current tab.
 ```
 
 storage:
 
 ```text
-Saves the user's settings in chrome.storage.local: the service address requests are filed to, whether to attach video and include element HTML, and the optional credit name and link so the user doesn't retype them. Nothing is synced.
+Saves the user's settings in chrome.storage.local: the service address captures are saved to, and whether to attach video and include element HTML. Nothing is synced.
 ```
 
 Host permissions (https://www.uicapsule.com/* and the optional <all_urls>):
 
 ```text
-https://www.uicapsule.com/*: the background service worker sends a filed request and its screenshot or video to the UICapsule API. It is called only when the user presses File request, and without cookies.
+https://www.uicapsule.com/*: the background service worker checks which UICapsule account the user is signed in to, and saves a capture and its screenshot or video to that account through the UICapsule API. It sends the session cookie uicapsule.com set when the user signed in there; the extension never reads or stores the cookie itself.
 
 <all_urls> (optional, off by default): requested only when the user presses Allow under "Videos from other sites" in Settings. Picked videos are often served from another domain than the page; with this access the extension downloads the picked video file (4 MB at most) to attach it. Without it, the extension records a few seconds of the video instead. The user can revoke it in Settings.
 ```
@@ -103,8 +107,9 @@ Data usage, tick only these:
 
 | Data type                           | Tick                                                               |
 | ----------------------------------- | ------------------------------------------------------------------ |
-| Personally identifiable information | Yes (the optional credit name and link)                            |
-| Web history                         | Yes (the address of the page a request is captured from)           |
+| Personally identifiable information | Yes (the signed-in account's email, shown in the save dialog)      |
+| Authentication information          | Yes (the uicapsule.com session cookie, sent to uicapsule.com only) |
+| Web history                         | Yes (the address of the page a capture is taken from)              |
 | Website content                     | Yes (screenshot, element selector and HTML, picked image or video) |
 | Everything else                     | No                                                                 |
 

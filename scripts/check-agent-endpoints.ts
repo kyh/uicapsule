@@ -470,6 +470,23 @@ const checkMcpPublishAuth = async (names: string[]) => {
     `status ${publish.status}, www-authenticate ${challenge.slice(0, 160)}`,
   );
 
+  expect(
+    "MCP lists the bookmark tools to an anonymous client",
+    names.includes("list_bookmarks") && names.includes("get_bookmark"),
+    names.join(", "),
+  );
+
+  const { response: bookmarks } = await mcpCall({
+    method: "tools/call",
+    params: { arguments: {}, name: "list_bookmarks" },
+  });
+
+  expect(
+    "MCP answers an anonymous bookmark read with a 401 sign-in challenge",
+    bookmarks.status === 401,
+    `status ${bookmarks.status}`,
+  );
+
   const metadata = await fetch(`${baseUrl}/.well-known/oauth-protected-resource/mcp`);
 
   const resource = z

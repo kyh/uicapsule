@@ -68,14 +68,15 @@ export const App = () => {
         <div>
           <h1 className="font-semibold">UICapsule</h1>
           <p className="text-sm text-muted-foreground">
-            Click the toolbar icon, press ⌥⇧R or right-click a page to capture a component request.
+            Click the toolbar icon, press ⌥⇧R or right-click a page to save a component to your
+            account.
           </p>
         </div>
       </header>
 
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="service">Files requests with</FieldLabel>
+          <FieldLabel htmlFor="service">Saves to</FieldLabel>
           <div className="flex gap-2">
             <Input
               id="service"

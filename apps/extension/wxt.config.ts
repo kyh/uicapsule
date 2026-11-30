@@ -12,7 +12,7 @@ export default defineConfig({
     const store = mode === "store";
 
     const manifest: UserManifest = {
-      action: { default_title: "Request a component" },
+      action: { default_title: "Save a component" },
       commands: {
         _execute_action: {
           description: "Open UICapsule",
@@ -27,7 +27,8 @@ export default defineConfig({
           suggested_key: { default: "Alt+Shift+V" },
         },
       },
-      description: "Select part of any page and request it as a UICapsule component.",
+      description:
+        "Select part of any page and save it to your UICapsule account for your agent to build.",
       host_permissions: store
         ? ["https://www.uicapsule.com/*"]
         : ["https://www.uicapsule.com/*", "http://localhost/*"],

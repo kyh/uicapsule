@@ -1,9 +1,25 @@
 import "server-only";
 import { put } from "@vercel/blob";
 
-import { auth } from "../auth/auth";
-import { blobToken } from "./ugc-publish";
-import { verifyUploadGrant } from "./ugc-upload-token";
+import { auth, canonicalOrigin } from "../auth/auth";
+import { blobToken } from "./blob";
+import { signUploadGrant, verifyUploadGrant } from "./upload-token";
+import type { UploadGrant } from "./upload-token";
+
+const UPLOAD_WINDOW_MS = 15 * 60 * 1000;
+
+/**
+ * A URL that lets its holder PUT one file to one Blob key, of one type and up to one size, for
+ * the next 15 minutes, with no session: so a plain `curl` from an agent's shell can upload.
+ */
+export const signedUploadUrl = async (grant: Omit<UploadGrant, "expiresAt">) => {
+  const { secret } = await auth.$context;
+  const token = signUploadGrant({ ...grant, expiresAt: Date.now() + UPLOAD_WINDOW_MS }, secret);
+  const url = new URL("/api/upload", canonicalOrigin());
+  url.searchParams.set("token", token);
+
+  return url.href;
+};
 
 const answer = (status: number, message: string) =>
   Response.json({ error: message }, { headers: { "Cache-Control": "no-store" }, status });
@@ -79,7 +95,7 @@ export const receiveUpload = async (request: Request) => {
     });
   } catch (error) {
     if (error instanceof Error && /already exists/iu.test(error.message)) {
-      return answer(409, "This file is already uploaded. A build never changes once written.");
+      return answer(409, "This file is already uploaded. An uploaded file never changes.");
     }
 
     throw error;

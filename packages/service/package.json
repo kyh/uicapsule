@@ -6,11 +6,12 @@
   "exports": {
     ".": "./src/index.ts",
     "./auth": "./src/auth/auth.ts",
+    "./bookmark/bookmark-service": "./src/bookmark/bookmark-service.ts",
     "./request/github-attachment": "./src/request/github-attachment.ts",
     "./request/github-upload": "./src/request/github-upload.ts",
+    "./storage/upload": "./src/storage/upload.ts",
     "./ugc/ugc-publish": "./src/ugc/ugc-publish.ts",
-    "./ugc/ugc-store": "./src/ugc/ugc-store.ts",
-    "./ugc/ugc-upload": "./src/ugc/ugc-upload.ts"
+    "./ugc/ugc-store": "./src/ugc/ugc-store.ts"
   },
   "scripts": {
     "clean": "git clean -xdf .cache .turbo node_modules",

@@ -18,6 +18,7 @@ import {
   galleryToolMeta,
 } from "@/lib/agent/mcp-app";
 import { componentDetail, searchCatalog, serverInstructions } from "@/lib/agent/mcp-catalog";
+import { bookmarkInstructions } from "@/lib/agent/mcp-bookmarks";
 import { publishInstructions } from "@/lib/agent/mcp-publish";
 import {
   REPO_SKILLS,
@@ -30,6 +31,7 @@ import { contentElements, contentStyles } from "@/lib/content/content-categories
 import { getAllContent, getRepoSkills, getShadcnRegistryItem } from "@/lib/content/content-data";
 import { siteConfig } from "@/lib/site-config";
 
+import { BOOKMARK_TOOL_NAMES, bookmarkTools } from "./bookmark-tools";
 import { PUBLISH_TOOL_NAMES, publishTools } from "./publish-tools";
 
 const tagSlugs = [...contentElements, ...contentStyles].map((filter) => filter.slug);
@@ -177,11 +179,12 @@ const registerGallery = (server: McpServer) => {
 const createServer = async (publisher: Publisher | null) => {
   const server = new McpServer(
     { name: "uicapsule", version: "1.0.0" },
-    { instructions: `${serverInstructions} ${publishInstructions}` },
+    { instructions: `${serverInstructions} ${publishInstructions} ${bookmarkInstructions}` },
   );
 
   await registrar.register(server);
   await new McpRegistrar(publishTools(publisher)).register(server);
+  await new McpRegistrar(bookmarkTools(publisher)).register(server);
   await registerSkills(server);
   registerGallery(server);
 
@@ -204,12 +207,12 @@ const signedIn = createMcpProtectedRequestHandler(
   },
 );
 
-const publishCall = z.object({
+const accountCall = z.object({
   method: z.literal("tools/call"),
-  params: z.object({ name: z.enum(PUBLISH_TOOL_NAMES) }),
+  params: z.object({ name: z.enum([...PUBLISH_TOOL_NAMES, ...BOOKMARK_TOOL_NAMES]) }),
 });
 
-const callsPublishTool = async (request: Request) => {
+const callsAccountTool = async (request: Request) => {
   if (request.method !== "POST") {
     return false;
   }
@@ -220,12 +223,12 @@ const callsPublishTool = async (request: Request) => {
     .catch(() => null);
 
   return (Array.isArray(body) ? body : [body]).some(
-    (message) => publishCall.safeParse(message).success,
+    (message) => accountCall.safeParse(message).success,
   );
 };
 
 const serve = async (request: Request) =>
-  request.headers.has("authorization") || (await callsPublishTool(request))
+  request.headers.has("authorization") || (await callsAccountTool(request))
     ? await signedIn(request)
     : await anonymous.fetch(request);
 

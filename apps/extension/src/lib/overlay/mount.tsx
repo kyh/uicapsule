@@ -3,7 +3,7 @@ import { inspectorCss } from "@repo/inspector/styles";
 
 import type { OverlayStart } from "../messages";
 import { OverlayApp } from "./app";
-import { REQUEST_CSS } from "./request-styles";
+import { DIALOG_CSS } from "./dialog-styles";
 
 const PAGE_EVENTS = [
   "click",
@@ -49,7 +49,7 @@ export const mountOverlay = (onClosed: () => void) => {
     );
   }
 
-  style.textContent = inspectorCss + REQUEST_CSS;
+  style.textContent = inspectorCss + DIALOG_CSS;
   shadow.append(style, container);
   document.documentElement.append(host);
 

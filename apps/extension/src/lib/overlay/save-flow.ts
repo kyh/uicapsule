@@ -1,19 +1,19 @@
-import { componentRequestSchema } from "@repo/contract/request/request-schema";
+import { bookmarkFieldsSchema } from "@repo/contract/bookmark/bookmark-schema";
 import type { Rect } from "@repo/inspector/geometry";
 import type { z } from "zod";
 
 import { htmlFor, selectorFor, videoFor, videoSource } from "../element";
-import { fileResultSchema, submitResultSchema } from "../messages";
+import { fileResultSchema, saveResultSchema, sessionSchema } from "../messages";
 import type { Draft, Encoded, FileResult, WorkerRequest } from "../messages";
 import { recordVideo } from "../record";
-import { creditItem, preferencesItem } from "../storage";
-import type { FieldErrors, FieldKey, Fields, VideoChip } from "./request-dialog";
+import { preferencesItem } from "../storage";
+import type { FieldErrors, FieldKey, Fields, VideoChip } from "./save-dialog";
 
-const FIELD_KEYS = new Set<string>(["credit.name", "credit.url", "description", "name"]);
+const FIELD_KEYS = new Set<string>(["description", "name"]);
 
 const isFieldKey = (key: string): key is FieldKey => FIELD_KEYS.has(key);
 
-/** What a request is captured from: the selected element (when there is one) and its box. */
+/** What a bookmark is captured from: the selected element (when there is one) and its box. */
 export interface Picked {
   element?: Element;
   label: string;
@@ -92,22 +92,14 @@ export const attachVideo = async (
   return { references: source.kind === "file" ? [source.src] : [], video: null };
 };
 
-export const savedFields = async () => {
-  const credit = await creditItem.getValue();
+export const emptyFields = { description: "", name: "" } satisfies Fields;
 
-  return {
-    "credit.name": credit.name,
-    "credit.url": credit.url,
-    description: "",
-    name: "",
-  } satisfies Fields;
-};
+/** The account saves go to, asked of the background, which holds the service's cookie. */
+export const checkSession = async () => await ask({ type: "session" }, sessionSchema);
 
-/** The request as the background files it, plus the field errors that stop it from being filed. */
+/** The bookmark as the background saves it, plus the field errors that stop it from saving. */
 export const draftFor = async (fields: Fields, picked: Picked, references: string[]) => {
   const { html } = await preferencesItem.getValue();
-  const credit = { name: fields["credit.name"], url: fields["credit.url"] };
-  await creditItem.setValue(credit);
 
   const draft = {
     capture: {
@@ -115,13 +107,12 @@ export const draftFor = async (fields: Fields, picked: Picked, references: strin
       selector: picked.element ? selectorFor(picked.element) : undefined,
       url: location.href,
     },
-    credit,
     description: fields.description,
     name: fields.name,
     references,
   } satisfies Draft;
 
-  const parsed = componentRequestSchema.safeParse({ ...draft, attachments: [] });
+  const parsed = bookmarkFieldsSchema.safeParse(draft);
   const errors: FieldErrors = {};
 
   for (const issue of parsed.error?.issues ?? []) {
@@ -135,5 +126,5 @@ export const draftFor = async (fields: Fields, picked: Picked, references: strin
   return { draft, errors, ok: parsed.success };
 };
 
-export const fileDraft = async (draft: Draft, files: Encoded[]) =>
-  await ask({ draft, files, type: "submit" }, submitResultSchema);
+export const saveDraft = async (draft: Draft, files: Encoded[]) =>
+  await ask({ draft, files, type: "save" }, saveResultSchema);

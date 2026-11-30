@@ -11,23 +11,23 @@ import { isTyping, useAnnotations } from "@repo/inspector/use-annotations";
 
 import { labelFor } from "../element";
 import { decodeFile } from "../encoding";
-import type { Encoded, OverlayStart } from "../messages";
-import { serviceUrlItem } from "../storage";
+import type { Encoded, OverlayStart, Session } from "../messages";
 import { barCommand } from "./bar-keys";
 import type { BarCommand } from "./bar-keys";
 import { CaptureBar } from "./capture-bar";
 import type { BarTool } from "./capture-bar";
-import { RequestDialog } from "./request-dialog";
-import type { FieldErrors, Fields, VideoChip } from "./request-dialog";
+import { SaveDialog } from "./save-dialog";
+import type { FieldErrors, Fields, VideoChip } from "./save-dialog";
 import {
   attachVideo,
   captureRect,
+  checkSession,
   draftFor,
-  fileDraft,
+  emptyFields,
   mediaFor,
-  savedFields,
-} from "./request-flow";
-import type { Picked } from "./request-flow";
+  saveDraft,
+} from "./save-flow";
+import type { Picked } from "./save-flow";
 import { Toast } from "./toast";
 import type { ToastData } from "./toast";
 
@@ -38,6 +38,7 @@ interface Filing {
   picked: Picked;
   problem: string | null;
   references: string[];
+  session: Session | null;
   shot: Encoded;
   url: string;
   video: Encoded | null;
@@ -58,14 +59,6 @@ const nextFrame = async () => {
   });
 
   await frame.promise;
-};
-
-const hostOf = (url: string) => {
-  try {
-    return new URL(url).host.replace(/^www\./u, "");
-  } catch {
-    return url;
-  }
 };
 
 const initialSelection = (start: OverlayStart) => {
@@ -105,8 +98,8 @@ const shotRect = (selection: Selection, marks: Element | null) => {
 };
 
 /**
- * The extension's overlay: the inspect bar over the page, then the request dialog over a capture
- * of the selection with its annotations, then a toast. Closing before filing keeps nothing.
+ * The extension's overlay: the inspect bar over the page, then the save dialog over a capture of
+ * the selection with its annotations, then a toast. Closing before saving keeps nothing.
  */
 export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: OverlayStart }) => {
   const [selection, setSelection] = useState<Selection | null>(() => initialSelection(start));
@@ -171,16 +164,19 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
     setPhase({
       busy: null,
       errors: {},
-      initial: await savedFields(),
+      initial: emptyFields,
       kind: "dialog",
       picked,
       problem: null,
       references: [],
+      session: null,
       shot: result.file,
       url: URL.createObjectURL(decodeFile(result.file)),
       video: null,
       videoChip: null,
     });
+
+    void refreshSession(run);
 
     const video = await attachVideo(picked.element, (videoChip) => {
       if (run === generation.current) {
@@ -195,6 +191,34 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
       updateFiling({ busy: null, references: video.references, video: video.video });
     }
   };
+
+  const refreshSession = async (run: number) => {
+    const session = await checkSession();
+
+    if (run === generation.current) {
+      updateFiling({ session });
+    }
+  };
+
+  const signedOut = phase.kind === "dialog" && phase.session?.state !== "signed-in";
+
+  const recheckSession = useEffectEvent(() => {
+    if (signedOut) {
+      void refreshSession(generation.current);
+    }
+  });
+
+  useEffect(() => {
+    const listener = () => {
+      recheckSession();
+    };
+
+    window.addEventListener("focus", listener);
+
+    return () => {
+      window.removeEventListener("focus", listener);
+    };
+  }, []);
 
   const backToPage = () => {
     generation.current += 1;
@@ -213,7 +237,7 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
     }
 
     const run = generation.current;
-    updateFiling({ busy: "Filing…", problem: null });
+    updateFiling({ busy: "Saving…", problem: null });
 
     const { draft, errors, ok } = await draftFor(fields, phase.picked, phase.references);
 
@@ -223,14 +247,18 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
       return;
     }
 
-    const filed = await fileDraft(draft, phase.video ? [phase.shot, phase.video] : [phase.shot]);
+    const saved = await saveDraft(draft, phase.video ? [phase.shot, phase.video] : [phase.shot]);
 
     if (run !== generation.current) {
       return;
     }
 
-    if (!filed.ok) {
-      updateFiling({ busy: null, errors: {}, problem: filed.reason });
+    if (!saved.ok) {
+      updateFiling({ busy: null, errors: {}, problem: saved.reason });
+
+      if (saved.signedOut) {
+        void refreshSession(run);
+      }
 
       return;
     }
@@ -238,9 +266,8 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
     URL.revokeObjectURL(phase.url);
     setPhase({ kind: "done" });
     setToast({
-      link: { href: filed.url, label: "View" },
-      text: "If it gets built, it lands in the gallery with your credit.",
-      title: filed.number === undefined ? "Request filed" : `Request #${filed.number} filed`,
+      text: "Ask your agent to build it, like “build my latest UICapsule bookmark”.",
+      title: "Saved to your account",
     });
   };
 
@@ -306,16 +333,6 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
     };
   }, []);
 
-  const [target, setTarget] = useState("uicapsule.com");
-
-  useEffect(() => {
-    const load = async () => {
-      setTarget(hostOf(await serviceUrlItem.getValue()));
-    };
-
-    void load();
-  }, []);
-
   return (
     <Inspector capturing={phase.kind === "capturing"}>
       {phase.kind === "done" ? null : (
@@ -356,17 +373,17 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
         />
       ) : null}
       {phase.kind === "dialog" ? (
-        <RequestDialog
+        <SaveDialog
           busy={phase.busy}
           errors={phase.errors}
           initial={phase.initial}
           problem={phase.problem}
+          session={phase.session}
           shot={{
             height: phase.picked.rect.height,
             url: phase.url,
             width: phase.picked.rect.width,
           }}
-          target={target}
           video={phase.videoChip}
           where={`${phase.picked.label} on ${location.host}`}
           onCancel={backToPage}

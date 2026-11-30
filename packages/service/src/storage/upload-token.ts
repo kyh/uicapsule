@@ -12,7 +12,7 @@ const grantSchema = z.object({
 export type UploadGrant = z.infer<typeof grantSchema>;
 
 const sign = (payload: string, secret: string) =>
-  createHmac("sha256", `ugc-upload:${secret}`).update(payload).digest("base64url");
+  createHmac("sha256", `upload:${secret}`).update(payload).digest("base64url");
 
 /** The token a signed upload URL carries: the grant, then its HMAC under the auth secret. */
 export const signUploadGrant = (grant: UploadGrant, secret: string) => {

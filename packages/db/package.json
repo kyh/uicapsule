@@ -6,6 +6,7 @@
   "exports": {
     "./drizzle-client": "./src/drizzle-client.ts",
     "./drizzle-schema-auth": "./src/drizzle-schema-auth.ts",
+    "./drizzle-schema-bookmark": "./src/drizzle-schema-bookmark.ts",
     "./drizzle-schema-ugc": "./src/drizzle-schema-ugc.ts"
   },
   "scripts": {

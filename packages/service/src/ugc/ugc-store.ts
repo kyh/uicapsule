@@ -3,29 +3,16 @@ import { UGC_REQUIRED_FILES, ugcBuildKey } from "@repo/contract/ugc/ugc-schema";
 import { db } from "@repo/db/drizzle-client";
 import { user } from "@repo/db/drizzle-schema-auth";
 import { ugcComponent } from "@repo/db/drizzle-schema-ugc";
-import { list } from "@vercel/blob";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 
+import { listPathnames } from "../storage/blob";
+
 /** The paths, relative to the build, of every file already uploaded for one build. */
-export const uploadedFiles = async (prefix: string, token: string) => {
-  const files = new Set<string>();
+export const uploadedFiles = async (prefix: string) => {
+  const pathnames = await listPathnames(prefix);
 
-  const collect: (cursor: string | undefined) => Promise<void> = async (cursor) => {
-    const page = await list({ cursor, prefix: `${prefix}/`, token });
-
-    for (const blob of page.blobs) {
-      files.add(blob.pathname.slice(prefix.length + 1));
-    }
-
-    if (page.hasMore) {
-      await collect(page.cursor);
-    }
-  };
-
-  await collect(undefined);
-
-  return files;
+  return new Set(pathnames.map((pathname) => pathname.slice(prefix.length + 1)));
 };
 
 /** Whether every file the preview shell loads is in the build. */

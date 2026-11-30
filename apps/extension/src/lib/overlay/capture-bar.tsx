@@ -41,7 +41,7 @@ const GROUPS: SwitchOption<"annotate" | "capture">[] = [
 
 /**
  * The inspect bar the extension shows: a switch between the capture and annotate tools, that
- * group's tools, then Request and Close.
+ * group's tools, then Save and Close.
  */
 export const CaptureBar = ({
   onClose,
@@ -119,8 +119,8 @@ export const CaptureBar = ({
         ]}
       />
       <BarDivider />
-      <ToolGroup label="Request">
-        <ToolButton icon={<ArrowUp />} label="Request" shortcut="↵" onPress={onRequest} />
+      <ToolGroup label="Save">
+        <ToolButton icon={<ArrowUp />} label="Save" shortcut="↵" onPress={onRequest} />
         <ToolButton icon={<X />} label="Close" shortcut="Esc" onPress={onClose} />
       </ToolGroup>
     </InspectBar>

@@ -2,7 +2,9 @@ import { useEffect, useEffectEvent, useState } from "react";
 import type { ReactNode } from "react";
 import { X } from "lucide-react";
 
-export type FieldKey = "credit.name" | "credit.url" | "description" | "name";
+import type { Session } from "../messages";
+
+export type FieldKey = "description" | "name";
 
 export type Fields = Record<FieldKey, string>;
 
@@ -24,16 +26,39 @@ const Field = ({ children, error }: { children: ReactNode; error?: string }) => 
   </label>
 );
 
-/** The modal that opens once a capture is taken: the screenshot, the request fields, File. */
-export const RequestDialog = ({
+const Account = ({ session }: { session: Session | null }) => {
+  if (session === null) {
+    return <span>Checking your account…</span>;
+  }
+
+  if (session.state === "signed-in") {
+    return <span title={session.email}>Saves to {session.email}</span>;
+  }
+
+  if (session.state === "signed-out") {
+    return (
+      <span>
+        <a href={session.loginUrl} rel="noreferrer" target="_blank">
+          Sign in
+        </a>{" "}
+        to save to your account
+      </span>
+    );
+  }
+
+  return <span>{session.reason}</span>;
+};
+
+/** The modal that opens once a capture is taken: the screenshot, its name and note, Save. */
+export const SaveDialog = ({
   busy,
   errors,
   initial,
   onCancel,
   onSubmit,
   problem,
+  session,
   shot,
-  target,
   video,
   where,
 }: {
@@ -43,8 +68,8 @@ export const RequestDialog = ({
   onCancel: () => void;
   onSubmit: (fields: Fields) => void;
   problem: string | null;
+  session: Session | null;
   shot: { height: number; url: string; width: number };
-  target: string;
   video: VideoChip;
   where: string;
 }) => {
@@ -93,7 +118,7 @@ export const RequestDialog = ({
       <dialog open aria-labelledby="uicapsule-title" className="dialog">
         <div className="dialog-head">
           <h2 className="dialog-title" id="uicapsule-title">
-            Request a component
+            Save a component
           </h2>
           <button
             aria-label="Back to the page"
@@ -126,23 +151,11 @@ export const RequestDialog = ({
         </Field>
         <Field error={errors.description}>
           <textarea
-            placeholder="What does it do? Describe what moves and what it responds to."
+            placeholder="Notes for your agent (optional): what moves, what it responds to."
             rows={3}
             {...bind("description")}
           />
         </Field>
-        <div className="row">
-          <Field error={errors["credit.name"]}>
-            <input
-              autoComplete="name"
-              placeholder="Credit name (optional)"
-              {...bind("credit.name")}
-            />
-          </Field>
-          <Field error={errors["credit.url"]}>
-            <input placeholder="Credit link (optional)" type="url" {...bind("credit.url")} />
-          </Field>
-        </div>
         {problem === null ? null : (
           <p className="error" role="alert">
             {problem}
@@ -150,9 +163,7 @@ export const RequestDialog = ({
         )}
         <div className="dialog-foot">
           <div className="leading">
-            <span title={`Files a public GitHub issue through ${target}`}>
-              Posted publicly on GitHub
-            </span>
+            <Account session={session} />
             <kbd>{MAC ? "⌘ ↵" : "Ctrl ↵"}</kbd>
           </div>
           <div className="buttons">
@@ -162,11 +173,11 @@ export const RequestDialog = ({
             <button
               className="btn"
               data-primary=""
-              disabled={busy !== null}
+              disabled={busy !== null || session?.state !== "signed-in"}
               type="button"
               onClick={submit}
             >
-              {busy ?? "File request"}
+              {busy ?? "Save"}
             </button>
           </div>
         </div>
