@@ -15,12 +15,12 @@ import type { AnimationPlaybackControls, MotionValue } from "motion/react";
 
 import { FilmPhoto, photoName } from "./film-photos";
 
-export type AdvanceVariant = "ratchet" | "multi-stroke" | "wind-on";
+export type AdvanceVariant = "ratchet" | "multi-stroke" | "wind-on" | "snap-through";
 
 export type CameraFinish = "chrome" | "black";
 
 export interface FilmAdvanceLeverProps {
-  /** How a partial stroke behaves: `ratchet` resets, `multi-stroke` keeps wound progress, `wind-on` drags the film with the lever. */
+  /** How a partial stroke behaves: `ratchet` resets, `multi-stroke` keeps wound progress, `wind-on` drags the film with the lever, `snap-through` finishes the stroke on release once it passes the point of no return. */
   variant?: AdvanceVariant;
   /** Number of frames on the roll. */
   frames?: number;
@@ -59,6 +59,8 @@ const FILM_FOLLOW = { damping: 40, stiffness: 600, type: "spring" } as const;
 const LEVER_RETURN = { damping: 34, stiffness: 520, type: "spring" } as const;
 const COUNTER_ROLL = { damping: 24, stiffness: 220, type: "spring" } as const;
 const REWIND_EASE = [0.45, 0, 0.25, 1] as const;
+const SNAP_EASE = [0.55, 0, 1, 0.45] as const;
+const SNAP_POINT = 0.6;
 
 const FINISHES = {
   black: {
@@ -132,6 +134,44 @@ const GaugeDot = ({ live, theta }: { live: MotionValue<number>; theta: number })
       fill="#f5efe0"
       style={{ opacity, scale, transformBox: "fill-box", transformOrigin: "center" }}
     />
+  );
+};
+
+const SnapMark = ({
+  live,
+  strokeAngle,
+  theta,
+}: {
+  live: MotionValue<number>;
+  strokeAngle: number;
+  theta: number;
+}) => {
+  const inner = gaugePoint(theta, GAUGE_R - 9);
+  const outer = gaugePoint(theta, GAUGE_R + 9);
+  const zoneOpacity = useTransform(live, (value) => (value >= theta - 0.01 ? 0.75 : 0.22));
+  const tickOpacity = useTransform(live, (value) => (value >= theta - 0.01 ? 1 : 0.5));
+
+  return (
+    <g>
+      <motion.path
+        d={arcPath(theta, strokeAngle, GAUGE_R)}
+        fill="none"
+        stroke="#ffb547"
+        strokeWidth={6}
+        strokeLinecap="round"
+        style={{ opacity: zoneOpacity }}
+      />
+      <motion.line
+        x1={inner.x}
+        y1={inner.y}
+        x2={outer.x}
+        y2={outer.y}
+        stroke="#ffb547"
+        strokeWidth={2}
+        strokeLinecap="round"
+        style={{ opacity: tickOpacity }}
+      />
+    </g>
   );
 };
 
@@ -213,6 +253,7 @@ export const FilmAdvanceLever = ({
     lastWind: 0,
     lockHit: false,
     rewinding: false,
+    snapping: false,
     wound: 0,
   });
 
@@ -287,7 +328,7 @@ export const FilmAdvanceLever = ({
     [commit, frames, leverTarget, live, shudder, step, strokeAngle],
   );
 
-  const release = useCallback(() => {
+  const settle = useCallback(() => {
     const state = machine.current;
 
     if (state.completed) {
@@ -306,6 +347,36 @@ export const FilmAdvanceLever = ({
     animate(live, state.wound, LEVER_RETURN);
     animate(wound, state.wound, LEVER_RETURN);
   }, [leverTarget, live, step, variant, wound]);
+
+  const release = useCallback(() => {
+    const state = machine.current;
+
+    const snaps =
+      variant === "snap-through" &&
+      !state.completed &&
+      !state.snapping &&
+      state.frame < frames - 1 &&
+      state.lastWind >= strokeAngle * SNAP_POINT;
+
+    if (!snaps) {
+      settle();
+
+      return;
+    }
+
+    state.snapping = true;
+    const remaining = 1 - state.lastWind / strokeAngle;
+
+    void (async () => {
+      await animate(state.lastWind, strokeAngle + 1, {
+        duration: reduceMotion === true ? 0 : 0.12 + remaining * 0.3,
+        ease: SNAP_EASE,
+        onUpdate: pull,
+      });
+      state.snapping = false;
+      settle();
+    })();
+  }, [frames, pull, reduceMotion, settle, strokeAngle, variant]);
 
   useMotionValueEvent(angle, "change", (value) => {
     const state = machine.current;
@@ -390,6 +461,13 @@ export const FilmAdvanceLever = ({
     };
 
     const advance = async () => {
+      if (variant === "snap-through") {
+        await stroke(token, strokeAngle * 0.72, 0.55, 90);
+        await wait(220);
+
+        return;
+      }
+
       await stroke(token, strokeAngle + 8, 0.7, 120);
     };
 
@@ -434,7 +512,7 @@ export const FilmAdvanceLever = ({
       token.cancelled = true;
       token.controls?.stop();
     };
-  }, [demo, frames, rewind, stroke, strokeAngle]);
+  }, [demo, frames, rewind, stroke, strokeAngle, variant]);
 
   const pointerAngle = (event: PointerEvent<HTMLElement>) => {
     const rect = hubRef.current?.getBoundingClientRect();
@@ -450,7 +528,7 @@ export const FilmAdvanceLever = ({
   };
 
   const onPointerDown = (event: PointerEvent<HTMLButtonElement>) => {
-    if (machine.current.rewinding) {
+    if (machine.current.rewinding || machine.current.snapping) {
       return;
     }
 
@@ -511,6 +589,7 @@ export const FilmAdvanceLever = ({
   };
 
   const atEnd = frame >= frames - 1;
+  const snapTheta = strokeAngle * SNAP_POINT;
   const detentThetas = Array.from({ length: detents }, (_, index) => (index + 1) * step);
 
   const cells = [
@@ -582,6 +661,9 @@ export const FilmAdvanceLever = ({
               strokeWidth={2}
               strokeDasharray="3 5"
             />
+          ) : null}
+          {variant === "snap-through" && !atEnd ? (
+            <SnapMark live={live} strokeAngle={strokeAngle} theta={snapTheta} />
           ) : null}
           {variant === "multi-stroke" ? (
             <motion.path

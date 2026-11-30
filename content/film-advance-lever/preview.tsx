@@ -12,6 +12,7 @@ export const controls = {
       { label: "Ratchet", value: "ratchet" },
       { label: "Multi-stroke", value: "multi-stroke" },
       { label: "Wind-on", value: "wind-on" },
+      { label: "Snap-through", value: "snap-through" },
     ],
     type: "select",
   },
