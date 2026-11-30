@@ -28,6 +28,7 @@ import {
   uploadedFiles,
   withdrawSubmission,
 } from "./component-store";
+import { revalidateFeatured } from "./component-showcase";
 import type { ComponentRecord } from "./component-store";
 import { previewUrl } from "./preview-key";
 
@@ -185,6 +186,7 @@ export const changeVisibility = async (
 
   if (visibility === "private") {
     await withdrawSubmission(record.component.id);
+    revalidateFeatured();
   }
 
   return await ownView(handle, await ownRecord(publisher, slug));
@@ -212,6 +214,7 @@ export const unpublish = async (publisher: Publisher, slug: string) => {
     throw new ORPCError("NOT_FOUND", { message: `No published component named ${slug}` });
   }
 
+  revalidateFeatured();
   await deletePrefix(componentSlugKey(publisher.id, slug));
 
   return { slug };

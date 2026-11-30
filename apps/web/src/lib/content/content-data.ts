@@ -1,5 +1,5 @@
-import { featuredComponents } from "@repo/service/component/component-showcase";
-import { cacheLife } from "next/cache";
+import { FEATURED_CACHE_TAG, featuredComponents } from "@repo/service/component/component-showcase";
+import { cacheLife, cacheTag } from "next/cache";
 
 import { resolveCover } from "../assets";
 import { siteConfig } from "../site-config";
@@ -53,6 +53,7 @@ const getCuratedCards = async () => {
 const getFeatured = async () => {
   "use cache";
   cacheLife("minutes");
+  cacheTag(FEATURED_CACHE_TAG);
 
   return await featuredComponents().catch(() => []);
 };
@@ -60,6 +61,7 @@ const getFeatured = async () => {
 const getFeaturedCards = async () => {
   "use cache";
   cacheLife("minutes");
+  cacheTag(FEATURED_CACHE_TAG);
 
   const since = newSince();
   const featured = await getFeatured();

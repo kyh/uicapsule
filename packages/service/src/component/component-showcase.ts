@@ -1,4 +1,5 @@
 import "server-only";
+import { revalidateTag } from "next/cache";
 import {
   COMPONENT_SOURCE_DIR,
   componentBuildKey,
@@ -11,6 +12,17 @@ import {
   listFeaturedComponents,
   listPublicComponents,
 } from "./component-store";
+
+/** The cache tag on every cached read of the featured list, such as the gallery's. */
+export const FEATURED_CACHE_TAG = "featured-components";
+
+/**
+ * Expires every cached read of the featured list, so the gallery shows a feature or withdrawal on
+ * its next request. Callable from a route handler, which is where every procedure runs.
+ */
+export const revalidateFeatured = () => {
+  revalidateTag(FEATURED_CACHE_TAG, { expire: 0 });
+};
 
 /** A public content component as anyone may see it. */
 export interface PublicComponent {
