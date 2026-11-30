@@ -1,4 +1,4 @@
-import { os, requireSession } from "../orpc";
+import { os, requireSession } from "../orpc.ts";
 
 const authed = os.user.use(requireSession);
 

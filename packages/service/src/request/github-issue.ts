@@ -3,12 +3,13 @@ import type { ComponentRequest } from "@repo/contract/request/request-schema";
 import { ORPCError } from "@orpc/server";
 import { z } from "zod";
 
+import { githubAccessFromEnv } from "./github-access.ts";
+import type { GitHubAccess } from "./github-access.ts";
+
 export const REQUESTS_REPO = "kyh/uicapsule";
 const REQUEST_LABEL = "request";
 
 const createdIssueSchema = z.object({ html_url: z.url(), number: z.number().int() });
-
-export type CreatedIssue = z.infer<typeof createdIssueSchema>;
 
 // WARNING: every piece of visitor text goes through this; a raw "@" pages people and triggers the @claude workflow.
 const neutralizeMentions = (text: string) => text.replaceAll("@", "＠");
@@ -102,11 +103,9 @@ export const buildIssueBody = (request: ComponentRequest) => {
 
 export const createComponentRequestIssue = async (
   request: ComponentRequest,
-  send: typeof fetch = fetch,
+  { send = fetch, token }: GitHubAccess = githubAccessFromEnv,
 ) => {
-  const token = process.env.GITHUB_ISSUES_TOKEN;
-
-  if (token === undefined || token === "") {
+  if (token === undefined) {
     throw new ORPCError("SERVICE_UNAVAILABLE", {
       message: "Requests are temporarily unavailable. Try again later.",
     });

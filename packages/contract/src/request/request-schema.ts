@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { ATTACHMENT_MAX_COUNT } from "./attachment-schema";
+import { ATTACHMENT_MAX_COUNT } from "./attachment-schema.ts";
 
 export const MAX_REFERENCE_LINKS = 5;
 export const CAPTURE_HTML_MAX = 8000;
@@ -12,8 +12,6 @@ export const captureSchema = z.object({
   selector: z.string().trim().max(CAPTURE_SELECTOR_MAX).optional(),
   url: z.url(),
 });
-
-export type Capture = z.infer<typeof captureSchema>;
 
 export const componentRequestSchema = z.object({
   attachments: z.array(z.url()).max(ATTACHMENT_MAX_COUNT),

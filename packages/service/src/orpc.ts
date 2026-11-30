@@ -1,7 +1,7 @@
 import { contract } from "@repo/contract";
 import { implement, ORPCError, os as builder } from "@orpc/server";
 
-import { auth } from "./auth/auth";
+import { getAuth } from "./auth/auth.ts";
 
 export const createORPCContext = (headers: Headers) => ({ headers });
 
@@ -16,7 +16,7 @@ export const os = implement(contract).$context<ORPCContext>();
 export const requireSession = builder
   .$context<ORPCContext>()
   .middleware(async ({ context, next }) => {
-    const session = await auth.api.getSession({ headers: context.headers });
+    const session = await getAuth().api.getSession({ headers: context.headers });
 
     if (!session) {
       throw new ORPCError("UNAUTHORIZED", {

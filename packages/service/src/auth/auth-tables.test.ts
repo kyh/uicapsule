@@ -5,9 +5,10 @@ import * as drizzleSchema from "@repo/db/drizzle-schema-auth";
 import { getAuthTables } from "better-auth/db";
 import { Column, getColumns, is, Table } from "drizzle-orm";
 
-import { auth } from "./auth";
+import { parseEnv } from "../env.ts";
+import { authOptionsOf } from "./auth.ts";
 
-for (const [model, authTable] of Object.entries(getAuthTables(auth.options))) {
+for (const [model, authTable] of Object.entries(getAuthTables(authOptionsOf(parseEnv({}))))) {
   test(`${model} matches better-auth's fields and nullability`, () => {
     const table = Object.entries(drizzleSchema).find(([key]) => key === authTable.modelName)?.[1];
     assert.ok(is(table, Table), `Missing table export: ${authTable.modelName}`);

@@ -2,11 +2,13 @@
   "extends": "@kyh/tsconfig/dom.json",
   "compilerOptions": {
     "jsx": "preserve",
+    "types": ["node"],
     "paths": {
       "@/*": ["./src/*"]
     },
     "plugins": [{ "name": "next" }],
-    "module": "esnext"
+    "module": "esnext",
+    "allowImportingTsExtensions": true
   },
   "include": [".", "src/app/.well-known/**/*.ts", ".next/types/**/*.ts"],
   "exclude": ["node_modules", "public", "agent/skills", "../../content/**"]

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { CAPTURE_HTML_MAX, componentRequestSchema } from "./request-schema";
+import { CAPTURE_HTML_MAX, componentRequestSchema } from "./request-schema.ts";
 
 test("credit link requires a name", () => {
   const result = componentRequestSchema.safeParse({

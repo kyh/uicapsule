@@ -2,6 +2,7 @@
   "extends": "@kyh/tsconfig/dom.json",
   "compilerOptions": {
     "jsx": "preserve",
+    "types": [],
     "paths": {
       "@repo/ui/*": ["./src/*"]
     }

@@ -1,7 +1,9 @@
 import "server-only";
 import type { AttachmentMeta } from "@repo/contract/request/attachment-schema";
 
-import { postUserAttachment } from "./github-upload";
+import { githubAccessFromEnv } from "./github-access.ts";
+import type { GitHubAccess } from "./github-access.ts";
+import { postUserAttachment } from "./github-upload.ts";
 
 export class AttachmentUploadError extends Error {
   readonly status: 503 | 500;
@@ -18,11 +20,9 @@ const unavailable = (message: string) => new AttachmentUploadError(message, 503)
 export const uploadAttachment = async (
   meta: AttachmentMeta,
   body: Blob,
-  send: typeof fetch = fetch,
+  { send = fetch, token }: GitHubAccess = githubAccessFromEnv,
 ) => {
-  const token = process.env.GITHUB_ISSUES_TOKEN;
-
-  if (token === undefined || token === "") {
+  if (token === undefined) {
     throw unavailable("Attachments are temporarily unavailable. Add a link instead.");
   }
 

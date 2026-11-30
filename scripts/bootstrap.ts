@@ -1,5 +1,5 @@
-#!/usr/bin/env tsx
 import { execSync, spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -109,8 +109,14 @@ const main = defineCommand({
         return;
       }
 
-      fs.copyFileSync(path.join(repoRoot, ".env.example"), envPath);
-      consola.success(".env created from .env.example");
+      const secret = `BETTER_AUTH_SECRET="${randomBytes(32).toString("base64")}"`;
+
+      const example = fs
+        .readFileSync(path.join(repoRoot, ".env.example"), "utf-8")
+        .replace(/^BETTER_AUTH_SECRET=.*$/mu, secret);
+
+      fs.writeFileSync(envPath, example);
+      consola.success(".env created from .env.example, with a fresh BETTER_AUTH_SECRET");
     };
 
     const ensureDatabase = async () => {

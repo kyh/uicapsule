@@ -1,62 +1,59 @@
 import "server-only";
-import { db } from "@repo/db/drizzle-client";
+import { getDb } from "@repo/db/drizzle-client";
 import { betterAuth } from "better-auth";
-import type { BaseURLConfig } from "better-auth";
+import type { BetterAuthOptions } from "better-auth";
 // WARNING: keep the relations-v2 entry; the default adapter reads db._.fullSchema, which drizzle 1.0 removed.
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import { emailOTP } from "better-auth/plugins";
 
+import { env } from "../env.ts";
+import type { Env } from "../env.ts";
+import { baseUrlOf } from "./base-url.ts";
+import { clientIpOptionsOf } from "./client-ip.ts";
 import {
   SIGN_IN_CODE_OFF_WARNING,
   guardSignInCodes,
   signInCodeModeOf,
   signInCodeSenderOf,
-} from "./sign-in-code-email";
+} from "./sign-in-code-email.ts";
 
-const vercelBaseUrl = (...hosts: (string | undefined)[]) => {
-  const allowedHosts = hosts.filter((host): host is string => Boolean(host));
+/** better-auth's options for an environment, apart from the database, which `getAuth` adds. */
+export const authOptionsOf = (source: Env) => {
+  const signInCodeMode = signInCodeModeOf(source, source.NODE_ENV === "production");
 
   return {
-    allowedHosts,
-    fallback: `https://${allowedHosts[0]}`,
-    protocol: "https",
-  } satisfies BaseURLConfig;
+    advanced: { ipAddress: clientIpOptionsOf(source) },
+    baseURL: baseUrlOf(source),
+    hooks: { before: guardSignInCodes(signInCodeMode) },
+    plugins: [emailOTP({ sendVerificationOTP: signInCodeSenderOf(signInCodeMode, source) })],
+    rateLimit: {
+      enabled: true,
+      max: 10,
+      storage: "database",
+      window: 60,
+    },
+    secret: source.BETTER_AUTH_SECRET,
+  } satisfies BetterAuthOptions;
 };
 
-export const resolveBaseUrl = () => {
-  if (process.env.VERCEL_ENV === "production") {
-    return vercelBaseUrl(process.env.VERCEL_PROJECT_PRODUCTION_URL);
+const createAuth = () => {
+  if (signInCodeModeOf(env, env.NODE_ENV === "production") === "off") {
+    console.warn(`[sign-in-code] ${SIGN_IN_CODE_OFF_WARNING}`);
   }
 
-  if (process.env.VERCEL_ENV === "preview") {
-    return vercelBaseUrl(process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL);
-  }
-
-  return process.env.BETTER_AUTH_URL === undefined || process.env.BETTER_AUTH_URL === ""
-    ? "http://localhost:3000"
-    : process.env.BETTER_AUTH_URL;
+  return betterAuth({
+    ...authOptionsOf(env),
+    database: drizzleAdapter(getDb(), {
+      provider: "sqlite",
+    }),
+  });
 };
 
-const signInCodeMode = signInCodeModeOf(
-  { AUTH_EMAIL_FROM: process.env.AUTH_EMAIL_FROM, RESEND_API_KEY: process.env.RESEND_API_KEY },
-  process.env.NODE_ENV === "production",
-);
+let instance: ReturnType<typeof createAuth> | undefined;
 
-if (signInCodeMode === "off") {
-  console.warn(`[sign-in-code] ${SIGN_IN_CODE_OFF_WARNING}`);
-}
+/** better-auth, built on first use, so importing this module (a build, a prerender) constructs nothing. */
+export const getAuth = () => {
+  instance ??= createAuth();
 
-export const auth = betterAuth({
-  baseURL: resolveBaseUrl(),
-  database: drizzleAdapter(db, {
-    provider: "sqlite",
-  }),
-  hooks: { before: guardSignInCodes(signInCodeMode) },
-  plugins: [emailOTP({ sendVerificationOTP: signInCodeSenderOf(signInCodeMode) })],
-  rateLimit: {
-    enabled: true,
-    max: 10,
-    storage: "database",
-    window: 60,
-  },
-});
+  return instance;
+};

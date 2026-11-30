@@ -1,11 +1,29 @@
 import { createClient } from "@libsql/client/web";
 import { drizzle } from "drizzle-orm/libsql/web";
 
-import { relations } from "./drizzle-relations";
+import { relations } from "./drizzle-relations.ts";
 
-const client = createClient({
-  authToken: process.env.TURSO_AUTH_TOKEN,
-  url: process.env.TURSO_DATABASE_URL ?? "",
-});
+const createDb = () => {
+  const url = process.env.TURSO_DATABASE_URL;
 
-export const db = drizzle({ client, relations });
+  if (url === undefined || url === "") {
+    throw new Error("Missing TURSO_DATABASE_URL");
+  }
+
+  const authToken = process.env.TURSO_AUTH_TOKEN;
+  const client = createClient({ authToken: authToken === "" ? undefined : authToken, url });
+
+  return drizzle({ client, relations });
+};
+
+let instance: ReturnType<typeof createDb> | undefined;
+
+/**
+ * The database, opened on first use. libSQL validates its URL when the client is created, so a
+ * module-level client would make every import (a build, a test) need `TURSO_DATABASE_URL`.
+ */
+export const getDb = () => {
+  instance ??= createDb();
+
+  return instance;
+};
