@@ -23,7 +23,7 @@ come up with strong candidates and let the user pick (AskUserQuestion, with an O
 escape hatch).
 
 Judge every candidate against the **Content Curation Philosophy** in the repo
-CLAUDE.md — outside-the-web imports, intersection-not-category, state readable from
+AGENTS.md — outside-the-web imports, intersection-not-category, state readable from
 motion alone.
 
 Process: survey what already exists (`git ls-files content/ | cut -d/ -f2 | sort -u`
