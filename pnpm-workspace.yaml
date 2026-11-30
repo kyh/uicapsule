@@ -15,7 +15,6 @@ catalog:
   "@orpc/tanstack-query": 2.0.0-beta.45
   "@tailwindcss/postcss": ^4.3.5
   "@tailwindcss/vite": ^4.2.2
-  "@tanstack/react-form": ^1.28.5
   "@tanstack/react-query": ^5.108.2
   "@types/node": ^24.19.2
   "@types/react": ^19.3.0
@@ -42,6 +41,8 @@ catalog:
   vite: ^8.3.8
   zod: ^4.6.7
 
+catalogPrune: true
+
 linkWorkspacePackages: true
 
 # package.json says `warn` so npm and npx keep working on another Node; pnpm downloads the pinned one.
@@ -55,6 +56,11 @@ allowBuilds:
   prisma: false
   sharp: true
 
+# Stated although 1440 is pnpm's default: only an explicit value is strict. The
+# built-in one falls back to a version inside the cooldown when no older one
+# satisfies the range, which a pinned or freshly bumped range always hits.
+minimumReleaseAge: 1440
+minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
   - "@orpc/client@2.0.0-beta.45"
   - "@orpc/contract@2.0.0-beta.45"
