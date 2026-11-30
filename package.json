@@ -24,6 +24,7 @@
     "dev:previews": "node --import tsx scripts/build-previews.ts --dev",
     "check:agent-endpoints": "node --import tsx scripts/check-agent-endpoints.ts",
     "smoke": "node --import tsx scripts/smoke.ts",
+    "smoke:mcp": "node --import tsx scripts/mcp-conformance.ts",
     "sign-in-code": "pnpm --silent -F @repo/service sign-in-code",
     "verify": "pnpm typecheck && pnpm lint && pnpm format && pnpm test && pnpm build",
     "typecheck:content": "node --import tsx scripts/typecheck-content.ts",

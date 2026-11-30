@@ -331,6 +331,7 @@ pnpm dev:previews     # Vite dev server for previews on :5174 with hot reload (d
 pnpm test             # node:test — auth + RPC transport guards + the agent-surface tests
 pnpm smoke            # Drive a running server: pages, a code's sign-in, user.me, sign-out (CI runs it)
 pnpm check:agent-endpoints  # Runtime check of the agent surfaces (needs a running server)
+pnpm smoke:mcp        # MCPJam conformance (protocol, MCP Apps, Tasks; 2026-07-28 and 2025-11-25) against /mcp (CI runs it)
 pnpm skills:update    # Bump the skills-lock.json skills (emilkowalski, jakubkrehel) to upstream HEAD; review the diff
 pnpm skills:sync      # Restore .claude/skills to exactly what skills-lock.json pins
 pnpm og:video         # By hand, never in verify: home loop (scripts/og-video/scene.html → Blob og/og.<date>.mp4 + poster, keys in home-media.json) + cover-media.json and Blob stills (<cover key>.jpg) for /ui/<slug>; prints a per-slug `vercel blob del` for recorded covers it superseded

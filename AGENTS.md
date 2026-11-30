@@ -114,6 +114,15 @@ the four trust-anchor pages (including that every `#anchor` on the legal pages l
 heading id). Run it after touching anything in `apps/web/src/lib/agent`,
 `src/proxy.ts`, or page metadata.
 
+`/mcp` has a third: MCPJam's conformance suites (protocol, MCP Apps, Tasks), run once on
+2026-07-28 and once on 2025-11-25, since hosts speak both. It fails on any failed check or a
+run MCPJam calls incomplete; the CLI is fetched with `pnpm dlx` at the version
+`scripts/mcp-conformance.ts` pins, so nothing installs it. Run it after touching `/mcp`:
+
+```sh
+pnpm smoke:mcp                              # defaults to http://localhost:3000 (SMOKE_URL otherwise)
+```
+
 Runtime — drive the real UI with [agent-browser](https://github.com/vercel-labs/agent-browser)
 (installed globally: `npm i -g agent-browser && agent-browser install`; ≥ 0.37 for `record --fps 60`):
 
