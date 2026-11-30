@@ -213,7 +213,7 @@ export const contactPage: ProsePage = {
   title: "Contact",
 };
 
-const PRIVACY_DATE = "November 27, 2026";
+const PRIVACY_DATE = "November 29, 2026";
 const TERMS_DATE = "October 3, 2026";
 
 const EMAIL = `[${siteConfig.email}](mailto:${siteConfig.email})`;
@@ -282,7 +282,7 @@ const privacySections: ProseBlock[] = [
   ),
   bullets(
     "**Essential.** If you sign in, we set a first-party cookie that keeps you signed in. Sessions are cookie-based; the cookie exists to keep you signed in and does nothing else. If you block or delete it, you are signed out and cannot sign in, but every other part of the Service still works.",
-    "**Functionality / performance.** If you pick a light, dark or system theme, your choice is kept in your browser's local storage, a form of browser web storage that we set as a first party. It never leaves your device. If you clear it, the Service follows your device's theme. Our browser extension keeps the address of the Service it files requests with, and the name and link you give for credit, in the extension's own storage on your device, so you do not have to type them again.",
+    "**Functionality / performance.** If you pick a light, dark or system theme, your choice is kept in your browser's local storage, a form of browser web storage that we set as a first party. It never leaves your device. If you clear it, the Service follows your device's theme. Our browser extension keeps the address of the Service it files requests with, the name and link you give for credit, and whether to attach videos and include HTML, in the extension's own storage on your device, so you do not have to type them again.",
     "**Analytics.** We use Vercel Web Analytics, provided by Vercel, to record page views for aggregate statistics. It is served from the Service's own domain, sets no cookies and builds no cross-site profile of you: Vercel identifies a visitor by a hash created from the incoming request rather than by a cookie, and discards it after 24 hours (see [Vercel's Web Analytics privacy documentation](https://vercel.com/docs/analytics/privacy-policy)). When an AI agent searches for or looks up a component through our MCP server, we record the search text, or the component looked up, as a Vercel Web Analytics event too. A content blocker can block Vercel Web Analytics without affecting the Service.",
   ),
   p(
