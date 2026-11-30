@@ -279,14 +279,17 @@ only the extension origins in `EXTENSION_ORIGINS`; signed upload URLs need no Or
 @repo/extension zip` (`--mode store`) drops it, so the Web Store ID must be added to
 `EXTENSION_ORIGINS` too.
 
-Triage is manual, on `/admin`: Accept starts the **request builder** on a public capture, Decline
-closes it. The builder is an eve agent in `apps/web/agent` that `withEve` (next.config.ts)
+Triage is manual. On `/admin`, Accept starts the **request builder** on a public capture and
+Decline closes it. On GitHub, `kyh` labelling an issue `ready` starts it too (filed with
+`.github/ISSUE_TEMPLATE/component-request.yml`, or by hand). The builder is an eve agent in `apps/web/agent` that `withEve` (next.config.ts)
 serves beside the site at `/eve/v1/*` and `eve build` builds before `next build`; `next dev`
-boots it too. Sessions start over HTTP from `@repo/service/build/agent-session` (see "The request
-builder builds both queues"), never from GitHub. Its GitHub channel (`channels/github.ts`, a
+boots it too. Capture sessions start over HTTP from `@repo/service/build/agent-session` (see "The
+request builder builds both queues"). Its GitHub channel (`channels/github.ts`, a
 self-managed GitHub App: `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_WEBHOOK_SECRET`,
-`GITHUB_APP_SLUG`) starts nothing on issues and continues a session only on `kyh`'s `@<slug>`
-comments (matched by user id, `lib/owner-mention.ts`); anyone else's mention is ignored. The
+`GITHUB_APP_SLUG`) starts an issue session only when `kyh` labels an issue that then carries
+`ready` and not `building`, and continues one only on `kyh`'s `@<slug>` comments (both matched by
+user id, `lib/github-trigger.ts`); anyone else's label or mention is ignored. The hook sees the
+issue, not which label the event added, so the label set stands in for it. The
 session runs the `build-captures` skill (its "Running as the eve agent" section) in a Vercel Sandbox (`sandbox.ts`: eve's default image plus Node 24, pnpm,
 ffmpeg, jq, python3, agent-browser, the Vercel CLI and eve-code's `gh` (`installCodeTooling`),
 8 vCPUs; `VERCEL_EVE_GIT_SANDBOX_IMAGE` 404s on Vercel at eve 1.5.0). Its skills are every
@@ -502,9 +505,11 @@ asked for, so a foreign page holding a code could sign its visitor in.
   the browser extension (with `user.me`), `component.*`, called by `/queue` and
   `pnpm publish:component`, and `admin.*`, called by `/admin`. Make them correct; don't propose
   deleting them.
-- **No GitHub issue intake.** Visitors' captures live in the database's public build queue, and
-  only an accepted one reaches GitHub, as the agent's pull request. Issue-based requests were
-  public by default and needed a token in the request path; don't bring them back.
+- **Two ways in, one builder.** Visitors' captures live in the database's public build queue, so
+  nothing a visitor files is public until it is accepted, and the request path needs no GitHub
+  token. Issues stay as the owner's own intake (an idea filed by hand, or the template), started
+  by the `ready` label. Both end as the same agent's pull request; don't route visitor captures
+  through issues.
 - **Assets live in the `uicapsule-assets` Vercel Blob store.** Covers, illustrations, share
   stills and the home og video resolve against `NEXT_PUBLIC_ASSETS_URL`; `meta.json`,
   `cover-media.json` and `home-media.json` store bucket keys, never URLs. Nothing media goes in

@@ -199,9 +199,10 @@ Two committed skills own the full lifecycles and both shell out to `agent-browse
 
 - `.claude/skills/build-content` — idea → scaffold → build → record → PR
 - `.claude/skills/cover-video` — record, verify, upload to Blob, wire into `meta.json`
-- `.claude/skills/build-captures` — build one capture from a build queue: a public one into a
-  PR through both of the above, a private one into its owner's account. Accept on `/admin` (or
-  Build on `/queue`) runs it in the eve agent in `apps/web/agent` (see CLAUDE.md → Captures).
+- `.claude/skills/build-captures` — build one request: a `ready` issue or a public capture into a
+  PR through both of the above, a private capture into its owner's account. The `ready` label,
+  Accept on `/admin` or Build on `/queue` runs it in the eve agent in `apps/web/agent` (see
+  CLAUDE.md → Captures); `claude -p "/build-captures"` drains `ready` issues locally.
 
 Captures arrive from `/request` and the extension: signed out into the public build queue,
 signed in into the account's own. `pnpm set-role <email> admin` makes an account the admin.
