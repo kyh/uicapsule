@@ -9,8 +9,8 @@ import {
 import type { CreateUploadInput, PublishInput } from "@repo/contract/ugc/ugc-schema";
 import { ORPCError } from "@orpc/server";
 
-import { auth, canonicalOrigin } from "../auth/auth";
-import { signUploadGrant } from "./ugc-upload-token";
+import { assetsUrl } from "../storage/blob";
+import { signedUploadUrl } from "../storage/upload";
 import {
   countComponents,
   findOwnComponent,
@@ -20,8 +20,6 @@ import {
   uploadedFiles,
 } from "./ugc-store";
 
-const UPLOAD_WINDOW_MS = 15 * 60 * 1000;
-
 /** Most components one account may publish. */
 export const UGC_MAX_COMPONENTS = 100;
 
@@ -30,27 +28,6 @@ export interface Publisher {
   id: string;
   username?: string | null | undefined;
 }
-
-/** The Blob read-write token publishing writes and lists with. */
-export const blobToken = () => {
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
-
-  if (token === undefined || token === "") {
-    throw new ORPCError("SERVICE_UNAVAILABLE", { message: "Publishing is not configured" });
-  }
-
-  return token;
-};
-
-const assetsUrl = () => {
-  const url = process.env.NEXT_PUBLIC_ASSETS_URL;
-
-  if (url === undefined || url === "") {
-    throw new ORPCError("SERVICE_UNAVAILABLE", { message: "Publishing is not configured" });
-  }
-
-  return url;
-};
 
 const requireHandle = (username: string | null | undefined) => {
   if (username === undefined || username === null || username === "") {
@@ -100,21 +77,18 @@ export const createUploads = async (publisher: Publisher, input: CreateUploadInp
   await assertQuota(publisher.id, input.slug);
 
   const buildKey = ugcBuildKey(publisher.id, input.slug, input.build);
-  const existing = await uploadedFiles(buildKey, blobToken());
-  const { secret } = await auth.$context;
-  const expiresAt = Date.now() + UPLOAD_WINDOW_MS;
+  const existing = await uploadedFiles(buildKey);
 
-  const uploads = input.files
-    .filter((file) => !existing.has(file.path))
-    .map(({ path, size }) => {
-      const contentType = ugcContentType(path) ?? "application/octet-stream";
-      const pathname = ugcFileKey(publisher.id, input.slug, input.build, path);
-      const token = signUploadGrant({ contentType, expiresAt, pathname, size }, secret);
-      const url = new URL("/api/ugc/upload", canonicalOrigin());
-      url.searchParams.set("token", token);
+  const uploads = await Promise.all(
+    input.files
+      .filter((file) => !existing.has(file.path))
+      .map(async ({ path, size }) => {
+        const contentType = ugcContentType(path) ?? "application/octet-stream";
+        const pathname = ugcFileKey(publisher.id, input.slug, input.build, path);
 
-      return { contentType, path, url: url.href };
-    });
+        return { contentType, path, url: await signedUploadUrl({ contentType, pathname, size }) };
+      }),
+  );
 
   return { uploads };
 };
@@ -124,10 +98,7 @@ export const publishBuild = async (publisher: Publisher, input: PublishInput) =>
   const handle = requireHandle(publisher.username);
   await assertQuota(publisher.id, input.slug);
 
-  const files = await uploadedFiles(
-    ugcBuildKey(publisher.id, input.slug, input.build),
-    blobToken(),
-  );
+  const files = await uploadedFiles(ugcBuildKey(publisher.id, input.slug, input.build));
 
   if (!isCompleteBuild(files)) {
     throw new ORPCError("PRECONDITION_FAILED", {

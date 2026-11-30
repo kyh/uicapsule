@@ -1,5 +1,5 @@
-/** The request dialog and toast, on the inspector's tokens; the shadow host itself resets the page's styles. */
-export const REQUEST_CSS = `
+/** The save dialog and toast, on the inspector's tokens; the shadow host itself resets the page's styles. */
+export const DIALOG_CSS = `
 :host { all: initial; }
 
 .uic-inspector .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: 999px; background: var(--uic-bg-2); font-weight: 500; font-size: 13px; transition: background 150ms ease-out, scale 150ms var(--uic-ease), opacity 150ms; }
@@ -36,12 +36,12 @@ export const REQUEST_CSS = `
 .uic-inspector .field input::placeholder, .uic-inspector .field textarea::placeholder { color: var(--uic-fg-2); }
 .uic-inspector .field input:focus, .uic-inspector .field textarea:focus { border-color: var(--uic-accent); box-shadow: 0 0 0 3px var(--uic-accent-soft); }
 .uic-inspector .field[data-invalid] input, .uic-inspector .field[data-invalid] textarea { border-color: var(--uic-danger); }
-.uic-inspector .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .uic-inspector .error { margin: 0; color: var(--uic-danger); font-size: 12px; line-height: 16px; }
 
 .uic-inspector .dialog-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid var(--uic-border); }
 .uic-inspector .leading { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--uic-fg-2); font-size: 12px; }
 .uic-inspector .leading span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.uic-inspector .leading a { color: var(--uic-fg); text-decoration: underline; text-underline-offset: 2px; }
 .uic-inspector .leading kbd { flex: none; padding: 0 5px; border: 1px solid var(--uic-border); border-radius: 5px; font: inherit; font-size: 11px; }
 .uic-inspector .buttons { display: flex; gap: 6px; flex: none; }
 

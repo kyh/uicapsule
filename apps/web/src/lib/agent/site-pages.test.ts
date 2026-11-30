@@ -231,7 +231,7 @@ describe("the legal pages", () => {
   });
 
   test("the privacy policy opens with its effective date and indexes every section", () => {
-    assert.equal(paragraphs(privacyPage)[0], "Effective as of November 27, 2026.");
+    assert.equal(paragraphs(privacyPage)[0], "Effective as of November 29, 2026.");
     const index = privacyPage.blocks.find((block) => block.kind === "list");
     assert.ok(index?.kind === "list", "the first list is the index");
     assert.deepEqual(
@@ -242,7 +242,7 @@ describe("the legal pages", () => {
 
   test("the terms keep the template's eleven numbered sections, in order", () => {
     assert.equal(termsPage.heading, "Terms of Use");
-    assert.equal(paragraphs(termsPage)[0], "**Version 1.0 Last revised:** October 3, 2026");
+    assert.equal(paragraphs(termsPage)[0], "**Version 1.0 Last revised:** November 29, 2026");
     assert.deepEqual(
       sectionHeadings(termsPage).map((heading) => heading.split(". ")[0]),
       ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"],

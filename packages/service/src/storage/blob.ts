@@ -1,0 +1,55 @@
+import "server-only";
+import { ORPCError } from "@orpc/server";
+import { del, list } from "@vercel/blob";
+
+const NOT_CONFIGURED = "File storage is not configured";
+
+/** The Blob read-write token every account upload, listing and deletion uses. */
+export const blobToken = () => {
+  const token = process.env.BLOB_READ_WRITE_TOKEN;
+
+  if (token === undefined || token === "") {
+    throw new ORPCError("SERVICE_UNAVAILABLE", { message: NOT_CONFIGURED });
+  }
+
+  return token;
+};
+
+/** The public origin Blob keys resolve against. */
+export const assetsUrl = () => {
+  const url = process.env.NEXT_PUBLIC_ASSETS_URL;
+
+  if (url === undefined || url === "") {
+    throw new ORPCError("SERVICE_UNAVAILABLE", { message: NOT_CONFIGURED });
+  }
+
+  return url;
+};
+
+/** The pathname of every blob under `prefix/`, followed across pages. */
+export const listPathnames = async (prefix: string) => {
+  const token = blobToken();
+  const pathnames: string[] = [];
+
+  const collect: (cursor: string | undefined) => Promise<void> = async (cursor) => {
+    const page = await list({ cursor, prefix: `${prefix}/`, token });
+    pathnames.push(...page.blobs.map((blob) => blob.pathname));
+
+    if (page.hasMore) {
+      await collect(page.cursor);
+    }
+  };
+
+  await collect(undefined);
+
+  return pathnames;
+};
+
+/** Deletes every blob under `prefix/`. */
+export const deletePrefix = async (prefix: string) => {
+  const pathnames = await listPathnames(prefix);
+
+  if (pathnames.length > 0) {
+    await del(pathnames, { token: blobToken() });
+  }
+};
