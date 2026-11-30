@@ -120,6 +120,13 @@ Content is filesystem-driven; the web app never depends on content packages by n
     immutable (409 on a second write). Uploads pass through our function rather than Blob client
     tokens so a plain `curl` can do it, which caps a file at 4MB (Vercel's body limit). Blob keys
     use the user id, never the username: `ugc/<userId>/<slug>/<build>/<file>`.
+    `ugc.unpublish` / `unpublish_component` deletes the row, then the slug's whole prefix.
+  - **Account deletion** is by email request: `pnpm delete-account <email>` (`:remote` reads
+    `.env.production.local`) calls better-auth's `internalAdapter.deleteUser`, whose
+    `databaseHooks.user.delete.before` (`service/src/account/account-files.ts`) empties
+    `ugc/<userId>/` and `bookmarks/<userId>/` first, so a failed Blob delete leaves the account
+    intact to retry. Rows go by foreign-key cascade. Never delete a user row by hand: its files
+    would be orphaned, and the privacy policy promises they are deleted.
   - **MCP account tools (publishing, bookmarks) are on the one `/mcp` server, and only they need
     sign-in.** `/mcp` serves everyone anonymously and lists them to everyone (`app/mcp/publish-tools.ts`
     `PUBLISH_TOOL_NAMES`, `app/mcp/bookmark-tools.ts` `BOOKMARK_TOOL_NAMES`). A request with an
@@ -393,6 +400,7 @@ pnpm format           # Check formatting
 pnpm format:fix       # Fix formatting
 pnpm db:push          # Push local db schema
 pnpm db:push-remote   # Push to production Turso
+pnpm delete-account <email>  # Delete an account, its rows and its Blob files (:remote for production)
 pnpm new:content <slug>  # Scaffold a new content component in content/ (--design-system for the template)
 pnpm check:content    # Fail if any content/<slug> is not a loadable component
 pnpm build:previews   # Bundle every content preview into apps/web/public/previews with Vite (build runs it)

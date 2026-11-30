@@ -1,7 +1,7 @@
 import { type } from "@orpc/contract";
 
 import { protectedBase } from "../base";
-import { createUploadSchema, prepareSchema, publishSchema } from "./ugc-schema";
+import { createUploadSchema, prepareSchema, publishSchema, unpublishSchema } from "./ugc-schema";
 
 /** One file of a build and the signed URL it is PUT to. */
 interface UploadSlot {
@@ -31,4 +31,6 @@ export const ugcContract = {
   list: protectedBase.output(type<PublishedComponent[]>()),
   /** Points the slug at an uploaded build, creating the component on first publish. */
   publish: protectedBase.input(publishSchema).output(type<PublishedComponent>()),
+  /** Takes the component down and deletes every build of it. */
+  unpublish: protectedBase.input(unpublishSchema).output(type<{ slug: string }>()),
 };

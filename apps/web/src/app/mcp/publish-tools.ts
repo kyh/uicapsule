@@ -5,6 +5,7 @@ import {
   handleSchema,
   publishSchema,
   ugcSlugSchema,
+  unpublishSchema,
 } from "@repo/contract/ugc/ugc-schema";
 import { canonicalOrigin } from "@repo/service/auth";
 import {
@@ -12,6 +13,7 @@ import {
   listPublished,
   publishBuild,
   startBuild,
+  unpublish,
 } from "@repo/service/ugc/ugc-publish";
 import type { Publisher } from "@repo/service/ugc/ugc-publish";
 import { claimUsername } from "@repo/service/ugc/ugc-store";
@@ -57,6 +59,7 @@ export const PUBLISH_TOOL_NAMES = [
   "list_my_components",
   "publish_component",
   "start_publish",
+  "unpublish_component",
 ] as const;
 
 /**
@@ -148,5 +151,16 @@ export const publishTools = (signedIn: Publisher | null) => {
 
         return { assetBase, build, slug: input.slug, ...bundleRules(assetBase) };
       }),
+
+    unpublish_component: os
+      .meta(
+        mcp.tool({
+          annotations: { destructiveHint: true, idempotentHint: false, openWorldHint: false },
+          description: `${SIGN_IN_NOTE} Take a published component down and delete every build of it. Its preview URL stops working and the slug is free to publish again. Only when the user asks to remove it.`,
+          title: "Unpublish component",
+        }),
+      )
+      .input(unpublishSchema)
+      .handler(async ({ input }) => await unpublish(account(), input.slug)),
   };
 };

@@ -105,6 +105,8 @@ export const publishSchema = z.object({
 
 export type PublishInput = z.infer<typeof publishSchema>;
 
+export const unpublishSchema = z.object({ slug: ugcSlugSchema });
+
 export const prepareSchema = z.object({ slug: ugcSlugSchema });
 
 /** A fresh build id. */
@@ -113,8 +115,11 @@ export const newUgcBuild = () =>
     byte.toString(16).padStart(2, "0"),
   ).join("");
 
+/** Blob key prefix of every component one user published. */
+export const ugcUserKey = (userId: string) => `ugc/${userId}`;
+
 /** Blob key prefix of one component. Keyed by user id, so a renamed handle never moves files. */
-export const ugcSlugKey = (userId: string, slug: string) => `ugc/${userId}/${slug}`;
+export const ugcSlugKey = (userId: string, slug: string) => `${ugcUserKey(userId)}/${slug}`;
 
 /** Blob key prefix of one build. A build is immutable once uploaded; a new publish is a new build. */
 export const ugcBuildKey = (userId: string, slug: string, build: string) =>

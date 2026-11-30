@@ -84,8 +84,11 @@ export const newBookmarkId = () =>
     byte.toString(16).padStart(2, "0"),
   ).join("");
 
+/** Blob key prefix of every bookmark one user saved. */
+export const bookmarkUserKey = (userId: string) => `bookmarks/${userId}`;
+
 /** Blob key prefix of one bookmark's files. */
-export const bookmarkKey = (userId: string, id: string) => `bookmarks/${userId}/${id}`;
+export const bookmarkKey = (userId: string, id: string) => `${bookmarkUserKey(userId)}/${id}`;
 
 /** Blob key of one bookmark file. */
 export const bookmarkFileKey = (userId: string, id: string, name: string) =>

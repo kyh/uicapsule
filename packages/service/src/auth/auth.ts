@@ -10,6 +10,8 @@ import { cimd } from "@better-auth/cimd";
 import { fetchClientMetadataResource } from "@better-auth/cimd/node";
 import { mcp } from "@better-auth/mcp";
 
+import { deleteAccountFiles } from "../account/account-files";
+
 import {
   SIGN_IN_CODE_OFF_WARNING,
   guardSignInCodes,
@@ -80,6 +82,15 @@ export const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: "sqlite",
   }),
+  databaseHooks: {
+    user: {
+      delete: {
+        before: async (deleted) => {
+          await deleteAccountFiles(deleted.id);
+        },
+      },
+    },
+  },
   hooks: { before: guardSignInCodes(signInCodeMode) },
   plugins: [
     emailOTP({ sendVerificationOTP: signInCodeSenderOf(signInCodeMode) }),

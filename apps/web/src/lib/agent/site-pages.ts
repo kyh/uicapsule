@@ -1101,8 +1101,8 @@ export const mcpGuide: InstallGuide = {
       title: "Start from a component",
     },
     {
-      names: ["start_publish", "publish_component"],
-      text: "Publish your own component to your account, with a live preview at its own address. Your agent bundles and uploads it after you sign in.",
+      names: ["start_publish", "publish_component", "unpublish_component"],
+      text: "Publish your own component to your account, with a live preview at its own address, and take it down again. Your agent bundles and uploads it after you sign in.",
       title: "Publish your own",
     },
     {

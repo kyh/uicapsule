@@ -454,7 +454,9 @@ const checkMcpGallery = async (listed: ListedTool[]) => {
 const checkMcpPublishAuth = async (names: string[]) => {
   expect(
     "MCP lists the publishing tools to an anonymous client",
-    names.includes("start_publish") && names.includes("publish_component"),
+    names.includes("start_publish") &&
+      names.includes("publish_component") &&
+      names.includes("unpublish_component"),
     names.join(", "),
   );
 

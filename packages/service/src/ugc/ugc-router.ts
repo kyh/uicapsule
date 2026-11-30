@@ -1,5 +1,5 @@
 import { os, requireSession } from "../orpc";
-import { createUploads, listPublished, publishBuild, startBuild } from "./ugc-publish";
+import { createUploads, listPublished, publishBuild, startBuild, unpublish } from "./ugc-publish";
 
 const authed = os.ugc.use(requireSession);
 
@@ -16,5 +16,9 @@ export const ugcRouter = {
 
   publish: authed.publish.handler(
     async ({ context, input }) => await publishBuild(context.session.user, input),
+  ),
+
+  unpublish: authed.unpublish.handler(
+    async ({ context, input }) => await unpublish(context.session.user, input.slug),
   ),
 };

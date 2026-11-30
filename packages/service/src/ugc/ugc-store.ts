@@ -54,6 +54,15 @@ export const upsertComponent = async (values: {
   return row;
 };
 
+export const deleteOwnComponent = async (userId: string, slug: string) => {
+  const [row] = await db
+    .delete(ugcComponent)
+    .where(and(eq(ugcComponent.userId, userId), eq(ugcComponent.slug, slug)))
+    .returning({ slug: ugcComponent.slug });
+
+  return row;
+};
+
 export const listOwnComponents = async (userId: string) =>
   await db
     .select()

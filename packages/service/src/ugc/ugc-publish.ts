@@ -5,14 +5,16 @@ import {
   ugcContentType,
   ugcFileKey,
   ugcPath,
+  ugcSlugKey,
 } from "@repo/contract/ugc/ugc-schema";
 import type { CreateUploadInput, PublishInput } from "@repo/contract/ugc/ugc-schema";
 import { ORPCError } from "@orpc/server";
 
-import { assetsUrl } from "../storage/blob";
+import { assetsUrl, deletePrefix } from "../storage/blob";
 import { signedUploadUrl } from "../storage/upload";
 import {
   countComponents,
+  deleteOwnComponent,
   findOwnComponent,
   isCompleteBuild,
   listOwnComponents,
@@ -115,4 +117,15 @@ export const listPublished = async (publisher: Publisher) => {
   const rows = await listOwnComponents(publisher.id);
 
   return rows.map((row) => published(handle, row));
+};
+
+/** Takes a component down, then deletes every build of it, the live one included. */
+export const unpublish = async (publisher: Publisher, slug: string) => {
+  if (!(await deleteOwnComponent(publisher.id, slug))) {
+    throw new ORPCError("NOT_FOUND", { message: `No published component named ${slug}` });
+  }
+
+  await deletePrefix(ugcSlugKey(publisher.id, slug));
+
+  return { slug };
 };
