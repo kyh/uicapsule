@@ -24,6 +24,8 @@ jobs:
       NEXT_PUBLIC_ASSETS_URL: https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - uses: pnpm/setup@v2
         with:
@@ -70,6 +72,8 @@ jobs:
           - 8080:8080
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - uses: pnpm/setup@v2
         with:
