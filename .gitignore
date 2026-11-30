@@ -13,18 +13,11 @@ coverage
 out/
 next-env.d.ts
 
-# nitro
-.nitro/
+# wxt and eve build output
 .output/
 
-# expo
-.expo/
+# build output
 dist/
-expo-env.d.ts
-apps/expo/.gitignore
-
-# production
-packages/content/.content-collections/cache
 
 # misc
 .DS_Store
@@ -59,7 +52,6 @@ apps/web/agent/skills/
 
 local.*
 turso-dev.log
-.superset
 
 # claude
 .claude/settings.local.json
@@ -67,9 +59,10 @@ turso-dev.log
 .claude/worktrees
 .playwright-mcp
 
-# skills CLI staging copy (pnpm skills:sync); .claude/skills is the tracked one
-.agents/
+# skills CLI staging copy (pnpm skills:sync); .claude/skills is the tracked one. The practices-*
+# skills are this repo's own and live here, symlinked from .claude/skills
+.agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/practices-*/
 apps/web/public/previews/
-
-# next dev writes these for coding agents; agent docs live at the root
-apps/*/AGENTS.md

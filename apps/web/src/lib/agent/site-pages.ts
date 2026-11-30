@@ -959,17 +959,17 @@ export const termsPage: ProsePage = {
 };
 
 /** A titled entry on an install page: a step, a feature, a prompt, a guarantee or a question. */
-export interface GuideItem {
+interface GuideItem {
   title: string;
   text: string;
 }
 
-export interface GuideStep extends GuideItem {
+interface GuideStep extends GuideItem {
   /** Shown under the step with a copy button, and fenced in the Markdown. */
   code?: Omit<Extract<ProseBlock, { kind: "code" }>, "kind">;
 }
 
-export interface GuideFeature extends GuideItem {
+interface GuideFeature extends GuideItem {
   /** Tool, skill or shortcut names, shown as chips. */
   names: string[];
 }

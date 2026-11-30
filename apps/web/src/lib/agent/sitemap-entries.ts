@@ -1,15 +1,11 @@
 import { absoluteUrl } from "./markdown";
 import { prosePages, requestPage } from "./site-pages";
 
-import type { MetadataRoute } from "next";
-
 /**
  * Pure sitemap construction. `lastmod` comes from each component's `addedAt`
  * rather than the clock or a file mtime, so the same commit emits the same
  * sitemap from any checkout.
  */
-
-export type SitemapEntry = MetadataRoute.Sitemap[number];
 
 export interface SitemapComponent {
   addedAt: string;

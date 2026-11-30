@@ -31,7 +31,7 @@ import { ChevronDownIcon, SearchIcon } from "lucide-react";
 import { galleryParams } from "@/lib/content/content-categories";
 import type { GalleryFilter } from "@/lib/content/content-categories";
 
-export interface FacetOption {
+interface FacetOption {
   name: string;
   slug: string;
   count?: number;

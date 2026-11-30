@@ -17,7 +17,7 @@ export const ogVideo = (url: string, width: number, height: number) => [
 ];
 
 /** An `og:image` / `twitter:image` entry. */
-export interface ShareImage {
+interface ShareImage {
   alt: string;
   height: number;
   type?: string;

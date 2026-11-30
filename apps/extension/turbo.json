@@ -1,10 +1,13 @@
 {
-  "$schema": "https://turborepo.com/schema.json",
+  "$schema": "https://turborepo.dev/schema.json",
   "extends": ["//"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
       "outputs": [".output/**"]
+    },
+    "generate": {
+      "outputs": [".wxt/**"]
     }
   }
 }

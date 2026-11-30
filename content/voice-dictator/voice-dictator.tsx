@@ -280,7 +280,7 @@ export const VoiceDictator: FC<VoiceDictatorProps> = ({
     gl.enableVertexAttribArray(positionLocation);
     gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
 
-    // eslint-disable-next-line react/hooks -- WebGL method, not a React hook.
+    // oxlint-disable-next-line react/hooks -- WebGL method, not a React hook.
     gl.useProgram(program);
     gl.disable(gl.DEPTH_TEST);
     gl.disable(gl.CULL_FACE);
@@ -320,7 +320,7 @@ export const VoiceDictator: FC<VoiceDictatorProps> = ({
     const render = (time: number) => {
       animationFrameRef.current = requestAnimationFrame(render);
 
-      // eslint-disable-next-line react/hooks -- WebGL method, not a React hook.
+      // oxlint-disable-next-line react/hooks -- WebGL method, not a React hook.
       gl.useProgram(program);
       const config = configRef.current;
       const [bgR, bgG, bgB] = hexToRgb(config.background);

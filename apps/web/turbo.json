@@ -1,10 +1,14 @@
 {
-  "$schema": "https://turborepo.org/schema.json",
+  "$schema": "https://turborepo.dev/schema.json",
   "extends": ["//"],
   "tasks": {
     "build": {
       "dependsOn": ["^build", "//#check:content", "//#build:previews"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.env"],
       "outputs": [".next/**", ".output/**", "!.next/cache/**", "next-env.d.ts"]
+    },
+    "generate": {
+      "outputs": [".next/types/**", "next-env.d.ts"]
     },
     "dev": {
       "persistent": true,

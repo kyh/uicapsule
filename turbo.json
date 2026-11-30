@@ -1,5 +1,5 @@
 {
-  "$schema": "https://turborepo.org/schema.json",
+  "$schema": "https://turborepo.dev/schema.json",
   "agentGuidance": false,
   "ui": "tui",
   "tasks": {
@@ -42,16 +42,11 @@
       "cache": false,
       "persistent": true
     },
-    "db": {
-      "cache": false,
-      "persistent": true
-    },
-    "studio": {
-      "cache": false,
-      "persistent": true
+    "generate": {
+      "dependsOn": ["^topo"]
     },
     "typecheck": {
-      "dependsOn": ["^topo"],
+      "dependsOn": ["^topo", "generate"],
       "outputs": [".cache/tsbuildinfo.json"]
     },
     "test": {
@@ -74,12 +69,16 @@
     "NEXT_PUBLIC_ASSETS_URL",
     "NEXT_PUBLIC_PREVIEW_URL",
     "PORT",
-    "VERCEL_PROJECT_PRODUCTION_URL",
     "RESEND_API_KEY",
     "AUTH_EMAIL_FROM",
     "GITHUB_ISSUES_TOKEN",
     "EXTENSION_ORIGINS",
-    "OPENAI_APPS_CHALLENGE"
+    "OPENAI_APPS_CHALLENGE",
+    "GITHUB_APP_ID",
+    "GITHUB_APP_PRIVATE_KEY",
+    "GITHUB_WEBHOOK_SECRET",
+    "GITHUB_APP_SLUG",
+    "BLOB_READ_WRITE_TOKEN"
   ],
   "globalPassThroughEnv": [
     "NODE_ENV",
@@ -87,10 +86,11 @@
     "VERCEL",
     "VERCEL_ENV",
     "VERCEL_URL",
+    "VERCEL_BRANCH_URL",
+    "VERCEL_PROJECT_PRODUCTION_URL",
     "VERCEL_OIDC_TOKEN",
     "VERCEL_PROJECT_ID",
     "VERCEL_TEAM_ID",
-    "VERCEL_ORG_ID",
-    "npm_lifecycle_event"
+    "VERCEL_ORG_ID"
   ]
 }

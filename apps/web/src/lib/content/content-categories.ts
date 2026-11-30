@@ -42,7 +42,7 @@ const labels = new Map(
 
 export const tagLabel = (slug: string) => labels.get(slug) ?? slug;
 
-export type GalleryView = "recent" | "recommended";
+type GalleryView = "recent" | "recommended";
 
 export interface GalleryFilter {
   view: GalleryView;

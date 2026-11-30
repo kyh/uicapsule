@@ -1,4 +1,3 @@
-#!/usr/bin/env tsx
 import { execSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { rm } from "node:fs/promises";

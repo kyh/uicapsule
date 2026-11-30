@@ -1192,7 +1192,7 @@ export const LiquidOrb = ({
         getProgram(styleB, styleB);
       }
 
-      // eslint-disable-next-line react/hooks -- WebGL method, not a React hook.
+      // oxlint-disable-next-line react/hooks -- WebGL method, not a React hook.
       gl.useProgram(entry.program);
       gl.uniform2f(entry.uSize, canvas.width, canvas.height);
       gl.uniform1f(entry.uTime, phase);
