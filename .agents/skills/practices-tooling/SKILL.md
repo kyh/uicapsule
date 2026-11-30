@@ -68,7 +68,7 @@ How this repo does it, and the public guide each choice follows. Each row is a c
 | CI runs with a read-only token (`permissions: contents: read`). | `.github/workflows/ci.yml` | [Workflow syntax: permissions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions) |
 | Checkout does not persist credentials; no CI step pushes, and the Claude action sets its own. | `.github/workflows/*.yml` | [actions/checkout](https://github.com/actions/checkout) |
 | Actions are pinned to a full commit SHA with the version in a comment; the service image is pinned to a version tag. | `.github/workflows/*.yml` | [Secure use reference](https://docs.github.com/en/actions/reference/security/secure-use) |
-| Dependabot moves the action pins weekly. | `.github/dependabot.yml` | [Keeping your actions up to date with Dependabot](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/keeping-your-actions-up-to-date-with-dependabot) |
+| Dependabot moves the action pins weekly. The page documents keeping action references current; that it rewrites a SHA pin and its version comment is not on it, so check the first Dependabot PR. | `.github/dependabot.yml` | [Keeping your actions up to date with Dependabot](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/keeping-your-actions-up-to-date-with-dependabot) |
 
 ## Agent instructions
 
