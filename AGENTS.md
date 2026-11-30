@@ -438,7 +438,7 @@ session only when `kyh` (matched by user id, `lib/request-trigger.ts`) labels an
 carries `ready` and not `building`, and continues it only on `kyh`'s `@<slug>` comments; anyone
 else's label or mention is ignored. The hook sees the issue, not which label the event added, so
 the label set stands in for it. The session runs the `build-requests` skill (its "Running as the
-eve agent" section) in a Vercel Sandbox (`sandbox.ts`: eve's default image plus Node 24, pnpm,
+eve agent" section) in a Vercel Sandbox (`sandbox.ts`: eve's default image plus Node 26, pnpm,
 ffmpeg, jq, python3, agent-browser, the Vercel CLI and eve-code's `gh` (`installCodeTooling`),
 8 vCPUs; `VERCEL_EVE_GIT_SANDBOX_IMAGE` 404s on Vercel at eve 1.5.0). Its skills are every
 `.claude/skills/*` directory, which `scripts/sync-agent-skills.ts` copies into the gitignored
