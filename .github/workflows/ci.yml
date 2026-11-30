@@ -27,7 +27,7 @@ jobs:
 
       - uses: pnpm/setup@v2
         with:
-          runtime: node@24
+          runtime: node@26
           cache: true
 
       # the web build runs through `dotenv -e ../../.env`, which exits non-zero on a missing file
@@ -73,7 +73,7 @@ jobs:
 
       - uses: pnpm/setup@v2
         with:
-          runtime: node@24
+          runtime: node@26
           cache: true
 
       - run: touch .env

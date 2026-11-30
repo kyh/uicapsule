@@ -284,7 +284,7 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
 
 ### Tech Stack
 
-- **Runtime**: pnpm 12, Node 24, TypeScript 7 (versions in package.json / pnpm-workspace.yaml)
+- **Runtime**: pnpm 12, Node 26, TypeScript 7 (versions in package.json / pnpm-workspace.yaml)
 - **Frontend**: Next.js 16, React 19, Tailwind CSS 4
 - **API**: oRPC, better-auth
 - **Database**: Turso (libSQL), Drizzle ORM
