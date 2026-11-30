@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { Capture, CaptureBuild } from "@repo/contract/capture/capture-contract";
 import type { OwnComponent } from "@repo/contract/component/component-contract";
 import { AGENT_BUILDS_PER_MONTH } from "@repo/contract/capture/capture-schema";
+import { alertDialog } from "@repo/ui/components/alert-dialog";
 import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
 import { CopyButton } from "@repo/ui/components/copy-button";
@@ -186,7 +187,15 @@ const CaptureRow = ({ capture, canBuild }: { capture: Capture; canBuild: boolean
           loading={remove.isPending}
           disabled={status === "building"}
           onClick={() => {
-            remove.mutate({ id: capture.id });
+            alertDialog.open(`Delete ${capture.name}?`, {
+              action: {
+                label: "Delete",
+                onClick: () => {
+                  remove.mutate({ id: capture.id });
+                },
+              },
+              description: "Its files go too. This can't be undone.",
+            });
           }}
         >
           Delete
@@ -282,7 +291,16 @@ const ComponentRow = ({ component }: { component: OwnComponent }) => {
           variant="ghost"
           loading={unpublish.isPending}
           onClick={() => {
-            unpublish.mutate({ slug: component.slug });
+            alertDialog.open(`Unpublish ${component.name}?`, {
+              action: {
+                label: "Unpublish",
+                onClick: () => {
+                  unpublish.mutate({ slug: component.slug });
+                },
+              },
+              description:
+                "Its page, preview link and every build are deleted, and it leaves the gallery. This can't be undone.",
+            });
           }}
         >
           Unpublish

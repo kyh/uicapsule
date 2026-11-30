@@ -160,9 +160,14 @@ export const publishBuild = async (
   return await ownView(handle, await ownRecord(publisher, input.slug));
 };
 
-/** The account's content components, newest first. */
+/** The account's content components, newest first; none until it has a username to publish under. */
 export const listPublished = async (publisher: Publisher) => {
-  const handle = requireHandle(publisher.username);
+  const handle = publisher.username ?? "";
+
+  if (handle === "") {
+    return [];
+  }
+
   const records = await listOwnRecords(publisher.id);
 
   return await Promise.all(records.map(async (record) => await ownView(handle, record)));

@@ -41,7 +41,7 @@ const Account = ({ session }: { session: Session | null }) => {
         <a href={session.loginUrl} rel="noreferrer" target="_blank">
           Sign in
         </a>{" "}
-        to keep it, or send it to the public queue
+        to keep it, or just send it
       </span>
     );
   }

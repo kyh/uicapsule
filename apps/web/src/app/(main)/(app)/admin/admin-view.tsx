@@ -3,7 +3,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import type { QueuedCapture, Submission } from "@repo/contract/admin/admin-contract";
-import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -181,7 +180,6 @@ const SubmissionRow = ({ submission }: { submission: Submission }) => {
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium">{component.name}</span>
         <span className="text-muted-foreground text-sm">@{component.handle}</span>
-        <Badge variant="outline">{submission.status}</Badge>
         <a
           className="ml-auto text-sm underline"
           href={component.previewUrl}

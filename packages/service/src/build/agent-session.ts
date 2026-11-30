@@ -4,6 +4,8 @@ import { z } from "zod";
 
 import { canonicalOrigin } from "../auth/auth";
 
+const START_TIMEOUT_MS = 20_000;
+
 const createdSchema = z.object({ ok: z.literal(true), sessionId: z.string().min(1) });
 
 /**
@@ -22,6 +24,7 @@ export const startAgentSession = async (message: string) => {
     body: JSON.stringify({ message }),
     headers,
     method: "POST",
+    signal: AbortSignal.timeout(START_TIMEOUT_MS),
   });
 
   const body: unknown = await response.json().catch(() => null);
