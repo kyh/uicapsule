@@ -23,8 +23,8 @@ content/         # Gallery components — one workspace package per slug
 ### Contract-first API
 
 `@repo/contract` is the single source of truth, and client-safe: a feature's zod inputs and the
-constants clients share live in `<f>-schema.ts` (`request/` adds `attachment-schema.ts`, the
-upload limits the form and `/api/request/attachments` both read), its procedures in
+constants clients share live in `<f>-schema.ts` (`capture/capture-schema.ts` holds the upload
+limits the form, the extension and the service all read), its procedures in
 `<f>-contract.ts` on `publicBase` / `protectedBase` from `base.ts`, registered in
 `src/index.ts`. Both bases are plain `oc`, since no procedure declares errors or meta. An output
 with no zod schema is `.output(type<T>())`, `T` written in the contract: compile-time only.
@@ -39,7 +39,7 @@ looks the session up itself, so `createORPCContext` carries only headers and pub
 never touch the database. Clients type against `ContractClient` / `RouterInputs` /
 `RouterOutputs` and import schemas from `@repo/contract`; only server code (the route handlers
 under `apps/web/src/app/api`, `mcp`, `.well-known`, and `preview-frame/u/[user]/[slug]`,
-which reads published components through `@repo/service/ugc/ugc-store`) imports `@repo/service`. Layout follows oRPC's Hybrid monorepo
+which reads published components through `@repo/service/component/component-store`) imports `@repo/service`. Layout follows oRPC's Hybrid monorepo
 recipe.
 
 ### Content architecture
@@ -80,7 +80,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   resolves React; its watcher ignores everything there but `src/lib`, so it never watches what
   `next dev` watches. `@repo/ui/globals.css` no longer scans
   `content/**`, so the site's CSS carries no component classes.
-- **`/preview-frame/<slug>` is the trust boundary for UGC.** A static route handler
+- **`/preview-frame/<slug>` is the trust boundary for published content components.** A static route handler
   returns the shell (`lib/content/preview-shell.ts`) with
   `Content-Security-Policy: sandbox <PREVIEW_SANDBOX>` and no `allow-same-origin`, and the
   embedding iframe carries the same `sandbox`: a preview runs on an opaque origin with no
@@ -94,42 +94,52 @@ Content is filesystem-driven; the web app never depends on content packages by n
   that ships both looks exposes the mode as a control, like any other setting. `NEXT_PUBLIC_PREVIEW_URL` (e.g.
   `https://preview.uicapsule.com`, a domain alias of this same Vercel project) moves frames to
   their own host, and `next.config.ts` redirects every other path on that host to www. A
-  separate registrable domain would also keep a flagged UGC preview off uicapsule.com's
+  separate registrable domain would also keep a flagged user preview off uicapsule.com's
   Safe Browsing reputation; it is the same one env var.
-- **Users publish their own components to their account** (contract `ugc/`, service
-  `ugc/`, table `ugc_component` in `@repo/db/drizzle-schema-ugc`). Their code never enters the
-  repo. Accounts carry a `username` (better-auth `username` plugin, validated by the contract's
-  `handleSchema`), and a component lives at `/u/<username>/<slug>`, its frame at
-  `/preview-frame/u/<username>/<slug>` (`ugcPreviewFrameSrc`).
+- **Users publish content components to their account** (contract `component/`, service
+  `component/`, tables `content_component` and `component_submission` in
+  `@repo/db/drizzle-schema-component`): the same thing as a `content/<slug>`, built from a capture
+  but hosted rather than committed, so their code never enters the repo. The schema follows
+  21st.dev/CodePen: **visibility is the author's** (`private` by default, `public` = its page and
+  a listing on `/u/<username>`), and **featuring is the admin's**, a 1:1 `component_submission`
+  (`on_review` → `featured` | `rejected` with feedback, plus the cover key the admin sets) that
+  only a public component can have; making it private withdraws it. Slug is unique per user.
+  Accounts carry a `username` (better-auth `username` plugin, validated by `handleSchema`),
+  claimed on `/queue` or at first publish; a component lives at `/u/<username>/<slug>`, its frame
+  at `/preview-frame/u/<username>/<slug>` (`componentPreviewFrameSrc`). A private component's
+  frame opens only with `?key=` (`preview-key.ts`, an HMAC of its id under the auth secret), which
+  `previewUrl` adds for its owner, and is never CDN-cached. Every bundle carries its source under
+  `source/` (`source/preview.tsx` required); `/u/<username>/<slug>` lists it.
   - **Bundle contract: plain ESM, React from us.** Any bundler works. `index.js` default-exports
     a component rendered with no props (an optional `controls` export is parsed and fed to it
     like a curated preview's); `index.css` is required (may be empty); other files sit
     in up to four folders, referenced by absolute URL under the `assetBase` the server hands out.
-    `UGC_SHARED_MODULES` (react, react-dom, motion and their subpaths) stay external: the shell's
-    import map points them at `/previews/_ugc/*`, which `build:previews` builds once
-    (`buildUgcRuntime`), with `_ugc/boot.js` (`lib/content/ugc-boot.ts`) importing the entry
-    named in `<meta name="uicapsule-entry">` and handing it to `startPreview`, and `_ugc/base.css`
-    (theme + preflight). So a user bundle carries no React and every UGC frame shares one copy.
-  - **Flow**: `ugc.prepare` / `start_publish` (quota, server-generated build id, `assetBase`) →
-    `ugc.createUpload` / `get_upload_urls` (one signed URL per file not already stored) → `PUT`
-    each file → `ugc.publish` / `publish_component` (checks every file is in Blob, upserts the
-    row). Logic lives once in `@repo/service/ugc/ugc-publish`; the oRPC router and the MCP route
+    `COMPONENT_SHARED_MODULES` (react, react-dom, motion and their subpaths) stay external: the shell's
+    import map points them at `/previews/_runtime/*`, which `build:previews` builds once
+    (`buildComponentRuntime`), with `_runtime/boot.js` (`lib/content/component-boot.ts`) importing the entry
+    named in `<meta name="uicapsule-entry">` and handing it to `startPreview`, and `_runtime/base.css`
+    (theme + preflight). So a user bundle carries no React and every published frame shares one copy.
+  - **Flow**: `component.prepare` / `start_publish` (quota, server-generated build id, `assetBase`) →
+    `component.createUpload` / `get_upload_urls` (one signed URL per file not already stored) → `PUT`
+    each file → `component.publish` / `publish_component` (checks every file is in Blob, upserts the
+    row, marks its capture built). `setVisibility` / `set_component_visibility` and `submit` /
+    `submit_component` move it through the states above. Logic lives once in `@repo/service/component/component-publish`; the oRPC router and the MCP route
     are thin wrappers. A signed URL is `/api/upload?token=<grant>.<HMAC>` (`service/src/storage/`,
-    shared with bookmarks: `signedUploadUrl`, `upload-token.ts` keyed off the auth secret), pinning pathname, content type and size for 15 minutes; the route
+    shared with captures: `signedUploadUrl`, `upload-token.ts` keyed off the auth secret), pinning pathname, content type and size for 15 minutes; the route
     streams the body with a size cap and `put`s it with `allowOverwrite: false`, so a build is
     immutable (409 on a second write). Uploads pass through our function rather than Blob client
     tokens so a plain `curl` can do it, which caps a file at 4MB (Vercel's body limit). Blob keys
-    use the user id, never the username: `ugc/<userId>/<slug>/<build>/<file>`.
-    `ugc.unpublish` / `unpublish_component` deletes the row, then the slug's whole prefix.
+    use the user id, never the username: `components/<userId>/<slug>/<build>/<file>`.
+    `component.unpublish` / `unpublish_component` deletes the row, then the slug's whole prefix.
   - **Account deletion** is by email request: `pnpm delete-account <email>` (`:remote` reads
     `.env.production.local`) calls better-auth's `internalAdapter.deleteUser`, whose
     `databaseHooks.user.delete.before` (`service/src/account/account-files.ts`) empties
-    `ugc/<userId>/` and `bookmarks/<userId>/` first, so a failed Blob delete leaves the account
+    `components/<userId>/` and `captures/<userId>/` first, so a failed Blob delete leaves the account
     intact to retry. Rows go by foreign-key cascade. Never delete a user row by hand: its files
     would be orphaned, and the privacy policy promises they are deleted.
-  - **MCP account tools (publishing, bookmarks) are on the one `/mcp` server, and only they need
+  - **MCP account tools (publishing, captures) are on the one `/mcp` server, and only they need
     sign-in.** `/mcp` serves everyone anonymously and lists them to everyone (`app/mcp/publish-tools.ts`
-    `PUBLISH_TOOL_NAMES`, `app/mcp/bookmark-tools.ts` `BOOKMARK_TOOL_NAMES`). A request with an
+    `PUBLISH_TOOL_NAMES`, `app/mcp/capture-tools.ts` `CAPTURE_TOOL_NAMES`). A request with an
     `Authorization` header, or a `tools/call` naming one of them, goes through the token check instead; so an anonymous client's first publish call
     gets a 401 challenge, which MCP clients answer by running OAuth and retrying (the TS SDK does on
     any request, not only `initialize`), and nothing else ever asks for an account. `/mcp` is an
@@ -148,21 +158,39 @@ Content is filesystem-driven; the web app never depends on content packages by n
     better-auth's exact version and `@better-auth/core` is overridden to it, or two cores resolve
     and the plugin types break.
   - The frame route reads Turso on every request and lets the CDN cache a hit for 60s; a miss is
-    never cached, so a fresh publish shows at once. `renderUgcShell` adds `script-src <shell
+    never cached, so a fresh publish shows at once. `renderComponentShell` adds `script-src <shell
     origin> <bundle origin> <inline hashes>` to the sandbox CSP, so a published bundle can't load
-    code from anywhere else. `pnpm publish:ugc` is the same flow over oRPC for a person with a
+    code from anywhere else. `pnpm publish:component` is the same flow over oRPC for a person with a
     session token (better-auth `bearer`, admitted by `/api/orpc`'s Origin guard because it sends no
-    Origin). Not done yet: gallery cards or `/u` pages, source upload, moderation, revoking an
-    app, and cleanup of builds uploaded but never published.
-- **Bookmarks: the extension saves captures to the signed-in account** (contract `bookmark/`,
-  service `bookmark/`, table `bookmark` in `@repo/db/drizzle-schema-bookmark`), and the user's own
-  agent builds them through `list_bookmarks` / `get_bookmark` / `delete_bookmark` on `/mcp`.
-  `bookmark.prepare` (quota, server-generated id, one signed `/api/upload` URL per file) → `PUT`
-  each file → `bookmark.create` (checks every named file is in Blob under
-  `bookmarks/<userId>/<id>/`, inserts the row). Private by listing only: the row is per-account,
-  but Blob is public, so a file URL is unguessable rather than protected. `bookmark.remove`
-  deletes the row, then the prefix. Logic lives once in `@repo/service/bookmark/bookmark-service`;
-  the oRPC router and the MCP tools are thin wrappers.
+    Origin). Not done yet: revoking an app, and cleanup of builds uploaded but never published.
+  - **Read side.** `@repo/service/component/component-showcase` is the public view: featured
+    components (merged into the gallery cards and search by `content-data.ts`, cached
+    `"minutes"` and empty when the database can't be reached, so a build without one still
+    prerenders), a profile's public components and one public component with its source keys.
+    Pages under `app/(main)/(app)/u/` read it directly, like the frame route reads the store.
+- **Captures feed two build queues** (contract `capture/`, service `capture/`, tables `capture`,
+  `capture_build`, `anonymous_write` in `@repo/db/drizzle-schema-capture`). A capture is a
+  screenshot or recording, a name, notes, links and, from the extension, the page and element.
+  Signed out (the `/request` form, the extension), it goes to the **public queue**, which only the
+  admin sees (`/admin`), with the credit the visitor gives; signed in, to the account's **private
+  queue** (`/queue`), and an account never requests: it builds. `capture.prepare` (anonymous: 5 an
+  hour per keyed IP hash, `anonymous-limit.ts`; account: quota) → `PUT` each signed URL → `create`
+  (honeypot `website`; checks every named file is in Blob under `captures/<userId|anonymous>/<id>/`).
+  A capture needs a file or a reference link. Blob is public, so a file URL is unguessable rather
+  than protected. `capture_build` (1:1, `queued` | `building` | `built` | `failed` | `declined`,
+  builder `agent` | `owner`) is where it stands. Logic lives once in
+  `@repo/service/capture/capture-service`; the oRPC router and the MCP tools
+  (`list_captures` / `get_capture` / `delete_capture`) are thin wrappers.
+- **The request builder builds both queues** (`@repo/service/build/agent-build`). The admin's
+  Accept on a public capture, or an owner's Build on a private one (3 a month,
+  `AGENT_BUILDS_PER_MONTH`, a username required), POSTs `/eve/v1/session` (`agent-session.ts`,
+  Vercel OIDC on Vercel) and binds the session id to the `capture_build` row. The agent's tools
+  (`get-capture`, `start-publish`, `get-upload-urls`, `publish-build`, `report-build`) act only on
+  the capture bound to their own session. A public capture becomes a pull request against this
+  repo, as the issue flow did; a private one is published into its owner's account, private, and
+  its owner takes it from there. An owner can always build with their own agent over MCP instead.
+  `pnpm set-role <email> admin` (`:remote` for production) makes an admin (better-auth `admin`
+  plugin, checked by `requireAdmin`).
 - **Preview controls.** A `preview.tsx` may export `controls` beside its default `Preview`: an
   `as const` literal mapping prop name → descriptor (`number` with `min`/`max`/`step?`,
   `boolean`, `select` with `options` of strings or `{ value, label }`, `color` as hex, `text`
@@ -216,13 +244,12 @@ Content is filesystem-driven; the web app never depends on content packages by n
   gallery order newest-first), `inspiredBy` (where the idea came from), `requestedBy`
   (who asked for it). Keep `inspiredBy` and `requestedBy` honest — they render on the detail page.
 
-### Component requests
+### Captures
 
-`/request` → oRPC `request.create` → GitHub issue labelled `request` (needs
-`GITHUB_ISSUES_TOKEN`). Attachments go through `/api/request/attachments` to GitHub's own
-`uploads.github.com/user-attachments/assets` store (the endpoint `gh --attach` uses; fine-grained
-PATs allowed, repo write access required), capped at 4MB by Vercel's request-body limit.
-Visitor text has `@` neutralized so it can't trigger the `@claude` workflow.
+`/request` is the capture form: signed out it files to the public build queue with credit fields,
+signed in to the account's own queue (`capture.prepare` → `PUT` → `capture.create`, the same calls
+the extension makes). Nothing goes to GitHub until the admin accepts a capture and the agent opens
+a pull request.
 
 **Browser extension** (`apps/extension`, WXT, scaffolded from kyh/init's) works like Pond's
 (raphaelsalaja/pond) with Mesurer's inspect bar: the toolbar icon toggles a bar at the bottom of
@@ -235,13 +262,13 @@ exports, no barrel), shared with the web app: Capture (Inspect: hover highlights
 draws a box, handles move or resize it; Visible area) and Annotate (Select, Arrow, Pen, Text, with
 undo). Save hides the bar's chrome, screenshots the selection grown to fit the annotations, then
 a save dialog over the page, then a toast. The background crops `captureVisibleTab` to the box; files cross to it as base64
-(`lib/encoding.ts`) and it saves a bookmark (`bookmark.prepare` → `PUT` → `bookmark.create`) with
-`capture` (page URL, element selector, scrubbed HTML). Selector and HTML exist only for a snapped,
+(`lib/encoding.ts`) and it saves a capture (`capture.prepare` → `PUT` → `capture.create`) with
+`source` (page URL, element selector, scrubbed HTML). Selector and HTML exist only for a snapped,
 unadjusted box. The extension has no auth of its own: its oRPC calls send `credentials: "include"`,
 so the session cookie from signing in on the site rides along (Chrome treats a request to a host the
 extension holds permission for as same-site, so `SameSite=Lax` doesn't stop it). The dialog asks the
-background for `user.me` when it opens, links to `/auth/login` when signed out, and asks again on
-window focus. Public requests are the `/request` form's job only. Settings
+background for `user.me` when it opens and asks again on window focus. Signed out, it still saves,
+to the public queue, and shows the credit fields and a sign-in link. Settings
 (service URL, attach video, include HTML, the optional `<all_urls>` grant video downloads need)
 live on the options page. A picked `<video>` (or the only video inside the picked
 element) is attached as its file when it is ≤4MB and an allowed type; otherwise the page records a
@@ -252,16 +279,15 @@ only the extension origins in `EXTENSION_ORIGINS`; signed upload URLs need no Or
 @repo/extension zip` (`--mode store`) drops it, so the Web Store ID must be added to
 `EXTENSION_ORIGINS` too.
 
-Triage is manual: apply `ready` to accept, close as not-planned to decline. Applying `ready`
-starts the **request builder**, an eve agent in `apps/web/agent` that `withEve` (next.config.ts)
+Triage is manual, on `/admin`: Accept starts the **request builder** on a public capture, Decline
+closes it. The builder is an eve agent in `apps/web/agent` that `withEve` (next.config.ts)
 serves beside the site at `/eve/v1/*` and `eve build` builds before `next build`; `next dev`
-boots it too. Its GitHub channel (`channels/github.ts`, a self-managed GitHub App:
-`GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_WEBHOOK_SECRET`, `GITHUB_APP_SLUG`) starts a
-session only when `kyh` (matched by user id, `lib/request-trigger.ts`) labels an issue that then
-carries `ready` and not `building`, and continues it only on `kyh`'s `@<slug>` comments; anyone
-else's label or mention is ignored. The hook sees the issue, not which label the event added, so
-the label set stands in for it. The session runs the `build-requests` skill (its "Running as the
-eve agent" section) in a Vercel Sandbox (`sandbox.ts`: eve's default image plus Node 24, pnpm,
+boots it too. Sessions start over HTTP from `@repo/service/build/agent-session` (see "The request
+builder builds both queues"), never from GitHub. Its GitHub channel (`channels/github.ts`, a
+self-managed GitHub App: `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_WEBHOOK_SECRET`,
+`GITHUB_APP_SLUG`) starts nothing on issues and continues a session only on `kyh`'s `@<slug>`
+comments (matched by user id, `lib/owner-mention.ts`); anyone else's mention is ignored. The
+session runs the `build-captures` skill (its "Running as the eve agent" section) in a Vercel Sandbox (`sandbox.ts`: eve's default image plus Node 24, pnpm,
 ffmpeg, jq, python3, agent-browser, the Vercel CLI and eve-code's `gh` (`installCodeTooling`),
 8 vCPUs; `VERCEL_EVE_GIT_SANDBOX_IMAGE` 404s on Vercel at eve 1.5.0). Its skills are every
 `.claude/skills/*` directory, which `scripts/sync-agent-skills.ts` copies into the gitignored
@@ -271,12 +297,12 @@ the repo out (detached, depth 1) before every turn and its firewall rule carries
 checkout also resets the firewall, so `gh`'s API grant comes from
 `tools/refresh-github-access.ts`, which mints a token scoped to this repo from the App at the
 start of each turn, so it never enters the sandbox; installation tokens last an hour, hence a
-tool rather than setup. The agent's last reply is the issue comment; eve posts it. The `git`
+tool rather than setup. The agent ends a build with `report-build`, which records the pull request or
+the failure on the capture. The `git`
 extension is not mounted: its `pr` skill opens drafts. Agent PRs carry three variants behind a
 `variant` control, each with a video: `tools/attach-video.ts` reads the mp4 from the sandbox and
 posts it to GitHub's user-attachments store with `GITHUB_ISSUES_TOKEN`
-(`@repo/service/request/github-upload`, the request form's uploader without `server-only`, which
-would throw outside Next), so that token never enters the sandbox either. Local runs keep the GIF
+(`@repo/service/github/github-upload`, without `server-only`, which would throw outside Next), so that token never enters the sandbox either. Local runs keep the GIF
 on `kyh/pr-preview-assets`.
 `BLOB_READ_WRITE_TOKEN` does enter the sandbox, because `vercel blob put` and `og:video` need
 it. `EVE_BASE_URL` in the sandbox stops its own `next dev` from booting a nested agent. CI builds
@@ -323,7 +349,7 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   README, install prompt, `/install/mcp`, `/llms.txt`, about page) names both: **skills** help an agent build
   better UI in any project, and **tools** serve this gallery's components as templates. A new
   skill belongs only if it serves the first job; a new tool only if it serves the second.
-  Publishing your own component and building your bookmarks are neither: their tools are the one
+  Publishing your own component and building your captures are neither: their tools are the one
   part that needs sign-in (see Content architecture), and copy says so wherever it says "no account".
   It is a stateless Streamable HTTP MCP server with two read-only gallery tools,
   `search_components` and `get_component`: oRPC procedures in the route, registered by
@@ -405,7 +431,7 @@ pnpm new:content <slug>  # Scaffold a new content component in content/ (--desig
 pnpm check:content    # Fail if any content/<slug> is not a loadable component
 pnpm build:previews   # Bundle every content preview into apps/web/public/previews with Vite (build runs it)
 pnpm dev:previews     # Vite dev server for previews on :5174 with hot reload (dev:web runs it)
-pnpm publish:ugc <dir> --slug <s> --name <n>  # Build <dir>/preview.tsx to the plain-ESM contract with Vite and publish it (UICAPSULE_TOKEN, UICAPSULE_URL; --username once; --out to only build)
+pnpm publish:component <dir> --slug <s> --name <n>  # Build <dir>/preview.tsx to the plain-ESM contract with Vite and publish it (UICAPSULE_TOKEN, UICAPSULE_URL; --username once; --out to only build)
 pnpm test             # node:test — auth + RPC transport guards + the agent-surface tests
 pnpm smoke            # Drive a running server: pages, a code's sign-in, user.me, sign-out (CI runs it)
 pnpm check:agent-endpoints  # Runtime check of the agent surfaces (needs a running server)
@@ -472,10 +498,13 @@ asked for, so a foreign page holding a code could sign its visitor in.
 
 ## Decisions (do not re-litigate)
 
-- **auth + oRPC are kept.** oRPC serves `request.create`, called by the `/request` form, the
-  `ugc.*` publishing procedures, called by `pnpm publish:ugc`, the `bookmark.*` procedures and
-  `user.me`, called by the browser extension. Make them correct; don't propose
+- **auth + oRPC are kept.** oRPC serves `capture.*`, called by the `/request` form, `/queue` and
+  the browser extension (with `user.me`), `component.*`, called by `/queue` and
+  `pnpm publish:component`, and `admin.*`, called by `/admin`. Make them correct; don't propose
   deleting them.
+- **No GitHub issue intake.** Visitors' captures live in the database's public build queue, and
+  only an accepted one reaches GitHub, as the agent's pull request. Issue-based requests were
+  public by default and needed a token in the request path; don't bring them back.
 - **Assets live in the `uicapsule-assets` Vercel Blob store.** Covers, illustrations, share
   stills and the home og video resolve against `NEXT_PUBLIC_ASSETS_URL`; `meta.json`,
   `cover-media.json` and `home-media.json` store bucket keys, never URLs. Nothing media goes in

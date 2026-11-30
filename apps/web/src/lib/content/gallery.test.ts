@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { galleryParams, parseGalleryFilter } from "./content-categories";
-import { countFilters, DEFAULT_GALLERY_FILTER, filterGallery } from "./gallery";
+import { countFilters, DEFAULT_GALLERY_FILTER, filterGallery, mergeGalleryCards } from "./gallery";
 import type { GalleryCard } from "./gallery";
 
-const card = (slug: string, tags: string[], featured = false) =>
+const card = (slug: string, tags: string[], featured = false, addedAt = "2026-01-01") =>
   ({
+    addedAt,
     featured,
+    href: `/ui/${slug}`,
     isNew: false,
     name: slug,
     slug,
@@ -46,6 +48,16 @@ test("each axis is counted against the other axis' selection", () => {
   assert.equal(counts.elements.effects, 1);
   assert.equal(counts.elements.controls, 1);
   assert.equal(counts.styles["pixel-art"], 1);
+});
+
+test("featured content components interleave with curated ones by date", () => {
+  const curated = [card("new", [], false, "2026-03-01"), card("old", [], false, "2026-01-01")];
+  const featured = [{ ...card("kai/dial", [], true, "2026-02-01"), author: "kai" }];
+
+  assert.deepEqual(
+    mergeGalleryCards(curated, featured).map((c) => c.slug),
+    ["new", "kai/dial", "old"],
+  );
 });
 
 test("filters round-trip through the URL in canonical form", () => {

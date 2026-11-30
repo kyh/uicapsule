@@ -1,7 +1,7 @@
 # Third-party skills
 
 Vendored from upstream at the commits below, then run through `oxfmt` (except `lock` rows, below). `build-content`,
-`build-requests` and `cover-video` are first-party and not listed.
+`build-captures` and `cover-video` are first-party and not listed.
 
 | Skill                          | Source                                                                            | Commit    | License    |
 | ------------------------------ | --------------------------------------------------------------------------------- | --------- | ---------- |

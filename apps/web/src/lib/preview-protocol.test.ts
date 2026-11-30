@@ -7,7 +7,7 @@ import {
   parseFrameMessage,
   parseParentMessage,
   previewFrameSrc,
-  ugcPreviewFrameSrc,
+  componentPreviewFrameSrc,
 } from "./preview-protocol";
 
 type Sample =
@@ -110,9 +110,9 @@ test("preview frames resolve against the preview origin when one is set", () => 
 });
 
 test("user-published frames live under /preview-frame/u/<handle>/<slug>", () => {
-  assert.equal(ugcPreviewFrameSrc("kai", "knob", ""), "/preview-frame/u/kai/knob");
+  assert.equal(componentPreviewFrameSrc("kai", "knob", ""), "/preview-frame/u/kai/knob");
   assert.equal(
-    ugcPreviewFrameSrc("kai", "knob", "https://preview.uicapsule.com"),
+    componentPreviewFrameSrc("kai", "knob", "https://preview.uicapsule.com"),
     "https://preview.uicapsule.com/preview-frame/u/kai/knob",
   );
 });

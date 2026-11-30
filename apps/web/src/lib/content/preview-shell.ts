@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { UGC_SHARED_MODULES } from "@repo/contract/ugc/ugc-schema";
+import { COMPONENT_SHARED_MODULES } from "@repo/contract/component/component-schema";
 
 import { PREVIEW_SANDBOX } from "../preview-protocol";
 
@@ -41,12 +41,12 @@ const escapeHtml = (value: string) =>
   value.replaceAll(/["&'<>]/gu, (char) => ESCAPES.get(char) ?? char);
 
 /** Where the frame's shared copy of one bare import lives, beside the curated previews. */
-export const ugcSharedModulePath = (specifier: string) =>
-  `/previews/_ugc/${specifier.replaceAll("/", "-")}.js`;
+export const componentSharedModulePath = (specifier: string) =>
+  `/previews/_runtime/${specifier.replaceAll("/", "-")}.js`;
 
 /** The module that imports a published bundle and boots it, and the stylesheet under it. */
-export const UGC_BOOT_PATH = "/previews/_ugc/boot.js";
-export const UGC_BASE_STYLESHEET_PATH = "/previews/_ugc/base.css";
+export const COMPONENT_BOOT_PATH = "/previews/_runtime/boot.js";
+export const COMPONENT_BASE_STYLESHEET_PATH = "/previews/_runtime/base.css";
 
 const scriptHash = (source: string) =>
   `'sha256-${createHash("sha256").update(source).digest("base64")}'`;
@@ -57,7 +57,7 @@ const scriptHash = (source: string) =>
  * bundle's bare imports at the frame's one copy of React, and the CSP lets scripts run only from
  * those two origins plus the inline import map, so a bundle cannot pull in code from elsewhere.
  */
-export const renderUgcShell = ({
+export const renderComponentShell = ({
   entry,
   name,
   shellOrigin,
@@ -68,9 +68,9 @@ export const renderUgcShell = ({
 }) => {
   const importMap = JSON.stringify({
     imports: Object.fromEntries(
-      UGC_SHARED_MODULES.map((specifier) => [
+      COMPONENT_SHARED_MODULES.map((specifier) => [
         specifier,
-        `${shellOrigin}${ugcSharedModulePath(specifier)}`,
+        `${shellOrigin}${componentSharedModulePath(specifier)}`,
       ]),
     ),
   });
@@ -89,9 +89,9 @@ export const renderUgcShell = ({
     `<title>${escapeHtml(name)} · UICapsule preview</title>`,
     '<meta name="color-scheme" content="light">',
     `<script type="importmap">${importMap}</script>`,
-    `<link rel="stylesheet" href="${shell}${UGC_BASE_STYLESHEET_PATH}">`,
+    `<link rel="stylesheet" href="${shell}${COMPONENT_BASE_STYLESHEET_PATH}">`,
     `<link rel="stylesheet" href="${href}/index.css">`,
-    `<script type="module" src="${shell}${UGC_BOOT_PATH}"></script>`,
+    `<script type="module" src="${shell}${COMPONENT_BOOT_PATH}"></script>`,
     "</head>",
     `<body class="${PREVIEW_SHELL_CLASSES.body}">`,
     '<div id="root" style="display:contents"></div>',

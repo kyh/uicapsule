@@ -33,7 +33,7 @@ Liveness: `curl -s -o /dev/null -w '%{http_code}' localhost:3000/` → `200`.
 ## Login
 
 **There is no seeded user.** Auth exists and works, but nothing in the gallery is gated by
-it (`user.me` and `bookmark.*` serve the browser extension — see CLAUDE.md "Decisions"). Sign-in is an
+it (`/queue`, `/admin` and the account procedures are — see CLAUDE.md "Decisions"). Sign-in is an
 emailed six-digit code (better-auth's `emailOTP`: five minutes, three tries), and the same
 call signs a new address up, so it is idempotent. `pnpm sign-in-code [email]` mints a code
 straight into the database (`auth.api.createVerificationOTP`, default `dev@uicapsule.local`),
@@ -48,7 +48,7 @@ curl -s -i -X POST localhost:3000/api/auth/sign-in/email-otp \
 
 A `200` plus a `better-auth.session_token` cookie means you are signed in — hand that
 cookie to `curl` or agent-browser. The response's `set-auth-token` header is the bearer token
-`pnpm publish:ugc` reads from `UICAPSULE_TOKEN`; publishing also needs a username, which
+`pnpm publish:component` reads from `UICAPSULE_TOKEN`; publishing also needs a username, which
 `--username` sets once (or `POST /api/auth/update-user` `{"username":"dev"}`). In the `/auth/login` form, the code `Continue with email`
 sends lands in `pnpm dev:web`'s log (no `RESEND_API_KEY` locally).
 
@@ -169,7 +169,9 @@ The routes worth checking, and what each proves:
 | `/r/<slug>.json`          | shadcn registry item (external CLI contract)          |
 | `/r/registry.json`        | the full registry index                               |
 | `/api/content/<slug>`     | source payload behind the docked code panel           |
-| `/about`, `/request`      | static page; request form → GitHub issue              |
+| `/about`, `/request`      | static page; capture form → a build queue             |
+| `/queue`, `/admin`        | your build queue; the public queue (admin only)       |
+| `/u/<user>[/<slug>]`      | a profile; a published content component              |
 | `/contact`, `/privacy`    | prose pages (trust anchors)                           |
 | `/terms`                  | prose page (trust anchor) — the Terms of Use          |
 | `/llms.txt`               | llmstxt.org index — overview + full component catalog |
@@ -197,13 +199,12 @@ Two committed skills own the full lifecycles and both shell out to `agent-browse
 
 - `.claude/skills/build-content` — idea → scaffold → build → record → PR
 - `.claude/skills/cover-video` — record, verify, upload to Blob, wire into `meta.json`
-- `.claude/skills/build-requests` — drain `ready`-labelled request issues through both of
-  the above, one PR per issue, `Closes #n`. Applying `ready` runs it for that issue in the
-  eve agent in `apps/web/agent` (see CLAUDE.md → Component requests); locally it drains whatever
-  is still labelled.
+- `.claude/skills/build-captures` — build one capture from a build queue: a public one into a
+  PR through both of the above, a private one into its owner's account. Accept on `/admin` (or
+  Build on `/queue`) runs it in the eve agent in `apps/web/agent` (see CLAUDE.md → Captures).
 
-Requests arrive as GitHub issues labelled `request`, from `/request` (oRPC → GitHub API,
-`GITHUB_ISSUES_TOKEN`) or the `component-request.yml` template. Apply `ready` to accept and build.
+Captures arrive from `/request` and the extension: signed out into the public build queue,
+signed in into the account's own. `pnpm set-role <email> admin` makes an account the admin.
 
 Content packages **must not** import from `apps/web` or `packages/*`. The registry serves
 their source verbatim — `content-fs.ts` does no import rewriting and hardcodes

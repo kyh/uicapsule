@@ -1,4 +1,4 @@
-import { captureSchema } from "@repo/contract/request/request-schema";
+import { captureSourceSchema } from "@repo/contract/capture/capture-schema";
 import { z } from "zod";
 
 const rectSchema = z.object({
@@ -21,10 +21,11 @@ export const encodedSchema = z.object({
 export type Encoded = z.infer<typeof encodedSchema>;
 
 const draftSchema = z.object({
-  capture: captureSchema,
+  credit: z.object({ name: z.string(), url: z.string() }).optional(),
   description: z.string(),
   name: z.string(),
   references: z.array(z.string()),
+  source: captureSourceSchema,
 });
 
 export type Draft = z.infer<typeof draftSchema>;
@@ -56,7 +57,7 @@ export const sessionSchema = z.discriminatedUnion("state", [
 export type Session = z.infer<typeof sessionSchema>;
 
 export const saveResultSchema = z.discriminatedUnion("ok", [
-  z.object({ id: z.string(), ok: z.literal(true) }),
+  z.object({ id: z.string(), ok: z.literal(true), queue: z.enum(["private", "public"]) }),
   z.object({ ok: z.literal(false), reason: z.string(), signedOut: z.boolean().default(false) }),
 ]);
 

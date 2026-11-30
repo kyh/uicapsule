@@ -456,7 +456,9 @@ const checkMcpPublishAuth = async (names: string[]) => {
     "MCP lists the publishing tools to an anonymous client",
     names.includes("start_publish") &&
       names.includes("publish_component") &&
-      names.includes("unpublish_component"),
+      names.includes("unpublish_component") &&
+      names.includes("set_component_visibility") &&
+      names.includes("submit_component"),
     names.join(", "),
   );
 
@@ -473,20 +475,20 @@ const checkMcpPublishAuth = async (names: string[]) => {
   );
 
   expect(
-    "MCP lists the bookmark tools to an anonymous client",
-    names.includes("list_bookmarks") && names.includes("get_bookmark"),
+    "MCP lists the capture tools to an anonymous client",
+    names.includes("list_captures") && names.includes("get_capture"),
     names.join(", "),
   );
 
-  const { response: bookmarks } = await mcpCall({
+  const { response: captures } = await mcpCall({
     method: "tools/call",
-    params: { arguments: {}, name: "list_bookmarks" },
+    params: { arguments: {}, name: "list_captures" },
   });
 
   expect(
-    "MCP answers an anonymous bookmark read with a 401 sign-in challenge",
-    bookmarks.status === 401,
-    `status ${bookmarks.status}`,
+    "MCP answers an anonymous capture read with a 401 sign-in challenge",
+    captures.status === 401,
+    `status ${captures.status}`,
   );
 
   const metadata = await fetch(`${baseUrl}/.well-known/oauth-protected-resource/mcp`);

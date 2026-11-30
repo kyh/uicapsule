@@ -5,10 +5,12 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./bookmark/bookmark-schema": "./src/bookmark/bookmark-schema.ts",
-    "./request/attachment-schema": "./src/request/attachment-schema.ts",
-    "./request/request-schema": "./src/request/request-schema.ts",
-    "./ugc/ugc-schema": "./src/ugc/ugc-schema.ts"
+    "./admin/admin-contract": "./src/admin/admin-contract.ts",
+    "./admin/admin-schema": "./src/admin/admin-schema.ts",
+    "./capture/capture-contract": "./src/capture/capture-contract.ts",
+    "./capture/capture-schema": "./src/capture/capture-schema.ts",
+    "./component/component-contract": "./src/component/component-contract.ts",
+    "./component/component-schema": "./src/component/component-schema.ts"
   },
   "scripts": {
     "clean": "git clean -xdf .cache .turbo node_modules",

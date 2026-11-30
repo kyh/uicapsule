@@ -4,7 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useMediaQuery } from "@repo/ui/hooks/use-media-query";
 import { cn } from "cn";
-import { ArrowUpRightIcon } from "lucide-react";
+import { ArrowRightIcon } from "lucide-react";
+import Link from "next/link";
 import {
   animate,
   motion,
@@ -30,9 +31,9 @@ export interface Filed {
   attachments: number;
   filedAt: string;
   links: number;
+  id: string;
   name: string;
-  number?: number;
-  url: string;
+  queue: "private" | "public";
 }
 
 const HOLE_RADIUS = 11;
@@ -107,7 +108,25 @@ const offsetWithin = (element: HTMLElement, root: HTMLElement) => {
   return { x, y };
 };
 
+const QUEUE_COPY = {
+  private: {
+    action: "Open your queue",
+    body: "It's in your build queue. Build it with the UICapsule agent or your own.",
+    href: "/queue",
+    label: "Yours",
+    title: "Saved.",
+  },
+  public: {
+    action: "Browse the gallery",
+    body: "It's in the build queue. If it's accepted, it gets built into the gallery with your credit.",
+    href: "/",
+    label: "Public",
+    title: "Filed. Thank you.",
+  },
+} as const;
+
 export const Receipt = ({ filed }: { filed: Filed }) => {
+  const copy = QUEUE_COPY[filed.queue];
   const horizontal = useMediaQuery();
   const reducedMotion = useReducedMotion() === true;
   const [layout, setLayout] = useState<ReceiptLayout | null>(null);
@@ -215,11 +234,11 @@ export const Receipt = ({ filed }: { filed: Filed }) => {
     { label: "Name", value: filed.name },
     { label: "Links", value: filed.links > 0 ? String(filed.links) : null },
     { label: "Attachments", value: filed.attachments > 0 ? String(filed.attachments) : null },
-    { label: "Issue", value: filed.number === undefined ? null : `#${filed.number}` },
+    { label: "Queue", value: copy.label },
     { label: "Filed", value: filed.filedAt },
   ];
 
-  const number = filed.number === undefined ? "Filed" : `No. ${filed.number}`;
+  const number = `No. ${filed.id.slice(0, 6).toUpperCase()}`;
 
   return (
     <div className="flex flex-col gap-12">
@@ -367,23 +386,18 @@ export const Receipt = ({ filed }: { filed: Filed }) => {
                         tabIndex={-1}
                         className="text-lg font-medium outline-none"
                       >
-                        Filed. Thank you.
+                        {copy.title}
                       </h2>
-                      <p className="text-xs leading-relaxed opacity-85">
-                        It&apos;s public on GitHub now. If it&apos;s accepted it gets a{" "}
-                        <code>ready</code> label, then it gets built.
-                      </p>
+                      <p className="text-xs leading-relaxed opacity-85">{copy.body}</p>
                     </div>
                     <div className="px-4 pb-4">
-                      <a
-                        href={filed.url}
-                        target="_blank"
-                        rel="noreferrer"
+                      <Link
+                        href={copy.href}
                         className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 flex h-9 items-center justify-center gap-1 rounded-full text-sm font-medium transition-colors"
                       >
-                        Follow it on GitHub
-                        <ArrowUpRightIcon className="size-3.5" aria-hidden />
-                      </a>
+                        {copy.action}
+                        <ArrowRightIcon className="size-3.5" aria-hidden />
+                      </Link>
                     </div>
                     {torn ? null : (
                       <button

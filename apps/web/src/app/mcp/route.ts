@@ -5,8 +5,8 @@ import { McpRegistrar, mcp } from "@orpc/mcp";
 import { ORPCError, os } from "@orpc/server";
 import { galleryHtml } from "@repo/mcp-app";
 import { AUTH_ISSUER, MCP_RESOURCE } from "@repo/service/auth";
-import type { Publisher } from "@repo/service/ugc/ugc-publish";
-import { findPublisher } from "@repo/service/ugc/ugc-store";
+import type { Publisher } from "@repo/service/component/component-publish";
+import { findPublisher } from "@repo/service/component/component-store";
 import { track } from "@vercel/analytics/server";
 import { after } from "next/server";
 import { z } from "zod";
@@ -18,7 +18,7 @@ import {
   galleryToolMeta,
 } from "@/lib/agent/mcp-app";
 import { componentDetail, searchCatalog, serverInstructions } from "@/lib/agent/mcp-catalog";
-import { bookmarkInstructions } from "@/lib/agent/mcp-bookmarks";
+import { captureInstructions } from "@/lib/agent/mcp-captures";
 import { publishInstructions } from "@/lib/agent/mcp-publish";
 import {
   REPO_SKILLS,
@@ -31,7 +31,7 @@ import { contentElements, contentStyles } from "@/lib/content/content-categories
 import { getAllContent, getRepoSkills, getShadcnRegistryItem } from "@/lib/content/content-data";
 import { siteConfig } from "@/lib/site-config";
 
-import { BOOKMARK_TOOL_NAMES, bookmarkTools } from "./bookmark-tools";
+import { CAPTURE_TOOL_NAMES, captureTools } from "./capture-tools";
 import { PUBLISH_TOOL_NAMES, publishTools } from "./publish-tools";
 
 const tagSlugs = [...contentElements, ...contentStyles].map((filter) => filter.slug);
@@ -179,12 +179,12 @@ const registerGallery = (server: McpServer) => {
 const createServer = async (publisher: Publisher | null) => {
   const server = new McpServer(
     { name: "uicapsule", version: "1.0.0" },
-    { instructions: `${serverInstructions} ${publishInstructions} ${bookmarkInstructions}` },
+    { instructions: `${serverInstructions} ${publishInstructions} ${captureInstructions}` },
   );
 
   await registrar.register(server);
   await new McpRegistrar(publishTools(publisher)).register(server);
-  await new McpRegistrar(bookmarkTools(publisher)).register(server);
+  await new McpRegistrar(captureTools(publisher)).register(server);
   await registerSkills(server);
   registerGallery(server);
 
@@ -209,7 +209,7 @@ const signedIn = createMcpProtectedRequestHandler(
 
 const accountCall = z.object({
   method: z.literal("tools/call"),
-  params: z.object({ name: z.enum([...PUBLISH_TOOL_NAMES, ...BOOKMARK_TOOL_NAMES]) }),
+  params: z.object({ name: z.enum([...PUBLISH_TOOL_NAMES, ...CAPTURE_TOOL_NAMES]) }),
 });
 
 const callsAccountTool = async (request: Request) => {

@@ -1,10 +1,13 @@
 import "server-only";
-import { bookmarkUserKey } from "@repo/contract/bookmark/bookmark-schema";
-import { ugcUserKey } from "@repo/contract/ugc/ugc-schema";
+import { captureOwnerKey } from "@repo/contract/capture/capture-schema";
+import { componentUserKey } from "@repo/contract/component/component-schema";
 
 import { deletePrefix } from "../storage/blob";
 
-/** Deletes every file an account stored: its published builds and its saved captures. */
+/** Deletes every file an account stored: its component builds and its captures. */
 export const deleteAccountFiles = async (userId: string) => {
-  await Promise.all([deletePrefix(ugcUserKey(userId)), deletePrefix(bookmarkUserKey(userId))]);
+  await Promise.all([
+    deletePrefix(componentUserKey(userId)),
+    deletePrefix(captureOwnerKey(userId)),
+  ]);
 };

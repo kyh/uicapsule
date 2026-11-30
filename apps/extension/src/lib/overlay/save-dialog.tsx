@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 
 import type { Session } from "../messages";
 
-export type FieldKey = "description" | "name";
+export type FieldKey = "creditName" | "creditUrl" | "description" | "name";
 
 export type Fields = Record<FieldKey, string>;
 
@@ -32,7 +32,7 @@ const Account = ({ session }: { session: Session | null }) => {
   }
 
   if (session.state === "signed-in") {
-    return <span title={session.email}>Saves to {session.email}</span>;
+    return <span title={session.email}>Saves to your queue</span>;
   }
 
   if (session.state === "signed-out") {
@@ -41,7 +41,7 @@ const Account = ({ session }: { session: Session | null }) => {
         <a href={session.loginUrl} rel="noreferrer" target="_blank">
           Sign in
         </a>{" "}
-        to save to your account
+        to keep it, or send it to the public queue
       </span>
     );
   }
@@ -156,6 +156,25 @@ export const SaveDialog = ({
             {...bind("description")}
           />
         </Field>
+        {session?.state === "signed-out" ? (
+          <div className="field-row">
+            <Field error={errors.creditName}>
+              <input
+                autoComplete="name"
+                placeholder="Your name (optional)"
+                {...bind("creditName")}
+              />
+            </Field>
+            <Field error={errors.creditUrl}>
+              <input
+                autoComplete="url"
+                inputMode="url"
+                placeholder="Your link (optional)"
+                {...bind("creditUrl")}
+              />
+            </Field>
+          </div>
+        ) : null}
         {problem === null ? null : (
           <p className="error" role="alert">
             {problem}
@@ -173,11 +192,11 @@ export const SaveDialog = ({
             <button
               className="btn"
               data-primary=""
-              disabled={busy !== null || session?.state !== "signed-in"}
+              disabled={busy !== null || session === null || session.state === "unreachable"}
               type="button"
               onClick={submit}
             >
-              {busy ?? "Save"}
+              {busy ?? (session?.state === "signed-out" ? "Send" : "Save")}
             </button>
           </div>
         </div>

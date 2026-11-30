@@ -1,5 +1,5 @@
 import { ORPCError } from "@orpc/client";
-import { bookmarkExtension, bookmarkFieldsSchema } from "@repo/contract/bookmark/bookmark-schema";
+import { captureExtension, captureFieldsSchema } from "@repo/contract/capture/capture-schema";
 
 import { clientFor, putFile } from "@/lib/api";
 import { cropScreenshot, downloadVideo } from "@/lib/capture";
@@ -87,7 +87,7 @@ const session = async () => {
 
 const namedFile = (file: Encoded, index: number) => {
   const decoded = decodeFile(file);
-  const extension = bookmarkExtension(decoded.type);
+  const extension = captureExtension(decoded.type);
 
   if (extension === undefined) {
     throw new Error(`Can't save a ${decoded.type || "file"} of that type.`);
@@ -99,7 +99,7 @@ const namedFile = (file: Encoded, index: number) => {
 };
 
 const save = async (request: Extract<WorkerRequest, { type: "save" }>) => {
-  const parsed = bookmarkFieldsSchema.safeParse(request.draft);
+  const parsed = captureFieldsSchema.safeParse(request.draft);
 
   if (!parsed.success) {
     return {
@@ -113,7 +113,7 @@ const save = async (request: Extract<WorkerRequest, { type: "save" }>) => {
   const files = request.files.map((file, index) => namedFile(file, index));
 
   try {
-    const { id, uploads } = await client.bookmark.prepare({
+    const { id, uploads } = await client.capture.prepare({
       files: files.map((file) => ({ name: file.name, size: file.size })),
     });
 
@@ -127,9 +127,13 @@ const save = async (request: Extract<WorkerRequest, { type: "save" }>) => {
       }),
     );
 
-    await client.bookmark.create({ ...parsed.data, files: files.map((file) => file.name), id });
+    const saved = await client.capture.create({
+      ...parsed.data,
+      files: files.map((file) => file.name),
+      id,
+    });
 
-    return { id, ok: true } satisfies SaveResult;
+    return { id, ok: true, queue: saved.queue } satisfies SaveResult;
   } catch (error) {
     if (isSignedOut(error instanceof Error ? error : null)) {
       return {

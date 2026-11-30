@@ -12,7 +12,7 @@ export default {
   out: "./drizzle",
   schema: [
     "./src/drizzle-schema-auth.ts",
-    "./src/drizzle-schema-bookmark.ts",
-    "./src/drizzle-schema-ugc.ts",
+    "./src/drizzle-schema-capture.ts",
+    "./src/drizzle-schema-component.ts",
   ],
 } satisfies Config;

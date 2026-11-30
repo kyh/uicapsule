@@ -6,8 +6,8 @@
   "exports": {
     "./drizzle-client": "./src/drizzle-client.ts",
     "./drizzle-schema-auth": "./src/drizzle-schema-auth.ts",
-    "./drizzle-schema-bookmark": "./src/drizzle-schema-bookmark.ts",
-    "./drizzle-schema-ugc": "./src/drizzle-schema-ugc.ts"
+    "./drizzle-schema-capture": "./src/drizzle-schema-capture.ts",
+    "./drizzle-schema-component": "./src/drizzle-schema-component.ts"
   },
   "scripts": {
     "clean": "git clean -xdf .cache .turbo node_modules",

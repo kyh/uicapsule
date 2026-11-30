@@ -1,4 +1,4 @@
-import { bookmarkFieldsSchema } from "@repo/contract/bookmark/bookmark-schema";
+import { captureFieldsSchema } from "@repo/contract/capture/capture-schema";
 import type { Rect } from "@repo/inspector/geometry";
 import type { z } from "zod";
 
@@ -9,11 +9,14 @@ import { recordVideo } from "../record";
 import { preferencesItem } from "../storage";
 import type { FieldErrors, FieldKey, Fields, VideoChip } from "./save-dialog";
 
-const FIELD_KEYS = new Set<string>(["description", "name"]);
+const FIELD_PATHS = new Map<string, FieldKey>([
+  ["credit.name", "creditName"],
+  ["credit.url", "creditUrl"],
+  ["description", "description"],
+  ["name", "name"],
+]);
 
-const isFieldKey = (key: string): key is FieldKey => FIELD_KEYS.has(key);
-
-/** What a bookmark is captured from: the selected element (when there is one) and its box. */
+/** What a capture is taken from: the selected element (when there is one) and its box. */
 export interface Picked {
   element?: Element;
   label: string;
@@ -92,33 +95,47 @@ export const attachVideo = async (
   return { references: source.kind === "file" ? [source.src] : [], video: null };
 };
 
-export const emptyFields = { description: "", name: "" } satisfies Fields;
+export const emptyFields = {
+  creditName: "",
+  creditUrl: "",
+  description: "",
+  name: "",
+} satisfies Fields;
 
 /** The account saves go to, asked of the background, which holds the service's cookie. */
 export const checkSession = async () => await ask({ type: "session" }, sessionSchema);
 
-/** The bookmark as the background saves it, plus the field errors that stop it from saving. */
-export const draftFor = async (fields: Fields, picked: Picked, references: string[]) => {
+/**
+ * The capture as the background saves it, plus the field errors that stop it from saving. Credit
+ * goes only with an anonymous save, since a signed-in save belongs to its account.
+ */
+export const draftFor = async (
+  fields: Fields,
+  picked: Picked,
+  references: string[],
+  signedIn: boolean,
+) => {
   const { html } = await preferencesItem.getValue();
 
   const draft = {
-    capture: {
+    credit: signedIn ? undefined : { name: fields.creditName, url: fields.creditUrl },
+    description: fields.description,
+    name: fields.name,
+    references,
+    source: {
       html: picked.element && html ? htmlFor(picked.element) : undefined,
       selector: picked.element ? selectorFor(picked.element) : undefined,
       url: location.href,
     },
-    description: fields.description,
-    name: fields.name,
-    references,
   } satisfies Draft;
 
-  const parsed = bookmarkFieldsSchema.safeParse(draft);
+  const parsed = captureFieldsSchema.safeParse(draft);
   const errors: FieldErrors = {};
 
   for (const issue of parsed.error?.issues ?? []) {
-    const key = issue.path.join(".");
+    const key = FIELD_PATHS.get(issue.path.join("."));
 
-    if (isFieldKey(key)) {
+    if (key !== undefined) {
       errors[key] ??= issue.message;
     }
   }

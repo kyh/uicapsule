@@ -9,7 +9,8 @@ import { MediaReveal } from "@/components/media-reveal";
 import { PrefetchLink } from "@/components/prefetch-link";
 
 interface ContentPreviewProps {
-  slug: string;
+  author?: string;
+  href: string;
   name: string;
   index: number;
   tags: string[];
@@ -17,14 +18,22 @@ interface ContentPreviewProps {
   cover?: Cover;
 }
 
-export const ContentPreview = ({ slug, name, index, tags, isNew, cover }: ContentPreviewProps) => {
+export const ContentPreview = ({
+  author,
+  href,
+  name,
+  index,
+  tags,
+  isNew,
+  cover,
+}: ContentPreviewProps) => {
   const { trigger } = useWebHaptics();
   const badge = elementBadge(tags);
 
   return (
     <PrefetchLink
       className="bg-background group flex flex-col justify-between gap-3 p-4 text-lg"
-      href={`/ui/${slug}`}
+      href={href}
       onClick={() => {
         void trigger("selection");
       }}
@@ -47,13 +56,15 @@ export const ContentPreview = ({ slug, name, index, tags, isNew, cover }: Conten
       <div className="flex justify-between font-mono text-xs">
         <p className="group-hover:text-primary transition">{name}</p>
         <p className="text-muted-foreground/50 group-hover:text-primary/50 transition">
-          {badge !== undefined && badge !== "" ? (
+          {author === undefined ? null : `@${author}`}
+          {author === undefined && badge !== undefined && badge !== "" ? (
             <Badge className="group-hover:text-primary" variant="secondary">
               {badge}
             </Badge>
-          ) : (
-            String(index).padStart(3, "0")
-          )}
+          ) : null}
+          {author === undefined && (badge === undefined || badge === "")
+            ? String(index).padStart(3, "0")
+            : null}
         </p>
       </div>
     </PrefetchLink>

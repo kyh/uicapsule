@@ -7,12 +7,14 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
   BookCheckIcon,
+  InboxIcon,
   LightbulbIcon,
   LogInIcon,
   LogOutIcon,
   MoonIcon,
   PlugIcon,
   PuzzleIcon,
+  ShieldIcon,
   SunIcon,
   SunMoonIcon,
 } from "lucide-react";
@@ -148,10 +150,23 @@ const ProfileMenuItems = ({ user, onSignOut }: { user?: SessionUser; onSignOut: 
         <BookCheckIcon aria-hidden="true" className={menuItemIconClassName} />
         About
       </ProfileLink>
-      <ProfileLink href="/request">
-        <LightbulbIcon aria-hidden="true" className={menuItemIconClassName} />
-        Request
-      </ProfileLink>
+      {user ? (
+        <ProfileLink href="/queue">
+          <InboxIcon aria-hidden="true" className={menuItemIconClassName} />
+          Your queue
+        </ProfileLink>
+      ) : (
+        <ProfileLink href="/request">
+          <LightbulbIcon aria-hidden="true" className={menuItemIconClassName} />
+          Request
+        </ProfileLink>
+      )}
+      {user?.role === "admin" ? (
+        <ProfileLink href="/admin">
+          <ShieldIcon aria-hidden="true" className={menuItemIconClassName} />
+          Admin
+        </ProfileLink>
+      ) : null}
       <ProfileLink href="/install/mcp">
         <PlugIcon aria-hidden="true" className={menuItemIconClassName} />
         Install MCP

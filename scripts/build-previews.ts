@@ -3,7 +3,7 @@ import { mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promise
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { UGC_SHARED_MODULES } from "@repo/contract/ugc/ugc-schema";
+import { COMPONENT_SHARED_MODULES } from "@repo/contract/component/component-schema";
 import react from "@vitejs/plugin-react";
 import { defineCommand, runMain } from "citty";
 import { consola } from "consola";
@@ -15,9 +15,9 @@ import * as z from "zod/mini";
 import { contentMetaSchema } from "../apps/web/src/lib/content/content-schema";
 import {
   PREVIEW_DEV_ORIGIN,
-  UGC_BASE_STYLESHEET_PATH,
-  UGC_BOOT_PATH,
-  ugcSharedModulePath,
+  COMPONENT_BASE_STYLESHEET_PATH,
+  COMPONENT_BOOT_PATH,
+  componentSharedModulePath,
 } from "../apps/web/src/lib/content/preview-shell";
 import { previewControlsSchema } from "../apps/web/src/lib/preview-controls";
 import {
@@ -298,7 +298,7 @@ const checkPreviewControls = async (slugs: string[]) => {
   }
 };
 
-const SHARED_PREFIX = "ugc-shared:";
+const SHARED_PREFIX = "component-shared:";
 const RESOLVED_SHARED_PREFIX = `\0${SHARED_PREFIX}`;
 const requireFromWeb = createRequire(path.join(webRoot, "package.json"));
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/u;
@@ -326,14 +326,14 @@ const sharedModules = {
     id.startsWith(RESOLVED_SHARED_PREFIX)
       ? sharedModuleSource(id.slice(RESOLVED_SHARED_PREFIX.length))
       : null,
-  name: "uicapsule-ugc-shared",
+  name: "uicapsule-component-shared",
   resolveId: (source) => (source.startsWith(SHARED_PREFIX) ? `\0${source}` : null),
 } satisfies Plugin;
 
 const outName = (publicPath: string) =>
   publicPath.replace(/^\/previews\//u, "").replace(/\.js$/u, "");
 
-const buildUgcRuntime = async () => {
+const buildComponentRuntime = async () => {
   await build({
     base: "/previews/",
     build: {
@@ -344,17 +344,17 @@ const buildUgcRuntime = async () => {
       reportCompressedSize: false,
       rolldownOptions: {
         input: {
-          [outName(UGC_BOOT_PATH)]: path.join(webRoot, "src/lib/content/ugc-boot.ts"),
+          [outName(COMPONENT_BOOT_PATH)]: path.join(webRoot, "src/lib/content/component-boot.ts"),
           ...Object.fromEntries(
-            UGC_SHARED_MODULES.map((specifier) => [
-              outName(ugcSharedModulePath(specifier)),
+            COMPONENT_SHARED_MODULES.map((specifier) => [
+              outName(componentSharedModulePath(specifier)),
               `${SHARED_PREFIX}${specifier}`,
             ]),
           ),
         },
         onLog: quietLogs,
         output: {
-          chunkFileNames: "_ugc/chunks/[name]-[hash].js",
+          chunkFileNames: "_runtime/chunks/[name]-[hash].js",
           entryFileNames: "[name].js",
         },
         preserveEntrySignatures: "strict",
@@ -368,9 +368,12 @@ const buildUgcRuntime = async () => {
     root: webRoot,
   });
 
-  const empty = await mkdtemp(path.join(tmpdir(), "ugc-base-"));
+  const empty = await mkdtemp(path.join(tmpdir(), "component-base-"));
   const css = await compilePreviewStylesheet(empty, true);
-  await writeFile(path.join(outRoot, UGC_BASE_STYLESHEET_PATH.replace(/^\/previews\//u, "")), css);
+  await writeFile(
+    path.join(outRoot, COMPONENT_BASE_STYLESHEET_PATH.replace(/^\/previews\//u, "")),
+    css,
+  );
   await rm(empty, { force: true, recursive: true });
 };
 
@@ -424,7 +427,7 @@ const main = defineCommand({
     const slugs = await readLocalSlugs();
 
     if (args.dev) {
-      await buildUgcRuntime();
+      await buildComponentRuntime();
       await servePreviews(slugs);
       consola.info(
         `Serving ${slugs.length} previews at ${PREVIEW_DEV_ORIGIN} (restart to pick up a new content folder)`,
@@ -435,7 +438,7 @@ const main = defineCommand({
 
     await checkPreviewControls(slugs);
     await buildPreviews(slugs);
-    await buildUgcRuntime();
+    await buildComponentRuntime();
     consola.success(
       `Built ${slugs.length} previews in ${Math.round(performance.now() - started)}ms`,
     );

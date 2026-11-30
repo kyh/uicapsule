@@ -1,11 +1,6 @@
 import { defaultGitHubAuth, githubChannel } from "eve/channels/github";
 
-import {
-  buildRequestMessage,
-  isOwnerMention,
-  isReadyLabel,
-  READY_LABEL,
-} from "../lib/request-trigger";
+import { isOwnerMention } from "../lib/owner-mention";
 
 export default githubChannel({
   onComment: (ctx, comment) =>
@@ -17,17 +12,5 @@ export default githubChannel({
     })
       ? { auth: defaultGitHubAuth(ctx) }
       : null,
-  onIssue: (ctx, issue) =>
-    isReadyLabel({
-      action: issue.action,
-      issue: issue.raw,
-      repository: ctx.repository.fullName,
-      senderId: ctx.sender.id,
-    })
-      ? {
-          auth: defaultGitHubAuth(ctx),
-          context: [buildRequestMessage(issue.issueNumber)],
-          title: `Build #${issue.issueNumber} (${READY_LABEL})`,
-        }
-      : null,
+  onIssue: () => null,
 });

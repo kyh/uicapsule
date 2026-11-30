@@ -1,4 +1,4 @@
-import { CAPTURE_HTML_MAX, CAPTURE_SELECTOR_MAX } from "@repo/contract/request/request-schema";
+import { CAPTURE_HTML_MAX, CAPTURE_SELECTOR_MAX } from "@repo/contract/capture/capture-schema";
 
 const TRUNCATED = "\n<!-- truncated -->";
 

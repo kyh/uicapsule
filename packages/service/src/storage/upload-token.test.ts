@@ -6,7 +6,7 @@ import { signUploadGrant, verifyUploadGrant } from "./upload-token";
 const grant = {
   contentType: "text/javascript",
   expiresAt: 2000,
-  pathname: "ugc/u1/knob/0123456789abcdef/index.js",
+  pathname: "components/u1/knob/0123456789abcdef/index.js",
   size: 10,
 };
 

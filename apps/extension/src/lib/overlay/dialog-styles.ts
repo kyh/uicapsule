@@ -33,6 +33,7 @@ export const DIALOG_CSS = `
 .uic-inspector .field { display: flex; flex-direction: column; gap: 4px; }
 .uic-inspector .field input, .uic-inspector .field textarea { width: 100%; padding: 9px 12px; border: 1px solid transparent; border-radius: 10px; background: var(--uic-bg-2); color: var(--uic-fg); font: inherit; outline: none; transition: border-color 150ms, box-shadow 150ms; }
 .uic-inspector .field textarea { min-height: 84px; resize: vertical; }
+.uic-inspector .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .uic-inspector .field input::placeholder, .uic-inspector .field textarea::placeholder { color: var(--uic-fg-2); }
 .uic-inspector .field input:focus, .uic-inspector .field textarea:focus { border-color: var(--uic-accent); box-shadow: 0 0 0 3px var(--uic-accent-soft); }
 .uic-inspector .field[data-invalid] input, .uic-inspector .field[data-invalid] textarea { border-color: var(--uic-danger); }

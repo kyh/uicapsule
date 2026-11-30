@@ -239,7 +239,12 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
     const run = generation.current;
     updateFiling({ busy: "Saving…", problem: null });
 
-    const { draft, errors, ok } = await draftFor(fields, phase.picked, phase.references);
+    const { draft, errors, ok } = await draftFor(
+      fields,
+      phase.picked,
+      phase.references,
+      phase.session?.state === "signed-in",
+    );
 
     if (!ok) {
       updateFiling({ busy: null, errors });
@@ -265,10 +270,17 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
 
     URL.revokeObjectURL(phase.url);
     setPhase({ kind: "done" });
-    setToast({
-      text: "Ask your agent to build it, like “build my latest UICapsule bookmark”.",
-      title: "Saved to your account",
-    });
+    setToast(
+      saved.queue === "private"
+        ? {
+            text: "Build it from your queue, or ask your agent: “build my latest UICapsule capture”.",
+            title: "Saved to your queue",
+          }
+        : {
+            text: "If it's accepted, it's built into the gallery with your credit.",
+            title: "Sent to the build queue",
+          },
+    );
   };
 
   const back = () => {

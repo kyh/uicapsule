@@ -6,17 +6,21 @@
   "exports": {
     ".": "./src/index.ts",
     "./auth": "./src/auth/auth.ts",
-    "./bookmark/bookmark-service": "./src/bookmark/bookmark-service.ts",
-    "./request/github-attachment": "./src/request/github-attachment.ts",
-    "./request/github-upload": "./src/request/github-upload.ts",
+    "./build/agent-build": "./src/build/agent-build.ts",
+    "./capture/capture-service": "./src/capture/capture-service.ts",
+    "./github/github-upload": "./src/github/github-upload.ts",
     "./storage/upload": "./src/storage/upload.ts",
-    "./ugc/ugc-publish": "./src/ugc/ugc-publish.ts",
-    "./ugc/ugc-store": "./src/ugc/ugc-store.ts"
+    "./component/component-publish": "./src/component/component-publish.ts",
+    "./component/component-store": "./src/component/component-store.ts",
+    "./component/preview-key": "./src/component/preview-key.ts",
+    "./component/component-showcase": "./src/component/component-showcase.ts"
   },
   "scripts": {
     "clean": "git clean -xdf .cache .turbo node_modules",
     "delete-account": "dotenv -e ../../.env -- node --conditions=react-server --import tsx src/delete-account.ts",
     "delete-account:remote": "dotenv -e ../../.env.production.local -- node --conditions=react-server --import tsx src/delete-account.ts",
+    "set-role": "dotenv -e ../../.env -- node --conditions=react-server --import tsx src/set-role.ts",
+    "set-role:remote": "dotenv -e ../../.env.production.local -- node --conditions=react-server --import tsx src/set-role.ts",
     "sign-in-code": "dotenv -e ../../.env -- node --conditions=react-server --import tsx src/sign-in-code.ts",
     "test": "TURSO_DATABASE_URL=http://127.0.0.1:8080 node --conditions=react-server --import tsx --test 'src/**/*.test.ts'",
     "typecheck": "tsc --noEmit"
@@ -30,6 +34,7 @@
     "@repo/contract": "workspace:^",
     "@repo/db": "workspace:^",
     "@vercel/blob": "^2.9.0",
+    "@vercel/oidc": "^3.8.10",
     "better-auth": "catalog:",
     "drizzle-orm": "catalog:",
     "server-only": "^0.0.1",

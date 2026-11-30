@@ -2,7 +2,7 @@ import type { SandboxNetworkPolicy } from "eve/sandbox";
 import { createSign } from "node:crypto";
 import { z } from "zod";
 
-import { REQUEST_REPOSITORY } from "./request-trigger";
+import { AGENT_REPOSITORY } from "./owner-mention";
 
 const API = "https://api.github.com";
 
@@ -75,10 +75,10 @@ export const mintRepositoryToken = async () => {
     privateKey: env.GITHUB_APP_PRIVATE_KEY,
   });
 
-  const [, repo] = REQUEST_REPOSITORY.split("/");
+  const [, repo] = AGENT_REPOSITORY.split("/");
 
   const installation = installationSchema.parse(
-    await githubFetch(`/repos/${REQUEST_REPOSITORY}/installation`, { jwt, method: "GET" }),
+    await githubFetch(`/repos/${AGENT_REPOSITORY}/installation`, { jwt, method: "GET" }),
   );
 
   const access = accessTokenSchema.parse(

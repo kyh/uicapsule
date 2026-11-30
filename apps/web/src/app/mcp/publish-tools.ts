@@ -4,23 +4,24 @@ import {
   createUploadSchema,
   handleSchema,
   publishSchema,
-  ugcSlugSchema,
-  unpublishSchema,
-} from "@repo/contract/ugc/ugc-schema";
-import { canonicalOrigin } from "@repo/service/auth";
+  componentSlugSchema,
+  componentRefSchema,
+  setVisibilitySchema,
+} from "@repo/contract/component/component-schema";
 import {
   createUploads,
   listPublished,
   publishBuild,
+  changeVisibility,
   startBuild,
+  submitComponent,
   unpublish,
-} from "@repo/service/ugc/ugc-publish";
-import type { Publisher } from "@repo/service/ugc/ugc-publish";
-import { claimUsername } from "@repo/service/ugc/ugc-store";
+} from "@repo/service/component/component-publish";
+import type { Publisher } from "@repo/service/component/component-publish";
+import { claimUsername } from "@repo/service/component/component-store";
 import { z } from "zod";
 
 import { SIGN_IN_NOTE, bundleRules, uploadCommand } from "@/lib/agent/mcp-publish";
-import { ugcPreviewFrameSrc } from "@/lib/preview-protocol";
 
 const writes = { annotations: { destructiveHint: false, openWorldHint: false } };
 
@@ -44,21 +45,14 @@ const withUsername = async (publisher: Publisher, username: string | undefined) 
   return { ...publisher, username: claimed };
 };
 
-const previewOrigin = () => {
-  const url = process.env.NEXT_PUBLIC_PREVIEW_URL;
-
-  return url === undefined || url === "" ? canonicalOrigin() : url;
-};
-
-const previewUrl = (handle: string, slug: string) =>
-  ugcPreviewFrameSrc(handle, slug, previewOrigin());
-
 /** The publishing tools, named so the route can tell a call to one before it reads a token. */
 export const PUBLISH_TOOL_NAMES = [
   "get_upload_urls",
   "list_my_components",
   "publish_component",
+  "set_component_visibility",
   "start_publish",
+  "submit_component",
   "unpublish_component",
 ] as const;
 
@@ -97,33 +91,22 @@ export const publishTools = (signedIn: Publisher | null) => {
       .meta(
         mcp.tool({
           annotations: { destructiveHint: false, openWorldHint: false, readOnlyHint: true },
-          description: `${SIGN_IN_NOTE} List the components this account has published, newest first.`,
+          description: `${SIGN_IN_NOTE} List this account's content components, newest first, with each one's visibility, review status and preview URL (a private one's URL carries its key).`,
           title: "List my components",
         }),
       )
-      .handler(async () => {
-        const components = await listPublished(account());
-
-        return components.map((component) => ({
-          ...component,
-          previewUrl: previewUrl(component.handle, component.slug),
-        }));
-      }),
+      .handler(async () => await listPublished(account())),
 
     publish_component: os
       .meta(
         mcp.tool({
           annotations: { destructiveHint: true, idempotentHint: true, openWorldHint: false },
-          description: `${SIGN_IN_NOTE} Make an uploaded build the live version of the slug, creating the component on its first publish. It replaces the slug's previous build, which stays stored but no longer shows.`,
+          description: `${SIGN_IN_NOTE} Make an uploaded build the live version of the slug, creating the component, private, on its first publish. It replaces the slug's previous build, which stays stored but no longer shows. Pass the capture id when you built it from one of the user's captures.`,
           title: "Publish component",
         }),
       )
       .input(publishSchema)
-      .handler(async ({ input }) => {
-        const component = await publishBuild(account(), input);
-
-        return { ...component, previewUrl: previewUrl(component.handle, component.slug) };
-      }),
+      .handler(async ({ input }) => await publishBuild(account(), input)),
 
     start_publish: os
       .meta(
@@ -135,7 +118,7 @@ export const publishTools = (signedIn: Publisher | null) => {
       )
       .input(
         z.object({
-          slug: ugcSlugSchema.describe(
+          slug: componentSlugSchema.describe(
             'The component\'s slug under /u/<username>/, e.g. "rotary-knob". Publishing an existing slug again replaces its build.',
           ),
           username: handleSchema
@@ -160,7 +143,31 @@ export const publishTools = (signedIn: Publisher | null) => {
           title: "Unpublish component",
         }),
       )
-      .input(unpublishSchema)
+      .input(componentRefSchema)
       .handler(async ({ input }) => await unpublish(account(), input.slug)),
+
+    set_component_visibility: os
+      .meta(
+        mcp.tool({
+          ...writes,
+          description: `${SIGN_IN_NOTE} Make a component public, listed on the user's profile, or private, reachable only by its keyed preview link. Making it private withdraws it from the gallery. Only when the user asks.`,
+          title: "Set component visibility",
+        }),
+      )
+      .input(setVisibilitySchema)
+      .handler(
+        async ({ input }) => await changeVisibility(account(), input.slug, input.visibility),
+      ),
+
+    submit_component: os
+      .meta(
+        mcp.tool({
+          ...writes,
+          description: `${SIGN_IN_NOTE} Ask for a public component to be featured in the gallery. An admin reviews it; list_my_components shows the answer. Only when the user asks.`,
+          title: "Submit component",
+        }),
+      )
+      .input(componentRefSchema)
+      .handler(async ({ input }) => await submitComponent(account(), input.slug)),
   };
 };

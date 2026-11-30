@@ -1,11 +1,11 @@
 import "server-only";
 import { db } from "@repo/db/drizzle-client";
-import { handleSchema } from "@repo/contract/ugc/ugc-schema";
+import { handleSchema } from "@repo/contract/component/component-schema";
 import { betterAuth } from "better-auth";
 import type { BaseURLConfig } from "better-auth";
 // WARNING: keep the relations-v2 entry; the default adapter reads db._.fullSchema, which drizzle 1.0 removed.
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
-import { bearer, emailOTP, jwt, username } from "better-auth/plugins";
+import { admin, bearer, emailOTP, jwt, username } from "better-auth/plugins";
 import { cimd } from "@better-auth/cimd";
 import { fetchClientMetadataResource } from "@better-auth/cimd/node";
 import { mcp } from "@better-auth/mcp";
@@ -94,6 +94,7 @@ export const auth = betterAuth({
   hooks: { before: guardSignInCodes(signInCodeMode) },
   plugins: [
     emailOTP({ sendVerificationOTP: signInCodeSenderOf(signInCodeMode) }),
+    admin(),
     bearer(),
     jwt({ disableSettingJwtHeader: true, jwt: { issuer: AUTH_ISSUER } }),
     mcp({
