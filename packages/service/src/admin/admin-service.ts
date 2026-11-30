@@ -9,7 +9,6 @@ import { findCapture, listPublicQueue, saveBuild } from "../capture/capture-stor
 import { queuedView } from "../capture/capture-view";
 import { findSubmission, listSubmissions, reviewSubmission } from "../component/component-store";
 import type { SubmissionRecord } from "../component/component-store";
-import { revalidateFeatured } from "../component/component-showcase";
 import { previewUrl } from "../component/preview-key";
 
 const publicCapture = async (id: string) => {
@@ -102,7 +101,6 @@ export const review = async (input: ReviewInput) => {
       : { cover: record.submission.cover, feedback: input.feedback, status: "rejected" },
   );
 
-  revalidateFeatured();
   const updated = await findSubmission(input.componentId);
 
   if (!updated) {

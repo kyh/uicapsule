@@ -37,7 +37,6 @@
     "@vercel/oidc": "^3.8.10",
     "better-auth": "catalog:",
     "drizzle-orm": "catalog:",
-    "next": "catalog:",
     "server-only": "^0.0.1",
     "zod": "catalog:"
   },

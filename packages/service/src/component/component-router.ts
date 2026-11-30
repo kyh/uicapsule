@@ -26,16 +26,21 @@ export const componentRouter = {
     async ({ context, input }) => await publishBuild(context.session.user, input),
   ),
 
-  setVisibility: authed.setVisibility.handler(
-    async ({ context, input }) =>
-      await changeVisibility(context.session.user, input.slug, input.visibility),
-  ),
+  setVisibility: authed.setVisibility.handler(async ({ context, input }) => {
+    const changed = await changeVisibility(context.session.user, input.slug, input.visibility);
+    context.featuredChanged();
+
+    return changed;
+  }),
 
   submit: authed.submit.handler(
     async ({ context, input }) => await submitComponent(context.session.user, input.slug),
   ),
 
-  unpublish: authed.unpublish.handler(
-    async ({ context, input }) => await unpublish(context.session.user, input.slug),
-  ),
+  unpublish: authed.unpublish.handler(async ({ context, input }) => {
+    const removed = await unpublish(context.session.user, input.slug);
+    context.featuredChanged();
+
+    return removed;
+  }),
 };

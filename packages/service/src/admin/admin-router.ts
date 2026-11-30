@@ -10,7 +10,12 @@ export const adminRouter = {
 
   queue: admin.queue.handler(async ({ input }) => await listQueue(input.status)),
 
-  review: admin.review.handler(async ({ input }) => await review(input)),
+  review: admin.review.handler(async ({ context, input }) => {
+    const reviewed = await review(input);
+    context.featuredChanged();
+
+    return reviewed;
+  }),
 
   submissions: admin.submissions.handler(async ({ input }) => await listReview(input.status)),
 };

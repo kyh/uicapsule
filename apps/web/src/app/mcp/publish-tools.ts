@@ -22,6 +22,7 @@ import { claimUsername } from "@repo/service/component/component-store";
 import { z } from "zod";
 
 import { SIGN_IN_NOTE, bundleRules, uploadCommand } from "@/lib/agent/mcp-publish";
+import { revalidateFeatured } from "@/lib/content/content-data";
 
 const writes = { annotations: { destructiveHint: false, openWorldHint: false } };
 
@@ -144,7 +145,12 @@ export const publishTools = (signedIn: Publisher | null) => {
         }),
       )
       .input(componentRefSchema)
-      .handler(async ({ input }) => await unpublish(account(), input.slug)),
+      .handler(async ({ input }) => {
+        const removed = await unpublish(account(), input.slug);
+        revalidateFeatured();
+
+        return removed;
+      }),
 
     set_component_visibility: os
       .meta(
@@ -155,9 +161,12 @@ export const publishTools = (signedIn: Publisher | null) => {
         }),
       )
       .input(setVisibilitySchema)
-      .handler(
-        async ({ input }) => await changeVisibility(account(), input.slug, input.visibility),
-      ),
+      .handler(async ({ input }) => {
+        const changed = await changeVisibility(account(), input.slug, input.visibility);
+        revalidateFeatured();
+
+        return changed;
+      }),
 
     submit_component: os
       .meta(

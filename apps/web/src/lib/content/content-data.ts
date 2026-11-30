@@ -1,5 +1,5 @@
-import { FEATURED_CACHE_TAG, featuredComponents } from "@repo/service/component/component-showcase";
-import { cacheLife, cacheTag } from "next/cache";
+import { featuredComponents } from "@repo/service/component/component-showcase";
+import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 
 import { resolveCover } from "../assets";
 import { siteConfig } from "../site-config";
@@ -48,6 +48,13 @@ const getCuratedCards = async () => {
     slug: component.slug,
     tags: component.tags,
   }));
+};
+
+const FEATURED_CACHE_TAG = "featured-components";
+
+/** Expires every cached read of the featured list, so the gallery reflects a change on its next request. */
+export const revalidateFeatured = () => {
+  revalidateTag(FEATURED_CACHE_TAG, { expire: 0 });
 };
 
 const getFeatured = async () => {

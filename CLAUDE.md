@@ -35,8 +35,11 @@ with no zod schema is `.output(type<T>())`, `T` written in the contract: compile
 missing or mistyped. Implementer-level `.use` runs before input validation (anonymous →
 UNAUTHORIZED); procedure-level `.use` runs after. Feature routers stay plain objects —
 `os.<f>.router()` re-applies implementer middleware, so it would run twice. `requireSession`
-looks the session up itself, so `createORPCContext` carries only headers and public procedures
-never touch the database. Clients type against `ContractClient` / `RouterInputs` /
+looks the session up itself, so `createORPCContext` carries only headers and a `featuredChanged`
+callback, and public procedures never touch the database. `@repo/service` never imports Next: the
+route passes `revalidateFeatured` (`lib/content/content-data.ts`) as that callback, and the
+procedures that can change what the gallery features (review, visibility, unpublish) call it, as
+do the matching `/mcp` tools. Clients type against `ContractClient` / `RouterInputs` /
 `RouterOutputs` and import schemas from `@repo/contract`; only server code (the route handlers
 under `apps/web/src/app/api`, `mcp`, `.well-known`, and `preview-frame/u/[user]/[slug]`,
 which reads published components through `@repo/service/component/component-store`) imports `@repo/service`. Layout follows oRPC's Hybrid monorepo
