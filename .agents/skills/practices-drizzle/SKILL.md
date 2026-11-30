@@ -17,7 +17,7 @@ How this repo does it, and the public guide each choice follows. Each row is a c
 | --- | --- | --- |
 | **Migrations option 2: codebase first, push.** The TypeScript schema is the source of truth and `drizzle-kit push` applies it. No migration files exist. | `packages/db/src/drizzle-schema-auth.ts`, `pnpm db:push` | [Migrations](https://orm.drizzle.team/docs/migrations) |
 | A production push prints its plan first (`push --explain`, a dry run) and applies only after a typed `yes`. | `packages/db` `push:remote` | [drizzle-kit push](https://orm.drizzle.team/docs/drizzle-kit-push) |
-| CI pushes to an empty database, then proves a second push would change nothing. Push has no history to diff, so idempotence is the check. | `packages/db/src/check-push.ts`, `.github/workflows/ci.yml` | [drizzle-kit push](https://orm.drizzle.team/docs/drizzle-kit-push) |
+| CI pushes to an empty database, then proves a second push would change nothing. Push has no history to diff, so idempotence is the check. The check is the documented dry run (`explain`), called through the `push` function the package exports from `drizzle-kit/cli`; the page documents the flag, the export rests on the package's own types. | `packages/db/src/check-push.ts`, `.github/workflows/ci.yml` | [drizzle-kit push](https://orm.drizzle.team/docs/drizzle-kit-push) |
 | `drizzle.config.ts` uses `dialect: "turso"` and refuses to load without `TURSO_DATABASE_URL`. | `packages/db/drizzle.config.ts` | [drizzle-kit push](https://orm.drizzle.team/docs/drizzle-kit-push) |
 
 ## Connection

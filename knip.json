@@ -7,8 +7,7 @@
   "workspaces": {
     ".": {
       "entry": ["scripts/*.ts"],
-      "project": ["scripts/**/*.{ts,css}", "*.ts"],
-      "ignore": ["scripts/templates/**"],
+      "project": ["scripts/**/*.{ts,css}", "!scripts/templates/**", "*.ts"],
       "ignoreDependencies": ["@types/react", "lucide-react"]
     },
     "apps/extension": {

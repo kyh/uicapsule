@@ -16,7 +16,7 @@ const noService = {
 };
 
 const noNode = {
-  group: ["node:*"],
+  regex: "^node:",
   message: "@repo/contract ships to browsers. Node built-ins belong in @repo/service.",
 };
 

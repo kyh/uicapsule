@@ -24,7 +24,7 @@ A session starts when the owner labels an issue `ready`. Its context names the i
 1. Read the issue with `gh issue view <n> --json number,title,body,author,url,labels`.
 2. Load the `build-requests` skill and follow it for that one issue, in its "Running as the eve
    agent" section. It sends you through the `build-content` and `cover-video` skills. You already
-   have `AGENTS.md`, the one instruction file.
+   have the root `AGENTS.md`; read `content/AGENTS.md` before you write a component.
 
 ## When the owner comments
 

@@ -672,7 +672,7 @@ export const Formation = ({
       box.h = 0;
     };
     // oxlint-disable-next-line react/rule-suppression -- the component reads its engine refs during render by design; letting the compiler in surfaces ~20 refs/immutability errors that need a state-model rewrite, not a deps fix
-    // oxlint-disable-next-line react/exhaustive-deps -- this suppression is what opts the component out of the compiler, for the reason on the line above
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cards, n, S]);
 
   useEffect(() => {

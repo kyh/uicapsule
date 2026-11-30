@@ -22,7 +22,7 @@
   because `preview.tsx` ships in the registry item and zip where nothing injects values.
   `typecheck:content` holds it to `ControlValues<typeof controls>` and to rendering with no
   props, each select default to its options and each color default to `#…`
-  (`lib/preview-controls.ts`); `build:previews` loads every `controls` export through Vite's SSR
+  (`apps/web/src/lib/preview-controls.ts`); `build:previews` loads every `controls` export through Vite's SSR
   runner and fails on any `previewControlsSchema` rejects (strict objects, so a misspelled
   field fails too; `key`, `ref` and `Object.prototype` names are not control names), or on a
   preview that can't load in Node, naming the slug: browser globals at module scope would crash
@@ -44,7 +44,7 @@
   anti-slop rules), and components grouped by category with domain-specific ones. Keep that
   section order so entries compare side by side; everything else, chrome included, is the
   system's. Template edits reach only systems scaffolded afterwards. Like `pages`, the gallery card shows a badge
-  (`elementBadge` in `content-categories.ts`) instead of an index number. Its cover is a 12–15s trailer
+  (`elementBadge` in `apps/web/src/lib/content/content-categories.ts`) instead of an index number. Its cover is a 12–15s trailer
   of the real page, not a scroll, with no overlay text and a camera grammar and re-skin no other
   system's trailer uses: `cover-video` skill, `trailer/shots/<slug>.js`.
 - `meta.json` carries provenance: `addedAt` (required, stamped by `new:content`, drives

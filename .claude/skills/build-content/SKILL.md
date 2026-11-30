@@ -22,9 +22,9 @@ If invoked without a component idea, don't ask an open-ended "what do you want?"
 come up with strong candidates and let the user pick (AskUserQuestion, with an Other
 escape hatch).
 
-Judge every candidate against the **Content Curation Philosophy** in the repo
-AGENTS.md — outside-the-web imports, intersection-not-category, state readable from
-motion alone.
+Judge every candidate against the **Content Curation Philosophy** in
+`content/AGENTS.md` — outside-the-web imports, intersection-not-category, state readable
+from motion alone.
 
 Process: survey what already exists (`git ls-files content/ | cut -d/ -f2 | sort -u`
 plus open PR titles via `gh pr list`) so pitches don't collide with shipped or
