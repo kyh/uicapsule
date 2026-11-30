@@ -1,3 +1,16 @@
+import type {
+  BreadcrumbList,
+  CollectionPage,
+  Graph,
+  Organization,
+  QuantitativeValue,
+  SoftwareApplication,
+  SoftwareSourceCode,
+  VideoObject,
+  WebPage,
+  WebSite,
+} from "schema-dts";
+
 import { siteConfig } from "@/lib/site-config";
 
 import { absoluteUrl } from "./markdown";
@@ -7,27 +20,12 @@ import type { ContentComponentSummary } from "@/lib/content/content-schema";
 import type { SocialVideo } from "@/lib/content/social-video";
 import type { ProsePage } from "./site-pages";
 
-/**
- * A JSON-LD document: plain JSON, no wider than JSON actually is. `undefined`
- * is included because `JSON.stringify` drops those properties, which is how an
- * optional field (a component with no description) is left out.
- */
-export type JsonLdValue =
-  | string
-  | number
-  | boolean
-  | null
-  | undefined
-  | JsonLdValue[]
-  | { [key: string]: JsonLdValue };
-
-export interface JsonLdNode {
-  [key: string]: JsonLdValue;
-}
-
 const ORGANIZATION_ID = `${siteConfig.url}/#organization`;
 const WEBSITE_ID = `${siteConfig.url}/#website`;
 const APPLICATION_ID = `${siteConfig.url}/#application`;
+
+const pixels = (value: number) =>
+  ({ "@type": "QuantitativeValue", unitCode: "E37", value }) satisfies QuantitativeValue;
 
 const buildOrganization = () =>
   ({
@@ -59,14 +57,14 @@ const buildOrganization = () =>
     },
     logo: {
       "@type": "ImageObject",
-      height: 96,
+      height: pixels(96),
       url: `${siteConfig.url}/favicon/favicon-96x96.png`,
-      width: 96,
+      width: pixels(96),
     },
     name: siteConfig.name,
     sameAs: siteConfig.sameAs,
     url: siteConfig.url,
-  }) satisfies JsonLdNode;
+  }) satisfies Organization;
 
 const buildWebSite = () =>
   ({
@@ -77,7 +75,7 @@ const buildWebSite = () =>
     name: siteConfig.name,
     publisher: { "@id": ORGANIZATION_ID },
     url: siteConfig.url,
-  }) satisfies JsonLdNode;
+  }) satisfies WebSite;
 
 const buildSoftwareApplication = (componentCount: number) =>
   ({
@@ -85,7 +83,6 @@ const buildSoftwareApplication = (componentCount: number) =>
     "@type": "SoftwareApplication",
     applicationCategory: "DeveloperApplication",
     applicationSubCategory: "UI component library",
-    codeRepository: siteConfig.repository,
     description: siteSummary,
     featureList: [
       `${componentCount} live, self-contained React components`,
@@ -106,12 +103,12 @@ const buildSoftwareApplication = (componentCount: number) =>
     publisher: { "@id": ORGANIZATION_ID },
     softwareRequirements: "React 19, Tailwind CSS 4",
     url: siteConfig.url,
-  }) satisfies JsonLdNode;
+  }) satisfies SoftwareApplication;
 
 const componentUrl = (slug: string) => absoluteUrl(`/ui/${slug}`);
 
-const buildCollectionPage = (components: ContentComponentSummary[]) =>
-  ({
+const buildCollectionPage = (components: ContentComponentSummary[], video?: SocialVideo) => {
+  const page = {
     "@id": `${siteConfig.url}/#webpage`,
     "@type": "CollectionPage",
     about: { "@id": APPLICATION_ID },
@@ -130,7 +127,12 @@ const buildCollectionPage = (components: ContentComponentSummary[]) =>
     },
     name: `${siteConfig.name} — ${siteConfig.description}`,
     url: siteConfig.url,
-  }) satisfies JsonLdNode;
+  } satisfies CollectionPage;
+
+  return video
+    ? ({ ...page, video: { "@id": `${siteConfig.url}/#video` } } satisfies CollectionPage)
+    : page;
+};
 
 const isoDuration = (seconds: number) => `PT${Math.max(1, Math.round(seconds))}S`;
 
@@ -142,13 +144,13 @@ const buildVideoObject = (video: SocialVideo, pageUrl: string) =>
     description: video.description,
     duration: isoDuration(video.duration),
     encodingFormat: "video/mp4",
-    height: video.height,
+    height: pixels(video.height),
     name: video.name,
     publisher: { "@id": ORGANIZATION_ID },
     thumbnailUrl: video.thumbnailUrl,
     uploadDate: video.uploadDate,
-    width: video.width,
-  }) satisfies JsonLdNode;
+    width: pixels(video.width),
+  }) satisfies VideoObject;
 
 /**
  * The home page's graph. Its `Organization` is the identity every node in every
@@ -160,32 +162,27 @@ const buildVideoObject = (video: SocialVideo, pageUrl: string) =>
  * free, MIT, no account, installable through the shadcn CLI. A video's
  * `duration` is ISO 8601 whole seconds, never `PT0S`.
  */
-export const buildHomeGraph = (components: ContentComponentSummary[], video?: SocialVideo) => {
-  const page: JsonLdNode = buildCollectionPage(components);
-
-  const graph: JsonLdNode[] = [
-    buildOrganization(),
-    buildWebSite(),
-    buildSoftwareApplication(components.length),
-    page,
-  ];
-
-  if (video) {
-    page.video = { "@id": `${siteConfig.url}/#video` };
-    graph.push(buildVideoObject(video, `${siteConfig.url}/`));
-  }
-
-  return { "@context": "https://schema.org", "@graph": graph } satisfies JsonLdNode;
-};
-
-const buildSoftwareSourceCode = (component: ContentComponentSummary) =>
+export const buildHomeGraph = (components: ContentComponentSummary[], video?: SocialVideo) =>
   ({
+    "@context": "https://schema.org",
+    "@graph": [
+      buildOrganization(),
+      buildWebSite(),
+      buildSoftwareApplication(components.length),
+      buildCollectionPage(components, video),
+      ...(video ? [buildVideoObject(video, `${siteConfig.url}/`)] : []),
+    ],
+  }) satisfies Graph;
+
+const buildSoftwareSourceCode = (component: ContentComponentSummary, video?: SocialVideo) => {
+  const source = {
     "@id": `${componentUrl(component.slug)}#component`,
     "@type": "SoftwareSourceCode",
     author: (
       component.authors ?? [{ name: siteConfig.author.name, url: siteConfig.author.url }]
     ).map((author) => ({ "@type": "Person", name: author.name, url: author.url })),
     codeRepository: siteConfig.repository,
+    dateCreated: component.addedAt,
     description: component.description,
     isAccessibleForFree: true,
     isPartOf: { "@id": WEBSITE_ID },
@@ -196,7 +193,16 @@ const buildSoftwareSourceCode = (component: ContentComponentSummary) =>
     publisher: { "@id": ORGANIZATION_ID },
     runtimePlatform: "React",
     url: componentUrl(component.slug),
-  }) satisfies JsonLdNode;
+  } satisfies SoftwareSourceCode;
+
+  return video
+    ? ({
+        ...source,
+        image: video.thumbnailUrl,
+        video: { "@id": `${componentUrl(component.slug)}#video` },
+      } satisfies SoftwareSourceCode)
+    : source;
+};
 
 const buildComponentBreadcrumb = (component: ContentComponentSummary) =>
   ({
@@ -210,25 +216,19 @@ const buildComponentBreadcrumb = (component: ContentComponentSummary) =>
         position: 2,
       },
     ],
-  }) satisfies JsonLdNode;
+  }) satisfies BreadcrumbList;
 
 /** With a video, the source code points at its cover as `video` and `image`. */
-export const buildComponentGraph = (component: ContentComponentSummary, video?: SocialVideo) => {
-  const source: JsonLdNode = {
-    ...buildSoftwareSourceCode(component),
-    dateCreated: component.addedAt,
-  };
-
-  const graph: JsonLdNode[] = [buildOrganization(), source, buildComponentBreadcrumb(component)];
-
-  if (video) {
-    source.image = video.thumbnailUrl;
-    source.video = { "@id": `${componentUrl(component.slug)}#video` };
-    graph.push(buildVideoObject(video, componentUrl(component.slug)));
-  }
-
-  return { "@context": "https://schema.org", "@graph": graph } satisfies JsonLdNode;
-};
+export const buildComponentGraph = (component: ContentComponentSummary, video?: SocialVideo) =>
+  ({
+    "@context": "https://schema.org",
+    "@graph": [
+      buildOrganization(),
+      buildSoftwareSourceCode(component, video),
+      buildComponentBreadcrumb(component),
+      ...(video ? [buildVideoObject(video, componentUrl(component.slug))] : []),
+    ],
+  }) satisfies Graph;
 
 const buildWebPage = (page: ProsePage) =>
   ({
@@ -241,18 +241,17 @@ const buildWebPage = (page: ProsePage) =>
     isPartOf: { "@id": WEBSITE_ID },
     name: page.title,
     url: absoluteUrl(page.path),
-  }) satisfies JsonLdNode;
+  }) satisfies WebPage;
 
 export const buildProsePageGraph = (page: ProsePage) =>
   ({
     "@context": "https://schema.org",
     "@graph": [buildOrganization(), buildWebPage(page)],
-  }) satisfies JsonLdNode;
+  }) satisfies Graph;
 
 /**
  * `JSON.stringify` output is dropped into a `<script>` body, so any `<` that
  * could start a `</script>` has to be escaped. `<` is valid inside a JSON
  * string and parses back to `<`.
  */
-export const serializeJsonLd = (node: JsonLdNode) =>
-  JSON.stringify(node).replaceAll("<", "\\u003c");
+export const serializeJsonLd = (node: Graph) => JSON.stringify(node).replaceAll("<", "\\u003c");

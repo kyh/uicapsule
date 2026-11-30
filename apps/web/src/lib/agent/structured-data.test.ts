@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
+import type { Graph } from "schema-dts";
 import { z } from "zod";
 
 import { privacyPage, termsPage } from "./site-pages";
@@ -10,29 +11,36 @@ import {
   serializeJsonLd,
 } from "./structured-data";
 
-import type { JsonLdNode, JsonLdValue } from "./structured-data";
-
 import type { ContentComponentSummary } from "@/lib/content/content-schema";
 import type { SocialVideo } from "@/lib/content/social-video";
 
-const asNode = (value: JsonLdValue | undefined) => {
+const documentSchema = z.object({
+  "@context": z.string(),
+  "@graph": z.array(z.record(z.string(), z.json())),
+});
+
+type Json = z.infer<typeof documentSchema>["@graph"][number][string];
+
+const read = (graph: Graph) => documentSchema.parse(JSON.parse(serializeJsonLd(graph)));
+
+const asNode = (value: Json | undefined) => {
   assert.ok(value instanceof Object && !Array.isArray(value), "expected a JSON-LD node");
 
   return value;
 };
 
-const asText = (value: JsonLdValue | undefined) => z.string().parse(value);
+const asText = (value: Json | undefined) => z.string().parse(value);
 
-const asList = (value: JsonLdValue | undefined) => {
+const asList = (value: Json | undefined) => {
   assert.ok(Array.isArray(value), "expected a list");
 
   return value;
 };
 
-const nodeOf = (graph: { "@graph": JsonLdNode[] }, type: string) =>
-  asNode(graph["@graph"].find((node) => node["@type"] === type));
+const nodeOf = (graph: Graph, type: string) =>
+  asNode(read(graph)["@graph"].find((node) => node["@type"] === type));
 
-const typesOf = (graph: { "@graph": JsonLdNode[] }) => graph["@graph"].map((node) => node["@type"]);
+const typesOf = (graph: Graph) => read(graph)["@graph"].map((node) => node["@type"]);
 
 const withDescription: ContentComponentSummary = {
   addedAt: "2026-01-02",
@@ -105,9 +113,10 @@ describe("buildHomeGraph", () => {
   const page = nodeOf(graph, "CollectionPage");
 
   test("declares the schema.org context once, at the root", () => {
-    assert.equal(graph["@context"], "https://schema.org");
+    const document = read(graph);
+    assert.equal(document["@context"], "https://schema.org");
 
-    for (const node of graph["@graph"]) {
+    for (const node of document["@graph"]) {
       assert.ok(!Object.keys(node).includes("@context"), 'should not contain "@context"');
     }
   });
@@ -209,7 +218,13 @@ describe("graphs with a video", () => {
     assert.equal(node.uploadDate, "2026-09-08");
     assert.equal(node.duration, "PT13S");
     assert.equal(node.encodingFormat, "video/mp4");
-    assert.deepEqual([node.width, node.height], [1600, 900]);
+    assert.deepEqual(
+      [node.width, node.height],
+      [
+        { "@type": "QuantitativeValue", unitCode: "E37", value: 1600 },
+        { "@type": "QuantitativeValue", unitCode: "E37", value: 900 },
+      ],
+    );
   });
 
   test("rounds the duration to whole seconds and never says zero", () => {
@@ -282,9 +297,14 @@ describe("serializeJsonLd", () => {
   });
 
   test("escapes < so a value can never close the script tag", () => {
-    const serialized = serializeJsonLd({ name: "</script><img src=x onerror=alert(1)>" });
+    const hostile = {
+      "@context": "https://schema.org",
+      "@graph": [{ "@type": "Thing", name: "</script><img src=x onerror=alert(1)>" }],
+    } satisfies Graph;
+
+    const serialized = serializeJsonLd(hostile);
     assert.ok(!serialized.includes("</script>"), 'should not contain "</script>"');
     assert.ok(serialized.includes("\\u003c"), 'should contain "\\\\u003c"');
-    assert.deepEqual(JSON.parse(serialized), { name: "</script><img src=x onerror=alert(1)>" });
+    assert.deepEqual(JSON.parse(serialized), hostile);
   });
 });

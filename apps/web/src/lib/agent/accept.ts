@@ -1,146 +1,31 @@
-const PRODUCED_MEDIA_TYPES = ["text/html", "text/markdown"] as const;
+import Negotiator from "negotiator";
 
-type ProducedMediaType = (typeof PRODUCED_MEDIA_TYPES)[number];
+const REPRESENTATIONS = [
+  { mediaType: "text/html", offer: "text/html;charset=utf-8" },
+  { mediaType: "text/markdown", offer: "text/markdown;charset=utf-8" },
+] as const;
+
+const OFFERS = REPRESENTATIONS.map(({ offer }) => offer);
 
 export const MARKDOWN_CONTENT_TYPE = "text/markdown; charset=utf-8";
 
-interface AcceptEntry {
-  range: string;
-  quality: number;
-  specificity: number;
-  position: number;
-}
-
-const parseQuality = (parameters: string[]) => {
-  for (const parameter of parameters) {
-    const [name, value] = parameter.split("=").map((part) => part.trim());
-
-    if (name?.toLowerCase() !== "q") {
-      continue;
-    }
-
-    const parsed = Number(value);
-
-    if (Number.isNaN(parsed)) {
-      continue;
-    }
-
-    return Math.max(0, Math.min(1, parsed));
-  }
-
-  return 1;
-};
-
-const specificityOf = (range: string) => {
-  if (range === "*/*") {
-    return 0;
-  }
-
-  if (range.endsWith("/*")) {
-    return 1;
-  }
-
-  return 2;
-};
-
-const parseAcceptHeader = (header: string) =>
-  header
-    .split(",")
-    .map((raw, position) => {
-      const parts = raw
-        .trim()
-        .split(";")
-        .map((part) => part.trim());
-
-      const range = (parts[0] ?? "").toLowerCase();
-
-      return {
-        position,
-        quality: parseQuality(parts.slice(1)),
-        range,
-        specificity: specificityOf(range),
-      };
-    })
-    .filter((entry) => entry.range.includes("/"));
-
-const rangeMatches = (range: string, candidate: string) => {
-  if (range === "*/*") {
-    return true;
-  }
-
-  if (range.endsWith("/*")) {
-    return candidate.startsWith(range.slice(0, -1));
-  }
-
-  return range === candidate;
-};
-
-const bestMatchFor = (entries: AcceptEntry[], candidate: string) => {
-  let best: AcceptEntry | null = null;
-
-  for (const entry of entries) {
-    if (!rangeMatches(entry.range, candidate)) {
-      continue;
-    }
-
-    if (
-      best === null ||
-      entry.specificity > best.specificity ||
-      (entry.specificity === best.specificity && entry.position < best.position)
-    ) {
-      best = entry;
-    }
-  }
-
-  return best;
-};
-
 /**
- * RFC 9110 §12.5.1 Accept negotiation, narrowed to the two representations this
- * site produces. Implements the acceptmarkdown.com contract:
- * <https://acceptmarkdown.com/recipes/nextjs>
- *
- * Picks the representation to serve, or `null` when the client accepts nothing
- * this site produces — the one case that warrants a 406. A missing, empty or
- * unparseable header means "no constraint", not "nothing works", so it falls
- * back to HTML rather than erroring.
- *
- * Pure and framework-free on purpose — `src/proxy.ts` is the only caller, and
- * proxy code cannot be exercised in a unit test.
+ * RFC 9110 §12.5.1 proactive negotiation between the HTML and Markdown representations of a page,
+ * the acceptmarkdown.com contract: the most specific matching range sets each one's weight, and a
+ * tie goes to the more specific range, then to the client's order, then to HTML. `null` means the
+ * header rules out both, the one case for a 406. No header, or one holding no media range at all,
+ * states no constraint and gets HTML.
  */
-export const negotiateMediaType = (header: string | null) => {
-  if (header === null || header.trim() === "") {
-    return "text/html";
+export const negotiateMediaType = (accept: string | null) => {
+  if (accept?.includes("/") !== true) {
+    return REPRESENTATIONS[0].mediaType;
   }
 
-  const entries = parseAcceptHeader(header);
+  const offer = new Negotiator({ headers: { accept } }).mediaType(OFFERS);
 
-  if (entries.length === 0) {
-    return "text/html";
-  }
-
-  let chosen: ProducedMediaType | null = null;
-  let chosenQuality = -1;
-  let chosenPosition = Number.POSITIVE_INFINITY;
-
-  for (const candidate of PRODUCED_MEDIA_TYPES) {
-    const match = bestMatchFor(entries, candidate);
-
-    if (match === null || match.quality <= 0) {
-      continue;
-    }
-
-    if (
-      match.quality > chosenQuality ||
-      (match.quality === chosenQuality && match.position < chosenPosition)
-    ) {
-      chosen = candidate;
-      chosenQuality = match.quality;
-      chosenPosition = match.position;
-    }
-  }
-
-  return chosen;
+  return (
+    REPRESENTATIONS.find((representation) => representation.offer === offer)?.mediaType ?? null
+  );
 };
 
 /**
@@ -169,7 +54,7 @@ export const withVaryAccept = (existing: string | null) => {
 export const notAcceptableBody = (requested: string | null) =>
   [
     "This resource is available in:",
-    ...PRODUCED_MEDIA_TYPES.map((type) => `- ${type}`),
+    ...REPRESENTATIONS.map(({ mediaType }) => `- ${mediaType}`),
     "",
     `You requested: ${requested ?? "(no Accept header)"}`,
     "",
