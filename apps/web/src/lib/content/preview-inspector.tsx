@@ -18,11 +18,15 @@ import type { Selection } from "@repo/inspector/selection";
 import { inspectorCss } from "@repo/inspector/styles";
 import { isTyping, useAnnotations } from "@repo/inspector/use-annotations";
 
-import type { InspectPick } from "../preview-protocol";
+import { mcpInspectPrompt } from "../agent/inspect-prompt";
+import type { InspectPick } from "../agent/inspect-prompt";
 
-interface InspectorHandlers {
+interface InspectorOptions {
+  name: string;
   onClose: () => void;
-  onPick: (pick: InspectPick) => void;
+  onCopied: (ok: boolean) => void;
+  siteUrl: string;
+  slug: string;
 }
 
 const HOST_TAG = "uicapsule-inspector";
@@ -35,7 +39,9 @@ const PAGE_EVENTS = [
   "keyup",
   "mousedown",
   "mouseup",
+  "pointercancel",
   "pointerdown",
+  "pointermove",
   "pointerup",
 ];
 
@@ -90,8 +96,8 @@ const describeSelection = (selection: Selection) => {
     return {
       height: Math.round(box.height),
       kind: "element",
-      label: labelFor(selection.element).slice(0, 200),
-      selector: selectorFor(selection.element).slice(0, 1000),
+      label: labelFor(selection.element),
+      selector: selectorFor(selection.element),
       text: textOf(selection.element),
       width: Math.round(box.width),
     } satisfies InspectPick["selection"];
@@ -103,7 +109,7 @@ const describeSelection = (selection: Selection) => {
     return {
       height: Math.round(box.height),
       kind: "area",
-      target: around ? labelFor(around).slice(0, 200) : null,
+      target: around ? labelFor(around) : null,
       width: Math.round(box.width),
     } satisfies InspectPick["selection"];
   }
@@ -112,17 +118,17 @@ const describeSelection = (selection: Selection) => {
 };
 
 const describeMarks = (annotations: Annotation[]) =>
-  annotations.slice(0, 100).map((annotation) => {
+  annotations.map((annotation) => {
     const target = elementAt(markPoint(annotation));
 
     return {
       kind: annotation.kind,
-      target: target ? labelFor(target).slice(0, 200) : null,
-      text: annotation.kind === "text" ? annotation.text.slice(0, 2000) : "",
+      target: target ? labelFor(target) : null,
+      text: annotation.kind === "text" ? annotation.text : "",
     } satisfies InspectPick["marks"][number];
   });
 
-const PreviewInspector = ({ onClose, onPick }: InspectorHandlers) => {
+const PreviewInspector = ({ name, onClose, onCopied, siteUrl, slug }: InspectorOptions) => {
   const [selection, setSelection] = useState<Selection | null>(null);
   const [tool, setTool] = useState<BarTool>("inspect");
   const [lastAnnotate, setLastAnnotate] = useState<AnnotationTool>("select");
@@ -136,11 +142,18 @@ const PreviewInspector = ({ onClose, onPick }: InspectorHandlers) => {
     }
   };
 
-  const copyPrompt = () => {
-    onPick({
+  const copyPrompt = async () => {
+    const pick = {
       marks: describeMarks(annotations.annotations),
       selection: describeSelection(selection ?? { kind: "visible" }),
-    });
+    } satisfies InspectPick;
+
+    try {
+      await navigator.clipboard.writeText(mcpInspectPrompt({ name, pick, siteUrl, slug }));
+      onCopied(true);
+    } catch {
+      onCopied(false);
+    }
   };
 
   const back = () => {
@@ -162,7 +175,7 @@ const PreviewInspector = ({ onClose, onPick }: InspectorHandlers) => {
       }
 
       case "submit": {
-        copyPrompt();
+        void copyPrompt();
         break;
       }
 
@@ -220,7 +233,13 @@ const PreviewInspector = ({ onClose, onPick }: InspectorHandlers) => {
       />
       <AnnotationLayer state={annotations} tool={tool === "inspect" ? null : tool} />
       <CaptureBar
-        action={{ icon: <Copy />, label: "Copy prompt", onPress: copyPrompt }}
+        action={{
+          icon: <Copy />,
+          label: "Copy prompt",
+          onPress: () => {
+            void copyPrompt();
+          },
+        }}
         tool={tool}
         visible={selection?.kind === "visible"}
         onGroup={(group) => {
@@ -240,7 +259,7 @@ const PreviewInspector = ({ onClose, onPick }: InspectorHandlers) => {
  * the inspector's never meet, and stops its events at the host so the component never reacts to
  * them. Returns the unmount.
  */
-export const mountInspector = (handlers: InspectorHandlers) => {
+export const mountInspector = (options: InspectorOptions) => {
   const host = document.createElement(HOST_TAG);
   const shadow = host.attachShadow({ mode: "open" });
   const style = document.createElement("style");
@@ -261,7 +280,7 @@ export const mountInspector = (handlers: InspectorHandlers) => {
   style.textContent = inspectorCss;
   shadow.append(style, container);
   document.documentElement.append(host);
-  root.render(<PreviewInspector {...handlers} />);
+  root.render(<PreviewInspector {...options} />);
 
   return () => {
     controller.abort();

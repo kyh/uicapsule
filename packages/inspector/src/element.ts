@@ -19,8 +19,12 @@ const segmentFor = (element: Element) => {
   return sameTag.length === 1 ? tag : `${tag}:nth-of-type(${sameTag.indexOf(element) + 1})`;
 };
 
-/** A CSS selector that matches only `element`, anchored on the nearest id when there is one. */
+/** A CSS selector that matches only `element`, anchored on the nearest id when there is one; empty once it left the page. */
 export const selectorFor = (element: Element) => {
+  if (!element.isConnected) {
+    return "";
+  }
+
   const segments: string[] = [];
   let current: Element | null = element;
 

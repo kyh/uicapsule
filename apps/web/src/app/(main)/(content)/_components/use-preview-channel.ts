@@ -5,7 +5,8 @@ import { noop } from "@tanstack/react-query";
 
 import type { ControlValue, PreviewControls } from "@/lib/preview-controls";
 import { parseFrameMessage } from "@/lib/preview-protocol";
-import type { InspectPick, ParentMessage } from "@/lib/preview-protocol";
+import type { ParentMessage } from "@/lib/preview-protocol";
+import { siteConfig } from "@/lib/site-config";
 
 interface FrameSession {
   readonly controls: PreviewControls | null;
@@ -13,11 +14,12 @@ interface FrameSession {
 }
 
 interface PreviewChannelOptions {
+  component: { name: string; slug: string };
   inspect: boolean;
   values: Readonly<Record<string, ControlValue>>;
   onControlsChange: (controls: PreviewControls | null) => void;
   onInspectClose: () => void;
-  onInspectPick: (pick: InspectPick) => void;
+  onInspectCopied: (ok: boolean) => void;
 }
 
 const send = (frame: HTMLIFrameElement, message: ParentMessage) => {
@@ -29,17 +31,25 @@ const send = (frame: HTMLIFrameElement, message: ParentMessage) => {
  * `uicapsule:ready` opens a session that receives the current inspect state and prop
  * values, so a reload or HMR re-run keeps them; later changes are posted as they happen, props
  * at most once per animation frame. `onControlsChange` hears each session's controls, null when
- * the preview declares none; `onInspectPick` hears what the frame's inspect bar picked, and
- * `onInspectClose` that it was closed from inside the frame.
+ * the preview declares none; `onInspectCopied` hears whether the frame's inspect bar copied
+ * its prompt, and `onInspectClose` that it was closed from inside the frame.
  */
 export const usePreviewChannel = (
   frame: HTMLIFrameElement | null,
-  { inspect, values, onControlsChange, onInspectClose, onInspectPick }: PreviewChannelOptions,
+  {
+    component,
+    inspect,
+    values,
+    onControlsChange,
+    onInspectClose,
+    onInspectCopied,
+  }: PreviewChannelOptions,
 ) => {
+  const { name, slug } = component;
   const [session, setSession] = useState<FrameSession | null>(null);
   const ready = session?.frame === frame ? session : null;
   const reportControls = useEffectEvent(onControlsChange);
-  const reportPick = useEffectEvent(onInspectPick);
+  const reportCopied = useEffectEvent(onInspectCopied);
   const reportClose = useEffectEvent(onInspectClose);
 
   useEffect(() => {
@@ -60,8 +70,8 @@ export const usePreviewChannel = (
         setSession({ controls: message.controls, frame });
       }
 
-      if (message?.type === "uicapsule:inspect-pick") {
-        reportPick(message.pick);
+      if (message?.type === "uicapsule:inspect-copied") {
+        reportCopied(message.ok);
       }
 
       if (message?.type === "uicapsule:inspect-close") {
@@ -84,9 +94,15 @@ export const usePreviewChannel = (
 
   useEffect(() => {
     if (ready) {
-      send(ready.frame, { enabled: inspect, type: "uicapsule:inspect" });
+      send(ready.frame, {
+        enabled: inspect,
+        name,
+        siteUrl: siteConfig.url,
+        slug,
+        type: "uicapsule:inspect",
+      });
     }
-  }, [ready, inspect]);
+  }, [ready, inspect, name, slug]);
 
   useEffect(() => {
     if (!ready?.controls) {

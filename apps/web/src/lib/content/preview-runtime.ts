@@ -25,20 +25,29 @@ const post = (message: FrameMessage) => {
   window.parent.postMessage(message, "*");
 };
 
-const startInspector = async () => {
-  const { mountInspector } = await import("./preview-inspector");
+const startInspector = async (component: { name: string; siteUrl: string; slug: string }) => {
+  try {
+    const { mountInspector } = await import("./preview-inspector");
 
-  return mountInspector({
-    onClose: () => {
-      post({ type: "uicapsule:inspect-close" });
-    },
-    onPick: (pick) => {
-      post({ pick, type: "uicapsule:inspect-pick" });
-    },
-  });
+    return mountInspector({
+      name: component.name,
+      onClose: () => {
+        post({ type: "uicapsule:inspect-close" });
+      },
+      onCopied: (ok) => {
+        post({ ok, type: "uicapsule:inspect-copied" });
+      },
+      siteUrl: component.siteUrl,
+      slug: component.slug,
+    });
+  } catch {
+    post({ type: "uicapsule:inspect-close" });
+
+    return null;
+  }
 };
 
-const stopInspector = async (running: Promise<() => void> | null) => {
+const stopInspector = async (running: Promise<(() => void) | null> | null) => {
   const stop = await running;
 
   stop?.();
@@ -110,7 +119,7 @@ export const startPreview = (previewModule: PreviewModule) => {
     store: createValueStore(controls ? defaultControlValues(controls) : {}),
   };
 
-  let inspector: Promise<() => void> | null = null;
+  let inspector: Promise<(() => void) | null> | null = null;
   session = current;
 
   window.addEventListener("message", (event) => {
@@ -123,7 +132,7 @@ export const startPreview = (previewModule: PreviewModule) => {
     if (message?.type === "uicapsule:inspect" && message.enabled !== (inspector !== null)) {
       const running = inspector;
 
-      inspector = message.enabled ? startInspector() : null;
+      inspector = message.enabled ? startInspector(message) : null;
       void stopInspector(running);
     }
 

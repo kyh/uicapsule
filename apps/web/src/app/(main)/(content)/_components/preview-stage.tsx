@@ -4,15 +4,17 @@ import { memo, useEffect, useEffectEvent, useState } from "react";
 import { noop } from "@tanstack/react-query";
 import { toast } from "@repo/ui/components/toast";
 
-import { mcpInspectPrompt } from "@/lib/agent/mcp-install-prompt";
 import type { ContentComponentSummary } from "@/lib/content/content-schema";
 import type { ControlValue, PreviewControls } from "@/lib/preview-controls";
 import { previewFrameSrc } from "@/lib/preview-protocol";
-import type { InspectPick } from "@/lib/preview-protocol";
 
 import { MediaReveal } from "@/components/media-reveal";
 import { Resizable } from "./resizable";
 import { usePreviewChannel } from "./use-preview-channel";
+
+const isEditable = (target: EventTarget | null) =>
+  target instanceof HTMLElement &&
+  (target.isContentEditable || target.closest("input, textarea, select") !== null);
 
 const NO_VALUES: Readonly<Record<string, ControlValue>> = {};
 
@@ -40,23 +42,17 @@ const PreviewStageBase = ({
   const [frame, setFrame] = useState<HTMLIFrameElement | null>(null);
   const endInspect = useEffectEvent(onInspectEnd);
 
-  const copyPrompt = async (pick: InspectPick) => {
-    try {
-      await navigator.clipboard.writeText(
-        mcpInspectPrompt({ name: component.name, pick, slug: component.slug }),
-      );
-      toast.success("Copied prompt", { description: "Paste it into your agent." });
-    } catch {
-      toast.error("Failed to copy prompt to clipboard.");
-    }
-  };
-
   usePreviewChannel(component.type === "local" ? frame : null, {
+    component,
     inspect,
     onControlsChange,
     onInspectClose: onInspectEnd,
-    onInspectPick: (pick) => {
-      void copyPrompt(pick);
+    onInspectCopied: (ok) => {
+      if (ok) {
+        toast.success("Copied prompt", { description: "Paste it into your agent." });
+      } else {
+        toast.error("Failed to copy prompt to clipboard.");
+      }
     },
     values,
   });
@@ -69,7 +65,7 @@ const PreviewStageBase = ({
     frame.focus();
 
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) {
+      if (event.key === "Escape" && !event.defaultPrevented && !isEditable(event.target)) {
         endInspect();
       }
     };

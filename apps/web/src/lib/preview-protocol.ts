@@ -14,41 +14,14 @@ export const PREVIEW_SANDBOX =
 /** Permissions a preview may ask for: the `allow` attribute of its iframe. */
 export const PREVIEW_ALLOW = "camera; microphone; clipboard-write; fullscreen";
 
-const label = z.string().check(z.maxLength(200));
-
-const pickedSelectionSchema = z.discriminatedUnion("kind", [
-  z.object({
-    height: z.number(),
-    kind: z.literal("element"),
-    label,
-    selector: z.string().check(z.maxLength(1000)),
-    text: label,
-    width: z.number(),
-  }),
-  z.object({
-    height: z.number(),
-    kind: z.literal("area"),
-    target: z.nullable(label),
-    width: z.number(),
-  }),
-  z.object({ kind: z.literal("visible") }),
-]);
-
-const pickedMarkSchema = z.object({
-  kind: z.enum(["arrow", "pen", "text"]),
-  target: z.nullable(label),
-  text: z.string().check(z.maxLength(2000)),
-});
-
-const inspectPickSchema = z.object({
-  marks: z.array(pickedMarkSchema).check(z.maxLength(100)),
-  selection: pickedSelectionSchema,
-});
-
-export type InspectPick = z.infer<typeof inspectPickSchema>;
-
 const parentMessageSchema = z.discriminatedUnion("type", [
-  z.object({ enabled: z.boolean(), type: z.literal("uicapsule:inspect") }),
+  z.object({
+    enabled: z.boolean(),
+    name: z.string(),
+    siteUrl: z.string(),
+    slug: z.string(),
+    type: z.literal("uicapsule:inspect"),
+  }),
   z.object({
     type: z.literal("uicapsule:props"),
     values: controlValuesPayloadSchema,
@@ -63,7 +36,7 @@ const frameMessageSchema = z.discriminatedUnion("type", [
     controls: z.catch(z.nullable(previewControlsSchema), null),
     type: z.literal("uicapsule:ready"),
   }),
-  z.object({ pick: inspectPickSchema, type: z.literal("uicapsule:inspect-pick") }),
+  z.object({ ok: z.boolean(), type: z.literal("uicapsule:inspect-copied") }),
   z.object({ type: z.literal("uicapsule:inspect-close") }),
 ]);
 
