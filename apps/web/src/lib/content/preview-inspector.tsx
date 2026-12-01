@@ -31,6 +31,10 @@ interface InspectorOptions {
 
 const HOST_TAG = "uicapsule-inspector";
 
+const MAX_MARKS = 50;
+
+const MAX_NOTE = 500;
+
 const PAGE_EVENTS = [
   "click",
   "dblclick",
@@ -118,13 +122,13 @@ const describeSelection = (selection: Selection) => {
 };
 
 const describeMarks = (annotations: Annotation[]) =>
-  annotations.map((annotation) => {
+  annotations.slice(0, MAX_MARKS).map((annotation) => {
     const target = elementAt(markPoint(annotation));
 
     return {
       kind: annotation.kind,
       target: target ? labelFor(target) : null,
-      text: annotation.kind === "text" ? annotation.text : "",
+      text: annotation.kind === "text" ? annotation.text.slice(0, MAX_NOTE) : "",
     } satisfies InspectPick["marks"][number];
   });
 

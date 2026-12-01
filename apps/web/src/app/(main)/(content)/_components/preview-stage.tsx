@@ -12,9 +12,12 @@ import { MediaReveal } from "@/components/media-reveal";
 import { Resizable } from "./resizable";
 import { usePreviewChannel } from "./use-preview-channel";
 
+const TEXT_ENTRY =
+  'textarea, select, input:not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="button"], [type="submit"], [type="reset"])';
+
 const isEditable = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
-  (target.isContentEditable || target.closest("input, textarea, select") !== null);
+  (target.isContentEditable || target.closest(TEXT_ENTRY) !== null);
 
 const NO_VALUES: Readonly<Record<string, ControlValue>> = {};
 
