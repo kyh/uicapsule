@@ -77,7 +77,7 @@ test("one bad props value never drops the valid ones beside it", () => {
   );
 });
 
-test("frame messages parse ready, inspect copied and close, nothing else", () => {
+test("frame messages parse ready, inspect copied, close and failed, nothing else", () => {
   const controls = { hue: { default: 0, max: 360, min: 0, type: "number" } };
 
   assert.deepEqual(parseFrameMessage(event({ controls, type: "uicapsule:ready" })), {
@@ -94,6 +94,9 @@ test("frame messages parse ready, inspect copied and close, nothing else", () =>
   });
   assert.deepEqual(parseFrameMessage(event({ type: "uicapsule:inspect-close" })), {
     type: "uicapsule:inspect-close",
+  });
+  assert.deepEqual(parseFrameMessage(event({ type: "uicapsule:inspect-failed" })), {
+    type: "uicapsule:inspect-failed",
   });
   assert.equal(parseFrameMessage(event({ ok: "yes", type: "uicapsule:inspect-copied" })), null);
   assert.equal(

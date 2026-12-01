@@ -20,6 +20,7 @@ interface PreviewChannelOptions {
   onControlsChange: (controls: PreviewControls | null) => void;
   onInspectClose: () => void;
   onInspectCopied: (ok: boolean) => void;
+  onInspectFailed: () => void;
 }
 
 const send = (frame: HTMLIFrameElement, message: ParentMessage) => {
@@ -32,7 +33,8 @@ const send = (frame: HTMLIFrameElement, message: ParentMessage) => {
  * values, so a reload or HMR re-run keeps them; later changes are posted as they happen, props
  * at most once per animation frame. `onControlsChange` hears each session's controls, null when
  * the preview declares none; `onInspectCopied` hears whether the frame's inspect bar copied
- * its prompt, and `onInspectClose` that it was closed from inside the frame.
+ * its prompt, `onInspectClose` that it was closed from inside the frame, and `onInspectFailed`
+ * that the frame could not load it.
  */
 export const usePreviewChannel = (
   frame: HTMLIFrameElement | null,
@@ -43,6 +45,7 @@ export const usePreviewChannel = (
     onControlsChange,
     onInspectClose,
     onInspectCopied,
+    onInspectFailed,
   }: PreviewChannelOptions,
 ) => {
   const { name, slug } = component;
@@ -50,6 +53,7 @@ export const usePreviewChannel = (
   const ready = session?.frame === frame ? session : null;
   const reportControls = useEffectEvent(onControlsChange);
   const reportCopied = useEffectEvent(onInspectCopied);
+  const reportFailed = useEffectEvent(onInspectFailed);
   const reportClose = useEffectEvent(onInspectClose);
 
   useEffect(() => {
@@ -76,6 +80,10 @@ export const usePreviewChannel = (
 
       if (message?.type === "uicapsule:inspect-close") {
         reportClose();
+      }
+
+      if (message?.type === "uicapsule:inspect-failed") {
+        reportFailed();
       }
     };
 

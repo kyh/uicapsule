@@ -38,6 +38,7 @@ const frameMessageSchema = z.discriminatedUnion("type", [
   }),
   z.object({ ok: z.boolean(), type: z.literal("uicapsule:inspect-copied") }),
   z.object({ type: z.literal("uicapsule:inspect-close") }),
+  z.object({ type: z.literal("uicapsule:inspect-failed") }),
 ]);
 
 export type FrameMessage = z.infer<typeof frameMessageSchema>;

@@ -41,7 +41,7 @@ const startInspector = async (component: { name: string; siteUrl: string; slug: 
       slug: component.slug,
     });
   } catch {
-    post({ type: "uicapsule:inspect-close" });
+    post({ type: "uicapsule:inspect-failed" });
 
     return null;
   }

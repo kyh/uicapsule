@@ -71,7 +71,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   cookies and no storage, even when its URL is opened top-level (so `/previews/*` answers
   CORS with `*`, since module scripts from an opaque origin are CORS fetches). The site talks
   to a frame only through `postMessage` (`lib/preview-protocol.ts`: inspect and control
-  values in; ready with its controls, inspect copied and inspect close out; all zod-parsed), never `contentDocument`.
+  values in; ready with its controls, inspect copied, close and failed out; all zod-parsed), never `contentDocument`.
   Inspect runs inside the frame: the runtime lazy-loads `lib/content/preview-inspector.tsx`, the
   extension's bar (`@repo/inspector`, in a shadow root) whose action is Copy prompt. The frame
   builds the prompt (`lib/agent/inspect-prompt.ts`: `get_component` plus the pick and each

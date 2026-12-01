@@ -57,6 +57,10 @@ const PreviewStageBase = ({
         toast.error("Failed to copy prompt to clipboard.");
       }
     },
+    onInspectFailed: () => {
+      toast.error("Couldn't load the inspector", { description: "Reload the page and try again." });
+      onInspectEnd();
+    },
     values,
   });
 
