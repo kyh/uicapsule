@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { buildSitemapEntries } from "./sitemap-entries";
-import { prosePages } from "./site-pages";
+import { buildSitemapEntries } from "./sitemap-entries.ts";
+import { prosePages } from "./site-pages.ts";
 
 const components = [
   { addedAt: "2026-02-01", slug: "dynamic-island" },

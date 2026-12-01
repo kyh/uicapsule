@@ -5,8 +5,8 @@ import type {
 } from "@modelcontextprotocol/ext-apps/server";
 import { GALLERY_RESOURCE_URI } from "@repo/mcp-app/gallery-schema";
 
-import { assetsOrigin } from "@/lib/assets";
-import { siteConfig } from "@/lib/site-config";
+import { assetsOrigin } from "#/lib/assets.ts";
+import { siteConfig } from "#/lib/site-config.ts";
 
 /** Attaches the gallery view to a tool, which both the model and the view may call. */
 export const galleryToolMeta = {

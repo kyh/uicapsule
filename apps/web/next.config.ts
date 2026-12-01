@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 import { withEve } from "eve/next";
 
-import { siteConfig } from "./src/lib/site-config";
+import { siteConfig } from "./src/lib/site-config.ts";
 
 type ImageConfig = NonNullable<NextConfig["images"]>;
 

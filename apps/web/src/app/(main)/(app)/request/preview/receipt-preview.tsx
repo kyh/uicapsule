@@ -1,7 +1,7 @@
 "use client";
 
-import { Receipt } from "../receipt";
-import { receiptArtVariants } from "../receipt-art";
+import { Receipt } from "../receipt.tsx";
+import { receiptArtVariants } from "../receipt-art.tsx";
 
 export const ReceiptPreview = ({ art }: { art?: string }) => (
   <Receipt

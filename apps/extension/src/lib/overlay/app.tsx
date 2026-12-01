@@ -9,16 +9,16 @@ import { selectionBox, visiblePart } from "@repo/inspector/selection";
 import type { Selection } from "@repo/inspector/selection";
 import { isTyping, useAnnotations } from "@repo/inspector/use-annotations";
 
-import { labelFor } from "../element";
-import { decodeFile } from "../encoding";
-import type { Encoded, OverlayStart } from "../messages";
-import { serviceUrlItem } from "../storage";
-import { barCommand } from "./bar-keys";
-import type { BarCommand } from "./bar-keys";
-import { CaptureBar } from "./capture-bar";
-import type { BarTool } from "./capture-bar";
-import { RequestDialog } from "./request-dialog";
-import type { FieldErrors, Fields, VideoChip } from "./request-dialog";
+import { labelFor } from "../element.ts";
+import { decodeFile } from "../encoding.ts";
+import type { Encoded, OverlayStart } from "../messages.ts";
+import { serviceUrlItem } from "../storage.ts";
+import { barCommand } from "./bar-keys.ts";
+import type { BarCommand } from "./bar-keys.ts";
+import { CaptureBar } from "./capture-bar.tsx";
+import type { BarTool } from "./capture-bar.tsx";
+import { RequestDialog } from "./request-dialog.tsx";
+import type { FieldErrors, Fields, VideoChip } from "./request-dialog.tsx";
 import {
   attachVideo,
   captureRect,
@@ -26,10 +26,10 @@ import {
   fileDraft,
   mediaFor,
   savedFields,
-} from "./request-flow";
-import type { Picked } from "./request-flow";
-import { Toast } from "./toast";
-import type { ToastData } from "./toast";
+} from "./request-flow.ts";
+import type { Picked } from "./request-flow.ts";
+import { Toast } from "./toast.tsx";
+import type { ToastData } from "./toast.tsx";
 
 interface Filing {
   busy: string | null;

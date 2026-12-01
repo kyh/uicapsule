@@ -2,7 +2,8 @@
   "extends": "@kyh/tsconfig/dom.json",
   "compilerOptions": {
     "jsx": "react-jsx",
-    "types": ["node", "vite/client"]
+    "types": ["node", "vite/client"],
+    "allowImportingTsExtensions": true
   },
   "include": ["src", "vite.config.ts"],
   "exclude": ["node_modules", "dist"]

@@ -70,7 +70,7 @@ export const validateContentDirectory = async (directory: string) => {
   const checkImport = (file: string, specifier: string) => {
     const fileName = path.relative(directory, file);
 
-    if (specifier.startsWith("@repo/") || specifier.startsWith("@/")) {
+    if (["@repo/", "@/", "#"].some((prefix) => specifier.startsWith(prefix))) {
       issues.push(`${fileName}: private import ${specifier}`);
     } else if (specifier.startsWith(".") || path.isAbsolute(specifier)) {
       const target = path.relative(directory, path.resolve(path.dirname(file), specifier));

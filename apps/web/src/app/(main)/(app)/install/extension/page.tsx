@@ -1,6 +1,6 @@
-import { extensionGuide, extensionPage } from "@/lib/agent/site-pages";
+import { extensionGuide, extensionPage } from "#/lib/agent/site-pages.ts";
 
-import { InstallGuideView, installMetadata } from "../_components/install-guide";
+import { InstallGuideView, installMetadata } from "../_components/install-guide.tsx";
 
 export const metadata = installMetadata(extensionGuide);
 

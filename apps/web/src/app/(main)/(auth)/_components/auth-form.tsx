@@ -13,7 +13,7 @@ import { cn } from "cn";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "#/lib/auth-client.ts";
 
 const CODE_LENGTH = 6;
 

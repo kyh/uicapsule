@@ -1,6 +1,6 @@
-import { Header } from "@/components/header";
-import { Footer } from "@/components/footer";
-import { SiteFrame } from "@/components/site-frame";
+import { Header } from "#/components/header.tsx";
+import { Footer } from "#/components/footer.tsx";
+import { SiteFrame } from "#/components/site-frame.tsx";
 
 const Layout = ({ children }: LayoutProps<"/">) => (
   <SiteFrame>

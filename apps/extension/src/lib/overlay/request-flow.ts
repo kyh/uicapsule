@@ -2,12 +2,12 @@ import { componentRequestSchema } from "@repo/contract/request/request-schema";
 import type { Rect } from "@repo/inspector/geometry";
 import type { z } from "zod";
 
-import { htmlFor, selectorFor, videoFor, videoSource } from "../element";
-import { fileResultSchema, submitResultSchema } from "../messages";
-import type { Draft, Encoded, FileResult, WorkerRequest } from "../messages";
-import { recordVideo } from "../record";
-import { creditItem, preferencesItem } from "../storage";
-import type { FieldErrors, FieldKey, Fields, VideoChip } from "./request-dialog";
+import { htmlFor, selectorFor, videoFor, videoSource } from "../element.ts";
+import { fileResultSchema, submitResultSchema } from "../messages.ts";
+import type { Draft, Encoded, FileResult, WorkerRequest } from "../messages.ts";
+import { recordVideo } from "../record.ts";
+import { creditItem, preferencesItem } from "../storage.ts";
+import type { FieldErrors, FieldKey, Fields, VideoChip } from "./request-dialog.tsx";
 
 const FIELD_KEYS = new Set<string>(["credit.name", "credit.url", "description", "name"]);
 

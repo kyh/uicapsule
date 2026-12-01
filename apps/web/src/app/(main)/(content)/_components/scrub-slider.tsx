@@ -17,9 +17,9 @@ import {
   parseNumberInput,
   rubberStretch,
   snapNumber,
-} from "./control-format";
-import type { NumberControl } from "./control-format";
-import { ROW_LABEL, ROW_SURFACE, TRAVEL_EASE } from "./control-row";
+} from "./control-format.ts";
+import type { NumberControl } from "./control-format.ts";
+import { ROW_LABEL, ROW_SURFACE, TRAVEL_EASE } from "./control-row.ts";
 
 const CLICK_SLOP = 3;
 

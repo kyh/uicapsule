@@ -3,13 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
   "scripts": {
     "build": "node ../../scripts/sync-agent-skills.ts && pnpm with-env eve build $([ -n \"$VERCEL\" ] || echo --skip-sandbox-prewarm) && pnpm with-env next build",
     "clean": "git clean -xdf .cache .next .turbo node_modules",
     "dev": "node ../../scripts/sync-agent-skills.ts && pnpm with-env next dev",
     "generate": "next typegen",
     "start": "pnpm with-env next start",
-    "test": "GITHUB_ISSUES_TOKEN= NEXT_PUBLIC_ASSETS_URL=https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com TURSO_DATABASE_URL=file:../../packages/db/local.db node --conditions=react-server --import tsx --test 'src/**/*.test.ts' 'agent/lib/**/*.test.ts'",
+    "test": "GITHUB_ISSUES_TOKEN= NEXT_PUBLIC_ASSETS_URL=https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com TURSO_DATABASE_URL=file:../../packages/db/local.db node --conditions=react-server --test 'src/**/*.test.ts' 'agent/lib/**/*.test.ts'",
     "typecheck": "tsc --noEmit",
     "with-env": "dotenv -e ../../.env --"
   },

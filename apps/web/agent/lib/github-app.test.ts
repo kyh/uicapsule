@@ -3,7 +3,7 @@ import { createVerify, generateKeyPairSync } from "node:crypto";
 import { describe, test } from "node:test";
 import { z } from "zod";
 
-import { createAppJwt, githubNetworkPolicy } from "./github-app";
+import { createAppJwt, githubNetworkPolicy } from "./github-app.ts";
 
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const pem = privateKey.export({ format: "pem", type: "pkcs1" });

@@ -17,7 +17,7 @@ import {
 } from "@repo/ui/components/select";
 import { cn } from "cn";
 
-import type { ControlValue, PreviewControls } from "@/lib/preview-controls";
+import type { ControlValue, PreviewControls } from "#/lib/preview-controls.ts";
 import {
   atDefaults,
   controlEntries,
@@ -26,12 +26,12 @@ import {
   groupEntries,
   parseHexInput,
   selectOptions,
-} from "./control-format";
-import type { ControlEntry, ControlGroup } from "./control-format";
-import { PANEL_BOUNDS } from "./panel-layout";
-import { FIELD_ROW, ROW_INPUT, ROW_LABEL, ROW_SURFACE, TRAVEL_EASE } from "./control-row";
-import { ScrubSlider } from "./scrub-slider";
-import { SegmentedControl } from "./segmented-control";
+} from "./control-format.ts";
+import type { ControlEntry, ControlGroup } from "./control-format.ts";
+import { PANEL_BOUNDS } from "./panel-layout.ts";
+import { FIELD_ROW, ROW_INPUT, ROW_LABEL, ROW_SURFACE, TRAVEL_EASE } from "./control-row.ts";
+import { ScrubSlider } from "./scrub-slider.tsx";
+import { SegmentedControl } from "./segmented-control.tsx";
 
 const PANEL_PADDING_X = 16;
 

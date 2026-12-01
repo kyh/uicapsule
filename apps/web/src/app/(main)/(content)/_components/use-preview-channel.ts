@@ -3,9 +3,9 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { noop } from "@tanstack/react-query";
 
-import type { ControlValue, PreviewControls } from "@/lib/preview-controls";
-import { parseFrameMessage } from "@/lib/preview-protocol";
-import type { InspectBox, ParentMessage } from "@/lib/preview-protocol";
+import type { ControlValue, PreviewControls } from "#/lib/preview-controls.ts";
+import { parseFrameMessage } from "#/lib/preview-protocol.ts";
+import type { InspectBox, ParentMessage } from "#/lib/preview-protocol.ts";
 
 interface FrameSession {
   readonly controls: PreviewControls | null;

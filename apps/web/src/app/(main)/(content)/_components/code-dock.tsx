@@ -25,9 +25,9 @@ import {
 import { toast } from "@repo/ui/components/toast";
 import { cn } from "cn";
 
-import type { ContentComponentSummary, SourceFile } from "@/lib/content/content-schema";
-import { sourceFilesQuery } from "./source-files";
-import { ToolbarButton } from "./toolbar-button";
+import type { ContentComponentSummary, SourceFile } from "#/lib/content/content-schema.ts";
+import { sourceFilesQuery } from "./source-files.ts";
+import { ToolbarButton } from "./toolbar-button.tsx";
 
 const extensionToLanguageMap = {
   cjs: "javascript",

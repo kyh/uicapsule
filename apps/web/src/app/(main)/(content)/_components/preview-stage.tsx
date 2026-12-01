@@ -4,14 +4,14 @@ import { memo, useRef, useState } from "react";
 import { noop } from "@tanstack/react-query";
 import { cn } from "cn";
 
-import type { ContentComponentSummary } from "@/lib/content/content-schema";
-import type { ControlValue, PreviewControls } from "@/lib/preview-controls";
-import { previewFrameSrc } from "@/lib/preview-protocol";
-import type { InspectBox } from "@/lib/preview-protocol";
+import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
+import type { ControlValue, PreviewControls } from "#/lib/preview-controls.ts";
+import { previewFrameSrc } from "#/lib/preview-protocol.ts";
+import type { InspectBox } from "#/lib/preview-protocol.ts";
 
-import { MediaReveal } from "@/components/media-reveal";
-import { Resizable } from "./resizable";
-import { usePreviewChannel } from "./use-preview-channel";
+import { MediaReveal } from "#/components/media-reveal.tsx";
+import { Resizable } from "./resizable.tsx";
+import { usePreviewChannel } from "./use-preview-channel.ts";
 
 const NO_VALUES: Readonly<Record<string, ControlValue>> = {};
 

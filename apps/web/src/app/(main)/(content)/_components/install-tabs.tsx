@@ -9,8 +9,8 @@ import { CopyButton } from "@repo/ui/components/copy-button";
 import { Tabs, TabsIndicator, TabsList, TabsContent, TabsTrigger } from "@repo/ui/components/tabs";
 import { toast } from "@repo/ui/components/toast";
 
-import { mcpComponentPrompt, mcpInstallPath } from "@/lib/agent/mcp-install-prompt";
-import { downloadZip, installCommand, sourceFilesQuery } from "./source-files";
+import { mcpComponentPrompt, mcpInstallPath } from "#/lib/agent/mcp-install-prompt.ts";
+import { downloadZip, installCommand, sourceFilesQuery } from "./source-files.ts";
 
 const TABS = [
   { label: "Install", value: "install" },

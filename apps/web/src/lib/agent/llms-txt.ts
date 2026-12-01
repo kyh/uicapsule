@@ -1,15 +1,15 @@
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "#/lib/site-config.ts";
 
-import { componentLine, renderList, taxonomyLines } from "./markdown";
+import { componentLine, renderList, taxonomyLines } from "./markdown.ts";
 import {
   agentEndpoints,
   siteIntroParagraphs,
   siteSummary,
   siteUsageParagraphs,
   whenToUse,
-} from "./site-overview";
+} from "./site-overview.ts";
 
-import type { ContentComponentSummary } from "@/lib/content/content-schema";
+import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
 
 /**
  * `/llms.txt`, to the llmstxt.org format: an H1, a blockquote summary, then

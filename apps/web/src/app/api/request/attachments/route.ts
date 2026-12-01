@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { attachmentMetaSchema } from "@repo/contract/request/attachment-schema";
 import { AttachmentUploadError, uploadAttachment } from "@repo/service/request/github-attachment";
 
-import { isAllowedOrigin } from "@/lib/request-origin";
+import { isAllowedOrigin } from "#/lib/request-origin.ts";
 
 export const POST = async (req: NextRequest) => {
   if (!isAllowedOrigin(req)) {

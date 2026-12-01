@@ -3,7 +3,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
 
-import type { SourceFile } from "@/lib/content/content-schema";
+import type { SourceFile } from "#/lib/content/content-schema.ts";
 
 const sourceFilesSchema = z.array(z.object({ code: z.string(), path: z.string() }));
 

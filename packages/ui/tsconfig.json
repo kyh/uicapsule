@@ -3,9 +3,7 @@
   "compilerOptions": {
     "jsx": "preserve",
     "types": [],
-    "paths": {
-      "@repo/ui/*": ["./src/*"]
-    }
+    "allowImportingTsExtensions": true
   },
   "include": ["src"],
   "exclude": ["node_modules"]
