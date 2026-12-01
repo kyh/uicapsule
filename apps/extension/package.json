@@ -9,7 +9,7 @@
     "dev": "wxt",
     "generate": "wxt prepare",
     "postinstall": "wxt prepare",
-    "test": "node --import tsx --test 'src/**/*.test.ts'",
+    "test": "node --test 'src/**/*.test.ts'",
     "typecheck": "tsc --noEmit",
     "zip": "wxt zip --mode store"
   },
@@ -31,7 +31,6 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "tailwindcss": "catalog:",
-    "tsx": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "wxt": "^0.21.5"
