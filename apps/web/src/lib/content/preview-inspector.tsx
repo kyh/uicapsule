@@ -49,6 +49,13 @@ const PAGE_EVENTS = [
   "pointerup",
 ];
 
+const typingInInspector = (event: KeyboardEvent) => {
+  const [target] = event.composedPath();
+  const root = target instanceof Node ? target.getRootNode() : null;
+
+  return isTyping(event) && root instanceof ShadowRoot && root.host.localName === HOST_TAG;
+};
+
 const isShell = (element: Element) =>
   element === document.documentElement || element === document.body || element.id === "root";
 
@@ -201,7 +208,7 @@ const PreviewInspector = ({ name, onClose, onCopied, siteUrl, slug }: InspectorO
   };
 
   const onKey = useEffectEvent((event: KeyboardEvent) => {
-    const command = isTyping(event) ? null : barCommand(event);
+    const command = typingInInspector(event) ? null : barCommand(event);
 
     if (command) {
       event.preventDefault();
@@ -279,6 +286,10 @@ export const mountInspector = (options: InspectorOptions) => {
       },
       { signal: controller.signal },
     );
+  }
+
+  if (document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur();
   }
 
   style.textContent = inspectorCss;
