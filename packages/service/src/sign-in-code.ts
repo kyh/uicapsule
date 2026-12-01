@@ -1,9 +1,9 @@
-import { auth } from "./auth/auth";
+import { getAuth } from "./auth/auth.ts";
 
 const [email = "dev@uicapsule.local"] = process.argv.slice(2);
 
 try {
-  console.log(await auth.api.createVerificationOTP({ body: { email, type: "sign-in" } }));
+  console.log(await getAuth().api.createVerificationOTP({ body: { email, type: "sign-in" } }));
   process.exit(0);
 } catch (error: unknown) {
   console.error(error);

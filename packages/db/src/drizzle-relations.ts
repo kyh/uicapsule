@@ -1,6 +1,6 @@
 import { defineRelations } from "drizzle-orm";
 
-import * as schema from "./drizzle-schema-auth";
+import * as schema from "./drizzle-schema-auth.ts";
 
 export const relations = defineRelations(schema, (r) => ({
   account: {

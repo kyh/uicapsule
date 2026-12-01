@@ -7,9 +7,10 @@
     "build": "wxt build",
     "clean": "git clean -xdf .cache .turbo .output .wxt node_modules",
     "dev": "wxt",
+    "generate": "wxt prepare",
     "postinstall": "wxt prepare",
     "test": "node --import tsx --test 'src/**/*.test.ts'",
-    "typecheck": "wxt prepare && tsc --noEmit",
+    "typecheck": "tsc --noEmit",
     "zip": "wxt zip --mode store"
   },
   "dependencies": {
@@ -17,7 +18,6 @@
     "@repo/contract": "workspace:^",
     "@repo/inspector": "workspace:^",
     "@repo/ui": "workspace:^",
-    "cn": "catalog:",
     "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",

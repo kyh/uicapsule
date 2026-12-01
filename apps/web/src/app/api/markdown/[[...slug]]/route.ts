@@ -8,10 +8,6 @@ import {
 import { findPageByPath } from "@/lib/agent/site-pages";
 import { getAllContent, getSourceFiles } from "@/lib/content/content-data";
 
-interface MarkdownParams {
-  params: Promise<{ slug?: string[] }>;
-}
-
 const buildBody = async (segments: string[]) => {
   if (segments.length === 0) {
     return {
@@ -50,7 +46,10 @@ const buildBody = async (segments: string[]) => {
   return { body: renderNotFoundMarkdown(pathname), status: 404 };
 };
 
-export const GET = async (_request: Request, { params }: MarkdownParams) => {
+export const GET = async (
+  _request: Request,
+  { params }: RouteContext<"/api/markdown/[[...slug]]">,
+) => {
   const { slug = [] } = await params;
   const { body, status } = await buildBody(slug);
 

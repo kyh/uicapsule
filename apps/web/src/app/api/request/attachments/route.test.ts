@@ -29,14 +29,7 @@ test("rejects a missing file and an unsupported type before touching GitHub", as
   assert.equal(unsupported.status, 400);
 });
 
-test("reports unavailability without a token", async (t) => {
-  const previous = process.env.GITHUB_ISSUES_TOKEN;
-  delete process.env.GITHUB_ISSUES_TOKEN;
-  t.after(() => {
-    if (previous !== undefined) {
-      process.env.GITHUB_ISSUES_TOKEN = previous;
-    }
-  });
+test("reports unavailability without a token", async () => {
   const form = new FormData();
   form.set("file", new File(["x"], "a.png", { type: "image/png" }));
   const response = await post(form, { origin: APP_ORIGIN });

@@ -17,7 +17,7 @@ const entryFields = {
   url: z.url(),
 };
 
-export const galleryEntrySchema = z.discriminatedUnion("installable", [
+const galleryEntrySchema = z.discriminatedUnion("installable", [
   z.looseObject({ ...entryFields, install: z.string(), installable: z.literal(true) }),
   z.looseObject({ ...entryFields, installable: z.literal(false), sourceUrl: z.string() }),
 ]);

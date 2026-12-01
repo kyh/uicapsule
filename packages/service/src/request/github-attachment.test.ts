@@ -3,39 +3,23 @@ import { test } from "node:test";
 
 import { attachmentMetaSchema } from "@repo/contract/request/attachment-schema";
 
-import { uploadAttachment } from "./github-attachment";
-
-const withToken = (t: { after: (fn: () => void) => void }, token?: string) => {
-  const previous = process.env.GITHUB_ISSUES_TOKEN;
-
-  if (token === undefined) {
-    delete process.env.GITHUB_ISSUES_TOKEN;
-  } else {
-    process.env.GITHUB_ISSUES_TOKEN = token;
-  }
-
-  t.after(() => {
-    if (previous === undefined) {
-      delete process.env.GITHUB_ISSUES_TOKEN;
-    } else {
-      process.env.GITHUB_ISSUES_TOKEN = previous;
-    }
-  });
-};
+import { uploadAttachment } from "./github-attachment.ts";
 
 const meta = attachmentMetaSchema.parse({ name: "clip.mov", size: 3, type: "video/quicktime" });
 const blob = new Blob(["abc"]);
 
-test("posts raw bytes to GitHub's user-attachments store for this repository", async (t) => {
-  withToken(t, "test-token");
+test("posts raw bytes to GitHub's user-attachments store for this repository", async () => {
   let received: Request | undefined;
 
-  const url = await uploadAttachment(meta, blob, async (input, init) => {
-    received = new Request(input, init);
+  const url = await uploadAttachment(meta, blob, {
+    send: async (input, init) => {
+      received = new Request(input, init);
 
-    return await Promise.resolve(
-      Response.json({ url: "https://github.com/user-attachments/assets/abc-123" }),
-    );
+      return await Promise.resolve(
+        Response.json({ url: "https://github.com/user-attachments/assets/abc-123" }),
+      );
+    },
+    token: "test-token",
   });
 
   assert.equal(url, "https://github.com/user-attachments/assets/abc-123");
@@ -53,35 +37,36 @@ test("posts raw bytes to GitHub's user-attachments store for this repository", a
   assert.equal(await received.text(), "abc");
 });
 
-test("refuses an asset URL outside GitHub's attachment host", async (t) => {
-  withToken(t, "test-token");
+test("refuses an asset URL outside GitHub's attachment host", async () => {
   await assert.rejects(
-    uploadAttachment(
-      meta,
-      blob,
-      async () => await Promise.resolve(Response.json({ url: "https://evil.example/x" })),
-    ),
+    uploadAttachment(meta, blob, {
+      send: async () => await Promise.resolve(Response.json({ url: "https://evil.example/x" })),
+      token: "test-token",
+    }),
     { status: 500 },
   );
 });
 
-test("is unavailable without a token and on provider or network failure", async (t) => {
-  withToken(t);
+test("is unavailable without a token and on provider or network failure", async () => {
   await assert.rejects(
-    uploadAttachment(meta, blob, async () => await Promise.resolve(Response.json({}))),
-    { status: 503 },
-  );
-  withToken(t, "test-token");
-  await assert.rejects(
-    uploadAttachment(
-      meta,
-      blob,
-      async () => await Promise.resolve(new Response("no", { status: 401 })),
-    ),
+    uploadAttachment(meta, blob, {
+      send: async () => await Promise.resolve(Response.json({})),
+      token: undefined,
+    }),
     { status: 503 },
   );
   await assert.rejects(
-    uploadAttachment(meta, blob, async () => await Promise.reject(new Error("offline"))),
+    uploadAttachment(meta, blob, {
+      send: async () => await Promise.resolve(new Response("no", { status: 401 })),
+      token: "test-token",
+    }),
+    { status: 503 },
+  );
+  await assert.rejects(
+    uploadAttachment(meta, blob, {
+      send: async () => await Promise.reject(new Error("offline")),
+      token: "test-token",
+    }),
     { status: 503 },
   );
 });

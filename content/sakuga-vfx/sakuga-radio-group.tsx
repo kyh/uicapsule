@@ -75,7 +75,11 @@ const SakugaRadioGroup = <Value,>({
   const picks = useMemo(() => ({ handRef, itemsRef }), []);
   const [own, setOwn] = useState<Value | null>(defaultValue ?? null);
 
-  const change = (next: Value, details: RadioGroupPrimitive.ChangeEventDetails) => {
+  const change = (next: Value | null, details: RadioGroupPrimitive.ChangeEventDetails) => {
+    if (next === null) {
+      return;
+    }
+
     onValueChange?.(next, details);
 
     if (details.isCanceled) {
@@ -129,11 +133,10 @@ const SakugaRadioGroup = <Value,>({
   return (
     <PicksContext value={picks}>
       <SakugaStyle />
-      <RadioGroupPrimitive
+      <RadioGroupPrimitive<Value | null>
         data-slot="sakuga-radio-group"
         className={cn(GROUP, className)}
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion, anti-slop/require-safety-comment-for-type-assertion -- Base UI types value as Value | undefined, yet a controlled group takes null for nothing checked, and undefined would make it uncontrolled
-        value={value ?? (own as Value)}
+        value={value ?? own}
         onValueChange={change}
         {...props}
       />

@@ -12,7 +12,7 @@ export type Rect = z.infer<typeof rectSchema>;
 
 const viewportSchema = z.object({ height: z.number(), width: z.number() });
 
-export const encodedSchema = z.object({
+const encodedSchema = z.object({
   base64: z.string(),
   name: z.string(),
   type: z.string(),

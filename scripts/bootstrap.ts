@@ -1,16 +1,13 @@
-#!/usr/bin/env tsx
-import { execSync, spawn } from "node:child_process";
+import { execSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { setTimeout as sleep } from "node:timers/promises";
 import { defineCommand, runMain } from "citty";
 import { consola } from "consola";
 
 const repoRoot = path.resolve(import.meta.dirname, "..");
 const envPath = path.join(repoRoot, ".env");
-const DB_FILE = "packages/db/local.db";
-const DB_LOG = "packages/db/turso-dev.log";
-const DB_BOOT_BUDGET_MS = 15_000;
+const LOCAL_DATABASE_URL = "file:../../packages/db/local.db";
 
 const commandExists = (command: string) => {
   try {
@@ -36,17 +33,20 @@ const databaseUrl = () => {
     return process.env.TURSO_DATABASE_URL;
   }
 
-  return fs.existsSync(envPath) ? readEnvValue("TURSO_DATABASE_URL") : "http://127.0.0.1:8080";
+  return fs.existsSync(envPath) ? readEnvValue("TURSO_DATABASE_URL") : LOCAL_DATABASE_URL;
 };
 
-const databaseAnswers = async (url: string) => {
-  try {
-    await fetch(url, { signal: AbortSignal.timeout(1000) });
+const ensureLocalDatabase = () => {
+  const url = databaseUrl();
 
-    return true;
-  } catch {
-    return false;
+  if (!url.startsWith("file:")) {
+    throw new Error(
+      `TURSO_DATABASE_URL is ${url}, not a local file. Bootstrap only sets up a local ` +
+        `database; point .env at ${LOCAL_DATABASE_URL}, or run pnpm db:push yourself if you mean it.`,
+    );
   }
+
+  consola.success(`local database: ${url}`);
 };
 
 const checkAgentTooling = () => {
@@ -76,10 +76,10 @@ const main = defineCommand({
   },
   meta: {
     description:
-      "Set up local development: .env, a local Turso server, and the schema. Idempotent.",
+      "Set up local development: .env and the schema pushed to a local SQLite file. Idempotent.",
     name: "bootstrap",
   },
-  run: async ({ args }) => {
+  run: ({ args }) => {
     const dryRun = args["dry-run"];
     const interactive = process.stdin.isTTY && !args.yes;
 
@@ -109,81 +109,19 @@ const main = defineCommand({
         return;
       }
 
-      fs.copyFileSync(path.join(repoRoot, ".env.example"), envPath);
-      consola.success(".env created from .env.example");
-    };
+      const secret = `BETTER_AUTH_SECRET="${randomBytes(32).toString("base64")}"`;
 
-    const ensureDatabase = async () => {
-      const url = databaseUrl();
+      const example = fs
+        .readFileSync(path.join(repoRoot, ".env.example"), "utf-8")
+        .replace(/^BETTER_AUTH_SECRET=.*$/mu, secret);
 
-      if (!url.startsWith("http://127.0.0.1") && !url.startsWith("http://localhost")) {
-        throw new Error(
-          `TURSO_DATABASE_URL is ${url}, not a local server. Bootstrap only sets up a local ` +
-            "database; point .env at http://127.0.0.1:8080, or run pnpm db:push yourself if you mean it.",
-        );
-      }
-
-      if (await databaseAnswers(url)) {
-        consola.success(`local Turso already answers at ${url}`);
-
-        return;
-      }
-
-      if (dryRun) {
-        consola.info(`[dry-run] turso dev --db-file ${DB_FILE} (detached, log ${DB_LOG})`);
-
-        return;
-      }
-
-      if (!commandExists("turso")) {
-        throw new Error(
-          "the turso CLI is not on PATH. Install it (brew install tursodatabase/tap/turso, or " +
-            "curl -sSfL https://get.tur.so/install.sh | bash), then re-run pnpm bootstrap.",
-        );
-      }
-
-      const log = fs.openSync(path.join(repoRoot, DB_LOG), "a");
-
-      const child = spawn("turso", ["dev", "--db-file", DB_FILE], {
-        cwd: repoRoot,
-        detached: true,
-        stdio: ["ignore", log, log],
-      });
-
-      child.unref();
-
-      const startedAt = performance.now();
-
-      const answers: () => Promise<boolean> = async () => {
-        if (performance.now() - startedAt >= DB_BOOT_BUDGET_MS) {
-          return false;
-        }
-
-        if (await databaseAnswers(url)) {
-          return true;
-        }
-
-        await sleep(250);
-
-        return await answers();
-      };
-
-      if (await answers()) {
-        consola.success(
-          `started local Turso at ${url} (pid ${child.pid}, log ${DB_LOG}; stop it with kill ${child.pid})`,
-        );
-
-        return;
-      }
-
-      throw new Error(
-        `turso dev did not answer at ${url} within ${DB_BOOT_BUDGET_MS / 1000}s; see ${DB_LOG}`,
-      );
+      fs.writeFileSync(envPath, example);
+      consola.success(".env created from .env.example, with a fresh BETTER_AUTH_SECRET");
     };
 
     try {
       createEnv();
-      await ensureDatabase();
+      ensureLocalDatabase();
       exec("pnpm db:push");
       consola.success("schema pushed");
       checkAgentTooling();

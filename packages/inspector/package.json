@@ -19,9 +19,6 @@
     "test": "node --import tsx --test 'src/**/*.test.ts'",
     "typecheck": "tsc --noEmit"
   },
-  "dependencies": {
-    "lucide-react": "catalog:"
-  },
   "devDependencies": {
     "@kyh/tsconfig": "catalog:",
     "@types/node": "catalog:",

@@ -5,16 +5,12 @@ import { memoryAdapter } from "better-auth/adapters/memory";
 import { APIError } from "better-auth/api";
 import { emailOTP } from "better-auth/plugins";
 
-delete process.env.RESEND_API_KEY;
-
-delete process.env.AUTH_EMAIL_FROM;
-
-const { auth } = await import("./auth");
-
-const { guardSignInCodes } = await import("./sign-in-code-email");
+import { parseEnv } from "../env.ts";
+import { authOptionsOf } from "./auth.ts";
+import { guardSignInCodes } from "./sign-in-code-email.ts";
 
 const options = {
-  ...auth.options,
+  ...authOptionsOf(parseEnv({})),
   logger: { disabled: true },
   rateLimit: { enabled: false },
   secret: "uicapsule-sign-in-code-integration-test-secret",

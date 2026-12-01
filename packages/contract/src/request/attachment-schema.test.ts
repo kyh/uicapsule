@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { attachmentMetaSchema } from "./attachment-schema";
+import { attachmentMetaSchema } from "./attachment-schema.ts";
 
 test("caps size and type at the boundary", () => {
   assert.ok(

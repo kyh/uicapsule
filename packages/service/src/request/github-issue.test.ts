@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { componentRequestSchema } from "@repo/contract/request/request-schema";
 
-import { buildIssueBody, createComponentRequestIssue } from "./github-issue";
+import { buildIssueBody, createComponentRequestIssue } from "./github-issue.ts";
 
 const request = componentRequestSchema.parse({
   attachments: [
@@ -16,34 +16,18 @@ const request = componentRequestSchema.parse({
   references: ["https://x.com/someone/status/1"],
 });
 
-const withToken = (t: { after: (fn: () => void) => void }, token?: string) => {
-  const previous = process.env.GITHUB_ISSUES_TOKEN;
-
-  if (token === undefined) {
-    delete process.env.GITHUB_ISSUES_TOKEN;
-  } else {
-    process.env.GITHUB_ISSUES_TOKEN = token;
-  }
-
-  t.after(() => {
-    if (previous === undefined) {
-      delete process.env.GITHUB_ISSUES_TOKEN;
-    } else {
-      process.env.GITHUB_ISSUES_TOKEN = previous;
-    }
-  });
-};
-
-test("files a labelled issue with mentions neutralized", async (t) => {
-  withToken(t, "test-token");
+test("files a labelled issue with mentions neutralized", async () => {
   let received: Request | undefined;
 
-  const issue = await createComponentRequestIssue(request, async (input, init) => {
-    received = new Request(input, init);
+  const issue = await createComponentRequestIssue(request, {
+    send: async (input, init) => {
+      received = new Request(input, init);
 
-    return await Promise.resolve(
-      Response.json({ html_url: "https://github.com/kyh/uicapsule/issues/7", number: 7 }),
-    );
+      return await Promise.resolve(
+        Response.json({ html_url: "https://github.com/kyh/uicapsule/issues/7", number: 7 }),
+      );
+    },
+    token: "test-token",
   });
 
   assert.deepEqual(issue, { html_url: "https://github.com/kyh/uicapsule/issues/7", number: 7 });
@@ -83,23 +67,27 @@ test("credit falls back to anonymous and references to none", () => {
 
 const unavailable = { code: "SERVICE_UNAVAILABLE" };
 
-test("reports missing token, provider failure, and network failure as unavailable", async (t) => {
-  withToken(t);
+test("reports missing token, provider failure, and network failure as unavailable", async () => {
   await assert.rejects(
-    createComponentRequestIssue(request, async () => await Promise.resolve(Response.json({}))),
+    createComponentRequestIssue(request, {
+      send: async () => await Promise.resolve(Response.json({})),
+      token: undefined,
+    }),
     unavailable,
   );
 
-  withToken(t, "test-token");
   await assert.rejects(
-    createComponentRequestIssue(
-      request,
-      async () => await Promise.resolve(new Response("nope", { status: 401 })),
-    ),
+    createComponentRequestIssue(request, {
+      send: async () => await Promise.resolve(new Response("nope", { status: 401 })),
+      token: "test-token",
+    }),
     unavailable,
   );
   await assert.rejects(
-    createComponentRequestIssue(request, async () => await Promise.reject(new Error("offline"))),
+    createComponentRequestIssue(request, {
+      send: async () => await Promise.reject(new Error("offline")),
+      token: "test-token",
+    }),
     unavailable,
   );
 });
