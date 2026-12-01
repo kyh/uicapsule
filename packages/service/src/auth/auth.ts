@@ -18,7 +18,7 @@ import {
   signInCodeSenderOf,
 } from "./sign-in-code-email.ts";
 
-/** better-auth's options for an environment, apart from the database, which `getAuth` adds. */
+/** better-auth's options for an environment, apart from the database, which `createAuth` adds. */
 export const authOptionsOf = (source: Env) => {
   const signInCodeMode = signInCodeModeOf(source, source.NODE_ENV === "production");
 
