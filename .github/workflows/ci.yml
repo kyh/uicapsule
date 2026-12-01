@@ -29,7 +29,6 @@ jobs:
 
       - uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
         with:
-          runtime: node@26
           cache: true
 
       # the web build runs through `dotenv -e ../../.env`, which exits non-zero on a missing file
@@ -74,7 +73,6 @@ jobs:
 
       - uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
         with:
-          runtime: node@26
           cache: true
 
       - run: touch .env
