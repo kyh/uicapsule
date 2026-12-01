@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { toolKey } from "./bar-keys";
+import { toolKey } from "./bar-keys.ts";
 
 /** The bar's tools: one picks what to capture, the rest draw on top of it. */
 export type BarTool = "inspect" | AnnotationTool;

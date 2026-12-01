@@ -6,7 +6,7 @@ import { CheckIcon, CopyIcon } from "lucide-react";
 
 import { cn } from "cn";
 
-import { Button } from "./button";
+import { Button } from "./button.tsx";
 
 export type CopyButtonProps = Omit<ComponentProps<typeof Button>, "value"> & {
   value: string | undefined;

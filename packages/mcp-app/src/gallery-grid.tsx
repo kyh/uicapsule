@@ -1,6 +1,6 @@
-import { CoverMedia } from "./cover-media";
+import { CoverMedia } from "./cover-media.tsx";
 
-import type { GalleryEntry } from "./gallery-schema";
+import type { GalleryEntry } from "./gallery-schema.ts";
 
 const GalleryCard = ({
   entry,

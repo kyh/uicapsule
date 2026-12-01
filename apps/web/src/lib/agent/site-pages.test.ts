@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "#/lib/site-config.ts";
 
-import { inlineLinks } from "./inline-markup";
-import { notFoundRecoveryLinks } from "./markdown";
-import { agentEndpoints } from "./site-overview";
+import { inlineLinks } from "./inline-markup.ts";
+import { notFoundRecoveryLinks } from "./markdown.ts";
+import { agentEndpoints } from "./site-overview.ts";
 import {
   headingIds,
   headingIdsFor,
@@ -15,9 +15,9 @@ import {
   slugifyHeading,
   termsPage,
   utilityPages,
-} from "./site-pages";
+} from "./site-pages.ts";
 
-import type { ProseBlock, ProseListItem, ProsePage } from "./site-pages";
+import type { ProseBlock, ProseListItem, ProsePage } from "./site-pages.ts";
 
 describe("rendersOutsideRouter", () => {
   test("App Router pages go through next/link", () => {

@@ -1,6 +1,6 @@
 import * as z from "zod/mini";
 
-import type { ControlValue, PreviewControl, PreviewControls } from "@/lib/preview-controls";
+import type { ControlValue, PreviewControl, PreviewControls } from "#/lib/preview-controls.ts";
 
 type ControlOf<Type extends PreviewControl["type"]> = Extract<PreviewControl, { type: Type }>;
 

@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 
-import { defaultControlValues, mergeControlValues } from "@/lib/preview-controls";
-import type { ControlValue, PreviewControls } from "@/lib/preview-controls";
+import { defaultControlValues, mergeControlValues } from "#/lib/preview-controls.ts";
+import type { ControlValue, PreviewControls } from "#/lib/preview-controls.ts";
 
 type Values = Readonly<Record<string, ControlValue>>;
 

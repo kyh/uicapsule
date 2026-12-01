@@ -10,8 +10,8 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@repo/ui/components/dialog";
-import { InputGroup, InputGroupAddon } from "@repo/ui/components/input-group";
+} from "#/components/dialog.tsx";
+import { InputGroup, InputGroupAddon } from "#/components/input-group.tsx";
 import { SearchIcon } from "lucide-react";
 
 const Command = ({ className, ...props }: ComponentProps<typeof CommandPrimitive>) => (

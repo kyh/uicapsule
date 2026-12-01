@@ -1,4 +1,4 @@
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "#/lib/site-config.ts";
 
 export const mcpServerUrl = `${siteConfig.url}/mcp`;
 

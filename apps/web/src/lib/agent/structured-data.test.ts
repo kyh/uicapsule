@@ -3,16 +3,16 @@ import { describe, test } from "node:test";
 import type { Graph } from "schema-dts";
 import { z } from "zod";
 
-import { privacyPage, termsPage } from "./site-pages";
+import { privacyPage, termsPage } from "./site-pages.ts";
 import {
   buildComponentGraph,
   buildHomeGraph,
   buildProsePageGraph,
   serializeJsonLd,
-} from "./structured-data";
+} from "./structured-data.ts";
 
-import type { ContentComponentSummary } from "@/lib/content/content-schema";
-import type { SocialVideo } from "@/lib/content/social-video";
+import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
+import type { SocialVideo } from "#/lib/content/social-video.ts";
 
 const documentSchema = z.object({
   "@context": z.string(),

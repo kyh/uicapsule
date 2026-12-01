@@ -1,7 +1,7 @@
 import { ATTACHMENT_MAX_BYTES, ATTACHMENT_TYPES } from "@repo/contract/request/attachment-schema";
 
 import { toImagePixels } from "@repo/inspector/geometry";
-import type { Rect } from "./messages";
+import type { Rect } from "./messages.ts";
 
 const isAttachmentType = (type: string): type is keyof typeof ATTACHMENT_TYPES =>
   type in ATTACHMENT_TYPES;

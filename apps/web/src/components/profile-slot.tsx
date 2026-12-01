@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { headers } from "next/headers";
 import { getSessionCookie } from "better-auth/cookies";
 
-import { ProfileButton } from "@/components/profile-button";
+import { ProfileButton } from "#/components/profile-button.tsx";
 
 const SessionAwareProfileButton = async () => {
   const signedIn = getSessionCookie(await headers()) !== null;

@@ -1,7 +1,7 @@
 import { ATTACHMENT_MAX_BYTES } from "@repo/contract/request/attachment-schema";
 
-import { encodeBlob } from "./encoding";
-import type { FileResult } from "./messages";
+import { encodeBlob } from "./encoding.ts";
+import type { FileResult } from "./messages.ts";
 
 const RECORD_MS = 6000;
 const VIDEO_BITS_PER_SECOND = 2_500_000;

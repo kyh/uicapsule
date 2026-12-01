@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { isOwnerMention, isReadyLabel, REQUEST_OWNER_ID } from "./request-trigger";
+import { isOwnerMention, isReadyLabel, REQUEST_OWNER_ID } from "./request-trigger.ts";
 
 const owner = { repository: "kyh/uicapsule", senderId: REQUEST_OWNER_ID };
 const issue = (...names: string[]) => ({ labels: names.map((name) => ({ name })), number: 42 });

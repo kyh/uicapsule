@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import { pageOpenGraph, pageTwitter, shareCardImage } from "@/lib/agent/page-metadata";
-import { requestPage } from "@/lib/agent/site-pages";
+import { pageOpenGraph, pageTwitter, shareCardImage } from "#/lib/agent/page-metadata.ts";
+import { requestPage } from "#/lib/agent/site-pages.ts";
 
-import { RequestForm } from "./request-form";
+import { RequestForm } from "./request-form.tsx";
 
 const image = shareCardImage(requestPage.path, requestPage.title);
 

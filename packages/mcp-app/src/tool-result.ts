@@ -1,6 +1,6 @@
-import { galleryResultSchema } from "./gallery-schema";
+import { galleryResultSchema } from "./gallery-schema.ts";
 
-import type { GalleryEntry } from "./gallery-schema";
+import type { GalleryEntry } from "./gallery-schema.ts";
 
 export type Results =
   | { status: "loading" }

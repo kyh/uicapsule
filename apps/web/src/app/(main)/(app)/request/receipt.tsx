@@ -17,12 +17,12 @@ import {
 } from "motion/react";
 import type { Transition } from "motion/react";
 
-import { nextReceiptArt, ReceiptArt } from "./receipt-art";
-import type { ReceiptArtVariant } from "./receipt-art";
-import { ReceiptSpec, ReceiptSpecNotes } from "./receipt-spec";
-import type { ReceiptLayout } from "./receipt-spec";
-import { useTearStub } from "./use-tear-stub";
-import { TILT, useTilt } from "./use-tilt";
+import { nextReceiptArt, ReceiptArt } from "./receipt-art.tsx";
+import type { ReceiptArtVariant } from "./receipt-art.tsx";
+import { ReceiptSpec, ReceiptSpecNotes } from "./receipt-spec.tsx";
+import type { ReceiptLayout } from "./receipt-spec.tsx";
+import { useTearStub } from "./use-tear-stub.ts";
+import { TILT, useTilt } from "./use-tilt.ts";
 import { noop } from "@tanstack/react-query";
 
 export interface Filed {

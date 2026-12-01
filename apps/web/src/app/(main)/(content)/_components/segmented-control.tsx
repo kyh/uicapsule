@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { RadioGroup, RadioGroupItem } from "@repo/ui/components/radio-group";
 
-import { TRAVEL_EASE } from "./control-row";
+import { TRAVEL_EASE } from "./control-row.ts";
 
 interface SegmentedControlProps {
   labelId: string;

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { AuthForm } from "@/app/(main)/(auth)/_components/auth-form";
+import { AuthForm } from "#/app/(main)/(auth)/_components/auth-form.tsx";
 
 export const metadata: Metadata = {
   title: "Register",

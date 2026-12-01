@@ -1,4 +1,4 @@
-import type { Encoded } from "./messages";
+import type { Encoded } from "./messages.ts";
 
 const CHUNK = 0x80_00;
 

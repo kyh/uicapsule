@@ -1,5 +1,5 @@
-import { contentElements, contentStyles } from "@/lib/content/content-categories";
-import { siteConfig } from "@/lib/site-config";
+import { contentElements, contentStyles } from "#/lib/content/content-categories.ts";
+import { siteConfig } from "#/lib/site-config.ts";
 
 import {
   agentEndpoints,
@@ -7,12 +7,12 @@ import {
   siteSummary,
   siteUsageParagraphs,
   whenToUse,
-} from "./site-overview";
+} from "./site-overview.ts";
 
-import { parseInline } from "./inline-markup";
+import { parseInline } from "./inline-markup.ts";
 
-import type { ContentComponentSummary } from "@/lib/content/content-schema";
-import type { ProseBlock, ProseListItem, ProsePage } from "./site-pages";
+import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
+import type { ProseBlock, ProseListItem, ProsePage } from "./site-pages.ts";
 
 /** Site paths become absolute URLs; off-site, `mailto:` and in-page `#anchor` hrefs pass through. */
 export const absoluteUrl = (path: string) =>

@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { SlidersHorizontalIcon } from "lucide-react";
 
-import type { ControlValue } from "@/lib/preview-controls";
-import { PropControls } from "./prop-controls";
-import type { LiveProps } from "./use-live-props";
+import type { ControlValue } from "#/lib/preview-controls.ts";
+import { PropControls } from "./prop-controls.tsx";
+import type { LiveProps } from "./use-live-props.ts";
 
 const NoProps = () => (
   <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-10 text-center">

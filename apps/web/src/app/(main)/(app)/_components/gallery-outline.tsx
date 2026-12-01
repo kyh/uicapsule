@@ -1,21 +1,21 @@
 import Link from "next/link";
-import { contentElements, contentStyles } from "@/lib/content/content-categories";
+import { contentElements, contentStyles } from "#/lib/content/content-categories.ts";
 
-import { JsonLd } from "@/components/json-ld";
+import { JsonLd } from "#/components/json-ld.tsx";
 import {
   agentEndpoints,
   siteIntroParagraphs,
   siteUsageParagraphs,
   whenToUse,
-} from "@/lib/agent/site-overview";
-import { rendersOutsideRouter } from "@/lib/agent/site-pages";
-import { buildHomeGraph } from "@/lib/agent/structured-data";
-import { getAllContent } from "@/lib/content/content-data";
-import { siteConfig } from "@/lib/site-config";
-import { homeVideo } from "@/lib/content/social-video";
+} from "#/lib/agent/site-overview.ts";
+import { rendersOutsideRouter } from "#/lib/agent/site-pages.ts";
+import { buildHomeGraph } from "#/lib/agent/structured-data.ts";
+import { getAllContent } from "#/lib/content/content-data.ts";
+import { siteConfig } from "#/lib/site-config.ts";
+import { homeVideo } from "#/lib/content/social-video.ts";
 
-import type { ContentFilter } from "@/lib/content/content-categories";
-import type { ProseListItem } from "@/lib/agent/site-pages";
+import type { ContentFilter } from "#/lib/content/content-categories.ts";
+import type { ProseListItem } from "#/lib/agent/site-pages.ts";
 
 const filterItems = (filters: ContentFilter[], key: string) =>
   filters.map((filter) => ({ href: `/?${key}=${filter.slug}`, label: filter.name }));

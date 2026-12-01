@@ -28,8 +28,8 @@ import { RadioGroup, RadioGroupItem } from "@repo/ui/components/radio-group";
 import { cn } from "cn";
 import { ChevronDownIcon, SearchIcon } from "lucide-react";
 
-import { galleryParams } from "@/lib/content/content-categories";
-import type { GalleryFilter } from "@/lib/content/content-categories";
+import { galleryParams } from "#/lib/content/content-categories.ts";
+import type { GalleryFilter } from "#/lib/content/content-categories.ts";
 
 interface FacetOption {
   name: string;

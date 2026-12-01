@@ -1,5 +1,5 @@
-import { absoluteUrl } from "./markdown";
-import { prosePages, requestPage } from "./site-pages";
+import { absoluteUrl } from "./markdown.ts";
+import { prosePages, requestPage } from "./site-pages.ts";
 
 /**
  * Pure sitemap construction. `lastmod` comes from each component's `addedAt`

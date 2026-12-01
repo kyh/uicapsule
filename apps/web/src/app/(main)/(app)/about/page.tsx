@@ -1,15 +1,15 @@
-import { JsonLd } from "@/components/json-ld";
+import { JsonLd } from "#/components/json-ld.tsx";
 import {
   canonicalAlternates,
   pageOpenGraph,
   pageTwitter,
   shareCardImage,
-} from "@/lib/agent/page-metadata";
-import { aboutPage } from "@/lib/agent/site-pages";
-import { buildProsePageGraph } from "@/lib/agent/structured-data";
+} from "#/lib/agent/page-metadata.ts";
+import { aboutPage } from "#/lib/agent/site-pages.ts";
+import { buildProsePageGraph } from "#/lib/agent/structured-data.ts";
 
-import { ProsePageView } from "../_components/prose-page";
-import { Signature } from "../_components/signature";
+import { ProsePageView } from "../_components/prose-page.tsx";
+import { Signature } from "../_components/signature.tsx";
 
 import type { Metadata } from "next";
 

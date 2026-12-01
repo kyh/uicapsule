@@ -8,8 +8,8 @@ import {
   DrawerTitle,
 } from "@repo/ui/components/drawer";
 
-import type { ContentComponentSummary } from "@/lib/content/content-schema";
-import { InfoPanel } from "./info-panel";
+import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
+import { InfoPanel } from "./info-panel.tsx";
 
 interface MobileSheetProps {
   open: boolean;

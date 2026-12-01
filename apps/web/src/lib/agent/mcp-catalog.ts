@@ -1,12 +1,12 @@
 import type { GalleryCover, GalleryResult } from "@repo/mcp-app/gallery-schema";
 
-import { assetUrl, resolveCover } from "@/lib/assets";
-import { coverStillKey } from "@/lib/content/content-schema";
-import { siteConfig } from "@/lib/site-config";
+import { assetUrl, resolveCover } from "#/lib/assets.ts";
+import { coverStillKey } from "#/lib/content/content-schema.ts";
+import { siteConfig } from "#/lib/site-config.ts";
 
-import { absoluteUrl } from "./markdown";
+import { absoluteUrl } from "./markdown.ts";
 
-import type { ContentComponentSummary } from "@/lib/content/content-schema";
+import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
 
 const installCommand = (slug: string) => `npx shadcn@latest add ${siteConfig.url}/r/${slug}.json`;
 

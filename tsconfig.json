@@ -3,6 +3,8 @@
   "compilerOptions": {
     "types": ["node"],
     "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
     "incremental": false,
     "noEmit": true
   },
