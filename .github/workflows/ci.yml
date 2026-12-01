@@ -23,11 +23,11 @@ jobs:
       BETTER_AUTH_SECRET: uicapsule-ci-only-secret-for-static-checks
       NEXT_PUBLIC_ASSETS_URL: https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/checkout@v6.1.0
         with:
           persist-credentials: false
 
-      - uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
+      - uses: pnpm/setup@v2.1.0
         with:
           cache: true
 
@@ -67,11 +67,11 @@ jobs:
       NEXT_PUBLIC_ASSETS_URL: https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com
       PORT: 3000
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/checkout@v6.1.0
         with:
           persist-credentials: false
 
-      - uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
+      - uses: pnpm/setup@v2.1.0
         with:
           cache: true
 
@@ -102,3 +102,13 @@ jobs:
       - name: Server logs
         if: failure()
         run: cat "$RUNNER_TEMP/web.log"
+
+  # Without Dependabot, this is what catches an actions.lock out of step with the workflows.
+  lockfile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: github/gh-actions-lock@verify/v0.5.1
