@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "prompt": "Read AGENTS.md first — it is the runnable guide. Provision with `pnpm install && pnpm bootstrap --yes`: .env from .env.example, local Turso, the schema pushed. Serve the app on port 3000 or browser sign-in 403s. Gate every change with `pnpm verify`.",
+  "prompt": "Read AGENTS.md first — it is the runnable guide. Provision with `pnpm install && pnpm bootstrap --yes`: .env from .env.example, the schema pushed to a local SQLite file. Serve the app on port 3000 or browser sign-in 403s. Gate every change with `pnpm verify`.",
   "permissions": {
     "allow": [
       "Bash(pnpm install)",
@@ -10,7 +10,6 @@
       "Bash(pnpm lint:*)",
       "Bash(pnpm format:*)",
       "Bash(pnpm build:*)",
-      "Bash(pnpm -F db db)",
       "Bash(pnpm db:push)",
       "Bash(pnpm new:content:*)",
       "Bash(pnpm check:content:*)",

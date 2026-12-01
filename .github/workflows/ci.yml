@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 15
     env:
       TURBO_TELEMETRY_DISABLED: 1
-      TURSO_DATABASE_URL: http://127.0.0.1:8080
+      TURSO_DATABASE_URL: file:../../packages/db/local.db
       TURSO_AUTH_TOKEN: ""
       BETTER_AUTH_SECRET: uicapsule-ci-only-secret-for-static-checks
       NEXT_PUBLIC_ASSETS_URL: https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com
@@ -54,25 +54,19 @@ jobs:
         run: pnpm build
 
   # The runtime gate. `ci` proves the code compiles and units behave; this proves the app boots,
-  # serves the gallery, and signs someone in by a code minted in a fresh local Turso, the way
+  # serves the gallery, and signs someone in by a code minted in a fresh local SQLite file, the way
   # kyh/init's smoke does. Runs beside `ci`, at the cost of building web a second time.
   smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       TURBO_TELEMETRY_DISABLED: 1
-      TURSO_DATABASE_URL: http://127.0.0.1:8080
+      TURSO_DATABASE_URL: file:../../packages/db/local.db
       TURSO_AUTH_TOKEN: ""
       BETTER_AUTH_SECRET: uicapsule-ci-only-secret-for-the-smoke
       BETTER_AUTH_URL: http://localhost:3000
       NEXT_PUBLIC_ASSETS_URL: https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com
       PORT: 3000
-    # The server `turso dev` runs locally (sqld), which turso's Linux installer leaves out
-    services:
-      libsql:
-        image: ghcr.io/tursodatabase/libsql-server:v0.24.32
-        ports:
-          - 8080:8080
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -84,11 +78,6 @@ jobs:
           cache: true
 
       - run: touch .env
-
-      - name: Wait for libSQL
-        run: |
-          curl --fail --silent --retry 30 --retry-delay 1 --retry-all-errors --max-time 2 \
-            --output /dev/null "$TURSO_DATABASE_URL/health"
 
       - name: Push schema
         run: pnpm db:push

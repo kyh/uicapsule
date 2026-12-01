@@ -1,5 +1,5 @@
-import { createClient } from "@libsql/client/web";
-import { drizzle } from "drizzle-orm/libsql/web";
+import { createClient } from "@libsql/client";
+import { drizzle } from "drizzle-orm/libsql";
 
 import { relations } from "./drizzle-relations.ts";
 
@@ -16,7 +16,9 @@ const createDb = () => {
   return drizzle({ client, relations });
 };
 
-let instance: ReturnType<typeof createDb> | undefined;
+export type Db = ReturnType<typeof createDb>;
+
+let instance: Db | undefined;
 
 /**
  * The database, opened on first use. libSQL validates its URL when the client is created, so a

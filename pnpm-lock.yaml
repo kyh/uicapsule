@@ -192,6 +192,9 @@ catalogs:
     '@kyh/tsconfig':
       specifier: ^1.4.0
       version: 1.4.0
+    '@libsql/client':
+      specifier: ^0.18.0
+      version: 0.18.0
     '@orpc/client':
       specifier: 2.0.0-beta.45
       version: 2.0.0-beta.45
@@ -241,6 +244,9 @@ catalogs:
       specifier: 1.0.0-rc.4
       version: 1.0.0-rc.4
     drizzle-orm:
+      specifier: 1.0.0-rc.4
+      version: 1.0.0-rc.4
+    drizzle-seed:
       specifier: 1.0.0-rc.4
       version: 1.0.0-rc.4
     eve:
@@ -1916,7 +1922,7 @@ importers:
   packages/db:
     dependencies:
       '@libsql/client':
-        specifier: ^0.18.0
+        specifier: 'catalog:'
         version: 0.18.0
       drizzle-orm:
         specifier: 'catalog:'
@@ -2045,12 +2051,18 @@ importers:
       '@kyh/tsconfig':
         specifier: 'catalog:'
         version: 1.4.0(typescript@7.0.2)
+      '@libsql/client':
+        specifier: 'catalog:'
+        version: 0.18.0
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
       drizzle-orm:
         specifier: 'catalog:'
         version: 1.0.0-rc.4(@libsql/client@0.18.0)(sql.js@1.17.0)(zod@4.6.7)
+      drizzle-seed:
+        specifier: 'catalog:'
+        version: 1.0.0-rc.4(drizzle-orm@1.0.0-rc.4(@libsql/client@0.18.0)(sql.js@1.17.0)(zod@4.6.7))
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -5977,6 +5989,11 @@ packages:
       zod:
         optional: true
 
+  drizzle-seed@1.0.0-rc.4:
+    resolution: {integrity: sha512-WztS8tuuWV9Wqx5rMIhFlFuIfE0DPf7Zher3WtCumhSRgsAo5dASRmzS/w+6h22hEfOF/YJk6f3vKIqltKhUEg==}
+    peerDependencies:
+      drizzle-orm: '>=1.0.0-beta.2'
+
   electron-to-chromium@1.5.459:
     resolution: {integrity: sha512-4SC9HHSFjO/liAhifpdOL5hG9b4BP7/5G3y3UPZVO8trlAXr1CaUEEJL0gWK3kOcYcZrOA5rkwG45Gra/lTIgg==}
 
@@ -7286,6 +7303,9 @@ packages:
     resolution: {integrity: sha512-yIxoJ54RdTqyfdLrc+8mswCmEeh9x/03JrtF8Ney8zjzKplKgg4fdTs3hRP33IcWImak98yAHSI8ZBVAflsDNg==}
     engines: {node: '>=22.0.0'}
     hasBin: true
+
+  pure-rand@6.1.0:
+    resolution: {integrity: sha512-bVWawvoZoBYpp6yIoQtQXHZjmz35RSVHnUOTefl8Vcjr8snTPY1wnpSPMWekcFwbxI6gtmT7rSYPFvz71ldiOA==}
 
   quansync@0.2.11:
     resolution: {integrity: sha512-AifT7QEbW9Nri4tAwR5M/uzpBuqfZf+zwaEM/QkzEjj7NBuFD2rBuy0K3dE+8wltbezDV7JMA0WfnCPYRSYbXA==}
@@ -11069,6 +11089,11 @@ snapshots:
       sql.js: 1.17.0
       zod: 4.6.7
 
+  drizzle-seed@1.0.0-rc.4(drizzle-orm@1.0.0-rc.4(@libsql/client@0.18.0)(sql.js@1.17.0)(zod@4.6.7)):
+    dependencies:
+      drizzle-orm: 1.0.0-rc.4(@libsql/client@0.18.0)(sql.js@1.17.0)(zod@4.6.7)
+      pure-rand: 6.1.0
+
   electron-to-chromium@1.5.459: {}
 
   emoji-regex@10.6.0: {}
@@ -12424,6 +12449,8 @@ snapshots:
       '@topcli/prompts': 4.0.0
       cac: 7.1.1
       tasuku: 2.3.0
+
+  pure-rand@6.1.0: {}
 
   quansync@0.2.11: {}
 

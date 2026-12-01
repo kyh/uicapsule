@@ -25,7 +25,7 @@
     "check:agent-endpoints": "node --import tsx scripts/check-agent-endpoints.ts",
     "smoke": "node --import tsx scripts/smoke.ts",
     "sign-in-code": "pnpm --silent -F @repo/service sign-in-code",
-    "knip": "TURSO_DATABASE_URL=http://127.0.0.1:1 knip",
+    "knip": "TURSO_DATABASE_URL=file:../../packages/db/local.db knip",
     "verify": "pnpm typecheck && pnpm lint && pnpm format && pnpm knip && pnpm test && pnpm build",
     "typecheck:content": "node --import tsx scripts/typecheck-content.ts",
     "typecheck:scripts": "tsc --project tsconfig.json && tsc --project scripts/templates/tsconfig.json",

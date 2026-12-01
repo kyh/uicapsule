@@ -5,14 +5,14 @@
 ## Quickstart (headless)
 
 ```sh
-pnpm install && pnpm bootstrap --yes   # .env, local Turso on :8080 if none answers, schema
+pnpm install && pnpm bootstrap --yes   # .env, schema pushed to a local SQLite file
 pnpm dev:web                           # http://localhost:3000
 ```
 
-Bootstrap is idempotent and never prompts with `--yes` (or without a TTY). It writes `.env` only when missing (a copy of `.env.example` with a fresh `BETTER_AUTH_SECRET`), starts `turso dev` detached only when nothing answers at `TURSO_DATABASE_URL` (log in `packages/db/turso-dev.log`, PID printed), then runs `pnpm db:push`. It refuses a `TURSO_DATABASE_URL` that isn't local, and needs the `turso` CLI on `PATH`. `pnpm bootstrap --dry-run` prints the steps; by hand they are `cp .env.example .env`, `pnpm -F db db` (its own shell, leave running), `pnpm db:push`.
+Bootstrap is idempotent and never prompts with `--yes` (or without a TTY). It writes `.env` only when missing (a copy of `.env.example` with a fresh `BETTER_AUTH_SECRET`), then runs `pnpm db:push`, which creates `packages/db/local.db`. It refuses a `TURSO_DATABASE_URL` that isn't a `file:` URL. No server and no `turso` CLI: the default `@libsql/client` opens the file itself. `pnpm bootstrap --dry-run` prints the steps; by hand they are `cp .env.example .env`, `pnpm db:push`.
 
 - `.env` is **required**: `apps/web`'s `dev` and `build` both run through `dotenv -e ../../.env --`, so a clone without it fails outright.
-- `TURSO_AUTH_TOKEN` stays empty locally: `turso dev` requires no auth.
+- `TURSO_AUTH_TOKEN` stays empty locally: a `file:` database takes no token. The relative `file:../../packages/db/local.db` resolves from each workspace that opens it (all sit two levels down).
 - **Auth's origin must match the port.** Outside Vercel, better-auth's `baseURL` is `BETTER_AUTH_URL`, else `http://localhost:3000` (`packages/service/src/auth/base-url.ts`), so a fallback to 3001 makes every browser sign-in 403 silently. For another port, set `BETTER_AUTH_URL` to that origin and start Next on the matching port. Vercel uses its deployment origin.
 - The gallery itself is entirely public. Only `/auth/*` needs the database, so `pnpm dev:web` alone is enough to work on content, the grid, or the detail page.
 
@@ -41,13 +41,13 @@ Static gate (mirrors CI's `ci` job; run before every commit):
 pnpm verify           # typecheck · lint · format · knip · test · build
 ```
 
-`verify` needs `.env` because it runs the production build. It needs no database: the auth instance and the database client are built on first use, never at import.
+`verify` needs `.env` because it runs the production build. It needs no database server: the auth instance and the database client are built on first use, never at import, and the service suite pushes its own SQLite file.
 
 - **Typecheck** covers the app, packages, scripts, and every code-bearing content package independently, each preview's default export included. `pnpm typecheck:content <slug>` checks one component. `next typegen` and `wxt prepare` run first, as the turbo `generate` task.
-- **Tests** pin what typecheck cannot see: the auth schema and cookies, the RPC Origin guards (`SameSite=Lax` keys on _site_, so the route's own Origin check covers a sibling subdomain or another localhost port), the content filesystem and registry contracts, standalone-content validation, and the agent surfaces. Visual behavior still needs a browser.
+- **Tests** pin what typecheck cannot see: the auth schema and cookies, sign-in, sessions and rate limits on the Drizzle adapter against a pushed `packages/db/test.db` (turbo pushes it first; no server), the RPC Origin guards (`SameSite=Lax` keys on _site_, so the route's own Origin check covers a sibling subdomain or another localhost port), the content filesystem and registry contracts, standalone-content validation, and the agent surfaces. Visual behavior still needs a browser.
 - **Build** runs `//#check:content` first: metadata, preview files, manifests and imports. It rejects private workspace imports and paths escaping a component. Do not remove this guard.
 
-Runtime gates, which `verify` structurally cannot see. Both need a running server, and CI's `smoke` job runs both on `next start` against a fresh local libSQL:
+Runtime gates, which `verify` structurally cannot see. Both need a running server, and CI's `smoke` job runs both on `next start` against a fresh local SQLite file:
 
 ```sh
 pnpm smoke                                  # defaults to http://localhost:3000 (SMOKE_URL otherwise)
@@ -150,10 +150,9 @@ Clients type against `ContractClient` / `RouterInputs` / `RouterOutputs` and imp
 ## Commands
 
 ```bash
-pnpm bootstrap --yes  # First run: .env, local Turso (detached), schema; idempotent
+pnpm bootstrap --yes  # First run: .env, schema pushed to packages/db/local.db; idempotent
 pnpm dev:web          # Next.js app on :3000, with the preview dev server on :5174
 pnpm dev:extension    # WXT dev build of the extension (load-unpacked: apps/extension/.output/chrome-mv3)
-pnpm -F db db         # Local Turso (turso dev) on :8080, its own shell; `pnpm dev` does NOT start it
 pnpm verify           # typecheck · lint · format · knip · test · build (the static gate)
 pnpm smoke            # Drive a running server: pages, a code's sign-in, user.me, sign-out (CI runs it)
 pnpm check:agent-endpoints  # Runtime check of headers and the agent surfaces (needs a running server)

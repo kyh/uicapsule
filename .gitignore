@@ -51,7 +51,7 @@ yarn-error.log*
 apps/web/agent/skills/
 
 local.*
-turso-dev.log
+test.db*
 
 # claude
 .claude/settings.local.json

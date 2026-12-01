@@ -8,6 +8,7 @@ catalog:
   # In lockstep with better-auth: auth.ts imports its relations-v2 entry directly.
   "@better-auth/drizzle-adapter": ^1.7.27
   "@kyh/tsconfig": ^1.4.0
+  "@libsql/client": ^0.18.0
   "@orpc/client": 2.0.0-beta.45
   "@orpc/contract": 2.0.0-beta.45
   "@orpc/mcp": 2.0.0-beta.45
@@ -24,9 +25,10 @@ catalog:
   ai: ^7.0.179
   better-auth: ^1.7.27
   cn: ^0.4.0
-  # drizzle-kit must match drizzle-orm exactly.
+  # drizzle-kit and drizzle-seed must match drizzle-orm exactly.
   drizzle-kit: 1.0.0-rc.4
   drizzle-orm: 1.0.0-rc.4
+  drizzle-seed: 1.0.0-rc.4
   # Exact: the request builder (apps/web/agent) is written against this release's docs, and its
   # session store strands a running session on an upgrade.
   eve: 1.5.0

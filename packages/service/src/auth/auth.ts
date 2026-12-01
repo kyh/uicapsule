@@ -1,5 +1,6 @@
 import "server-only";
 import { getDb } from "@repo/db/drizzle-client";
+import type { Db } from "@repo/db/drizzle-client";
 import { betterAuth } from "better-auth";
 import type { BetterAuthOptions } from "better-auth";
 // WARNING: keep the relations-v2 entry; the default adapter reads db._.fullSchema, which drizzle 1.0 removed.
@@ -36,24 +37,28 @@ export const authOptionsOf = (source: Env) => {
   } satisfies BetterAuthOptions;
 };
 
-const createAuth = () => {
+/** better-auth for an environment on a Drizzle database: the app's own in `getAuth`, a test database in tests. */
+export const createAuth = (source: Env, db: Db) =>
+  betterAuth({
+    ...authOptionsOf(source),
+    database: drizzleAdapter(db, {
+      provider: "sqlite",
+    }),
+  });
+
+const createAppAuth = () => {
   if (signInCodeModeOf(env, env.NODE_ENV === "production") === "off") {
     console.warn(`[sign-in-code] ${SIGN_IN_CODE_OFF_WARNING}`);
   }
 
-  return betterAuth({
-    ...authOptionsOf(env),
-    database: drizzleAdapter(getDb(), {
-      provider: "sqlite",
-    }),
-  });
+  return createAuth(env, getDb());
 };
 
 let instance: ReturnType<typeof createAuth> | undefined;
 
 /** better-auth, built on first use, so importing this module (a build, a prerender) constructs nothing. */
 export const getAuth = () => {
-  instance ??= createAuth();
+  instance ??= createAppAuth();
 
   return instance;
 };

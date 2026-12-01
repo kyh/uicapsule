@@ -53,6 +53,13 @@
       "dependsOn": ["^topo"],
       "cache": false
     },
+    "@repo/service#test": {
+      "dependsOn": ["^topo", "@repo/db#push:test"],
+      "cache": false
+    },
+    "@repo/db#push:test": {
+      "cache": false
+    },
     "clean": {
       "cache": false
     },
