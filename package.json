@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "bootstrap": "node --import tsx scripts/bootstrap.ts",
+    "bootstrap": "node scripts/bootstrap.ts",
     "build": "turbo run build",
     "clean": "git clean -xdf node_modules",
     "clean:workspaces": "turbo run clean",
@@ -12,28 +12,29 @@
     "dev": "turbo run dev --continue",
     "dev:web": "turbo run dev -F @repo/web...",
     "dev:extension": "pnpm -F @repo/extension dev",
-    "lint": "oxlint --report-unused-disable-directives",
+    "lint": "oxlint",
     "test": "turbo run test && node --import tsx --test 'scripts/**/*.test.ts'",
     "typecheck": "turbo run typecheck && pnpm typecheck:scripts && pnpm typecheck:content",
     "format": "oxfmt --check",
     "lint:fix": "oxlint --fix",
     "format:fix": "oxfmt --write",
-    "new:content": "node --import tsx scripts/new-content.ts",
-    "check:content": "node --import tsx scripts/check-content.ts",
-    "build:previews": "node --import tsx scripts/build-previews.ts",
-    "dev:previews": "node --import tsx scripts/build-previews.ts --dev",
-    "publish:component": "node --import tsx scripts/publish-component.ts",
-    "check:agent-endpoints": "node --import tsx scripts/check-agent-endpoints.ts",
-    "smoke": "node --import tsx scripts/smoke.ts",
+    "new:content": "node scripts/new-content.ts",
+    "check:content": "node scripts/check-content.ts",
+    "build:previews": "node scripts/build-previews.ts",
+    "dev:previews": "node scripts/build-previews.ts --dev",
+    "publish:component": "node scripts/publish-component.ts",
+    "check:agent-endpoints": "node scripts/check-agent-endpoints.ts",
+    "smoke": "node scripts/smoke.ts",
     "delete-account": "pnpm --silent -F @repo/service delete-account",
     "delete-account:remote": "pnpm --silent -F @repo/service delete-account:remote",
     "set-role": "pnpm --silent -F @repo/service set-role",
     "set-role:remote": "pnpm --silent -F @repo/service set-role:remote",
     "sign-in-code": "pnpm --silent -F @repo/service sign-in-code",
-    "verify": "pnpm typecheck && pnpm lint && pnpm format && pnpm test && pnpm build",
-    "typecheck:content": "node --import tsx scripts/typecheck-content.ts",
+    "knip": "TURSO_DATABASE_URL=file:../../packages/db/local.db knip",
+    "verify": "pnpm typecheck && pnpm lint && pnpm format && pnpm knip && pnpm test && pnpm build",
+    "typecheck:content": "node scripts/typecheck-content.ts",
     "typecheck:scripts": "tsc --project tsconfig.json && tsc --project scripts/templates/tsconfig.json",
-    "og:video": "node --import tsx scripts/og-video.ts",
+    "og:video": "node scripts/og-video.ts",
     "skills:sync": "DISABLE_TELEMETRY=1 skills experimental_install --frozen-lockfile --force --agent claude-code",
     "skills:update": "DISABLE_TELEMETRY=1 skills update --project --yes"
   },
@@ -50,6 +51,7 @@
     "citty": "^0.2.2",
     "consola": "^3.4.2",
     "dotenv-cli": "^11.1.0",
+    "knip": "^6.48.0",
     "lucide-react": "catalog:",
     "oxc-parser": "^0.154.0",
     "oxfmt": "^0.73.0",
@@ -65,8 +67,15 @@
     "vite": "catalog:",
     "zod": "catalog:"
   },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.x",
+      "onFail": "warn"
+    }
+  },
   "engines": {
-    "node": "24.x"
+    "node": "26.x"
   },
   "packageManager": "pnpm@12.23.0"
 }

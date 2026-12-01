@@ -1,4 +1,3 @@
-#!/usr/bin/env tsx
 import { mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -12,14 +11,14 @@ import { build, createServer, isRunnableDevEnvironment } from "vite";
 import type { InlineConfig, Plugin, Rollup } from "vite";
 import * as z from "zod/mini";
 
-import { contentMetaSchema } from "../apps/web/src/lib/content/content-schema";
+import { contentMetaSchema } from "../apps/web/src/lib/content/content-schema.ts";
 import {
   PREVIEW_DEV_ORIGIN,
   COMPONENT_BASE_STYLESHEET_PATH,
   COMPONENT_BOOT_PATH,
   componentSharedModulePath,
-} from "../apps/web/src/lib/content/preview-shell";
-import { previewControlsSchema } from "../apps/web/src/lib/preview-controls";
+} from "../apps/web/src/lib/content/preview-shell.ts";
+import { previewControlsSchema } from "../apps/web/src/lib/preview-controls.ts";
 import {
   EXTRA_ASSET_GLOBS,
   compilePreviewStylesheet,
@@ -29,7 +28,7 @@ import {
   runtimeModule,
   themeStylesheet,
   webRoot,
-} from "./preview-bundle";
+} from "./preview-bundle.ts";
 
 const contentRoot = path.join(repoRoot, "content");
 const outRoot = path.join(webRoot, "public/previews");

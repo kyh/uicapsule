@@ -1,0 +1,67 @@
+# content
+
+`content/*` is the product: one workspace package per component, read off the filesystem by `apps/web` and shipped verbatim through the shadcn registry. Root `AGENTS.md` holds everything shared; this file is what only matters here.
+
+## Rules
+
+- A package imports nothing from `apps/web` or `packages/*`. The registry serves its source as written, with `registryDependencies: []`, so a `@repo/*` import ships an item no `shadcn add` consumer can resolve. Public dependencies and package-local helpers only, styles included: gallery theme variables and base CSS are absent from a clean consumer.
+- Scaffold with `pnpm new:content <slug>`; `pnpm check:content` fails on any `content/<slug>` that is not loadable. Finish a component or remove its directory.
+- Lint applies here as everywhere (no prose comments, no annotated return types, no type assertions), so shipped source carries none of it. Relative imports stay extensionless: a consumer's bundler resolves them.
+- The `build-content`, `cover-video` and `build-captures` skills own the lifecycles.
+
+## Contracts a package meets
+
+- **Preview controls.** A `preview.tsx` may export `controls` beside its default `Preview`: an
+  `as const` literal mapping prop name → descriptor (`number` with `min`/`max`/`step?`,
+  `boolean`, `select` with `options` of strings or `{ value, label }`, `color` as hex, `text`
+  with `placeholder?`; every one has `default`, `label?` and `group?`). A preview with more
+  than eight controls sorts them into a few named groups (the panel renders a collapsible header
+  per group); groups are all-or-none and each is declared as one contiguous run. `Preview` then receives one prop
+  per key, typed by hand since content can't import `@repo/*` or the app. Each prop is optional
+  and defaults to `controls.<key>.default` (`({ hue = controls.hue.default }: Partial<PreviewProps>)`),
+  because `preview.tsx` ships in the registry item and zip where nothing injects values.
+  `typecheck:content` holds it to `ControlValues<typeof controls>` and to rendering with no
+  props, each select default to its options and each color default to `#…`
+  (`apps/web/src/lib/preview-controls.ts`); `build:previews` loads every `controls` export through Vite's SSR
+  runner and fails on any `previewControlsSchema` rejects (strict objects, so a misspelled
+  field fails too; `key`, `ref` and `Object.prototype` names are not control names), or on a
+  preview that can't load in Node, naming the slug: browser globals at module scope would crash
+  a registry install's server render too. Every component exposes its knobs
+  and any demo harness (variant, mode or preset pickers, sample-data toggles, speeds) as controls,
+  never as in-frame UI; the frame keeps only the component's own interaction (a toggle's on/off
+  when the toggle is the component, a timer's running state). Design systems expose their
+  settings (mode, accent, density…) the same way. The generated entry passes
+  the module namespace to `startPreview`, which parses `controls` (throws on an invalid one),
+  renders `Preview` from an external store so a value change never remounts it, announces the
+  controls in `uicapsule:ready`, and folds each `uicapsule:props` in with `mergeControlValues`
+  (clamped, option-checked, hex-checked; unknown keys dropped). Without `controls` a preview
+  stays zero-prop.
+- **Design systems** (element tag `design-systems`) are the one templated kind:
+  `pnpm new:content <slug> --design-system` copies `scripts/templates/design-system/` (a
+  starter showcase + component set, scoped to `.ds-<slug>`). Each entry then owns its whole
+  page, modeled on design.how/systems: header, "In use" demo product screens, foundations
+  shown the system's own way (tokens with contrast, type, radius, elevation, live motion,
+  anti-slop rules), and components grouped by category with domain-specific ones. Keep that
+  section order so entries compare side by side; everything else, chrome included, is the
+  system's. Template edits reach only systems scaffolded afterwards. Like `pages`, the gallery card shows a badge
+  (`elementBadge` in `apps/web/src/lib/content/content-categories.ts`) instead of an index number. Its cover is a 12–15s trailer
+  of the real page, not a scroll, with no overlay text and a camera grammar and re-skin no other
+  system's trailer uses: `cover-video` skill, `trailer/shots/<slug>.js`.
+- `meta.json` carries provenance: `addedAt` (required, stamped by `new:content`, drives
+  gallery order newest-first), `inspiredBy` (where the idea came from), `requestedBy`
+  (who asked for it). Keep `inspiredBy` and `requestedBy` honest — they render on the detail page.
+
+## Content Curation Philosophy
+
+Applies to anything touching `content/` — new components, PR reviews, cover
+choreography, gallery copy. In priority order:
+
+1. **Import from outside the web.** The best entries translate interactions the web
+   doesn't have: hardware (fingerprint ripple, shutter), OS motion (dynamic-island,
+   predictive-back), TV/console focus models, instruments, physical mechanisms
+   (dials, latches, pull-cords), spatial/AR gestures. "A nicer dropdown" doesn't cut it.
+2. **Intersection, not category.** One interaction × one unexpected domain beats a
+   straight port — "scrubbing × latent space", "pinch zoom × abstraction level".
+   Collisions that don't exist anywhere yet.
+3. **State readable from motion alone.** Every component must sell itself in a
+   ~12-second silent recording. If its appeal needs explanation, it fails.

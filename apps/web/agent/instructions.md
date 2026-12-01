@@ -32,7 +32,7 @@ Your skills are the repository's own `.claude/skills`, the same ones a local run
    the motion is what the visitor saved.
 2. Load the `build-captures` skill and follow it for that one request, in its "Running as the eve
    agent" section. It sends you through the `build-content` and `cover-video` skills. You already
-   have `AGENTS.md`; read `CLAUDE.md` too before touching code.
+   have the root `AGENTS.md`; read `content/AGENTS.md` before you write a component.
 3. End a capture's `pull-request` build with `report-build` and the pull request URL, and an
    `account` build with `publish-build`. When a capture can't be built, call `report-build` with the
    reason. An issue's build ends with your reply, which eve posts on the issue, as the skill's §5

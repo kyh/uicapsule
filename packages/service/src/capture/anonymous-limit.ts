@@ -1,11 +1,11 @@
 import "server-only";
-import { db } from "@repo/db/drizzle-client";
+import { getDb } from "@repo/db/drizzle-client";
 import { anonymousWrite } from "@repo/db/drizzle-schema-capture";
 import { ORPCError } from "@orpc/server";
 import { createHmac } from "node:crypto";
 import { lt, sql } from "drizzle-orm";
 
-import { auth } from "../auth/auth";
+import { getAuth } from "../auth/auth.ts";
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -18,7 +18,7 @@ const clientAddress = (headers: Headers) =>
  * on the way, so no address outlives the hour it was counted in.
  */
 export const spendAnonymousWrite = async (headers: Headers, perHour: number) => {
-  const { secret } = await auth.$context;
+  const { secret } = await getAuth().$context;
 
   const address = createHmac("sha256", `anonymous:${secret}`)
     .update(clientAddress(headers))
@@ -27,9 +27,9 @@ export const spendAnonymousWrite = async (headers: Headers, perHour: number) => 
   const windowStart = new Date(Math.floor(Date.now() / HOUR_MS) * HOUR_MS);
   const key = `${address}:${windowStart.getTime()}`;
 
-  await db.delete(anonymousWrite).where(lt(anonymousWrite.windowStart, windowStart));
+  await getDb().delete(anonymousWrite).where(lt(anonymousWrite.windowStart, windowStart));
 
-  const [row] = await db
+  const [row] = await getDb()
     .insert(anonymousWrite)
     .values({ count: 1, key, windowStart })
     .onConflictDoUpdate({

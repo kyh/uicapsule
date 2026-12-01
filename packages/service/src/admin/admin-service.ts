@@ -4,12 +4,12 @@ import type { ReviewInput } from "@repo/contract/admin/admin-schema";
 import { componentPath } from "@repo/contract/component/component-schema";
 import { ORPCError } from "@orpc/server";
 
-import { startAgentBuild } from "../build/agent-build";
-import { findCapture, listPublicQueue, saveBuild } from "../capture/capture-store";
-import { queuedView } from "../capture/capture-view";
-import { findSubmission, listSubmissions, reviewSubmission } from "../component/component-store";
-import type { SubmissionRecord } from "../component/component-store";
-import { previewUrl } from "../component/preview-key";
+import { startAgentBuild } from "../build/agent-build.ts";
+import { findCapture, listPublicQueue, saveBuild } from "../capture/capture-store.ts";
+import { queuedView } from "../capture/capture-view.ts";
+import { findSubmission, listSubmissions, reviewSubmission } from "../component/component-store.ts";
+import type { SubmissionRecord } from "../component/component-store.ts";
+import { previewUrl } from "../component/preview-key.ts";
 
 const publicCapture = async (id: string) => {
   const record = await findCapture(id);

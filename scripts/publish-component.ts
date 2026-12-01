@@ -17,7 +17,7 @@ import { consola } from "consola";
 import { esmExternalRequirePlugin, build as viteBuild } from "vite";
 import type { Rollup } from "vite";
 
-import { EXTRA_ASSET_GLOBS, compilePreviewStylesheet } from "./preview-bundle";
+import { EXTRA_ASSET_GLOBS, compilePreviewStylesheet } from "./preview-bundle.ts";
 
 const SOURCE_FILE = /^(?:[\w-][\w.-]*\.(?:tsx?|md)|package\.json)$/u;
 

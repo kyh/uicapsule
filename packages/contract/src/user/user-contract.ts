@@ -1,6 +1,6 @@
 import { type } from "@orpc/contract";
 
-import { protectedBase } from "../base";
+import { protectedBase } from "../base.ts";
 
 /** better-auth's session user as `auth.api.getSession` returns it with this app's options (the
  * username plugin, no additional fields). */

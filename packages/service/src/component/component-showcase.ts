@@ -5,15 +5,14 @@ import {
   componentPath,
 } from "@repo/contract/component/component-schema";
 
-import { listPathnames } from "../storage/blob";
+import { listPathnames } from "../storage/blob.ts";
 import {
   findPublishedComponent,
   listFeaturedComponents,
   listPublicComponents,
-} from "./component-store";
+} from "./component-store.ts";
 
-/** A public content component as anyone may see it. */
-export interface PublicComponent {
+interface PublicComponent {
   description: string;
   featured: boolean;
   handle: string;

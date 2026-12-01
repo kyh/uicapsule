@@ -1,4 +1,4 @@
-import { auth } from "./auth/auth";
+import { getAuth } from "./auth/auth.ts";
 
 const [email] = process.argv.slice(2);
 
@@ -8,7 +8,7 @@ if (email === undefined || email === "") {
 }
 
 try {
-  const { internalAdapter } = await auth.$context;
+  const { internalAdapter } = await getAuth().$context;
   const found = await internalAdapter.findUserByEmail(email);
 
   if (!found) {

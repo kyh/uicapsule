@@ -1,8 +1,10 @@
-#!/usr/bin/env tsx
 import { consola } from "consola";
 import { z } from "zod";
 
-import { GALLERY_RESOURCE_URI, galleryResultSchema } from "../packages/mcp-app/src/gallery-schema";
+import {
+  GALLERY_RESOURCE_URI,
+  galleryResultSchema,
+} from "../packages/mcp-app/src/gallery-schema.ts";
 
 const baseUrl = (process.argv[2] ?? "http://localhost:3000").replace(/\/$/u, "");
 
@@ -120,6 +122,41 @@ const checkHomePage = async () => {
   ]) {
     expect(`home has ${signal.name}`, signal.pattern.test(body), "missing");
   }
+};
+
+const SECURITY_HEADERS = {
+  "content-security-policy": "frame-ancestors 'none'",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "DENY",
+};
+
+const checkSecurityHeaders = async () => {
+  const pages = await Promise.all(
+    ["/", "/auth/login", "/request", "/api/orpc/user/me"].map(async (path) => ({
+      path,
+      ...(await fetchWith(path)),
+    })),
+  );
+
+  for (const { path, response } of pages) {
+    for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+      expect(
+        `${path} sends ${name}`,
+        response.headers.get(name) === value,
+        `got ${response.headers.get(name) ?? "none"}`,
+      );
+    }
+  }
+
+  const frame = await fetchWith("/preview-frame/dynamic-island");
+  const framePolicy = frame.response.headers.get("content-security-policy") ?? "none";
+  const frameOptions = frame.response.headers.get("x-frame-options") ?? "none";
+  expect(
+    "a preview frame stays frameable, under its own sandbox policy",
+    framePolicy.startsWith("sandbox ") && frameOptions === "none",
+    `csp ${framePolicy}, x-frame-options ${frameOptions}`,
+  );
 };
 
 const checkMarkdownNegotiation = async () => {
@@ -599,6 +636,7 @@ const main = async () => {
   consola.info(`Checking agent readiness of ${baseUrl}`);
 
   await checkHomePage();
+  await checkSecurityHeaders();
   await checkMarkdownNegotiation();
   await checkProxyScope();
   await checkNotFound();

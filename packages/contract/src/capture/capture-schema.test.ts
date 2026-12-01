@@ -12,7 +12,7 @@ import {
   createCaptureSchema,
   newCaptureId,
   prepareCaptureSchema,
-} from "./capture-schema";
+} from "./capture-schema.ts";
 
 const prepare = (files: { name: string; size: number }[]) =>
   prepareCaptureSchema.safeParse({ files }).success;

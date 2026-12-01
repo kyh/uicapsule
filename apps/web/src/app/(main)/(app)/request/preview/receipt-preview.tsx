@@ -9,10 +9,10 @@ export const ReceiptPreview = ({ art }: { art?: string }) => (
       art: receiptArtVariants.find((variant) => variant === art) ?? "fan",
       attachments: 1,
       filedAt: "Sep 19, 2026",
+      id: "c4f19a2e",
       links: 2,
       name: "Shutter button",
-      number: 284,
-      url: "https://github.com/kyh/uicapsule/issues",
+      queue: "public",
     }}
   />
 );

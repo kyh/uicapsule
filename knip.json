@@ -1,0 +1,28 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "includeEntryExports": true,
+  "treatConfigHintsAsErrors": true,
+  "ignoreWorkspaces": ["content/*"],
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/*.ts"],
+      "project": ["scripts/**/*.{ts,css}", "!scripts/templates/**", "*.ts"],
+      "ignoreDependencies": ["@types/react", "lucide-react"]
+    },
+    "apps/extension": {
+      "entry": ["src/entrypoints/*.ts", "src/entrypoints/*/main.tsx"],
+      "ignoreDependencies": ["tailwindcss"],
+      "includeEntryExports": false
+    },
+    "apps/web": {
+      "entry": ["src/lib/content/preview-runtime.ts", "src/lib/content/component-boot.ts"],
+      "ignoreDependencies": ["@tailwindcss/postcss", "tailwindcss"]
+    },
+    "packages/mcp-app": {
+      "ignoreDependencies": ["tailwindcss"]
+    },
+    "packages/ui": {
+      "includeEntryExports": false
+    }
+  }
+}

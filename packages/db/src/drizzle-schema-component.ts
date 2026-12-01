@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { sqliteTable, text, integer, index, uniqueIndex } from "drizzle-orm/sqlite-core";
 
-import { user } from "./drizzle-schema-auth";
+import { user } from "./drizzle-schema-auth.ts";
 
 /**
  * A content component a user published: its slug on their account, the build it serves, and who

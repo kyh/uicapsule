@@ -1,43 +1,26 @@
 # AGENTS.md
 
-**uicapsule** is a curated gallery of UI components — a pnpm/Turborepo monorepo with one
-Next.js 16 app (`apps/web`) that renders 40 self-contained component packages under
-`content/`. This is the tool-agnostic guide for coding agents; it is meant to be _run_, not
-just read. Claude also reads `CLAUDE.md` (conventions, curation philosophy, decisions that
-are settled) — this file is the runnable half.
+**uicapsule** is a curated gallery of UI components: a pnpm/Turborepo monorepo with one Next.js 16 app (`apps/web`) that renders the self-contained component packages under `content/`. This is the root instruction file for every coding agent, meant to be _run_, not just read. Claude Code, Codex and the rest all load `AGENTS.md`, here and in the directories that carry their own. Don't add a `CLAUDE.md`: Claude Code then reads that file instead of this one.
 
 ## Quickstart (headless)
 
 ```sh
-pnpm install && pnpm bootstrap --yes   # .env, local Turso on :8080 if none answers, schema
+pnpm install && pnpm bootstrap --yes   # .env, schema pushed to a local SQLite file
 pnpm dev:web                           # http://localhost:3000
 ```
 
-Bootstrap is idempotent and never prompts with `--yes` (or without a TTY). It copies
-`.env.example` to `.env` only when `.env` is missing, starts `turso dev` detached only when
-nothing answers at `TURSO_DATABASE_URL` (log in `packages/db/turso-dev.log`, PID printed), then
-runs `pnpm db:push`. It refuses a `TURSO_DATABASE_URL` that isn't local, and needs the `turso`
-CLI on `PATH`. `pnpm bootstrap --dry-run` prints the steps; by hand they are
-`cp .env.example .env`, `pnpm -F db db` (its own shell, leave running), `pnpm db:push`.
+Bootstrap is idempotent and never prompts with `--yes` (or without a TTY). It writes `.env` only when missing (a copy of `.env.example` with a fresh `BETTER_AUTH_SECRET`), then runs `pnpm db:push`, which creates `packages/db/local.db`. It refuses a `TURSO_DATABASE_URL` that isn't a `file:` URL. No server and no `turso` CLI: the default `@libsql/client` opens the file itself. `pnpm bootstrap --dry-run` prints the steps; by hand they are `cp .env.example .env`, `pnpm db:push`.
 
-- `.env` is **required**, not optional: `apps/web`'s `dev` and `build` both run through
-  `dotenv -e ../../.env --`, so a clone without it fails outright.
-- `TURSO_AUTH_TOKEN` stays empty locally — `turso dev` requires no auth.
-- Auth defaults to `http://localhost:3000`. For another port, set `BETTER_AUTH_URL` to
-  that origin and start Next on the matching port. Vercel uses its deployment origin.
-- The gallery itself is entirely public. Only `/auth/*` needs the database at all, so
-  `pnpm dev:web` alone is enough to work on content, the grid, or the detail page.
+- `.env` is **required**: `apps/web`'s `dev` and `build` both run through `dotenv -e ../../.env --`, so a clone without it fails outright.
+- `TURSO_AUTH_TOKEN` stays empty locally: a `file:` database takes no token. The relative `file:../../packages/db/local.db` resolves from each workspace that opens it (all sit two levels down).
+- **Auth's origin must match the port.** Outside Vercel, better-auth's `baseURL` is `BETTER_AUTH_URL`, else `http://localhost:3000` (`packages/service/src/auth/base-url.ts`), so a fallback to 3001 makes every browser sign-in 403 silently. For another port, set `BETTER_AUTH_URL` to that origin and start Next on the matching port. Vercel uses its deployment origin.
+- The gallery itself is entirely public. Only `/auth/*` needs the database, so `pnpm dev:web` alone is enough to work on content, the grid, or the detail page.
 
 Liveness: `curl -s -o /dev/null -w '%{http_code}' localhost:3000/` → `200`.
 
 ## Login
 
-**There is no seeded user.** Auth exists and works, but nothing in the gallery is gated by
-it (`/queue`, `/admin` and the account procedures are — see CLAUDE.md "Decisions"). Sign-in is an
-emailed six-digit code (better-auth's `emailOTP`: five minutes, three tries), and the same
-call signs a new address up, so it is idempotent. `pnpm sign-in-code [email]` mints a code
-straight into the database (`auth.api.createVerificationOTP`, default `dev@uicapsule.local`),
-so nothing needs an inbox:
+**There is no seeded user.** Auth exists and works, but nothing in the gallery is gated by it (`/queue`, `/admin` and the account procedures are, see Decisions). Sign-in is an emailed six-digit code, never a password (better-auth's `emailOTP`: five minutes, three tries), and the same call signs a new address up, so it is idempotent. `pnpm sign-in-code [email]` mints a code straight into the database (`getAuth().api.createVerificationOTP`, default `dev@uicapsule.local`), so nothing needs an inbox:
 
 ```sh
 curl -s -i -X POST localhost:3000/api/auth/sign-in/email-otp \
@@ -46,94 +29,42 @@ curl -s -i -X POST localhost:3000/api/auth/sign-in/email-otp \
   | grep -iE 'HTTP/|set-cookie'
 ```
 
-A `200` plus a `better-auth.session_token` cookie means you are signed in — hand that
-cookie to `curl` or agent-browser. The response's `set-auth-token` header is the bearer token
-`pnpm publish:component` reads from `UICAPSULE_TOKEN`; publishing also needs a username, which
-`--username` sets once (or `POST /api/auth/update-user` `{"username":"dev"}`). In the `/auth/login` form, the code `Continue with email`
-sends lands in `pnpm dev:web`'s log (no `RESEND_API_KEY` locally).
+A `200` plus a `better-auth.session_token` cookie means you are signed in: hand that cookie to `curl` or agent-browser. The response's `set-auth-token` header is the bearer token `pnpm publish:component` reads from `UICAPSULE_TOKEN`; publishing also needs a username, which `--username` sets once (or `POST /api/auth/update-user` `{"username":"dev"}`). `pnpm set-role <email> admin` makes an account the admin. In the `/auth/login` form, the code `Continue with email` sends lands in `pnpm dev:web`'s log (no `RESEND_API_KEY` locally). Always print the status line, or a 422/429 looks like "auth is broken": better-auth applies a built-in **3 requests / 10s per IP** to any `/sign-in*`, `/sign-up*`, `/change-password*` or `/change-email*` path, which overrides the configured `window: 60, max: 10` (that governs the other `/api/auth/*` routes), and `emailOTP` adds its own 3 per 60s on sending and checking codes.
 
-**Testing MCP publishing (the publish tools on `/mcp`) needs an OAuth token, not a session.** Register a
-client, then run authorization code + PKCE with the session cookie:
+**Testing MCP publishing (the account tools on `/mcp`) needs an OAuth token, not a session.** Register a client, then run authorization code + PKCE with the session cookie:
 
 1. `POST /api/auth/oauth2/register` with `{"client_name":"Test","redirect_uris":["http://127.0.0.1:33418/callback"],"token_endpoint_auth_method":"none"}` → `client_id`.
-2. `GET /api/auth/oauth2/authorize?response_type=code&client_id=…&redirect_uri=…&code_challenge=…&code_challenge_method=S256&scope=openid%20offline_access&resource=http://localhost:3000/mcp`
-   with the cookie. A first grant lands on `/auth/consent?…&sig=…`; `POST /api/auth/oauth2/consent`
-   `{"accept":true,"oauth_query":"<that query string>"}` returns `{url}` with the `code`.
-3. `POST /api/auth/oauth2/token` (form: `grant_type=authorization_code`, `code`, `code_verifier`,
-   `client_id`, `redirect_uri`, `resource`) → a JWT `access_token`; send it as `Authorization: Bearer`.
+2. `GET /api/auth/oauth2/authorize?response_type=code&client_id=…&redirect_uri=…&code_challenge=…&code_challenge_method=S256&scope=openid%20offline_access&resource=http://localhost:3000/mcp` with the cookie. A first grant lands on `/auth/consent?…&sig=…`; `POST /api/auth/oauth2/consent` `{"accept":true,"oauth_query":"<that query string>"}` returns `{url}` with the `code`.
+3. `POST /api/auth/oauth2/token` (form: `grant_type=authorization_code`, `code`, `code_verifier`, `client_id`, `redirect_uri`, `resource`) → a JWT `access_token`; send it as `Authorization: Bearer`.
 
-`resource` must be exactly `MCP_RESOURCE`, or the token's audience won't verify. The
-upload URLs the tools return point at `/api/upload` and write to the real Blob store named
-by `BLOB_READ_WRITE_TOKEN`; to stay offline, point `VERCEL_BLOB_API_URL` at a local stand-in.
+`resource` must be exactly `MCP_RESOURCE`, or the token's audience won't verify. The upload URLs the tools return point at `/api/upload` and write to the real Blob store named by `BLOB_READ_WRITE_TOKEN`; to stay offline, point `VERCEL_BLOB_API_URL` at a local stand-in.
 
-Mind the rate limit: better-auth
-applies a built-in rule of **3 requests / 10s per IP** to any `/sign-in*`, `/sign-up*`,
-`/change-password*` or `/change-email*` path, and it _overrides_ the `window: 60, max: 10`
-configured in `packages/service/src/auth/auth.ts` (only `rateLimit.customRules` could beat it).
-The configured 10/60 governs the other `/api/auth/*` routes, and `emailOTP` adds its own 3 per
-60s on sending and checking codes. A retry inside the window gets a 429. Always
-print the status line, or a 422/429 looks like "auth is broken".
+Codes go out through Resend once `RESEND_API_KEY` and `AUTH_EMAIL_FROM` (a verified sender) are both set. Without both, outside production the mail, code included, goes to the server log; in production nothing is sent or logged, the first use of auth warns once, and sending a code is refused with `EMAIL_DISABLED` (`packages/service/src/auth/sign-in-code-email.ts`). Only `sign-in` codes are sent, so no password or verification flow is reachable. A code's sign-in checks the request's origin in the auth hook: better-auth checks it only when a code is asked for, so a foreign page holding a code could otherwise sign its visitor in.
 
 ## Verify a change end-to-end
 
-Static gate:
+Static gate (mirrors CI's `ci` job; run before every commit):
 
 ```sh
-pnpm verify           # typecheck · lint · format · test · build
+pnpm verify           # typecheck · lint · format · knip · test · build
 ```
 
-`verify` needs `.env` because it runs the production build. It does not need a database.
-CI runs the same gate on every push and pull request using local test configuration.
+`verify` needs `.env` because it runs the production build. It needs no database server: the auth instance and the database client are built on first use, never at import, and the service suite pushes its own SQLite file.
 
-- Typecheck covers the app, packages, scripts, and every code-bearing content package
-  independently, including each preview's default export. A preview always renders without
-  props, since the registry and zip ship it; one that exports `controls` must also accept
-  `ControlValues<typeof controls>`, each prop defaulting to its control's `default`
-  (CLAUDE.md → Preview controls). `pnpm typecheck:content <slug>` checks one component.
-  `pnpm build:previews` loads every `controls` export and fails on any the frame would reject,
-  or on a preview whose module scope can't run in Node (it names the slug).
-- Lint is a clean gate. `oxlint.config.ts` extends the ultracite presets (`ultracite/oxlint/core`, `react`, `next`, `anti-slop`, `landmines`); every rule is an error, including explicit `any`, non-null assertions, and type casts. Landmines bans prose comments (TSDoc on exports and single-line `// WARNING:` excepted) and annotated return types (pin a contract with `satisfies`, a typed variable or a generic argument), in `content/*` as well. No rule is turned off, and lint is type-aware (CLAUDE.md → Verification Contract). Prefer fixing code over `oxlint-disable` comments; when a rule is genuinely wrong for a line, disable that line with a `-- reason`.
-  Next.js-only rules apply to the app; content stays portable.
-- Tests cover auth schema/cookies/reset, RPC transport, content filesystem/registry behavior,
-  the standalone-content guard, and the agent surfaces (`apps/web/src/lib/agent/*.test.ts` —
-  Accept negotiation, the Markdown/llms.txt/sitemap renderers, the JSON-LD builders).
-  Everything under `src/lib/agent` is pure, so it runs without a Next runtime. Changed
-  visual behavior still needs a browser check, and status codes and headers need
-  `pnpm check:agent-endpoints` against a running server.
+- **Typecheck** covers the app, packages, scripts, and every code-bearing content package independently, each preview's default export included. `pnpm typecheck:content <slug>` checks one component. `next typegen` and `wxt prepare` run first, as the turbo `generate` task.
+- **Tests** pin what typecheck cannot see: the auth schema and cookies, sign-in, sessions and rate limits on the Drizzle adapter against a pushed `packages/db/test.db` (turbo pushes it first; no server), the RPC Origin guards (`SameSite=Lax` keys on _site_, so the route's own Origin check covers a sibling subdomain or another localhost port), the content filesystem and registry contracts, standalone-content validation, and the agent surfaces. Visual behavior still needs a browser.
+- **Build** runs `//#check:content` first: metadata, preview files, manifests and imports. It rejects private workspace imports and paths escaping a component. Do not remove this guard.
 
-`pnpm build` runs `//#check:content` first. It validates metadata, local preview files,
-package manifests, and imports. Private workspace imports and paths escaping the component
-fail the build. Do not remove this guard.
-
-The smoke drives a running server end to end, as CI's `smoke` job does on `next start`
-against a fresh local Turso: `/`, the first content slug's `/ui/<slug>`,
-`/preview-frame/<slug>` (its sandbox policy) and `/r/<slug>.json`, a code's sign-in from another
-site refused, then `smoke@uicapsule.local` signed in by a code it mints (`pnpm sign-in-code`),
-`user.me`, and sign-out. It needs the local database the server uses:
+Runtime gates, which `verify` structurally cannot see. Both need a running server, and CI's `smoke` job runs both on `next start` against a fresh local SQLite file:
 
 ```sh
 pnpm smoke                                  # defaults to http://localhost:3000 (SMOKE_URL otherwise)
+pnpm check:agent-endpoints                  # defaults to http://localhost:3000; takes a URL
 ```
 
-Agent surfaces — the response codes, `Content-Type`/`Vary` headers, JSON-LD and Markdown
-negotiation that `verify` structurally cannot see — have their own runtime gate. It needs a
-server already running:
+`smoke` drives `/`, the first content slug's `/ui/<slug>`, `/preview-frame/<slug>` (its sandbox policy) and `/r/<slug>.json`, a code's sign-in from another site refused, then `smoke@uicapsule.local` signed in by a code it mints, `user.me`, and sign-out; it needs the database the server uses. `check:agent-endpoints` covers status codes, the security headers, `Content-Type`/`Vary`, JSON-LD, Markdown negotiation, `/sitemap.xml`, `/llms.txt`, `/robots.txt`, `/mcp` and the trust pages: run it after touching `apps/web/src/lib/agent`, `src/proxy.ts`, `next.config.ts` or page metadata.
 
-```sh
-pnpm check:agent-endpoints                  # defaults to http://localhost:3000
-pnpm check:agent-endpoints https://www.uicapsule.com
-```
-
-Covers homepage `h1` + text-without-JavaScript + content efficiency + JSON-LD,
-`Accept: text/markdown` on every page shape, the head `<link rel="alternate">`, `406`
-on an unsatisfiable markdown Accept, that a non-markdown Accept skips the proxy, q-value
-handling, the Markdown and HTML 404 bodies, `/sitemap.xml`, `/llms.txt`, `/robots.txt`, and
-the four trust-anchor pages (including that every `#anchor` on the legal pages lands on a
-heading id). Run it after touching anything in `apps/web/src/lib/agent`,
-`src/proxy.ts`, or page metadata.
-
-Runtime — drive the real UI with [agent-browser](https://github.com/vercel-labs/agent-browser)
-(installed globally: `npm i -g agent-browser && agent-browser install`; ≥ 0.37 for `record --fps 60`):
+Interactive: drive the real UI with [agent-browser](https://github.com/vercel-labs/agent-browser) (`npm i -g agent-browser && agent-browser install`; ≥ 0.37 for `record --fps 60`):
 
 ```sh
 agent-browser open http://localhost:3000/
@@ -144,10 +75,9 @@ agent-browser get text body                                   # `get text` needs
 agent-browser screenshot /tmp/after.png
 ```
 
-Each session gets its own browser: the SessionStart hook sets `AGENT_BROWSER_SESSION` to the session's id, and the SessionEnd hook closes every browser named after it. The SubagentStart hook tells each subagent a `--session` of its own, named after the session's, so SessionEnd closes those too. Locate by `snapshot -i` refs or `find role … --name`, never `find text`, which can match a hidden duplicate label. A background tab gets no animation frames, so menus won't open: `agent-browser tab keep live` fixes it.
+Agents working in parallel each pass their own `--session <name>`, or they share one browser. Locate by `snapshot -i` refs or `find role … --name`, never `find text`, which can match a hidden duplicate label. A background tab gets no animation frames, so menus won't open: `agent-browser tab keep live` fixes it.
 
-Authenticated flows (only `/auth/*` has any), against the login created above. Locate by the
-form's `data-test` hooks or by role: a snapshot's `@eN` refs shift between runs and builds.
+Authenticated flows (only `/auth/*` has any). Locate by the form's `data-test` hooks or by role, since `@eN` refs shift between runs:
 
 ```sh
 agent-browser open http://localhost:3000/auth/login
@@ -159,117 +89,112 @@ agent-browser wait --url '**/'                # redirects to /
 agent-browser network requests --filter email-otp # expect 200; a 403 means the Origin does not match BETTER_AUTH_URL
 ```
 
-The routes worth checking, and what each proves:
-
-| Route                     | Proves                                                |
-| ------------------------- | ----------------------------------------------------- |
-| `/`                       | gallery grid, filters, search (`⌘K`)                  |
-| `/ui/<slug>`              | detail page, live preview iframe, source-code drawer  |
-| `/preview-frame/<slug>`   | the bare preview — what the cover-video skill records |
-| `/r/<slug>.json`          | shadcn registry item (external CLI contract)          |
-| `/r/registry.json`        | the full registry index                               |
-| `/api/content/<slug>`     | source payload behind the docked code panel           |
-| `/about`, `/request`      | static page; capture form → a build queue             |
-| `/queue`, `/admin`        | your build queue; the public queue (admin only)       |
-| `/u/<user>[/<slug>]`      | a profile; a published content component              |
-| `/contact`, `/privacy`    | prose pages (trust anchors)                           |
-| `/terms`                  | prose page (trust anchor) — the Terms of Use          |
-| `/llms.txt`               | llmstxt.org index — overview + full component catalog |
-| `/sitemap.xml`            | every indexable URL, with `lastmod`                   |
-| `/index.md`, `/<path>.md` | the Markdown representation of any page               |
-
-**Previews are not compiled by Next.** `pnpm dev:web` runs `//:dev:previews`, a Vite dev
-server on `:5174`, beside `next dev`; in development `/preview-frame/<slug>` loads the preview
-from it and hot-reloads edits in place. If a dev preview is blank, that server isn't running
-(`next dev` alone doesn't start it). Production frames load the bundles `pnpm build:previews`
-writes to `apps/web/public/previews/`. Previews run sandboxed on an opaque origin, so
-`localStorage` and `document.cookie` throw inside them by design.
-
-## Content workflow
-
-`content/*` is the product. Each slug is a workspace package that the web app reads off the
-filesystem and **never imports by name** — that indirection is load-bearing (see CLAUDE.md).
-
-```sh
-pnpm new:content <slug>   # scaffold content/<slug>/{meta.json,package.json,preview.tsx,<slug>.tsx}
-pnpm check:content        # fail if any content/<slug> is not loadable
-```
-
-Two committed skills own the full lifecycles and both shell out to `agent-browser`:
-
-- `.claude/skills/build-content` — idea → scaffold → build → record → PR
-- `.claude/skills/cover-video` — record, verify, upload to Blob, wire into `meta.json`
-- `.claude/skills/build-captures` — build one request: a `ready` issue or a public capture into a
-  PR through both of the above, a private capture into its owner's account. The `ready` label,
-  Accept on `/admin` or Build on `/queue` runs it in the eve agent in `apps/web/agent` (see
-  CLAUDE.md → Captures); `claude -p "/build-captures"` drains `ready` issues locally.
-
-Captures arrive from `/request` and the extension: signed out into the public build queue,
-signed in into the account's own. `pnpm set-role <email> admin` makes an account the admin.
-
-Content packages **must not** import from `apps/web` or `packages/*`. The registry serves
-their source verbatim — `content-fs.ts` does no import rewriting and hardcodes
-`registryDependencies: []` — so any `@repo/*` import ships an unresolvable registry item to
-an external `shadcn add` consumer. All content packages now use public dependencies and
-package-local helpers. Keep them self-contained, including styles: gallery theme variables
-and base CSS are not present in a clean consumer.
+Don't stop at typecheck and tests: exercise the actual flow and observe the result.
 
 ## Platform matrix
 
-| Platform        | Dev command          | Agent-verifiable at runtime?         |
-| --------------- | -------------------- | ------------------------------------ |
-| Web (Next.js)   | `pnpm dev:web`       | **Yes** — headless via agent-browser |
-| Extension (WXT) | `pnpm dev:extension` | Partly — see below                   |
+| Platform        | Dev command          | Agent-verifiable at runtime?           |
+| --------------- | -------------------- | -------------------------------------- |
+| Web (Next.js)   | `pnpm dev:web`       | **Yes**, headless via agent-browser    |
+| Extension (WXT) | `pnpm dev:extension` | Partly: see `apps/extension/AGENTS.md` |
 
-There is no mobile or desktop target. The extension (`apps/extension`) gets typecheck, tests and
-`wxt build` in `verify`. To drive it, launch Playwright's Chromium with
-`launchPersistentContext("", { channel: "chromium", args: ["--load-extension=<.output/chrome-mv3>"] })`.
-The toolbar icon and right-click menu can't be clicked headlessly, so do what they do from the service
-worker: `chrome.scripting.executeScript({ files: ["/overlay.js"], target })` then
-`chrome.tabs.sendMessage(tabId, { type: "overlay:toggle" })` (the icon), or `{ type: "overlay:start", tool }`
-with `tool` `region`, `visible`, or `media` plus `src` (the image or video URL a right-click would
-pass). Drive the bar by coordinates and keyboard (hover + click snaps, drag draws; 1/2 switch
-Capture/Annotate, D/N/T/S pick Arrow/Pen/Text/Select, ⌘Z undoes, Enter saves, the name field is
-focused in the dialog, Ctrl+Enter saves); its shadow root is open, so
-`document.querySelector("uicapsule-capture").shadowRoot` reads field values; copy the build and move `<all_urls>` into
-`host_permissions` so nothing prompts. Set `serviceUrl` in `chrome.storage.local` to `http://localhost:3000` with `EXTENSION_ORIGINS` set. Signed out, the
-dialog's footer links to `/auth/login`; sign in from the page (`fetch` to `/api/auth/sign-in/email-otp` with a
-`pnpm sign-in-code` code), dispatch a window `focus` and it reads "Saves to <email>". Saving needs
-`BLOB_READ_WRITE_TOKEN`, or `VERCEL_BLOB_API_URL` pointed at a local stand-in.
+There is no mobile or desktop target.
+
+## Stack
+
+- **Runtime**: pnpm 12, Node 26, TypeScript 7 (versions in `package.json` / `pnpm-workspace.yaml`) · **Build**: Turborepo, Next.js Turbopack, Vite
+- **Frontend**: Next.js 16, React 19, Tailwind CSS 4 · **UI**: Base UI, shadcn (`base-vega`), lucide-react, motion
+- **API**: oRPC (contract-first), better-auth · **Database**: Turso (libSQL), Drizzle ORM · **Email**: Resend REST API
+
+## Structure
+
+```
+apps/
+  web/           # Next.js 16 app + the request builder agent — has its own AGENTS.md
+  extension/     # Chrome MV3 extension (WXT) — has its own AGENTS.md
+packages/
+  contract/      # oRPC contract: zod inputs, outputs, client-safe request schemas
+  service/       # oRPC implementation of the contract + better-auth
+  db/            # Drizzle ORM + Turso (libSQL)
+  ui/            # shadcn-derived components on Base UI
+  inspector/     # Inspect bar, element picker, annotations: shared by the extension and web app
+  mcp-app/       # MCP App views for /mcp: React built to one inline HTML file
+content/         # Gallery components, one workspace package per slug — has its own AGENTS.md
+.agents/skills/  # practices-* skills: which upstream practice each convention follows, with the link
+```
+
+### Contract-first API
+
+`@repo/contract` is the single source of truth, and client-safe: a feature's zod inputs and the constants clients share live in `<f>-schema.ts` (`capture/capture-schema.ts` holds the upload limits the form, the extension and the service all read), its procedures in `<f>-contract.ts` on `publicBase` / `protectedBase` from `base.ts`, registered in `src/index.ts`. Both bases are plain `oc`, since no procedure declares errors or meta. An output with no zod schema is `.output(type<T>())`, `T` written in the contract: compile-time only.
+
+`@repo/service` implements it with `os = implement(contract)`. Protected: `const authed = os.<f>.use(requireSession); export const <f>Router = { <proc>: authed.<proc>.handler(...) }` (see `user-router.ts`); procedures open to anyone use `os.<f>.use(optionalSession)` (see `capture-router.ts`). Mount in `root-router.ts`; `os.router` fails to compile if a procedure is missing or mistyped. Implementer-level `.use` runs before input validation (anonymous → UNAUTHORIZED); procedure-level `.use` runs after. Feature routers stay plain objects: `os.<f>.router()` re-applies implementer middleware, so it would run twice. `requireSession` looks the session up itself, so `createORPCContext` carries only headers and a `featuredChanged` callback. `@repo/service` never imports Next: the route passes `revalidateFeatured` (`apps/web/src/lib/content/content-data.ts`) as that callback, and the procedures that can change what the gallery features (review, visibility, unpublish) call it, as do the matching `/mcp` tools.
+
+Clients type against `ContractClient` / `RouterInputs` / `RouterOutputs` and import schemas from `@repo/contract`; only server code (the route handlers under `apps/web/src/app/api`, `mcp`, `.well-known` and `preview-frame/u/[user]/[slug]`, the `u/` pages, and the request builder's tools) imports `@repo/service`, and only `@repo/service` imports `@repo/db`. Auth is `getAuth()` and the database `getDb()`, both built on first use, never a module-level instance.
 
 ## Rules that matter
 
-- **No `any`, no non-null `!`, no `as` casts.** Kebab-case filenames. Make illegal states
-  unrepresentable.
-- **Vercel builds every push, deliberately** — do not add `turbo-ignore` or an Ignored
-  Build Step, and do not remove `globalDependencies: ["content/**"]` from `turbo.json`.
-  Both exist because `apps/web` never depends on `content/*` by name; each has already
-  broken real deploys. Nor remove the root `build` task's `"dependsOn": ["^build"]`:
-  `apps/web` reaches `@repo/db` only through `@repo/service`, and that chain is what puts
-  `packages/db` in web's build hash. CLAUDE.md → "Decisions" has the full story.
-- **`pnpm db:push-remote` writes production Turso.** Never run it locally. `pnpm db:push`
-  is the local one.
-- Env vars read at build time must be listed in `turbo.json` `globalEnv`, or turbo's strict
-  env mode strips them from the task with no error. `NEXT_PUBLIC_ASSETS_URL` is the one that
-  bites: `next.config.ts` reads it to build `images.remotePatterns`, every `meta.json`
-  `cover` key and every content package that references bucket media resolves against it,
-  and `apps/web/src/lib/assets.ts` throws at import when it is unset so the failure is loud
-  rather than a page of broken media.
+- **Follow the upstream guide, and record it.** A convention here follows a tool's own documented practice. The `practices-*` skills (`.agents/skills/`, one per area: tooling, drizzle, better-auth, orpc, nextjs, ui, testing) say how this repo does each thing and link the public page it follows; they load when you work in that area. Read the linked page before building, since the link is the source of truth. Adding or changing a convention means adding or changing its row in the same commit. No row without a link.
+- **No `any`, no non-null `!`, no `as`.** Lint bans type assertions outright (`as const` and `satisfies` remain): replace one with a zod parse or a guard. Kebab-case filenames. Make illegal states unrepresentable.
+- **Lint is a clean gate.** `oxlint.config.ts` extends the ultracite presets (core, react, anti-slop, landmines; next for `apps/web`), every rule is an error, warnings fail, and lint is type-aware. Fix the code, not the config; a `// oxlint-disable-next-line rule -- why` needs its reason, and an unused one fails. Landmines bans prose comments (allowed: lint and TypeScript directives, a single-line `// WARNING:` for a dangerous recurring footgun, TSDoc on exported API), so a decision goes in these docs, not beside the code. It also bans annotated return types on functions with a body: pin a contract with `satisfies`, a typed variable, or a generic argument (`.map<T>(…)`, `useMemo<T>(…)`). Sequential awaits are written without a loop await (`scripts/in-order.ts`, or a recursive async step). All of it applies to `content/*` too, so shipped component source carries none of it. A file no tsconfig includes lints with `error` types: the root `tsconfig.json` covers `scripts/` and the lint config, `scripts/templates/tsconfig.json` the design-system template, `content/tsconfig.json` every content file.
+- **Package walls are lint-enforced.** Only `@repo/service` imports `@repo/db`. The extension, `packages/ui`, `packages/inspector`, `packages/mcp-app` and `@repo/contract` import neither `@repo/service` nor `@repo/db`, and `@repo/contract` no Node built-in outside its tests. Content packages import nothing from `apps/web` or `packages/*` (the build's `check:content` enforces that one).
+- **Server env is read in one place.** `packages/service/src/env.ts` parses it; nothing else in service touches `process.env`, and a blank value reads as unset. A new key goes in the schema, `turbo.json` `globalEnv` and `.env.example` together, or `env.test.ts` fails: turbo's strict env mode strips an undeclared var from a task with no error. `packages/db` reads its own two (`TURSO_*`) and throws `Missing TURSO_DATABASE_URL` on first use. `NEXT_PUBLIC_ASSETS_URL` is the one that bites the app: `next.config.ts` builds `images.remotePatterns` from it, every `meta.json` `cover` key resolves against it, and `apps/web/src/lib/assets.ts` throws at import when it is unset so the failure is loud rather than a page of broken media.
+- **The schema is pushed, never migrated.** `packages/db/src/drizzle-schema-auth.ts` is the source of truth and `drizzle-kit push` applies it; there are no migration files. `pnpm db:push` is the local one. `pnpm db:push-remote` writes production Turso: it prints the plan and waits for a typed `yes`, and agents are denied it. CI proves a second push is a no-op (`push:check`).
+- **Tests use real implementations.** `*.test.ts` beside the subject, on `node:test`, with no module mocks, stubbed globals, fixed sleeps or retries. A function that needs a setting or a `fetch` takes it as an argument (`parseEnv({...})`, `{ send, token }`), so no test edits `process.env`.
+- **Node runs the TypeScript.** Scripts and tests run on plain `node` (`node scripts/x.ts`, `node --test`), which strips types and resolves nothing: a relative import there carries its `.ts`/`.tsx` extension (lint enforces it in `scripts/`, `packages/{contract,db,inspector,service}`, the extension's tests and the `apps/web/src/lib` modules scripts import) and syntax must be erasable. `tsx` is declared once, in the root `package.json`, and runs only two suites Node cannot load: the `apps/web` tests (the `@/` alias) and the root `scripts/**/*.test.ts` (`seeded-random.test.ts` imports `content/*`, whose relative imports stay extensionless because content ships verbatim to registry consumers).
+- **knip is a gate.** `pnpm knip` (in `verify` and CI) fails on an unused file, export or dependency. Entry-file exports are checked too, so an export only generated code calls carries `@public` in its TSDoc; `packages/ui` and the extension's entry files opt out, `content/*` is not scanned (the app reads it off the filesystem), and the rest of `knip.json` names what knip cannot see.
+- **New releases wait a day.** pnpm refuses a version published under 24 hours ago (`minimumReleaseAge`). To take one sooner, list its exact version under `minimumReleaseAgeExclude`; the entry prunes itself.
+- **The trust pages describe what the code does.** A change to what the site collects, stores, logs or sends to a third party changes `privacyPage` in the same commit (`apps/web/AGENTS.md` → Agent-readable surfaces).
+
+## Decisions (do not re-litigate)
+
+- **auth + oRPC are kept.** oRPC serves `capture.*`, called by the `/request` form, `/queue` and the browser extension (with `user.me`), `component.*`, called by `/queue` and `pnpm publish:component`, and `admin.*`, called by `/admin`. Make them correct; don't propose deleting them.
+- **Two ways in, one builder.** Visitors' captures live in the database's public build queue, so nothing a visitor files is public until it is accepted, and the request path needs no GitHub token. Issues stay as the owner's own intake (an idea filed by hand, or the template), started by the `ready` label. Both end as the same agent's pull request; don't route visitor captures through issues.
+- **Assets live in the `uicapsule-assets` Vercel Blob store.** Covers, illustrations, share stills and the home og video resolve against `NEXT_PUBLIC_ASSETS_URL`; `meta.json`, `cover-media.json` and `home-media.json` store bucket keys, never URLs. Nothing media goes in `apps/web/public`.
+- **Vercel builds on every push, deliberately. Do not add build-skipping.** Both Vercel's "Skip unaffected projects" and an Ignored Build Step / `turbo-ignore` are disabled on the project. Every skip mechanism decides "affected" from the _workspace dependency graph_, and `apps/web` intentionally never depends on `content/*` by name, so they classify every content-only commit as unaffected and silently cancel the deploy. Builds run ~44s, so skipping saves little. If this repo ever gains a second Vercel project, revisit; until then, always build.
+- **`turbo.json` declares `globalDependencies: ["content/**", ".claude/skills/**"]`. Do not remove either.** Same root cause: `apps/web` reads `content/*` (and `/mcp` the served skills) from the filesystem and never imports them, so they are absent from turbo's build-input graph. Without the line a content-only commit is a `FULL TURBO` cache hit that serves the _previous_ build, which hides content edits and, when a content source file was deleted or renamed, fails the Vercel deploy with `ENOENT` on the stale file in the cached Next.js trace.
+- **The root `build` task declares `"dependsOn": ["^build"]`. Do not remove it.** Only `apps/web` has a build script, so the dependency builds it chains run nothing; the chain exists for the hash. Turbo hashes a task from its own files plus the hashes of the tasks it depends on, never from its workspace dependencies' files, and `@repo/db` reaches `apps/web` only through `@repo/service`. Web's own `^build` reaches one hop; the root one makes `@repo/service#build` depend on `@repo/db#build`, which is what puts `packages/db` in web's build hash. Don't list `@repo/db` in `apps/web` to fix that instead: nothing there imports it.
+- **`dev`/`dev:web` use `turbo run`, not `turbo watch`. Keep it.** `next dev` and the Vite preview server watch their own files. Under `turbo watch`, `globalDependencies` (`content/**`) restarts both on every content edit, which kills preview hot-swaps and blanks frames mid-edit.
+- Settled audit findings that should not be re-raised live in the pinned issue #84.
+
+## Commands
+
+```bash
+pnpm bootstrap --yes  # First run: .env, schema pushed to packages/db/local.db; idempotent
+pnpm dev:web          # Next.js app on :3000, with the preview dev server on :5174
+pnpm dev:extension    # WXT dev build of the extension (load-unpacked: apps/extension/.output/chrome-mv3)
+pnpm verify           # typecheck · lint · format · knip · test · build (the static gate)
+pnpm smoke            # Drive a running server: pages, a code's sign-in, user.me, sign-out (CI runs it)
+pnpm check:agent-endpoints  # Runtime check of headers and the agent surfaces (needs a running server)
+pnpm build            # Build all
+pnpm typecheck        # tsc, after turbo's generate (next typegen, wxt prepare), then scripts and content
+pnpm lint             # oxlint (lint:fix to autofix)
+pnpm format           # oxfmt --check (format:fix to write)
+pnpm knip             # Unused files, exports and dependencies
+pnpm test             # node:test: packages, apps, then scripts
+
+pnpm db:push          # Push the Drizzle schema to the local database
+pnpm db:push-remote   # Production Turso: prints the plan, asks for a typed yes. Never from an agent
+pnpm -F @repo/db push:check   # Fail unless a second push would change nothing
+pnpm sign-in-code     # Print a fresh sign-in code for dev@uicapsule.local (or the email given)
+pnpm set-role <email> admin  # Make an account the admin (:remote for production)
+pnpm delete-account <email>  # Delete an account, its rows and its Blob files (:remote for production)
+pnpm publish:component <dir> --slug <s> --name <n>  # Build <dir>/preview.tsx to the plain-ESM contract and publish it (UICAPSULE_TOKEN, UICAPSULE_URL; --username once; --out to only build)
+
+pnpm new:content <slug>  # Scaffold content/<slug> (--design-system for the template)
+pnpm check:content    # Fail if any content/<slug> is not a loadable component
+pnpm build:previews   # Bundle every content preview into apps/web/public/previews with Vite (build runs it)
+pnpm dev:previews     # Vite dev server for previews on :5174 with hot reload (dev:web runs it)
+pnpm skills:update    # Bump the skills-lock.json skills (emilkowalski, jakubkrehel) to upstream HEAD; review the diff
+pnpm skills:sync      # Restore .claude/skills to exactly what skills-lock.json pins
+pnpm og:video         # By hand, never in verify: records the home loop and share stills to Blob (apps/web/AGENTS.md)
+cd packages/ui && pnpm dlx shadcn@latest add <component>
+```
 
 ## Map
 
-- `apps/web` — the Next.js app. `src/lib/content/content-fs.ts` indexes metadata and reads
-  source on demand; `src/lib/content/content-data.ts` adds `"use cache"`. `content-schema.ts` owns
-  metadata validation for the loader and build guard. Header, search, profile, and footer
-  live in separate files under `src/components/`.
-- `apps/web/src/lib/agent` — the machine-readable layer: Accept negotiation, Markdown
-  rendering, `llms.txt`, sitemap entries, JSON-LD, and the prose-page definitions that
-  `/about`, `/contact`, `/privacy` and `/terms` render from. Pure and unit-tested;
-  `src/proxy.ts` and the routes only feed it data.
-- `packages/ui` — Base UI + shadcn-derived components · `packages/db` — Drizzle + Turso ·
-  `packages/contract` — the oRPC contract, client-safe · `packages/service` — its
-  implementation + better-auth
-- `content/<slug>/` — one workspace package per component
-- `CLAUDE.md` — conventions, settled decisions, curation philosophy
-- `plans/component-roadmap.md` — the component backlog
-- `scripts/{new-content,check-content}.ts` — the two content tools
+- `apps/{web,extension}` · `packages/{contract,service,db,ui,inspector,mcp-app}` · `content/<slug>/`
+- `.agents/skills/practices-*` — the upstream practice behind each convention, with its link
+- `apps/web/AGENTS.md` (content architecture, request builder, agent surfaces), `apps/extension/AGENTS.md`, `content/AGENTS.md` (authoring rules, curation philosophy) — what only matters inside that directory
+- `.claude/skills/{build-content,cover-video,build-captures}` — the content lifecycles: idea → scaffold → build → record → PR, and building one request (a `ready` issue, an accepted public capture, or a user's capture)
+- `packages/service/src/auth/auth.ts` — auth config · `packages/service/src/env.ts` — server env · `packages/db/src/drizzle-schema-auth.ts` — the tables
+- `scripts/{new-content,check-content,build-previews}.ts` — the content tools · `plans/component-roadmap.md` — the component backlog

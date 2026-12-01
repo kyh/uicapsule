@@ -1,11 +1,11 @@
 import "server-only";
-import { db } from "@repo/db/drizzle-client";
+import { getDb } from "@repo/db/drizzle-client";
 import { capture, captureBuild } from "@repo/db/drizzle-schema-capture";
 import { contentComponent } from "@repo/db/drizzle-schema-component";
 import { and, asc, count, desc, eq, gte, isNull } from "drizzle-orm";
 
 const withBuild = () =>
-  db
+  getDb()
     .select({
       build: captureBuild,
       capture,
@@ -16,10 +16,10 @@ const withBuild = () =>
     .leftJoin(contentComponent, eq(contentComponent.id, captureBuild.componentId));
 
 export const countOwnCaptures = async (userId: string) =>
-  await db.$count(capture, eq(capture.userId, userId));
+  await getDb().$count(capture, eq(capture.userId, userId));
 
 export const insertCapture = async (values: typeof capture.$inferInsert) => {
-  const [row] = await db.insert(capture).values(values).onConflictDoNothing().returning();
+  const [row] = await getDb().insert(capture).values(values).onConflictDoNothing().returning();
 
   return row;
 };
@@ -50,7 +50,7 @@ export const listPublicQueue = async (status: (typeof captureBuild.$inferSelect)
     .orderBy(asc(capture.createdAt));
 
 export const deleteOwnCapture = async (userId: string, id: string) => {
-  const [row] = await db
+  const [row] = await getDb()
     .delete(capture)
     .where(and(eq(capture.userId, userId), eq(capture.id, id)))
     .returning({ id: capture.id });
@@ -63,7 +63,7 @@ export const saveBuild = async (
   values: Pick<typeof captureBuild.$inferInsert, "builder" | "captureId" | "status"> &
     Partial<typeof captureBuild.$inferInsert>,
 ) => {
-  const [row] = await db
+  const [row] = await getDb()
     .insert(captureBuild)
     .values(values)
     .onConflictDoUpdate({
@@ -85,7 +85,7 @@ export const saveBuild = async (
 
 /** Binds a building capture to the agent session working on it. */
 export const bindSession = async (captureId: string, sessionId: string) => {
-  await db
+  await getDb()
     .update(captureBuild)
     .set({ sessionId, updatedAt: new Date() })
     .where(and(eq(captureBuild.captureId, captureId), eq(captureBuild.status, "building")));
@@ -93,7 +93,7 @@ export const bindSession = async (captureId: string, sessionId: string) => {
 
 /** Captures the UICapsule agent started building for one account since `since`. */
 export const countAgentBuildsSince = async (userId: string, since: Date) => {
-  const [row] = await db
+  const [row] = await getDb()
     .select({ builds: count() })
     .from(captureBuild)
     .innerJoin(capture, eq(capture.id, captureBuild.captureId))

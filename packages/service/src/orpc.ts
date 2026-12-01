@@ -1,7 +1,7 @@
 import { contract } from "@repo/contract";
 import { implement, ORPCError, os as builder } from "@orpc/server";
 
-import { auth } from "./auth/auth";
+import { getAuth } from "./auth/auth.ts";
 
 /**
  * `featuredChanged` runs after a procedure that may change what the gallery features, so the host
@@ -23,7 +23,7 @@ export const os = implement(contract).$context<ORPCContext>();
 export const requireSession = builder
   .$context<ORPCContext>()
   .middleware(async ({ context, next }) => {
-    const session = await auth.api.getSession({ headers: context.headers });
+    const session = await getAuth().api.getSession({ headers: context.headers });
 
     if (!session) {
       throw new ORPCError("UNAUTHORIZED", {
@@ -38,7 +38,7 @@ export const requireSession = builder
 export const optionalSession = builder
   .$context<ORPCContext>()
   .middleware(async ({ context, next }) => {
-    const session = await auth.api.getSession({ headers: context.headers });
+    const session = await getAuth().api.getSession({ headers: context.headers });
 
     return await next({ context: { session } });
   });
@@ -47,7 +47,7 @@ export const optionalSession = builder
 export const requireAdmin = builder
   .$context<ORPCContext>()
   .middleware(async ({ context, next }) => {
-    const session = await auth.api.getSession({ headers: context.headers });
+    const session = await getAuth().api.getSession({ headers: context.headers });
 
     if (!session) {
       throw new ORPCError("UNAUTHORIZED", { message: "Sign in as an admin" });

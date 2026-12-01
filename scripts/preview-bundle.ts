@@ -2,7 +2,7 @@ import path from "node:path";
 import tailwindcss from "@tailwindcss/postcss";
 import postcss from "postcss";
 
-import { PREVIEW_SHELL_CLASSES } from "../apps/web/src/lib/content/preview-shell";
+import { PREVIEW_SHELL_CLASSES } from "../apps/web/src/lib/content/preview-shell.ts";
 
 export const repoRoot = path.resolve(import.meta.dirname, "..");
 export const webRoot = path.join(repoRoot, "apps/web");

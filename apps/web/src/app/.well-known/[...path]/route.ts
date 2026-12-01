@@ -1,4 +1,4 @@
-import { auth } from "@repo/service/auth";
+import { getAuth } from "@repo/service/auth";
 
-export const GET = auth.handler;
-export const HEAD = auth.handler;
+export const GET = async (request: Request) => await getAuth().handler(request);
+export const HEAD = GET;

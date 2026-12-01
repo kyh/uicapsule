@@ -1,10 +1,10 @@
 import "server-only";
 import { put } from "@vercel/blob";
 
-import { auth, canonicalOrigin } from "../auth/auth";
-import { blobToken } from "./blob";
-import { signUploadGrant, verifyUploadGrant } from "./upload-token";
-import type { UploadGrant } from "./upload-token";
+import { canonicalOrigin, getAuth } from "../auth/auth.ts";
+import { blobToken } from "./blob.ts";
+import { signUploadGrant, verifyUploadGrant } from "./upload-token.ts";
+import type { UploadGrant } from "./upload-token.ts";
 
 const UPLOAD_WINDOW_MS = 15 * 60 * 1000;
 
@@ -13,7 +13,7 @@ const UPLOAD_WINDOW_MS = 15 * 60 * 1000;
  * the next 15 minutes, with no session: so a plain `curl` from an agent's shell can upload.
  */
 export const signedUploadUrl = async (grant: Omit<UploadGrant, "expiresAt">) => {
-  const { secret } = await auth.$context;
+  const { secret } = await getAuth().$context;
   const token = signUploadGrant({ ...grant, expiresAt: Date.now() + UPLOAD_WINDOW_MS }, secret);
   const url = new URL("/api/upload", canonicalOrigin());
   url.searchParams.set("token", token);
@@ -67,7 +67,7 @@ const readBody = async (request: Request, limit: number) => {
  */
 export const receiveUpload = async (request: Request) => {
   const token = new URL(request.url).searchParams.get("token") ?? "";
-  const { secret } = await auth.$context;
+  const { secret } = await getAuth().$context;
   const grant = verifyUploadGrant(token, secret);
 
   if (!grant) {

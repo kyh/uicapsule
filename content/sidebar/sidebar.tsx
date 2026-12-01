@@ -293,7 +293,6 @@ export const Sidebar = ({
         </div>
       </div>
 
-      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- pointer-only resize affordance; the sidebar is fully usable at its default width, so there is no keyboard equivalent to provide */}
       <div
         className="absolute top-0 -right-1.5 h-full w-3 cursor-col-resize touch-none after:absolute after:inset-y-0 after:left-1/2 after:w-1 after:-translate-x-1/2 after:bg-transparent after:transition-colors after:duration-200 after:content-[''] hover:after:bg-(--sidebar-accent) active:after:bg-(--sidebar-accent)"
         style={handleStyle}

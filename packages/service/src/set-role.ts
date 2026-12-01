@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { auth } from "./auth/auth";
+import { getAuth } from "./auth/auth.ts";
 
 const args = z.tuple([z.email(), z.enum(["admin", "user"])]).safeParse(process.argv.slice(2));
 
@@ -12,7 +12,7 @@ if (!args.success) {
 const [email, role] = args.data;
 
 try {
-  const { internalAdapter } = await auth.$context;
+  const { internalAdapter } = await getAuth().$context;
   const found = await internalAdapter.findUserByEmail(email);
 
   if (!found) {

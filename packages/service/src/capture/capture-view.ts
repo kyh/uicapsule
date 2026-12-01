@@ -3,8 +3,8 @@ import type { Capture, CaptureBuild } from "@repo/contract/capture/capture-contr
 import { captureContentType, captureFileKey } from "@repo/contract/capture/capture-schema";
 import type { QueuedCapture } from "@repo/contract/admin/admin-contract";
 
-import { assetsUrl } from "../storage/blob";
-import type { CaptureRecord } from "./capture-store";
+import { assetsUrl } from "../storage/blob.ts";
+import type { CaptureRecord } from "./capture-store.ts";
 
 const buildOf = ({ build, component }: CaptureRecord) => {
   if (!build) {

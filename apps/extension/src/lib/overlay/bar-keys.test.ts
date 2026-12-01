@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { barCommand, toolKey } from "./bar-keys";
+import { barCommand, toolKey } from "./bar-keys.ts";
 
 const press = (
   key: string,

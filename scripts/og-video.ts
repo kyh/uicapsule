@@ -1,4 +1,3 @@
-#!/usr/bin/env tsx
 import { execFileSync } from "node:child_process";
 import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -16,10 +15,10 @@ import {
   coverMediaSchema,
   coverStillKey,
   homeMediaSchema,
-} from "../apps/web/src/lib/content/content-schema";
-import type { CoverMedia, HomeMedia } from "../apps/web/src/lib/content/content-schema";
-import { inOrder } from "./in-order";
-import { unreferencedKeys } from "./unreferenced-keys";
+} from "../apps/web/src/lib/content/content-schema.ts";
+import type { CoverMedia, HomeMedia } from "../apps/web/src/lib/content/content-schema.ts";
+import { inOrder } from "./in-order.ts";
+import { unreferencedKeys } from "./unreferenced-keys.ts";
 
 const repoRoot = path.resolve(import.meta.dirname, "..");
 const webRoot = path.join(repoRoot, "apps/web");

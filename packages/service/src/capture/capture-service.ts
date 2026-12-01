@@ -15,12 +15,12 @@ import type {
 import type { SavedCapture } from "@repo/contract/capture/capture-contract";
 import { ORPCError } from "@orpc/server";
 
-import { startAgentBuild } from "../build/agent-build";
-import { requireHandle } from "../component/component-publish";
-import type { Publisher } from "../component/component-publish";
-import { deletePrefix, listPathnames } from "../storage/blob";
-import { signedUploadUrl } from "../storage/upload";
-import { spendAnonymousWrite } from "./anonymous-limit";
+import { startAgentBuild } from "../build/agent-build.ts";
+import { requireHandle } from "../component/component-publish.ts";
+import type { Publisher } from "../component/component-publish.ts";
+import { deletePrefix, listPathnames } from "../storage/blob.ts";
+import { signedUploadUrl } from "../storage/upload.ts";
+import { spendAnonymousWrite } from "./anonymous-limit.ts";
 import {
   countAgentBuildsSince,
   countOwnCaptures,
@@ -29,8 +29,8 @@ import {
   insertCapture,
   listOwnCaptures,
   saveBuild,
-} from "./capture-store";
-import { captureView } from "./capture-view";
+} from "./capture-store.ts";
+import { captureView } from "./capture-view.ts";
 
 /** Whose capture: the signed-in account, from a session or an MCP access token, or nobody. */
 export interface Owner {

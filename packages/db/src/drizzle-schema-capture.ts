@@ -1,8 +1,8 @@
 import { sql } from "drizzle-orm";
 import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
 
-import { user } from "./drizzle-schema-auth";
-import { contentComponent } from "./drizzle-schema-component";
+import { user } from "./drizzle-schema-auth.ts";
+import { contentComponent } from "./drizzle-schema-component.ts";
 
 /**
  * Something seen on a page and saved to be built: a screenshot, what the visitor wrote, and where

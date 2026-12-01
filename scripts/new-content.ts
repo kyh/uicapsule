@@ -1,4 +1,3 @@
-#!/usr/bin/env tsx
 import { execSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { rm } from "node:fs/promises";
@@ -6,7 +5,7 @@ import path from "node:path";
 import { defineCommand, runMain } from "citty";
 import { consola } from "consola";
 
-import { writeScaffold } from "./content-scaffold";
+import { writeScaffold } from "./content-scaffold.ts";
 
 const repoRoot = path.resolve(import.meta.dirname, "..");
 const contentRoot = path.join(repoRoot, "content");

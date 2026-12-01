@@ -10,7 +10,7 @@ import {
   componentContentType,
   componentFileKey,
   componentSlugSchema,
-} from "./component-schema";
+} from "./component-schema.ts";
 
 const required = [
   { path: "index.js", size: 10 },

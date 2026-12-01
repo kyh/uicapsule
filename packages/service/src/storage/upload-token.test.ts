@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { signUploadGrant, verifyUploadGrant } from "./upload-token";
+import { signUploadGrant, verifyUploadGrant } from "./upload-token.ts";
 
 const grant = {
   contentType: "text/javascript",

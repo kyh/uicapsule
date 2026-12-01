@@ -3,13 +3,13 @@ import {
   COMPONENT_REQUIRED_FILES,
   componentBuildKey,
 } from "@repo/contract/component/component-schema";
-import { db } from "@repo/db/drizzle-client";
+import { getDb } from "@repo/db/drizzle-client";
 import { user } from "@repo/db/drizzle-schema-auth";
 import { componentSubmission, contentComponent } from "@repo/db/drizzle-schema-component";
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { listPathnames } from "../storage/blob";
+import { listPathnames } from "../storage/blob.ts";
 
 /** The paths, relative to the build, of every file already uploaded for one build. */
 export const uploadedFiles = async (prefix: string) => {
@@ -23,10 +23,10 @@ export const isCompleteBuild = (files: Set<string>) =>
   COMPONENT_REQUIRED_FILES.every((name) => files.has(name));
 
 export const countComponents = async (userId: string) =>
-  await db.$count(contentComponent, eq(contentComponent.userId, userId));
+  await getDb().$count(contentComponent, eq(contentComponent.userId, userId));
 
 export const findOwnComponent = async (userId: string, slug: string) => {
-  const [row] = await db
+  const [row] = await getDb()
     .select()
     .from(contentComponent)
     .where(and(eq(contentComponent.userId, userId), eq(contentComponent.slug, slug)))
@@ -45,7 +45,7 @@ export const upsertComponent = async (values: {
   tags: string[];
   userId: string;
 }) => {
-  const [row] = await db
+  const [row] = await getDb()
     .insert(contentComponent)
     .values({ ...values, id: crypto.randomUUID() })
     .onConflictDoUpdate({
@@ -69,7 +69,7 @@ export const upsertComponent = async (values: {
 };
 
 export const deleteOwnComponent = async (userId: string, slug: string) => {
-  const [row] = await db
+  const [row] = await getDb()
     .delete(contentComponent)
     .where(and(eq(contentComponent.userId, userId), eq(contentComponent.slug, slug)))
     .returning({ slug: contentComponent.slug });
@@ -78,7 +78,7 @@ export const deleteOwnComponent = async (userId: string, slug: string) => {
 };
 
 const withSubmission = () =>
-  db
+  getDb()
     .select({ component: contentComponent, submission: componentSubmission })
     .from(contentComponent)
     .leftJoin(componentSubmission, eq(componentSubmission.componentId, contentComponent.id));
@@ -99,12 +99,12 @@ export const listOwnRecords = async (userId: string) =>
     .orderBy(desc(contentComponent.updatedAt));
 
 export const setVisibility = async (id: string, visibility: "private" | "public") => {
-  await db.update(contentComponent).set({ visibility }).where(eq(contentComponent.id, id));
+  await getDb().update(contentComponent).set({ visibility }).where(eq(contentComponent.id, id));
 };
 
 /** Puts a component up for review, again after a rejection; a featured one stays featured. */
 export const submitForReview = async (componentId: string) => {
-  await db
+  await getDb()
     .insert(componentSubmission)
     .values({ componentId, status: "on_review" })
     .onConflictDoUpdate({
@@ -115,11 +115,11 @@ export const submitForReview = async (componentId: string) => {
 };
 
 export const withdrawSubmission = async (componentId: string) => {
-  await db.delete(componentSubmission).where(eq(componentSubmission.componentId, componentId));
+  await getDb().delete(componentSubmission).where(eq(componentSubmission.componentId, componentId));
 };
 
 const submissionQuery = () =>
-  db
+  getDb()
     .select({ component: contentComponent, handle: user.username, submission: componentSubmission })
     .from(componentSubmission)
     .innerJoin(contentComponent, eq(contentComponent.id, componentSubmission.componentId))
@@ -144,7 +144,7 @@ export const reviewSubmission = async (
   componentId: string,
   review: { cover: string | null; feedback: string | null; status: "featured" | "rejected" },
 ) => {
-  await db
+  await getDb()
     .update(componentSubmission)
     .set({ ...review, reviewedAt: new Date() })
     .where(eq(componentSubmission.componentId, componentId));
@@ -170,7 +170,7 @@ export const listFeaturedComponents = async () =>
  * prefix; the caller resolves it against the assets store's public URL.
  */
 export const findPublishedComponent = async (handle: string, slug: string) => {
-  const [row] = await db
+  const [row] = await getDb()
     .select({
       build: contentComponent.build,
       description: contentComponent.description,
@@ -191,7 +191,7 @@ export const findPublishedComponent = async (handle: string, slug: string) => {
 
 /** The account an MCP access token's subject names, or undefined. */
 export const findPublisher = async (userId: string) => {
-  const [row] = await db
+  const [row] = await getDb()
     .select({ id: user.id, username: user.username })
     .from(user)
     .where(eq(user.id, userId))
@@ -206,7 +206,7 @@ const uniqueViolation = z.object({
 
 const setUsernameOnce = async (userId: string, username: string) => {
   try {
-    return await db
+    return await getDb()
       .update(user)
       .set({ username })
       .where(and(eq(user.id, userId), isNull(user.username)))
@@ -233,7 +233,7 @@ export const claimUsername = async (userId: string, username: string) => {
     return username;
   }
 
-  const [account] = await db
+  const [account] = await getDb()
     .select({ username: user.username })
     .from(user)
     .where(eq(user.id, userId))

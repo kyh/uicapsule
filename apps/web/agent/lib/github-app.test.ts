@@ -6,7 +6,7 @@ import { z } from "zod";
 import { createAppJwt, githubNetworkPolicy } from "./github-app";
 
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
-const pem = privateKey.export({ format: "pem", type: "pkcs1" }).toString();
+const pem = privateKey.export({ format: "pem", type: "pkcs1" });
 
 const claimsSchema = z.record(z.string(), z.union([z.string(), z.number()]));
 

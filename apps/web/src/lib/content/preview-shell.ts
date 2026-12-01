@@ -2,10 +2,9 @@ import { createHash } from "node:crypto";
 
 import { COMPONENT_SHARED_MODULES } from "@repo/contract/component/component-schema";
 
-import { PREVIEW_SANDBOX } from "../preview-protocol";
+import { PREVIEW_SANDBOX } from "../preview-protocol.ts";
 
-/** Public path of the bundles `scripts/build-previews.ts` writes for one component. */
-export const previewAssetPath = (slug: string) => `/previews/${encodeURIComponent(slug)}`;
+const previewAssetPath = (slug: string) => `/previews/${encodeURIComponent(slug)}`;
 
 /** Classes the shell itself puts on `<html>` and `<body>`; every preview stylesheet must emit them. */
 export const PREVIEW_SHELL_CLASSES = {
@@ -116,8 +115,7 @@ export const renderComponentShell = ({
 /** Where `pnpm dev:previews` serves previews with hot reload; dev frames load from here. */
 export const PREVIEW_DEV_ORIGIN = "http://localhost:5174";
 
-/** Dev-server path of the module that boots one preview. */
-export const previewDevEntryPath = (slug: string) => `/@preview/${encodeURIComponent(slug)}.js`;
+const previewDevEntryPath = (slug: string) => `/@preview/${encodeURIComponent(slug)}.js`;
 
 const REACT_REFRESH_PREAMBLE = [
   `import RefreshRuntime from "${PREVIEW_DEV_ORIGIN}/@react-refresh";`,

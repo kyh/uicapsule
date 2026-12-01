@@ -12,9 +12,9 @@ import { ORPCError } from "@orpc/server";
 
 import type { OwnComponent } from "@repo/contract/component/component-contract";
 
-import { findOwnCapture, saveBuild } from "../capture/capture-store";
-import { assetsUrl, deletePrefix } from "../storage/blob";
-import { signedUploadUrl } from "../storage/upload";
+import { findOwnCapture, saveBuild } from "../capture/capture-store.ts";
+import { assetsUrl, deletePrefix } from "../storage/blob.ts";
+import { signedUploadUrl } from "../storage/upload.ts";
 import {
   countComponents,
   deleteOwnComponent,
@@ -27,12 +27,11 @@ import {
   upsertComponent,
   uploadedFiles,
   withdrawSubmission,
-} from "./component-store";
-import type { ComponentRecord } from "./component-store";
-import { previewUrl } from "./preview-key";
+} from "./component-store.ts";
+import type { ComponentRecord } from "./component-store.ts";
+import { previewUrl } from "./preview-key.ts";
 
-/** Most components one account may publish. */
-export const MAX_COMPONENTS_PER_USER = 100;
+const MAX_COMPONENTS_PER_USER = 100;
 
 /** Who is publishing: the signed-in account, from a session or an MCP access token. */
 export interface Publisher {

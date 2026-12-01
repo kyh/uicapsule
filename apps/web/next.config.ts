@@ -57,6 +57,17 @@ const getRemotePatterns = () => {
   return remotePatterns;
 };
 
+// WARNING: frame-ancestors stays the only CSP directive: a strict script-src needs per-request nonces, which cacheComponents' prerendered shells cannot carry.
+const SECURITY_HEADERS = [
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+];
+
+// WARNING: preview frames are framed by the site and send their own sandbox policy, and a Permissions-Policy here would switch off the camera and clipboard some previews use.
+const FRAMED_BY_NOBODY = "/((?!preview-frame/|previews/).*)";
+
 const transpilePackages = [
   "@repo/contract",
   "@repo/db",
@@ -72,17 +83,17 @@ export const nextConfig: NextConfig = {
   /** cover/PR recordings capture cold navigations; the badge can't be stripped in time */
   devIndicators: false,
   /** previews run on an opaque origin, so their module scripts and chunks are CORS fetches */
-  headers: async () =>
-    await Promise.resolve([
-      {
-        headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
-        source: "/previews/:path*",
-      },
-      {
-        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
-        source: "/previews/:dir(chunks|assets)/:file*",
-      },
-    ]),
+  headers: () => [
+    { headers: SECURITY_HEADERS, source: FRAMED_BY_NOBODY },
+    {
+      headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
+      source: "/previews/:path*",
+    },
+    {
+      headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      source: "/previews/:dir(chunks|assets)/:file*",
+    },
+  ],
   experimental: {
     globalNotFound: true,
   },

@@ -1,14 +1,14 @@
 import { type } from "@orpc/contract";
 
-import { protectedBase } from "../base";
-import type { Capture } from "../capture/capture-contract";
-import { captureRefSchema } from "../capture/capture-schema";
+import { protectedBase } from "../base.ts";
+import type { Capture } from "../capture/capture-contract.ts";
+import { captureRefSchema } from "../capture/capture-schema.ts";
 import {
   declineSchema,
   queueFilterSchema,
   reviewSchema,
   submissionFilterSchema,
-} from "./admin-schema";
+} from "./admin-schema.ts";
 
 /** A capture in the public queue, with who asked to be credited. */
 export interface QueuedCapture extends Capture {

@@ -2,13 +2,15 @@ import "server-only";
 import { ORPCError } from "@orpc/server";
 import { del, list } from "@vercel/blob";
 
+import { env } from "../env.ts";
+
 const NOT_CONFIGURED = "File storage is not configured";
 
 /** The Blob read-write token every account upload, listing and deletion uses. */
 export const blobToken = () => {
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  const token = env.BLOB_READ_WRITE_TOKEN;
 
-  if (token === undefined || token === "") {
+  if (token === undefined) {
     throw new ORPCError("SERVICE_UNAVAILABLE", { message: NOT_CONFIGURED });
   }
 
@@ -17,9 +19,9 @@ export const blobToken = () => {
 
 /** The public origin Blob keys resolve against. */
 export const assetsUrl = () => {
-  const url = process.env.NEXT_PUBLIC_ASSETS_URL;
+  const url = env.NEXT_PUBLIC_ASSETS_URL;
 
-  if (url === undefined || url === "") {
+  if (url === undefined) {
     throw new ORPCError("SERVICE_UNAVAILABLE", { message: NOT_CONFIGURED });
   }
 

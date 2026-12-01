@@ -5,8 +5,8 @@ import path from "node:path";
 import { test } from "node:test";
 import { z } from "zod";
 
-import { writeScaffold } from "./content-scaffold";
-import { validateContentDirectory } from "./content-validation";
+import { writeScaffold } from "./content-scaffold.ts";
+import { validateContentDirectory } from "./content-validation.ts";
 
 test("a scaffolded design system is valid, scoped to its slug, and carries no template-only files", async (context) => {
   const root = await mkdtemp(path.join(tmpdir(), "uicapsule-scaffold-"));

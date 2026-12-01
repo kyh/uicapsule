@@ -1,14 +1,4 @@
-/**
- * The inline markup prose copy may carry: `**bold**`, `` `code` `` and
- * `[label](href)`. Both representations of a page read their spans through this
- * one tokenizer, so the HTML page and its Markdown twin can never disagree
- * about what in a string is markup.
- *
- * Spans do not nest. Legal copy needs bold lead-ins and links side by side,
- * never one inside the other, and a flat scan cannot mis-pair a marker.
- */
-
-export type InlineToken =
+type InlineToken =
   | { kind: "text"; text: string }
   | { kind: "bold"; text: string }
   | { kind: "code"; text: string }
@@ -33,6 +23,15 @@ const spanToken = (groups: Record<string, string | undefined>) => {
   return null;
 };
 
+/**
+ * The inline markup prose copy may carry: `**bold**`, `` `code` `` and
+ * `[label](href)`. Both representations of a page read their spans through this
+ * one tokenizer, so the HTML page and its Markdown twin can never disagree
+ * about what in a string is markup.
+ *
+ * Spans do not nest. Legal copy needs bold lead-ins and links side by side,
+ * never one inside the other, and a flat scan cannot mis-pair a marker.
+ */
 export const parseInline = (source: string) => {
   const tokens: InlineToken[] = [];
   let cursor = 0;

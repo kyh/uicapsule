@@ -22,12 +22,7 @@ export const signInCodeModeOf = (
   { AUTH_EMAIL_FROM, RESEND_API_KEY }: SignInCodeSettings,
   production: boolean,
 ) => {
-  if (
-    RESEND_API_KEY !== undefined &&
-    RESEND_API_KEY !== "" &&
-    AUTH_EMAIL_FROM !== undefined &&
-    AUTH_EMAIL_FROM !== ""
-  ) {
+  if (RESEND_API_KEY !== undefined && AUTH_EMAIL_FROM !== undefined) {
     return "resend" satisfies SignInCodeMode;
   }
 
@@ -43,11 +38,13 @@ const logSignInCodeEmail = (to: string, otp: string) => {
   );
 };
 
-export const sendSignInCodeEmail = async (to: string, otp: string, send: typeof fetch = fetch) => {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.AUTH_EMAIL_FROM;
-
-  if (apiKey === undefined || apiKey === "" || from === undefined || from === "") {
+export const sendSignInCodeEmail = async (
+  to: string,
+  otp: string,
+  { AUTH_EMAIL_FROM: from, RESEND_API_KEY: apiKey }: SignInCodeSettings,
+  send: typeof fetch = fetch,
+) => {
+  if (apiKey === undefined || from === undefined) {
     throw APIError.from("SERVICE_UNAVAILABLE", {
       code: "EMAIL_DISABLED",
       message: "Sign-in by email is unavailable: this site sends no email.",
@@ -84,7 +81,7 @@ export const sendSignInCodeEmail = async (to: string, otp: string, send: typeof 
 
 /** The `emailOTP` sender: sends sign-in codes only; `guardSignInCodes` stops them first when the deployment sends no email. */
 export const signInCodeSenderOf =
-  (mode: SignInCodeMode) =>
+  (mode: SignInCodeMode, settings: SignInCodeSettings) =>
   async ({ email, otp, type }: SignInCodeRequest) => {
     if (type !== "sign-in") {
       return;
@@ -100,7 +97,7 @@ export const signInCodeSenderOf =
       return;
     }
 
-    await sendSignInCodeEmail(email, otp);
+    await sendSignInCodeEmail(email, otp, settings);
   };
 
 /**

@@ -1,13 +1,13 @@
 import { type } from "@orpc/contract";
 
-import { protectedBase } from "../base";
+import { protectedBase } from "../base.ts";
 import {
   componentRefSchema,
   createUploadSchema,
   prepareSchema,
   publishSchema,
   setVisibilitySchema,
-} from "./component-schema";
+} from "./component-schema.ts";
 
 /** One file of a build and the signed URL it is PUT to. */
 interface UploadSlot {

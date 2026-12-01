@@ -1,5 +1,5 @@
-import { os, requireAdmin } from "../orpc";
-import { acceptCapture, declineCapture, listQueue, listReview, review } from "./admin-service";
+import { os, requireAdmin } from "../orpc.ts";
+import { acceptCapture, declineCapture, listQueue, listReview, review } from "./admin-service.ts";
 
 const admin = os.admin.use(requireAdmin);
 

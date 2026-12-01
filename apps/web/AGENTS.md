@@ -1,51 +1,34 @@
-# Agent Instructions
+# apps/web
 
-## Project Overview
+The Next.js app, the request builder agent it serves, and the machine-readable surfaces. Root `AGENTS.md` holds everything shared; this file is what only matters here. Authoring a component is `content/AGENTS.md`.
 
-**uicapsule** - pnpm monorepo with Turborepo
+## Routes worth checking
 
-### Structure
+| Route                     | Proves                                                |
+| ------------------------- | ----------------------------------------------------- |
+| `/`                       | gallery grid, filters, search (`⌘K`)                  |
+| `/ui/<slug>`              | detail page, live preview iframe, source-code drawer  |
+| `/preview-frame/<slug>`   | the bare preview — what the cover-video skill records |
+| `/r/<slug>.json`          | shadcn registry item (external CLI contract)          |
+| `/r/registry.json`        | the full registry index                               |
+| `/api/content/<slug>`     | source payload behind the docked code panel           |
+| `/about`, `/request`      | static page; capture form → a build queue             |
+| `/queue`, `/admin`        | your build queue; the public queue (admin only)       |
+| `/u/<user>[/<slug>]`      | a profile; a published content component              |
+| `/contact`, `/privacy`    | prose pages (trust anchors)                           |
+| `/terms`                  | prose page (trust anchor) — the Terms of Use          |
+| `/llms.txt`               | llmstxt.org index — overview + full component catalog |
+| `/sitemap.xml`            | every indexable URL, with `lastmod`                   |
+| `/index.md`, `/<path>.md` | the Markdown representation of any page               |
 
-```
-apps/
-  web/           # Next.js 16 app (main frontend)
-  extension/     # Chrome MV3 extension (WXT): capture part of any page as a component request
-packages/
-  contract/      # oRPC contract: zod inputs, outputs, client-safe request schemas
-  service/       # oRPC implementation of the contract + better-auth
-  db/            # Drizzle ORM + Turso (libSQL)
-  ui/            # shadcn-derived components on Base UI
-  inspector/     # Inspect bar, element picker, annotations: shared by the extension and web app
-  mcp-app/       # MCP App views for /mcp: React built to one inline HTML file
-content/         # Gallery components — one workspace package per slug
-```
+**Previews are not compiled by Next.** `pnpm dev:web` runs `//#dev:previews`, a Vite dev
+server on `:5174`, beside `next dev`; in development `/preview-frame/<slug>` loads the preview
+from it and hot-reloads edits in place. If a dev preview is blank, that server isn't running
+(`next dev` alone doesn't start it). Production frames load the bundles `pnpm build:previews`
+writes to `apps/web/public/previews/`. Previews run sandboxed on an opaque origin, so
+`localStorage` and `document.cookie` throw inside them by design.
 
-### Contract-first API
-
-`@repo/contract` is the single source of truth, and client-safe: a feature's zod inputs and the
-constants clients share live in `<f>-schema.ts` (`capture/capture-schema.ts` holds the upload
-limits the form, the extension and the service all read), its procedures in
-`<f>-contract.ts` on `publicBase` / `protectedBase` from `base.ts`, registered in
-`src/index.ts`. Both bases are plain `oc`, since no procedure declares errors or meta. An output
-with no zod schema is `.output(type<T>())`, `T` written in the contract: compile-time only.
-`@repo/service` implements it with `os = implement(contract)` — protected:
-`const authed = os.<f>.use(requireSession); export const <f>Router = { <proc>: authed.<proc>.handler(...) }`
-(see `user-router.ts`); public procedures implement `os.<f>.<proc>` directly (see
-`request-router.ts`). Mount in `root-router.ts`; `os.router` fails to compile if a procedure is
-missing or mistyped. Implementer-level `.use` runs before input validation (anonymous →
-UNAUTHORIZED); procedure-level `.use` runs after. Feature routers stay plain objects —
-`os.<f>.router()` re-applies implementer middleware, so it would run twice. `requireSession`
-looks the session up itself, so `createORPCContext` carries only headers and a `featuredChanged`
-callback, and public procedures never touch the database. `@repo/service` never imports Next: the
-route passes `revalidateFeatured` (`lib/content/content-data.ts`) as that callback, and the
-procedures that can change what the gallery features (review, visibility, unpublish) call it, as
-do the matching `/mcp` tools. Clients type against `ContractClient` / `RouterInputs` /
-`RouterOutputs` and import schemas from `@repo/contract`; only server code (the route handlers
-under `apps/web/src/app/api`, `mcp`, `.well-known`, and `preview-frame/u/[user]/[slug]`,
-which reads published components through `@repo/service/component/component-store`) imports `@repo/service`. Layout follows oRPC's Hybrid monorepo
-recipe.
-
-### Content architecture
+## Content architecture
 
 Content is filesystem-driven; the web app never depends on content packages by name:
 
@@ -153,7 +136,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
     verifies tokens with `createMcpProtectedRequestHandler` against the JWKS (audience
     `MCP_RESOURCE`) and answers a missing token with the `WWW-Authenticate` challenge that
     points at `/.well-known/oauth-protected-resource/mcp`; `app/.well-known/[...path]`
-    hands every well-known path to `auth.handler`. Issuer and resource come from
+    hands every well-known path to `getAuth().handler`. Issuer and resource come from
     `canonicalOrigin()` (production domain, else branch URL, else `BETTER_AUTH_URL`). The plugin
     tables (`jwks`, `oauth_*`) are in `drizzle-schema-auth.ts`, checked against
     `getAuthTables` by `auth-tables.test.ts`; array and JSON fields are `text({ mode: "json" })`
@@ -194,31 +177,6 @@ Content is filesystem-driven; the web app never depends on content packages by n
   its owner takes it from there. An owner can always build with their own agent over MCP instead.
   `pnpm set-role <email> admin` (`:remote` for production) makes an admin (better-auth `admin`
   plugin, checked by `requireAdmin`).
-- **Preview controls.** A `preview.tsx` may export `controls` beside its default `Preview`: an
-  `as const` literal mapping prop name → descriptor (`number` with `min`/`max`/`step?`,
-  `boolean`, `select` with `options` of strings or `{ value, label }`, `color` as hex, `text`
-  with `placeholder?`; every one has `default`, `label?` and `group?`). A preview with more
-  than eight controls sorts them into a few named groups (the panel renders a collapsible header
-  per group); groups are all-or-none and each is declared as one contiguous run. `Preview` then receives one prop
-  per key, typed by hand since content can't import `@repo/*` or the app. Each prop is optional
-  and defaults to `controls.<key>.default` (`({ hue = controls.hue.default }: Partial<PreviewProps>)`),
-  because `preview.tsx` ships in the registry item and zip where nothing injects values.
-  `typecheck:content` holds it to `ControlValues<typeof controls>` and to rendering with no
-  props, each select default to its options and each color default to `#…`
-  (`lib/preview-controls.ts`); `build:previews` loads every `controls` export through Vite's SSR
-  runner and fails on any `previewControlsSchema` rejects (strict objects, so a misspelled
-  field fails too; `key`, `ref` and `Object.prototype` names are not control names), or on a
-  preview that can't load in Node, naming the slug: browser globals at module scope would crash
-  a registry install's server render too. Every component exposes its knobs
-  and any demo harness (variant, mode or preset pickers, sample-data toggles, speeds) as controls,
-  never as in-frame UI; the frame keeps only the component's own interaction (a toggle's on/off
-  when the toggle is the component, a timer's running state). Design systems expose their
-  settings (mode, accent, density…) the same way. The generated entry passes
-  the module namespace to `startPreview`, which parses `controls` (throws on an invalid one),
-  renders `Preview` from an external store so a value change never remounts it, announces the
-  controls in `uicapsule:ready`, and folds each `uicapsule:props` in with `mergeControlValues`
-  (clamped, option-checked, hex-checked; unknown keys dropped). Without `controls` a preview
-  stays zero-prop.
 - `/r/<slug>.json` serves the shadcn registry item. The docked code panel uses
   `/api/content/<slug>`; its viewer loads on demand.
 - `/ui/<slug>` is a docked workspace (`_components/component-workspace.tsx`): component list,
@@ -232,55 +190,13 @@ Content is filesystem-driven; the web app never depends on content packages by n
   `@repo/ui` `CopyButton` (which `CodeBlockCopyButton` wraps), so the icon swap stays the same everywhere.
 - Content packages exist as workspace packages only so pnpm installs their deps in
   isolation and the registry can report per-component dependencies.
-- **Design systems** (element tag `design-systems`) are the one templated kind:
-  `pnpm new:content <slug> --design-system` copies `scripts/templates/design-system/` (a
-  starter showcase + component set, scoped to `.ds-<slug>`). Each entry then owns its whole
-  page, modeled on design.how/systems: header, "In use" demo product screens, foundations
-  shown the system's own way (tokens with contrast, type, radius, elevation, live motion,
-  anti-slop rules), and components grouped by category with domain-specific ones. Keep that
-  section order so entries compare side by side; everything else, chrome included, is the
-  system's. Template edits reach only systems scaffolded afterwards. Like `pages`, the gallery card shows a badge
-  (`elementBadge` in `content-categories.ts`) instead of an index number. Its cover is a 12–15s trailer
-  of the real page, not a scroll, with no overlay text and a camera grammar and re-skin no other
-  system's trailer uses: `cover-video` skill, `trailer/shots/<slug>.js`.
-- `meta.json` carries provenance: `addedAt` (required, stamped by `new:content`, drives
-  gallery order newest-first), `inspiredBy` (where the idea came from), `requestedBy`
-  (who asked for it). Keep `inspiredBy` and `requestedBy` honest — they render on the detail page.
 
-### Captures
+## Captures
 
 `/request` is the capture form: signed out it files to the public build queue with credit fields,
 signed in to the account's own queue (`capture.prepare` → `PUT` → `capture.create`, the same calls
 the extension makes). Nothing goes to GitHub until the admin accepts a capture and the agent opens
 a pull request.
-
-**Browser extension** (`apps/extension`, WXT, scaffolded from kyh/init's) works like Pond's
-(raphaelsalaja/pond) with Mesurer's inspect bar: the toolbar icon toggles a bar at the bottom of
-the page, as do the keyboard commands (⌥⇧R, ⌥⇧V) and the right-click menu, which adds "Save
-this image/video". Each runs `entrypoints/overlay.ts` in the tab (`lib/overlay/`, React in an
-open shadow root so no page CSS leaks either way; open because a closed root hides the focused
-field from window key listeners). The bar's UI lives in `packages/inspector` (`@repo/inspector`,
-plain CSS scoped under `.uic-inspector` so it works in a shadow root or the web app; subpath
-exports, no barrel), shared with the web app: Capture (Inspect: hover highlights, click snaps, drag
-draws a box, handles move or resize it; Visible area) and Annotate (Select, Arrow, Pen, Text, with
-undo). Save hides the bar's chrome, screenshots the selection grown to fit the annotations, then
-a save dialog over the page, then a toast. The background crops `captureVisibleTab` to the box; files cross to it as base64
-(`lib/encoding.ts`) and it saves a capture (`capture.prepare` → `PUT` → `capture.create`) with
-`source` (page URL, element selector, scrubbed HTML). Selector and HTML exist only for a snapped,
-unadjusted box. The extension has no auth of its own: its oRPC calls send `credentials: "include"`,
-so the session cookie from signing in on the site rides along (Chrome treats a request to a host the
-extension holds permission for as same-site, so `SameSite=Lax` doesn't stop it). The dialog asks the
-background for `user.me` when it opens and asks again on window focus. Signed out, it still saves,
-to the public queue, and shows the credit fields and a sign-in link. Settings
-(service URL, attach video, include HTML, the optional `<all_urls>` grant video downloads need)
-live on the options page. A picked `<video>` (or the only video inside the picked
-element) is attached as its file when it is ≤4MB and an allowed type; otherwise the page records a
-6s clip via `captureStream` + `MediaRecorder`; if that is refused (cross-origin without CORS, DRM)
-the video URL goes under references. `/api/orpc`'s Origin guard (`lib/request-origin.ts`) admits
-only the extension origins in `EXTENSION_ORIGINS`; signed upload URLs need no Origin check. The dev build pins its ID
-(`gndnanbepebpjjifhogmdlabbpddfgml`) with the public `key` in `wxt.config.ts`; `pnpm -F
-@repo/extension zip` (`--mode store`) drops it, so the Web Store ID must be added to
-`EXTENSION_ORIGINS` too.
 
 Triage is manual. On `/admin`, Accept starts the **request builder** on a public capture and
 Decline closes it. On GitHub, `kyh` labelling an issue `ready` starts it too (filed with
@@ -293,7 +209,8 @@ self-managed GitHub App: `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_WEBH
 `ready` and not `building`, and continues one only on `kyh`'s `@<slug>` comments (both matched by
 user id, `lib/github-trigger.ts`); anyone else's label or mention is ignored. The hook sees the
 issue, not which label the event added, so the label set stands in for it. The
-session runs the `build-captures` skill (its "Running as the eve agent" section) in a Vercel Sandbox (`sandbox.ts`: eve's default image plus Node 24, pnpm,
+session runs the `build-captures` skill (its "Running as the
+eve agent" section) in a Vercel Sandbox (`sandbox.ts`: eve's default image plus Node 26, pnpm,
 ffmpeg, jq, python3, agent-browser, the Vercel CLI and eve-code's `gh` (`installCodeTooling`),
 8 vCPUs; `VERCEL_EVE_GIT_SANDBOX_IMAGE` 404s on Vercel at eve 1.5.0). Its skills are every
 `.claude/skills/*` directory, which `scripts/sync-agent-skills.ts` copies into the gitignored
@@ -303,8 +220,8 @@ the repo out (detached, depth 1) before every turn and its firewall rule carries
 checkout also resets the firewall, so `gh`'s API grant comes from
 `tools/refresh-github-access.ts`, which mints a token scoped to this repo from the App at the
 start of each turn, so it never enters the sandbox; installation tokens last an hour, hence a
-tool rather than setup. The agent ends a build with `report-build`, which records the pull request or
-the failure on the capture. The `git`
+tool rather than setup. A capture build ends with `report-build` or `publish-build`, which record
+the result on the capture; an issue build ends with the agent's last reply, which eve posts. The `git`
 extension is not mounted: its `pr` skill opens drafts. Agent PRs carry three variants behind a
 `variant` control, each with a video: `tools/attach-video.ts` reads the mp4 from the sandbox and
 posts it to GitHub's user-attachments store with `GITHUB_ISSUES_TOKEN`
@@ -315,7 +232,7 @@ it. `EVE_BASE_URL` in the sandbox stops its own `next dev` from booting a nested
 with `--skip-sandbox-prewarm` (no Vercel credentials); only Vercel builds prepare the sandbox
 snapshot. The skill still drains the queue locally.
 
-### Agent-readable surfaces
+## Agent-readable surfaces
 
 `apps/web/src/lib/agent/` is the machine-readable layer, and it is deliberately pure — no
 Next imports, no filesystem — so it can be unit-tested without a runtime. The routes and
@@ -390,178 +307,9 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
 - Runtime gate: `pnpm check:agent-endpoints` against a running server. `pnpm verify`
   cannot see status codes or headers.
 
-### Tech Stack
+## Share media
 
-- **Runtime**: pnpm 12, Node 24, TypeScript 7 (versions in package.json / pnpm-workspace.yaml)
-- **Frontend**: Next.js 16, React 19, Tailwind CSS 4
-- **API**: oRPC, better-auth
-- **Database**: Turso (libSQL), Drizzle ORM
-- **UI**: Base UI, shadcn, lucide-react, motion
-
-## Agent-driven development
-
-`AGENTS.md` is the runnable guide — read it before touching anything. The essentials:
-
-- **Provision**: `pnpm install && pnpm bootstrap --yes` (`.env` from `.env.example`, local
-  Turso via `turso dev`, `pnpm db:push`; idempotent, local URLs only) → `pnpm dev:web`.
-- **Auth's origin must match the port.** Outside Vercel, `packages/service/src/auth/auth.ts`
-  takes its `baseURL` from `BETTER_AUTH_URL`, else `http://localhost:3000`, so a fallback to
-  3001 makes every browser sign-in 403 silently. For another port, set `BETTER_AUTH_URL` to it.
-- **No seeded login, and no passwords.** Nothing in the gallery is authed. Sign-in is an
-  emailed code (better-auth `emailOTP`) that signs a new address up too; `pnpm sign-in-code`
-  mints one without an inbox (see `AGENTS.md` → Login).
-- **Verify**: `pnpm verify` for the static gate, `pnpm smoke` (pages, a code's sign-in,
-  `user.me`) and `pnpm check:agent-endpoints` for the machine-readable surfaces (both need a
-  running server; CI's `smoke` job runs both on `next start`), then drive the running app with
-  `agent-browser` — `/`, `/ui/<slug>`, `/preview-frame/<slug>`, `/r/<slug>.json`. The
-  extension is driven through Playwright's `--load-extension` (`AGENTS.md` → Platform matrix).
-
-## Common Commands
-
-```bash
-pnpm bootstrap --yes  # First run: .env, local Turso (detached), schema — idempotent
-pnpm dev:web          # Next.js app on :3000 (the one you want)
-pnpm dev:extension    # WXT dev build of the extension (load-unpacked: apps/extension/.output/chrome-mv3)
-pnpm -F db db         # Local Turso (turso dev) on :8080 — its own shell; `pnpm dev` does NOT start it
-pnpm verify           # typecheck + lint + format + test + build (the full gate)
-pnpm build            # Build all
-pnpm typecheck        # Type check all
-pnpm lint             # Lint all
-pnpm lint:fix         # Lint + fix
-pnpm format           # Check formatting
-pnpm format:fix       # Fix formatting
-pnpm db:push          # Push local db schema
-pnpm db:push-remote   # Push to production Turso
-pnpm delete-account <email>  # Delete an account, its rows and its Blob files (:remote for production)
-pnpm new:content <slug>  # Scaffold a new content component in content/ (--design-system for the template)
-pnpm check:content    # Fail if any content/<slug> is not a loadable component
-pnpm build:previews   # Bundle every content preview into apps/web/public/previews with Vite (build runs it)
-pnpm dev:previews     # Vite dev server for previews on :5174 with hot reload (dev:web runs it)
-pnpm publish:component <dir> --slug <s> --name <n>  # Build <dir>/preview.tsx to the plain-ESM contract with Vite and publish it (UICAPSULE_TOKEN, UICAPSULE_URL; --username once; --out to only build)
-pnpm test             # node:test — auth + RPC transport guards + the agent-surface tests
-pnpm smoke            # Drive a running server: pages, a code's sign-in, user.me, sign-out (CI runs it)
-pnpm check:agent-endpoints  # Runtime check of the agent surfaces (needs a running server)
-pnpm skills:update    # Bump the skills-lock.json skills (emilkowalski, jakubkrehel) to upstream HEAD; review the diff
-pnpm skills:sync      # Restore .claude/skills to exactly what skills-lock.json pins
-pnpm og:video         # By hand, never in verify: home loop (scripts/og-video/scene.html → Blob og/og.<date>.mp4 + poster, keys in home-media.json) + cover-media.json and Blob stills (<cover key>.jpg) for /ui/<slug>; prints a per-slug `vercel blob del` for recorded covers it superseded
-```
-
-## Verification Contract
-
-`pnpm verify` runs typecheck, lint, formatting, tests, and build. Every step must pass.
-CI runs it on every push and pull request.
-
-Lint is a clean gate: `oxlint.config.ts` extends the ultracite presets (core, react, next,
-anti-slop, landmines) and every rule is an error. Fix the code, don't add config overrides; a
-`// oxlint-disable-next-line rule -- why` needs a stated reason. Landmines applies to `content/*`
-too, so shipped component source carries none of it either:
-
-- **No prose comments.** Allowed are directives, TSDoc on exported API, and a single-line
-  `// WARNING:` for a dangerous recurring footgun. Rationale goes in this file, `AGENTS.md` or
-  the PR, never beside the code.
-- **No annotated return types** on functions with a body. Pin a contract with `satisfies`, a
-  typed variable, or a generic argument (`.map<T>(…)`, `useMemo<T>(…)`); a mutable object with
-  `null` fields needs the typed variable, since `satisfies` keeps the literal `null`.
-- **Tests** are `*.test.ts` beside their subject, with no module mocks, stubbed globals, fixed
-  sleeps or retries.
-- No rule is turned off, and lint is type-aware (`options.typeAware`, run by the
-  `oxlint-tsgolint` devDependency); the config only scopes `next` to `apps/web` and lets
-  `node:test`'s `describe`/`it` float. Sequential awaits are written without a loop await
-  (`scripts/in-order.ts`, or a recursive async step), and a type assertion is replaced by a zod
-  parse or a guard rather than justified in a `// SAFETY:` comment.
-- Every file is typed: the root `tsconfig.json` covers `scripts/` and the lint config,
-  `scripts/templates/tsconfig.json` the design-system template, and `content/tsconfig.json`
-  gives each content file the content settings the linter reads.
-
-Typecheck covers the app, shared packages, scripts, and every code-bearing content package
-independently. Content remains excluded from the app's TypeScript project because independent
-checks preserve its distribution boundary. Use `pnpm typecheck:content <slug>` for one package.
-
-Tests cover the auth schema/cookies/reset, the RPC Origin guards, the content
-filesystem/registry contracts, standalone-content validation, and the agent surfaces in
-`apps/web/src/lib/agent/*.test.ts`. They pin things typecheck cannot see, notably
-`/api/orpc`'s cross-origin defense: `SameSite=Lax` keys on _site_, so it stops a cross-SITE
-POST only, and the route's own Origin check covers the same-site cross-origin case (a sibling
-subdomain, another localhost port). Keep tests that pin observable behavior; check visual
-changes in the browser. Status codes and response headers are outside the static gate
-entirely — that is what `pnpm check:agent-endpoints` is for. `verify` reads `.env` because
-`build` does, but it needs no running database.
-
-The build's `check:content` guard validates metadata, preview files, manifests, and imports.
-It rejects private workspace dependencies and paths escaping a component directory. Do not
-remove it. Scaffold with `pnpm new:content`; finish a component or remove its directory.
-
-Sign-in codes go out through Resend. Configure `RESEND_API_KEY` and `AUTH_EMAIL_FROM` with a
-verified sender to enable them. Without both, outside production (`NODE_ENV !== "production"`)
-the mail, code included, goes to the server log instead, so local dev can follow it; in
-production nothing is sent or logged (a live code in the logs would hand the account to anyone
-who reads them), boot warns once, and sending a code is refused with `EMAIL_DISABLED`
-(`packages/service/src/auth/sign-in-code-email.ts`). Only `sign-in` codes are sent: the
-plugin's other code types send nothing, so no password or verification flow is reachable.
-Provider failures are logged. Codes expire after five minutes and allow three tries. A code's
-sign-in checks the request's origin in the auth hook: better-auth checks it only when a code is
-asked for, so a foreign page holding a code could sign its visitor in.
-
-## Decisions (do not re-litigate)
-
-- **auth + oRPC are kept.** oRPC serves `capture.*`, called by the `/request` form, `/queue` and
-  the browser extension (with `user.me`), `component.*`, called by `/queue` and
-  `pnpm publish:component`, and `admin.*`, called by `/admin`. Make them correct; don't propose
-  deleting them.
-- **Two ways in, one builder.** Visitors' captures live in the database's public build queue, so
-  nothing a visitor files is public until it is accepted, and the request path needs no GitHub
-  token. Issues stay as the owner's own intake (an idea filed by hand, or the template), started
-  by the `ready` label. Both end as the same agent's pull request; don't route visitor captures
-  through issues.
-- **Assets live in the `uicapsule-assets` Vercel Blob store.** Covers, illustrations, share
-  stills and the home og video resolve against `NEXT_PUBLIC_ASSETS_URL`; `meta.json`,
-  `cover-media.json` and `home-media.json` store bucket keys, never URLs. Nothing media goes in
-  `apps/web/public`.
-- **Vercel builds on every push — deliberately. Do not add build-skipping.** Both Vercel's
-  "Skip unaffected projects" and an Ignored Build Step / `turbo-ignore` are disabled on the
-  project. Every skip mechanism decides "affected" from the _workspace dependency graph_, and
-  `apps/web` intentionally never depends on `content/*` by name (see Content architecture), so
-  they classify every content-only commit as unaffected and silently cancel the deploy. That
-  ate four real deploys before it was caught. The optimization also isn't worth it: builds run
-  ~44s and 39 of the last 40 commits genuinely needed one. If this repo ever gains a second
-  Vercel project, revisit — until then, always build.
-- **`turbo.json` declares `globalDependencies: ["content/**", ".claude/skills/**"]` — do not
-  remove either.** `/mcp` reads served skills from `.claude/skills` the same way, so the same
-  stale-replay applies to a skills-only commit. Same
-  root cause as the Vercel note above: `apps/web` reads `content/*` from the filesystem and
-  never imports it, so it is absent from turbo's build-input graph. Without this line a
-  content-only commit is a `FULL TURBO` cache hit that serves the _previous_ build — which
-  both hides content edits and, when a content source file was deleted/renamed, fails the
-  Vercel deploy with `ENOENT` on the stale file in the cached Next.js trace (killed the
-  merge of #86 once). The line makes any content change invalidate the web build.
-- **The root `build` task declares `"dependsOn": ["^build"]` — do not remove it.** Only
-  `apps/web` has a build script, so the dependency builds it chains run nothing; the chain
-  exists for the hash. Turbo hashes a task from its own files plus the hashes of the tasks it
-  depends on, never from its workspace dependencies' files, and `@repo/db` reaches `apps/web`
-  only through `@repo/service`. Web's own `^build` (`apps/web/turbo.json`) reaches one hop;
-  the root one makes `@repo/service#build` depend on `@repo/db#build`, which is what puts
-  `packages/db` in web's build hash. Without it a `packages/db`-only commit is the same stale
-  `FULL TURBO` replay as a content-only one. Don't list `@repo/db` in `apps/web` to fix that
-  instead: nothing there imports it.
-- **`dev`/`dev:web` use `turbo run`, not `turbo watch` — keep it.** `next dev` and the Vite
-  preview server watch their own files. Under `turbo watch`, `globalDependencies` (`content/**`)
-  restarts both on every content edit, which kills preview hot-swaps and blanks frames mid-edit.
-- Settled audit findings that should not be re-raised live in the pinned issue #84.
-
-## Content Curation Philosophy
-
-Applies to anything touching `content/` — new components, PR reviews, cover
-choreography, gallery copy. In priority order:
-
-1. **Import from outside the web.** The best entries translate interactions the web
-   doesn't have: hardware (fingerprint ripple, shutter), OS motion (dynamic-island,
-   predictive-back), TV/console focus models, instruments, physical mechanisms
-   (dials, latches, pull-cords), spatial/AR gestures. "A nicer dropdown" doesn't cut it.
-2. **Intersection, not category.** One interaction × one unexpected domain beats a
-   straight port — "scrubbing × latent space", "pinch zoom × abstraction level".
-   Collisions that don't exist anywhere yet.
-3. **State readable from motion alone.** Every component must sell itself in a
-   ~12-second silent recording. If its appeal needs explanation, it fails.
+`pnpm og:video` is run by hand, never in `verify`: it records the home loop (`scripts/og-video/scene.html` → Blob `og/og.<date>.mp4` + poster, keys in `home-media.json`), writes `cover-media.json` and the Blob stills (`<cover key>.jpg`) for `/ui/<slug>`, and prints a per-slug `vercel blob del` for recorded covers it superseded.
 
 ## Gotchas
 

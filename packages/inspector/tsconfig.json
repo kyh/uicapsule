@@ -1,9 +1,9 @@
 {
-  "extends": "@kyh/tsconfig/base.json",
+  "extends": "@kyh/tsconfig/dom.json",
   "compilerOptions": {
     "jsx": "react-jsx",
-    "lib": ["ES2023", "dom", "dom.iterable"],
-    "types": ["node"]
+    "types": ["node"],
+    "allowImportingTsExtensions": true
   },
   "include": ["src"],
   "exclude": ["node_modules"]

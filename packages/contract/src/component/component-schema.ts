@@ -15,11 +15,11 @@ export const componentBuildSchema = z.string().regex(/^[a-f0-9]{16}$/u, {
   message: "16 lowercase hex characters",
 });
 
-export const COMPONENT_MAX_FILES = 100;
+const COMPONENT_MAX_FILES = 100;
 
 /** Under Vercel's 4.5MB function body limit, since every file is uploaded through the site. */
 export const COMPONENT_MAX_FILE_BYTES = 4 * 1024 * 1024;
-export const COMPONENT_MAX_BUILD_BYTES = 25 * 1024 * 1024;
+const COMPONENT_MAX_BUILD_BYTES = 25 * 1024 * 1024;
 
 /**
  * Every build ships these: the bundle and stylesheet the preview shell loads by name, and the
@@ -30,9 +30,6 @@ export const COMPONENT_REQUIRED_FILES = ["index.js", "index.css", "source/previe
 
 /** Where a build's source sits: the same files a `content/<slug>` package holds. */
 export const COMPONENT_SOURCE_DIR = "source";
-
-/** An optional silent loop of the component, shown as its gallery cover once featured. */
-export const COMPONENT_COVER_FILE = "cover.mp4";
 
 const SOURCE_EXTENSIONS = new Set([".json", ".md", ".ts", ".tsx"]);
 
@@ -49,8 +46,7 @@ export const COMPONENT_SHARED_MODULES = [
   "motion/react",
 ] as const;
 
-/** Content type each uploadable extension is pinned to, so a build can only hold what a preview loads. */
-export const COMPONENT_CONTENT_TYPES = new Map([
+const COMPONENT_CONTENT_TYPES = new Map([
   [".avif", "image/avif"],
   [".css", "text/css"],
   [".gif", "image/gif"],
@@ -127,7 +123,7 @@ export const createUploadSchema = z.object({
 
 export type CreateUploadInput = z.infer<typeof createUploadSchema>;
 
-export const MAX_COMPONENT_TAGS = 5;
+const MAX_COMPONENT_TAGS = 5;
 
 export const publishSchema = z.object({
   build: componentBuildSchema,
@@ -149,9 +145,7 @@ export type PublishInput = z.infer<typeof publishSchema>;
 
 export const componentRefSchema = z.object({ slug: componentSlugSchema });
 
-export const visibilitySchema = z.enum(["private", "public"]);
-
-export type Visibility = z.infer<typeof visibilitySchema>;
+const visibilitySchema = z.enum(["private", "public"]);
 
 export const setVisibilitySchema = z.object({
   slug: componentSlugSchema,

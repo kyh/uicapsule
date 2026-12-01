@@ -2,7 +2,8 @@ import "server-only";
 import { getVercelOidcToken } from "@vercel/oidc";
 import { z } from "zod";
 
-import { canonicalOrigin } from "../auth/auth";
+import { canonicalOrigin } from "../auth/auth.ts";
+import { env } from "../env.ts";
 
 const START_TIMEOUT_MS = 20_000;
 
@@ -16,7 +17,7 @@ const createdSchema = z.object({ ok: z.literal(true), sessionId: z.string().min(
 export const startAgentSession = async (message: string) => {
   const headers = new Headers({ "content-type": "application/json" });
 
-  if (process.env.VERCEL === "1") {
+  if (env.VERCEL === "1") {
     headers.set("authorization", `Bearer ${await getVercelOidcToken()}`);
   }
 

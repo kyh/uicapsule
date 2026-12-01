@@ -2,12 +2,12 @@ import "server-only";
 import type { CreateUploadInput, PublishInput } from "@repo/contract/component/component-schema";
 import { ORPCError } from "@orpc/server";
 
-import { bindSession, findCapture, saveBuild } from "../capture/capture-store";
-import type { CaptureRecord } from "../capture/capture-store";
-import { queuedView } from "../capture/capture-view";
-import { createUploads, publishBuild, startBuild } from "../component/component-publish";
-import { findPublisher } from "../component/component-store";
-import { startAgentSession } from "./agent-session";
+import { bindSession, findCapture, saveBuild } from "../capture/capture-store.ts";
+import type { CaptureRecord } from "../capture/capture-store.ts";
+import { queuedView } from "../capture/capture-view.ts";
+import { createUploads, publishBuild, startBuild } from "../component/component-publish.ts";
+import { findPublisher } from "../component/component-store.ts";
+import { startAgentSession } from "./agent-session.ts";
 
 /** What the agent makes of a capture: a pull request for the gallery, or a component in its owner's account. */
 export type BuildTarget = "account" | "pull-request";

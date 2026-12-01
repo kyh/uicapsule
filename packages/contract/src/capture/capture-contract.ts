@@ -1,7 +1,7 @@
 import { type } from "@orpc/contract";
 
-import { protectedBase, publicBase } from "../base";
-import { captureRefSchema, createCaptureSchema, prepareCaptureSchema } from "./capture-schema";
+import { protectedBase, publicBase } from "../base.ts";
+import { captureRefSchema, createCaptureSchema, prepareCaptureSchema } from "./capture-schema.ts";
 
 export interface CaptureFile {
   contentType: string;

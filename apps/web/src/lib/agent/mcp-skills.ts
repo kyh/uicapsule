@@ -2,7 +2,7 @@ export const SKILLS_EXTENSION = "io.modelcontextprotocol/skills";
 
 export const SKILL_CACHE_HINT = { cacheScope: "public", ttlMs: 60 * 60 * 1000 } as const;
 
-export interface SkillFile {
+interface SkillFile {
   path: string;
   text: string;
 }

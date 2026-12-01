@@ -1,4 +1,4 @@
-import { optionalSession, os, requireSession } from "../orpc";
+import { optionalSession, os, requireSession } from "../orpc.ts";
 import {
   buildCapture,
   createCapture,
@@ -6,7 +6,7 @@ import {
   listCaptures,
   prepareCapture,
   removeCapture,
-} from "./capture-service";
+} from "./capture-service.ts";
 
 const authed = os.capture.use(requireSession);
 const anyone = os.capture.use(optionalSession);

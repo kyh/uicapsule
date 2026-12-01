@@ -2,10 +2,11 @@ import "server-only";
 import { componentFramePath } from "@repo/contract/component/component-schema";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-import { auth, canonicalOrigin } from "../auth/auth";
+import { canonicalOrigin, getAuth } from "../auth/auth.ts";
+import { env } from "../env.ts";
 
 const keyOf = async (componentId: string) => {
-  const { secret } = await auth.$context;
+  const { secret } = await getAuth().$context;
 
   return createHmac("sha256", `preview:${secret}`).update(componentId).digest("base64url");
 };
@@ -22,11 +23,7 @@ export const isPreviewKey = async (componentId: string, key: string | null) => {
   return expected.length === actual.length && timingSafeEqual(expected, actual);
 };
 
-const previewOrigin = () => {
-  const url = process.env.NEXT_PUBLIC_PREVIEW_URL;
-
-  return url === undefined || url === "" ? canonicalOrigin() : url;
-};
+const previewOrigin = () => env.NEXT_PUBLIC_PREVIEW_URL ?? canonicalOrigin();
 
 /**
  * A component's preview frame URL. A private one carries a key only its owner is handed, the way a

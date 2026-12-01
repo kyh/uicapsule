@@ -12,19 +12,21 @@
   "scripts": {
     "clean": "git clean -xdf .cache .turbo node_modules",
     "typecheck": "tsc --noEmit",
-    "db": "turso dev --db-file local.db",
     "studio": "pnpm with-env drizzle-kit studio",
     "push": "pnpm with-env drizzle-kit push --force",
     "generate:auth-schema": "echo 'Disabled. @better-auth/cli is stuck at 1.4.21: it strips hand-added indexes, RLS, and the rate_limit table. Running it silently breaks auth. Maintain src/drizzle-schema-auth.ts by hand until the CLI supports 1.7.' && exit 1",
-    "push:remote": "dotenv -e ../../.env.production.local -- drizzle-kit push",
+    "push:check": "pnpm with-env node src/check-push.ts",
+    "push:test": "TURSO_DATABASE_URL=file:../../packages/db/test.db TURSO_AUTH_TOKEN= drizzle-kit push --force",
+    "push:remote": "dotenv -e ../../.env.production.local -- sh -c 'drizzle-kit push --explain && printf \"Apply the plan above to PRODUCTION? Type yes: \" && read answer && [ \"$answer\" = yes ] && drizzle-kit push'",
     "with-env": "dotenv -e ../../.env --"
   },
   "dependencies": {
-    "@libsql/client": "^0.18.0",
+    "@libsql/client": "catalog:",
     "drizzle-orm": "catalog:"
   },
   "devDependencies": {
     "@kyh/tsconfig": "catalog:",
+    "@types/node": "catalog:",
     "drizzle-kit": "catalog:",
     "typescript": "catalog:"
   }

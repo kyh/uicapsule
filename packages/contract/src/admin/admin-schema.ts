@@ -1,12 +1,12 @@
 import { z } from "zod";
 
-import { captureIdSchema } from "../capture/capture-schema";
+import { captureIdSchema } from "../capture/capture-schema.ts";
 
-export const queueStatusSchema = z.enum(["queued", "building", "built", "failed", "declined"]);
+const queueStatusSchema = z.enum(["queued", "building", "built", "failed", "declined"]);
 
 export const queueFilterSchema = z.object({ status: queueStatusSchema.default("queued") });
 
-export const submissionStatusSchema = z.enum(["on_review", "featured", "rejected"]);
+const submissionStatusSchema = z.enum(["on_review", "featured", "rejected"]);
 
 export const submissionFilterSchema = z.object({
   status: submissionStatusSchema.default("on_review"),

@@ -52,8 +52,6 @@ export const captureSourceSchema = z.object({
   url: z.url(),
 });
 
-export type CaptureSource = z.infer<typeof captureSourceSchema>;
-
 /** A capture's id: 16 random hex characters the server hands out when a save starts. */
 export const captureIdSchema = z.string().regex(/^[a-f0-9]{16}$/u, {
   message: "16 lowercase hex characters",
@@ -81,8 +79,7 @@ export const prepareCaptureSchema = z.object({
 
 export type PrepareCaptureInput = z.infer<typeof prepareCaptureSchema>;
 
-/** Who to credit when a public capture becomes a gallery component. */
-export const creditSchema = z
+const creditSchema = z
   .object({ name: z.string().trim().max(80), url: z.string().trim().max(200) })
   .refine((credit) => !credit.url || z.url().safeParse(credit.url).success, {
     message: "Credit link must be a full URL",
@@ -92,8 +89,6 @@ export const creditSchema = z
     message: "Add a name to go with the link",
     path: ["name"],
   });
-
-export type Credit = z.infer<typeof creditSchema>;
 
 /** What a visitor writes about a capture, and where it came from when it came from a page. */
 export const captureFieldsSchema = z.object({
@@ -105,8 +100,6 @@ export const captureFieldsSchema = z.object({
     .max(MAX_REFERENCE_LINKS, `At most ${MAX_REFERENCE_LINKS} links`),
   source: captureSourceSchema.optional(),
 });
-
-export type CaptureFields = z.infer<typeof captureFieldsSchema>;
 
 export const createCaptureSchema = captureFieldsSchema
   .extend({

@@ -10,7 +10,7 @@ import type { ContentComponentSummary } from "@/lib/content/content-schema";
 
 const installCommand = (slug: string) => `npx shadcn@latest add ${siteConfig.url}/r/${slug}.json`;
 
-export type CatalogEntry = Pick<
+type CatalogEntry = Pick<
   ContentComponentSummary,
   "addedAt" | "description" | "name" | "slug" | "tags"
 > & { url: string } & (
@@ -43,8 +43,7 @@ const galleryCover = (key: string) => {
     : ({ type: "image", url } satisfies GalleryCover);
 };
 
-/** A search result: the catalog entry plus the cover the gallery view plays. */
-export const galleryEntry = (component: ContentComponentSummary) => ({
+const galleryEntry = (component: ContentComponentSummary) => ({
   ...catalogEntry(component),
   cover: component.cover === undefined ? undefined : galleryCover(component.cover),
 });
@@ -115,8 +114,6 @@ export interface RegistryFiles {
   devDependencies: string[];
   files: { content: string; path: string; target: string }[];
 }
-
-export type ComponentDetail = CatalogEntry & Partial<RegistryFiles>;
 
 export const componentDetail = (
   component: ContentComponentSummary,

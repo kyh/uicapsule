@@ -5,7 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
 
-import { validateContentDirectory } from "./content-validation";
+import { validateContentDirectory } from "./content-validation.ts";
 
 const validMeta = {
   addedAt: "2026-01-01",

@@ -1,4 +1,4 @@
-import { os, requireSession } from "../orpc";
+import { os, requireSession } from "../orpc.ts";
 import {
   changeVisibility,
   createUploads,
@@ -7,7 +7,7 @@ import {
   startBuild,
   submitComponent,
   unpublish,
-} from "./component-publish";
+} from "./component-publish.ts";
 
 const authed = os.component.use(requireSession);
 

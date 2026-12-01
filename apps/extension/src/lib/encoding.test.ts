@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { decodeFile, encodeBlob } from "./encoding";
+import { decodeFile, encodeBlob } from "./encoding.ts";
 
 test("a blob survives the base64 round trip byte for byte, past one chunk", async () => {
   const bytes = Uint8Array.from({ length: 70_000 }, (_, index) => (index * 31) % 256);
