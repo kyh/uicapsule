@@ -1,4 +1,4 @@
-import { PREVIEW_SANDBOX } from "../preview-protocol";
+import { PREVIEW_SANDBOX } from "../preview-protocol.ts";
 
 const previewAssetPath = (slug: string) => `/previews/${encodeURIComponent(slug)}`;
 

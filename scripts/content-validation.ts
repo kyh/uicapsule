@@ -7,7 +7,7 @@ import { z } from "zod";
 import {
   contentMetaSchema,
   contentPackageSchema,
-} from "../apps/web/src/lib/content/content-schema";
+} from "../apps/web/src/lib/content/content-schema.ts";
 
 export const ignoredDirectories = new Set(["node_modules", "dist", ".cache", ".turbo"]);
 const codeExtensions = new Set([".ts", ".tsx", ".js", ".jsx", ".mts", ".cts", ".mjs", ".cjs"]);

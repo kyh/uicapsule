@@ -1,6 +1,6 @@
 import * as z from "zod/mini";
 
-import { controlValuesPayloadSchema, previewControlsSchema } from "./preview-controls";
+import { controlValuesPayloadSchema, previewControlsSchema } from "./preview-controls.ts";
 
 /**
  * Sandbox flags for a local component preview, applied twice: as the preview document's

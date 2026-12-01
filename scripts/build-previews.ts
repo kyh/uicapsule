@@ -8,9 +8,9 @@ import { build, createServer, isRunnableDevEnvironment } from "vite";
 import type { InlineConfig, Plugin, Rollup } from "vite";
 import * as z from "zod/mini";
 
-import { contentMetaSchema } from "../apps/web/src/lib/content/content-schema";
-import { PREVIEW_DEV_ORIGIN } from "../apps/web/src/lib/content/preview-shell";
-import { previewControlsSchema } from "../apps/web/src/lib/preview-controls";
+import { contentMetaSchema } from "../apps/web/src/lib/content/content-schema.ts";
+import { PREVIEW_DEV_ORIGIN } from "../apps/web/src/lib/content/preview-shell.ts";
+import { previewControlsSchema } from "../apps/web/src/lib/preview-controls.ts";
 import {
   EXTRA_ASSET_GLOBS,
   compilePreviewStylesheet,
@@ -20,7 +20,7 @@ import {
   runtimeModule,
   themeStylesheet,
   webRoot,
-} from "./preview-bundle";
+} from "./preview-bundle.ts";
 
 const contentRoot = path.join(repoRoot, "content");
 const outRoot = path.join(webRoot, "public/previews");

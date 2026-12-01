@@ -1,12 +1,12 @@
 import { useState } from "react";
 import type { PointerEvent as ReactPointerEvent, Ref } from "react";
 
-import { arrowHead, hitStroke, penPath, strokeBounds, translate } from "./annotations";
-import type { Annotation } from "./annotations";
-import { unionRect } from "./geometry";
-import type { Point, Rect } from "./geometry";
-import { useViewportTick } from "./inspector-root";
-import type { AnnotationsState } from "./use-annotations";
+import { arrowHead, hitStroke, penPath, strokeBounds, translate } from "./annotations.ts";
+import type { Annotation } from "./annotations.ts";
+import { unionRect } from "./geometry.ts";
+import type { Point, Rect } from "./geometry.ts";
+import { useViewportTick } from "./inspector-root.tsx";
+import type { AnnotationsState } from "./use-annotations.ts";
 
 export type AnnotationTool = "arrow" | "pen" | "select" | "text";
 

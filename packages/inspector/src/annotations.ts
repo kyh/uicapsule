@@ -1,4 +1,4 @@
-import type { Point, Rect } from "./geometry";
+import type { Point, Rect } from "./geometry.ts";
 
 /** A mark drawn over the page, in document coordinates so it stays on its content while scrolling. */
 export type Annotation =

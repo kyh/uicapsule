@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { consola } from "consola";
 
-import { ignoredDirectories, validateContentDirectory } from "./content-validation";
+import { ignoredDirectories, validateContentDirectory } from "./content-validation.ts";
 
 const contentRoot = fileURLToPath(new URL("../content", import.meta.url));
 
