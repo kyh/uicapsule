@@ -8,8 +8,8 @@ import {
   penPath,
   reduceAnnotations,
   strokeBounds,
-} from "./annotations";
-import type { Annotation } from "./annotations";
+} from "./annotations.ts";
+import type { Annotation } from "./annotations.ts";
 
 const arrow = {
   from: { x: 0, y: 0 },

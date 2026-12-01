@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { consola } from "consola";
 
-import { inOrder } from "./in-order";
+import { inOrder } from "./in-order.ts";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const contentRoot = path.join(repoRoot, "content");

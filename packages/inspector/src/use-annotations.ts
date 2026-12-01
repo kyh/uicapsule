@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useState } from "react";
 
-import { emptyHistory, reduceAnnotations } from "./annotations";
+import { emptyHistory, reduceAnnotations } from "./annotations.ts";
 
 /** Whether a key event comes from a text field, where the inspector's shortcuts must not fire. */
 export const isTyping = (event: KeyboardEvent) => {

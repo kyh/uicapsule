@@ -8,7 +8,7 @@ import {
   resizeRect,
   toImagePixels,
   unionRect,
-} from "./geometry";
+} from "./geometry.ts";
 
 const viewport = { height: 800, width: 1200 };
 

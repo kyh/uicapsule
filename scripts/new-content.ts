@@ -5,7 +5,7 @@ import path from "node:path";
 import { defineCommand, runMain } from "citty";
 import { consola } from "consola";
 
-import { writeScaffold } from "./content-scaffold";
+import { writeScaffold } from "./content-scaffold.ts";
 
 const repoRoot = path.resolve(import.meta.dirname, "..");
 const contentRoot = path.join(repoRoot, "content");

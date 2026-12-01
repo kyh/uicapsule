@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { hash } from "../content/editorial-charts/lib/data";
-import * as editorialWords from "../content/editorial-charts/lib/uint32";
-import { rng } from "../content/finance-charts/lib/data";
-import * as financeWords from "../content/finance-charts/lib/uint32";
-import { seededRng } from "../content/terminal-disintegrate/terminal-random";
-import * as terminalWords from "../content/terminal-disintegrate/terminal-uint32";
+import { hash } from "../content/editorial-charts/lib/data.ts";
+import * as editorialWords from "../content/editorial-charts/lib/uint32.ts";
+import { rng } from "../content/finance-charts/lib/data.ts";
+import * as financeWords from "../content/finance-charts/lib/uint32.ts";
+import { seededRng } from "../content/terminal-disintegrate/terminal-random.ts";
+import * as terminalWords from "../content/terminal-disintegrate/terminal-uint32.ts";
 
 const INPUTS = [
   0,

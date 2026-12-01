@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { elementSlugs } from "./content-categories";
+import { elementSlugs } from "./content-categories.ts";
 
 const tagsSchema = z
   .array(z.string())

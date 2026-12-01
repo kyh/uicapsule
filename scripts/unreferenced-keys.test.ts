@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { unreferencedKeys } from "./unreferenced-keys";
+import { unreferencedKeys } from "./unreferenced-keys.ts";
 
 describe("unreferencedKeys", () => {
   test("returns keys dropped from the current set", () => {

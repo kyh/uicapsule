@@ -1,5 +1,5 @@
-import { clampToViewport } from "./geometry";
-import type { Rect, Size } from "./geometry";
+import { clampToViewport } from "./geometry.ts";
+import type { Rect, Size } from "./geometry.ts";
 
 /**
  * What the picker has selected: an element (its box follows it as the page moves), an area drawn

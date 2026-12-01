@@ -41,9 +41,9 @@ How this repo does it, and the public guide each choice follows. Each row is a c
 | --- | --- | --- |
 | `engines.node` names one major, `26.x`, in the root and in `apps/web`: Vercel reads it from the project's root-directory `package.json` (`apps/web`), takes only the major and deploys its latest release; CI installs the same major. | `package.json`, `apps/web/package.json`, `.github/workflows/ci.yml` | [Vercel: Node.js versions](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions) |
 | pnpm installs that Node itself and runs scripts on it: `devEngines.runtime` names it with `onFail: "warn"` (npm reads the field too, and would refuse to run), and `runtimeOnFail: download` makes pnpm fetch it. | `package.json`, `pnpm-workspace.yaml` | [package.json: devEngines.runtime](https://pnpm.io/package_json#devenginesruntime) |
-| `packages/{contract,db,service}` run on plain `node`: type stripping is on by default and stable. No `tsx`, loader or build step. | those packages' `test`, `sign-in-code` and `push:check` scripts | [Node.js: TypeScript](https://nodejs.org/api/typescript.html) |
-| Those workspaces extend `@kyh/tsconfig/node.json`, the tsconfig Node's guide recommends (`NodeNext`, `rewriteRelativeImportExtensions`, `erasableSyntaxOnly`, `verbatimModuleSyntax`), and their relative imports carry `.ts`. Workspaces that compile their source (`apps/web`, `apps/extension`, the root) set `allowImportingTsExtensions`. | `tsconfig.json` in `packages/{contract,db,service}` | [Node.js: TypeScript](https://nodejs.org/api/typescript.html) |
-| `tsx` stays where Node cannot run the program: tsconfig `paths` aliases, `.tsx`, and extensionless imports written for a bundler. That is the `apps/web`, `apps/extension` and `packages/inspector` tests, and the root `scripts/`, which import app and content source. | `apps/*/package.json`, `packages/inspector/package.json`, root `package.json` | [Node.js: TypeScript](https://nodejs.org/api/typescript.html) |
+| TypeScript runs on plain `node`: type stripping is on by default and stable. No loader or build step: `node scripts/x.ts`, `node --test`. | root `scripts/`, every workspace's `test`, `sign-in-code`, `push:check` | [Node.js: TypeScript](https://nodejs.org/api/typescript.html) |
+| Those workspaces extend `@kyh/tsconfig/node.json`, the tsconfig Node's guide recommends (`NodeNext`, `rewriteRelativeImportExtensions`, `erasableSyntaxOnly`, `verbatimModuleSyntax`), and their relative imports carry `.ts`. Workspaces that compile their source (`apps/web`, `apps/extension`, `packages/inspector`, the root) set `allowImportingTsExtensions`. | `tsconfig.json` in `packages/{contract,db,service}` | [Node.js: TypeScript](https://nodejs.org/api/typescript.html) |
+| `tsx` is declared once, in the root `package.json` (pnpm puts its bin on every workspace's `PATH`), and runs only what Node cannot load: a tsconfig `paths` alias (the `apps/web` tests) or extensionless `content/*` source, which ships verbatim to registry consumers (the root `scripts/**/*.test.ts`). An extensionless relative import elsewhere is not a reason: add the extension. | root `package.json`, `apps/web/package.json` | [Node.js: TypeScript](https://nodejs.org/api/typescript.html) |
 | Scripts load the root `.env` through `dotenv-cli`, not `node --env-file`: the non-node tools (`drizzle-kit`, `next`, `eve`) need it anyway. | `with-env` scripts | [Node.js CLI: --env-file](https://nodejs.org/api/cli.html#--env-filefile) |
 
 ## oxlint
@@ -53,7 +53,7 @@ How this repo does it, and the public guide each choice follows. Each row is a c
 | Type assertions are banned (`assertionStyle: "never"`); `as const` and `satisfies` remain. The preset's safety-comment rule is off because every assertion it would comment on is already an error. | `oxlint.config.ts` | [consistent-type-assertions](https://oxc.rs/docs/guide/usage/linter/rules/typescript/consistent-type-assertions.html) |
 | Strictness lives in config `options` (`denyWarnings`, `reportUnusedDisableDirectives`, `typeAware`), so the CLI, `lint:fix` and the editor agree. A suppression is `// oxlint-disable-next-line rule -- reason`. | `oxlint.config.ts` | [Config file reference](https://oxc.rs/docs/guide/usage/linter/config-file-reference.html) |
 | Package walls are `no-restricted-imports` overrides per directory. | `oxlint.config.ts` | [no-restricted-imports](https://oxc.rs/docs/guide/usage/linter/rules/eslint/no-restricted-imports.html) |
-| Relative imports carry their extension where Node runs the source (`import/extensions`, type imports included). | `oxlint.config.ts` | [import/extensions](https://oxc.rs/docs/guide/usage/linter/rules/import/extensions.html) |
+| Relative imports carry their extension where Node runs the source (`import/extensions`, type imports included): `scripts/`, `packages/{contract,db,inspector,service}`, the extension's tests and the `apps/web/src/lib` modules scripts import. | `oxlint.config.ts` | [import/extensions](https://oxc.rs/docs/guide/usage/linter/rules/import/extensions.html) |
 
 ## knip
 
@@ -76,7 +76,3 @@ How this repo does it, and the public guide each choice follows. Each row is a c
 | --- | --- | --- |
 | `AGENTS.md` is the only instruction file. There is no `CLAUDE.md`: Claude Code reads `AGENTS.md` natively, and ignores it when a `CLAUDE.md` exists. The root file stays near the 200 lines the guide targets. | `AGENTS.md` | [Claude Code: memory](https://code.claude.com/docs/en/memory) |
 | A directory with rules of its own carries a nested `AGENTS.md`, loaded when an agent opens a file there. | `apps/{web,extension}/AGENTS.md`, `content/AGENTS.md` | [Claude Code: memory](https://code.claude.com/docs/en/memory) |
-
-## Known gap
-
-The root `scripts/` still run through `tsx`. They import `apps/web/src/lib` and `content/*` source, whose relative imports are extensionless: content ships verbatim to registry consumers, so its imports cannot take `.ts`.

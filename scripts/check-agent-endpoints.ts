@@ -1,7 +1,10 @@
 import { consola } from "consola";
 import { z } from "zod";
 
-import { GALLERY_RESOURCE_URI, galleryResultSchema } from "../packages/mcp-app/src/gallery-schema";
+import {
+  GALLERY_RESOURCE_URI,
+  galleryResultSchema,
+} from "../packages/mcp-app/src/gallery-schema.ts";
 
 const baseUrl = (process.argv[2] ?? "http://localhost:3000").replace(/\/$/u, "");
 
