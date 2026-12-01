@@ -12,18 +12,18 @@ import {
   galleryResourceContents,
   galleryResourceMeta,
   galleryToolMeta,
-} from "@/lib/agent/mcp-app";
-import { componentDetail, searchCatalog, serverInstructions } from "@/lib/agent/mcp-catalog";
+} from "#/lib/agent/mcp-app.ts";
+import { componentDetail, searchCatalog, serverInstructions } from "#/lib/agent/mcp-catalog.ts";
 import {
   REPO_SKILLS,
   SKILL_CACHE_HINT,
   SKILLS_EXTENSION,
   skillCatalog,
   skillUri,
-} from "@/lib/agent/mcp-skills";
-import { contentElements, contentStyles } from "@/lib/content/content-categories";
-import { getAllContent, getRepoSkills, getShadcnRegistryItem } from "@/lib/content/content-data";
-import { siteConfig } from "@/lib/site-config";
+} from "#/lib/agent/mcp-skills.ts";
+import { contentElements, contentStyles } from "#/lib/content/content-categories.ts";
+import { getAllContent, getRepoSkills, getShadcnRegistryItem } from "#/lib/content/content-data.ts";
+import { siteConfig } from "#/lib/site-config.ts";
 
 const tagSlugs = [...contentElements, ...contentStyles].map((filter) => filter.slug);
 const slugList = (filters: { slug: string }[]) => filters.map((filter) => filter.slug).join(", ");

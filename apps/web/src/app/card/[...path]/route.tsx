@@ -1,12 +1,12 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-import { sharePages } from "@/lib/agent/site-pages";
-import { assetUrl } from "@/lib/assets";
-import { getAllContent } from "@/lib/content/content-data";
-import { coverStillKey } from "@/lib/content/content-schema";
-import { readStill, renderShareCard } from "@/lib/og/share-card";
-import { coverMediaFor } from "@/lib/content/social-video";
+import { sharePages } from "#/lib/agent/site-pages.ts";
+import { assetUrl } from "#/lib/assets.ts";
+import { getAllContent } from "#/lib/content/content-data.ts";
+import { coverStillKey } from "#/lib/content/content-schema.ts";
+import { readStill, renderShareCard } from "#/lib/og/share-card.tsx";
+import { coverMediaFor } from "#/lib/content/social-video.ts";
 
 /**
  * `/card<path>`: the share card for the page at `<path>`, named in its

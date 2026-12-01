@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { PREVIEW_SANDBOX } from "../preview-protocol";
-import { PREVIEW_DEV_ORIGIN, previewShellHeaders, renderPreviewShell } from "./preview-shell";
+import { PREVIEW_SANDBOX } from "../preview-protocol.ts";
+import { PREVIEW_DEV_ORIGIN, previewShellHeaders, renderPreviewShell } from "./preview-shell.ts";
 
 test("the preview document is sandboxed by its own header", () => {
   assert.equal(previewShellHeaders["Content-Security-Policy"], `sandbox ${PREVIEW_SANDBOX}`);

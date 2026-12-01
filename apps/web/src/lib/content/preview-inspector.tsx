@@ -18,8 +18,8 @@ import type { Selection } from "@repo/inspector/selection";
 import { inspectorCss } from "@repo/inspector/styles";
 import { isTyping, useAnnotations } from "@repo/inspector/use-annotations";
 
-import { mcpInspectPrompt } from "../agent/inspect-prompt";
-import type { InspectPick } from "../agent/inspect-prompt";
+import { mcpInspectPrompt } from "../agent/inspect-prompt.ts";
+import type { InspectPick } from "../agent/inspect-prompt.ts";
 
 interface InspectorOptions {
   name: string;

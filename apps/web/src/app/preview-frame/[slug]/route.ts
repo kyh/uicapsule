@@ -1,11 +1,11 @@
 import type { NextRequest } from "next/server";
 
-import { getAllContent, getLocalSlugs } from "@/lib/content/content-data";
+import { getAllContent, getLocalSlugs } from "#/lib/content/content-data.ts";
 import {
   previewNotFound,
   previewShellHeaders,
   renderPreviewShell,
-} from "@/lib/content/preview-shell";
+} from "#/lib/content/preview-shell.ts";
 
 export const generateStaticParams = async () => {
   const slugs = await getLocalSlugs();

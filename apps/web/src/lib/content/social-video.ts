@@ -1,10 +1,10 @@
-import { assetUrl } from "../assets";
-import { siteConfig } from "../site-config";
-import { coverStillKey } from "./content-schema";
+import { assetUrl } from "../assets.ts";
+import { siteConfig } from "../site-config.ts";
+import { coverStillKey } from "./content-schema.ts";
 import coverMedia from "./cover-media.json";
 import homeMediaKeys from "./home-media.json";
 
-import type { ContentComponentSummary, CoverMedia, HomeMedia } from "./content-schema";
+import type { ContentComponentSummary, CoverMedia, HomeMedia } from "./content-schema.ts";
 
 /**
  * A page's share video (`og:video`) as the facts its `VideoObject` states.

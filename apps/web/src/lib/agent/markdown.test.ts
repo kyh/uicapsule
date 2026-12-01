@@ -8,8 +8,8 @@ import {
   renderHomeMarkdown,
   renderNotFoundMarkdown,
   renderProsePageMarkdown,
-} from "./markdown";
-import { mcpClaudeCodeCommand, mcpConfigJson } from "./mcp-install-prompt";
+} from "./markdown.ts";
+import { mcpClaudeCodeCommand, mcpConfigJson } from "./mcp-install-prompt.ts";
 import {
   aboutPage,
   contactPage,
@@ -18,10 +18,10 @@ import {
   prosePages,
   termsPage,
   utilityPages,
-} from "./site-pages";
+} from "./site-pages.ts";
 
-import type { ContentComponentSummary } from "@/lib/content/content-schema";
-import type { ProseBlock } from "./site-pages";
+import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
+import type { ProseBlock } from "./site-pages.ts";
 
 const localComponent: ContentComponentSummary = {
   addedAt: "2026-01-02",

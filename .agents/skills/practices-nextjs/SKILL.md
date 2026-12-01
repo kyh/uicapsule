@@ -13,6 +13,7 @@ How this repo does it, and the public guide each choice follows. Each row is a c
 
 | Practice | Where | Upstream |
 | --- | --- | --- |
+| App code imports `#/…` with its extension (`#/lib/site-config.ts`) from `package.json` `imports`; there are no tsconfig `paths` and no `turbopack.resolveAlias`. Turbopack resolves the `imports` field itself; Next documents only `paths`, so `pnpm build` is the check. | `apps/web/package.json`, `apps/web/tsconfig.json` | [Node.js: subpath imports](https://nodejs.org/api/packages.html#subpath-imports), [Next.js: Turbopack](https://nextjs.org/docs/app/api-reference/turbopack) |
 | Page, layout and route props use the generated globals (`PageProps<"/route">`, `LayoutProps<"/route">`, `RouteContext<"/route">`) from `next typegen`. | `apps/web/src/app/**` | [next CLI: typegen](https://nextjs.org/docs/app/api-reference/cli/next) |
 | Baseline security headers go on every path from a synchronous `headers()`, except the preview frames, which the site frames and which send their own sandbox policy. No `Permissions-Policy`: frames inherit it, and some previews use the camera and clipboard. | `apps/web/next.config.ts`, `scripts/check-agent-endpoints.ts` | [next.config.js: headers](https://nextjs.org/docs/app/api-reference/config/next-config-js/headers) |
 | The CSP is `frame-ancestors 'none'` only. A nonce-based policy is incompatible with partial prerendering, which `cacheComponents` uses. | `apps/web/next.config.ts` | [Content Security Policy](https://nextjs.org/docs/app/guides/content-security-policy) |

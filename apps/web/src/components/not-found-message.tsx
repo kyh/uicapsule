@@ -2,8 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button } from "@repo/ui/components/button";
 
-import { notFoundRecoveryLinks } from "@/lib/agent/markdown";
-import { rendersOutsideRouter } from "@/lib/agent/site-pages";
+import { notFoundRecoveryLinks } from "#/lib/agent/markdown.ts";
+import { rendersOutsideRouter } from "#/lib/agent/site-pages.ts";
 
 const linkClassName = "text-foreground hover:text-primary underline underline-offset-4 transition";
 

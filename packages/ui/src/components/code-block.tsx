@@ -85,9 +85,9 @@ import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { codeToHast } from "shiki";
 
 import type { IconType } from "@icons-pack/react-simple-icons";
-import { CopyButton } from "./copy-button";
-import type { CopyButtonProps } from "./copy-button";
-import { useControllableState } from "@repo/ui/hooks/use-controllable-state";
+import { CopyButton } from "./copy-button.tsx";
+import type { CopyButtonProps } from "./copy-button.tsx";
+import { useControllableState } from "#/hooks/use-controllable-state.ts";
 import { cn } from "cn";
 
 const noop = () => null;

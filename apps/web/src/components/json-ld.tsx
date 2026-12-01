@@ -1,6 +1,6 @@
 import type { Graph } from "schema-dts";
 
-import { serializeJsonLd } from "@/lib/agent/structured-data";
+import { serializeJsonLd } from "#/lib/agent/structured-data.ts";
 
 /**
  * Emits a schema.org graph as `application/ld+json`. The serializer escapes

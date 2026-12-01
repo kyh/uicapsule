@@ -5,9 +5,9 @@ import path from "node:path";
 import { describe, test } from "node:test";
 import { z } from "zod";
 
-import { readRepoSkill } from "../content/skills-fs";
+import { readRepoSkill } from "../content/skills-fs.ts";
 
-import { REPO_SKILLS, skillCatalog, skillUri } from "./mcp-skills";
+import { REPO_SKILLS, skillCatalog, skillUri } from "./mcp-skills.ts";
 
 const sha256 = (text: string) => `sha256:${createHash("sha256").update(text).digest("hex")}`;
 

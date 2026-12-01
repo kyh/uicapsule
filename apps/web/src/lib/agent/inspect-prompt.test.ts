@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { mcpInspectPrompt } from "./inspect-prompt";
+import { mcpInspectPrompt } from "./inspect-prompt.ts";
 
 test("an inspect prompt names the component, the pick and each mark", () => {
   const prompt = mcpInspectPrompt({

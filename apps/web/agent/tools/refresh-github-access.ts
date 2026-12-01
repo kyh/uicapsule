@@ -1,8 +1,8 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 
-import { githubNetworkPolicy, mintRepositoryToken } from "../lib/github-app";
-import { environment } from "../sandbox";
+import { githubNetworkPolicy, mintRepositoryToken } from "../lib/github-app.ts";
+import { environment } from "../sandbox.ts";
 
 export default defineTool({
   description:

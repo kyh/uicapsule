@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { galleryResource, galleryResourceContents, galleryToolMeta } from "./mcp-app";
+import { galleryResource, galleryResourceContents, galleryToolMeta } from "./mcp-app.ts";
 
 describe("gallery MCP App", () => {
   test("points the tool at a versioned ui:// resource, callable by model and view", () => {

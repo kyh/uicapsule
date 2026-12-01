@@ -5,7 +5,7 @@ import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
 
 import { cn } from "cn";
 
-import { checkControlClassname, checkIndicatorClassname } from "./checkbox";
+import { checkControlClassname, checkIndicatorClassname } from "./checkbox.tsx";
 
 const RadioGroup = <Value,>({ className, ...props }: RadioGroupPrimitive.Props<Value>) => (
   <RadioGroupPrimitive data-slot="radio-group" className={cn("grid", className)} {...props} />

@@ -6,8 +6,8 @@ import {
   defaultControlValues,
   mergeControlValues,
   previewControlsSchema,
-} from "./preview-controls";
-import type { CheckedPreviewControls, ControlValues, PreviewControls } from "./preview-controls";
+} from "./preview-controls.ts";
+import type { CheckedPreviewControls, ControlValues, PreviewControls } from "./preview-controls.ts";
 
 type Equal<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 

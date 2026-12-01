@@ -7,7 +7,7 @@ import type { ChevronProps, DayButton, RootProps, WeekNumberProps } from "react-
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { DayPicker, getDefaultClassNames } from "react-day-picker";
 
-import { Button, buttonVariants } from "@repo/ui/components/button";
+import { Button, buttonVariants } from "#/components/button.tsx";
 import { cn } from "cn";
 
 const CalendarRoot = ({ className, rootRef, ...props }: RootProps) => (

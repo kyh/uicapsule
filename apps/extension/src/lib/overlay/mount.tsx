@@ -1,9 +1,9 @@
 import { createRoot } from "react-dom/client";
 import { inspectorCss } from "@repo/inspector/styles";
 
-import type { OverlayStart } from "../messages";
-import { OverlayApp } from "./app";
-import { REQUEST_CSS } from "./request-styles";
+import type { OverlayStart } from "../messages.ts";
+import { OverlayApp } from "./app.tsx";
+import { REQUEST_CSS } from "./request-styles.ts";
 
 const PAGE_EVENTS = [
   "click",

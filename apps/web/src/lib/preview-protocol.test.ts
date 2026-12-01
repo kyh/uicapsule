@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { mergeControlValues } from "./preview-controls";
+import { mergeControlValues } from "./preview-controls.ts";
 import {
   PREVIEW_SANDBOX,
   parseFrameMessage,
   parseParentMessage,
   previewFrameSrc,
-} from "./preview-protocol";
+} from "./preview-protocol.ts";
 
 type Sample =
   | boolean

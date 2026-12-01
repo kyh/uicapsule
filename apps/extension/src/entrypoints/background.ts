@@ -1,18 +1,18 @@
 import { componentRequestSchema } from "@repo/contract/request/request-schema";
 
-import { fileRequest, uploadAttachment } from "@/lib/api";
-import { cropScreenshot, downloadVideo } from "@/lib/capture";
-import { decodeFile, encodeBlob } from "@/lib/encoding";
+import { fileRequest, uploadAttachment } from "#/lib/api.ts";
+import { cropScreenshot, downloadVideo } from "#/lib/capture.ts";
+import { decodeFile, encodeBlob } from "#/lib/encoding.ts";
 import { clampToViewport } from "@repo/inspector/geometry";
-import { workerRequestSchema } from "@/lib/messages";
+import { workerRequestSchema } from "#/lib/messages.ts";
 import type {
   FileResult,
   OverlayMessage,
   OverlayStart,
   SubmitResult,
   WorkerRequest,
-} from "@/lib/messages";
-import { serviceUrlItem } from "@/lib/storage";
+} from "#/lib/messages.ts";
+import { serviceUrlItem } from "#/lib/storage.ts";
 
 const FALLBACK = "Something went wrong. Try again.";
 

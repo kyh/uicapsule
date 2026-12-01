@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { renderLlmsTxt } from "./llms-txt";
+import { renderLlmsTxt } from "./llms-txt.ts";
 
-import type { ContentComponentSummary } from "@/lib/content/content-schema";
+import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
 
 const components: ContentComponentSummary[] = [
   {

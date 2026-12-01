@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { galleryParams, parseGalleryFilter } from "./content-categories";
-import { countFilters, DEFAULT_GALLERY_FILTER, filterGallery } from "./gallery";
-import type { GalleryCard } from "./gallery";
+import { galleryParams, parseGalleryFilter } from "./content-categories.ts";
+import { countFilters, DEFAULT_GALLERY_FILTER, filterGallery } from "./gallery.ts";
+import type { GalleryCard } from "./gallery.ts";
 
 const card = (slug: string, tags: string[], featured = false) =>
   ({

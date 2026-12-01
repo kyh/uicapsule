@@ -1,14 +1,14 @@
 import { cacheLife } from "next/cache";
 
-import { resolveCover } from "../assets";
-import { siteConfig } from "../site-config";
+import { resolveCover } from "../assets.ts";
+import { siteConfig } from "../site-config.ts";
 import {
   buildShadcnRegistryItem,
   readContentBySlug,
   readContentIndex,
   readSourceFiles,
-} from "./content-fs";
-import { readRepoSkill } from "./skills-fs";
+} from "./content-fs.ts";
+import { readRepoSkill } from "./skills-fs.ts";
 
 export const getAllContent = async () => {
   "use cache";

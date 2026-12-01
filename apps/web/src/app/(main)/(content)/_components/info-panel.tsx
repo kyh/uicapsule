@@ -6,10 +6,10 @@ import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
 import { cn } from "cn";
 
-import { tagLabel } from "@/lib/content/content-categories";
-import type { ContentComponentSummary } from "@/lib/content/content-schema";
-import { InstallTabs } from "./install-tabs";
-import { PersonAvatar } from "./person-avatar";
+import { tagLabel } from "#/lib/content/content-categories.ts";
+import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
+import { InstallTabs } from "./install-tabs.tsx";
+import { PersonAvatar } from "./person-avatar.tsx";
 
 const LINK_CLASS =
   "text-muted-foreground hover:text-foreground underline decoration-dotted underline-offset-4 transition-colors";

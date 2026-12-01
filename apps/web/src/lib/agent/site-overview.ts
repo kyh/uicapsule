@@ -1,6 +1,6 @@
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "#/lib/site-config.ts";
 
-import type { ProseListItem } from "./site-pages";
+import type { ProseListItem } from "./site-pages.ts";
 
 /**
  * The single description of what this site is and when an agent should reach

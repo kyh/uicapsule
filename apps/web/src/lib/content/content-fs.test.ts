@@ -92,7 +92,7 @@ const previousCwd = process.cwd();
 process.chdir(webRoot);
 
 const { readContentIndex, readContentBySlug, readSourceFiles, buildShadcnRegistryItem } =
-  await import("./content-fs");
+  await import("./content-fs.ts");
 
 process.chdir(previousCwd);
 

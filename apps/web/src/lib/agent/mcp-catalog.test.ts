@@ -3,9 +3,9 @@ import { describe, test } from "node:test";
 
 import { galleryResultSchema } from "@repo/mcp-app/gallery-schema";
 
-import { catalogEntry, searchCatalog } from "./mcp-catalog";
+import { catalogEntry, searchCatalog } from "./mcp-catalog.ts";
 
-import type { ContentComponentSummary } from "@/lib/content/content-schema";
+import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
 
 const component = (slug: string, name: string, description: string, tags: string[]) =>
   ({

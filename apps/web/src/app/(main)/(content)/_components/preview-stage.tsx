@@ -4,13 +4,13 @@ import { memo, useEffect, useEffectEvent, useState } from "react";
 import { noop } from "@tanstack/react-query";
 import { toast } from "@repo/ui/components/toast";
 
-import type { ContentComponentSummary } from "@/lib/content/content-schema";
-import type { ControlValue, PreviewControls } from "@/lib/preview-controls";
-import { previewFrameSrc } from "@/lib/preview-protocol";
+import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
+import type { ControlValue, PreviewControls } from "#/lib/preview-controls.ts";
+import { previewFrameSrc } from "#/lib/preview-protocol.ts";
 
-import { MediaReveal } from "@/components/media-reveal";
-import { Resizable } from "./resizable";
-import { usePreviewChannel } from "./use-preview-channel";
+import { MediaReveal } from "#/components/media-reveal.tsx";
+import { Resizable } from "./resizable.tsx";
+import { usePreviewChannel } from "./use-preview-channel.ts";
 
 const TEXT_ENTRY =
   'textarea, select, input:not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="button"], [type="submit"], [type="reset"])';

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { isAllowedOrigin } from "./request-origin";
+import { isAllowedOrigin } from "./request-origin.ts";
 
 const EXTENSION = "chrome-extension://gndnanbepebpjjifhogmdlabbpddfgml";
 

@@ -1,4 +1,4 @@
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "#/lib/site-config.ts";
 
 import {
   mcpClaudeCodeCommand,
@@ -6,8 +6,8 @@ import {
   mcpInstallPath,
   mcpInstallPrompt,
   mcpServerUrl,
-} from "./mcp-install-prompt";
-import { REPO_SKILLS } from "./mcp-skills";
+} from "./mcp-install-prompt.ts";
+import { REPO_SKILLS } from "./mcp-skills.ts";
 
 /**
  * The prose pages, authored once and rendered twice: as JSX by

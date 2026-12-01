@@ -3,10 +3,10 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { noop } from "@tanstack/react-query";
 
-import type { ControlValue, PreviewControls } from "@/lib/preview-controls";
-import { parseFrameMessage } from "@/lib/preview-protocol";
-import type { ParentMessage } from "@/lib/preview-protocol";
-import { siteConfig } from "@/lib/site-config";
+import type { ControlValue, PreviewControls } from "#/lib/preview-controls.ts";
+import { parseFrameMessage } from "#/lib/preview-protocol.ts";
+import type { ParentMessage } from "#/lib/preview-protocol.ts";
+import { siteConfig } from "#/lib/site-config.ts";
 
 interface FrameSession {
   readonly controls: PreviewControls | null;

@@ -4,14 +4,14 @@ import { createRoot } from "react-dom/client";
 import { MotionConfig } from "motion/react";
 import * as z from "zod/mini";
 
-import { parseParentMessage } from "../preview-protocol";
-import type { FrameMessage } from "../preview-protocol";
+import { parseParentMessage } from "../preview-protocol.ts";
+import type { FrameMessage } from "../preview-protocol.ts";
 import {
   defaultControlValues,
   mergeControlValues,
   previewControlsSchema,
-} from "../preview-controls";
-import type { ControlValue, PreviewControls } from "../preview-controls";
+} from "../preview-controls.ts";
+import type { ControlValue, PreviewControls } from "../preview-controls.ts";
 
 type ControlProps = Readonly<Record<string, ControlValue>>;
 
@@ -27,7 +27,7 @@ const post = (message: FrameMessage) => {
 
 const startInspector = async (component: { name: string; siteUrl: string; slug: string }) => {
   try {
-    const { mountInspector } = await import("./preview-inspector");
+    const { mountInspector } = await import("./preview-inspector.tsx");
 
     return mountInspector({
       name: component.name,

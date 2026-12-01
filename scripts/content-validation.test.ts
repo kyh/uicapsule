@@ -63,13 +63,14 @@ test("rejects private imports, reexports, dynamic imports, require, and relative
        export * from "../../packages/ui/src/lib/utils";
        const dynamic = import("@repo/service");
        const cjs = require("@repo/db");
-       const alias = import("@/lib/content/content-data");`,
+       const alias = import("@/lib/content/content-data");
+       const subpath = import("#/lib/content/content-data.ts");`,
     ],
     ["style.css", '@import "@repo/ui/globals.css";'],
   ]);
 
   const issues = await validateContentDirectory(directory);
-  assert.equal(issues.length, 8);
+  assert.equal(issues.length, 9);
 
   for (const dependency of [
     "button",
@@ -78,6 +79,7 @@ test("rejects private imports, reexports, dynamic imports, require, and relative
     "@repo/service",
     "@repo/db",
     "@/lib",
+    "#/lib",
     "globals.css",
   ]) {
     assert.ok(

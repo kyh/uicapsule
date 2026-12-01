@@ -11,14 +11,14 @@ import type {
   WebSite,
 } from "schema-dts";
 
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "#/lib/site-config.ts";
 
-import { absoluteUrl } from "./markdown";
-import { siteSummary } from "./site-overview";
+import { absoluteUrl } from "./markdown.ts";
+import { siteSummary } from "./site-overview.ts";
 
-import type { ContentComponentSummary } from "@/lib/content/content-schema";
-import type { SocialVideo } from "@/lib/content/social-video";
-import type { ProsePage } from "./site-pages";
+import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
+import type { SocialVideo } from "#/lib/content/social-video.ts";
+import type { ProsePage } from "./site-pages.ts";
 
 const ORGANIZATION_ID = `${siteConfig.url}/#organization`;
 const WEBSITE_ID = `${siteConfig.url}/#website`;

@@ -1,6 +1,6 @@
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "#/lib/site-config.ts";
 
-import { getComponentStep, mcpFallbackFor } from "./inspect-prompt";
+import { getComponentStep, mcpFallbackFor } from "./inspect-prompt.ts";
 
 export const mcpServerUrl = `${siteConfig.url}/mcp`;
 
