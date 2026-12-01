@@ -5,7 +5,7 @@ import { noop } from "@tanstack/react-query";
 
 import type { ControlValue, PreviewControls } from "@/lib/preview-controls";
 import { parseFrameMessage } from "@/lib/preview-protocol";
-import type { InspectBox, ParentMessage } from "@/lib/preview-protocol";
+import type { InspectPick, ParentMessage } from "@/lib/preview-protocol";
 
 interface FrameSession {
   readonly controls: PreviewControls | null;
@@ -16,7 +16,8 @@ interface PreviewChannelOptions {
   inspect: boolean;
   values: Readonly<Record<string, ControlValue>>;
   onControlsChange: (controls: PreviewControls | null) => void;
-  onInspectBox: (box: InspectBox | null) => void;
+  onInspectClose: () => void;
+  onInspectPick: (pick: InspectPick) => void;
 }
 
 const send = (frame: HTMLIFrameElement, message: ParentMessage) => {
@@ -28,16 +29,18 @@ const send = (frame: HTMLIFrameElement, message: ParentMessage) => {
  * `uicapsule:ready` opens a session that receives the current inspect state and prop
  * values, so a reload or HMR re-run keeps them; later changes are posted as they happen, props
  * at most once per animation frame. `onControlsChange` hears each session's controls, null when
- * the preview declares none; `onInspectBox` gets boxes in viewport coordinates.
+ * the preview declares none; `onInspectPick` hears what the frame's inspect bar picked, and
+ * `onInspectClose` that it was closed from inside the frame.
  */
 export const usePreviewChannel = (
   frame: HTMLIFrameElement | null,
-  { inspect, values, onControlsChange, onInspectBox }: PreviewChannelOptions,
+  { inspect, values, onControlsChange, onInspectClose, onInspectPick }: PreviewChannelOptions,
 ) => {
   const [session, setSession] = useState<FrameSession | null>(null);
   const ready = session?.frame === frame ? session : null;
   const reportControls = useEffectEvent(onControlsChange);
-  const reportBox = useEffectEvent(onInspectBox);
+  const reportPick = useEffectEvent(onInspectPick);
+  const reportClose = useEffectEvent(onInspectClose);
 
   useEffect(() => {
     const target = frame?.contentWindow;
@@ -57,16 +60,12 @@ export const usePreviewChannel = (
         setSession({ controls: message.controls, frame });
       }
 
-      if (message?.type === "uicapsule:inspect-box") {
-        const rect = frame.getBoundingClientRect();
+      if (message?.type === "uicapsule:inspect-pick") {
+        reportPick(message.pick);
+      }
 
-        reportBox(
-          message.box && {
-            ...message.box,
-            x: message.box.x + rect.left,
-            y: message.box.y + rect.top,
-          },
-        );
+      if (message?.type === "uicapsule:inspect-close") {
+        reportClose();
       }
     };
 
@@ -74,7 +73,6 @@ export const usePreviewChannel = (
 
     return () => {
       window.removeEventListener("message", onMessage);
-      reportBox(null);
     };
   }, [frame]);
 

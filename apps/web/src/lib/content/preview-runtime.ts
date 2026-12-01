@@ -25,68 +25,23 @@ const post = (message: FrameMessage) => {
   window.parent.postMessage(message, "*");
 };
 
-const describe = (element: Element) => {
-  const slot = element instanceof HTMLElement ? element.dataset.slot : undefined;
+const startInspector = async () => {
+  const { mountInspector } = await import("./preview-inspector");
 
-  if (slot !== undefined && slot !== "") {
-    return slot;
-  }
-
-  const tag = element.tagName.toLowerCase();
-  const [firstClass] = element.classList;
-
-  return firstClass !== undefined && firstClass !== "" ? `${tag}.${firstClass}` : tag;
+  return mountInspector({
+    onClose: () => {
+      post({ type: "uicapsule:inspect-close" });
+    },
+    onPick: (pick) => {
+      post({ pick, type: "uicapsule:inspect-pick" });
+    },
+  });
 };
 
-const clearBox = () => {
-  post({ box: null, type: "uicapsule:inspect-box" });
-};
+const stopInspector = async (running: Promise<() => void> | null) => {
+  const stop = await running;
 
-const blockEvent = (event: Event) => {
-  event.preventDefault();
-  event.stopPropagation();
-};
-
-const startInspector = () => {
-  const root = document.documentElement;
-
-  const onMove = (event: PointerEvent) => {
-    const { target } = event;
-
-    if (!(target instanceof Element) || target === root) {
-      clearBox();
-
-      return;
-    }
-
-    const rect = target.getBoundingClientRect();
-    post({
-      box: {
-        height: rect.height,
-        label: `${describe(target)} · ${Math.round(rect.width)}×${Math.round(rect.height)}`,
-        width: rect.width,
-        x: rect.left,
-        y: rect.top,
-      },
-      type: "uicapsule:inspect-box",
-    });
-  };
-
-  const previousCursor = root.style.cursor;
-  root.style.cursor = "crosshair";
-  document.addEventListener("pointermove", onMove, true);
-  root.addEventListener("pointerleave", clearBox);
-  document.addEventListener("click", blockEvent, true);
-  document.addEventListener("pointerdown", blockEvent, true);
-
-  return () => {
-    root.style.cursor = previousCursor;
-    document.removeEventListener("pointermove", onMove, true);
-    root.removeEventListener("pointerleave", clearBox);
-    document.removeEventListener("click", blockEvent, true);
-    document.removeEventListener("pointerdown", blockEvent, true);
-    clearBox();
-  };
+  stop?.();
 };
 
 const createValueStore = (initial: ControlProps) => {
@@ -155,7 +110,7 @@ export const startPreview = (previewModule: PreviewModule) => {
     store: createValueStore(controls ? defaultControlValues(controls) : {}),
   };
 
-  let stopInspector: (() => void) | null = null;
+  let inspector: Promise<() => void> | null = null;
   session = current;
 
   window.addEventListener("message", (event) => {
@@ -165,9 +120,11 @@ export const startPreview = (previewModule: PreviewModule) => {
 
     const message = parseParentMessage(event);
 
-    if (message?.type === "uicapsule:inspect") {
-      stopInspector?.();
-      stopInspector = message.enabled ? startInspector() : null;
+    if (message?.type === "uicapsule:inspect" && message.enabled !== (inspector !== null)) {
+      const running = inspector;
+
+      inspector = message.enabled ? startInspector() : null;
+      void stopInspector(running);
     }
 
     if (message?.type === "uicapsule:props" && current.controls) {

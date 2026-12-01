@@ -6,6 +6,9 @@
   "exports": {
     "./annotation-layer": "./src/annotation-layer.tsx",
     "./annotations": "./src/annotations.ts",
+    "./bar-keys": "./src/bar-keys.ts",
+    "./capture-bar": "./src/capture-bar.tsx",
+    "./element": "./src/element.ts",
     "./element-picker": "./src/element-picker.tsx",
     "./geometry": "./src/geometry.ts",
     "./inspect-bar": "./src/inspect-bar.tsx",
@@ -23,9 +26,11 @@
     "@kyh/tsconfig": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
+    "lucide-react": "catalog:",
     "typescript": "catalog:"
   },
   "peerDependencies": {
+    "lucide-react": "catalog:",
     "react": "catalog:"
   }
 }

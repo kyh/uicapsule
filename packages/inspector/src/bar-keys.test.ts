@@ -22,8 +22,8 @@ test("a modified key is left to the page", () => {
   assert.equal(press(",", { metaKey: true }), null);
 });
 
-test("Enter requests and Escape steps back", () => {
-  assert.deepEqual(press("Enter"), { kind: "request" });
+test("Enter runs the action and Escape steps back", () => {
+  assert.deepEqual(press("Enter"), { kind: "submit" });
   assert.equal(press("Enter", { metaKey: true }), null);
   assert.deepEqual(press("Escape"), { kind: "back" });
 });

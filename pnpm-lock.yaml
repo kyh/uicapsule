@@ -459,6 +459,9 @@ importers:
       '@repo/contract':
         specifier: workspace:^
         version: link:../../packages/contract
+      '@repo/inspector':
+        specifier: workspace:^
+        version: link:../../packages/inspector
       '@repo/mcp-app':
         specifier: workspace:^
         version: link:../../packages/mcp-app
@@ -1950,6 +1953,9 @@ importers:
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.0
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.77.0(@types/react@19.3.0)(react@19.3.1)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2

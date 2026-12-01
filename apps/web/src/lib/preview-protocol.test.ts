@@ -62,8 +62,18 @@ test("one bad props value never drops the valid ones beside it", () => {
   );
 });
 
-test("frame messages parse ready and inspect boxes, nothing else", () => {
-  const box = { height: 20, label: "button · 40×20", width: 40, x: 1, y: 2 };
+test("frame messages parse ready, inspect picks and close, nothing else", () => {
+  const pick = {
+    marks: [{ kind: "text", target: "span.label", text: "bouncier" }],
+    selection: {
+      height: 20,
+      kind: "element",
+      label: "button.trigger",
+      selector: "#root > div > button",
+      text: "Open",
+      width: 40,
+    },
+  };
 
   const controls = { hue: { default: 0, max: 360, min: 0, type: "number" } };
 
@@ -75,15 +85,22 @@ test("frame messages parse ready and inspect boxes, nothing else", () => {
     controls: null,
     type: "uicapsule:ready",
   });
-  assert.deepEqual(parseFrameMessage(event({ box, type: "uicapsule:inspect-box" })), {
-    box,
-    type: "uicapsule:inspect-box",
+  assert.deepEqual(parseFrameMessage(event({ pick, type: "uicapsule:inspect-pick" })), {
+    pick,
+    type: "uicapsule:inspect-pick",
   });
-  assert.deepEqual(parseFrameMessage(event({ box: null, type: "uicapsule:inspect-box" })), {
-    box: null,
-    type: "uicapsule:inspect-box",
+  assert.deepEqual(parseFrameMessage(event({ type: "uicapsule:inspect-close" })), {
+    type: "uicapsule:inspect-close",
   });
-  assert.equal(parseFrameMessage(event({ box: { x: "1" }, type: "uicapsule:inspect-box" })), null);
+  assert.equal(
+    parseFrameMessage(
+      event({
+        pick: { marks: [], selection: { kind: "elsewhere" } },
+        type: "uicapsule:inspect-pick",
+      }),
+    ),
+    null,
+  );
   assert.equal(parseFrameMessage(event({ enabled: true, type: "uicapsule:inspect" })), null);
 });
 
