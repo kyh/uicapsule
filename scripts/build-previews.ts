@@ -1,4 +1,3 @@
-#!/usr/bin/env tsx
 import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import react from "@vitejs/plugin-react";

@@ -9,8 +9,7 @@ export const REQUEST_OWNER_ID = 4_271_679;
 /** The triage label that accepts a request, and with it starts the build. */
 export const READY_LABEL = "ready";
 
-/** The label a build puts on its issue in place of `ready` while it works. */
-export const BUILDING_LABEL = "building";
+const BUILDING_LABEL = "building";
 
 const issueLabelsSchema = z.object({ labels: z.array(z.object({ name: z.string() })) });
 

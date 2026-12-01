@@ -11,8 +11,8 @@
   },
   "scripts": {
     "clean": "git clean -xdf .cache .turbo node_modules",
-    "sign-in-code": "dotenv -e ../../.env -- node --conditions=react-server --import tsx src/sign-in-code.ts",
-    "test": "TURSO_DATABASE_URL=http://127.0.0.1:8080 node --conditions=react-server --import tsx --test 'src/**/*.test.ts'",
+    "sign-in-code": "dotenv -e ../../.env -- node --conditions=react-server src/sign-in-code.ts",
+    "test": "TEST_TURSO_DATABASE_URL=file:../../packages/db/test.db TURSO_DATABASE_URL=file:../../packages/db/test.db TURSO_AUTH_TOKEN= node --conditions=react-server --test --test-concurrency=1 'src/**/*.test.ts'",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -26,9 +26,10 @@
   },
   "devDependencies": {
     "@kyh/tsconfig": "catalog:",
+    "@libsql/client": "catalog:",
     "@types/node": "catalog:",
     "drizzle-orm": "catalog:",
-    "tsx": "catalog:",
+    "drizzle-seed": "catalog:",
     "typescript": "catalog:"
   }
 }

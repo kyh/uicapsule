@@ -1,8 +1,7 @@
-import type { ReactNode } from "react";
 import { Header } from "@/components/header";
 import { SiteFrame } from "@/components/site-frame";
 
-const Layout = ({ children }: { children: ReactNode }) => (
+const Layout = ({ children }: LayoutProps<"/">) => (
   <SiteFrame>
     <Header />
     {children}

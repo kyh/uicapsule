@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
@@ -93,11 +92,7 @@ export const viewport: Viewport = {
   ],
 };
 
-interface LayoutProps {
-  children: ReactNode;
-}
-
-const RootLayout = (props: LayoutProps) => (
+const RootLayout = (props: LayoutProps<"/">) => (
   <html lang="en" className={monoFont.variable} suppressHydrationWarning>
     <body className="bg-background text-foreground font-sans antialiased select-none">
       <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>

@@ -13,7 +13,7 @@ export const assetUrl = (key: string) => `${assetsUrl}/${key}`;
 /** Origin every asset URL is served from, for allow-lists such as a CSP. */
 export const assetsOrigin = new URL(assetsUrl).origin;
 
-export type CoverType = "image" | "video";
+type CoverType = "image" | "video";
 
 export interface Cover {
   type: CoverType;

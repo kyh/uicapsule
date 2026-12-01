@@ -7,9 +7,10 @@
     "build": "tsx ../../scripts/sync-agent-skills.ts && pnpm with-env eve build $([ -n \"$VERCEL\" ] || echo --skip-sandbox-prewarm) && pnpm with-env next build",
     "clean": "git clean -xdf .cache .next .turbo node_modules",
     "dev": "tsx ../../scripts/sync-agent-skills.ts && pnpm with-env next dev",
+    "generate": "next typegen",
     "start": "pnpm with-env next start",
-    "test": "TURSO_DATABASE_URL=http://127.0.0.1:8080 node --conditions=react-server --import tsx --test 'src/**/*.test.ts' 'agent/lib/**/*.test.ts'",
-    "typecheck": "next typegen && tsc --noEmit",
+    "test": "GITHUB_ISSUES_TOKEN= NEXT_PUBLIC_ASSETS_URL=https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com TURSO_DATABASE_URL=file:../../packages/db/local.db node --conditions=react-server --import tsx --test 'src/**/*.test.ts' 'agent/lib/**/*.test.ts'",
+    "typecheck": "tsc --noEmit",
     "with-env": "dotenv -e ../../.env --"
   },
   "dependencies": {
@@ -34,6 +35,7 @@
     "fflate": "^0.8.3",
     "lucide-react": "catalog:",
     "motion": "catalog:",
+    "negotiator": "^1.1.0",
     "next": "catalog:",
     "next-themes": "^0.4.6",
     "react": "catalog:",
@@ -46,14 +48,17 @@
   "devDependencies": {
     "@kyh/tsconfig": "catalog:",
     "@tailwindcss/postcss": "catalog:",
-    "@tailwindcss/typography": "^0.5.20",
+    "@types/negotiator": "^0.6.5",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "just-bash": "^3.6.1",
-    "postcss": "^8.5.33",
+    "schema-dts": "^2.1.0",
     "tailwindcss": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:"
+  },
+  "engines": {
+    "node": "26.x"
   }
 }

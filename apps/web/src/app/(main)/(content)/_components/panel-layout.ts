@@ -33,7 +33,7 @@ const layoutSchema = z.object({
 
 export type PanelState = z.infer<typeof panelStateSchema>;
 
-export type PanelLayout = z.infer<typeof layoutSchema>;
+type PanelLayout = z.infer<typeof layoutSchema>;
 
 export const clampPanel = (id: PanelId, size: number) =>
   Math.round(Math.min(PANEL_BOUNDS[id].max, Math.max(PANEL_BOUNDS[id].min, size)));
@@ -74,7 +74,7 @@ const writeLayout = (layout: PanelLayout) => {
   }
 };
 
-export const panelCssValue = ({ open, size }: PanelState) => (open ? `${size}px` : "0px");
+const panelCssValue = ({ open, size }: PanelState) => (open ? `${size}px` : "0px");
 
 /**
  * Inline script that applies the stored panel sizes before first paint, so a reload never

@@ -23,8 +23,7 @@ export interface Picked {
 const ask = async <T extends z.ZodType>(request: WorkerRequest, schema: T) =>
   schema.parse(await browser.runtime.sendMessage(request));
 
-export const sizeLabel = (base64: string) =>
-  `${((base64.length * 3) / 4 / 1024 / 1024).toFixed(1)} MB`;
+const sizeLabel = (base64: string) => `${((base64.length * 3) / 4 / 1024 / 1024).toFixed(1)} MB`;
 
 /** Screenshots `rect` of the viewport through the background worker. */
 export const captureRect = async (rect: Rect) =>

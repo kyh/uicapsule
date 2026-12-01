@@ -7,7 +7,7 @@ import {
   sendSignInCodeEmail,
   signInCodeModeOf,
   signInCodeSenderOf,
-} from "./sign-in-code-email";
+} from "./sign-in-code-email.ts";
 
 const SENDER = "UICapsule <hello@example.com>";
 
@@ -30,7 +30,7 @@ test("sign-in codes send once Resend and a sender are set, and otherwise log out
 test("the development sender logs the code instead of calling Resend", async (t) => {
   const info = t.mock.method(console, "info");
 
-  await signInCodeSenderOf("log")({ email: "dev@example.com", otp: "482913", type: "sign-in" });
+  await signInCodeSenderOf("log", {})({ email: "dev@example.com", otp: "482913", type: "sign-in" });
   const logged = JSON.stringify(info.mock.calls);
   assert.ok(logged.includes("dev@example.com"));
   assert.ok(logged.includes("482913"));
@@ -41,7 +41,7 @@ test("the sender sends sign-in codes only", async (t) => {
 
   await Promise.all(
     (["email-verification", "forget-password", "change-email"] as const).map(async (type) => {
-      await signInCodeSenderOf("log")({ email: "dev@example.com", otp: "482913", type });
+      await signInCodeSenderOf("log", {})({ email: "dev@example.com", otp: "482913", type });
     }),
   );
 
@@ -51,32 +51,15 @@ test("the sender sends sign-in codes only", async (t) => {
 test("without email configuration, the sender sends nothing", async (t) => {
   const info = t.mock.method(console, "info");
 
-  await signInCodeSenderOf("off")({ email: "dev@example.com", otp: "482913", type: "sign-in" });
+  await signInCodeSenderOf("off", {})({ email: "dev@example.com", otp: "482913", type: "sign-in" });
 
   assert.equal(info.mock.callCount(), 0);
 });
 
-test("code delivery reports provider and network failures", async (t) => {
-  const previousKey = process.env.RESEND_API_KEY;
-  const previousSender = process.env.AUTH_EMAIL_FROM;
-  process.env.RESEND_API_KEY = "test-key";
-  process.env.AUTH_EMAIL_FROM = SENDER;
-  t.after(() => {
-    if (previousKey === undefined) {
-      delete process.env.RESEND_API_KEY;
-    } else {
-      process.env.RESEND_API_KEY = previousKey;
-    }
-
-    if (previousSender === undefined) {
-      delete process.env.AUTH_EMAIL_FROM;
-    } else {
-      process.env.AUTH_EMAIL_FROM = previousSender;
-    }
-  });
-
+test("code delivery reports provider and network failures", async () => {
+  const settings = { AUTH_EMAIL_FROM: SENDER, RESEND_API_KEY: "test-key" };
   let received: Request | undefined;
-  await sendSignInCodeEmail("dev@example.com", "482913", async (input, init) => {
+  await sendSignInCodeEmail("dev@example.com", "482913", settings, async (input, init) => {
     received = new Request(input, init);
 
     return await Promise.resolve(Response.json({ id: "test-message" }));
@@ -97,6 +80,7 @@ test("code delivery reports provider and network failures", async (t) => {
     sendSignInCodeEmail(
       "dev@example.com",
       "482913",
+      settings,
       async () => await Promise.resolve(new Response(null, { status: 503 })),
     ),
     APIError,
@@ -105,10 +89,13 @@ test("code delivery reports provider and network failures", async (t) => {
     sendSignInCodeEmail(
       "dev@example.com",
       "482913",
+      settings,
       async () => await Promise.reject(new Error("Network unavailable")),
     ),
     APIError,
   );
-  delete process.env.RESEND_API_KEY;
-  await assert.rejects(sendSignInCodeEmail("dev@example.com", "482913"), APIError);
+  await assert.rejects(
+    sendSignInCodeEmail("dev@example.com", "482913", { AUTH_EMAIL_FROM: SENDER }),
+    APIError,
+  );
 });

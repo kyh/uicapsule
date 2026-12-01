@@ -10,7 +10,7 @@ const prepareOptions = (
   }
 
   const entries = values.map((value) =>
-    // eslint-disable-next-line anti-slop/no-runtime-typeof -- Discriminates the typed string | ColumnOption config union.
+    // oxlint-disable-next-line anti-slop/no-runtime-typeof -- Discriminates the typed string | ColumnOption config union.
     typeof value === "string" ? { label: value, value } : value,
   );
 

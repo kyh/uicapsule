@@ -144,6 +144,8 @@ let session: PreviewSession | null = null;
 /**
  * Boots a component preview inside its sandboxed frame. Called by each generated bundle with
  * the preview module's namespace; a `controls` export makes `Preview` receive their values.
+ *
+ * @public
  */
 export const startPreview = (previewModule: PreviewModule) => {
   const controls = parseControls(previewModule);
@@ -216,6 +218,8 @@ declare global {
  * is its file path). Keeps `controls` out of React Refresh's boundary check, so an edit
  * hot-swaps `Preview` instead of reloading the frame, and returns the module's accept callback,
  * which applies a changed `controls` export with the current values carried over.
+ *
+ * @public
  */
 export const hotPreviewModule = (id: string) => {
   window.__getReactRefreshIgnoredExports = (module) => (module.id === id ? ["controls"] : []);

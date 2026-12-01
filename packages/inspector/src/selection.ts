@@ -32,7 +32,7 @@ export const visiblePart = (rect: Rect) => {
 export const toDocument = (rect: Rect) =>
   ({ ...rect, x: rect.x + window.scrollX, y: rect.y + window.scrollY }) satisfies Rect;
 
-export const toViewport = (rect: Rect) =>
+const toViewport = (rect: Rect) =>
   ({ ...rect, x: rect.x - window.scrollX, y: rect.y - window.scrollY }) satisfies Rect;
 
 /** Where the selection sits in the viewport right now, before clipping. */
@@ -47,6 +47,3 @@ export const selectionBox = (selection: Selection) => {
 
   return { ...viewportSize(), x: 0, y: 0 } satisfies Rect;
 };
-
-/** The visible part of the selection: what a screenshot of it would contain. */
-export const selectionRect = (selection: Selection) => visiblePart(selectionBox(selection));

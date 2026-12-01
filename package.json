@@ -12,7 +12,7 @@
     "dev": "turbo run dev --continue",
     "dev:web": "turbo run dev -F @repo/web...",
     "dev:extension": "pnpm -F @repo/extension dev",
-    "lint": "oxlint --report-unused-disable-directives",
+    "lint": "oxlint",
     "test": "turbo run test && node --import tsx --test 'scripts/**/*.test.ts'",
     "typecheck": "turbo run typecheck && pnpm typecheck:scripts && pnpm typecheck:content",
     "format": "oxfmt --check",
@@ -25,7 +25,8 @@
     "check:agent-endpoints": "node --import tsx scripts/check-agent-endpoints.ts",
     "smoke": "node --import tsx scripts/smoke.ts",
     "sign-in-code": "pnpm --silent -F @repo/service sign-in-code",
-    "verify": "pnpm typecheck && pnpm lint && pnpm format && pnpm test && pnpm build",
+    "knip": "TURSO_DATABASE_URL=file:../../packages/db/local.db knip",
+    "verify": "pnpm typecheck && pnpm lint && pnpm format && pnpm knip && pnpm test && pnpm build",
     "typecheck:content": "node --import tsx scripts/typecheck-content.ts",
     "typecheck:scripts": "tsc --project tsconfig.json && tsc --project scripts/templates/tsconfig.json",
     "og:video": "node --import tsx scripts/og-video.ts",
@@ -45,6 +46,7 @@
     "citty": "^0.2.2",
     "consola": "^3.4.2",
     "dotenv-cli": "^11.1.0",
+    "knip": "^6.48.0",
     "lucide-react": "catalog:",
     "oxc-parser": "^0.154.0",
     "oxfmt": "^0.73.0",
@@ -60,8 +62,15 @@
     "vite": "catalog:",
     "zod": "catalog:"
   },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.x",
+      "onFail": "warn"
+    }
+  },
   "engines": {
-    "node": "24.x"
+    "node": "26.x"
   },
   "packageManager": "pnpm@12.23.0"
 }

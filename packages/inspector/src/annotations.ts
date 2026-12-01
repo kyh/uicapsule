@@ -6,8 +6,6 @@ export type Annotation =
   | { id: string; kind: "pen"; points: Point[] }
   | { at: Point; id: string; kind: "text"; text: string };
 
-export type AnnotationKind = Annotation["kind"];
-
 export interface AnnotationHistory {
   future: Annotation[][];
   past: Annotation[][];

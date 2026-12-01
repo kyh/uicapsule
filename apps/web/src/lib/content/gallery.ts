@@ -32,11 +32,6 @@ export const filterGallery = (cards: GalleryCard[], filter: GalleryFilter) => {
     : visible;
 };
 
-export interface FilterCounts {
-  elements: Record<string, number>;
-  styles: Record<string, number>;
-}
-
 export const countFilters = (cards: GalleryCard[], filter: GalleryFilter) => {
   const countBy = (
     slugs: ReadonlySet<string>,
