@@ -68,7 +68,7 @@ How this repo does it, and the public guide each choice follows. Each row is a c
 | CI runs with a read-only token (`permissions: contents: read`). | `.github/workflows/ci.yml` | [Workflow syntax: permissions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions) |
 | Checkout does not persist credentials; no CI step pushes, and the Claude action sets its own. | `.github/workflows/*.yml` | [actions/checkout](https://github.com/actions/checkout) |
 | Actions are pinned to a full commit SHA with the version in a comment, and bumped by hand (no Dependabot): resolve the new tag's SHA with `gh api` and update the comment with it. | `.github/workflows/*.yml` | [Secure use reference](https://docs.github.com/en/actions/reference/security/secure-use) |
-| `pnpm/setup` gets no `runtime` input: it installs the exact Node `devEngines.runtime` names (`26.13.1`, not a range: the action resolves a range to its newest release, so CI would drift from the lockfile). | `.github/workflows/*.yml` | [pnpm/setup](https://github.com/pnpm/setup) |
+| `pnpm/setup` gets no `runtime` input: it installs the Node the lockfile pins for `devEngines.runtime`, so CI can't float to a newer patch. | `.github/workflows/*.yml` | [pnpm/setup](https://github.com/pnpm/setup) |
 
 ## Agent instructions
 
