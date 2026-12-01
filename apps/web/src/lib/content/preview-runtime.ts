@@ -41,8 +41,6 @@ const startInspector = async (component: { name: string; siteUrl: string; slug: 
       slug: component.slug,
     });
   } catch {
-    post({ type: "uicapsule:inspect-failed" });
-
     return null;
   }
 };
@@ -120,6 +118,14 @@ export const startPreview = (previewModule: PreviewModule) => {
   };
 
   let inspector: Promise<(() => void) | null> | null = null;
+
+  const reportFailure = async (started: Promise<(() => void) | null>) => {
+    if ((await started) === null && inspector === started) {
+      inspector = null;
+      post({ type: "uicapsule:inspect-failed" });
+    }
+  };
+
   session = current;
 
   window.addEventListener("message", (event) => {
@@ -134,6 +140,10 @@ export const startPreview = (previewModule: PreviewModule) => {
 
       inspector = message.enabled ? startInspector(message) : null;
       void stopInspector(running);
+
+      if (inspector) {
+        void reportFailure(inspector);
+      }
     }
 
     if (message?.type === "uicapsule:props" && current.controls) {
