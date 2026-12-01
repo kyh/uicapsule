@@ -26,7 +26,7 @@ How this repo does it, and the public guide each choice follows. Each row is a c
 | Code generation is its own cached task, `generate`, that `typecheck` depends on (`next typegen`, `wxt prepare`). A package `turbo.json` names its outputs, since array keys replace the root's. | `turbo.json`, `apps/{web,extension}/turbo.json` | [Package configurations](https://turborepo.dev/docs/reference/package-configurations) |
 | The web build's cache key includes the root `.env`, since the build loads it and turbo does not. | `apps/web/turbo.json` | [Using environment variables](https://turborepo.dev/docs/crafting-your-repository/using-environment-variables) |
 | Env keys a task reads are declared in `globalEnv` (strict mode strips the rest); platform keys pass through unhashed. `env.test.ts` holds the lists equal to the env schema and `.env.example`. | `turbo.json`, `packages/service/src/env.test.ts` | [Configuration: globalEnv](https://turborepo.dev/docs/reference/configuration) |
-| A test script sets the few values its suite needs inline (a public assets origin, a placeholder database URL, a blank token), because turbo loads no `.env` into a task and a test must not depend on a developer's. | `apps/web/package.json` `test` | [Using environment variables](https://turborepo.dev/docs/crafting-your-repository/using-environment-variables) |
+| A test script sets the few values its suite needs inline (a public assets origin, a database URL, a blank token), because turbo loads no `.env` into a task and a test must not depend on a developer's. | `apps/web/package.json` `test`, `packages/service/package.json` `test` | [Using environment variables](https://turborepo.dev/docs/crafting-your-repository/using-environment-variables) |
 
 ## TypeScript
 
@@ -39,7 +39,7 @@ How this repo does it, and the public guide each choice follows. Each row is a c
 
 | Practice | Where | Upstream |
 | --- | --- | --- |
-| `engines.node` names one major, `26.x`. Vercel reads only the major and deploys its latest release; CI installs the same major. | `package.json`, `.github/workflows/ci.yml` | [Vercel: Node.js versions](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions) |
+| `engines.node` names one major, `26.x`, in the root and in `apps/web`: Vercel reads it from the project's root-directory `package.json` (`apps/web`), takes only the major and deploys its latest release; CI installs the same major. | `package.json`, `apps/web/package.json`, `.github/workflows/ci.yml` | [Vercel: Node.js versions](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions) |
 | pnpm installs that Node itself and runs scripts on it: `devEngines.runtime` names it with `onFail: "warn"` (npm reads the field too, and would refuse to run), and `runtimeOnFail: download` makes pnpm fetch it. | `package.json`, `pnpm-workspace.yaml` | [package.json: devEngines.runtime](https://pnpm.io/package_json#devenginesruntime) |
 | `packages/{contract,db,service}` run on plain `node`: type stripping is on by default and stable. No `tsx`, loader or build step. | those packages' `test`, `sign-in-code` and `push:check` scripts | [Node.js: TypeScript](https://nodejs.org/api/typescript.html) |
 | Those workspaces extend `@kyh/tsconfig/node.json`, the tsconfig Node's guide recommends (`NodeNext`, `rewriteRelativeImportExtensions`, `erasableSyntaxOnly`, `verbatimModuleSyntax`), and their relative imports carry `.ts`. Workspaces that compile their source (`apps/web`, `apps/extension`, the root) set `allowImportingTsExtensions`. | `tsconfig.json` in `packages/{contract,db,service}` | [Node.js: TypeScript](https://nodejs.org/api/typescript.html) |
@@ -67,8 +67,7 @@ How this repo does it, and the public guide each choice follows. Each row is a c
 | --- | --- | --- |
 | CI runs with a read-only token (`permissions: contents: read`). | `.github/workflows/ci.yml` | [Workflow syntax: permissions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions) |
 | Checkout does not persist credentials; no CI step pushes, and the Claude action sets its own. | `.github/workflows/*.yml` | [actions/checkout](https://github.com/actions/checkout) |
-| Actions are pinned to a full commit SHA with the version in a comment; the service image is pinned to a version tag. | `.github/workflows/*.yml` | [Secure use reference](https://docs.github.com/en/actions/reference/security/secure-use) |
-| Dependabot moves the action pins weekly. The page documents keeping action references current; that it rewrites a SHA pin and its version comment is not on it, so check the first Dependabot PR. | `.github/dependabot.yml` | [Keeping your actions up to date with Dependabot](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/keeping-your-actions-up-to-date-with-dependabot) |
+| Actions are pinned to a full commit SHA with the version in a comment, and bumped by hand (no Dependabot): resolve the new tag's SHA with `gh api` and update the comment with it. | `.github/workflows/*.yml` | [Secure use reference](https://docs.github.com/en/actions/reference/security/secure-use) |
 
 ## Agent instructions
 

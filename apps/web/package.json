@@ -9,7 +9,7 @@
     "dev": "tsx ../../scripts/sync-agent-skills.ts && pnpm with-env next dev",
     "generate": "next typegen",
     "start": "pnpm with-env next start",
-    "test": "GITHUB_ISSUES_TOKEN= NEXT_PUBLIC_ASSETS_URL=https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com TURSO_DATABASE_URL=http://127.0.0.1:8080 node --conditions=react-server --import tsx --test 'src/**/*.test.ts' 'agent/lib/**/*.test.ts'",
+    "test": "GITHUB_ISSUES_TOKEN= NEXT_PUBLIC_ASSETS_URL=https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com TURSO_DATABASE_URL=file:../../packages/db/local.db node --conditions=react-server --import tsx --test 'src/**/*.test.ts' 'agent/lib/**/*.test.ts'",
     "typecheck": "tsc --noEmit",
     "with-env": "dotenv -e ../../.env --"
   },
@@ -57,5 +57,8 @@
     "tailwindcss": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:"
+  },
+  "engines": {
+    "node": "26.x"
   }
 }
