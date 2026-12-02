@@ -2,7 +2,7 @@ import "server-only";
 import { getDb } from "@repo/db/drizzle-client";
 import { capture, captureBuild } from "@repo/db/drizzle-schema-capture";
 import { contentComponent } from "@repo/db/drizzle-schema-component";
-import { and, asc, count, desc, eq, gte, isNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, isNotNull, isNull, ne, or } from "drizzle-orm";
 
 const withBuild = () =>
   getDb()
@@ -91,7 +91,10 @@ export const bindSession = async (captureId: string, sessionId: string) => {
     .where(and(eq(captureBuild.captureId, captureId), eq(captureBuild.status, "building")));
 };
 
-/** Captures the UICapsule agent started building for one account since `since`. */
+/**
+ * Captures the UICapsule agent started building for one account since `since`. A start that failed
+ * before a session existed costs nothing, so it is not counted.
+ */
 export const countAgentBuildsSince = async (userId: string, since: Date) => {
   const [row] = await getDb()
     .select({ builds: count() })
@@ -102,6 +105,7 @@ export const countAgentBuildsSince = async (userId: string, since: Date) => {
         eq(capture.userId, userId),
         eq(captureBuild.builder, "agent"),
         gte(captureBuild.createdAt, since),
+        or(ne(captureBuild.status, "failed"), isNotNull(captureBuild.sessionId)),
       ),
     );
 
