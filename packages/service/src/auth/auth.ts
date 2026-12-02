@@ -16,6 +16,7 @@ import { env } from "../env.ts";
 import type { Env } from "../env.ts";
 import { baseUrlOf, canonicalOriginOf } from "./base-url.ts";
 import { clientIpOptionsOf } from "./client-ip.ts";
+import { lockUsername, usernameFieldSchema } from "./username-lock.ts";
 import {
   SIGN_IN_CODE_OFF_WARNING,
   guardSignInCodes,
@@ -39,6 +40,19 @@ export const authOptionsOf = (source: Env) => {
         delete: {
           before: async (deleted) => {
             await deleteAccountFiles(deleted.id);
+          },
+        },
+        update: {
+          before: async (changes, ctx) => {
+            const requested = usernameFieldSchema.safeParse(changes).data?.username;
+            const userId = ctx?.context.session?.user.id;
+
+            if (requested === undefined || userId === undefined) {
+              return;
+            }
+
+            const current = await ctx?.context.internalAdapter.findUserById(userId);
+            lockUsername(requested, usernameFieldSchema.safeParse(current).data?.username);
           },
         },
       },
