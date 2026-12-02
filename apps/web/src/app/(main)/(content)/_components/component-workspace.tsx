@@ -207,6 +207,10 @@ export const ComponentWorkspace = ({ initialSlug, feed }: ComponentWorkspaceProp
     };
   }, [activeIndex, ordered, select]);
 
+  const endInspect = useCallback(() => {
+    setInspect(false);
+  }, []);
+
   const onWidthChange = useCallback(
     (width: number) => {
       setWidths((previous) => ({ ...previous, [activeSlug]: width }));
@@ -355,6 +359,7 @@ export const ComponentWorkspace = ({ initialSlug, feed }: ComponentWorkspaceProp
             <PreviewStage
               component={active}
               inspect={inspect}
+              onInspectEnd={endInspect}
               width={width}
               values={liveProps.status === "ready" ? liveProps.values : undefined}
               onWidthChange={onWidthChange}

@@ -26,6 +26,7 @@
     "@orpc/tanstack-query": "catalog:",
     "@remixicon/react": "^4.9.0",
     "@repo/contract": "workspace:^",
+    "@repo/inspector": "workspace:^",
     "@repo/mcp-app": "workspace:^",
     "@repo/service": "workspace:^",
     "@repo/ui": "workspace:^",

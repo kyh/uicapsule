@@ -14,18 +14,14 @@ export const PREVIEW_SANDBOX =
 /** Permissions a preview may ask for: the `allow` attribute of its iframe. */
 export const PREVIEW_ALLOW = "camera; microphone; clipboard-write; fullscreen";
 
-const inspectBoxSchema = z.object({
-  height: z.number(),
-  label: z.string(),
-  width: z.number(),
-  x: z.number(),
-  y: z.number(),
-});
-
-export type InspectBox = z.infer<typeof inspectBoxSchema>;
-
 const parentMessageSchema = z.discriminatedUnion("type", [
-  z.object({ enabled: z.boolean(), type: z.literal("uicapsule:inspect") }),
+  z.object({
+    enabled: z.boolean(),
+    name: z.string(),
+    siteUrl: z.string(),
+    slug: z.string(),
+    type: z.literal("uicapsule:inspect"),
+  }),
   z.object({
     type: z.literal("uicapsule:props"),
     values: controlValuesPayloadSchema,
@@ -40,7 +36,9 @@ const frameMessageSchema = z.discriminatedUnion("type", [
     controls: z.catch(z.nullable(previewControlsSchema), null),
     type: z.literal("uicapsule:ready"),
   }),
-  z.object({ box: z.nullable(inspectBoxSchema), type: z.literal("uicapsule:inspect-box") }),
+  z.object({ ok: z.boolean(), type: z.literal("uicapsule:inspect-copied") }),
+  z.object({ type: z.literal("uicapsule:inspect-close") }),
+  z.object({ type: z.literal("uicapsule:inspect-failed") }),
 ]);
 
 export type FrameMessage = z.infer<typeof frameMessageSchema>;

@@ -1,15 +1,4 @@
-import type { AnnotationTool } from "@repo/inspector/annotation-layer";
 import {
-  BarDivider,
-  InspectBar,
-  ToolButton,
-  ToolGroup,
-  ToolStage,
-  ToolSwitch,
-} from "@repo/inspector/inspect-bar";
-import type { SwitchOption } from "@repo/inspector/inspect-bar";
-import {
-  ArrowUp,
   Fullscreen,
   MousePointer2,
   MoveUpRight,
@@ -18,14 +7,30 @@ import {
   Signature,
   SquareDashedMousePointer,
   Type,
-  X,
 } from "lucide-react";
 import type { ReactNode } from "react";
 
+import type { AnnotationTool } from "./annotation-layer.tsx";
 import { toolKey } from "./bar-keys.ts";
+import {
+  BarDivider,
+  InspectBar,
+  ToolButton,
+  ToolGroup,
+  ToolStage,
+  ToolSwitch,
+} from "./inspect-bar.tsx";
+import type { SwitchOption } from "./inspect-bar.tsx";
 
 /** The bar's tools: one picks what to capture, the rest draw on top of it. */
 export type BarTool = "inspect" | AnnotationTool;
+
+/** What the bar's last button does with the selection: request it, copy a prompt for it. */
+export interface BarAction {
+  icon: ReactNode;
+  label: string;
+  onPress: () => void;
+}
 
 const ANNOTATE_TOOLS = [
   { icon: <MousePointer2 />, label: "Select", tool: "select" },
@@ -40,21 +45,19 @@ const GROUPS: SwitchOption<"annotate" | "capture">[] = [
 ];
 
 /**
- * The inspect bar the extension shows: a switch between the capture and annotate tools, that
- * group's tools, then Request and Close.
+ * The inspect bar: a switch between the capture and annotate tools, that group's tools, then the
+ * host's action (Enter). There is no close button: Escape steps back, then closes.
  */
 export const CaptureBar = ({
-  onClose,
+  action,
   onGroup,
-  onRequest,
   onTool,
   onVisible,
   tool,
   visible,
 }: {
-  onClose: () => void;
+  action: BarAction;
   onGroup: (group: "annotate" | "capture") => void;
-  onRequest: () => void;
   onTool: (tool: BarTool) => void;
   onVisible: () => void;
   tool: BarTool;
@@ -119,9 +122,15 @@ export const CaptureBar = ({
         ]}
       />
       <BarDivider />
-      <ToolGroup label="Request">
-        <ToolButton icon={<ArrowUp />} label="Request" shortcut="↵" onPress={onRequest} />
-        <ToolButton icon={<X />} label="Close" shortcut="Esc" onPress={onClose} />
+      <ToolGroup label={action.label}>
+        <ToolButton
+          icon={action.icon}
+          label={action.label}
+          shortcut="↵"
+          onPress={() => {
+            action.onPress();
+          }}
+        />
       </ToolGroup>
     </InspectBar>
   );

@@ -1,7 +1,13 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { ArrowUp } from "lucide-react";
 import { AnnotationLayer, marksBox } from "@repo/inspector/annotation-layer";
 import type { AnnotationTool } from "@repo/inspector/annotation-layer";
+import { barCommand } from "@repo/inspector/bar-keys";
+import type { BarCommand } from "@repo/inspector/bar-keys";
+import { CaptureBar } from "@repo/inspector/capture-bar";
+import type { BarTool } from "@repo/inspector/capture-bar";
+import { labelFor } from "@repo/inspector/element";
 import { ElementPicker } from "@repo/inspector/element-picker";
 import { Inspector } from "@repo/inspector/inspector-root";
 import { unionRect } from "@repo/inspector/geometry";
@@ -9,14 +15,9 @@ import { selectionBox, visiblePart } from "@repo/inspector/selection";
 import type { Selection } from "@repo/inspector/selection";
 import { isTyping, useAnnotations } from "@repo/inspector/use-annotations";
 
-import { labelFor } from "../element.ts";
 import { decodeFile } from "../encoding.ts";
 import type { Encoded, OverlayStart } from "../messages.ts";
 import { serviceUrlItem } from "../storage.ts";
-import { barCommand } from "./bar-keys.ts";
-import type { BarCommand } from "./bar-keys.ts";
-import { CaptureBar } from "./capture-bar.tsx";
-import type { BarTool } from "./capture-bar.tsx";
 import { RequestDialog } from "./request-dialog.tsx";
 import type { FieldErrors, Fields, VideoChip } from "./request-dialog.tsx";
 import {
@@ -262,7 +263,7 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
         break;
       }
 
-      case "request": {
+      case "submit": {
         void request();
         break;
       }
@@ -340,14 +341,17 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
       )}
       {editing || phase.kind === "capturing" ? (
         <CaptureBar
+          action={{
+            icon: <ArrowUp />,
+            label: "Request",
+            onPress: () => {
+              void request();
+            },
+          }}
           tool={tool}
           visible={selection?.kind === "visible"}
-          onClose={onClose}
           onGroup={(group) => {
             chooseTool(group === "capture" ? "inspect" : lastAnnotate);
-          }}
-          onRequest={() => {
-            void request();
           }}
           onTool={chooseTool}
           onVisible={() => {

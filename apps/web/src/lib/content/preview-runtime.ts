@@ -25,68 +25,30 @@ const post = (message: FrameMessage) => {
   window.parent.postMessage(message, "*");
 };
 
-const describe = (element: Element) => {
-  const slot = element instanceof HTMLElement ? element.dataset.slot : undefined;
+const startInspector = async (component: { name: string; siteUrl: string; slug: string }) => {
+  try {
+    const { mountInspector } = await import("./preview-inspector.tsx");
 
-  if (slot !== undefined && slot !== "") {
-    return slot;
-  }
-
-  const tag = element.tagName.toLowerCase();
-  const [firstClass] = element.classList;
-
-  return firstClass !== undefined && firstClass !== "" ? `${tag}.${firstClass}` : tag;
-};
-
-const clearBox = () => {
-  post({ box: null, type: "uicapsule:inspect-box" });
-};
-
-const blockEvent = (event: Event) => {
-  event.preventDefault();
-  event.stopPropagation();
-};
-
-const startInspector = () => {
-  const root = document.documentElement;
-
-  const onMove = (event: PointerEvent) => {
-    const { target } = event;
-
-    if (!(target instanceof Element) || target === root) {
-      clearBox();
-
-      return;
-    }
-
-    const rect = target.getBoundingClientRect();
-    post({
-      box: {
-        height: rect.height,
-        label: `${describe(target)} · ${Math.round(rect.width)}×${Math.round(rect.height)}`,
-        width: rect.width,
-        x: rect.left,
-        y: rect.top,
+    return mountInspector({
+      name: component.name,
+      onClose: () => {
+        post({ type: "uicapsule:inspect-close" });
       },
-      type: "uicapsule:inspect-box",
+      onCopied: (ok) => {
+        post({ ok, type: "uicapsule:inspect-copied" });
+      },
+      siteUrl: component.siteUrl,
+      slug: component.slug,
     });
-  };
+  } catch {
+    return null;
+  }
+};
 
-  const previousCursor = root.style.cursor;
-  root.style.cursor = "crosshair";
-  document.addEventListener("pointermove", onMove, true);
-  root.addEventListener("pointerleave", clearBox);
-  document.addEventListener("click", blockEvent, true);
-  document.addEventListener("pointerdown", blockEvent, true);
+const stopInspector = async (running: Promise<(() => void) | null> | null) => {
+  const stop = await running;
 
-  return () => {
-    root.style.cursor = previousCursor;
-    document.removeEventListener("pointermove", onMove, true);
-    root.removeEventListener("pointerleave", clearBox);
-    document.removeEventListener("click", blockEvent, true);
-    document.removeEventListener("pointerdown", blockEvent, true);
-    clearBox();
-  };
+  stop?.();
 };
 
 const createValueStore = (initial: ControlProps) => {
@@ -155,7 +117,15 @@ export const startPreview = (previewModule: PreviewModule) => {
     store: createValueStore(controls ? defaultControlValues(controls) : {}),
   };
 
-  let stopInspector: (() => void) | null = null;
+  let inspector: Promise<(() => void) | null> | null = null;
+
+  const reportFailure = async (started: Promise<(() => void) | null>) => {
+    if ((await started) === null && inspector === started) {
+      inspector = null;
+      post({ type: "uicapsule:inspect-failed" });
+    }
+  };
+
   session = current;
 
   window.addEventListener("message", (event) => {
@@ -165,9 +135,15 @@ export const startPreview = (previewModule: PreviewModule) => {
 
     const message = parseParentMessage(event);
 
-    if (message?.type === "uicapsule:inspect") {
-      stopInspector?.();
-      stopInspector = message.enabled ? startInspector() : null;
+    if (message?.type === "uicapsule:inspect" && message.enabled !== (inspector !== null)) {
+      const running = inspector;
+
+      inspector = message.enabled ? startInspector(message) : null;
+      void stopInspector(running);
+
+      if (inspector) {
+        void reportFailure(inspector);
+      }
     }
 
     if (message?.type === "uicapsule:props" && current.controls) {

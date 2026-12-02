@@ -28,10 +28,25 @@ test("the preview sandbox never grants the serving origin back", () => {
 });
 
 test("parent messages parse only the inspect and props shapes", () => {
-  assert.deepEqual(parseParentMessage(event({ enabled: true, type: "uicapsule:inspect" })), {
-    enabled: true,
-    type: "uicapsule:inspect",
-  });
+  assert.deepEqual(
+    parseParentMessage(
+      event({
+        enabled: true,
+        name: "Card",
+        siteUrl: "https://x.test",
+        slug: "card",
+        type: "uicapsule:inspect",
+      }),
+    ),
+    {
+      enabled: true,
+      name: "Card",
+      siteUrl: "https://x.test",
+      slug: "card",
+      type: "uicapsule:inspect",
+    },
+  );
+  assert.equal(parseParentMessage(event({ enabled: true, type: "uicapsule:inspect" })), null);
   assert.deepEqual(
     parseParentMessage(
       event({ type: "uicapsule:props", values: { hue: 90, label: "a", on: true } }),
@@ -62,9 +77,7 @@ test("one bad props value never drops the valid ones beside it", () => {
   );
 });
 
-test("frame messages parse ready and inspect boxes, nothing else", () => {
-  const box = { height: 20, label: "button · 40×20", width: 40, x: 1, y: 2 };
-
+test("frame messages parse ready, inspect copied, close and failed, nothing else", () => {
   const controls = { hue: { default: 0, max: 360, min: 0, type: "number" } };
 
   assert.deepEqual(parseFrameMessage(event({ controls, type: "uicapsule:ready" })), {
@@ -75,16 +88,29 @@ test("frame messages parse ready and inspect boxes, nothing else", () => {
     controls: null,
     type: "uicapsule:ready",
   });
-  assert.deepEqual(parseFrameMessage(event({ box, type: "uicapsule:inspect-box" })), {
-    box,
-    type: "uicapsule:inspect-box",
+  assert.deepEqual(parseFrameMessage(event({ ok: true, type: "uicapsule:inspect-copied" })), {
+    ok: true,
+    type: "uicapsule:inspect-copied",
   });
-  assert.deepEqual(parseFrameMessage(event({ box: null, type: "uicapsule:inspect-box" })), {
-    box: null,
-    type: "uicapsule:inspect-box",
+  assert.deepEqual(parseFrameMessage(event({ type: "uicapsule:inspect-close" })), {
+    type: "uicapsule:inspect-close",
   });
-  assert.equal(parseFrameMessage(event({ box: { x: "1" }, type: "uicapsule:inspect-box" })), null);
-  assert.equal(parseFrameMessage(event({ enabled: true, type: "uicapsule:inspect" })), null);
+  assert.deepEqual(parseFrameMessage(event({ type: "uicapsule:inspect-failed" })), {
+    type: "uicapsule:inspect-failed",
+  });
+  assert.equal(parseFrameMessage(event({ ok: "yes", type: "uicapsule:inspect-copied" })), null);
+  assert.equal(
+    parseFrameMessage(
+      event({
+        enabled: true,
+        name: "Card",
+        siteUrl: "https://x.test",
+        slug: "card",
+        type: "uicapsule:inspect",
+      }),
+    ),
+    null,
+  );
 });
 
 test("a ready without valid controls still readies the frame, with no controls", () => {
