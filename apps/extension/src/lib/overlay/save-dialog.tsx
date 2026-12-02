@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 import type { ReactNode } from "react";
 import { X } from "lucide-react";
 
-import type { Session } from "../messages";
+import type { Session } from "../messages.ts";
 
 export type FieldKey = "creditName" | "creditUrl" | "description" | "name";
 

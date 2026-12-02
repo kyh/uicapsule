@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { isOwnerMention, isReadyLabel, OWNER_ID } from "./github-trigger";
+import { isOwnerMention, isReadyLabel, OWNER_ID } from "./github-trigger.ts";
 
 const owner = { repository: "kyh/uicapsule", senderId: OWNER_ID };
 const issue = (...names: string[]) => ({ labels: names.map((name) => ({ name })), number: 42 });

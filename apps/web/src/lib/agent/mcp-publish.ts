@@ -3,7 +3,7 @@ import {
   COMPONENT_SHARED_MODULES,
 } from "@repo/contract/component/component-schema";
 
-import { siteConfig } from "../site-config";
+import { siteConfig } from "../site-config.ts";
 
 const megabytes = (bytes: number) => `${bytes / 1024 / 1024}MB`;
 

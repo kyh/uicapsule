@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Button } from "@repo/ui/components/button";
 import { cn } from "cn";
 
-import { FooterLink } from "@/components/footer-link";
+import { FooterLink } from "#/components/footer-link.tsx";
 
 const FooterIcon = ({
   href,

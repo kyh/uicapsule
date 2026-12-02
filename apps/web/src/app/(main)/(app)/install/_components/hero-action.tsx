@@ -5,7 +5,7 @@ import { ArrowUpRightIcon, CheckIcon, CopyIcon } from "lucide-react";
 import { Button, buttonVariants } from "@repo/ui/components/button";
 import { toast } from "@repo/ui/components/toast";
 
-import type { InstallGuide } from "@/lib/agent/site-pages";
+import type { InstallGuide } from "#/lib/agent/site-pages.ts";
 import { noop } from "@tanstack/react-query";
 
 const CopyActionButton = ({ label, value }: { label: string; value: string }) => {

@@ -7,7 +7,7 @@ import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 
 import { cn } from "cn";
 import { noop } from "@tanstack/react-query";
 
-import { PREVIEW_ALLOW, PREVIEW_SANDBOX } from "@/lib/preview-protocol";
+import { PREVIEW_ALLOW, PREVIEW_SANDBOX } from "#/lib/preview-protocol.ts";
 
 const useInView = (rootMargin = "200px") => {
   const ref = useRef<HTMLDivElement>(null);

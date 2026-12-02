@@ -99,6 +99,11 @@ jobs:
       - name: Agent endpoints
         run: pnpm check:agent-endpoints
 
+      # MCPJam's protocol, MCP Apps and Tasks suites against /mcp, on both protocol eras
+      # (scripts/mcp-conformance.ts)
+      - name: MCP conformance
+        run: pnpm smoke:mcp
+
       - name: Server logs
         if: failure()
         run: cat "$RUNNER_TEMP/web.log"

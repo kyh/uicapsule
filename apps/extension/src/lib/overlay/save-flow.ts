@@ -2,12 +2,12 @@ import { captureFieldsSchema } from "@repo/contract/capture/capture-schema";
 import type { Rect } from "@repo/inspector/geometry";
 import type { z } from "zod";
 
-import { htmlFor, selectorFor, videoFor, videoSource } from "../element";
-import { fileResultSchema, saveResultSchema, sessionSchema } from "../messages";
-import type { Draft, Encoded, FileResult, WorkerRequest } from "../messages";
-import { recordVideo } from "../record";
-import { preferencesItem } from "../storage";
-import type { FieldErrors, FieldKey, Fields, VideoChip } from "./save-dialog";
+import { htmlFor, selectorFor, videoFor, videoSource } from "../element.ts";
+import { fileResultSchema, saveResultSchema, sessionSchema } from "../messages.ts";
+import type { Draft, Encoded, FileResult, WorkerRequest } from "../messages.ts";
+import { recordVideo } from "../record.ts";
+import { preferencesItem } from "../storage.ts";
+import type { FieldErrors, FieldKey, Fields, VideoChip } from "./save-dialog.tsx";
 
 const FIELD_PATHS = new Map<string, FieldKey>([
   ["credit.name", "creditName"],

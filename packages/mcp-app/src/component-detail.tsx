@@ -4,9 +4,9 @@ import { Button } from "@repo/ui/components/button";
 import { CopyButton } from "@repo/ui/components/copy-button";
 import { ArrowLeftIcon, ArrowUpRightIcon, CheckIcon, SparklesIcon } from "lucide-react";
 
-import { CoverMedia } from "./cover-media";
+import { CoverMedia } from "./cover-media.tsx";
 
-import type { GalleryEntry } from "./gallery-schema";
+import type { GalleryEntry } from "./gallery-schema.ts";
 
 type Handoff = "idle" | "sending" | "sent" | "failed";
 

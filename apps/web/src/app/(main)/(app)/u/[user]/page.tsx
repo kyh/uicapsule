@@ -5,7 +5,7 @@ import { handleSchema } from "@repo/contract/component/component-schema";
 import { publicComponents } from "@repo/service/component/component-showcase";
 import { Badge } from "@repo/ui/components/badge";
 
-import { canonicalAlternates } from "@/lib/agent/page-metadata";
+import { canonicalAlternates } from "#/lib/agent/page-metadata.ts";
 
 import type { Metadata } from "next";
 

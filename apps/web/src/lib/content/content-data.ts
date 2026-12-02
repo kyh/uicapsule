@@ -1,17 +1,18 @@
 import { featuredComponents } from "@repo/service/component/component-showcase";
-import { cacheLife, cacheTag, revalidateTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 
-import { resolveCover } from "../assets";
-import { siteConfig } from "../site-config";
+import { resolveCover } from "../assets.ts";
+import { siteConfig } from "../site-config.ts";
+import { FEATURED_CACHE_TAG } from "./featured-cache.ts";
 import {
   buildShadcnRegistryItem,
   readContentBySlug,
   readContentIndex,
   readSourceFiles,
-} from "./content-fs";
-import { mergeGalleryCards } from "./gallery";
-import type { GalleryCard } from "./gallery";
-import { readRepoSkill } from "./skills-fs";
+} from "./content-fs.ts";
+import { mergeGalleryCards } from "./gallery.ts";
+import type { GalleryCard } from "./gallery.ts";
+import { readRepoSkill } from "./skills-fs.ts";
 
 export const getAllContent = async () => {
   "use cache";
@@ -48,13 +49,6 @@ const getCuratedCards = async () => {
     slug: component.slug,
     tags: component.tags,
   }));
-};
-
-const FEATURED_CACHE_TAG = "featured-components";
-
-/** Expires every cached read of the featured list, so the gallery reflects a change on its next request. */
-export const revalidateFeatured = () => {
-  revalidateTag(FEATURED_CACHE_TAG, { expire: 0 });
 };
 
 const getFeatured = async () => {

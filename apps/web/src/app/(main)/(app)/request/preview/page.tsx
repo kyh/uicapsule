@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
-import { ReceiptPreview } from "./receipt-preview";
+import { ReceiptPreview } from "./receipt-preview.tsx";
 
 export const metadata: Metadata = {
   robots: { follow: false, index: false },

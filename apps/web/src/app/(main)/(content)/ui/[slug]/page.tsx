@@ -1,19 +1,19 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 
-import { ComponentWorkspace } from "@/app/(main)/(content)/_components/component-workspace";
-import { JsonLd } from "@/components/json-ld";
-import { MediaReveal } from "@/components/media-reveal";
+import { ComponentWorkspace } from "#/app/(main)/(content)/_components/component-workspace.tsx";
+import { JsonLd } from "#/components/json-ld.tsx";
+import { MediaReveal } from "#/components/media-reveal.tsx";
 import {
   canonicalAlternates,
   ogVideo,
   pageOpenGraph,
   pageTwitter,
   shareCardImage,
-} from "@/lib/agent/page-metadata";
-import { buildComponentGraph } from "@/lib/agent/structured-data";
-import { getAllContent } from "@/lib/content/content-data";
-import { componentVideo } from "@/lib/content/social-video";
+} from "#/lib/agent/page-metadata.ts";
+import { buildComponentGraph } from "#/lib/agent/structured-data.ts";
+import { getAllContent } from "#/lib/content/content-data.ts";
+import { componentVideo } from "#/lib/content/social-video.ts";
 
 import type { Metadata } from "next";
 

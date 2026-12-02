@@ -1,9 +1,9 @@
-import { JsonLd } from "@/components/json-ld";
-import { installIndexPage } from "@/lib/agent/site-pages";
-import { buildProsePageGraph } from "@/lib/agent/structured-data";
+import { JsonLd } from "#/components/json-ld.tsx";
+import { installIndexPage } from "#/lib/agent/site-pages.ts";
+import { buildProsePageGraph } from "#/lib/agent/structured-data.ts";
 
-import { ProsePageView } from "../_components/prose-page";
-import { installMetadata } from "./_components/install-guide";
+import { ProsePageView } from "../_components/prose-page.tsx";
+import { installMetadata } from "./_components/install-guide.tsx";
 
 export const metadata = installMetadata(installIndexPage);
 

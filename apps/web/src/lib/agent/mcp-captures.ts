@@ -1,4 +1,4 @@
-import { siteConfig } from "../site-config";
+import { siteConfig } from "../site-config.ts";
 
 /** What the MCP server tells a client about captures, after what it says about publishing. */
 export const captureInstructions = [

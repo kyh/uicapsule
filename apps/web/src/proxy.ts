@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { negotiateMediaType, notAcceptableBody, withVaryAccept } from "@/lib/agent/accept";
+import { negotiateMediaType, notAcceptableBody, withVaryAccept } from "#/lib/agent/accept.ts";
 
 import type { NextRequest } from "next/server";
 

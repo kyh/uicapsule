@@ -2,13 +2,13 @@ import { z } from "zod";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { PREVIEW_SANDBOX } from "../preview-protocol";
+import { PREVIEW_SANDBOX } from "../preview-protocol.ts";
 import {
   PREVIEW_DEV_ORIGIN,
   previewShellHeaders,
   renderPreviewShell,
   renderComponentShell,
-} from "./preview-shell";
+} from "./preview-shell.ts";
 
 const importMapSchema = z.object({ imports: z.record(z.string(), z.string()) });
 

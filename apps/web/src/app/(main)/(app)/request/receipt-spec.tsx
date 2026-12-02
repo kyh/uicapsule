@@ -5,9 +5,9 @@ import type { ReactNode } from "react";
 import { motion, stagger, useSpring, useTransform } from "motion/react";
 import type { MotionValue, Transition, Variants } from "motion/react";
 
-import { TEAR } from "./use-tear-stub";
-import type { TearPhase } from "./use-tear-stub";
-import { TILT } from "./use-tilt";
+import { TEAR } from "./use-tear-stub.ts";
+import type { TearPhase } from "./use-tear-stub.ts";
+import { TILT } from "./use-tilt.ts";
 
 export interface ReceiptLayout {
   art: { height: number; width: number; x: number; y: number } | null;

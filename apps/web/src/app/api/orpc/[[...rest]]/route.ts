@@ -3,8 +3,8 @@ import { appRouter, createORPCContext } from "@repo/service";
 import { ORPCError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
 
-import { revalidateFeatured } from "@/lib/content/content-data";
-import { isAllowedOrigin } from "@/lib/request-origin";
+import { revalidateFeatured } from "#/lib/content/featured-cache.ts";
+import { isAllowedOrigin } from "#/lib/request-origin.ts";
 
 const handler = new RPCHandler(appRouter, {
   clientInterceptors: [

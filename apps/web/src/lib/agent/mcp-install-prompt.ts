@@ -1,4 +1,6 @@
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig } from "#/lib/site-config.ts";
+
+import { getComponentStep, mcpFallbackFor } from "./inspect-prompt.ts";
 
 export const mcpServerUrl = `${siteConfig.url}/mcp`;
 
@@ -32,7 +34,6 @@ export const mcpComponentPrompt = (
   slug: string,
 ) => `Add the ${slug} component from ${siteConfig.name} to this project.
 
-Call get_component on the uicapsule MCP server with slug "${slug}". It returns the component's source, npm dependencies and the shadcn command that installs it. Install it, then adapt it to this codebase's conventions. To find related components, use search_components.
+${getComponentStep(slug)} Install it, then adapt it to this codebase's conventions. To find related components, use search_components.
 
-If the uicapsule tools are not available, add the server first: Streamable HTTP at ${mcpServerUrl}, no authentication. In Claude Code, run: ${mcpClaudeCodeCommand}
-Setup for other agents: ${siteConfig.url}${mcpInstallPath}`;
+${mcpFallbackFor(siteConfig.url)}`;
