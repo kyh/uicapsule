@@ -31,6 +31,7 @@
     "typecheck:content": "node scripts/typecheck-content.ts",
     "typecheck:scripts": "tsc --project tsconfig.json && tsc --project scripts/templates/tsconfig.json",
     "og:video": "node scripts/og-video.ts",
+    "plugin:pack": "node scripts/pack-plugin.ts",
     "skills:sync": "DISABLE_TELEMETRY=1 skills experimental_install --frozen-lockfile --force --agent claude-code",
     "skills:update": "DISABLE_TELEMETRY=1 skills update --project --yes"
   },
