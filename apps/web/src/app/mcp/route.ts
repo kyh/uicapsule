@@ -1,5 +1,10 @@
 import { registerAppResource } from "@modelcontextprotocol/ext-apps/server";
-import { McpServer, ProtocolError, createMcpHandler } from "@modelcontextprotocol/server";
+import {
+  McpServer,
+  ProtocolError,
+  createMcpHandler,
+  originValidationResponse,
+} from "@modelcontextprotocol/server";
 import { McpRegistrar, mcp } from "@orpc/mcp";
 import { ORPCError, os } from "@orpc/server";
 import { galleryHtml } from "@repo/mcp-app";
@@ -180,6 +185,8 @@ const handler = createMcpHandler(async () => {
   return server;
 });
 
-const serve = async (request: Request) => await handler.fetch(request);
+const serve = async (request: Request) =>
+  originValidationResponse(request, [new URL(request.url).hostname]) ??
+  (await handler.fetch(request));
 
 export { serve as GET, serve as POST };

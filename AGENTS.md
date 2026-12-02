@@ -52,9 +52,12 @@ Runtime gates, which `verify` structurally cannot see. Both need a running serve
 ```sh
 pnpm smoke                                  # defaults to http://localhost:3000 (SMOKE_URL otherwise)
 pnpm check:agent-endpoints                  # defaults to http://localhost:3000; takes a URL
+pnpm smoke:mcp                              # MCPJam conformance against /mcp on 2026-07-28 and 2025-11-25
 ```
 
 `smoke` drives `/`, the first content slug's `/ui/<slug>`, `/preview-frame/<slug>` (its sandbox policy) and `/r/<slug>.json`, a code's sign-in from another site refused, then `smoke@uicapsule.local` signed in by a code it mints, `user.me`, and sign-out; it needs the database the server uses. `check:agent-endpoints` covers status codes, the security headers, `Content-Type`/`Vary`, JSON-LD, Markdown negotiation, `/sitemap.xml`, `/llms.txt`, `/robots.txt`, `/mcp` and the trust pages: run it after touching `apps/web/src/lib/agent`, `src/proxy.ts`, `next.config.ts` or page metadata.
+
+`smoke:mcp` runs MCPJam's conformance suites (protocol, MCP Apps, Tasks) against `/mcp` on both protocol eras, since hosts speak both, and fails on any failed check or a run MCPJam calls incomplete. The CLI is fetched with `pnpm dlx` at the version `scripts/mcp-conformance.ts` pins. Run it after touching `/mcp`.
 
 Interactive: drive the real UI with [agent-browser](https://github.com/vercel-labs/agent-browser) (`npm i -g agent-browser && agent-browser install`; ≥ 0.37 for `record --fps 60`):
 
@@ -158,6 +161,7 @@ pnpm dev:extension    # WXT dev build of the extension (load-unpacked: apps/exte
 pnpm verify           # typecheck · lint · format · knip · test · build (the static gate)
 pnpm smoke            # Drive a running server: pages, a code's sign-in, user.me, sign-out (CI runs it)
 pnpm check:agent-endpoints  # Runtime check of headers and the agent surfaces (needs a running server)
+pnpm smoke:mcp        # MCPJam conformance against /mcp, both protocol eras (CI runs it)
 pnpm build            # Build all
 pnpm typecheck        # tsc, after turbo's generate (next typegen, wxt prepare), then scripts and content
 pnpm lint             # oxlint (lint:fix to autofix)

@@ -24,6 +24,7 @@
     "dev:previews": "node scripts/build-previews.ts --dev",
     "check:agent-endpoints": "node scripts/check-agent-endpoints.ts",
     "smoke": "node scripts/smoke.ts",
+    "smoke:mcp": "node scripts/mcp-conformance.ts",
     "sign-in-code": "pnpm --silent -F @repo/service sign-in-code",
     "knip": "TURSO_DATABASE_URL=file:../../packages/db/local.db knip",
     "verify": "pnpm typecheck && pnpm lint && pnpm format && pnpm knip && pnpm test && pnpm build",
