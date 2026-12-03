@@ -13,7 +13,7 @@ export interface Skill {
   name: string;
 }
 
-/** The skills `/mcp` serves, read from the repo's `.claude/skills/<name>/`, the one copy dev agents load too. Provenance lives in `.claude/skills/THIRD_PARTY.md`. */
+/** The skills `/mcp` and the OpenAI plugin zip ship: exactly the folders in the repo's `skills/`, which `skills-lock.json` pins and `.claude/skills/` links to. Provenance lives in `skills/THIRD_PARTY.md`. */
 export const REPO_SKILLS = [
   "animate",
   "animation-performance",

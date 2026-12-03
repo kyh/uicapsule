@@ -32,8 +32,8 @@
     "typecheck:scripts": "tsc --project tsconfig.json && tsc --project scripts/templates/tsconfig.json",
     "og:video": "node scripts/og-video.ts",
     "plugin:openai": "node scripts/pack-openai-plugin.ts",
-    "skills:sync": "DISABLE_TELEMETRY=1 skills experimental_install --frozen-lockfile --force --agent claude-code",
-    "skills:update": "DISABLE_TELEMETRY=1 skills update --project --yes"
+    "skills:sync": "node scripts/vendor-skills.ts sync",
+    "skills:update": "node scripts/vendor-skills.ts update"
   },
   "devDependencies": {
     "@interfere/landmines": "^0.1.1",

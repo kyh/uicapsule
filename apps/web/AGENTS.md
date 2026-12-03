@@ -120,7 +120,7 @@ the label set stands in for it. The session runs the `build-requests` skill (its
 eve agent" section) in a Vercel Sandbox (`sandbox.ts`: eve's default image plus Node 26, pnpm,
 ffmpeg, jq, python3, agent-browser, the Vercel CLI and eve-code's `gh` (`installCodeTooling`),
 8 vCPUs; `VERCEL_EVE_GIT_SANDBOX_IMAGE` 404s on Vercel at eve 1.5.0). Its skills are every
-`.claude/skills/*` directory, which `scripts/sync-agent-skills.ts` copies into the gitignored
+`.claude/skills/*` directory and every link there into `skills/`, which `scripts/sync-agent-skills.ts` copies into the gitignored
 `apps/web/agent/skills/` before `eve build` and `next dev`, because eve's discovery rejects
 symlinked skill directories; a new skill reaches the agent on the next build. The channel checks
 the repo out (detached, depth 1) before every turn and its firewall rule carries `git`; that
@@ -192,23 +192,24 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   shape server and view share) as the site's gallery, with CSP allowing only the asset origin; bump
   the URI's version on a breaking change. It also serves skills over MCP's skills extension
   (`io.modelcontextprotocol/skills`, SEP-2640): `skills/list`/`skills/get` and a `skill://`
-  resource per file. They are the vendored `emilkowalski/skills` and `jakubkrehel/skills`
-  entries named in `REPO_SKILLS` (`lib/agent/mcp-skills.ts`), read at runtime from
-  `.claude/skills/` by `lib/content/skills-fs.ts`, so dev agents and MCP clients load the same
-  single copy; the rest of `.claude/skills` (first-party workflow skills, other third-party) is
-  never served. How to use uicapsule itself lives in the server instructions
+  resource per file. They are the top-level `skills/`, the vendored `emilkowalski/skills`
+  and `jakubkrehel/skills` entries `skills-lock.json` pins, read at runtime by
+  `lib/content/skills-fs.ts`; `REPO_SKILLS` (`lib/agent/mcp-skills.ts`) names them for the site's
+  pages, and a test holds it to exactly `skills/` and the lock. `.claude/skills/<name>` links to
+  each, as in vibedgames, so dev agents and MCP clients load the same single copy; the rest of
+  `.claude/skills` (first-party workflow skills, other third-party) is never served. How to use uicapsule itself lives in the server instructions
   (`serverInstructions`), not a skill. The ChatGPT/Codex plugin manifest lives in the
   top-level `openai-plugin/` (`plugin.json`, `mcp.json`, `assets/`) and ships only inside the ZIP
   `pnpm plugin:openai [out.zip]` builds and uploads to OpenAI's plugin portal (`plugin.json` at the
-  zip root, default `uicapsule-<version>.zip`, an error on a duplicate skill name: the same
-  contract as vibedgames' `pnpm plugin:openai`, so keep it stable). The portal lists only skills
-  bundled in the package, not ones `/mcp` serves, so the script stages `REPO_SKILLS` from
-  `.claude/skills/` under `skills/` in it, and the zip and `/mcp` ship exactly the same set; never
-  commit a `skills/` folder under `openai-plugin/`.
+  zip root, default `uicapsule-<version>.zip`: the same contract as vibedgames'
+  `pnpm plugin:openai`, so keep it stable). The portal lists only skills bundled in the package,
+  not ones `/mcp` serves, so the script stages every `skills/` folder in it, and the zip and `/mcp`
+  ship exactly the same set; never commit a `skills/` folder under `openai-plugin/`.
   The MCP server it declares (`mcp.json`) shows in the listing as an App. The portal verifies the domain through
   `/.well-known/openai-apps-challenge`, which serves the `OPENAI_APPS_CHALLENGE` env var. The served skills are pinned in `skills-lock.json` by Vercel's `skills` CLI and kept byte-identical to
-  upstream (oxfmt ignores them); provenance and the update recipe are in
-  `.claude/skills/THIRD_PARTY.md`. It ships with each
+  upstream (oxfmt ignores `/skills`). The CLI only writes agent folders, so `pnpm skills:sync` /
+  `skills:update` (`scripts/vendor-skills.ts`) run it in a temp project and copy the result into
+  `skills/`; provenance and the update recipe are in `skills/THIRD_PARTY.md`. It ships with each
   deploy, so there is no npm package to publish or version. `server.json` is its MCP Registry
   entry (`com.uicapsule/components`, DNS-verified); republish with `mcp-publisher publish` only
   when that metadata changes (bump `version` first; the registry rejects a republished one). The
