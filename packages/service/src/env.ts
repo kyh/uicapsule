@@ -30,6 +30,9 @@ const configSchema = z.object({
   NEXT_PUBLIC_PREVIEW_URL: origin,
 
   RESEND_API_KEY: optionalText,
+
+  REVIEWER_CODE: optionalText,
+  REVIEWER_EMAIL: optionalText,
 });
 
 const platformSchema = z.object({

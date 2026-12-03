@@ -143,3 +143,37 @@ test("a code's sign-in from another site is refused, and from this one goes thro
   const own = await signInFrom("http://localhost:3000", sent.otp);
   assert.equal(own.status, 200);
 });
+
+test("the reviewer signs in with a fixed code that is never sent, even with no email", async (t) => {
+  const info = t.mock.method(console, "info");
+  const reviewerEmail = "reviewer-q7x2@example.com";
+
+  const reviewerOptions = authOptionsOf(
+    parseEnv({ NODE_ENV: "production", REVIEWER_CODE: "246810", REVIEWER_EMAIL: reviewerEmail }),
+  );
+
+  const testAuth = betterAuth({
+    ...reviewerOptions,
+    database: memoryAdapter({ account: [], session: [], user: [], verification: [] }),
+    logger: { disabled: true },
+    plugins: reviewerOptions.plugins.filter((plugin) => plugin.id === "email-otp"),
+    rateLimit: { enabled: false },
+    secret: options.secret,
+  });
+
+  await testAuth.api.sendVerificationOTP({
+    body: { email: "Reviewer-Q7X2@example.com", type: "sign-in" },
+  });
+
+  const signin = await testAuth.api.signInEmailOTP({
+    body: { email: reviewerEmail, otp: "246810" },
+  });
+
+  assert.equal(signin.user.email, reviewerEmail);
+  assert.equal(info.mock.callCount(), 0);
+
+  await assert.rejects(
+    testAuth.api.sendVerificationOTP({ body: { email: "other@example.com", type: "sign-in" } }),
+    (error) => error instanceof APIError && error.body?.code === "EMAIL_DISABLED",
+  );
+});

@@ -66,6 +66,12 @@
               "prompt": "How do I add the UICapsule dynamic island component to my Next.js app?",
               "tools_triggered": "search_components, get_component",
               "expected_behavior": "Give dynamic-island's shadcn install command and its dependencies."
+            },
+            {
+              "description": "List saved ideas",
+              "prompt": "What ideas have I saved to UICapsule?",
+              "tools_triggered": "list_ideas",
+              "expected_behavior": "After sign-in, list the account's ideas by name and build status, or say there are none."
             }
           ],
           "negative": [

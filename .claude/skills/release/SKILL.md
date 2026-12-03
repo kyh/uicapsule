@@ -56,7 +56,7 @@ The directory takes a zip of `apps/openai-plugin/` (manifest + assets) with ever
 3. Every `review.test_cases[].tools_triggered` must still be a live tool name in `apps/web/src/app/mcp/`. A renamed tool fails review.
 4. `pnpm plugin:openai` → `uicapsule-<version>.zip` at the repo root (gitignored). `unzip -l` shows `plugin.json` at the root, `skills/*/SKILL.md`, and only Markdown, text, JSON, YAML and raster images.
 5. Commit (`release: openai-plugin@<version>`), tag `openai-plugin@<version>`.
-6. Hand off: upload the zip as a new version in the OpenAI plugin directory dashboard, paste the release notes, submit. Domain verification is `/.well-known/openai-apps-challenge` (`OPENAI_APPS_CHALLENGE` on Vercel).
+6. Hand off: upload the zip as a new version in the OpenAI plugin directory dashboard, paste the release notes, submit. The account tools need a login: set `REVIEWER_EMAIL`/`REVIEWER_CODE` on Vercel production (an unguessable address, six digits) and give both to the reviewer; unset them once review closes. Domain verification is `/.well-known/openai-apps-challenge` (`OPENAI_APPS_CHALLENGE` on Vercel).
 
 ## `claude`: Claude directory connector
 
@@ -64,7 +64,7 @@ uicapsule is listed as an MCP connector (`https://www.uicapsule.com/mcp`). It sh
 
 1. `curl -s https://www.uicapsule.com/mcp -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`: list the live tool names and their annotations.
 2. Diff against the last `claude-connector@` tag's annotation (`git tag -n99 <tag>`): new, renamed and removed tools, and any tool that now writes (`readOnlyHint: false`), are what the description and reviewer need to hear.
-3. Draft the form fields into the session scratchpad, never the repo: description, tools changed, auth, test account notes.
+3. Draft the form fields into the session scratchpad, never the repo: description, tools changed, auth, and the reviewer login (`REVIEWER_EMAIL`/`REVIEWER_CODE`, set on Vercel production for the review).
 4. Tag `claude-connector@<YYYY-MM-DD>` annotated with the tool list (`git tag -a … -F <file>`).
 5. Hand off: update the listing at claude.ai/directory/manage and resubmit.
 

@@ -1,4 +1,8 @@
 import { APIError, createAuthMiddleware, formCsrfMiddleware } from "better-auth/api";
+import { z } from "zod";
+
+import { isReviewer } from "./reviewer-sign-in.ts";
+import type { ReviewerSignIn } from "./reviewer-sign-in.ts";
 
 type SignInCodeMode = "resend" | "log" | "off";
 
@@ -79,11 +83,14 @@ export const sendSignInCodeEmail = async (
   });
 };
 
-/** The `emailOTP` sender: sends sign-in codes only; `guardSignInCodes` stops them first when the deployment sends no email. */
+/**
+ * The `emailOTP` sender: sends sign-in codes only, and never the reviewer's fixed one;
+ * `guardSignInCodes` stops them first when the deployment sends no email.
+ */
 export const signInCodeSenderOf =
-  (mode: SignInCodeMode, settings: SignInCodeSettings) =>
+  (mode: SignInCodeMode, settings: SignInCodeSettings, reviewer?: ReviewerSignIn) =>
   async ({ email, otp, type }: SignInCodeRequest) => {
-    if (type !== "sign-in") {
+    if (type !== "sign-in" || isReviewer(reviewer, email)) {
       return;
     }
 
@@ -100,19 +107,27 @@ export const signInCodeSenderOf =
     await sendSignInCodeEmail(email, otp, settings);
   };
 
+const codeRequestSchema = z.object({ email: z.string() });
+
 /**
  * The auth hook for sign-in codes: a code's sign-in checks the request's origin,
  * which better-auth checks only when a code is asked for, and a deployment that
  * sends no email refuses to send one, since better-auth answers success over a
- * sender that throws.
+ * sender that throws. The reviewer's code needs no email, so it is never refused.
  */
-export const guardSignInCodes = (mode: SignInCodeMode) =>
+export const guardSignInCodes = (mode: SignInCodeMode, reviewer?: ReviewerSignIn) =>
   createAuthMiddleware(async (ctx) => {
     if (ctx.path === "/sign-in/email-otp") {
       await formCsrfMiddleware(ctx);
     }
 
-    if (ctx.path === "/email-otp/send-verification-otp" && mode === "off") {
+    const email = codeRequestSchema.safeParse(ctx.body).data?.email ?? "";
+
+    if (
+      ctx.path === "/email-otp/send-verification-otp" &&
+      mode === "off" &&
+      !isReviewer(reviewer, email)
+    ) {
       throw APIError.from("SERVICE_UNAVAILABLE", {
         code: "EMAIL_DISABLED",
         message: "Sign-in by email is unavailable: this site sends no email.",

@@ -318,7 +318,7 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   not ones `/mcp` serves, so the script stages every `skills/` folder in it, and the zip and `/mcp`
   ship exactly the same set; the script copies only the manifest files from `apps/openai-plugin/`, never a `skills/` folder there.
   The MCP server it declares (`mcp.json`) shows in the listing as an App. The portal verifies the domain through
-  `/.well-known/openai-apps-challenge`, which serves the `OPENAI_APPS_CHALLENGE` env var. The served skills are pinned in `skills-lock.json` by Vercel's `skills` CLI and kept byte-identical to
+  `/.well-known/openai-apps-challenge`, which serves the `OPENAI_APPS_CHALLENGE` env var. Reviewers test the account tools by signing in as `REVIEWER_EMAIL` with the fixed code `REVIEWER_CODE` (both or neither; `auth/reviewer-sign-in.ts`), which is never emailed: give the reviewer both in the submission form, keep the address unguessable since the code is six digits, and unset both when no review is open. The served skills are pinned in `skills-lock.json` by Vercel's `skills` CLI and kept byte-identical to
   upstream (oxfmt ignores `/skills`). The CLI only writes agent folders, so `pnpm skills:sync` /
   `skills:update` (`scripts/vendor-skills.ts`) run it in a temp project and copy the result into
   `skills/`; provenance and the update recipe are in `skills/THIRD_PARTY.md`. It ships with each

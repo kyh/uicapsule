@@ -16,6 +16,7 @@ import { env } from "../env.ts";
 import type { Env } from "../env.ts";
 import { baseUrlOf, canonicalOriginOf } from "./base-url.ts";
 import { clientIpOptionsOf } from "./client-ip.ts";
+import { reviewerCodeOf, reviewerSignInOf } from "./reviewer-sign-in.ts";
 import { lockUsername, usernameFieldSchema } from "./username-lock.ts";
 import {
   SIGN_IN_CODE_OFF_WARNING,
@@ -31,6 +32,7 @@ const mcpResourceOf = (source: Env) => `${canonicalOriginOf(source)}/mcp`;
 /** better-auth's options for an environment, apart from the database, which `createAuth` adds. */
 export const authOptionsOf = (source: Env) => {
   const signInCodeMode = signInCodeModeOf(source, source.NODE_ENV === "production");
+  const reviewer = reviewerSignInOf(source.REVIEWER_EMAIL, source.REVIEWER_CODE);
 
   return {
     advanced: { ipAddress: clientIpOptionsOf(source) },
@@ -58,9 +60,12 @@ export const authOptionsOf = (source: Env) => {
       },
     },
     disabledPaths: ["/token"],
-    hooks: { before: guardSignInCodes(signInCodeMode) },
+    hooks: { before: guardSignInCodes(signInCodeMode, reviewer) },
     plugins: [
-      emailOTP({ sendVerificationOTP: signInCodeSenderOf(signInCodeMode, source) }),
+      emailOTP({
+        generateOTP: reviewerCodeOf(reviewer),
+        sendVerificationOTP: signInCodeSenderOf(signInCodeMode, source, reviewer),
+      }),
       admin(),
       bearer(),
       jwt({ disableSettingJwtHeader: true, jwt: { issuer: authIssuerOf(source) } }),
