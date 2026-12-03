@@ -15,7 +15,7 @@
       "includeEntryExports": false
     },
     "apps/web": {
-      "entry": ["src/lib/content/preview-runtime.ts"],
+      "entry": ["src/lib/content/preview-runtime.ts", "src/lib/content/component-boot.ts"],
       "ignoreDependencies": ["@tailwindcss/postcss", "tailwindcss"]
     },
     "packages/mcp-app": {

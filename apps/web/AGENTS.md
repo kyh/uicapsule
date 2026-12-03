@@ -4,20 +4,22 @@ The Next.js app, the request builder agent it serves, and the machine-readable s
 
 ## Routes worth checking
 
-| Route                     | Proves                                                |
-| ------------------------- | ----------------------------------------------------- |
-| `/`                       | gallery grid, filters, search (`⌘K`)                  |
-| `/ui/<slug>`              | detail page, live preview iframe, source-code drawer  |
-| `/preview-frame/<slug>`   | the bare preview — what the cover-video skill records |
-| `/r/<slug>.json`          | shadcn registry item (external CLI contract)          |
-| `/r/registry.json`        | the full registry index                               |
-| `/api/content/<slug>`     | source payload behind the docked code panel           |
-| `/about`, `/request`      | static page; request form → GitHub issue              |
-| `/contact`, `/privacy`    | prose pages (trust anchors)                           |
-| `/terms`                  | prose page (trust anchor) — the Terms of Use          |
-| `/llms.txt`               | llmstxt.org index — overview + full component catalog |
-| `/sitemap.xml`            | every indexable URL, with `lastmod`                   |
-| `/index.md`, `/<path>.md` | the Markdown representation of any page               |
+| Route                           | Proves                                                           |
+| ------------------------------- | ---------------------------------------------------------------- |
+| `/`                             | gallery grid, filters, search (`⌘K`)                             |
+| `/ui/<slug>`                    | detail page, live preview iframe, source-code drawer             |
+| `/preview-frame/<slug>`         | the bare preview — what the cover-video skill records            |
+| `/r/<slug>.json`                | shadcn registry item (external CLI contract)                     |
+| `/r/registry.json`              | the full registry index                                          |
+| `/api/content/<slug>`           | source payload behind the docked code panel                      |
+| `/about`, `/request`            | static page; idea form → your ideas, or a GitHub issue           |
+| `/ideas`, `/settings`, `/admin` | your ideas and components; account; every component (admin only) |
+| `/u/<user>[/<slug>]`            | a profile; a published content component                         |
+| `/contact`, `/privacy`          | prose pages (trust anchors)                                      |
+| `/terms`                        | prose page (trust anchor) — the Terms of Use                     |
+| `/llms.txt`                     | llmstxt.org index — overview + full component catalog            |
+| `/sitemap.xml`                  | every indexable URL, with `lastmod`                              |
+| `/index.md`, `/<path>.md`       | the Markdown representation of any page                          |
 
 **Previews are not compiled by Next.** `pnpm dev:web` runs `//#dev:previews`, a Vite dev
 server on `:5174`, beside `next dev`; in development `/preview-frame/<slug>` loads the preview
@@ -64,7 +66,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   resolves React; its watcher ignores everything there but `src/lib`, so it never watches what
   `next dev` watches. `@repo/ui/globals.css` doesn't scan
   `content/**`, so the site's CSS carries no component classes.
-- **`/preview-frame/<slug>` is a sandboxed document.** A static route handler
+- **`/preview-frame/<slug>` is the trust boundary for published content components.** A static route handler
   returns the shell (`lib/content/preview-shell.ts`) with
   `Content-Security-Policy: sandbox <PREVIEW_SANDBOX>` and no `allow-same-origin`, and the
   embedding iframe carries the same `sandbox`: a preview runs on an opaque origin with no
@@ -84,7 +86,113 @@ Content is filesystem-driven; the web app never depends on content packages by n
   look, so following the site flipped the frame's tokens under hard-coded colors. A component
   that ships both looks exposes the mode as a control, like any other setting. `NEXT_PUBLIC_PREVIEW_URL` (e.g.
   `https://preview.uicapsule.com`, a domain alias of this same Vercel project) moves frames to
-  their own host, and `next.config.ts` redirects every other path on that host to www.
+  their own host, and `next.config.ts` redirects every other path on that host to www. A
+  separate registrable domain would also keep a flagged user preview off uicapsule.com's
+  Safe Browsing reputation; it is the same one env var.
+- **Users publish content components to their account** (contract `component/`, service
+  `component/`, table `content_component` in `@repo/db/drizzle-schema-component`): the same thing
+  as a `content/<slug>`, built from an idea but hosted rather than committed, so their code never
+  enters the repo. **Visibility is the author's** (`private` by default, `public` = its page and a
+  listing on `/u/<username>`). They never enter the gallery: the gallery is `content/` only, and
+  `/admin` lists every account's components (`admin.components`). Slug is unique per user.
+  Accounts carry a `username` (better-auth `username` plugin, validated by `handleSchema`),
+  claimed on `/ideas`, `/settings` or at first publish; a component lives at `/u/<username>/<slug>`, its frame
+  at `/preview-frame/u/<username>/<slug>` (`componentPreviewFrameSrc`). A private component's
+  frame opens only with `?key=` (`preview-key.ts`, an HMAC of its id under the auth secret), which
+  `previewUrl` adds for its owner, and is never CDN-cached. Every bundle carries its source under
+  `source/` (`source/preview.tsx` required); `/u/<username>/<slug>` lists it.
+  - **Bundle contract: plain ESM, React from us.** Any bundler works. `index.js` default-exports
+    a component rendered with no props (an optional `controls` export is parsed and fed to it
+    like a curated preview's); `index.css` is required (may be empty); other files sit
+    in up to four folders, referenced by absolute URL under the `assetBase` the server hands out.
+    `COMPONENT_SHARED_MODULES` (react, react-dom, motion and their subpaths) stay external: the shell's
+    import map points them at `/previews/_runtime/*`, which `build:previews` builds once
+    (`buildComponentRuntime`), with `_runtime/boot.js` (`lib/content/component-boot.ts`) importing the entry
+    named in `<meta name="uicapsule-entry">` and handing it to `startPreview`, and `_runtime/base.css`
+    (theme + preflight). So a user bundle carries no React and every published frame shares one copy.
+  - **Flow**: `component.prepare` / `start_publish` (quota, server-generated build id, `assetBase`) →
+    `component.createUpload` / `get_upload_urls` (one signed URL per file not already stored) → `PUT`
+    each file → `component.publish` / `publish_component` (checks every file is in Blob, upserts the
+    row, marks its idea built). `setVisibility` / `set_component_visibility` flips it public or
+    private. Logic lives once in `@repo/service/component/component-publish`; the oRPC router and the MCP route
+    are thin wrappers. A signed URL is `/api/upload?token=<grant>.<HMAC>` (`service/src/storage/`,
+    shared with ideas: `signedUploadUrl`, `upload-token.ts` keyed off the auth secret), pinning pathname, content type and size for 15 minutes; the route
+    streams the body with a size cap and `put`s it with `allowOverwrite: false`, so a build is
+    immutable (409 on a second write). Uploads pass through our function rather than Blob client
+    tokens so a plain `curl` can do it, which caps a file at 4MB (Vercel's body limit). Blob keys
+    use the user id, never the username: `components/<userId>/<slug>/<build>/<file>`.
+    `component.unpublish` / `unpublish_component` deletes the row, then the slug's whole prefix.
+  - **`/settings`** (`user.account`, `user.revokeApp`; `service/src/user/`) shows the username
+    (claimable there or on `/ideas`, never changed once set), agent builds left this month, the
+    connected apps and Delete account. **Deletion** is better-auth's `deleteUser`
+    (`user.deleteUser.enabled`), which needs a session from the last day (`SESSION_EXPIRED`
+    otherwise: sign in again); `pnpm delete-account <email>` (`:remote` reads
+    `.env.production.local`) does the same for a request by email. Both go through
+    `internalAdapter.deleteUser`, whose `databaseHooks.user.delete.before`
+    (`service/src/account/account-files.ts`) empties `components/<userId>/` and
+    `ideas/<userId>/` first, so a failed Blob delete keeps the account and its files to retry (better-auth has already deleted its sessions by then, so the user signs in again). Outside production with no Blob token there are no files, so the hook skips them. Rows go
+    by foreign-key cascade. Never delete a user row by hand: its files would be orphaned, and the
+    privacy policy promises they are deleted. **Disconnecting an app** deletes its consent and its
+    refresh and access tokens; its JWT access tokens are stateless, so `/mcp` also checks on every
+    signed-in call that the token's `azp` still has a consent (`allowsApp`), which makes it
+    immediate.
+  - **MCP account tools (publishing, ideas) are on the one `/mcp` server, and only they need
+    sign-in.** `/mcp` serves everyone anonymously and lists them to everyone (`app/mcp/publish-tools.ts`
+    `PUBLISH_TOOL_NAMES`, `app/mcp/idea-tools.ts` `IDEA_TOOL_NAMES`). A request with an
+    `Authorization` header, or a `tools/call` naming one of them, goes through the token check instead; so an anonymous client's first publish call
+    gets a 401 challenge, which MCP clients answer by running OAuth and retrying (the TS SDK does on
+    any request, not only `initialize`), and nothing else ever asks for an account. `/mcp` is an
+    OAuth 2.1 resource for that: better-auth's `@better-auth/mcp` plugin
+    is the authorization server (dynamic client registration, CIMD client ids via
+    `@better-auth/cimd`, PKCE, JWT access tokens from the `jwt` plugin, `/token` disabled in
+    favour of `/oauth2/token`), with `/auth/login` → `/auth/consent` as its pages. The route
+    verifies tokens with `createMcpProtectedRequestHandler` against the JWKS (audience
+    `MCP_RESOURCE`) and answers a missing token with the `WWW-Authenticate` challenge that
+    points at `/.well-known/oauth-protected-resource/mcp`; `app/.well-known/[...path]`
+    hands every well-known path to `getAuth().handler`. Issuer and resource come from
+    `canonicalOrigin()` (production domain, else branch URL, else `BETTER_AUTH_URL`). The plugin
+    tables (`jwks`, `oauth_*`) are in `drizzle-schema-auth.ts`, checked against
+    `getAuthTables` by `auth-tables.test.ts`; array and JSON fields are `text({ mode: "json" })`
+    because the Drizzle adapter does not serialize them on SQLite. `@better-auth/*` are pinned to
+    better-auth's exact version and `@better-auth/core` is overridden to it, or two cores resolve
+    and the plugin types break.
+  - The frame route reads Turso on every request and lets the CDN cache a hit for 60s; a miss is
+    never cached, so a fresh publish shows at once. `renderComponentShell` adds `script-src <shell
+    origin> <bundle origin> <inline hashes>` to the sandbox CSP, so a published bundle can't load
+    code from anywhere else. `pnpm publish:component` is the same flow over oRPC for a person with a
+    session token (better-auth `bearer`, admitted by `/api/orpc`'s Origin guard because it sends no
+    Origin).
+  - **Read side.** `@repo/service/component/component-showcase` is the public view: a profile's
+    public components and one public component with its source keys.
+    Pages under `app/(main)/(app)/u/` read it directly, like the frame route reads the store.
+- **An idea goes where its saver's work ends up** (contract `idea/`, service `idea/`, tables
+  `idea`, `idea_build`, `anonymous_write` in `@repo/db/drizzle-schema-idea`). An idea is a
+  screenshot or recording, a name, notes, links and, from the extension, the page and element. One
+  flow for every client: `idea.prepare` (anonymous: 5 an hour per keyed IP hash,
+  `anonymous-limit.ts`; a user: quota) → `PUT` each signed URL (Blob, `ideas/<userId|anonymous>/<id>/`)
+  → `idea.create` (honeypot `website`; checks every named file is uploaded), and the server routes
+  it. **A signed-in user's** is kept in their account (`/ideas`) and builds into it. **A visitor's
+  or an admin's** (`role === "admin"`) is filed as a `request` issue (`idea-issue.ts`: each file
+  copied into GitHub's user-attachments store with `GITHUB_ISSUES_TOKEN` so the issue shows it
+  inline, `github/github-issue.ts` files it with mentions neutralized, then the Blob uploads are
+  deleted), and returns its URL; admin ideas never touch the database. Both come in through the
+  same token, so an admin's issue also carries the `admin` label, the only way to tell them apart.
+  For an admin, `list_ideas` reads back the repo's open `request` issues (`listRequestIssues`),
+  each with who filed it and whether it is requested, `ready` or `building`. An idea needs a file or a
+  reference link. Blob is public, so a file URL is unguessable rather than protected.
+  `idea_build` (1:1, `building` | `built` | `failed`, builder `agent` | `owner`) is where a user's
+  idea stands. Logic lives once in `@repo/service/idea/idea-service`; the oRPC router and the MCP
+  tools (`start_idea` / `save_idea` / `list_ideas` / `get_idea` / `build_idea` / `delete_idea`)
+  are thin wrappers.
+- **The request builder builds both** (`@repo/service/build/agent-build`). A user's Build on an
+  idea (3 a month, `AGENT_BUILDS_PER_MONTH`, a username required) POSTs `/eve/v1/session`
+  (`agent-session.ts`, Vercel OIDC on Vercel) and binds the session id to the `idea_build` row. The
+  agent's tools (`get-idea`, `start-publish`, `get-upload-urls`, `publish-build`, `report-build`)
+  act only on the idea bound to their own session, and publish it, private, into its owner's
+  account. A user can always build with their own agent over MCP instead. A `request` issue builds
+  into a pull request when `kyh` labels it `ready` (below). `pnpm set-role <email> admin`
+  (`:remote` for production) makes an admin (better-auth `admin` plugin, checked by
+  `requireAdmin`).
 - `/r/<slug>.json` serves the shadcn registry item. The docked code panel uses
   `/api/content/<slug>`; its viewer loads on demand.
 - `/ui/<slug>` is a docked workspace (`_components/component-workspace.tsx`): component list,
@@ -99,24 +207,26 @@ Content is filesystem-driven; the web app never depends on content packages by n
 - Content packages exist as workspace packages only so pnpm installs their deps in
   isolation and the registry can report per-component dependencies.
 
-## Component requests
+## Ideas and requests
 
-`/request` → oRPC `request.create` → GitHub issue labelled `request` (needs
-`GITHUB_ISSUES_TOKEN`). Attachments go through `/api/request/attachments` to GitHub's own
-`uploads.github.com/user-attachments/assets` store (the endpoint `gh --attach` uses; fine-grained
-PATs allowed, repo write access required), capped at 4MB by Vercel's request-body limit.
-Visitor text has `@` neutralized so it can't trigger the `@claude` workflow. The
-`component-request.yml` issue template files the same kind of issue without the form.
+`/request` is the idea form: signed out or as the admin it files a `request` issue, with credit
+fields for a visitor; signed in, it saves to the account's ideas (`idea.prepare` → `PUT` →
+`idea.create`, the same calls the extension and `save_idea` make).
 
-Triage is manual: apply `ready` to accept, close as not-planned to decline. Applying `ready`
-starts the **request builder**, an eve agent in `apps/web/agent` that `withEve` (next.config.ts)
+Triage is manual: `kyh` labelling a `request` issue `ready` starts the **request builder** (issues
+filed by the site, with `.github/ISSUE_TEMPLATE/component-request.yml`, or by hand). `/admin`
+lists the open ones; Archive comments "Closed by admin" and closes one as not planned (`archiveRequest`, refused while building), and Mark ready (`admin.markReady` → `markRequestReady`) adds the
+label with `GITHUB_ISSUES_TOKEN`, which must stay `kyh`'s: the builder ignores anyone else's
+label. The builder is an eve agent in `apps/web/agent` that `withEve` (next.config.ts)
 serves beside the site at `/eve/v1/*` and `eve build` builds before `next build`; `next dev`
-boots it too. Its GitHub channel (`channels/github.ts`, a self-managed GitHub App:
-`GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_WEBHOOK_SECRET`, `GITHUB_APP_SLUG`) starts a
-session only when `kyh` (matched by user id, `lib/request-trigger.ts`) labels an issue that then
-carries `ready` and not `building`, and continues it only on `kyh`'s `@<slug>` comments; anyone
-else's label or mention is ignored. The hook sees the issue, not which label the event added, so
-the label set stands in for it. The session runs the `build-requests` skill (its "Running as the
+boots it too. Idea sessions start over HTTP from `@repo/service/build/agent-session` (see "The
+request builder builds both"). Its GitHub channel (`channels/github.ts`, a
+self-managed GitHub App: `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_WEBHOOK_SECRET`,
+`GITHUB_APP_SLUG`) starts an issue session only when `kyh` labels an issue that then carries
+`ready` and not `building`, and continues one only on `kyh`'s `@<slug>` comments (both matched by
+user id, `lib/github-trigger.ts`); anyone else's label or mention is ignored. The hook sees the
+issue, not which label the event added, so the label set stands in for it. The
+session runs the `build-ideas` skill (its "Running as the
 eve agent" section) in a Vercel Sandbox (`sandbox.ts`: eve's default image plus Node 26, pnpm,
 ffmpeg, jq, python3, agent-browser, the Vercel CLI and eve-code's `gh` (`installCodeTooling`),
 8 vCPUs; `VERCEL_EVE_GIT_SANDBOX_IMAGE` 404s on Vercel at eve 1.5.0). Its skills are every
@@ -127,17 +237,17 @@ the repo out (detached, depth 1) before every turn and its firewall rule carries
 checkout also resets the firewall, so `gh`'s API grant comes from
 `tools/refresh-github-access.ts`, which mints a token scoped to this repo from the App at the
 start of each turn, so it never enters the sandbox; installation tokens last an hour, hence a
-tool rather than setup. The agent's last reply is the issue comment; eve posts it. The `git`
+tool rather than setup. An idea's build ends with `report-build` or `publish-build`, which record
+the result on the idea; an issue build ends with the agent's last reply, which eve posts. The `git`
 extension is not mounted: its `pr` skill opens drafts. Agent PRs carry three variants behind a
 `variant` control, each with a video: `tools/attach-video.ts` reads the mp4 from the sandbox and
 posts it to GitHub's user-attachments store with `GITHUB_ISSUES_TOKEN`
-(`@repo/service/request/github-upload`, the request form's uploader without `server-only`, which
-would throw outside Next), so that token never enters the sandbox either. Local runs keep the GIF
+(`@repo/service/github/github-upload`, without `server-only`, which would throw outside Next), so that token never enters the sandbox either. Local runs keep the GIF
 on `kyh/pr-preview-assets`.
 `BLOB_READ_WRITE_TOKEN` does enter the sandbox, because `vercel blob put` and `og:video` need
 it. `EVE_BASE_URL` in the sandbox stops its own `next dev` from booting a nested agent. CI builds
 with `--skip-sandbox-prewarm` (no Vercel credentials); only Vercel builds prepare the sandbox
-snapshot. The skill still drains the queue locally.
+snapshot. The skill still drains open `ready` issues locally.
 
 ## Agent-readable surfaces
 
@@ -179,7 +289,9 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   README, install prompt, `/install/mcp`, `/llms.txt`, about page) names both: **skills** help an agent build
   better UI in any project, and **tools** serve this gallery's components as templates. A new
   skill belongs only if it serves the first job; a new tool only if it serves the second.
-  It is a stateless Streamable HTTP MCP server with two read-only tools,
+  Publishing your own component and building your ideas are neither: their tools are the one
+  part that needs sign-in (see Content architecture), and copy says so wherever it says "no account".
+  It is a stateless Streamable HTTP MCP server with two read-only gallery tools,
   `search_components` and `get_component`: oRPC procedures in the route, registered by
   `@orpc/mcp`'s `McpRegistrar` on a fresh `McpServer` per request (`createMcpHandler` from
   `@modelcontextprotocol/server`). They stay out of `@repo/contract`: no client calls them

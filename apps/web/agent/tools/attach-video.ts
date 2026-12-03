@@ -1,4 +1,4 @@
-import { postUserAttachment } from "@repo/service/request/github-upload";
+import { postUserAttachment } from "@repo/service/github/github-upload";
 import { defineTool } from "eve/tools";
 import path from "node:path";
 import { z } from "zod";

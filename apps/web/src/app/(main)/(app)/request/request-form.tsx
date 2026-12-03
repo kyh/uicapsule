@@ -13,12 +13,16 @@ import {
 } from "@repo/ui/components/field";
 import { Input } from "@repo/ui/components/input";
 import { Textarea } from "@repo/ui/components/textarea";
-import { componentRequestSchema, MAX_REFERENCE_LINKS } from "@repo/contract/request/request-schema";
 import {
-  ATTACHMENT_MAX_BYTES,
-  ATTACHMENT_MAX_COUNT,
-  ATTACHMENT_TYPES,
-} from "@repo/contract/request/attachment-schema";
+  IDEA_MAX_FILE_BYTES,
+  IDEA_MAX_FILES,
+  ideaExtension,
+  ideaFieldsSchema,
+  ideaFileKind,
+  MAX_REFERENCE_LINKS,
+} from "@repo/contract/idea/idea-schema";
+import type { IdeaFileKind } from "@repo/contract/idea/idea-schema";
+import type { IdeaFile } from "@repo/contract/idea/idea-contract";
 import { useMutation } from "@tanstack/react-query";
 import { cn } from "cn";
 import { UploadIcon, XIcon } from "lucide-react";
@@ -28,6 +32,7 @@ import { useForm } from "react-hook-form";
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import { z } from "zod";
 
+import { authClient } from "#/lib/auth-client.ts";
 import { orpc } from "#/orpc/react.tsx";
 
 import { Receipt } from "./receipt.tsx";
@@ -43,7 +48,8 @@ const splitLines = (value: string) =>
 const formatToday = () =>
   new Date().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
-const formSchema = componentRequestSchema.omit({ attachments: true, references: true }).extend({
+const formSchema = ideaFieldsSchema.omit({ references: true, source: true }).extend({
+  website: z.string().max(200),
   references: z
     .string()
     .refine((value) => splitLines(value).length <= MAX_REFERENCE_LINKS, {
@@ -57,41 +63,28 @@ const formSchema = componentRequestSchema.omit({ attachments: true, references: 
 type FormValues = z.infer<typeof formSchema>;
 
 interface Attachment {
-  id: string;
-  name: string;
-  kind: "image" | "video";
-  previewUrl: string;
-  status: "uploading" | "done" | "error";
-  url?: string;
   error?: string;
+  file: File;
+  id: string;
+  kind: IdeaFileKind;
+  name: string;
+  previewUrl: string;
+  storedName: string;
 }
 
-const isAttachmentType = (type: string): type is keyof typeof ATTACHMENT_TYPES =>
-  type in ATTACHMENT_TYPES;
+const ACCEPT = "image/gif,image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm";
+const MAX_MB = Math.round(IDEA_MAX_FILE_BYTES / 1024 / 1024);
 
-const ACCEPT = Object.keys(ATTACHMENT_TYPES).join(",");
-const MAX_MB = Math.round(ATTACHMENT_MAX_BYTES / 1024 / 1024);
+const uploadFile = async (upload: IdeaFile, file: File) => {
+  const res = await fetch(upload.url, {
+    body: file,
+    headers: { "Content-Type": upload.contentType },
+    method: "PUT",
+  });
 
-const uploadResponseSchema = z.object({
-  message: z.string().optional(),
-  url: z.string().optional(),
-});
-
-const uploadFile = async (file: File) => {
-  const body = new FormData();
-  body.set("file", file);
-  const res = await fetch("/api/request/attachments", { body, method: "POST" });
-  const parsed = uploadResponseSchema.safeParse(await res.json().catch(() => ({})));
-
-  if (!res.ok || !parsed.success || parsed.data.url === undefined || parsed.data.url === "") {
-    throw new Error(
-      parsed.success && parsed.data.message !== undefined && parsed.data.message !== ""
-        ? parsed.data.message
-        : "Upload failed",
-    );
+  if (!res.ok) {
+    throw new Error(`Couldn't upload ${file.name}. Try again.`);
   }
-
-  return parsed.data.url;
 };
 
 const AttachmentMedia = ({
@@ -130,10 +123,10 @@ interface RequestFieldsProps {
   register: UseFormRegister<FormValues>;
   errors: FieldErrors<FormValues>;
   isSubmitting: boolean;
-  uploading: boolean;
+  filesRequest: boolean;
 }
 
-const RequestFields = ({ register, errors, isSubmitting, uploading }: RequestFieldsProps) => (
+const RequestFields = ({ register, errors, isSubmitting, filesRequest }: RequestFieldsProps) => (
   <FieldGroup className="gap-5">
     <Field>
       <FieldLabel htmlFor="request-name">Name</FieldLabel>
@@ -175,7 +168,7 @@ const RequestFields = ({ register, errors, isSubmitting, uploading }: RequestFie
       </FieldDescription>
       <FieldError errors={errors.references ? [errors.references] : undefined} />
     </Field>
-    <div className="grid grid-cols-2 gap-3">
+    <div className={cn("grid grid-cols-2 gap-3", !filesRequest && "hidden")}>
       <Field>
         <FieldLabel htmlFor="request-credit-name">Your name</FieldLabel>
         <Input
@@ -209,13 +202,8 @@ const RequestFields = ({ register, errors, isSubmitting, uploading }: RequestFie
       {...register("website")}
     />
     <FieldError errors={errors.root ? [errors.root] : undefined} />
-    <Button
-      type="submit"
-      loading={isSubmitting}
-      disabled={uploading}
-      className="self-start rounded-full"
-    >
-      {uploading ? "Uploading…" : "File request"}
+    <Button type="submit" loading={isSubmitting} className="self-start rounded-full">
+      {filesRequest ? "File request" : "Save to your ideas"}
     </Button>
   </FieldGroup>
 );
@@ -227,7 +215,10 @@ export const RequestForm = ({ className }: { className?: string }) => {
   const [dragging, setDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const previewUrls = useRef(new Set<string>());
-  const create = useMutation(orpc.request.create.mutationOptions());
+  const prepare = useMutation(orpc.idea.prepare.mutationOptions());
+  const create = useMutation(orpc.idea.create.mutationOptions());
+  const { data: session } = authClient.useSession();
+  const filesRequest = session === null || session === undefined || session.user.role === "admin";
 
   const form = useForm({
     defaultValues: {
@@ -256,46 +247,34 @@ export const RequestForm = ({ className }: { className?: string }) => {
   }, []);
 
   const addFiles = (files: FileList | File[]) => {
-    const room = ATTACHMENT_MAX_COUNT - attachments.length;
+    const room = IDEA_MAX_FILES - attachments.length;
 
-    for (const file of [...files].slice(0, Math.max(room, 0))) {
-      if (!isAttachmentType(file.type)) {
-        continue;
+    const added = [...files].slice(0, Math.max(room, 0)).flatMap((file) => {
+      const kind = ideaFileKind(file.type);
+      const extension = ideaExtension(file.type);
+
+      if (kind === undefined || extension === undefined) {
+        return [];
       }
 
       const id = crypto.randomUUID();
       const previewUrl = URL.createObjectURL(file);
       previewUrls.current.add(previewUrl);
 
-      const next: Attachment = {
-        error: file.size > ATTACHMENT_MAX_BYTES ? `Over ${MAX_MB} MB` : undefined,
-        id,
-        kind: ATTACHMENT_TYPES[file.type],
-        name: file.name,
-        previewUrl,
-        status: file.size > ATTACHMENT_MAX_BYTES ? "error" : "uploading",
-      };
+      return [
+        {
+          error: file.size > IDEA_MAX_FILE_BYTES ? `Over ${MAX_MB} MB` : undefined,
+          file,
+          id,
+          kind,
+          name: file.name,
+          previewUrl,
+          storedName: `capture-${id.slice(0, 8)}${extension}`,
+        } satisfies Attachment,
+      ];
+    });
 
-      setAttachments((current) => [...current, next]);
-
-      if (next.status === "error") {
-        continue;
-      }
-
-      void (async () => {
-        try {
-          const url = await uploadFile(file);
-          setAttachments((current) =>
-            current.map((a) => (a.id === id ? { ...a, status: "done", url } : a)),
-          );
-        } catch (error) {
-          const message = error instanceof Error ? error.message : "Upload failed";
-          setAttachments((current) =>
-            current.map((a) => (a.id === id ? { ...a, error: message, status: "error" } : a)),
-          );
-        }
-      })();
-    }
+    setAttachments((current) => [...current, ...added]);
   };
 
   const removeAttachment = (id: string) => {
@@ -315,24 +294,48 @@ export const RequestForm = ({ className }: { className?: string }) => {
     addFiles(event.dataTransfer.files);
   };
 
-  const uploading = attachments.some((a) => a.status === "uploading");
-  const featured = attachments.findLast((a) => a.status !== "error") ?? attachments.at(-1);
+  const featured = attachments.findLast((a) => a.error === undefined) ?? attachments.at(-1);
 
   const handleSubmit = form.handleSubmit(async (values) => {
     try {
-      const uploaded = attachments.flatMap((a) =>
-        a.status === "done" && a.url !== undefined && a.url !== "" ? [a.url] : [],
+      const kept = attachments.filter((a) => a.error === undefined);
+      const references = splitLines(values.references);
+
+      const { id, uploads } = await prepare.mutateAsync({
+        files: kept.map((a) => ({ name: a.storedName, size: a.file.size })),
+      });
+
+      await Promise.all(
+        uploads.map(async (upload) => {
+          const attachment = kept.find((a) => a.storedName === upload.name);
+
+          if (attachment) {
+            await uploadFile(upload, attachment.file);
+          }
+        }),
       );
 
-      const references = splitLines(values.references);
-      const result = await create.mutateAsync({ ...values, attachments: uploaded, references });
+      const saved = await create.mutateAsync({
+        credit: filesRequest ? values.credit : undefined,
+        description: values.description,
+        files: kept.map((a) => a.storedName),
+        id,
+        name: values.name,
+        references,
+        website: values.website,
+      });
+
       setFiled({
-        ...result,
         art: getRandomReceiptArt(),
-        attachments: uploaded.length,
+        attachments: kept.length,
         filedAt: formatToday(),
+        id,
         links: references.length,
         name: values.name,
+        saved:
+          saved.savedTo === "account"
+            ? { to: "account" }
+            : { issueUrl: saved.issueUrl, to: "github" },
       });
     } catch (error) {
       form.setError("root", {
@@ -416,14 +419,11 @@ export const RequestForm = ({ className }: { className?: string }) => {
                     key={attachment.id}
                     className={cn(
                       "group/thumb relative size-14 overflow-hidden rounded-md border",
-                      attachment.status === "error" && "border-destructive opacity-60",
+                      attachment.error !== undefined && "border-destructive opacity-60",
                     )}
                     title={attachment.error ?? attachment.name}
                   >
                     <AttachmentMedia attachment={attachment} />
-                    {attachment.status === "uploading" && (
-                      <span className="bg-background/60 absolute inset-0 animate-pulse" />
-                    )}
                     <button
                       type="button"
                       aria-label={`Remove ${attachment.name}`}
@@ -438,9 +438,9 @@ export const RequestForm = ({ className }: { className?: string }) => {
                 ))}
               </ul>
             )}
-            {attachments.some((a) => a.status === "error") && (
+            {attachments.some((a) => a.error !== undefined) && (
               <p className="text-destructive text-xs">
-                {attachments.find((a) => a.status === "error")?.error}
+                {attachments.find((a) => a.error !== undefined)?.error}
               </p>
             )}
           </div>
@@ -449,7 +449,7 @@ export const RequestForm = ({ className }: { className?: string }) => {
             register={register}
             errors={errors}
             isSubmitting={isSubmitting}
-            uploading={uploading}
+            filesRequest={filesRequest}
           />
         </motion.form>
       )}

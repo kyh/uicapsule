@@ -22,7 +22,12 @@ const configSchema = z.object({
   BETTER_AUTH_SECRET: optionalText,
   BETTER_AUTH_URL: origin,
 
+  BLOB_READ_WRITE_TOKEN: optionalText,
+
   GITHUB_ISSUES_TOKEN: optionalText,
+
+  NEXT_PUBLIC_ASSETS_URL: origin,
+  NEXT_PUBLIC_PREVIEW_URL: origin,
 
   RESEND_API_KEY: optionalText,
 });

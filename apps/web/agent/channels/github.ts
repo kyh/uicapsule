@@ -1,11 +1,11 @@
 import { defaultGitHubAuth, githubChannel } from "eve/channels/github";
 
 import {
-  buildRequestMessage,
+  buildIssueMessage,
   isOwnerMention,
   isReadyLabel,
   READY_LABEL,
-} from "../lib/request-trigger.ts";
+} from "../lib/github-trigger.ts";
 
 export default githubChannel({
   onComment: (ctx, comment) =>
@@ -26,7 +26,7 @@ export default githubChannel({
     })
       ? {
           auth: defaultGitHubAuth(ctx),
-          context: [buildRequestMessage(issue.issueNumber)],
+          context: [buildIssueMessage(issue.issueNumber)],
           title: `Build #${issue.issueNumber} (${READY_LABEL})`,
         }
       : null,

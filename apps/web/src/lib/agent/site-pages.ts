@@ -214,7 +214,7 @@ export const contactPage: ProsePage = {
 };
 
 const PRIVACY_DATE = "November 29, 2026";
-const TERMS_DATE = "October 3, 2026";
+const TERMS_DATE = "November 29, 2026";
 
 const EMAIL = `[${siteConfig.email}](mailto:${siteConfig.email})`;
 
@@ -250,9 +250,9 @@ const privacySections: ProseBlock[] = [
   ),
   bullets(
     "**Contact data**, such as your email address and, if you give it, your name.",
-    '**Profile data**, such as the email address you use to establish an online account on the Service, and your display name, which the sign-up form sets to the part of your email address before the "@". You sign in with a one-time code we email you; there is no password.',
+    '**Profile data**, such as the email address you use to establish an online account on the Service, your display name, which the sign-up form sets to the part of your email address before the "@", and the username you choose when you first publish a component. You sign in with a one-time code we email you; there is no password.',
     "**Communications data** based on our exchanges with you, including when you contact us by email.",
-    "**User-generated content and input data**, such as the component requests you file through the Service: the name of the component, a description of what it does, links to where you saw it, the name and link you give for credit, and any images or videos you attach, as well as associated metadata. Metadata includes information on how, when, where and by whom a piece of content was collected and how that content has been formatted or edited. Metadata also includes information that users can add or can have added to their content, such as keywords, geographical or location information, and other similar data. Files you attach are uploaded as you provide them, with their file names and any metadata they contain, as soon as you add them to the form, even if you do not go on to file the request. If you file a request with our browser extension, it also includes the address of the page you captured it from, a screenshot of the area or element you selected, with any arrows, drawings or notes you add on top, and, when you pick an element, a CSS selector that locates it and, unless you turn it off, its HTML. When the element is a video, the extension attaches a copy of the video file, or a recording of a few seconds of it, as one of your files, unless you turn that off. The extension reads a page only after you start a capture on it (from its toolbar button, a keyboard shortcut or the right-click menu), and only the tab you start it in.",
+    "**User-generated content and input data**, such as the component requests you file and the ideas you save through the Service: the name of the component, a description of what it does, links to where you saw it, the name and link you give for credit, and any images or videos you attach, as well as associated metadata. Metadata includes information on how, when, where and by whom a piece of content was collected and how that content has been formatted or edited. Metadata also includes information that users can add or can have added to their content, such as keywords, geographical or location information, and other similar data. Files you attach are uploaded, with any metadata they contain, when you send the form or save with the extension. If you publish a component to your account, it includes the component's name, slug, description and tags, the built and source files you upload for it, when you published it, and whether you made it public. When you file a request without signing in, we also keep a hash of your IP address, keyed with a secret only we hold, and a count, for the rest of that hour, to limit how many requests one address can file. If you allow an app, such as an AI agent, to act for you (to publish components, or to save, read, build and delete your ideas), it also includes that you allowed it, the name and addresses the app registered with us, and the tokens we issue to it. If you save with our browser extension, signed in or not, it includes the name and notes you give it, the address of the page you captured it from, a screenshot of the area or element you selected, with any arrows, drawings or notes you add on top, and, when you pick an element, a CSS selector that locates it and, unless you turn it off, its HTML. When the element is a video, the extension attaches a copy of the video file, or a recording of a few seconds of it, as one of your files, unless you turn that off. The extension reads a page only after you start a capture on it (from its toolbar button, a keyboard shortcut or the right-click menu), and only the tab you start it in.",
     "**Other data** not specifically listed here, which we will use as described in this Privacy Policy or as otherwise disclosed at the time of collection.",
   ),
   p(
@@ -273,7 +273,7 @@ const privacySections: ProseBlock[] = [
     `For more information concerning our automatic collection of data, please see the ${anchorTo(privacySection.tracking)} section below.`,
   ),
   p(
-    "**Data about others.** The links and files in a component request may identify other people, such as the designer of an interaction you saw. Please do not share other people's personal information with us, beyond links to work they have published, unless you have their permission to do so.",
+    "**Data about others.** The links and files in a request or an idea may identify other people, such as the designer of an interaction you saw. Please do not share other people's personal information with us, beyond links to work they have published, unless you have their permission to do so.",
   ),
 
   h2(privacySection.tracking),
@@ -282,7 +282,7 @@ const privacySections: ProseBlock[] = [
   ),
   bullets(
     "**Essential.** If you sign in, we set a first-party cookie that keeps you signed in. Sessions are cookie-based; the cookie exists to keep you signed in and does nothing else. If you block or delete it, you are signed out and cannot sign in, but every other part of the Service still works.",
-    "**Functionality / performance.** If you pick a light, dark or system theme, your choice is kept in your browser's local storage, a form of browser web storage that we set as a first party. It never leaves your device. If you clear it, the Service follows your device's theme. Our browser extension keeps the address of the Service it files requests with, the name and link you give for credit, and whether to attach videos and include HTML, in the extension's own storage on your device, so you do not have to type them again.",
+    "**Functionality / performance.** If you pick a light, dark or system theme, your choice is kept in your browser's local storage, a form of browser web storage that we set as a first party. It never leaves your device. If you clear it, the Service follows your device's theme. Our browser extension keeps the address of the Service it saves to, and whether to attach videos and include HTML, in the extension's own storage on your device. To know which account to save to, it sends the sign-in cookie the Service set when you signed in on the Service; it never reads or stores that cookie itself.",
     "**Analytics.** We use Vercel Web Analytics, provided by Vercel, to record page views for aggregate statistics. It is served from the Service's own domain, sets no cookies and builds no cross-site profile of you: Vercel identifies a visitor by a hash created from the incoming request rather than by a cookie, and discards it after 24 hours (see [Vercel's Web Analytics privacy documentation](https://vercel.com/docs/analytics/privacy-policy)). When an AI agent searches for or looks up a component through our MCP server, we record the search text, or the component looked up, as a Vercel Web Analytics event too. A content blocker can block Vercel Web Analytics without affecting the Service.",
   ),
   p(
@@ -295,7 +295,7 @@ const privacySections: ProseBlock[] = [
     "**Camera.** One component preview can use your camera, if you allow it in your browser, to count your arm movements. The video is processed on your device and is not sent to us or to anyone else.",
   ),
   p(
-    '**Chat and other artificial intelligence ("AI") technologies**, such as those provided by Anthropic, that we use to build the components you request through the Service. Anthropic and other third parties may access and use the contents of your component requests, including their text, links, credit and attached files, to facilitate the provision of the Service.',
+    '**Chat and other artificial intelligence ("AI") technologies**, such as those provided by Anthropic, that we use to build components from the requests we pick up and the ideas you ask our agent to build into your account. Anthropic and other third parties may access and use the contents of those requests and ideas, including their text, links, credit, page address, HTML and attached files, to facilitate the provision of the Service.',
   ),
   p(
     `For information concerning your choices with respect to the use of tracking technologies, see the ${anchorTo(privacySection.choices)} section below.`,
@@ -311,6 +311,8 @@ const privacySections: ProseBlock[] = [
     "enable security features of the Service;",
     "establish and maintain your user profile on the Service;",
     "publish the component requests you file as public issues in our GitHub repository, build the components you request, and credit you on them as you ask;",
+    "keep the ideas you save to your account, give them to you and to the apps you allow to read them, and build them into your account with our agent when you ask;",
+    "show the components you make public at your username's address;",
     "communicate with you about the Service, including by sending sign-in codes, Service-related announcements and updates, and support and administrative messages; and",
     "provide support for the Service, and respond to your requests, questions and feedback.",
   ),
@@ -347,11 +349,13 @@ const privacySections: ProseBlock[] = [
   ),
   p("Specifically:"),
   bullets(
-    "Your account, including its display name and email address, is kept until you ask us to delete it. Deleting it removes it along with everything attached to it, including its sessions.",
+    "Your account, including its display name, username and email address, is kept until you delete it, or ask us to. Deleting it removes it along with everything attached to it, including its sessions, the apps you allowed to act for you, the components you published and the ideas you saved, and we delete their files from storage.",
+    "A component you publish stays public, with its files, until you or we remove it or your account is deleted. Files you upload for a version you never publish may be deleted at any time.",
+    "An idea you save while signed in, with the browser extension, the form or an app you allow, is private to your account: only you, and the apps you allow to act for you, can list or read it. Its files are stored at long, random addresses that are not password-protected, so anyone you give such an address to can open the file. An idea stays until you, or an app you allow, delete it, or until your account is deleted. A component you publish is private until you make it public: until then, only you and anyone you give its preview link to can open it.",
     "Each session record, including the IP address and user agent the session was created from, is deleted when you sign out or when your account is deleted.",
     "A sign-in code expires five minutes after it is sent and works only once.",
     "Rate-limit counters for the sign-in, sign-up and other account endpoints are keyed by IP address. Each expires after a window of at most one minute, and expired counters are deleted as those endpoints continue to be used.",
-    "Component requests stay public on GitHub until they are edited or deleted. If we build a component from your request, the credit you gave stays on its page while the component is published, and remains in the history of our public repository.",
+    "A component request you file without signing in is published as a public issue in our GitHub repository, with its files, and stays there until it is edited or deleted. The files you upload with it pass through our Vercel Blob store and are deleted from there once the issue is filed. If we build a component from your request, the credit you gave stays on its page while the component is published, and remains in the history of our public repository.",
     "Vercel keeps short-lived request logs, including IP addresses and user agents, and discards the hash that identifies a visitor to Vercel Web Analytics after 24 hours.",
     "Your theme preference stays in your browser until you clear it.",
     "We never receive the video a camera-based preview processes.",
@@ -369,17 +373,17 @@ const privacySections: ProseBlock[] = [
       {
         href: "https://vercel.com/legal/privacy-notice",
         label: "Vercel",
-        text: "hosts the Service and keeps its request logs, provides Vercel Web Analytics, runs the Vercel Blob store that serves component covers and other media, and runs the agent that builds an accepted request, which reads the request's text, links, credit and attached files and passes them through Vercel AI Gateway to Anthropic",
+        text: "hosts the Service and keeps its request logs, provides Vercel Web Analytics, runs the Vercel Blob store that serves component covers, other media, the files of components you publish and of ideas you save, and briefly the files of a request until it is filed, and runs the agent that builds a request we pick up or an idea you ask it to build, which reads its text, links, credit, page address, HTML and files and passes them through Vercel AI Gateway to Anthropic",
       },
       {
         href: "https://turso.tech/privacy-policy",
         label: "Turso",
-        text: "hosts the database behind accounts",
+        text: "hosts the database behind accounts, the components published to them, the ideas saved to them, and the hourly counts that limit anonymous requests",
       },
       {
         href: "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
         label: "GitHub",
-        text: "publishes component requests as issues in our public repository, stores the files attached to them, and hosts our source code",
+        text: "publishes component requests as issues in our public repository, stores the files attached to them, and hosts our source code and the pull requests our agent opens for the components we build from them",
       },
       {
         href: "https://resend.com/legal/privacy-policy",
@@ -407,7 +411,7 @@ const privacySections: ProseBlock[] = [
     "**Business transferees.** We may disclose personal information in the context of actual or prospective business transactions (e.g., investments in UICapsule, financing of UICapsule, or the sale, transfer or merger of all or part of UICapsule or its assets). For example, we may need to share certain personal information with prospective counterparties and their advisers. We may also disclose your personal information to an acquirer, successor, or assignee of UICapsule as part of any merger, acquisition, sale of assets, or similar transaction, and/or in the event of an insolvency, bankruptcy, or receivership in which personal information is transferred to one or more third parties as one of our business assets.",
   ),
   p(
-    "**Other users and the public.** Your user-generated content and input data is visible to other users of the Service and the public. The component requests you file, including the files you attach and the name and link you give for credit, are published as public issues in our GitHub repository, and if we build a component from your request, its page shows that name and link and, where the link is a GitHub profile, your GitHub profile picture. This information can be seen, collected and used by others, including being cached, copied, screen captured or stored elsewhere by others (e.g., search engines), and we are not responsible for any such use of this information. Your account information is never shown to other users.",
+    "**Other users and the public.** Your user-generated content and input data is visible to other users of the Service and the public. The component requests you file, including the files you attach and the name and link you give for credit, are published as public issues in our GitHub repository, and if we build a component from your request, its page shows that name and link and, where the link is a GitHub profile, your GitHub profile picture. This information can be seen, collected and used by others, including being cached, copied, screen captured or stored elsewhere by others (e.g., search engines), and we are not responsible for any such use of this information. A component you publish is private until you make it public. Once public, its name, description, tags, files and source are public at an address that contains your username and are listed on your profile there. Apart from that username, your account information is never shown to other users, and neither are the ideas you save to your account.",
   ),
 
   h2(privacySection.choices),
@@ -415,7 +419,7 @@ const privacySections: ProseBlock[] = [
     "In this section, we describe the rights and choices available to all users. Users who are located in certain U.S. states and Europe can find additional information about their rights below.",
   ),
   p(
-    `**Access or update your information.** If you have registered for an account with us through the Service, you may review the display name and email address on it by logging into the account and opening the profile menu. To update anything else, email us at ${EMAIL}.`,
+    `**Access or update your information.** If you have registered for an account with us through the Service, you may review the display name, username (if you have set one) and email address on it by logging into the account and opening the profile menu. To update anything else, email us at ${EMAIL}.`,
   ),
   p(
     "**Cookies and other technologies.** Most browsers let you remove or reject cookies. To do this, follow the instructions in your browser settings. Many browsers accept cookies by default until you change your settings. If you set your browser to disable cookies, you will not be able to sign in or stay signed in, but every other part of the Service works without them. You can also clear your browser's local storage to remove your theme preference, and block Vercel Web Analytics with a content blocker without affecting the Service.",
@@ -430,7 +434,7 @@ const privacySections: ProseBlock[] = [
     "**Declining to provide information.** We need to collect personal information to provide certain services. If you do not provide the information we identify as required or mandatory, we may not be able to provide those services.",
   ),
   p(
-    `**Delete your content or close your account.** Accounts cannot be deleted from within the Service. If you wish to close your account, email us at ${EMAIL}, and we will delete it along with its sessions and everything else attached to it. Email us as well to have a component request you filed, or your credit on a component, edited or removed. We can edit or delete the GitHub issue; removing a file you attached may also require a request to GitHub.`,
+    `**Delete your content or close your account.** You can delete your account from its Settings page at any time, which deletes it along with its sessions and everything else attached to it, files included; deleting needs a sign-in from the last day. Settings also lists the apps you allowed to act for you, and disconnecting one stops it at once. If you can't sign in, email us at ${EMAIL} and we will delete it for you. Email us as well to have a component request you filed, or your credit on a component, edited or removed. We can edit or delete the GitHub issue; removing a file you attached may also require a request to GitHub.`,
   ),
 
   h2(privacySection.otherSites),
@@ -787,7 +791,7 @@ export const termsPage: ProsePage = {
 
     h2("1. Accounts"),
     p(
-      `1.1 **Creating an Account.** You may register for an account on the Site, although you do not need one to use any part of it. When you register, you agree to provide accurate and complete information and to keep that information current. You can delete your account at any time by emailing us at ${EMAIL}. We may suspend or terminate your account as described in Section 8.`,
+      `1.1 **Creating an Account.** You may register for an account on the Site. You do not need one to browse, install or download components; you need one only to publish your own or to keep ideas in your account. When you register, you agree to provide accurate and complete information and to keep that information current. You can delete your account at any time from its Settings page, or by emailing us at ${EMAIL}. We may suspend or terminate your account as described in Section 8.`,
     ),
     p(
       "1.2 **Account Security.** You are responsible for keeping your login credentials confidential and for all activity that occurs under your account. If you believe your account has been accessed without your authorization, please notify us immediately. We are not liable for any losses resulting from your failure to keep your credentials secure.",
@@ -813,7 +817,7 @@ export const termsPage: ProsePage = {
       "2.6 **Feedback.** If you share feedback or suggestions about the Site with us, you grant us a perpetual, irrevocable, worldwide, non-exclusive, fully-paid, royalty-free license to use that feedback freely, in any manner and for any purpose, without attribution. Please do not submit any feedback that you consider proprietary or confidential.",
     ),
     p(
-      '2.7 **Your Content.** You can request a component through the Site. A request, including its text, its links, the name and link you give for credit and any files you attach (together, "**Your Content**"), is published as a public issue in our GitHub repository, where anyone can read it, and files you attach are uploaded to GitHub as soon as you add them. You keep any ownership rights you have in Your Content. You grant us a perpetual, irrevocable, worldwide, non-exclusive, fully-paid, royalty-free license to use, reproduce, publish and display Your Content, including on GitHub, to build components based on it, to publish and license those components as we choose, including under the MIT License, and to credit you on them by the name and link you give us. You are responsible for Your Content, and you represent that you have all rights necessary to submit it and to grant this license. Please do not include anything in a request that you want to keep private.',
+      '2.7 **Your Content.** You can request a component through the Site or our browser extension. A request you file without signing in, including its text, its links, the name and link you give for credit and any files you attach (together, "**Your Content**"), is published as a public issue in our GitHub repository, where anyone can read it. You keep any ownership rights you have in Your Content. You grant us a perpetual, irrevocable, worldwide, non-exclusive, fully-paid, royalty-free license to use, reproduce, publish and display Your Content, including on GitHub, to build components based on it, to publish and license those components as we choose, including under the MIT License, and to credit you on them by the name and link you give us. You are responsible for Your Content, and you represent that you have all rights necessary to submit it and to grant this license. Please do not include anything in a request that you want to keep private. If you publish a component to your account, its name, description, files, source and your username are part of Your Content too: once you make it public, they are public at an address containing your username, and you grant us the same license to host, reproduce and display them on the Site, except that we will not publish or license a component you publish as our own. We may remove a published component at any time. An idea you save to your account is not published: you grant us only the rights needed to store it, to give it to you and to the apps you allow to read it, and to build it into your account when you ask our agent to.',
     ),
     p(
       "2.8 **Permitted Uses.** Notwithstanding Section 2.2, you may (a) use the components published in the gallery, including by installing, copying, modifying and distributing their source code, under the license described in Section 2.9; and (b) access the Site with automated tools, such as crawlers, AI agents and the shadcn command-line tool, including through the machine-readable endpoints we publish for that purpose: our shadcn registry, our MCP server, llms.txt, our sitemap and the Markdown version of each page.",
@@ -840,7 +844,7 @@ export const termsPage: ProsePage = {
 
     h2("5. Third-Party Services & Other Users"),
     p(
-      '5.1 **Third-Party Services.** The Site may include links to or integrations with third-party websites or services (collectively, "**Third-Party Services**"), such as GitHub, where component requests are published, and the hosts that component previews load content from. We do not control, endorse, or take responsibility for any Third-Party Services. You use all Third-Party Services at your own risk, and you acknowledge and agree that the applicable third party\'s own terms and privacy practices will apply to such use.',
+      '5.1 **Third-Party Services.** The Site may include links to or integrations with third-party websites or services (collectively, "**Third-Party Services**"), such as GitHub, where we publish our source code and the components we build, and the hosts that component previews load content from. We do not control, endorse, or take responsibility for any Third-Party Services. You use all Third-Party Services at your own risk, and you acknowledge and agree that the applicable third party\'s own terms and privacy practices will apply to such use.',
     ),
     p(
       "5.2 **Other Users.** Your interactions with other users of the Site are solely between you and those users. We are not responsible for any loss or harm resulting from those interactions, and we reserve the right, but have no obligation, to get involved in disputes between users.",
@@ -1062,14 +1066,21 @@ export const mcpGuide: InstallGuide = {
     "Give your coding agent skills for building better UI and a gallery of components to start from. One URL, no API key.",
   faq: [
     {
-      text: `A remote MCP server at \`${mcpServerUrl}\`. It gives a coding agent skills that make its UI work better, and tools that search this gallery and return a component's source to build from.`,
+      text: `A remote MCP server at \`${mcpServerUrl}\`. It gives a coding agent skills that make its UI work better, and tools that search this gallery and return a component's source to build from. With an account, your agent can also publish your own components to it and build what you saved with the browser extension.`,
       title: "What is the UICapsule MCP server?",
     },
     {
       text: "Any client that connects to a remote server over Streamable HTTP. The tools work in all of them. The skills arrive through MCP's skills extension, so they appear only in clients that support it. Clients that render MCP Apps, Claude and ChatGPT among them, also show search results as a gallery you can browse.",
       title: "Which agents work with it?",
     },
-    { text: "Yes. There is no account, no key and no usage limit.", title: "Is it free?" },
+    {
+      text: "Yes. There is no key and no usage limit, and you need an account only to publish your own components.",
+      title: "Is it free?",
+    },
+    {
+      text: "Only when your agent first publishes a component or works with your ideas for you. Your client opens a page where you sign in with a code we email you and allow the agent. Everything else on the server works without an account.",
+      title: "When do I need to sign in?",
+    },
     {
       text: "The search text and the components looked up are recorded as anonymous analytics events, so we can see what people look for. The [Privacy Policy](/privacy) has the details.",
       title: "What does it record?",
@@ -1090,13 +1101,26 @@ export const mcpGuide: InstallGuide = {
       text: "Find a component by what it does or looks like, then get its source, dependencies and the shadcn command that installs it.",
       title: "Start from a component",
     },
+    {
+      names: ["start_publish", "publish_component", "set_component_visibility"],
+      text: "Publish your own component to your account, private until you make it public. Your agent bundles and uploads it after you sign in.",
+      title: "Publish your own",
+    },
+    {
+      names: ["save_idea", "list_ideas", "build_idea"],
+      text: "Save ideas and build them. Your agent reads the screenshot, the page and your notes after you sign in, and publishes the result to your account, or hands it to the UICapsule agent.",
+      title: "Build your ideas",
+    },
   ],
   featuresHeading: "What your agent gets",
   guarantees: [
-    { text: "No account, no API key, nothing to sign in to.", title: "No key" },
     {
-      text: "The server only answers questions. Your agent writes any files, usually by running the shadcn command it gets back.",
-      title: "Read-only",
+      text: "No API key, and no account to search, install or use the skills. Only publishing and ideas ask you to sign in.",
+      title: "No key",
+    },
+    {
+      text: "The gallery tools only answer questions, and your agent writes any files, usually by running the shadcn command it gets back. Publishing writes only to your own account.",
+      title: "Read-only gallery",
     },
     {
       text: `The components are MIT licensed, and the server is [open source](${siteConfig.repository}).`,
@@ -1107,7 +1131,7 @@ export const mcpGuide: InstallGuide = {
       title: "Always current",
     },
   ],
-  guaranteesHeading: "Read-only, no key",
+  guaranteesHeading: "No key to start",
   heading: "The MCP server for building better UI.",
   path: mcpInstallPath,
   prompts: [
@@ -1157,18 +1181,18 @@ export const extensionGuide: InstallGuide = {
   action: { href: extensionSource, kind: "link", label: "Get it on GitHub" },
   actionNote: "It isn't on the Chrome Web Store yet, so for now you load it from source.",
   description:
-    "See an interaction you want built? Select it on any page and file it as a UICapsule component request, with a screenshot and a link back.",
+    "See an interaction you want built? Select it on any page and save it, with a screenshot and a link back: to your own ideas when you're signed in, or as a request to us when you're not.",
   faq: [
     {
-      text: `It becomes a public issue in our [GitHub repository](${siteConfig.repository}/issues?q=label%3Arequest), labelled \`request\`. Requests are triaged by hand, and the ones we accept become components in the gallery, credited to you if you ask.`,
-      title: "Where does a request go?",
+      text: "Signed in, to [your ideas](/ideas), where only you and the agents you allow can see it. Build it there with the UICapsule agent, or connect yours to the [MCP server](/install/mcp) and ask it, like “build my latest UICapsule idea”. Signed out, it's filed as a public request on our GitHub, with the credit you give: if we pick it up, we build it into the gallery.",
+      title: "Where does it go?",
     },
     {
       text: "Chrome, and other Chromium browsers that can load an unpacked extension, such as Edge and Brave.",
       title: "Which browsers does it work in?",
     },
     {
-      text: "Only the tab you start a capture in, and only after you start it from the toolbar, a shortcut or the right-click menu. The [Privacy Policy](/privacy) lists exactly what a request includes.",
+      text: "Only the tab you start a capture in, and only after you start it from the toolbar, a shortcut or the right-click menu. The [Privacy Policy](/privacy) lists exactly what it sends.",
       title: "What pages can it see?",
     },
     {
@@ -1189,8 +1213,8 @@ export const extensionGuide: InstallGuide = {
     },
     {
       names: ["Right-click"],
-      text: "Choose **Request from this image** or **Request from this video** on any image or video.",
-      title: "Request from media",
+      text: "Choose **Save this image** or **Save this video** on any image or video.",
+      title: "Save from media",
     },
     {
       names: ["Video"],
@@ -1201,7 +1225,7 @@ export const extensionGuide: InstallGuide = {
   featuresHeading: "What it does",
   guarantees: [
     {
-      text: "A request is filed only when you press **File request**. Nothing is sent while you look around.",
+      text: "Nothing is saved until you press **Save**. Nothing is sent while you look around.",
       title: "You decide when",
     },
     {
@@ -1209,8 +1233,8 @@ export const extensionGuide: InstallGuide = {
       title: "What it sends",
     },
     {
-      text: "No account needed. Add a name and link in the request if you want credit; the extension remembers them for next time.",
-      title: "No sign-in",
+      text: "Sign in on uicapsule.com with a code we email you to save to your own ideas. The extension uses whichever account you're signed in to there, and keeps no password or token of its own.",
+      title: "Your account",
     },
     {
       text: `Like the rest of the site, the extension is [open source](${extensionSource}).`,
@@ -1218,7 +1242,7 @@ export const extensionGuide: InstallGuide = {
     },
   ],
   guaranteesHeading: "Only what you capture",
-  heading: "Request a component from any page.",
+  heading: "Save a component from any page.",
   path: "/install/extension",
   steps: [
     {
@@ -1260,7 +1284,7 @@ export const installIndexPage: ProsePage = {
       kind: "list",
     },
   ],
-  description: `Ways to bring ${siteConfig.name} into your tools: an MCP server for your coding agent and a browser extension for requests.`,
+  description: `Ways to bring ${siteConfig.name} into your tools: an MCP server for your coding agent and a browser extension for saving ideas.`,
   heading: "Bring UICapsule into your tools.",
   path: "/install",
   sitemapPriority: 0.6,

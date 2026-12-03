@@ -51,7 +51,7 @@ export const renderLlmsTxt = (components: ContentComponentSummary[]) => {
       {
         href: "/install/extension",
         label: "Browser extension",
-        text: "how to install the extension that files component requests from any page",
+        text: "how to install the extension that saves components from any page to your account",
       },
       { href: "/contact", label: "Contact", text: "email and GitHub issues" },
       {

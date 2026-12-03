@@ -33,3 +33,19 @@ export const baseUrlOf = (source: BaseUrlEnv) => {
 
   return source.BETTER_AUTH_URL ?? "http://localhost:3000";
 };
+
+/**
+ * The one origin a deployment mints OAuth tokens and signed URLs for. Unlike `baseUrlOf`, a preview
+ * has to pick one of its hosts: the branch URL, which survives redeploys.
+ */
+export const canonicalOriginOf = (source: BaseUrlEnv) => {
+  if (source.VERCEL_ENV === "production") {
+    return `https://${source.VERCEL_PROJECT_PRODUCTION_URL}`;
+  }
+
+  if (source.VERCEL_ENV === "preview") {
+    return `https://${source.VERCEL_BRANCH_URL ?? source.VERCEL_URL}`;
+  }
+
+  return source.BETTER_AUTH_URL ?? "http://localhost:3000";
+};

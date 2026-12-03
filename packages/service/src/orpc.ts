@@ -26,3 +26,29 @@ export const requireSession = builder
 
     return await next({ context: { session } });
   });
+
+/** For public procedures that act for whoever is signed in, or for nobody. */
+export const optionalSession = builder
+  .$context<ORPCContext>()
+  .middleware(async ({ context, next }) => {
+    const session = await getAuth().api.getSession({ headers: context.headers });
+
+    return await next({ context: { session } });
+  });
+
+/** Pairs with `protectedBase` for admin procedures: an anonymous caller is UNAUTHORIZED, anyone else FORBIDDEN. */
+export const requireAdmin = builder
+  .$context<ORPCContext>()
+  .middleware(async ({ context, next }) => {
+    const session = await getAuth().api.getSession({ headers: context.headers });
+
+    if (!session) {
+      throw new ORPCError("UNAUTHORIZED", { message: "Sign in as an admin" });
+    }
+
+    if (session.user.role !== "admin") {
+      throw new ORPCError("FORBIDDEN", { message: "Admins only" });
+    }
+
+    return await next({ context: { session } });
+  });

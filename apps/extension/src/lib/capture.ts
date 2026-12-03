@@ -1,12 +1,9 @@
-import { ATTACHMENT_MAX_BYTES, ATTACHMENT_TYPES } from "@repo/contract/request/attachment-schema";
+import { IDEA_MAX_FILE_BYTES, ideaFileKind } from "@repo/contract/idea/idea-schema";
 
 import { toImagePixels } from "@repo/inspector/geometry";
 import type { Rect } from "./messages.ts";
 
-const isAttachmentType = (type: string): type is keyof typeof ATTACHMENT_TYPES =>
-  type in ATTACHMENT_TYPES;
-
-const EXTENSION_TYPES = new Map<string, keyof typeof ATTACHMENT_TYPES>([
+const EXTENSION_TYPES = new Map<string, string>([
   ["m4v", "video/mp4"],
   ["mov", "video/quicktime"],
   ["mp4", "video/mp4"],
@@ -50,13 +47,13 @@ export const cropScreenshot = async (dataUrl: string, rect: Rect, viewportWidth:
 
     const png = await canvas.convertToBlob({ type: "image/png" });
 
-    if (png.size <= ATTACHMENT_MAX_BYTES) {
+    if (png.size <= IDEA_MAX_FILE_BYTES) {
       return new File([png], "capture.png", { type: "image/png" });
     }
 
     const webp = await canvas.convertToBlob({ quality: 0.9, type: "image/webp" });
 
-    if (webp.size <= ATTACHMENT_MAX_BYTES) {
+    if (webp.size <= IDEA_MAX_FILE_BYTES) {
       return new File([webp], "capture.webp", { type: "image/webp" });
     }
 
@@ -75,7 +72,7 @@ const fileName = (src: string, type: string) => {
 const typeFor = (src: string, contentType: string | null) => {
   const type = contentType?.split(";")[0]?.trim() ?? "";
 
-  if (isAttachmentType(type)) {
+  if (ideaFileKind(type) !== undefined) {
     return type;
   }
 
@@ -103,9 +100,9 @@ export const downloadVideo = async (src: string) => {
 
   if (
     !response.ok ||
-    !type ||
-    ATTACHMENT_TYPES[type] !== "video" ||
-    length > ATTACHMENT_MAX_BYTES
+    type === undefined ||
+    ideaFileKind(type) !== "video" ||
+    length > IDEA_MAX_FILE_BYTES
   ) {
     controller.abort();
 
@@ -114,7 +111,7 @@ export const downloadVideo = async (src: string) => {
 
   const blob = await response.blob();
 
-  if (blob.size > ATTACHMENT_MAX_BYTES) {
+  if (blob.size > IDEA_MAX_FILE_BYTES) {
     return { ok: false, reason: "The video file is too large." } as const;
   }
 

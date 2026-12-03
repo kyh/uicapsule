@@ -7,12 +7,15 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
   BookCheckIcon,
+  InboxIcon,
   LightbulbIcon,
   LogInIcon,
   LogOutIcon,
   MoonIcon,
   PlugIcon,
   PuzzleIcon,
+  SettingsIcon,
+  ShieldIcon,
   SunIcon,
   SunMoonIcon,
 } from "lucide-react";
@@ -134,7 +137,11 @@ const ProfileMenuItems = ({ user, onSignOut }: { user?: SessionUser; onSignOut: 
       {user && (
         <>
           <div className="flex flex-col px-2 py-1.5 text-sm">
-            <span className="truncate">{user.name}</span>
+            <span className="truncate">
+              {user.username !== undefined && user.username !== null && user.username !== ""
+                ? `@${user.username}`
+                : user.name}
+            </span>
             <span className="text-muted-foreground truncate text-xs">{user.email}</span>
           </div>
           <DropdownMenuSeparator />
@@ -144,10 +151,29 @@ const ProfileMenuItems = ({ user, onSignOut }: { user?: SessionUser; onSignOut: 
         <BookCheckIcon aria-hidden="true" className={menuItemIconClassName} />
         About
       </ProfileLink>
-      <ProfileLink href="/request">
-        <LightbulbIcon aria-hidden="true" className={menuItemIconClassName} />
-        Request
-      </ProfileLink>
+      {user ? (
+        <ProfileLink href="/ideas">
+          <InboxIcon aria-hidden="true" className={menuItemIconClassName} />
+          Your ideas
+        </ProfileLink>
+      ) : null}
+      {user ? (
+        <ProfileLink href="/settings">
+          <SettingsIcon aria-hidden="true" className={menuItemIconClassName} />
+          Settings
+        </ProfileLink>
+      ) : (
+        <ProfileLink href="/request">
+          <LightbulbIcon aria-hidden="true" className={menuItemIconClassName} />
+          Request
+        </ProfileLink>
+      )}
+      {user?.role === "admin" ? (
+        <ProfileLink href="/admin">
+          <ShieldIcon aria-hidden="true" className={menuItemIconClassName} />
+          Admin
+        </ProfileLink>
+      ) : null}
       <ProfileLink href="/install/mcp">
         <PlugIcon aria-hidden="true" className={menuItemIconClassName} />
         Install MCP

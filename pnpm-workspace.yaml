@@ -7,6 +7,9 @@ catalog:
   "@base-ui/react": ^1.9.0
   # In lockstep with better-auth: auth.ts imports its relations-v2 entry directly.
   "@better-auth/drizzle-adapter": ^1.7.27
+  "@better-auth/cimd": 1.7.27
+  "@better-auth/mcp": 1.7.27
+  "@better-auth/oauth-provider": 1.7.27
   "@kyh/tsconfig": ^1.4.0
   "@libsql/client": ^0.18.0
   "@orpc/client": 2.0.0-beta.45
@@ -76,3 +79,8 @@ minimumReleaseAgeExclude:
 ignoredOptionalDependencies:
   - "@mongodb-js/zstd"
   - "node-liblzma"
+
+overrides:
+  # The plugins peer on @better-auth/core ^1.7.27, which would resolve 1.7.28 beside better-auth's
+  # own 1.7.27 and make their plugin types incompatible. Bump in lockstep with better-auth.
+  "@better-auth/core": 1.7.27

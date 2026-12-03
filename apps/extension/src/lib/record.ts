@@ -1,4 +1,4 @@
-import { ATTACHMENT_MAX_BYTES } from "@repo/contract/request/attachment-schema";
+import { IDEA_MAX_FILE_BYTES } from "@repo/contract/idea/idea-schema";
 
 import { encodeBlob } from "./encoding.ts";
 import type { FileResult } from "./messages.ts";
@@ -84,7 +84,7 @@ export const recordVideo = async (video: HTMLVideoElement) => {
     return { ok: false, reason: "The recording came out empty." } satisfies FileResult;
   }
 
-  if (blob.size > ATTACHMENT_MAX_BYTES) {
+  if (blob.size > IDEA_MAX_FILE_BYTES) {
     return { ok: false, reason: "The recording is too large to attach." } satisfies FileResult;
   }
 

@@ -20,7 +20,7 @@ Liveness: `curl -s -o /dev/null -w '%{http_code}' localhost:3000/` → `200`.
 
 ## Login
 
-**There is no seeded user.** Auth exists and works, but nothing in the gallery is gated by it (`user.me` has zero callers, see Decisions). Sign-in is an emailed six-digit code, never a password (better-auth's `emailOTP`: five minutes, three tries), and the same call signs a new address up, so it is idempotent. `pnpm sign-in-code [email]` mints a code straight into the database (`getAuth().api.createVerificationOTP`, default `dev@uicapsule.local`), so nothing needs an inbox:
+**There is no seeded user.** Auth exists and works, but nothing in the gallery is gated by it (`/ideas`, `/settings`, `/admin` and the account procedures are, see Decisions). Sign-in is an emailed six-digit code, never a password (better-auth's `emailOTP`: five minutes, three tries), and the same call signs a new address up, so it is idempotent. `pnpm sign-in-code [email]` mints a code straight into the database (`getAuth().api.createVerificationOTP`, default `dev@uicapsule.local`), so nothing needs an inbox:
 
 ```sh
 curl -s -i -X POST localhost:3000/api/auth/sign-in/email-otp \
@@ -29,7 +29,15 @@ curl -s -i -X POST localhost:3000/api/auth/sign-in/email-otp \
   | grep -iE 'HTTP/|set-cookie'
 ```
 
-A `200` plus a `better-auth.session_token` cookie means you are signed in: hand that cookie to `curl` or agent-browser. In the `/auth/login` form, the code `Continue with email` sends lands in `pnpm dev:web`'s log (no `RESEND_API_KEY` locally). Always print the status line, or a 422/429 looks like "auth is broken": better-auth applies a built-in **3 requests / 10s per IP** to any `/sign-in*`, `/sign-up*`, `/change-password*` or `/change-email*` path, which overrides the configured `window: 60, max: 10` (that governs the other `/api/auth/*` routes), and `emailOTP` adds its own 3 per 60s on sending and checking codes.
+A `200` plus a `better-auth.session_token` cookie means you are signed in: hand that cookie to `curl` or agent-browser. The response's `set-auth-token` header is the bearer token `pnpm publish:component` reads from `UICAPSULE_TOKEN`; publishing also needs a username, which `--username` sets once (or `POST /api/auth/update-user` `{"username":"dev"}`). `pnpm set-role <email> admin` makes an account the admin. In the `/auth/login` form, the code `Continue with email` sends lands in `pnpm dev:web`'s log (no `RESEND_API_KEY` locally). Always print the status line, or a 422/429 looks like "auth is broken": better-auth applies a built-in **3 requests / 10s per IP** to any `/sign-in*`, `/sign-up*`, `/change-password*` or `/change-email*` path, which overrides the configured `window: 60, max: 10` (that governs the other `/api/auth/*` routes), and `emailOTP` adds its own 3 per 60s on sending and checking codes.
+
+**Testing MCP publishing (the account tools on `/mcp`) needs an OAuth token, not a session.** Register a client, then run authorization code + PKCE with the session cookie:
+
+1. `POST /api/auth/oauth2/register` with `{"client_name":"Test","redirect_uris":["http://127.0.0.1:33418/callback"],"token_endpoint_auth_method":"none"}` → `client_id`.
+2. `GET /api/auth/oauth2/authorize?response_type=code&client_id=…&redirect_uri=…&code_challenge=…&code_challenge_method=S256&scope=openid%20offline_access&resource=http://localhost:3000/mcp` with the cookie. A first grant lands on `/auth/consent?…&sig=…`; `POST /api/auth/oauth2/consent` `{"accept":true,"oauth_query":"<that query string>"}` returns `{url}` with the `code`.
+3. `POST /api/auth/oauth2/token` (form: `grant_type=authorization_code`, `code`, `code_verifier`, `client_id`, `redirect_uri`, `resource`) → a JWT `access_token`; send it as `Authorization: Bearer`.
+
+`resource` must be exactly `MCP_RESOURCE`, or the token's audience won't verify. The upload URLs the tools return point at `/api/upload` and write to the real Blob store named by `BLOB_READ_WRITE_TOKEN`; to stay offline, point `VERCEL_BLOB_API_URL` at a local stand-in.
 
 Codes go out through Resend once `RESEND_API_KEY` and `AUTH_EMAIL_FROM` (a verified sender) are both set. Without both, outside production the mail, code included, goes to the server log; in production nothing is sent or logged, the first use of auth warns once, and sending a code is refused with `EMAIL_DISABLED` (`packages/service/src/auth/sign-in-code-email.ts`). Only `sign-in` codes are sent, so no password or verification flow is reachable. A code's sign-in checks the request's origin in the auth hook: better-auth checks it only when a code is asked for, so a foreign page holding a code could otherwise sign its visitor in.
 
@@ -122,11 +130,11 @@ skills/          # The skills /mcp and the plugin zip ship (skills-lock.json pin
 
 ### Contract-first API
 
-`@repo/contract` is the single source of truth, and client-safe: a feature's zod inputs and the constants clients share live in `<f>-schema.ts` (`request/` adds `attachment-schema.ts`, the upload limits the form and `/api/request/attachments` both read), its procedures in `<f>-contract.ts` on `publicBase` / `protectedBase` from `base.ts`, registered in `src/index.ts`. Both bases are plain `oc`, since no procedure declares errors or meta. An output with no zod schema is `.output(type<T>())`, `T` written in the contract: compile-time only.
+`@repo/contract` is the single source of truth, and client-safe: a feature's zod inputs and the constants clients share live in `<f>-schema.ts` (`idea/idea-schema.ts` holds the upload limits the form, the extension and the service all read), its procedures in `<f>-contract.ts` on `publicBase` / `protectedBase` from `base.ts`, registered in `src/index.ts`. Both bases are plain `oc`, since no procedure declares errors or meta. An output with no zod schema is `.output(type<T>())`, `T` written in the contract: compile-time only.
 
-`@repo/service` implements it with `os = implement(contract)`. Protected: `const authed = os.<f>.use(requireSession); export const <f>Router = { <proc>: authed.<proc>.handler(...) }` (see `user-router.ts`); public procedures implement `os.<f>.<proc>` directly (see `request-router.ts`). Mount in `root-router.ts`; `os.router` fails to compile if a procedure is missing or mistyped. Implementer-level `.use` runs before input validation (anonymous → UNAUTHORIZED); procedure-level `.use` runs after. Feature routers stay plain objects: `os.<f>.router()` re-applies implementer middleware, so it would run twice. `requireSession` looks the session up itself, so `createORPCContext` carries only headers and public procedures never touch the database.
+`@repo/service` implements it with `os = implement(contract)`. Protected: `const authed = os.<f>.use(requireSession); export const <f>Router = { <proc>: authed.<proc>.handler(...) }` (see `user-router.ts`); procedures open to anyone use `os.<f>.use(optionalSession)` (see `idea-router.ts`). Mount in `root-router.ts`; `os.router` fails to compile if a procedure is missing or mistyped. Implementer-level `.use` runs before input validation (anonymous → UNAUTHORIZED); procedure-level `.use` runs after. Feature routers stay plain objects: `os.<f>.router()` re-applies implementer middleware, so it would run twice. `requireSession` looks the session up itself, so `createORPCContext` carries only headers. `@repo/service` never imports Next.
 
-Clients type against `ContractClient` / `RouterInputs` / `RouterOutputs` and import schemas from `@repo/contract`; only server code (the route handlers under `apps/web/src/app/api`, and the request builder's tools) imports `@repo/service`, and only `@repo/service` imports `@repo/db`. Auth is `getAuth()` and the database `getDb()`, both built on first use, never a module-level instance.
+Clients type against `ContractClient` / `RouterInputs` / `RouterOutputs` and import schemas from `@repo/contract`; only server code (the route handlers under `apps/web/src/app/api`, `mcp`, `.well-known` and `preview-frame/u/[user]/[slug]`, the `u/` pages, and the request builder's tools) imports `@repo/service`, and only `@repo/service` imports `@repo/db`. Auth is `getAuth()` and the database `getDb()`, both built on first use, never a module-level instance.
 
 ## Rules that matter
 
@@ -146,7 +154,8 @@ Clients type against `ContractClient` / `RouterInputs` / `RouterOutputs` and imp
 
 ## Decisions (do not re-litigate)
 
-- **auth + oRPC are kept.** oRPC serves two procedures: `request.create`, called by the `/request` form, and `user.me`, with zero callers, deliberately retained with auth for a future feature. Make them correct; don't propose deleting them.
+- **auth + oRPC are kept.** oRPC serves `idea.*`, called by the `/request` form, `/ideas` and the browser extension (with `user.me`), `component.*`, called by `/ideas` and `pnpm publish:component`, `user.*`, called by `/settings`, and `admin.*`, called by `/admin`. Make them correct; don't propose deleting them.
+- **Where an idea goes depends on who saves it.** One client flow (`idea.prepare` → `PUT` → `idea.create`) everywhere; the server routes it. A signed-in user's idea is kept in their account (the database) and builds into their account. A visitor's or an admin's is filed as a `request` issue on the repo (its files copied into GitHub's attachment store, the Blob uploads deleted), and the `ready` label builds it into a PR. Admin ideas are never in the database. Gallery components live only in the repo: there is no featuring of user components.
 - **Assets live in the `uicapsule-assets` Vercel Blob store.** Covers, illustrations, share stills and the home og video resolve against `NEXT_PUBLIC_ASSETS_URL`; `meta.json`, `cover-media.json` and `home-media.json` store bucket keys, never URLs. Nothing media goes in `apps/web/public`.
 - **Vercel builds on every push, deliberately. Do not add build-skipping.** Both Vercel's "Skip unaffected projects" and an Ignored Build Step / `turbo-ignore` are disabled on the project. Every skip mechanism decides "affected" from the _workspace dependency graph_, and `apps/web` intentionally never depends on `content/*` by name, so they classify every content-only commit as unaffected and silently cancel the deploy. Builds run ~44s, so skipping saves little. If this repo ever gains a second Vercel project, revisit; until then, always build.
 - **`turbo.json` declares `globalDependencies: ["content/**", "skills/**", ".claude/skills/**"]`. Do not remove any.** Same root cause: `apps/web` reads `content/*` (and `/mcp` the served skills) from the filesystem and never imports them, so they are absent from turbo's build-input graph. Without the line a content-only commit is a `FULL TURBO` cache hit that serves the _previous_ build, which hides content edits and, when a content source file was deleted or renamed, fails the Vercel deploy with `ENOENT` on the stale file in the cached Next.js trace.
@@ -175,6 +184,9 @@ pnpm db:push          # Push the Drizzle schema to the local database
 pnpm db:push-remote   # Production Turso: prints the plan, asks for a typed yes. Never from an agent
 pnpm -F @repo/db push:check   # Fail unless a second push would change nothing
 pnpm sign-in-code     # Print a fresh sign-in code for dev@uicapsule.local (or the email given)
+pnpm set-role <email> admin  # Make an account the admin (:remote for production)
+pnpm delete-account <email>  # Delete an account by email request (users self-serve in /settings; :remote for production)
+pnpm publish:component <dir> --slug <s> --name <n>  # Build <dir>/preview.tsx to the plain-ESM contract and publish it (UICAPSULE_TOKEN, UICAPSULE_URL; --username once; --out to only build)
 
 pnpm new:content <slug>  # Scaffold content/<slug> (--design-system for the template)
 pnpm check:content    # Fail if any content/<slug> is not a loadable component
@@ -192,6 +204,6 @@ cd packages/ui && pnpm dlx shadcn@latest add <component>
 - `apps/{web,extension,openai-plugin}` · `packages/{contract,service,db,ui,inspector,mcp-app}` · `content/<slug>/`
 - `.agents/skills/practices-*` — the upstream practice behind each convention, with its link
 - `apps/web/AGENTS.md` (content architecture, request builder, agent surfaces), `apps/extension/AGENTS.md`, `content/AGENTS.md` (authoring rules, curation philosophy) — what only matters inside that directory
-- `.claude/skills/{build-content,cover-video,build-requests}` — the content lifecycles: idea → scaffold → build → record → PR, and draining `ready`-labelled request issues
+- `.claude/skills/{build-content,cover-video,build-ideas}` — the content lifecycles: idea → scaffold → build → record → PR, and building one request (a `ready` issue, or a user's idea)
 - `packages/service/src/auth/auth.ts` — auth config · `packages/service/src/env.ts` — server env · `packages/db/src/drizzle-schema-auth.ts` — the tables
 - `scripts/{new-content,check-content,build-previews}.ts` — the content tools · `plans/component-roadmap.md` — the component backlog

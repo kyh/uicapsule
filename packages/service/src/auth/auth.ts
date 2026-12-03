@@ -1,22 +1,32 @@
 import "server-only";
+import { handleSchema } from "@repo/contract/component/component-schema";
 import { getDb } from "@repo/db/drizzle-client";
 import type { Db } from "@repo/db/drizzle-client";
 import { betterAuth } from "better-auth";
 import type { BetterAuthOptions } from "better-auth";
 // WARNING: keep the relations-v2 entry; the default adapter reads db._.fullSchema, which drizzle 1.0 removed.
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
-import { emailOTP } from "better-auth/plugins";
+import { admin, bearer, emailOTP, jwt, username } from "better-auth/plugins";
+import { cimd } from "@better-auth/cimd";
+import { fetchClientMetadataResource } from "@better-auth/cimd/node";
+import { mcp } from "@better-auth/mcp";
 
+import { deleteAccountFiles } from "../account/account-files.ts";
 import { env } from "../env.ts";
 import type { Env } from "../env.ts";
-import { baseUrlOf } from "./base-url.ts";
+import { baseUrlOf, canonicalOriginOf } from "./base-url.ts";
 import { clientIpOptionsOf } from "./client-ip.ts";
+import { lockUsername, usernameFieldSchema } from "./username-lock.ts";
 import {
   SIGN_IN_CODE_OFF_WARNING,
   guardSignInCodes,
   signInCodeModeOf,
   signInCodeSenderOf,
 } from "./sign-in-code-email.ts";
+
+const authIssuerOf = (source: Env) => `${canonicalOriginOf(source)}/api/auth`;
+
+const mcpResourceOf = (source: Env) => `${canonicalOriginOf(source)}/mcp`;
 
 /** better-auth's options for an environment, apart from the database, which `createAuth` adds. */
 export const authOptionsOf = (source: Env) => {
@@ -25,8 +35,51 @@ export const authOptionsOf = (source: Env) => {
   return {
     advanced: { ipAddress: clientIpOptionsOf(source) },
     baseURL: baseUrlOf(source),
+    databaseHooks: {
+      user: {
+        delete: {
+          before: async (deleted) => {
+            await deleteAccountFiles(deleted.id);
+          },
+        },
+        update: {
+          before: async (changes, ctx) => {
+            const requested = usernameFieldSchema.safeParse(changes).data?.username;
+            const userId = ctx?.context.session?.user.id;
+
+            if (requested === undefined || userId === undefined) {
+              return;
+            }
+
+            const current = await ctx?.context.internalAdapter.findUserById(userId);
+            lockUsername(requested, usernameFieldSchema.safeParse(current).data?.username);
+          },
+        },
+      },
+    },
+    disabledPaths: ["/token"],
     hooks: { before: guardSignInCodes(signInCodeMode) },
-    plugins: [emailOTP({ sendVerificationOTP: signInCodeSenderOf(signInCodeMode, source) })],
+    plugins: [
+      emailOTP({ sendVerificationOTP: signInCodeSenderOf(signInCodeMode, source) }),
+      admin(),
+      bearer(),
+      jwt({ disableSettingJwtHeader: true, jwt: { issuer: authIssuerOf(source) } }),
+      mcp({
+        allowDynamicClientRegistration: true,
+        allowUnauthenticatedClientRegistration: true,
+        clientRegistrationDefaultApplicationType: "infer",
+        consentPage: "/auth/consent",
+        loginPage: "/auth/login",
+        resource: mcpResourceOf(source),
+      }),
+      cimd({ fetchClientMetadataResource, metadataProfile: "mcp-2026-07-28" }),
+      username({
+        displayUsername: false,
+        maxUsernameLength: 39,
+        minUsernameLength: 3,
+        usernameValidator: (value) => handleSchema.safeParse(value).success,
+      }),
+    ],
     rateLimit: {
       enabled: true,
       max: 10,
@@ -34,6 +87,7 @@ export const authOptionsOf = (source: Env) => {
       window: 60,
     },
     secret: source.BETTER_AUTH_SECRET,
+    user: { deleteUser: { enabled: true } },
   } satisfies BetterAuthOptions;
 };
 
@@ -62,3 +116,12 @@ export const getAuth = () => {
 
   return instance;
 };
+
+/** The one origin OAuth tokens and signed upload URLs are minted for. */
+export const canonicalOrigin = () => canonicalOriginOf(env);
+
+/** The issuer of every JWT, pinned so a token minted through any of a deployment's hosts verifies. */
+export const AUTH_ISSUER = authIssuerOf(env);
+
+/** The MCP server: the protected resource every MCP access token is bound to, for publishing. */
+export const MCP_RESOURCE = mcpResourceOf(env);

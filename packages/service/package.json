@@ -6,21 +6,38 @@
   "exports": {
     ".": "./src/index.ts",
     "./auth": "./src/auth/auth.ts",
-    "./request/github-attachment": "./src/request/github-attachment.ts",
-    "./request/github-upload": "./src/request/github-upload.ts"
+    "./build/agent-build": "./src/build/agent-build.ts",
+    "./idea/idea-service": "./src/idea/idea-service.ts",
+    "./github/github-upload": "./src/github/github-upload.ts",
+    "./storage/upload": "./src/storage/upload.ts",
+    "./component/component-publish": "./src/component/component-publish.ts",
+    "./component/component-store": "./src/component/component-store.ts",
+    "./component/preview-key": "./src/component/preview-key.ts",
+    "./component/component-showcase": "./src/component/component-showcase.ts",
+    "./user/account-store": "./src/user/account-store.ts"
   },
   "scripts": {
     "clean": "git clean -xdf .cache .turbo node_modules",
+    "delete-account": "dotenv -e ../../.env -- node --conditions=react-server src/delete-account.ts",
+    "delete-account:remote": "dotenv -e ../../.env.production.local -- node --conditions=react-server src/delete-account.ts",
+    "set-role": "dotenv -e ../../.env -- node --conditions=react-server src/set-role.ts",
+    "set-role:remote": "dotenv -e ../../.env.production.local -- node --conditions=react-server src/set-role.ts",
     "sign-in-code": "dotenv -e ../../.env -- node --conditions=react-server src/sign-in-code.ts",
     "test": "TEST_TURSO_DATABASE_URL=file:../../packages/db/test.db TURSO_DATABASE_URL=file:../../packages/db/test.db TURSO_AUTH_TOKEN= node --conditions=react-server --test --test-concurrency=1 'src/**/*.test.ts'",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@better-auth/cimd": "catalog:",
     "@better-auth/drizzle-adapter": "catalog:",
+    "@better-auth/mcp": "catalog:",
+    "@better-auth/oauth-provider": "catalog:",
     "@orpc/server": "catalog:",
     "@repo/contract": "workspace:^",
     "@repo/db": "workspace:^",
+    "@vercel/blob": "^2.9.0",
+    "@vercel/oidc": "^3.8.10",
     "better-auth": "catalog:",
+    "drizzle-orm": "catalog:",
     "server-only": "^0.0.1",
     "zod": "catalog:"
   },
@@ -28,7 +45,6 @@
     "@kyh/tsconfig": "catalog:",
     "@libsql/client": "catalog:",
     "@types/node": "catalog:",
-    "drizzle-orm": "catalog:",
     "drizzle-seed": "catalog:",
     "typescript": "catalog:"
   }

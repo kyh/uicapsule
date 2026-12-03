@@ -1,4 +1,4 @@
-import { captureSchema } from "@repo/contract/request/request-schema";
+import { ideaSourceSchema } from "@repo/contract/idea/idea-schema";
 import { z } from "zod";
 
 const rectSchema = z.object({
@@ -21,11 +21,11 @@ const encodedSchema = z.object({
 export type Encoded = z.infer<typeof encodedSchema>;
 
 const draftSchema = z.object({
-  capture: captureSchema,
-  credit: z.object({ name: z.string(), url: z.string() }),
+  credit: z.object({ name: z.string(), url: z.string() }).optional(),
   description: z.string(),
   name: z.string(),
   references: z.array(z.string()),
+  source: ideaSourceSchema,
 });
 
 export type Draft = z.infer<typeof draftSchema>;
@@ -34,7 +34,8 @@ export type Draft = z.infer<typeof draftSchema>;
 export const workerRequestSchema = z.discriminatedUnion("type", [
   z.object({ rect: rectSchema, type: z.literal("capture"), viewport: viewportSchema }),
   z.object({ src: z.string(), type: z.literal("video") }),
-  z.object({ draft: draftSchema, files: z.array(encodedSchema), type: z.literal("submit") }),
+  z.object({ draft: draftSchema, files: z.array(encodedSchema), type: z.literal("save") }),
+  z.object({ type: z.literal("session") }),
 ]);
 
 export type WorkerRequest = z.infer<typeof workerRequestSchema>;
@@ -46,12 +47,21 @@ export const fileResultSchema = z.discriminatedUnion("ok", [
 
 export type FileResult = z.infer<typeof fileResultSchema>;
 
-export const submitResultSchema = z.discriminatedUnion("ok", [
-  z.object({ number: z.number().optional(), ok: z.literal(true), url: z.string() }),
-  z.object({ ok: z.literal(false), reason: z.string() }),
+/** Who the extension saves for: the account signed in to the service, or where to sign in. */
+export const sessionSchema = z.discriminatedUnion("state", [
+  z.object({ admin: z.boolean(), email: z.string(), state: z.literal("signed-in") }),
+  z.object({ loginUrl: z.string(), state: z.literal("signed-out") }),
+  z.object({ reason: z.string(), state: z.literal("unreachable") }),
 ]);
 
-export type SubmitResult = z.infer<typeof submitResultSchema>;
+export type Session = z.infer<typeof sessionSchema>;
+
+export const saveResultSchema = z.discriminatedUnion("ok", [
+  z.object({ id: z.string(), ok: z.literal(true), savedTo: z.enum(["account", "github"]) }),
+  z.object({ ok: z.literal(false), reason: z.string(), signedOut: z.boolean().default(false) }),
+]);
+
+export type SaveResult = z.infer<typeof saveResultSchema>;
 
 /**
  * What the background asks of the overlay it injected: open the inspect bar to pick a region, the

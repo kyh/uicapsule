@@ -1,3 +1,4 @@
+import { createMcpProtectedRequestHandler } from "@better-auth/mcp";
 import { registerAppResource } from "@modelcontextprotocol/ext-apps/server";
 import {
   McpServer,
@@ -8,6 +9,10 @@ import {
 import { McpRegistrar, mcp } from "@orpc/mcp";
 import { ORPCError, os } from "@orpc/server";
 import { galleryHtml } from "@repo/mcp-app";
+import { AUTH_ISSUER, MCP_RESOURCE } from "@repo/service/auth";
+import type { Publisher } from "@repo/service/component/component-publish";
+import { findPublisher } from "@repo/service/component/component-store";
+import { allowsApp } from "@repo/service/user/account-store";
 import { track } from "@vercel/analytics/server";
 import { after } from "next/server";
 import { z } from "zod";
@@ -19,6 +24,8 @@ import {
   galleryToolMeta,
 } from "#/lib/agent/mcp-app.ts";
 import { componentDetail, searchCatalog, serverInstructions } from "#/lib/agent/mcp-catalog.ts";
+import { ideaInstructions } from "#/lib/agent/mcp-ideas.ts";
+import { publishInstructions } from "#/lib/agent/mcp-publish.ts";
 import {
   REPO_SKILLS,
   SKILL_CACHE_HINT,
@@ -29,6 +36,9 @@ import {
 import { contentElements, contentStyles } from "#/lib/content/content-categories.ts";
 import { getAllContent, getRepoSkills, getShadcnRegistryItem } from "#/lib/content/content-data.ts";
 import { siteConfig } from "#/lib/site-config.ts";
+
+import { IDEA_TOOL_NAMES, ideaTools } from "./idea-tools.ts";
+import { PUBLISH_TOOL_NAMES, publishTools } from "./publish-tools.ts";
 
 const tagSlugs = [...contentElements, ...contentStyles].map((filter) => filter.slug);
 const slugList = (filters: { slug: string }[]) => filters.map((filter) => filter.slug).join(", ");
@@ -172,21 +182,70 @@ const registerGallery = (server: McpServer) => {
   );
 };
 
-const handler = createMcpHandler(async () => {
+const createServer = async (publisher: Publisher | null) => {
   const server = new McpServer(
     { name: "uicapsule", version: "1.0.0" },
-    { instructions: serverInstructions },
+    { instructions: `${serverInstructions} ${publishInstructions} ${ideaInstructions}` },
   );
 
   await registrar.register(server);
+  await new McpRegistrar(publishTools(publisher)).register(server);
+  await new McpRegistrar(ideaTools(publisher)).register(server);
   await registerSkills(server);
   registerGallery(server);
 
   return server;
+};
+
+const tokenClaims = z.object({ azp: z.string().min(1), sub: z.string().min(1) });
+
+const anonymous = createMcpHandler(async () => await createServer(null));
+
+const signedIn = createMcpProtectedRequestHandler(
+  { audience: MCP_RESOURCE, issuer: AUTH_ISSUER, jwksUrl: `${AUTH_ISSUER}/jwks` },
+  async (request, claims) => {
+    const token = tokenClaims.safeParse(claims);
+
+    const publisher =
+      token.success && (await allowsApp(token.data.sub, token.data.azp))
+        ? await findPublisher(token.data.sub)
+        : undefined;
+
+    if (!publisher) {
+      return Response.json(
+        { error: "This account no longer exists, or no longer allows this app" },
+        { status: 401 },
+      );
+    }
+
+    return await createMcpHandler(async () => await createServer(publisher)).fetch(request);
+  },
+);
+
+const accountCall = z.object({
+  method: z.literal("tools/call"),
+  params: z.object({ name: z.enum([...PUBLISH_TOOL_NAMES, ...IDEA_TOOL_NAMES]) }),
 });
+
+const callsAccountTool = async (request: Request) => {
+  if (request.method !== "POST") {
+    return false;
+  }
+
+  const body: unknown = await request
+    .clone()
+    .json()
+    .catch(() => null);
+
+  return (Array.isArray(body) ? body : [body]).some(
+    (message) => accountCall.safeParse(message).success,
+  );
+};
 
 const serve = async (request: Request) =>
   originValidationResponse(request, [new URL(request.url).hostname]) ??
-  (await handler.fetch(request));
+  (request.headers.has("authorization") || (await callsAccountTool(request))
+    ? await signedIn(request)
+    : await anonymous.fetch(request));
 
 export { serve as GET, serve as POST };

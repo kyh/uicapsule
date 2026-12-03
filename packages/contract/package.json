@@ -5,8 +5,14 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./request/attachment-schema": "./src/request/attachment-schema.ts",
-    "./request/request-schema": "./src/request/request-schema.ts"
+    "./admin/admin-contract": "./src/admin/admin-contract.ts",
+    "./admin/admin-schema": "./src/admin/admin-schema.ts",
+    "./idea/idea-contract": "./src/idea/idea-contract.ts",
+    "./idea/idea-schema": "./src/idea/idea-schema.ts",
+    "./component/component-contract": "./src/component/component-contract.ts",
+    "./component/component-schema": "./src/component/component-schema.ts",
+    "./user/user-contract": "./src/user/user-contract.ts",
+    "./user/user-schema": "./src/user/user-schema.ts"
   },
   "scripts": {
     "clean": "git clean -xdf .cache .turbo node_modules",

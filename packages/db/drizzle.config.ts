@@ -15,5 +15,9 @@ export default {
   },
   dialect: "turso",
   out: "./drizzle",
-  schema: "./src/drizzle-schema-auth.ts",
+  schema: [
+    "./src/drizzle-schema-auth.ts",
+    "./src/drizzle-schema-idea.ts",
+    "./src/drizzle-schema-component.ts",
+  ],
 } satisfies Config;

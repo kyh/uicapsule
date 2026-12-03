@@ -1,3 +1,4 @@
+import { componentFramePath } from "@repo/contract/component/component-schema";
 import * as z from "zod/mini";
 
 import { controlValuesPayloadSchema, previewControlsSchema } from "./preview-controls.ts";
@@ -60,3 +61,10 @@ export const parseFrameMessage = (event: MessageEvent) => {
 /** Where a local component's preview document lives: the preview origin, else this one. */
 export const previewFrameSrc = (slug: string, origin = process.env.NEXT_PUBLIC_PREVIEW_URL) =>
   `${origin ?? ""}/preview-frame/${encodeURIComponent(slug)}`;
+
+/** Where a user-published component's preview document lives: `/preview-frame/u/<handle>/<slug>`. */
+export const componentPreviewFrameSrc = (
+  handle: string,
+  slug: string,
+  origin = process.env.NEXT_PUBLIC_PREVIEW_URL,
+) => `${origin ?? ""}${componentFramePath(handle, slug)}`;

@@ -7,7 +7,7 @@
 - A package imports nothing from `apps/web` or `packages/*`. The registry serves its source as written, with `registryDependencies: []`, so a `@repo/*` import ships an item no `shadcn add` consumer can resolve. Public dependencies and package-local helpers only, styles included: gallery theme variables and base CSS are absent from a clean consumer.
 - Scaffold with `pnpm new:content <slug>`; `pnpm check:content` fails on any `content/<slug>` that is not loadable. Finish a component or remove its directory.
 - Lint applies here as everywhere (no prose comments, no annotated return types, no type assertions), so shipped source carries none of it. Relative imports stay extensionless: a consumer's bundler resolves them.
-- The `build-content`, `cover-video` and `build-requests` skills own the lifecycles.
+- The `build-content`, `cover-video` and `build-captures` skills own the lifecycles.
 
 ## Contracts a package meets
 

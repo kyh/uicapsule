@@ -1,0 +1,68 @@
+import { sql } from "drizzle-orm";
+import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
+
+import { user } from "./drizzle-schema-auth.ts";
+import { contentComponent } from "./drizzle-schema-component.ts";
+
+/**
+ * Something seen on a page and saved to be built: a screenshot, what the user wrote, and where it
+ * came from. Only a signed-in user's idea is kept here; a visitor's or an admin's is filed as a
+ * GitHub issue instead. Its files live in Blob under `ideas/<userId>/<id>/`.
+ */
+export const idea = sqliteTable(
+  "idea",
+  {
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
+      .notNull(),
+    description: text("description").notNull(),
+    files: text("files", { mode: "json" }).$type<string[]>().notNull(),
+    html: text("html"),
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    pageUrl: text("page_url"),
+    references: text("references", { mode: "json" }).$type<string[]>().notNull(),
+    selector: text("selector"),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+  },
+  (table) => [index("idea_user_created_idx").on(table.userId, table.createdAt)],
+);
+
+/**
+ * Where an idea is in its build; an idea with no row has not been built. `builder` is who
+ * builds it into the owner's account: the UICapsule agent or the owner's own agent.
+ */
+export const ideaBuild = sqliteTable(
+  "idea_build",
+  {
+    builder: text("builder", { enum: ["agent", "owner"] }).notNull(),
+    ideaId: text("idea_id")
+      .primaryKey()
+      .references(() => idea.id, { onDelete: "cascade" }),
+    componentId: text("component_id").references(() => contentComponent.id, {
+      onDelete: "set null",
+    }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
+      .notNull(),
+    error: text("error"),
+    sessionId: text("session_id"),
+    status: text("status", {
+      enum: ["building", "built", "failed"],
+    }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+      .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [index("idea_build_session_idx").on(table.sessionId)],
+);
+
+/** Anonymous writes per client per window, so visitors can't flood the request issues. */
+export const anonymousWrite = sqliteTable("anonymous_write", {
+  count: integer("count").notNull(),
+  key: text("key").primaryKey(),
+  windowStart: integer("window_start", { mode: "timestamp_ms" }).notNull(),
+});

@@ -9,9 +9,12 @@ import { parseEnv } from "../env.ts";
 import { authOptionsOf } from "./auth.ts";
 import { guardSignInCodes } from "./sign-in-code-email.ts";
 
+const appOptions = authOptionsOf(parseEnv({}));
+
 const options = {
-  ...authOptionsOf(parseEnv({})),
+  ...appOptions,
   logger: { disabled: true },
+  plugins: appOptions.plugins.filter((plugin) => plugin.id === "email-otp"),
   rateLimit: { enabled: false },
   secret: "uicapsule-sign-in-code-integration-test-secret",
 };

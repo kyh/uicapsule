@@ -242,7 +242,7 @@ describe("the legal pages", () => {
 
   test("the terms keep the template's eleven numbered sections, in order", () => {
     assert.equal(termsPage.heading, "Terms of Use");
-    assert.equal(paragraphs(termsPage)[0], "**Version 1.0 Last revised:** October 3, 2026");
+    assert.equal(paragraphs(termsPage)[0], "**Version 1.0 Last revised:** November 29, 2026");
     assert.deepEqual(
       sectionHeadings(termsPage).map((heading) => heading.split(". ")[0]),
       ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"],
