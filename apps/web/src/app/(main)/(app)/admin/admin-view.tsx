@@ -24,12 +24,7 @@ const ComponentRow = ({ component }: { component: OwnComponent }) => (
       <span className="text-muted-foreground rounded border px-1.5 text-xs">
         {component.visibility}
       </span>
-      <a
-        className="ml-auto underline"
-        href={component.previewUrl}
-        rel="noreferrer"
-        target="_blank"
-      >
+      <a className="ml-auto underline" href={component.previewUrl} rel="noreferrer" target="_blank">
         Preview
       </a>
     </div>

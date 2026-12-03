@@ -12,7 +12,7 @@ import { ORPCError } from "@orpc/server";
 
 import type { OwnComponent } from "@repo/contract/component/component-contract";
 
-import { findOwnCapture, saveBuild } from "../capture/capture-store.ts";
+import { findOwnIdea, saveBuild } from "../idea/idea-store.ts";
 import { assetsUrl, deletePrefix } from "../storage/blob.ts";
 import { signedUploadUrl } from "../storage/upload.ts";
 import {
@@ -117,7 +117,7 @@ export const createUploads = async (publisher: Publisher, input: CreateUploadInp
 
 /**
  * Points the slug at a fully uploaded build, creating the component, private, on first publish.
- * Naming the capture it was built from marks that capture built, by `builder`.
+ * Naming the idea it was built from marks that idea built, by `builder`.
  */
 export const publishBuild = async (
   publisher: Publisher,
@@ -127,8 +127,8 @@ export const publishBuild = async (
   const handle = requireHandle(publisher.username);
   await assertQuota(publisher.id, input.slug);
 
-  if (input.captureId !== undefined && !(await findOwnCapture(publisher.id, input.captureId))) {
-    throw new ORPCError("NOT_FOUND", { message: `No capture ${input.captureId} on this account` });
+  if (input.ideaId !== undefined && !(await findOwnIdea(publisher.id, input.ideaId))) {
+    throw new ORPCError("NOT_FOUND", { message: `No idea ${input.ideaId} on this account` });
   }
 
   const files = await uploadedFiles(componentBuildKey(publisher.id, input.slug, input.build));
@@ -142,7 +142,7 @@ export const publishBuild = async (
 
   const row = await upsertComponent({
     build: input.build,
-    captureId: input.captureId ?? null,
+    ideaId: input.ideaId ?? null,
     description: input.description,
     name: input.name,
     slug: input.slug,
@@ -150,8 +150,8 @@ export const publishBuild = async (
     userId: publisher.id,
   });
 
-  if (input.captureId !== undefined) {
-    await saveBuild({ builder, captureId: input.captureId, componentId: row.id, status: "built" });
+  if (input.ideaId !== undefined) {
+    await saveBuild({ builder, ideaId: input.ideaId, componentId: row.id, status: "built" });
   }
 
   return await componentView(handle, await ownRecord(publisher, input.slug));

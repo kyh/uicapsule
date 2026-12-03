@@ -1,0 +1,12 @@
+import { agentIdea } from "@repo/service/build/agent-build";
+import { defineTool } from "eve/tools";
+import { z } from "zod";
+
+export default defineTool({
+  description:
+    "Read the idea this session is building: its name, note, references, the page and element it came from, the URL of every file (screenshots and videos), and the owner's username. Build it and publish it into their account with start-publish, get-upload-urls and publish-build.",
+  inputSchema: z.object({ ideaId: z.string().regex(/^[a-f0-9]{16}$/u) }),
+  async execute(input, ctx) {
+    return await agentIdea(ctx.session.id, input.ideaId);
+  },
+});

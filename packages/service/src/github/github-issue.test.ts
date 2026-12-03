@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { z } from "zod";
 
-import { captureFieldsSchema } from "@repo/contract/capture/capture-schema";
+import { ideaFieldsSchema } from "@repo/contract/idea/idea-schema";
 
 import { buildIssueBody, createRequestIssue } from "./github-issue.ts";
 
-const requestOf = (input: z.input<typeof captureFieldsSchema>, attachments: string[] = []) => ({
-  ...captureFieldsSchema.parse(input),
+const requestOf = (input: z.input<typeof ideaFieldsSchema>, attachments: string[] = []) => ({
+  ...ideaFieldsSchema.parse(input),
   attachments,
 });
 

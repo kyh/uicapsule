@@ -14,15 +14,15 @@ import {
 import { Input } from "@repo/ui/components/input";
 import { Textarea } from "@repo/ui/components/textarea";
 import {
-  CAPTURE_MAX_FILE_BYTES,
-  CAPTURE_MAX_FILES,
-  captureExtension,
-  captureFieldsSchema,
-  captureFileKind,
+  IDEA_MAX_FILE_BYTES,
+  IDEA_MAX_FILES,
+  ideaExtension,
+  ideaFieldsSchema,
+  ideaFileKind,
   MAX_REFERENCE_LINKS,
-} from "@repo/contract/capture/capture-schema";
-import type { CaptureFileKind } from "@repo/contract/capture/capture-schema";
-import type { CaptureFile } from "@repo/contract/capture/capture-contract";
+} from "@repo/contract/idea/idea-schema";
+import type { IdeaFileKind } from "@repo/contract/idea/idea-schema";
+import type { IdeaFile } from "@repo/contract/idea/idea-contract";
 import { useMutation } from "@tanstack/react-query";
 import { cn } from "cn";
 import { UploadIcon, XIcon } from "lucide-react";
@@ -48,7 +48,7 @@ const splitLines = (value: string) =>
 const formatToday = () =>
   new Date().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
-const formSchema = captureFieldsSchema.omit({ references: true, source: true }).extend({
+const formSchema = ideaFieldsSchema.omit({ references: true, source: true }).extend({
   website: z.string().max(200),
   references: z
     .string()
@@ -66,16 +66,16 @@ interface Attachment {
   error?: string;
   file: File;
   id: string;
-  kind: CaptureFileKind;
+  kind: IdeaFileKind;
   name: string;
   previewUrl: string;
   storedName: string;
 }
 
 const ACCEPT = "image/gif,image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm";
-const MAX_MB = Math.round(CAPTURE_MAX_FILE_BYTES / 1024 / 1024);
+const MAX_MB = Math.round(IDEA_MAX_FILE_BYTES / 1024 / 1024);
 
-const uploadFile = async (upload: CaptureFile, file: File) => {
+const uploadFile = async (upload: IdeaFile, file: File) => {
   const res = await fetch(upload.url, {
     body: file,
     headers: { "Content-Type": upload.contentType },
@@ -203,7 +203,7 @@ const RequestFields = ({ register, errors, isSubmitting, filesRequest }: Request
     />
     <FieldError errors={errors.root ? [errors.root] : undefined} />
     <Button type="submit" loading={isSubmitting} className="self-start rounded-full">
-      {filesRequest ? "File request" : "Save to your queue"}
+      {filesRequest ? "File request" : "Save to your ideas"}
     </Button>
   </FieldGroup>
 );
@@ -215,8 +215,8 @@ export const RequestForm = ({ className }: { className?: string }) => {
   const [dragging, setDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const previewUrls = useRef(new Set<string>());
-  const prepare = useMutation(orpc.capture.prepare.mutationOptions());
-  const create = useMutation(orpc.capture.create.mutationOptions());
+  const prepare = useMutation(orpc.idea.prepare.mutationOptions());
+  const create = useMutation(orpc.idea.create.mutationOptions());
   const { data: session } = authClient.useSession();
   const filesRequest = session === null || session === undefined || session.user.role === "admin";
 
@@ -247,11 +247,11 @@ export const RequestForm = ({ className }: { className?: string }) => {
   }, []);
 
   const addFiles = (files: FileList | File[]) => {
-    const room = CAPTURE_MAX_FILES - attachments.length;
+    const room = IDEA_MAX_FILES - attachments.length;
 
     const added = [...files].slice(0, Math.max(room, 0)).flatMap((file) => {
-      const kind = captureFileKind(file.type);
-      const extension = captureExtension(file.type);
+      const kind = ideaFileKind(file.type);
+      const extension = ideaExtension(file.type);
 
       if (kind === undefined || extension === undefined) {
         return [];
@@ -263,7 +263,7 @@ export const RequestForm = ({ className }: { className?: string }) => {
 
       return [
         {
-          error: file.size > CAPTURE_MAX_FILE_BYTES ? `Over ${MAX_MB} MB` : undefined,
+          error: file.size > IDEA_MAX_FILE_BYTES ? `Over ${MAX_MB} MB` : undefined,
           file,
           id,
           kind,

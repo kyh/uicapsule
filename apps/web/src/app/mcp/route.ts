@@ -24,7 +24,7 @@ import {
   galleryToolMeta,
 } from "#/lib/agent/mcp-app.ts";
 import { componentDetail, searchCatalog, serverInstructions } from "#/lib/agent/mcp-catalog.ts";
-import { captureInstructions } from "#/lib/agent/mcp-captures.ts";
+import { ideaInstructions } from "#/lib/agent/mcp-ideas.ts";
 import { publishInstructions } from "#/lib/agent/mcp-publish.ts";
 import {
   REPO_SKILLS,
@@ -37,7 +37,7 @@ import { contentElements, contentStyles } from "#/lib/content/content-categories
 import { getAllContent, getRepoSkills, getShadcnRegistryItem } from "#/lib/content/content-data.ts";
 import { siteConfig } from "#/lib/site-config.ts";
 
-import { CAPTURE_TOOL_NAMES, captureTools } from "./capture-tools.ts";
+import { IDEA_TOOL_NAMES, ideaTools } from "./idea-tools.ts";
 import { PUBLISH_TOOL_NAMES, publishTools } from "./publish-tools.ts";
 
 const tagSlugs = [...contentElements, ...contentStyles].map((filter) => filter.slug);
@@ -185,12 +185,12 @@ const registerGallery = (server: McpServer) => {
 const createServer = async (publisher: Publisher | null) => {
   const server = new McpServer(
     { name: "uicapsule", version: "1.0.0" },
-    { instructions: `${serverInstructions} ${publishInstructions} ${captureInstructions}` },
+    { instructions: `${serverInstructions} ${publishInstructions} ${ideaInstructions}` },
   );
 
   await registrar.register(server);
   await new McpRegistrar(publishTools(publisher)).register(server);
-  await new McpRegistrar(captureTools(publisher)).register(server);
+  await new McpRegistrar(ideaTools(publisher)).register(server);
   await registerSkills(server);
   registerGallery(server);
 
@@ -224,7 +224,7 @@ const signedIn = createMcpProtectedRequestHandler(
 
 const accountCall = z.object({
   method: z.literal("tools/call"),
-  params: z.object({ name: z.enum([...PUBLISH_TOOL_NAMES, ...CAPTURE_TOOL_NAMES]) }),
+  params: z.object({ name: z.enum([...PUBLISH_TOOL_NAMES, ...IDEA_TOOL_NAMES]) }),
 });
 
 const callsAccountTool = async (request: Request) => {

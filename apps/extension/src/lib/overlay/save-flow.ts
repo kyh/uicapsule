@@ -1,4 +1,4 @@
-import { captureFieldsSchema } from "@repo/contract/capture/capture-schema";
+import { ideaFieldsSchema } from "@repo/contract/idea/idea-schema";
 import type { Rect } from "@repo/inspector/geometry";
 import type { z } from "zod";
 
@@ -105,7 +105,7 @@ export const emptyFields = {
 export const checkSession = async () => await ask({ type: "session" }, sessionSchema);
 
 /**
- * The capture as the background saves it, plus the field errors that stop it from saving. Credit
+ * The idea as the background saves it, plus the field errors that stop it from saving. Credit
  * goes only with an anonymous save, since a signed-in save belongs to its account.
  */
 export const draftFor = async (
@@ -128,7 +128,7 @@ export const draftFor = async (
     },
   } satisfies Draft;
 
-  const parsed = captureFieldsSchema.safeParse(draft);
+  const parsed = ideaFieldsSchema.safeParse(draft);
   const errors: FieldErrors = {};
 
   for (const issue of parsed.error?.issues ?? []) {

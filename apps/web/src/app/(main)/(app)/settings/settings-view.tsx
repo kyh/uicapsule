@@ -113,7 +113,7 @@ const DeleteAccount = () => {
           alertDialog.open("Delete your account?", {
             action: { label: "Delete account", onClick: remove },
             description:
-              "This deletes your username, your captures and your components, public or private, with their files. It can't be undone.",
+              "This deletes your username, your ideas and your components, public or private, with their files. It can't be undone.",
           });
         }}
       >
@@ -155,7 +155,7 @@ const Settings = ({ onClaimed }: { onClaimed: () => void }) => {
       </Section>
       <Section
         title="UICapsule agent builds"
-        description={`${builds.perMonth} a month, for captures in your queue. Resets ${utcDateFormat.format(builds.resetsAt)}.`}
+        description={`${builds.perMonth} a month, for your ideas. Resets ${utcDateFormat.format(builds.resetsAt)}.`}
       >
         <p className="text-sm">
           {builds.left} of {builds.perMonth} left this month
@@ -163,7 +163,7 @@ const Settings = ({ onClaimed }: { onClaimed: () => void }) => {
       </Section>
       <Section
         title="Connected apps"
-        description="Apps, such as AI agents, you allowed to publish components or read your captures over MCP."
+        description="Apps, such as AI agents, you allowed to publish components or read your ideas over MCP."
       >
         {apps.length === 0 ? (
           <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-sm">

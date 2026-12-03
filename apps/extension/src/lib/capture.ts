@@ -1,4 +1,4 @@
-import { CAPTURE_MAX_FILE_BYTES, captureFileKind } from "@repo/contract/capture/capture-schema";
+import { IDEA_MAX_FILE_BYTES, ideaFileKind } from "@repo/contract/idea/idea-schema";
 
 import { toImagePixels } from "@repo/inspector/geometry";
 import type { Rect } from "./messages.ts";
@@ -47,13 +47,13 @@ export const cropScreenshot = async (dataUrl: string, rect: Rect, viewportWidth:
 
     const png = await canvas.convertToBlob({ type: "image/png" });
 
-    if (png.size <= CAPTURE_MAX_FILE_BYTES) {
+    if (png.size <= IDEA_MAX_FILE_BYTES) {
       return new File([png], "capture.png", { type: "image/png" });
     }
 
     const webp = await canvas.convertToBlob({ quality: 0.9, type: "image/webp" });
 
-    if (webp.size <= CAPTURE_MAX_FILE_BYTES) {
+    if (webp.size <= IDEA_MAX_FILE_BYTES) {
       return new File([webp], "capture.webp", { type: "image/webp" });
     }
 
@@ -72,7 +72,7 @@ const fileName = (src: string, type: string) => {
 const typeFor = (src: string, contentType: string | null) => {
   const type = contentType?.split(";")[0]?.trim() ?? "";
 
-  if (captureFileKind(type) !== undefined) {
+  if (ideaFileKind(type) !== undefined) {
     return type;
   }
 
@@ -101,8 +101,8 @@ export const downloadVideo = async (src: string) => {
   if (
     !response.ok ||
     type === undefined ||
-    captureFileKind(type) !== "video" ||
-    length > CAPTURE_MAX_FILE_BYTES
+    ideaFileKind(type) !== "video" ||
+    length > IDEA_MAX_FILE_BYTES
   ) {
     controller.abort();
 
@@ -111,7 +111,7 @@ export const downloadVideo = async (src: string) => {
 
   const blob = await response.blob();
 
-  if (blob.size > CAPTURE_MAX_FILE_BYTES) {
+  if (blob.size > IDEA_MAX_FILE_BYTES) {
     return { ok: false, reason: "The video file is too large." } as const;
   }
 

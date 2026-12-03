@@ -124,7 +124,7 @@ synth, a transit map), not "another neutral SaaS kit".
   reusing the existing vocabulary. If the idea came from somewhere specific (a tweet,
   an app, a video), add `inspiredBy: [{ label, url }]` — provenance is part of the
   entry, not a nicety. `requestedBy: { name, url }` only when someone asked for it
-  (see `../build-captures/SKILL.md`). Tag vocabulary:
+  (see `../build-ideas/SKILL.md`). Tag vocabulary:
   `python3 -c "import json,glob,collections; print(collections.Counter(t for f in glob.glob('content/*/meta.json') for t in json.load(open(f)).get('tags',[])).most_common(30))"`
 
 ## 3. Verify locally

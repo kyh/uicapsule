@@ -152,9 +152,9 @@ const ProfileMenuItems = ({ user, onSignOut }: { user?: SessionUser; onSignOut: 
         About
       </ProfileLink>
       {user ? (
-        <ProfileLink href="/queue">
+        <ProfileLink href="/ideas">
           <InboxIcon aria-hidden="true" className={menuItemIconClassName} />
-          Your queue
+          Your ideas
         </ProfileLink>
       ) : null}
       {user ? (

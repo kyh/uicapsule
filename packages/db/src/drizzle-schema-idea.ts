@@ -6,11 +6,11 @@ import { contentComponent } from "./drizzle-schema-component.ts";
 
 /**
  * Something seen on a page and saved to be built: a screenshot, what the user wrote, and where it
- * came from. Only a signed-in user's capture is kept here; a visitor's or an admin's is filed as a
- * GitHub issue instead. Its files live in Blob under `captures/<userId>/<id>/`.
+ * came from. Only a signed-in user's idea is kept here; a visitor's or an admin's is filed as a
+ * GitHub issue instead. Its files live in Blob under `ideas/<userId>/<id>/`.
  */
-export const capture = sqliteTable(
-  "capture",
+export const idea = sqliteTable(
+  "idea",
   {
     createdAt: integer("created_at", { mode: "timestamp_ms" })
       .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
@@ -27,20 +27,20 @@ export const capture = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
   },
-  (table) => [index("capture_user_created_idx").on(table.userId, table.createdAt)],
+  (table) => [index("idea_user_created_idx").on(table.userId, table.createdAt)],
 );
 
 /**
- * Where a capture is in its build; a capture with no row has not been built. `builder` is who
+ * Where an idea is in its build; an idea with no row has not been built. `builder` is who
  * builds it into the owner's account: the UICapsule agent or the owner's own agent.
  */
-export const captureBuild = sqliteTable(
-  "capture_build",
+export const ideaBuild = sqliteTable(
+  "idea_build",
   {
     builder: text("builder", { enum: ["agent", "owner"] }).notNull(),
-    captureId: text("capture_id")
+    ideaId: text("idea_id")
       .primaryKey()
-      .references(() => capture.id, { onDelete: "cascade" }),
+      .references(() => idea.id, { onDelete: "cascade" }),
     componentId: text("component_id").references(() => contentComponent.id, {
       onDelete: "set null",
     }),
@@ -57,7 +57,7 @@ export const captureBuild = sqliteTable(
       .$onUpdate(() => new Date())
       .notNull(),
   },
-  (table) => [index("capture_build_session_idx").on(table.sessionId)],
+  (table) => [index("idea_build_session_idx").on(table.sessionId)],
 );
 
 /** Anonymous writes per client per window, so visitors can't flood the request issues. */

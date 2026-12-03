@@ -2,7 +2,7 @@ import "server-only";
 import type { Account } from "@repo/contract/user/user-contract";
 import { ORPCError } from "@orpc/server";
 
-import { agentBuildsLeft } from "../capture/capture-service.ts";
+import { agentBuildsLeft } from "../idea/idea-service.ts";
 import { deleteAppGrant, listConnectedApps } from "./account-store.ts";
 
 interface AccountUser {

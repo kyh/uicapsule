@@ -513,13 +513,13 @@ const checkMcpPublishAuth = async (names: string[]) => {
 
   expect(
     "MCP lists the capture tools to an anonymous client",
-    names.includes("list_captures") && names.includes("get_capture"),
+    names.includes("list_ideas") && names.includes("get_idea"),
     names.join(", "),
   );
 
   const { response: captures } = await mcpCall({
     method: "tools/call",
-    params: { arguments: {}, name: "list_captures" },
+    params: { arguments: {}, name: "list_ideas" },
   });
 
   expect(

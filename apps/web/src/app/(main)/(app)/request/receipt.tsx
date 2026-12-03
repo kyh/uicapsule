@@ -111,9 +111,9 @@ const offsetWithin = (element: HTMLElement, root: HTMLElement) => {
 const receiptCopy = (saved: Filed["saved"]) =>
   saved.to === "account"
     ? {
-        action: "Open your queue",
-        body: "It's in your build queue. Build it with the UICapsule agent or your own.",
-        href: "/queue",
+        action: "Open your ideas",
+        body: "It's in your ideas. Build it with the UICapsule agent or your own.",
+        href: "/ideas",
         label: "Yours",
         title: "Saved.",
       }
@@ -234,7 +234,7 @@ export const Receipt = ({ filed }: { filed: Filed }) => {
     { label: "Name", value: filed.name },
     { label: "Links", value: filed.links > 0 ? String(filed.links) : null },
     { label: "Attachments", value: filed.attachments > 0 ? String(filed.attachments) : null },
-    { label: "Queue", value: copy.label },
+    { label: "Saved to", value: copy.label },
     { label: "Filed", value: filed.filedAt },
   ];
 

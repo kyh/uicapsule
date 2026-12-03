@@ -220,7 +220,7 @@ const main = defineCommand({
 
     const published = await client.component.publish({
       build,
-      captureId: args.capture === undefined || args.capture === "" ? undefined : args.capture,
+      ideaId: args.capture === undefined || args.capture === "" ? undefined : args.capture,
       description: args.description ?? "",
       name: args.name,
       slug,

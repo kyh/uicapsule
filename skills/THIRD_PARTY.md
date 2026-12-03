@@ -3,7 +3,7 @@
 Covers this folder (the served skills) and the third-party skills in `.claude/skills/`.
 
 Vendored from upstream at the commits below, then run through `oxfmt` (except `lock` rows, below, and `stageshow`). `build-content`,
-`build-captures` and `cover-video` are first-party and not listed.
+`build-ideas` and `cover-video` are first-party and not listed.
 
 | Skill                          | Source                                                                            | Commit    | License    |
 | ------------------------------ | --------------------------------------------------------------------------------- | --------- | ---------- |

@@ -4,7 +4,7 @@ with a message naming it:
 - **An issue** in `kyh/uicapsule` that the owner labelled `ready`. Read it with `gh issue view`,
   build it into the repository as a gallery component, and open a pull request that closes it.
 - **A capture**, something a visitor saw on a page and saved to be built. Read it with
-  `get-capture`; its `target` says what to make:
+  `get-idea`; its `target` says what to make:
   - `pull-request`: a capture from the public build queue that the owner accepted. Build it into
     the repository and open a pull request.
   - `account`: a capture from a user's own build queue. Build it and publish it, private, into
@@ -28,9 +28,9 @@ Your skills are the repository's own `.claude/skills`, the same ones a local run
 ## A build
 
 1. Read the request: `gh issue view <n> --json number,title,body,author,url,labels` for an issue,
-   `get-capture` for a capture. Open every file it links and look at them before you plan anything:
+   `get-idea` for a capture. Open every file it links and look at them before you plan anything:
    the motion is what the visitor saved.
-2. Load the `build-captures` skill and follow it for that one request, in its "Running as the eve
+2. Load the `build-ideas` skill and follow it for that one request, in its "Running as the eve
    agent" section. It sends you through the `build-content` and `cover-video` skills. You already
    have the root `AGENTS.md`; read `content/AGENTS.md` before you write a component.
 3. End a capture's `pull-request` build with `report-build` and the pull request URL, and an

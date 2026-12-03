@@ -2,9 +2,9 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import type { Capture, CaptureBuild } from "@repo/contract/capture/capture-contract";
+import type { Idea, IdeaBuild } from "@repo/contract/idea/idea-contract";
 import type { OwnComponent } from "@repo/contract/component/component-contract";
-import { AGENT_BUILDS_PER_MONTH } from "@repo/contract/capture/capture-schema";
+import { AGENT_BUILDS_PER_MONTH } from "@repo/contract/idea/idea-schema";
 import { alertDialog } from "@repo/ui/components/alert-dialog";
 import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
@@ -39,7 +39,7 @@ const Empty = ({ children }: { children: ReactNode }) => (
   <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-sm">{children}</p>
 );
 
-const buildLabel = (build: CaptureBuild | null) => {
+const buildLabel = (build: IdeaBuild | null) => {
   if (build === null) {
     return "Not built";
   }
@@ -60,18 +60,18 @@ const useInvalidate = () => {
 
   return async () => {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: orpc.capture.key() }),
+      queryClient.invalidateQueries({ queryKey: orpc.idea.key() }),
       queryClient.invalidateQueries({ queryKey: orpc.component.key() }),
     ]);
   };
 };
 
-const CaptureRow = ({ capture, canBuild }: { capture: Capture; canBuild: boolean }) => {
+const IdeaRow = ({ idea, canBuild }: { idea: Idea; canBuild: boolean }) => {
   const invalidate = useInvalidate();
-  const build = useMutation(orpc.capture.build.mutationOptions({ onSettled: invalidate }));
-  const remove = useMutation(orpc.capture.remove.mutationOptions({ onSettled: invalidate }));
-  const image = capture.files.find((file) => file.contentType.startsWith("image/"));
-  const status = capture.build?.status;
+  const build = useMutation(orpc.idea.build.mutationOptions({ onSettled: invalidate }));
+  const remove = useMutation(orpc.idea.remove.mutationOptions({ onSettled: invalidate }));
+  const image = idea.files.find((file) => file.contentType.startsWith("image/"));
+  const status = idea.build?.status;
   const buildable = status === undefined || status === "failed";
 
   return (
@@ -89,17 +89,17 @@ const CaptureRow = ({ capture, canBuild }: { capture: Capture; canBuild: boolean
         ) : null}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="truncate font-medium">{capture.name}</span>
+        <span className="truncate font-medium">{idea.name}</span>
         <span className="text-muted-foreground truncate text-xs">
-          {buildLabel(capture.build)}
-          {capture.source ? ` · ${new URL(capture.source.url).hostname}` : ""}
+          {buildLabel(idea.build)}
+          {idea.source ? ` · ${new URL(idea.source.url).hostname}` : ""}
         </span>
         {build.error ? (
           <span className="text-destructive text-xs">{build.error.message}</span>
         ) : null}
       </div>
       <div className="flex flex-wrap gap-2">
-        {capture.build?.status === "built" && capture.build.component ? (
+        {idea.build?.status === "built" && idea.build.component ? (
           <Button
             size="sm"
             variant="outline"
@@ -116,7 +116,7 @@ const CaptureRow = ({ capture, canBuild }: { capture: Capture; canBuild: boolean
               disabled={!canBuild}
               loading={build.isPending}
               onClick={() => {
-                build.mutate({ id: capture.id });
+                build.mutate({ id: idea.id });
               }}
             >
               Build with UICapsule
@@ -125,7 +125,7 @@ const CaptureRow = ({ capture, canBuild }: { capture: Capture; canBuild: boolean
               size="sm"
               variant="outline"
               label="Copy prompt for your agent"
-              value={`Build my UICapsule capture ${capture.id}`}
+              value={`Build my UICapsule idea ${idea.id}`}
             >
               Your agent
             </CopyButton>
@@ -137,11 +137,11 @@ const CaptureRow = ({ capture, canBuild }: { capture: Capture; canBuild: boolean
           loading={remove.isPending}
           disabled={status === "building"}
           onClick={() => {
-            alertDialog.open(`Delete ${capture.name}?`, {
+            alertDialog.open(`Delete ${idea.name}?`, {
               action: {
                 label: "Delete",
                 onClick: () => {
-                  remove.mutate({ id: capture.id });
+                  remove.mutate({ id: idea.id });
                 },
               },
               description: "Its files go too. This can't be undone.",
@@ -154,7 +154,6 @@ const CaptureRow = ({ capture, canBuild }: { capture: Capture; canBuild: boolean
     </li>
   );
 };
-
 
 const ComponentRow = ({ component }: { component: OwnComponent }) => {
   const invalidate = useInvalidate();
@@ -238,15 +237,15 @@ const ComponentRow = ({ component }: { component: OwnComponent }) => {
 
 const listClassName = "divide-y rounded-lg border";
 
-const Queue = ({ hasUsername, onClaimed }: { hasUsername: boolean; onClaimed: () => void }) => {
-  const captures = useQuery(orpc.capture.list.queryOptions());
+const Ideas = ({ hasUsername, onClaimed }: { hasUsername: boolean; onClaimed: () => void }) => {
+  const ideas = useQuery(orpc.idea.list.queryOptions());
   const components = useQuery(orpc.component.list.queryOptions());
 
   return (
     <>
       {hasUsername ? null : <ClaimUsername onClaimed={onClaimed} />}
       <Section
-        title="Captures"
+        title="Ideas"
         action={
           <Button
             size="sm"
@@ -254,21 +253,21 @@ const Queue = ({ hasUsername, onClaimed }: { hasUsername: boolean; onClaimed: ()
             nativeButton={false}
             render={<Link href="/request" />}
           >
-            New capture
+            New idea
           </Button>
         }
       >
         <p className="text-muted-foreground text-xs">
-          The UICapsule agent builds {AGENT_BUILDS_PER_MONTH} captures a month into your account.
-          Build the rest with your own agent over{" "}
+          The UICapsule agent builds {AGENT_BUILDS_PER_MONTH} ideas a month into your account. Build
+          the rest with your own agent over{" "}
           <Link className="underline" href="/install/mcp">
             MCP
           </Link>
           .
         </p>
-        {captures.data?.length === 0 ? (
+        {ideas.data?.length === 0 ? (
           <Empty>
-            Nothing captured yet. Use the{" "}
+            No ideas yet. Use the{" "}
             <Link className="underline" href="/install/extension">
               extension
             </Link>{" "}
@@ -276,8 +275,8 @@ const Queue = ({ hasUsername, onClaimed }: { hasUsername: boolean; onClaimed: ()
           </Empty>
         ) : (
           <ul className={listClassName}>
-            {captures.data?.map((capture) => (
-              <CaptureRow key={capture.id} capture={capture} canBuild={hasUsername} />
+            {ideas.data?.map((idea) => (
+              <IdeaRow key={idea.id} idea={idea} canBuild={hasUsername} />
             ))}
           </ul>
         )}
@@ -286,7 +285,7 @@ const Queue = ({ hasUsername, onClaimed }: { hasUsername: boolean; onClaimed: ()
         <div id="components" />
         {components.data?.length === 0 ? (
           <Empty>
-            No components yet. Build a capture and it lands here, private until you share it.
+            No components yet. Build an idea and it lands here, private until you share it.
           </Empty>
         ) : (
           <ul className={listClassName}>
@@ -300,7 +299,7 @@ const Queue = ({ hasUsername, onClaimed }: { hasUsername: boolean; onClaimed: ()
   );
 };
 
-export const QueueView = () => {
+export const IdeasView = () => {
   const { data: session, isPending, refetch } = authClient.useSession();
 
   if (isPending) {
@@ -313,7 +312,7 @@ export const QueueView = () => {
         <Link className="underline" href="/auth/login">
           Sign in
         </Link>{" "}
-        to see your captures and components.
+        to see your ideas and components.
       </Empty>
     );
   }
@@ -321,7 +320,7 @@ export const QueueView = () => {
   const { username } = session.user;
 
   return (
-    <Queue
+    <Ideas
       hasUsername={username !== undefined && username !== null && username !== ""}
       onClaimed={() => {
         void refetch();

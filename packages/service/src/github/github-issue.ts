@@ -1,5 +1,5 @@
 import "server-only";
-import type { CaptureFields } from "@repo/contract/capture/capture-schema";
+import type { IdeaFields } from "@repo/contract/idea/idea-schema";
 import { ORPCError } from "@orpc/server";
 import { z } from "zod";
 
@@ -10,7 +10,7 @@ const REQUESTS_REPO = "kyh/uicapsule";
 const REQUEST_LABEL = "request";
 
 /** What a request issue holds: what was written, and its files already in GitHub's attachment store. */
-export type IssueRequest = CaptureFields & { attachments: string[] };
+export type IssueRequest = IdeaFields & { attachments: string[] };
 
 const createdIssueSchema = z.object({ html_url: z.url(), number: z.number().int() });
 

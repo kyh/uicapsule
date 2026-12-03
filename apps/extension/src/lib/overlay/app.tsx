@@ -274,8 +274,8 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
     setToast(
       saved.savedTo === "account"
         ? {
-            text: "Build it from your queue, or ask your agent: “build my latest UICapsule capture”.",
-            title: "Saved to your queue",
+            text: "Build it from your ideas, or ask your agent: “build my latest UICapsule idea”.",
+            title: "Saved to your ideas",
           }
         : {
             text: "If it's picked up, it's built into the gallery.",

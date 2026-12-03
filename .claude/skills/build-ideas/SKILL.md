@@ -1,5 +1,5 @@
 ---
-name: build-captures
+name: build-ideas
 description: >
   Build one request into a content component: a GitHub issue the owner labelled `ready` or a
   public capture the owner accepted, into a PR against the repo; or a user's capture into their own
@@ -18,12 +18,12 @@ A request comes from one of three places, and the opening message says which:
   `pull-request` build that closes the issue.
 - **A public capture** the owner accepted at `/admin`. A capture is something a visitor saw on a
   page and saved to be built: screenshots or recordings, their note, references, and, when it came
-  from a page, its address and the element's selector and HTML. `get-capture`'s `target` is
+  from a page, its address and the element's selector and HTML. `get-idea`'s `target` is
   `pull-request`.
 - **A user's capture** from their own queue at `/queue`. `target` is `account`.
 
 The eve agent in `apps/web/agent` runs this skill for that one request in a Vercel Sandbox.
-Locally (`claude -p "/build-captures"` from a clean `main`, `pnpm dev:web` on :3000, the Vercel CLI
+Locally (`claude -p "/build-ideas"` from a clean `main`, `pnpm dev:web` on :3000, the Vercel CLI
 linked), it drains open `ready` issues, oldest first, at most 3 per run, skipping any with an
 open PR that references it (`gh pr list --search "closes #<n>"`). Captures only build through
 the agent, whose tools are bound to its session.
@@ -54,7 +54,7 @@ the agent, whose tools are bound to its session.
 
 ## 1. Read the request
 
-**A capture:** `get-capture` with the id from the opening message. The working name is the
+**A capture:** `get-idea` with the id from the opening message. The working name is the
 capture's name, its note is the brief, its files, page and references are the source material.
 
 **An issue:** `gh issue view <n> --json number,title,body,author,url,labels`, then claim it:

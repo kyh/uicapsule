@@ -1,6 +1,6 @@
 import "server-only";
-import { captureContentType } from "@repo/contract/capture/capture-schema";
-import type { CreateCaptureInput } from "@repo/contract/capture/capture-schema";
+import { ideaContentType } from "@repo/contract/idea/idea-schema";
+import type { CreateIdeaInput } from "@repo/contract/idea/idea-schema";
 import { ORPCError } from "@orpc/server";
 
 import { githubAccessFromEnv } from "../github/github-access.ts";
@@ -18,7 +18,7 @@ const copyToGitHub = async (prefix: string, name: string, token: string) => {
   const file = await fetch(`${assetsUrl()}/${prefix}/${name}`);
 
   if (!file.ok) {
-    console.error("[capture-issue] upload unreadable", prefix, name, file.status);
+    console.error("[idea-issue] upload unreadable", prefix, name, file.status);
     throw unavailable();
   }
 
@@ -26,11 +26,11 @@ const copyToGitHub = async (prefix: string, name: string, token: string) => {
     body: await file.blob(),
     name,
     token,
-    type: captureContentType(name) ?? "application/octet-stream",
+    type: ideaContentType(name) ?? "application/octet-stream",
   });
 
   if (posted.kind !== "uploaded") {
-    console.error("[capture-issue] attachment failed", posted.kind, posted.cause);
+    console.error("[idea-issue] attachment failed", posted.kind, posted.cause);
     throw unavailable();
   }
 
@@ -38,13 +38,13 @@ const copyToGitHub = async (prefix: string, name: string, token: string) => {
 };
 
 /**
- * Files a visitor's or an admin's capture as a `request` issue: copies the files uploaded under
+ * Files a visitor's or an admin's idea as a `request` issue: copies the files uploaded under
  * `prefix` into GitHub's attachment store, so the issue shows them inline, files the issue, then
  * deletes the uploads, since the issue is now the only record.
  */
-export const fileCaptureIssue = async (
+export const fileIdeaIssue = async (
   prefix: string,
-  { credit, description, files, name, references, source }: CreateCaptureInput,
+  { credit, description, files, name, references, source }: CreateIdeaInput,
   access: GitHubAccess = githubAccessFromEnv,
 ) => {
   const { token } = access;

@@ -1107,7 +1107,7 @@ export const mcpGuide: InstallGuide = {
       title: "Publish your own",
     },
     {
-      names: ["list_captures", "get_capture"],
+      names: ["list_ideas", "get_idea"],
       text: "Build what you saved to your queue. Your agent reads the screenshot, the page and your notes after you sign in, and publishes the result to your account.",
       title: "Build your captures",
     },

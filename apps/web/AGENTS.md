@@ -140,7 +140,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
     immediate.
   - **MCP account tools (publishing, captures) are on the one `/mcp` server, and only they need
     sign-in.** `/mcp` serves everyone anonymously and lists them to everyone (`app/mcp/publish-tools.ts`
-    `PUBLISH_TOOL_NAMES`, `app/mcp/capture-tools.ts` `CAPTURE_TOOL_NAMES`). A request with an
+    `PUBLISH_TOOL_NAMES`, `app/mcp/idea-tools.ts` `IDEA_TOOL_NAMES`). A request with an
     `Authorization` header, or a `tools/call` naming one of them, goes through the token check instead; so an anonymous client's first publish call
     gets a 401 challenge, which MCP clients answer by running OAuth and retrying (the TS SDK does on
     any request, not only `initialize`), and nothing else ever asks for an account. `/mcp` is an
@@ -170,7 +170,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
     prerenders), a profile's public components and one public component with its source keys.
     Pages under `app/(main)/(app)/u/` read it directly, like the frame route reads the store.
 - **Captures feed two build queues** (contract `capture/`, service `capture/`, tables `capture`,
-  `capture_build`, `anonymous_write` in `@repo/db/drizzle-schema-capture`). A capture is a
+  `idea_build`, `anonymous_write` in `@repo/db/drizzle-schema-idea`). A capture is a
   screenshot or recording, a name, notes, links and, from the extension, the page and element.
   Signed out (the `/request` form, the extension), it goes to the **public queue**, which only the
   admin sees (`/admin`), with the credit the visitor gives; signed in, to the account's **private
@@ -178,15 +178,15 @@ Content is filesystem-driven; the web app never depends on content packages by n
   hour per keyed IP hash, `anonymous-limit.ts`; account: quota) → `PUT` each signed URL → `create`
   (honeypot `website`; checks every named file is in Blob under `captures/<userId|anonymous>/<id>/`).
   A capture needs a file or a reference link. Blob is public, so a file URL is unguessable rather
-  than protected. `capture_build` (1:1, `queued` | `building` | `built` | `failed` | `declined`,
+  than protected. `idea_build` (1:1, `queued` | `building` | `built` | `failed` | `declined`,
   builder `agent` | `owner`) is where it stands. Logic lives once in
-  `@repo/service/capture/capture-service`; the oRPC router and the MCP tools
-  (`list_captures` / `get_capture` / `delete_capture`) are thin wrappers.
+  `@repo/service/capture/idea-service`; the oRPC router and the MCP tools
+  (`list_ideas` / `get_idea` / `delete_idea`) are thin wrappers.
 - **The request builder builds both queues** (`@repo/service/build/agent-build`). The admin's
   Accept on a public capture, or an owner's Build on a private one (3 a month,
   `AGENT_BUILDS_PER_MONTH`, a username required), POSTs `/eve/v1/session` (`agent-session.ts`,
-  Vercel OIDC on Vercel) and binds the session id to the `capture_build` row. The agent's tools
-  (`get-capture`, `start-publish`, `get-upload-urls`, `publish-build`, `report-build`) act only on
+  Vercel OIDC on Vercel) and binds the session id to the `idea_build` row. The agent's tools
+  (`get-idea`, `start-publish`, `get-upload-urls`, `publish-build`, `report-build`) act only on
   the capture bound to their own session. A public capture becomes a pull request against this
   repo, as the issue flow did; a private one is published into its owner's account, private, and
   its owner takes it from there. An owner can always build with their own agent over MCP instead.
@@ -224,7 +224,7 @@ self-managed GitHub App: `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_WEBH
 `ready` and not `building`, and continues one only on `kyh`'s `@<slug>` comments (both matched by
 user id, `lib/github-trigger.ts`); anyone else's label or mention is ignored. The hook sees the
 issue, not which label the event added, so the label set stands in for it. The
-session runs the `build-captures` skill (its "Running as the
+session runs the `build-ideas` skill (its "Running as the
 eve agent" section) in a Vercel Sandbox (`sandbox.ts`: eve's default image plus Node 26, pnpm,
 ffmpeg, jq, python3, agent-browser, the Vercel CLI and eve-code's `gh` (`installCodeTooling`),
 8 vCPUs; `VERCEL_EVE_GIT_SANDBOX_IMAGE` 404s on Vercel at eve 1.5.0). Its skills are every

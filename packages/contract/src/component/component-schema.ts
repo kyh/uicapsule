@@ -127,11 +127,11 @@ const MAX_COMPONENT_TAGS = 5;
 
 export const publishSchema = z.object({
   build: componentBuildSchema,
-  captureId: z
+  ideaId: z
     .string()
     .regex(/^[a-f0-9]{16}$/u)
     .optional()
-    .describe("The capture this component was built from, when it was built from one"),
+    .describe("The idea this component was built from, when it was built from one"),
   description: z.string().trim().max(500).default(""),
   name: z.string().trim().min(1).max(120),
   slug: componentSlugSchema,
