@@ -115,6 +115,7 @@ packages/
   inspector/     # Inspect bar, element picker, annotations: shared by the extension and web app
   mcp-app/       # MCP App views for /mcp: React built to one inline HTML file
 content/         # Gallery components, one workspace package per slug — has its own AGENTS.md
+openai-plugin/   # ChatGPT/Codex plugin manifest, zipped with the served skills by `pnpm plugin:openai`
 .agents/skills/  # practices-* skills: which upstream practice each convention follows, with the link
 ```
 
@@ -180,6 +181,7 @@ pnpm build:previews   # Bundle every content preview into apps/web/public/previe
 pnpm dev:previews     # Vite dev server for previews on :5174 with hot reload (dev:web runs it)
 pnpm skills:update    # Bump the skills-lock.json skills (emilkowalski, jakubkrehel) to upstream HEAD; review the diff
 pnpm skills:sync      # Restore .claude/skills to exactly what skills-lock.json pins
+pnpm plugin:openai    # Zip openai-plugin/ + the served skills for the ChatGPT/Codex portal (uicapsule-<version>.zip)
 pnpm og:video         # By hand, never in verify: records the home loop and share stills to Blob (apps/web/AGENTS.md)
 cd packages/ui && pnpm dlx shadcn@latest add <component>
 ```
