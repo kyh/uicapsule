@@ -30,6 +30,8 @@ export type Vec3 = [number, number, number];
 /** A row-major 3×3 matrix. */
 export type Mat3 = [number, number, number, number, number, number, number, number, number];
 
+type Sym3 = [number, number, number, number, number, number];
+
 type Quat = [number, number, number, number];
 
 export type PlantPart = "body" | "leaf0" | "leaf1" | "leaf2" | "pot" | "stem";
@@ -123,6 +125,9 @@ const clampLength = (a: Vec3, max: number) => {
 
   return (l > max ? [(a[0] / l) * max, (a[1] / l) * max, (a[2] / l) * max] : a) satisfies Vec3;
 };
+
+const fromSymmetric = ([xx, xy, xz, yy, yz, zz]: Sym3) =>
+  [xx, xy, xz, xy, yy, yz, xz, yz, zz] satisfies Mat3;
 
 const mulMV = (m: Mat3, v: Vec3) => {
   const [a, b, c, d, e, f, g, h, i] = m;
@@ -406,7 +411,11 @@ const pos = (p: Particle) => [p.x, p.y, p.z] satisfies Vec3;
 const restPos = (p: Particle) => [p.rx, p.ry, p.rz] satisfies Vec3;
 
 const setRest = (p: Particle, v: Vec3) => {
-  [p.rx, p.ry, p.rz] = v;
+  const [rx, ry, rz] = v;
+
+  p.rx = rx;
+  p.ry = ry;
+  p.rz = rz;
 };
 
 const nudge = (p: Particle, d: Vec3, f: number) => {
@@ -462,7 +471,7 @@ const restCluster = (cl: Cluster) => {
   }
 
   cl.restC = scale(c, 1 / m);
-  const a: Mat3 = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+  const a: Sym3 = [0, 0, 0, 0, 0, 0];
 
   for (const member of cl.members) {
     const { p } = member;
@@ -471,13 +480,12 @@ const restCluster = (cl: Cluster) => {
     a[0] += p.m * q[0] * q[0];
     a[1] += p.m * q[0] * q[1];
     a[2] += p.m * q[0] * q[2];
-    a[4] += p.m * q[1] * q[1];
-    a[5] += p.m * q[1] * q[2];
-    a[8] += p.m * q[2] * q[2];
+    a[3] += p.m * q[1] * q[1];
+    a[4] += p.m * q[1] * q[2];
+    a[5] += p.m * q[2] * q[2];
   }
 
-  [a[3], a[6], a[7]] = [a[1], a[2], a[5]];
-  cl.aqqInv = inverse3(a) ?? IDENTITY;
+  cl.aqqInv = inverse3(fromSymmetric(a)) ?? IDENTITY;
 };
 
 const measure = (cl: Cluster) => {
@@ -535,14 +543,18 @@ const dampDeformation = (ps: readonly Particle[], keep: number) => {
 
   for (const p of ps) {
     m += p.m;
-    [c[0], c[1], c[2]] = [c[0] + p.x * p.m, c[1] + p.y * p.m, c[2] + p.z * p.m];
-    [v[0], v[1], v[2]] = [v[0] + p.vx * p.m, v[1] + p.vy * p.m, v[2] + p.vz * p.m];
+    c[0] += p.x * p.m;
+    c[1] += p.y * p.m;
+    c[2] += p.z * p.m;
+    v[0] += p.vx * p.m;
+    v[1] += p.vy * p.m;
+    v[2] += p.vz * p.m;
   }
 
   const cm: Vec3 = [c[0] / m, c[1] / m, c[2] / m];
   const vm: Vec3 = [v[0] / m, v[1] / m, v[2] / m];
   let ang: Vec3 = [0, 0, 0];
-  const inertia: Mat3 = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+  const inertia: Sym3 = [0, 0, 0, 0, 0, 0];
 
   for (const p of ps) {
     const r = sub(pos(p), cm);
@@ -550,15 +562,14 @@ const dampDeformation = (ps: readonly Particle[], keep: number) => {
     ang = addScaled(ang, cross(r, u), p.m);
     const r2 = dot(r, r);
     inertia[0] += p.m * (r2 - r[0] * r[0]);
-    inertia[4] += p.m * (r2 - r[1] * r[1]);
-    inertia[8] += p.m * (r2 - r[2] * r[2]);
+    inertia[3] += p.m * (r2 - r[1] * r[1]);
+    inertia[5] += p.m * (r2 - r[2] * r[2]);
     inertia[1] -= p.m * r[0] * r[1];
     inertia[2] -= p.m * r[0] * r[2];
-    inertia[5] -= p.m * r[1] * r[2];
+    inertia[4] -= p.m * r[1] * r[2];
   }
 
-  [inertia[3], inertia[6], inertia[7]] = [inertia[1], inertia[2], inertia[5]];
-  const omega = mulMV(inverse3(inertia) ?? [0, 0, 0, 0, 0, 0, 0, 0, 0], ang);
+  const omega = mulMV(inverse3(fromSymmetric(inertia)) ?? [0, 0, 0, 0, 0, 0, 0, 0, 0], ang);
 
   for (const p of ps) {
     const rigid = addScaled(vm, cross(omega, sub(pos(p), cm)), 1);
@@ -698,8 +709,12 @@ export class PlantRig {
   /** Put every particle back at rest, still. */
   reset() {
     for (const p of this.all) {
-      [p.x, p.y, p.z] = restPos(p);
-      [p.px, p.py, p.pz] = restPos(p);
+      p.x = p.rx;
+      p.y = p.ry;
+      p.z = p.rz;
+      p.px = p.rx;
+      p.py = p.ry;
+      p.pz = p.rz;
       p.vx = 0;
       p.vy = 0;
       p.vz = 0;
@@ -1126,7 +1141,11 @@ export class PlantRig {
     }
 
     for (const { p, q } of this.potCl.members) {
-      [p.x, p.y, p.z] = addScaled(mulMV(r, q), c, 1);
+      const [x, y, z] = addScaled(mulMV(r, q), c, 1);
+
+      p.x = x;
+      p.y = y;
+      p.z = z;
     }
 
     this.potRot = r;

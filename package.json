@@ -53,18 +53,18 @@
     "citty": "^0.2.2",
     "consola": "^3.4.2",
     "dotenv-cli": "^11.1.0",
-    "knip": "^6.48.0",
+    "knip": "^6.50.0",
     "lucide-react": "catalog:",
-    "oxc-parser": "^0.154.0",
-    "oxfmt": "^0.73.0",
-    "oxlint": "^1.94.0",
-    "oxlint-tsgolint": "^7.0.2008",
-    "playwright": "1.65.1",
-    "postcss": "^8.5.33",
-    "skills": "1.9.0",
+    "oxc-parser": "^0.161.0",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "playwright": "1.65.2",
+    "postcss": "^8.5.34",
+    "skills": "1.10.0",
     "turbo": "^2.11.13",
     "typescript": "catalog:",
-    "ultracite": "^8.3.1",
+    "ultracite": "^8.3.2",
     "vite": "catalog:",
     "zod": "catalog:"
   },
@@ -78,5 +78,5 @@
   "engines": {
     "node": "26.x"
   },
-  "packageManager": "pnpm@12.23.0"
+  "packageManager": "pnpm@12.25.1"
 }

@@ -51,5 +51,9 @@ export const GET = async (_: NextRequest, { params }: RouteContext<"/card/[...pa
   const { path } = await params;
   const card = await cardFor(`/${path.join("/")}`);
 
-  return card ?? NextResponse.json({ error: "No share card for this path" }, { status: 404 });
+  if (!card) {
+    return NextResponse.json({ error: "No share card for this path" }, { status: 404 });
+  }
+
+  return card;
 };

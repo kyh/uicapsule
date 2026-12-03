@@ -1,4 +1,5 @@
 "use client";
+/* oxlint-disable react/refs, react/immutability, react/exhaustive-effect-dependencies -- the component drives its cards from engine refs read during render; oxlint 1.96 no longer lets a hook suppression opt it out of the compiler rules, and opting in needs a state-model rewrite */
 
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { useEffect, useRef } from "react";
@@ -671,8 +672,7 @@ export const Formation = ({
       box.w = 0;
       box.h = 0;
     };
-    // oxlint-disable-next-line react/rule-suppression -- the component reads its engine refs during render by design; letting the compiler in surfaces ~20 refs/immutability errors that need a state-model rewrite, not a deps fix
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- the loop mounts once per card set; hoverHit and renderStatic read live refs, so rerunning on their identity would restart it every render
   }, [cards, n, S]);
 
   useEffect(() => {
