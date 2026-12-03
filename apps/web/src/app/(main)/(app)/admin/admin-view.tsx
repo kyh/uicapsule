@@ -4,8 +4,9 @@ import type { ReactNode } from "react";
 import type { OwnComponent } from "@repo/contract/component/component-contract";
 import type { IssueFiler, RequestIssue } from "@repo/contract/idea/idea-contract";
 import { Badge } from "@repo/ui/components/badge";
+import { Button } from "@repo/ui/components/button";
 import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@repo/ui/components/tabs";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 
 import { authClient } from "#/lib/auth-client.ts";
@@ -48,6 +49,36 @@ const statusBadge = {
 
 const pageHost = (url: string) => URL.parse(url)?.host ?? url;
 
+const MarkReady = ({ number }: { number: number }) => {
+  const queryClient = useQueryClient();
+
+  const markReady = useMutation(
+    orpc.admin.markReady.mutationOptions({
+      onSettled: async () => {
+        await queryClient.invalidateQueries({ queryKey: orpc.admin.requests.key() });
+      },
+    }),
+  );
+
+  return (
+    <>
+      {markReady.error ? (
+        <span className="text-destructive text-xs">{markReady.error.message}</span>
+      ) : null}
+      <Button
+        size="xs"
+        variant="outline"
+        loading={markReady.isPending}
+        onClick={() => {
+          markReady.mutate({ number });
+        }}
+      >
+        Mark ready
+      </Button>
+    </>
+  );
+};
+
 const RequestRow = ({ request }: { request: RequestIssue }) => (
   <li className="flex flex-col gap-1 p-4 text-sm">
     <div className="flex flex-wrap items-center gap-2">
@@ -56,9 +87,12 @@ const RequestRow = ({ request }: { request: RequestIssue }) => (
         {statusBadge[request.status].label}
       </Badge>
       <Badge variant="ghost">{request.filedBy}</Badge>
-      <a className="ml-auto underline" href={request.issueUrl} rel="noreferrer" target="_blank">
-        #{request.number}
-      </a>
+      <span className="ml-auto flex items-center gap-3">
+        {request.status === "requested" ? <MarkReady number={request.number} /> : null}
+        <a className="underline" href={request.issueUrl} rel="noreferrer" target="_blank">
+          #{request.number}
+        </a>
+      </span>
     </div>
     {request.description === "" ? null : (
       <p className="text-muted-foreground line-clamp-2">{request.description}</p>

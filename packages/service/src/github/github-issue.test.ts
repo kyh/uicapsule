@@ -8,6 +8,7 @@ import {
   buildIssueBody,
   createRequestIssue,
   listRequestIssues,
+  markRequestReady,
   parseIssueBody,
 } from "./github-issue.ts";
 import type { IssueFiler } from "@repo/contract/idea/idea-contract";
@@ -184,6 +185,7 @@ const listedIssue = (number: number, labels: string[], extra = {}) => ({
   html_url: `https://github.com/kyh/uicapsule/issues/${number}`,
   labels: labels.map((name) => ({ name })),
   number,
+  state: "open",
   title: "Request: Shutter",
   ...extra,
 });
@@ -218,4 +220,65 @@ test("lists open request issues with who filed them and how far along they are, 
     ],
   );
   await assert.rejects(listRequestIssues({ token: undefined }), unavailable);
+});
+
+const recordingGitHub = (issue: ReturnType<typeof listedIssue>) => {
+  const calls: { body: unknown; method: string; url: string }[] = [];
+
+  return {
+    access: {
+      send: async (...[input, init]: Parameters<typeof fetch>) => {
+        const received = new Request(input, init);
+        const body: unknown = received.method === "GET" ? null : await received.json();
+        calls.push({ body, method: received.method, url: received.url });
+
+        return Response.json(received.method === "GET" ? issue : [{ name: "ready" }]);
+      },
+      token: "test-token",
+    },
+    calls,
+  };
+};
+
+test("marking a request ready adds the ready label", async () => {
+  const github = recordingGitHub(listedIssue(5, ["request"]));
+
+  await markRequestReady(5, github.access);
+
+  assert.deepEqual(github.calls.at(-1), {
+    body: { labels: ["ready"] },
+    method: "POST",
+    url: "https://api.github.com/repos/kyh/uicapsule/issues/5/labels",
+  });
+});
+
+test("marking ready leaves a ready or building request alone", async () => {
+  const ready = recordingGitHub(listedIssue(6, ["request", "ready"]));
+  const building = recordingGitHub(listedIssue(7, ["request", "building"]));
+
+  await markRequestReady(6, ready.access);
+  await markRequestReady(7, building.access);
+
+  assert.equal(ready.calls.length, 1);
+  assert.equal(building.calls.length, 1);
+});
+
+test("marking ready refuses anything but an open request issue", async () => {
+  const notFound = { code: "NOT_FOUND" };
+
+  await assert.rejects(
+    markRequestReady(8, recordingGitHub(listedIssue(8, ["bug"])).access),
+    notFound,
+  );
+  await assert.rejects(
+    markRequestReady(9, recordingGitHub(listedIssue(9, ["request"], { state: "closed" })).access),
+    notFound,
+  );
+  await assert.rejects(
+    markRequestReady(
+      10,
+      recordingGitHub(listedIssue(10, ["request"], { pull_request: {} })).access,
+    ),
+    notFound,
+  );
 });

@@ -14,19 +14,21 @@ const ADMIN_LABEL = "admin";
 /** What a request issue holds: what was written, who filed it, and its files already in GitHub's attachment store. */
 export type IssueRequest = IdeaFields & { attachments: string[]; filedBy: IssueFiler };
 
+const READY_LABEL = "ready";
+const BUILDING_LABEL = "building";
+
 const createdIssueSchema = z.object({ html_url: z.url(), number: z.number().int() });
 
-const listedIssuesSchema = z.array(
-  z.object({
-    body: z.string().nullable(),
-    created_at: z.iso.datetime(),
-    html_url: z.url(),
-    labels: z.array(z.object({ name: z.string() })),
-    number: z.number().int(),
-    pull_request: z.unknown().optional(),
-    title: z.string(),
-  }),
-);
+const issueSchema = z.object({
+  body: z.string().nullable(),
+  created_at: z.iso.datetime(),
+  html_url: z.url(),
+  labels: z.array(z.object({ name: z.string() })),
+  number: z.number().int(),
+  pull_request: z.unknown().optional(),
+  state: z.string(),
+  title: z.string(),
+});
 
 const githubHeaders = (token: string) => ({
   Accept: "application/vnd.github+json",
@@ -39,6 +41,54 @@ const requestsUnavailable = () =>
   new ORPCError("SERVICE_UNAVAILABLE", {
     message: "Requests are temporarily unavailable. Try again later.",
   });
+
+interface GitHubCall<T> {
+  readonly access: GitHubAccess;
+  readonly failure: string;
+  readonly init?: Omit<RequestInit, "headers" | "signal">;
+  readonly path: string;
+  readonly schema: z.ZodType<T>;
+}
+
+const callGitHub = async <T>({
+  access: { send = fetch, token },
+  failure,
+  init,
+  path,
+  schema,
+}: GitHubCall<T>) => {
+  if (token === undefined) {
+    throw requestsUnavailable();
+  }
+
+  let response: Response;
+
+  try {
+    response = await send(`https://api.github.com/repos/${REQUESTS_REPO}${path}`, {
+      ...init,
+      headers: githubHeaders(token),
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch (error) {
+    console.error("GitHub call failed", path, error);
+    throw new ORPCError("SERVICE_UNAVAILABLE", { message: failure });
+  }
+
+  if (!response.ok) {
+    console.error("GitHub call failed", path, response.status, await response.text());
+    throw new ORPCError("SERVICE_UNAVAILABLE", { message: failure });
+  }
+
+  const parsed = schema.safeParse(await response.json());
+
+  if (!parsed.success) {
+    throw new ORPCError("INTERNAL_SERVER_ERROR", {
+      message: "GitHub returned an unexpected response.",
+    });
+  }
+
+  return parsed.data;
+};
 
 // WARNING: every piece of visitor text goes through this; a raw "@" pages people and triggers the @claude workflow.
 const neutralizeMentions = (text: string) => text.replaceAll("@", "＠");
@@ -136,49 +186,22 @@ export const buildIssueBody = (request: IssueRequest) => {
 /** Files a `request` issue on the repo: the UICapsule agent builds it into a pull request once it is labelled `ready`. */
 export const createRequestIssue = async (
   request: IssueRequest,
-  { send = fetch, token }: GitHubAccess = githubAccessFromEnv,
-) => {
-  if (token === undefined) {
-    throw requestsUnavailable();
-  }
-
-  let response: Response;
-
-  try {
-    response = await send(`https://api.github.com/repos/${REQUESTS_REPO}/issues`, {
+  access: GitHubAccess = githubAccessFromEnv,
+) =>
+  await callGitHub({
+    access,
+    failure: "Unable to file the request. Try again later.",
+    init: {
       body: JSON.stringify({
         body: buildIssueBody(request),
         labels: request.filedBy === "admin" ? [REQUEST_LABEL, ADMIN_LABEL] : [REQUEST_LABEL],
         title: `Request: ${neutralizeMentions(request.name)}`,
       }),
-      headers: githubHeaders(token),
       method: "POST",
-      signal: AbortSignal.timeout(10_000),
-    });
-  } catch (error) {
-    console.error("GitHub issue creation failed", error);
-    throw new ORPCError("SERVICE_UNAVAILABLE", {
-      message: "Unable to file the request. Try again later.",
-    });
-  }
-
-  if (!response.ok) {
-    console.error("GitHub issue creation failed", response.status, await response.text());
-    throw new ORPCError("SERVICE_UNAVAILABLE", {
-      message: "Unable to file the request. Try again later.",
-    });
-  }
-
-  const parsed = createdIssueSchema.safeParse(await response.json());
-
-  if (!parsed.success) {
-    throw new ORPCError("INTERNAL_SERVER_ERROR", {
-      message: "GitHub returned an unexpected response.",
-    });
-  }
-
-  return parsed.data;
-};
+    },
+    path: "/issues",
+    schema: createdIssueSchema,
+  });
 
 const issueSections = (body: string) =>
   new Map(
@@ -210,22 +233,23 @@ export const parseIssueBody = (body: string) => {
 };
 
 const issueStatus = (labels: ReadonlySet<string>) => {
-  if (labels.has("building")) {
+  if (labels.has(BUILDING_LABEL)) {
     return "building";
   }
 
-  return labels.has("ready") ? "ready" : "requested";
+  return labels.has(READY_LABEL) ? "ready" : "requested";
 };
 
-/** The repo's open `request` issues, newest first, whoever filed them. */
-export const listRequestIssues = async ({
-  send = fetch,
-  token,
-}: GitHubAccess = githubAccessFromEnv) => {
-  if (token === undefined) {
-    throw requestsUnavailable();
-  }
+const labelNames = (issue: z.infer<typeof issueSchema>) =>
+  new Set(issue.labels.map((label) => label.name));
 
+const isOpenRequest = (issue: z.infer<typeof issueSchema>) =>
+  issue.pull_request === undefined &&
+  issue.state === "open" &&
+  labelNames(issue).has(REQUEST_LABEL);
+
+/** The repo's open `request` issues, newest first, whoever filed them. */
+export const listRequestIssues = async (access: GitHubAccess = githubAccessFromEnv) => {
   const query = new URLSearchParams({
     direction: "desc",
     labels: REQUEST_LABEL,
@@ -234,47 +258,56 @@ export const listRequestIssues = async ({
     state: "open",
   });
 
-  let response: Response;
+  const issues = await callGitHub({
+    access,
+    failure: "Requests are temporarily unavailable. Try again later.",
+    path: `/issues?${query.toString()}`,
+    schema: z.array(issueSchema),
+  });
 
-  try {
-    response = await send(
-      `https://api.github.com/repos/${REQUESTS_REPO}/issues?${query.toString()}`,
-      {
-        headers: githubHeaders(token),
-        signal: AbortSignal.timeout(10_000),
-      },
-    );
-  } catch (error) {
-    console.error("GitHub issue listing failed", error);
-    throw requestsUnavailable();
+  return issues.filter(isOpenRequest).map<RequestIssue>((issue) => {
+    const labels = labelNames(issue);
+
+    return {
+      ...parseIssueBody(issue.body ?? ""),
+      createdAt: new Date(issue.created_at),
+      filedBy: labels.has(ADMIN_LABEL) ? "admin" : "visitor",
+      issueUrl: issue.html_url,
+      name: issue.title.replace(/^Request: /u, ""),
+      number: issue.number,
+      status: issueStatus(labels),
+    };
+  });
+};
+
+/**
+ * Labels an open `request` issue `ready`, which starts the UICapsule agent's build. The builder
+ * only acts on labels the repo owner applies, so this works because the token is the owner's.
+ */
+export const markRequestReady = async (
+  number: number,
+  access: GitHubAccess = githubAccessFromEnv,
+) => {
+  const issue = await callGitHub({
+    access,
+    failure: "Unable to read the request. Try again later.",
+    path: `/issues/${number}`,
+    schema: issueSchema,
+  });
+
+  if (!isOpenRequest(issue)) {
+    throw new ORPCError("NOT_FOUND", { message: `#${number} is not an open request.` });
   }
 
-  if (!response.ok) {
-    console.error("GitHub issue listing failed", response.status, await response.text());
-    throw requestsUnavailable();
+  if (issueStatus(labelNames(issue)) !== "requested") {
+    return;
   }
 
-  const parsed = listedIssuesSchema.safeParse(await response.json());
-
-  if (!parsed.success) {
-    throw new ORPCError("INTERNAL_SERVER_ERROR", {
-      message: "GitHub returned an unexpected response.",
-    });
-  }
-
-  return parsed.data
-    .filter((issue) => issue.pull_request === undefined)
-    .map<RequestIssue>((issue) => {
-      const labels = new Set(issue.labels.map((label) => label.name));
-
-      return {
-        ...parseIssueBody(issue.body ?? ""),
-        createdAt: new Date(issue.created_at),
-        filedBy: labels.has(ADMIN_LABEL) ? "admin" : "visitor",
-        issueUrl: issue.html_url,
-        name: issue.title.replace(/^Request: /u, ""),
-        number: issue.number,
-        status: issueStatus(labels),
-      };
-    });
+  await callGitHub({
+    access,
+    failure: "Unable to label the request. Try again later.",
+    init: { body: JSON.stringify({ labels: [READY_LABEL] }), method: "POST" },
+    path: `/issues/${number}/labels`,
+    schema: z.array(z.object({ name: z.string() })),
+  });
 };
