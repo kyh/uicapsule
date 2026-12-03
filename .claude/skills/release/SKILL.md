@@ -45,7 +45,7 @@ Item ID `gnmicdmjhhjjpfjmfliegaeondebgick`. `apps/extension/store/listing.md` ho
 4. **Build.** `pnpm -F @repo/extension zip` → `apps/extension/.output/repoextension-<version>-chrome-store.zip`. `unzip -p <zip> manifest.json` must have no `key` and no `localhost` host permission.
 5. **Listing.** Update listing.md: version numbers, the checklist, privacy answers, and the description if behaviour changed. Screenshots go stale when the UI they show changed since the last tag: list which ones and say they need a re-shoot (driving it headlessly is in `apps/extension/AGENTS.md`).
 6. Commit (`release: extension@<version>`), tag `extension@<version>`.
-7. Hand off: Chrome Web Store dashboard → UICapsule → Package → upload the zip; paste any changed listing/privacy fields; Submit for review.
+7. Hand off (the person's: Chrome refuses extension automation on Web Store pages, so no browser agent can do it): Chrome Web Store dashboard → UICapsule → Package → upload the zip; paste any changed listing/privacy fields; Submit for review.
 
 ## `openai`: ChatGPT / Codex plugin directory
 
@@ -56,7 +56,8 @@ The directory takes a zip of `apps/openai-plugin/` (manifest + assets) with ever
 3. Every `review.test_cases[].tools_triggered` must still be a live tool name in `apps/web/src/app/mcp/`. A renamed tool fails review.
 4. `pnpm plugin:openai` → `uicapsule-<version>.zip` at the repo root (gitignored). `unzip -l` shows `plugin.json` at the root, `skills/*/SKILL.md`, and only Markdown, text, JSON, YAML and raster images.
 5. Commit (`release: openai-plugin@<version>`), tag `openai-plugin@<version>`.
-6. Hand off: upload the zip as a new version in the OpenAI plugin directory dashboard, paste the release notes, submit. The account tools need a login: set `REVIEWER_EMAIL`/`REVIEWER_CODE` on Vercel production (an unguessable address, six digits) and give both to the reviewer; unset them once review closes. Domain verification is `/.well-known/openai-apps-challenge` (`OPENAI_APPS_CHALLENGE` on Vercel).
+6. Hand off: platform.openai.com → Plugins → UICapsule → **Create draft from ZIP**, then wait for the draft's checks. **Submit for review** asks for six statements (terms, law, no money transfers, content rights, under-18 suitable, not aimed at under-13s) and an optional reviewer note: say what changed, which tools need sign-in, and that a reviewer login is available. The account tools need a login: set `REVIEWER_EMAIL`/`REVIEWER_CODE` on Vercel production (an unguessable address, six digits), redeploy, and give both to the reviewer; unset them once review closes. Domain verification is `/.well-known/openai-apps-challenge` (`OPENAI_APPS_CHALLENGE` on Vercel).
+7. An approved version sits at **Ready to publish** until someone clicks **Publish <version>** and confirms; until then the previous version stays live. Publishing is public: confirm with the person first.
 
 ## `claude`: Claude directory connector
 
