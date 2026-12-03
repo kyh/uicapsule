@@ -514,20 +514,20 @@ const checkMcpPublishAuth = async (names: string[]) => {
   );
 
   expect(
-    "MCP lists the capture tools to an anonymous client",
+    "MCP lists the idea tools to an anonymous client",
     names.includes("list_ideas") && names.includes("get_idea"),
     names.join(", "),
   );
 
-  const { response: captures } = await mcpCall({
+  const { response: ideas } = await mcpCall({
     method: "tools/call",
     params: { arguments: {}, name: "list_ideas" },
   });
 
   expect(
-    "MCP answers an anonymous capture read with a 401 sign-in challenge",
-    captures.status === 401,
-    `status ${captures.status}`,
+    "MCP answers an anonymous idea read with a 401 sign-in challenge",
+    ideas.status === 401,
+    `status ${ideas.status}`,
   );
 
   const metadata = await fetch(`${baseUrl}/.well-known/oauth-protected-resource/mcp`);

@@ -105,15 +105,15 @@ const main = defineCommand({
       description: "With --out: the public URL assets are referenced from",
       type: "string",
     },
-    capture: {
-      description: "Id of the capture this component was built from; marks it built",
-      type: "string",
-    },
     description: { description: "One sentence on what it does", type: "string" },
     dir: {
       description: "Component directory holding preview.tsx",
       required: true,
       type: "positional",
+    },
+    idea: {
+      description: "Id of the idea this component was built from; marks it built",
+      type: "string",
     },
     name: { description: "Display name of the component", type: "string" },
     out: {
@@ -220,7 +220,7 @@ const main = defineCommand({
 
     const published = await client.component.publish({
       build,
-      ideaId: args.capture === undefined || args.capture === "" ? undefined : args.capture,
+      ideaId: args.idea === undefined || args.idea === "" ? undefined : args.idea,
       description: args.description ?? "",
       name: args.name,
       slug,

@@ -20,6 +20,11 @@ One server, two jobs for your agent:
   by what they do and return their source and shadcn install command. In clients that render MCP
   Apps, search results open as a browsable gallery.
 
+Signed in, it also runs your account: `start_publish` → `get_upload_urls` → `publish_component`
+puts your own component on your profile at `/u/<username>`, and `list_ideas`, `get_idea` and
+`build_idea` turn ideas you saved into components. The first account tool call asks you to sign
+in; nothing else needs an account.
+
 Add it:
 
 ```bash
@@ -32,3 +37,13 @@ directory. In ChatGPT and Codex, add the
 [UICapsule plugin](https://chatgpt.com/plugins/plugin_asdk_app_6b0bda13d2a88191af88b717a7207be7),
 which bundles the same skills. Also listed in the
 [MCP Registry](https://registry.modelcontextprotocol.io) as `com.uicapsule/components`.
+
+## Browser extension
+
+See an interaction you want built? [UICapsule for Chrome](https://chromewebstore.google.com/detail/uicapsule/gnmicdmjhhjjpfjmfliegaeondebgick)
+saves it from any page with a screenshot, the element and a link back. Signed in, it lands in your
+ideas for your agent or ours to build; signed out, it's filed as a public request.
+
+## Develop
+
+See [AGENTS.md](AGENTS.md).

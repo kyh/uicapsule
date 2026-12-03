@@ -14,6 +14,7 @@ export const siteIntroParagraphs: string[] = [
   `${siteConfig.name} is a curated gallery of interactive React components, built and maintained by ${siteConfig.author.name}. Each entry is a working component rendered live in the browser, not a screenshot: the grid you see is the code running.`,
   "Components are chosen for interactions the web does not usually have — hardware gestures, operating-system motion, physical mechanisms, instruments — or for collisions between a familiar interaction and an unexpected domain. Every one has to read from motion alone.",
   `Everything is MIT licensed and free. Each component ships as a shadcn registry item, so \`npx shadcn@latest add ${siteConfig.url}/r/<slug>.json\` drops its source straight into your project, dependencies and all. The full source of the gallery itself is on GitHub.`,
+  "A free account adds a profile at `/u/<username>` for components you publish, private until you make them public, and ideas: interactions you saved from any page with the browser extension, for your agent or the UICapsule agent to build.",
 ];
 
 /**
@@ -39,7 +40,7 @@ export const whenToUse: ProseListItem[] = [
   },
   {
     label: "Not a fit",
-    text: "UICapsule is not a general-purpose UI kit, a CSS framework, a hosted service, or an API. There is no SDK, no pricing, and no account required for anything but publishing your own components",
+    text: "UICapsule is not a general-purpose UI kit, a CSS framework, a hosted service, or an API. There is no SDK, no pricing, and no account required for anything but publishing your own components and saving ideas",
   },
 ];
 
@@ -79,7 +80,11 @@ export const agentEndpoints: ProseListItem[] = [
   },
   {
     label: "/mcp",
-    text: `an MCP server (Streamable HTTP) with two jobs: skills that help an agent build better UI, and the \`search_components\` and \`get_component\` tools that serve these components as templates; add it with \`claude mcp add --transport http uicapsule ${siteConfig.url}/mcp\``,
+    text: `an MCP server (Streamable HTTP) with two jobs: skills that help an agent build better UI, and the \`search_components\` and \`get_component\` tools that serve these components as templates. Signed in, its account tools publish the user's components and build their saved ideas; add it with \`claude mcp add --transport http uicapsule ${siteConfig.url}/mcp\``,
+  },
+  {
+    label: "/u/<username>",
+    text: "a user's profile: the components they published and made public, each previewed live at `/u/<username>/<slug>`",
   },
   { href: "/sitemap.xml", label: "/sitemap.xml", text: "every indexable URL on the site" },
   { href: "/llms.txt", label: "/llms.txt", text: "this overview plus the full component catalog" },
