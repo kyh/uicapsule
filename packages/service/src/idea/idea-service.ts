@@ -18,6 +18,7 @@ import type { Publisher } from "../component/component-publish.ts";
 import { deletePrefix, listPathnames } from "../storage/blob.ts";
 import { signedUploadUrl } from "../storage/upload.ts";
 import { spendAnonymousWrite } from "./anonymous-limit.ts";
+import { listRequestIssues } from "../github/github-issue.ts";
 import { fileIdeaIssue } from "./idea-issue.ts";
 import {
   countAgentBuildsSince,
@@ -103,7 +104,7 @@ export const createIdea = async (owner: Owner | null, input: CreateIdeaInput) =>
   }
 
   if (owner === null || isAdmin(owner)) {
-    const issue = await fileIdeaIssue(prefix, input);
+    const issue = await fileIdeaIssue(prefix, input, owner === null ? "visitor" : "admin");
 
     return { issueUrl: issue.html_url, savedTo: "github" } satisfies SavedIdea;
   }
@@ -133,6 +134,10 @@ export const listIdeas = async (owner: Owner) => {
 
   return rows.map((row) => ideaView(row));
 };
+
+/** An admin's ideas live as the repo's open `request` issues, so that is what they read back; nobody else has any. */
+export const listRequestIdeas = async (owner: Owner) =>
+  isAdmin(owner) ? await listRequestIssues() : [];
 
 export const getIdea = async (owner: Owner, id: string) => {
   const row = await findOwnIdea(owner.id, id);

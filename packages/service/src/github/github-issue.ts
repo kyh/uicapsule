@@ -8,11 +8,52 @@ import type { GitHubAccess } from "./github-access.ts";
 
 const REQUESTS_REPO = "kyh/uicapsule";
 const REQUEST_LABEL = "request";
+const ADMIN_LABEL = "admin";
 
-/** What a request issue holds: what was written, and its files already in GitHub's attachment store. */
-export type IssueRequest = IdeaFields & { attachments: string[] };
+/** Who filed a request issue: both arrive through the same token, so the `admin` label is the only tell. */
+export type IssueFiler = "admin" | "visitor";
+
+/** What a request issue holds: what was written, who filed it, and its files already in GitHub's attachment store. */
+export type IssueRequest = IdeaFields & { attachments: string[]; filedBy: IssueFiler };
+
+/** An open request issue, read back as an idea. */
+export interface RequestIssue {
+  createdAt: Date;
+  description: string;
+  filedBy: IssueFiler;
+  issueUrl: string;
+  name: string;
+  number: number;
+  pageUrl: string | null;
+  preview: string | null;
+  status: "building" | "ready" | "requested";
+}
 
 const createdIssueSchema = z.object({ html_url: z.url(), number: z.number().int() });
+
+const listedIssuesSchema = z.array(
+  z.object({
+    body: z.string().nullable(),
+    created_at: z.iso.datetime(),
+    html_url: z.url(),
+    labels: z.array(z.object({ name: z.string() })),
+    number: z.number().int(),
+    pull_request: z.unknown().optional(),
+    title: z.string(),
+  }),
+);
+
+const githubHeaders = (token: string) => ({
+  Accept: "application/vnd.github+json",
+  Authorization: `Bearer ${token}`,
+  "Content-Type": "application/json",
+  "X-GitHub-Api-Version": "2022-11-28",
+});
+
+const requestsUnavailable = () =>
+  new ORPCError("SERVICE_UNAVAILABLE", {
+    message: "Requests are temporarily unavailable. Try again later.",
+  });
 
 // WARNING: every piece of visitor text goes through this; a raw "@" pages people and triggers the @claude workflow.
 const neutralizeMentions = (text: string) => text.replaceAll("@", "＠");
@@ -113,9 +154,7 @@ export const createRequestIssue = async (
   { send = fetch, token }: GitHubAccess = githubAccessFromEnv,
 ) => {
   if (token === undefined) {
-    throw new ORPCError("SERVICE_UNAVAILABLE", {
-      message: "Requests are temporarily unavailable. Try again later.",
-    });
+    throw requestsUnavailable();
   }
 
   let response: Response;
@@ -124,15 +163,10 @@ export const createRequestIssue = async (
     response = await send(`https://api.github.com/repos/${REQUESTS_REPO}/issues`, {
       body: JSON.stringify({
         body: buildIssueBody(request),
-        labels: [REQUEST_LABEL],
+        labels: request.filedBy === "admin" ? [REQUEST_LABEL, ADMIN_LABEL] : [REQUEST_LABEL],
         title: `Request: ${neutralizeMentions(request.name)}`,
       }),
-      headers: {
-        Accept: "application/vnd.github+json",
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-        "X-GitHub-Api-Version": "2022-11-28",
-      },
+      headers: githubHeaders(token),
       method: "POST",
       signal: AbortSignal.timeout(10_000),
     });
@@ -159,4 +193,103 @@ export const createRequestIssue = async (
   }
 
   return parsed.data;
+};
+
+const issueSections = (body: string) =>
+  new Map(
+    body
+      .split(/^### /mu)
+      .slice(1)
+      .map((chunk) => {
+        const [heading = "", ...rest] = chunk.split("\n");
+
+        return [heading.trim(), rest.join("\n").trim()] as const;
+      }),
+  );
+
+/** Reads back what {@link buildIssueBody} wrote: the note, the page it came from, and the first file. */
+export const parseIssueBody = (body: string) => {
+  const sections = issueSections(body);
+
+  const description = (sections.get("What it does") ?? "")
+    .split("\n")
+    .map((line) => line.replace(/^> ?/u, ""))
+    .join("\n");
+
+  const pageUrl =
+    /^- Page: (?<url>\S+)/mu.exec(sections.get("Captured from") ?? "")?.groups?.url ?? null;
+
+  const preview = /^https:\/\/\S+/mu.exec(sections.get("Attachments") ?? "")?.[0] ?? null;
+
+  return { description, pageUrl, preview };
+};
+
+const issueStatus = (labels: ReadonlySet<string>) => {
+  if (labels.has("building")) {
+    return "building";
+  }
+
+  return labels.has("ready") ? "ready" : "requested";
+};
+
+/** The repo's open `request` issues, newest first, whoever filed them. */
+export const listRequestIssues = async ({
+  send = fetch,
+  token,
+}: GitHubAccess = githubAccessFromEnv) => {
+  if (token === undefined) {
+    throw requestsUnavailable();
+  }
+
+  const query = new URLSearchParams({
+    direction: "desc",
+    labels: REQUEST_LABEL,
+    per_page: "100",
+    sort: "created",
+    state: "open",
+  });
+
+  let response: Response;
+
+  try {
+    response = await send(
+      `https://api.github.com/repos/${REQUESTS_REPO}/issues?${query.toString()}`,
+      {
+        headers: githubHeaders(token),
+        signal: AbortSignal.timeout(10_000),
+      },
+    );
+  } catch (error) {
+    console.error("GitHub issue listing failed", error);
+    throw requestsUnavailable();
+  }
+
+  if (!response.ok) {
+    console.error("GitHub issue listing failed", response.status, await response.text());
+    throw requestsUnavailable();
+  }
+
+  const parsed = listedIssuesSchema.safeParse(await response.json());
+
+  if (!parsed.success) {
+    throw new ORPCError("INTERNAL_SERVER_ERROR", {
+      message: "GitHub returned an unexpected response.",
+    });
+  }
+
+  return parsed.data
+    .filter((issue) => issue.pull_request === undefined)
+    .map<RequestIssue>((issue) => {
+      const labels = new Set(issue.labels.map((label) => label.name));
+
+      return {
+        ...parseIssueBody(issue.body ?? ""),
+        createdAt: new Date(issue.created_at),
+        filedBy: labels.has(ADMIN_LABEL) ? "admin" : "visitor",
+        issueUrl: issue.html_url,
+        name: issue.title.replace(/^Request: /u, ""),
+        number: issue.number,
+        status: issueStatus(labels),
+      };
+    });
 };

@@ -6,6 +6,7 @@ import { ORPCError } from "@orpc/server";
 import { githubAccessFromEnv } from "../github/github-access.ts";
 import type { GitHubAccess } from "../github/github-access.ts";
 import { createRequestIssue } from "../github/github-issue.ts";
+import type { IssueFiler } from "../github/github-issue.ts";
 import { postUserAttachment } from "../github/github-upload.ts";
 import { assetsUrl, deletePrefix } from "../storage/blob.ts";
 
@@ -45,6 +46,7 @@ const copyToGitHub = async (prefix: string, name: string, token: string) => {
 export const fileIdeaIssue = async (
   prefix: string,
   { credit, description, files, name, references, source }: CreateIdeaInput,
+  filedBy: IssueFiler,
   access: GitHubAccess = githubAccessFromEnv,
 ) => {
   const { token } = access;
@@ -60,7 +62,7 @@ export const fileIdeaIssue = async (
   );
 
   const issue = await createRequestIssue(
-    { attachments, credit, description, name, references, source },
+    { attachments, credit, description, filedBy, name, references, source },
     access,
   );
 

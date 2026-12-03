@@ -175,7 +175,10 @@ Content is filesystem-driven; the web app never depends on content packages by n
   or an admin's** (`role === "admin"`) is filed as a `request` issue (`idea-issue.ts`: each file
   copied into GitHub's user-attachments store with `GITHUB_ISSUES_TOKEN` so the issue shows it
   inline, `github/github-issue.ts` files it with mentions neutralized, then the Blob uploads are
-  deleted), and returns its URL; admin ideas never touch the database. An idea needs a file or a
+  deleted), and returns its URL; admin ideas never touch the database. Both come in through the
+  same token, so an admin's issue also carries the `admin` label, the only way to tell them apart.
+  For an admin, `list_ideas` reads back the repo's open `request` issues (`listRequestIssues`),
+  each with who filed it and whether it is requested, `ready` or `building`. An idea needs a file or a
   reference link. Blob is public, so a file URL is unguessable rather than protected.
   `idea_build` (1:1, `building` | `built` | `failed`, builder `agent` | `owner`) is where a user's
   idea stands. Logic lives once in `@repo/service/idea/idea-service`; the oRPC router and the MCP

@@ -1,14 +1,25 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { z } from "zod";
+import { z } from "zod";
 
 import { ideaFieldsSchema } from "@repo/contract/idea/idea-schema";
 
-import { buildIssueBody, createRequestIssue } from "./github-issue.ts";
+import {
+  buildIssueBody,
+  createRequestIssue,
+  listRequestIssues,
+  parseIssueBody,
+} from "./github-issue.ts";
+import type { IssueFiler } from "./github-issue.ts";
 
-const requestOf = (input: z.input<typeof ideaFieldsSchema>, attachments: string[] = []) => ({
+const requestOf = (
+  input: z.input<typeof ideaFieldsSchema>,
+  attachments: string[] = [],
+  filedBy: IssueFiler = "visitor",
+) => ({
   ...ideaFieldsSchema.parse(input),
   attachments,
+  filedBy,
 });
 
 const request = requestOf(
@@ -125,4 +136,86 @@ test("a request without a capture keeps the form footer and no capture section",
 
   assert.ok(!body.includes("### Captured from"));
   assert.match(body, /_Filed from the request form on uicapsule\.com\._$/u);
+});
+
+test("an admin's request carries the admin label", async () => {
+  let labels: unknown;
+  const labelsSchema = z.object({ labels: z.array(z.string()) });
+
+  await createRequestIssue(
+    { ...request, filedBy: "admin" },
+    {
+      send: async (input, init) => {
+        ({ labels } = labelsSchema.parse(await new Request(input, init).json()));
+
+        return Response.json({ html_url: "https://github.com/kyh/uicapsule/issues/8", number: 8 });
+      },
+      token: "test-token",
+    },
+  );
+
+  assert.deepEqual(labels, ["request", "admin"]);
+});
+
+test("reads back the note, page, and first file a body was built with", () => {
+  const body = buildIssueBody(
+    requestOf(
+      {
+        description: "Icons swell toward the cursor.\nThen settle.",
+        name: "Dock",
+        references: [],
+        source: { url: "https://example.com/dock" },
+      },
+      ["https://github.com/user-attachments/assets/aaa-111"],
+    ),
+  );
+
+  assert.deepEqual(parseIssueBody(body), {
+    description: "Icons swell toward the cursor.\nThen settle.",
+    pageUrl: "https://example.com/dock",
+    preview: "https://github.com/user-attachments/assets/aaa-111",
+  });
+  assert.deepEqual(parseIssueBody(buildIssueBody(request)).pageUrl, null);
+});
+
+const listedIssue = (number: number, labels: string[], extra = {}) => ({
+  body: buildIssueBody(request),
+  created_at: "2026-12-01T00:00:00Z",
+  html_url: `https://github.com/kyh/uicapsule/issues/${number}`,
+  labels: labels.map((name) => ({ name })),
+  number,
+  title: "Request: Shutter",
+  ...extra,
+});
+
+test("lists open request issues with who filed them and how far along they are, skipping pull requests", async () => {
+  let received: Request | undefined;
+
+  const issues = await listRequestIssues({
+    send: async (input, init) => {
+      received = new Request(input, init);
+
+      return await Promise.resolve(
+        Response.json([
+          listedIssue(3, ["request", "admin", "ready"]),
+          listedIssue(2, ["request", "building"]),
+          listedIssue(1, ["request"], { pull_request: {} }),
+        ]),
+      );
+    },
+    token: "test-token",
+  });
+
+  assert.ok(received);
+  const url = new URL(received.url);
+  assert.equal(url.searchParams.get("labels"), "request");
+  assert.equal(url.searchParams.get("state"), "open");
+  assert.deepEqual(
+    issues.map(({ filedBy, name, number, status }) => ({ filedBy, name, number, status })),
+    [
+      { filedBy: "admin", name: "Shutter", number: 3, status: "ready" },
+      { filedBy: "visitor", name: "Shutter", number: 2, status: "building" },
+    ],
+  );
+  await assert.rejects(listRequestIssues({ token: undefined }), unavailable);
 });

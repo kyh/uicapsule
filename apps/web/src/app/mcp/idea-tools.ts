@@ -10,6 +10,7 @@ import {
   createIdea,
   getIdea,
   listIdeas,
+  listRequestIdeas,
   prepareIdea,
   removeIdea,
 } from "@repo/service/idea/idea-service";
@@ -113,22 +114,31 @@ export const ideaTools = (signedIn: Publisher | null) => {
       .meta(
         mcp.tool({
           annotations: reads,
-          description: `${SIGN_IN_NOTE} List this account's ideas, newest first: id, name, note, page address, first file's URL and build status. Call get_idea for the rest.`,
+          description: `${SIGN_IN_NOTE} List this account's ideas, newest first: id, name, note, page address, first file's URL and build status. Call get_idea for the rest. For an admin it also lists the repository's open request issues, each with its issue URL, who filed it (admin or visitor), and whether it is requested, ready (labelled for the agent) or building; those are managed on GitHub, not with the other idea tools.`,
           title: "List ideas",
         }),
       )
       .handler(async () => {
-        const ideas = await listIdeas(account());
+        const owner = account();
+        const [ideas, issues] = await Promise.all([listIdeas(owner), listRequestIdeas(owner)]);
 
-        return ideas.map(({ build, createdAt, description, files, id, name, source }) => ({
-          build: build?.status ?? "saved",
-          createdAt,
-          description,
-          id,
-          name,
-          pageUrl: source?.url ?? null,
-          preview: files[0]?.url ?? null,
-        }));
+        return [
+          ...ideas.map(({ build, createdAt, description, files, id, name, source }) => ({
+            build: build?.status ?? "saved",
+            createdAt,
+            description,
+            id,
+            name,
+            pageUrl: source?.url ?? null,
+            preview: files[0]?.url ?? null,
+            savedTo: "account" as const,
+          })),
+          ...issues.map(({ status, ...issue }) => ({
+            ...issue,
+            build: status,
+            savedTo: "github" as const,
+          })),
+        ].toSorted((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
       }),
   };
 };
