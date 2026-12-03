@@ -26,5 +26,9 @@ Add it:
 claude mcp add --transport http uicapsule https://www.uicapsule.com/mcp
 ```
 
-Any client that speaks Streamable HTTP works with the same URL. Also listed in the
+Any client that speaks Streamable HTTP works with the same URL. In Claude, add the
+[UICapsule plugin](https://claude.ai/plugins/id/plugin_01NToPeFEcPGRCfHkktMTgqP) from the
+directory. In ChatGPT and Codex, add the
+[UICapsule plugin](https://chatgpt.com/plugins/plugin_asdk_app_6b0bda13d2a88191af88b717a7207be7),
+which bundles the same skills. Also listed in the
 [MCP Registry](https://registry.modelcontextprotocol.io) as `com.uicapsule/components`.
