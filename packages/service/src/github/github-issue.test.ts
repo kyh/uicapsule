@@ -7,6 +7,7 @@ import { ideaFieldsSchema } from "@repo/contract/idea/idea-schema";
 import {
   buildIssueBody,
   createRequestIssue,
+  archiveRequest,
   listRequestIssues,
   markRequestReady,
   parseIssueBody,
@@ -232,7 +233,11 @@ const recordingGitHub = (issue: ReturnType<typeof listedIssue>) => {
         const body: unknown = received.method === "GET" ? null : await received.json();
         calls.push({ body, method: received.method, url: received.url });
 
-        return Response.json(received.method === "GET" ? issue : [{ name: "ready" }]);
+        if (received.method === "POST") {
+          return Response.json([{ name: "ready" }]);
+        }
+
+        return Response.json(received.method === "PATCH" ? { ...issue, state: "closed" } : issue);
       },
       token: "test-token",
     },
@@ -281,4 +286,26 @@ test("marking ready refuses anything but an open request issue", async () => {
     ),
     notFound,
   );
+});
+
+test("archiving closes a request as not planned", async () => {
+  const github = recordingGitHub(listedIssue(11, ["request", "ready"]));
+
+  await archiveRequest(11, github.access);
+
+  assert.deepEqual(github.calls.at(-1), {
+    body: { state: "closed", state_reason: "not_planned" },
+    method: "PATCH",
+    url: "https://api.github.com/repos/kyh/uicapsule/issues/11",
+  });
+});
+
+test("archiving refuses a building request and anything but an open request", async () => {
+  const building = recordingGitHub(listedIssue(12, ["request", "building"]));
+
+  await assert.rejects(archiveRequest(12, building.access), { code: "CONFLICT" });
+  assert.equal(building.calls.length, 1);
+  await assert.rejects(archiveRequest(13, recordingGitHub(listedIssue(13, ["bug"])).access), {
+    code: "NOT_FOUND",
+  });
 });

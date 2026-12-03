@@ -280,14 +280,7 @@ export const listRequestIssues = async (access: GitHubAccess = githubAccessFromE
   });
 };
 
-/**
- * Labels an open `request` issue `ready`, which starts the UICapsule agent's build. The builder
- * only acts on labels the repo owner applies, so this works because the token is the owner's.
- */
-export const markRequestReady = async (
-  number: number,
-  access: GitHubAccess = githubAccessFromEnv,
-) => {
+const findOpenRequest = async (number: number, access: GitHubAccess) => {
   const issue = await callGitHub({
     access,
     failure: "Unable to read the request. Try again later.",
@@ -299,6 +292,19 @@ export const markRequestReady = async (
     throw new ORPCError("NOT_FOUND", { message: `#${number} is not an open request.` });
   }
 
+  return issue;
+};
+
+/**
+ * Labels an open `request` issue `ready`, which starts the UICapsule agent's build. The builder
+ * only acts on labels the repo owner applies, so this works because the token is the owner's.
+ */
+export const markRequestReady = async (
+  number: number,
+  access: GitHubAccess = githubAccessFromEnv,
+) => {
+  const issue = await findOpenRequest(number, access);
+
   if (issueStatus(labelNames(issue)) !== "requested") {
     return;
   }
@@ -309,5 +315,33 @@ export const markRequestReady = async (
     init: { body: JSON.stringify({ labels: [READY_LABEL] }), method: "POST" },
     path: `/issues/${number}/labels`,
     schema: z.array(z.object({ name: z.string() })),
+  });
+};
+
+/**
+ * Closes an open `request` issue as not planned, which takes it off the list; reopening it on
+ * GitHub brings it back. One the agent is building is refused, since its session is still running.
+ */
+export const archiveRequest = async (
+  number: number,
+  access: GitHubAccess = githubAccessFromEnv,
+) => {
+  const issue = await findOpenRequest(number, access);
+
+  if (issueStatus(labelNames(issue)) === "building") {
+    throw new ORPCError("CONFLICT", {
+      message: `#${number} is building. Let it finish or stop it on GitHub first.`,
+    });
+  }
+
+  await callGitHub({
+    access,
+    failure: "Unable to archive the request. Try again later.",
+    init: {
+      body: JSON.stringify({ state: "closed", state_reason: "not_planned" }),
+      method: "PATCH",
+    },
+    path: `/issues/${number}`,
+    schema: issueSchema,
   });
 };

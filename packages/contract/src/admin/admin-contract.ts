@@ -7,6 +7,8 @@ import { requestIssueRefSchema } from "./admin-schema.ts";
 
 /** Admin only. */
 export const adminContract = {
+  /** Closes an open request issue as not planned; reopening it on GitHub brings it back. */
+  archive: protectedBase.input(requestIssueRefSchema),
   /** Every account's content components, newest first, private ones with their keyed preview link. */
   components: protectedBase.output(type<OwnComponent[]>()),
   /** The repo's open `request` issues, newest first: who filed each and how far the agent has taken it. */

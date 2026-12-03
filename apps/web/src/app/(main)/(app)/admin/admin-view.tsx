@@ -49,32 +49,47 @@ const statusBadge = {
 
 const pageHost = (url: string) => URL.parse(url)?.host ?? url;
 
-const MarkReady = ({ number }: { number: number }) => {
+const RequestActions = ({ request }: { request: RequestIssue }) => {
   const queryClient = useQueryClient();
 
-  const markReady = useMutation(
-    orpc.admin.markReady.mutationOptions({
-      onSettled: async () => {
-        await queryClient.invalidateQueries({ queryKey: orpc.admin.requests.key() });
-      },
-    }),
-  );
+  const refresh = async () => {
+    await queryClient.invalidateQueries({ queryKey: orpc.admin.requests.key() });
+  };
+
+  const markReady = useMutation(orpc.admin.markReady.mutationOptions({ onSettled: refresh }));
+  const archive = useMutation(orpc.admin.archive.mutationOptions({ onSettled: refresh }));
+  const error = markReady.error ?? archive.error;
+  const busy = markReady.isPending || archive.isPending;
 
   return (
     <>
-      {markReady.error ? (
-        <span className="text-destructive text-xs">{markReady.error.message}</span>
+      {error ? <span className="text-destructive text-xs">{error.message}</span> : null}
+      {request.status === "requested" ? (
+        <Button
+          size="xs"
+          variant="outline"
+          disabled={busy}
+          loading={markReady.isPending}
+          onClick={() => {
+            markReady.mutate({ number: request.number });
+          }}
+        >
+          Mark ready
+        </Button>
       ) : null}
-      <Button
-        size="xs"
-        variant="outline"
-        loading={markReady.isPending}
-        onClick={() => {
-          markReady.mutate({ number });
-        }}
-      >
-        Mark ready
-      </Button>
+      {request.status === "building" ? null : (
+        <Button
+          size="xs"
+          variant="ghost"
+          disabled={busy}
+          loading={archive.isPending}
+          onClick={() => {
+            archive.mutate({ number: request.number });
+          }}
+        >
+          Archive
+        </Button>
+      )}
     </>
   );
 };
@@ -88,7 +103,7 @@ const RequestRow = ({ request }: { request: RequestIssue }) => (
       </Badge>
       <Badge variant="ghost">{request.filedBy}</Badge>
       <span className="ml-auto flex items-center gap-3">
-        {request.status === "requested" ? <MarkReady number={request.number} /> : null}
+        <RequestActions request={request} />
         <a className="underline" href={request.issueUrl} rel="noreferrer" target="_blank">
           #{request.number}
         </a>

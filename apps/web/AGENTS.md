@@ -215,7 +215,7 @@ fields for a visitor; signed in, it saves to the account's ideas (`idea.prepare`
 
 Triage is manual: `kyh` labelling a `request` issue `ready` starts the **request builder** (issues
 filed by the site, with `.github/ISSUE_TEMPLATE/component-request.yml`, or by hand). `/admin`
-lists the open ones and its Mark ready button (`admin.markReady` → `markRequestReady`) adds the
+lists the open ones; Archive closes one as not planned (`archiveRequest`, refused while building), and Mark ready (`admin.markReady` → `markRequestReady`) adds the
 label with `GITHUB_ISSUES_TOKEN`, which must stay `kyh`'s: the builder ignores anyone else's
 label. The builder is an eve agent in `apps/web/agent` that `withEve` (next.config.ts)
 serves beside the site at `/eve/v1/*` and `eve build` builds before `next build`; `next dev`
