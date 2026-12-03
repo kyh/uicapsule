@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "uicapsule",
-  "version": "1.0.0",
-  "description": "Find and install interactive React components with unusual motion, from the UICapsule gallery.",
+  "version": "1.1.0",
+  "description": "Skills that help agents build better UI, and interactive React components with unusual motion from the UICapsule gallery.",
   "author": {
     "name": "UICapsule",
     "url": "https://www.uicapsule.com"
@@ -16,7 +16,7 @@
       "interface": {
         "displayName": "UICapsule",
         "shortDescription": "Components that spark joy",
-        "longDescription": "A curated gallery of interactive React components with unusual motion: hardware gestures, OS animations and physical mechanisms. Search the gallery by what a component does or looks like, browse the results, and get any component's full source and install command to drop into a React 19 and Tailwind CSS v4 project.",
+        "longDescription": "A curated gallery of interactive React components with unusual motion: hardware gestures, OS animations and physical mechanisms. Search the gallery by what a component does or looks like, browse the results, and get any component's full source and install command to drop into a React 19 and Tailwind CSS v4 project. Bundled skills from Emil Kowalski and Jakub Krehel help in any project: motion, gestures, accessibility, typography, color, layout, copy and interface review.",
         "developerName": "UICapsule",
         "category": "Developer Tools",
         "capabilities": ["Read"],
@@ -86,7 +86,7 @@
         "commerce": false
       },
       "publication": {
-        "release_notes": "First release: search the UICapsule gallery and get any component's source and install command, with the results shown as a browsable gallery."
+        "release_notes": "Bundles 30 UI skills from Emil Kowalski and Jakub Krehel (motion, gestures, accessibility, typography, color, layout, copy, interface review), the same set the UICapsule MCP server serves."
       }
     }
   }
