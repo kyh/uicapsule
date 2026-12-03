@@ -66,3 +66,6 @@ test.db*
 .agents/skills/*
 !.agents/skills/practices-*/
 apps/web/public/previews/
+
+# pnpm plugin:openai output
+/uicapsule-*.zip
