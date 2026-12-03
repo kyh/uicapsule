@@ -92,7 +92,7 @@ export const ideaTools = (signedIn: Publisher | null) => {
     start_idea: os
       .meta(
         mcp.tool({
-          ...writes,
+          annotations: { ...writes, idempotentHint: false },
           description: `${SIGN_IN_NOTE} Start saving an idea: name its screenshots or recordings (up to three, images or videos) and get an idea id and one signed upload URL, with the curl command that uses it, per file. Pass no files for an idea that is only links. Then call save_idea with the id.`,
           title: "Start idea",
         }),
