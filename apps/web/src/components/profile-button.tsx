@@ -19,6 +19,7 @@ import {
   SunIcon,
   SunMoonIcon,
 } from "lucide-react";
+import { profilePath } from "@repo/contract/component/component-schema";
 import { Avatar, AvatarFallback, AvatarImage } from "@repo/ui/components/avatar";
 import { Button } from "@repo/ui/components/button";
 import {
@@ -151,12 +152,12 @@ const ProfileMenuItems = ({ user, onSignOut }: { user?: SessionUser; onSignOut: 
         <BookCheckIcon aria-hidden="true" className={menuItemIconClassName} />
         About
       </ProfileLink>
-      {user ? (
-        <ProfileLink href="/ideas">
+      {user?.username === undefined || user.username === null || user.username === "" ? null : (
+        <ProfileLink href={profilePath(user.username)}>
           <InboxIcon aria-hidden="true" className={menuItemIconClassName} />
-          Your ideas
+          Your components
         </ProfileLink>
-      ) : null}
+      )}
       {user ? (
         <ProfileLink href="/settings">
           <SettingsIcon aria-hidden="true" className={menuItemIconClassName} />

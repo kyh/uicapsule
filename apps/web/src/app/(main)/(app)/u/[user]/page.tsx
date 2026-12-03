@@ -6,6 +6,8 @@ import { publicComponents } from "@repo/service/component/component-showcase";
 
 import { canonicalAlternates } from "#/lib/agent/page-metadata.ts";
 
+import { OwnerWorkspace } from "./owner-workspace.tsx";
+
 import type { Metadata } from "next";
 
 interface ProfileProps {
@@ -35,27 +37,29 @@ const Components = async ({ params }: ProfileProps) => {
   return (
     <>
       <h1 className="text-3xl leading-snug lg:text-4xl">@{handle.data}</h1>
-      {components.length === 0 ? (
-        <p className="text-muted-foreground">Nothing public yet.</p>
-      ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {components.map((component) => (
-            <li key={component.slug} className="bg-background overflow-hidden rounded-lg border">
-              <Link
-                href={component.path}
-                className="hover:bg-muted/50 flex h-full flex-col gap-2 p-5 transition-colors"
-              >
-                <span className="font-medium">{component.name}</span>
-                {component.description === "" ? null : (
-                  <span className="text-muted-foreground line-clamp-2 text-sm">
-                    {component.description}
-                  </span>
-                )}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+      <OwnerWorkspace handle={handle.data}>
+        {components.length === 0 ? (
+          <p className="text-muted-foreground">Nothing public yet.</p>
+        ) : (
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {components.map((component) => (
+              <li key={component.slug} className="bg-background overflow-hidden rounded-lg border">
+                <Link
+                  href={component.path}
+                  className="hover:bg-muted/50 flex h-full flex-col gap-2 p-5 transition-colors"
+                >
+                  <span className="font-medium">{component.name}</span>
+                  {component.description === "" ? null : (
+                    <span className="text-muted-foreground line-clamp-2 text-sm">
+                      {component.description}
+                    </span>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </OwnerWorkspace>
     </>
   );
 };

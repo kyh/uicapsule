@@ -1184,7 +1184,7 @@ export const extensionGuide: InstallGuide = {
     "See an interaction you want built? Select it on any page and save it, with a screenshot and a link back: to your own ideas when you're signed in, or as a request to us when you're not.",
   faq: [
     {
-      text: "Signed in, to [your ideas](/ideas), where only you and the agents you allow can see it. Build it there with the UICapsule agent, or connect yours to the [MCP server](/install/mcp) and ask it, like “build my latest UICapsule idea”. Signed out, it's filed as a public request on our GitHub, with the credit you give: if we pick it up, we build it into the gallery.",
+      text: "Signed in, to your ideas, on your profile at `/u/<username>`, where only you and the agents you allow can see it. Build it there with the UICapsule agent, or connect yours to the [MCP server](/install/mcp) and ask it, like “build my latest UICapsule idea”. Signed out, it's filed as a public request on our GitHub, with the credit you give: if we pick it up, we build it into the gallery.",
       title: "Where does it go?",
     },
     {

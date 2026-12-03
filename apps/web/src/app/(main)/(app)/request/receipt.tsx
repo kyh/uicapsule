@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { profilePath } from "@repo/contract/component/component-schema";
 import { useMediaQuery } from "@repo/ui/hooks/use-media-query";
 import { cn } from "cn";
 import { ArrowRightIcon } from "lucide-react";
@@ -17,6 +18,8 @@ import {
   useVelocity,
 } from "motion/react";
 import type { Transition } from "motion/react";
+
+import { authClient } from "#/lib/auth-client.ts";
 
 import { nextReceiptArt, ReceiptArt } from "./receipt-art.tsx";
 import type { ReceiptArtVariant } from "./receipt-art.tsx";
@@ -108,15 +111,22 @@ const offsetWithin = (element: HTMLElement, root: HTMLElement) => {
   return { x, y };
 };
 
-const receiptCopy = (saved: Filed["saved"]) =>
-  saved.to === "account"
+const accountCopy = (username: string | null | undefined) =>
+  username === undefined || username === null || username === ""
     ? {
+        action: "Pick a username",
+        body: "It's in your account. Pick a username to see it and build it.",
+        href: "/settings",
+      }
+    : {
         action: "Open your ideas",
         body: "It's in your ideas. Build it with the UICapsule agent or your own.",
-        href: "/ideas",
-        label: "Yours",
-        title: "Saved.",
-      }
+        href: profilePath(username, "ideas"),
+      };
+
+const receiptCopy = (saved: Filed["saved"], username: string | null | undefined) =>
+  saved.to === "account"
+    ? { ...accountCopy(username), label: "Yours", title: "Saved." }
     : {
         action: saved.issueUrl === "" ? "Browse the gallery" : "Follow the request",
         body: "It's filed as a request. If it's picked up, it gets built into the gallery with your credit.",
@@ -126,7 +136,8 @@ const receiptCopy = (saved: Filed["saved"]) =>
       };
 
 export const Receipt = ({ filed }: { filed: Filed }) => {
-  const copy = receiptCopy(filed.saved);
+  const { data: session } = authClient.useSession();
+  const copy = receiptCopy(filed.saved, session?.user.username);
   const horizontal = useMediaQuery();
   const reducedMotion = useReducedMotion() === true;
   const [layout, setLayout] = useState<ReceiptLayout | null>(null);

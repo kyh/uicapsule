@@ -175,6 +175,10 @@ export const componentBuildKey = (userId: string, slug: string, build: string) =
 export const componentFileKey = (userId: string, slug: string, build: string, file: string) =>
   `${componentBuildKey(userId, slug, build)}/${file}`;
 
+/** Path of an account's profile, where its public components live and its owner keeps ideas. */
+export const profilePath = (handle: string, tab?: "ideas") =>
+  tab === undefined ? `/u/${handle}` : `/u/${handle}?tab=${tab}`;
+
 /** Path of a published component's page. */
 export const componentPath = (handle: string, slug: string) => `/u/${handle}/${slug}`;
 

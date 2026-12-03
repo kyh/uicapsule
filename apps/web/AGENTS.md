@@ -4,22 +4,22 @@ The Next.js app, the request builder agent it serves, and the machine-readable s
 
 ## Routes worth checking
 
-| Route                           | Proves                                                           |
-| ------------------------------- | ---------------------------------------------------------------- |
-| `/`                             | gallery grid, filters, search (`⌘K`)                             |
-| `/ui/<slug>`                    | detail page, live preview iframe, source-code drawer             |
-| `/preview-frame/<slug>`         | the bare preview — what the cover-video skill records            |
-| `/r/<slug>.json`                | shadcn registry item (external CLI contract)                     |
-| `/r/registry.json`              | the full registry index                                          |
-| `/api/content/<slug>`           | source payload behind the docked code panel                      |
-| `/about`, `/request`            | static page; idea form → your ideas, or a GitHub issue           |
-| `/ideas`, `/settings`, `/admin` | your ideas and components; account; every component (admin only) |
-| `/u/<user>[/<slug>]`            | a profile; a published content component                         |
-| `/contact`, `/privacy`          | prose pages (trust anchors)                                      |
-| `/terms`                        | prose page (trust anchor) — the Terms of Use                     |
-| `/llms.txt`                     | llmstxt.org index — overview + full component catalog            |
-| `/sitemap.xml`                  | every indexable URL, with `lastmod`                              |
-| `/index.md`, `/<path>.md`       | the Markdown representation of any page                          |
+| Route                     | Proves                                                           |
+| ------------------------- | ---------------------------------------------------------------- |
+| `/`                       | gallery grid, filters, search (`⌘K`)                             |
+| `/ui/<slug>`              | detail page, live preview iframe, source-code drawer             |
+| `/preview-frame/<slug>`   | the bare preview — what the cover-video skill records            |
+| `/r/<slug>.json`          | shadcn registry item (external CLI contract)                     |
+| `/r/registry.json`        | the full registry index                                          |
+| `/api/content/<slug>`     | source payload behind the docked code panel                      |
+| `/about`, `/request`      | static page; idea form → your ideas, or a GitHub issue           |
+| `/settings`, `/admin`     | account; every component (admin only)                            |
+| `/u/<user>[/<slug>]`      | a profile (its owner's ideas too); a published content component |
+| `/contact`, `/privacy`    | prose pages (trust anchors)                                      |
+| `/terms`                  | prose page (trust anchor) — the Terms of Use                     |
+| `/llms.txt`               | llmstxt.org index — overview + full component catalog            |
+| `/sitemap.xml`            | every indexable URL, with `lastmod`                              |
+| `/index.md`, `/<path>.md` | the Markdown representation of any page                          |
 
 **Previews are not compiled by Next.** `pnpm dev:web` runs `//#dev:previews`, a Vite dev
 server on `:5174`, beside `next dev`; in development `/preview-frame/<slug>` loads the preview
@@ -93,10 +93,13 @@ Content is filesystem-driven; the web app never depends on content packages by n
   `component/`, table `content_component` in `@repo/db/drizzle-schema-component`): the same thing
   as a `content/<slug>`, built from an idea but hosted rather than committed, so their code never
   enters the repo. **Visibility is the author's** (`private` by default, `public` = its page and a
-  listing on `/u/<username>`). They never enter the gallery: the gallery is `content/` only, and
+  listing on `/u/<username>`). **The profile is owner-aware**: the server renders the public
+  list, and `OwnerWorkspace` swaps in Components | Ideas tabs (`?tab=ideas`) client-side when the
+  session's username is the handle, so the page stays prerenderable. There is no `/ideas`: an
+  account without a username has no profile, and `/settings` is where it claims one. They never enter the gallery: the gallery is `content/` only, and
   `/admin` lists every account's components (`admin.components`). Slug is unique per user.
   Accounts carry a `username` (better-auth `username` plugin, validated by `handleSchema`),
-  claimed on `/ideas`, `/settings` or at first publish; a component lives at `/u/<username>/<slug>`, its frame
+  claimed on `/settings` or at first publish; a component lives at `/u/<username>/<slug>`, its frame
   at `/preview-frame/u/<username>/<slug>` (`componentPreviewFrameSrc`). A private component's
   frame opens only with `?key=` (`preview-key.ts`, an HMAC of its id under the auth secret), which
   `previewUrl` adds for its owner, and is never CDN-cached. Every bundle carries its source under
@@ -123,7 +126,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
     use the user id, never the username: `components/<userId>/<slug>/<build>/<file>`.
     `component.unpublish` / `unpublish_component` deletes the row, then the slug's whole prefix.
   - **`/settings`** (`user.account`, `user.revokeApp`; `service/src/user/`) shows the username
-    (claimable there or on `/ideas`, never changed once set), agent builds left this month, the
+    (claimable there, never changed once set), agent builds left this month, the
     connected apps and Delete account. **Deletion** is better-auth's `deleteUser`
     (`user.deleteUser.enabled`), which needs a session from the last day (`SESSION_EXPIRED`
     otherwise: sign in again); `pnpm delete-account <email>` (`:remote` reads
@@ -171,7 +174,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   flow for every client: `idea.prepare` (anonymous: 5 an hour per keyed IP hash,
   `anonymous-limit.ts`; a user: quota) → `PUT` each signed URL (Blob, `ideas/<userId|anonymous>/<id>/`)
   → `idea.create` (honeypot `website`; checks every named file is uploaded), and the server routes
-  it. **A signed-in user's** is kept in their account (`/ideas`) and builds into it. **A visitor's
+  it. **A signed-in user's** is kept in their account (the Ideas tab of their profile) and builds into it. **A visitor's
   or an admin's** (`role === "admin"`) is filed as a `request` issue (`idea-issue.ts`: each file
   copied into GitHub's user-attachments store with `GITHUB_ISSUES_TOKEN` so the issue shows it
   inline, `github/github-issue.ts` files it with mentions neutralized, then the Blob uploads are
