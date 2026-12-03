@@ -2,14 +2,12 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { NextRequest } from "next/server.js";
 
-import { rpcHandler } from "./rpc-handler.ts";
-
-const handle = rpcHandler(() => {});
+import * as route from "./route.ts";
 
 const APP_ORIGIN = "http://localhost:3000";
 
 const post = async (headers: Record<string, string> = {}) =>
-  await handle(
+  await route.POST(
     new NextRequest(`${APP_ORIGIN}/api/orpc/user/me`, {
       body: JSON.stringify({ json: {} }),
       headers: { "content-type": "application/json", ...headers },
@@ -36,7 +34,7 @@ describe("rpc endpoint", () => {
   });
 
   test("refuses GET, so a cross-site navigation cannot invoke a procedure", async () => {
-    const response = await handle(
+    const response = await route.GET(
       new NextRequest(`${APP_ORIGIN}/api/orpc/user/me`, { method: "GET" }),
     );
 
@@ -46,5 +44,9 @@ describe("rpc endpoint", () => {
   test("serves no CORS headers, so a credentialed cross-origin fetch cannot read it", async () => {
     const response = await post();
     assert.strictEqual(response.headers.get("access-control-allow-origin"), null);
+  });
+
+  test("exports no OPTIONS handler", () => {
+    assert.ok(!("OPTIONS" in route));
   });
 });

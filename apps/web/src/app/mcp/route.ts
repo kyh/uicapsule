@@ -232,12 +232,10 @@ const callsAccountTool = async (request: Request) => {
   );
 };
 
-const route = async (request: Request) =>
-  request.headers.has("authorization") || (await callsAccountTool(request))
-    ? await signedIn(request)
-    : await anonymous.fetch(request);
-
 const serve = async (request: Request) =>
-  originValidationResponse(request, [new URL(request.url).hostname]) ?? (await route(request));
+  originValidationResponse(request, [new URL(request.url).hostname]) ??
+  (request.headers.has("authorization") || (await callsAccountTool(request))
+    ? await signedIn(request)
+    : await anonymous.fetch(request));
 
 export { serve as GET, serve as POST };

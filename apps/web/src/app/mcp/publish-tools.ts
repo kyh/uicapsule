@@ -22,7 +22,7 @@ import { claimUsername } from "@repo/service/component/component-store";
 import { z } from "zod";
 
 import { SIGN_IN_NOTE, bundleRules, uploadCommand } from "#/lib/agent/mcp-publish.ts";
-import { revalidateFeatured } from "#/lib/content/content-data.ts";
+import { revalidateFeatured } from "#/lib/content/featured-cache.ts";
 
 const writes = { annotations: { destructiveHint: false, openWorldHint: false } };
 
