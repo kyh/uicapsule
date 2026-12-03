@@ -1,7 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { profilePath } from "@repo/contract/component/component-schema";
 import type { Idea, IdeaBuild } from "@repo/contract/idea/idea-contract";
 import type { OwnComponent } from "@repo/contract/component/component-contract";
 import { AGENT_BUILDS_PER_MONTH } from "@repo/contract/idea/idea-schema";
@@ -9,13 +11,12 @@ import { alertDialog } from "@repo/ui/components/alert-dialog";
 import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
 import { CopyButton } from "@repo/ui/components/copy-button";
+import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@repo/ui/components/tabs";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
 
 import { authClient } from "#/lib/auth-client.ts";
 import { orpc } from "#/orpc/react.tsx";
-
-import { ClaimUsername } from "../_components/claim-username.tsx";
 
 const Section = ({
   action,
@@ -66,7 +67,7 @@ const useInvalidate = () => {
   };
 };
 
-const IdeaRow = ({ idea, canBuild }: { idea: Idea; canBuild: boolean }) => {
+const IdeaRow = ({ handle, idea }: { handle: string; idea: Idea }) => {
   const invalidate = useInvalidate();
   const build = useMutation(orpc.idea.build.mutationOptions({ onSettled: invalidate }));
   const remove = useMutation(orpc.idea.remove.mutationOptions({ onSettled: invalidate }));
@@ -104,7 +105,7 @@ const IdeaRow = ({ idea, canBuild }: { idea: Idea; canBuild: boolean }) => {
             size="sm"
             variant="outline"
             nativeButton={false}
-            render={<Link href="#components" />}
+            render={<Link href={profilePath(handle)} scroll={false} />}
           >
             View component
           </Button>
@@ -113,7 +114,6 @@ const IdeaRow = ({ idea, canBuild }: { idea: Idea; canBuild: boolean }) => {
           <>
             <Button
               size="sm"
-              disabled={!canBuild}
               loading={build.isPending}
               onClick={() => {
                 build.mutate({ id: idea.id });
@@ -237,94 +237,109 @@ const ComponentRow = ({ component }: { component: OwnComponent }) => {
 
 const listClassName = "divide-y rounded-lg border";
 
-const Ideas = ({ hasUsername, onClaimed }: { hasUsername: boolean; onClaimed: () => void }) => {
+const IdeasPanel = ({ handle }: { handle: string }) => {
   const ideas = useQuery(orpc.idea.list.queryOptions());
-  const components = useQuery(orpc.component.list.queryOptions());
 
   return (
-    <>
-      {hasUsername ? null : <ClaimUsername onClaimed={onClaimed} />}
-      <Section
-        title="Ideas"
-        action={
-          <Button
-            size="sm"
-            variant="outline"
-            nativeButton={false}
-            render={<Link href="/request" />}
-          >
-            New idea
-          </Button>
-        }
-      >
-        <p className="text-muted-foreground text-xs">
-          The UICapsule agent builds {AGENT_BUILDS_PER_MONTH} ideas a month into your account. Build
-          the rest with your own agent over{" "}
-          <Link className="underline" href="/install/mcp">
-            MCP
-          </Link>
-          .
-        </p>
-        {ideas.data?.length === 0 ? (
-          <Empty>
-            No ideas yet. Use the{" "}
-            <Link className="underline" href="/install/extension">
-              extension
-            </Link>{" "}
-            on any page, or add one here.
-          </Empty>
-        ) : (
-          <ul className={listClassName}>
-            {ideas.data?.map((idea) => (
-              <IdeaRow key={idea.id} idea={idea} canBuild={hasUsername} />
-            ))}
-          </ul>
-        )}
-      </Section>
-      <Section title="Components">
-        <div id="components" />
-        {components.data?.length === 0 ? (
-          <Empty>
-            No components yet. Build an idea and it lands here, private until you share it.
-          </Empty>
-        ) : (
-          <ul className={listClassName}>
-            {components.data?.map((component) => (
-              <ComponentRow key={component.slug} component={component} />
-            ))}
-          </ul>
-        )}
-      </Section>
-    </>
+    <Section
+      title="Ideas"
+      action={
+        <Button size="sm" variant="outline" nativeButton={false} render={<Link href="/request" />}>
+          New idea
+        </Button>
+      }
+    >
+      <p className="text-muted-foreground text-xs">
+        The UICapsule agent builds {AGENT_BUILDS_PER_MONTH} ideas a month into your account. Build
+        the rest with your own agent over{" "}
+        <Link className="underline" href="/install/mcp">
+          MCP
+        </Link>
+        . Only you see them.
+      </p>
+      {ideas.data?.length === 0 ? (
+        <Empty>
+          No ideas yet. Use the{" "}
+          <Link className="underline" href="/install/extension">
+            extension
+          </Link>{" "}
+          on any page, or add one here.
+        </Empty>
+      ) : (
+        <ul className={listClassName}>
+          {ideas.data?.map((idea) => (
+            <IdeaRow key={idea.id} handle={handle} idea={idea} />
+          ))}
+        </ul>
+      )}
+    </Section>
   );
 };
 
-export const IdeasView = () => {
-  const { data: session, isPending, refetch } = authClient.useSession();
-
-  if (isPending) {
-    return <div className="bg-muted h-40 animate-pulse rounded-lg" />;
-  }
-
-  if (!session) {
-    return (
-      <Empty>
-        <Link className="underline" href="/auth/login">
-          Sign in
-        </Link>{" "}
-        to see your ideas and components.
-      </Empty>
-    );
-  }
-
-  const { username } = session.user;
+const ComponentsPanel = () => {
+  const components = useQuery(orpc.component.list.queryOptions());
 
   return (
-    <Ideas
-      hasUsername={username !== undefined && username !== null && username !== ""}
-      onClaimed={() => {
-        void refetch();
-      }}
-    />
+    <Section title="Components">
+      {components.data?.length === 0 ? (
+        <Empty>
+          No components yet. Build an idea and it lands here, private until you share it.
+        </Empty>
+      ) : (
+        <ul className={listClassName}>
+          {components.data?.map((component) => (
+            <ComponentRow key={component.slug} component={component} />
+          ))}
+        </ul>
+      )}
+    </Section>
   );
+};
+
+const OwnerTabs = ({ handle }: { handle: string }) => {
+  const router = useRouter();
+  const pathname = usePathname();
+  const tab = useSearchParams().get("tab") === "ideas" ? "ideas" : "components";
+
+  return (
+    <Tabs
+      value={tab}
+      onValueChange={(value) => {
+        router.replace(value === "ideas" ? `${pathname}?tab=ideas` : pathname, { scroll: false });
+      }}
+      className="flex flex-col gap-6"
+    >
+      <TabsList aria-label="Show" className="w-fit">
+        <TabsIndicator />
+        <TabsTrigger value="components">Components</TabsTrigger>
+        <TabsTrigger value="ideas">Ideas</TabsTrigger>
+      </TabsList>
+      <TabsContent value="components">
+        <ComponentsPanel />
+      </TabsContent>
+      <TabsContent value="ideas">
+        <IdeasPanel handle={handle} />
+      </TabsContent>
+    </Tabs>
+  );
+};
+
+/**
+ * The profile as its owner sees it: every component, private ones included, and their ideas.
+ * Anyone else gets `children`, the public list the server rendered.
+ */
+export const OwnerWorkspace = ({
+  children,
+  handle,
+}: {
+  children: ReactElement;
+  handle: string;
+}) => {
+  const { data: session } = authClient.useSession();
+
+  if (session?.user.username !== handle) {
+    return children;
+  }
+
+  return <OwnerTabs handle={handle} />;
 };
