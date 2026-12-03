@@ -1139,6 +1139,21 @@ export const mcpGuide: InstallGuide = {
       title: "Claude Code",
     },
     {
+      text:
+        siteConfig.listings.claude === undefined
+          ? `Add a [custom connector](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) under **Settings → Connectors** and paste \`${mcpServerUrl}\`. It works on claude.ai, the desktop app and mobile.`
+          : `Add UICapsule from [Claude's connector directory](${siteConfig.listings.claude}).`,
+      title: "Claude",
+    },
+    ...(siteConfig.listings.chatgpt === undefined
+      ? []
+      : [
+          {
+            text: `Add the [UICapsule plugin](${siteConfig.listings.chatgpt}) in ChatGPT. It bundles the same skills, since ChatGPT doesn't load skills over MCP.`,
+            title: "ChatGPT and Codex",
+          },
+        ]),
+    {
       code: { label: "mcp.json", language: "json", text: mcpConfigJson },
       text: "Cursor, VS Code, Windsurf and other clients take a remote server in their MCP config. The shape varies a little by client; the URL is the part that matters.",
       title: "Any other client",
@@ -1154,8 +1169,8 @@ export const mcpGuide: InstallGuide = {
 const extensionSource = `${siteConfig.repository}/tree/main/apps/extension`;
 
 export const extensionGuide: InstallGuide = {
-  action: { href: extensionSource, kind: "link", label: "Get it on GitHub" },
-  actionNote: "It isn't on the Chrome Web Store yet, so for now you load it from source.",
+  action: { href: siteConfig.listings.chromeWebStore, kind: "link", label: "Add to Chrome" },
+  actionNote: "Free on the Chrome Web Store.",
   description:
     "See an interaction you want built? Select it on any page and file it as a UICapsule component request, with a screenshot and a link back.",
   faq: [
@@ -1164,7 +1179,7 @@ export const extensionGuide: InstallGuide = {
       title: "Where does a request go?",
     },
     {
-      text: "Chrome, and other Chromium browsers that can load an unpacked extension, such as Edge and Brave.",
+      text: "Chrome, and other Chromium browsers that install from the Chrome Web Store, such as Edge and Brave.",
       title: "Which browsers does it work in?",
     },
     {
@@ -1172,8 +1187,8 @@ export const extensionGuide: InstallGuide = {
       title: "What pages can it see?",
     },
     {
-      text: "Yes, once it's published. Until then, pull the repository and build it again to update.",
-      title: "Will it come to the Chrome Web Store?",
+      text: `Yes. Clone the [repository](${siteConfig.repository}), run \`pnpm install\` and \`pnpm -F @repo/extension build\`, then load \`apps/extension/.output/chrome-mv3\` with **Load unpacked** on \`chrome://extensions\` (Developer mode on).`,
+      title: "Can I build it from source?",
     },
   ],
   features: [
@@ -1222,21 +1237,16 @@ export const extensionGuide: InstallGuide = {
   path: "/install/extension",
   steps: [
     {
-      code: {
-        label: "Terminal",
-        language: "sh",
-        text: `git clone ${siteConfig.repository}\ncd uicapsule\npnpm install\npnpm -F @repo/extension build`,
-      },
-      text: "Clone the repository and build the extension. You need Node and pnpm.",
-      title: "Build it",
+      text: `Open [UICapsule on the Chrome Web Store](${siteConfig.listings.chromeWebStore}) and choose **Add to Chrome**. It updates itself from there.`,
+      title: "Add it to Chrome",
     },
     {
-      text: "Open `chrome://extensions`, turn on **Developer mode** and choose **Load unpacked**.",
-      title: "Open Chrome's extensions page",
+      text: "Click the puzzle-piece icon in the toolbar and pin UICapsule, so it's one click away.",
+      title: "Pin it",
     },
     {
-      text: "Pick the `apps/extension/.output/chrome-mv3` folder, then pin UICapsule to the toolbar.",
-      title: "Load the build",
+      text: "On any page, press `⌥⇧R` (`Alt+Shift+R` on Windows and Linux), select what you want built and file it.",
+      title: "Request something",
     },
   ],
   title: "Browser extension",

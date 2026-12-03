@@ -1,6 +1,17 @@
 const url =
   process.env.NODE_ENV === "development" ? "http://localhost:3000" : "https://www.uicapsule.com";
 
+interface StoreListings {
+  chatgpt?: string;
+  chromeWebStore: string;
+  claude?: string;
+}
+
+const listings: StoreListings = {
+  chromeWebStore:
+    "https://chromewebstore.google.com/detail/uicapsule/gnmicdmjhhjjpfjmfliegaeondebgick",
+};
+
 export const siteConfig = {
   author: {
     name: "Kaiyu Hsu",
@@ -9,6 +20,11 @@ export const siteConfig = {
   description: "A curated collection of components that spark joy",
   /** Published contact address — the same one the shadcn registry ships as its `author`. */
   email: "uicapsule@kyh.io",
+  /**
+   * Store listings. One left unset isn't linked anywhere; set it once its listing is live.
+   * TODO: the ChatGPT plugin listing, and Claude's connector directory once it's listed there.
+   */
+  listings,
   name: "UICapsule",
   repository: "https://github.com/kyh/uicapsule",
   /** Profiles that resolve to the same entity, for `Organization.sameAs`. */
