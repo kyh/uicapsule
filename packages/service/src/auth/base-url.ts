@@ -11,27 +11,37 @@ type BaseUrlEnv = Pick<
   | "VERCEL_URL"
 >;
 
-const vercelBaseUrl = (...hosts: (string | undefined)[]) => {
-  const allowedHosts = hosts.filter((host) => host !== undefined);
-
-  return {
-    allowedHosts,
-    fallback: `https://${allowedHosts[0]}`,
-    protocol: "https",
-  } satisfies BaseURLConfig;
-};
-
-/** better-auth's `baseURL`: the deployment's hosts on Vercel, else `BETTER_AUTH_URL`, else localhost. */
-export const baseUrlOf = (source: BaseUrlEnv) => {
+const vercelHosts = (source: BaseUrlEnv) => {
   if (source.VERCEL_ENV === "production") {
-    return vercelBaseUrl(source.VERCEL_PROJECT_PRODUCTION_URL);
+    return [source.VERCEL_PROJECT_PRODUCTION_URL].filter((host) => host !== undefined);
   }
 
   if (source.VERCEL_ENV === "preview") {
-    return vercelBaseUrl(source.VERCEL_URL, source.VERCEL_BRANCH_URL);
+    return [source.VERCEL_URL, source.VERCEL_BRANCH_URL].filter((host) => host !== undefined);
   }
 
-  return source.BETTER_AUTH_URL ?? "http://localhost:3000";
+  return [];
+};
+
+const localOrigin = (source: BaseUrlEnv) => source.BETTER_AUTH_URL ?? "http://localhost:3000";
+
+/**
+ * better-auth's `baseURL`: the deployment's hosts on Vercel, else `BETTER_AUTH_URL`, else localhost.
+ * `VERCEL_ENV` alone is not Vercel: `vercel env pull` writes it without the hosts, which is how the
+ * `:remote` scripts run.
+ */
+export const baseUrlOf = (source: BaseUrlEnv) => {
+  const [first, ...rest] = vercelHosts(source);
+
+  if (first === undefined) {
+    return localOrigin(source);
+  }
+
+  return {
+    allowedHosts: [first, ...rest],
+    fallback: `https://${first}`,
+    protocol: "https",
+  } satisfies BaseURLConfig;
 };
 
 /**
@@ -39,13 +49,10 @@ export const baseUrlOf = (source: BaseUrlEnv) => {
  * has to pick one of its hosts: the branch URL, which survives redeploys.
  */
 export const canonicalOriginOf = (source: BaseUrlEnv) => {
-  if (source.VERCEL_ENV === "production") {
-    return `https://${source.VERCEL_PROJECT_PRODUCTION_URL}`;
-  }
+  const host =
+    source.VERCEL_ENV === "preview"
+      ? (source.VERCEL_BRANCH_URL ?? source.VERCEL_URL)
+      : vercelHosts(source)[0];
 
-  if (source.VERCEL_ENV === "preview") {
-    return `https://${source.VERCEL_BRANCH_URL ?? source.VERCEL_URL}`;
-  }
-
-  return source.BETTER_AUTH_URL ?? "http://localhost:3000";
+  return host === undefined ? localOrigin(source) : `https://${host}`;
 };
