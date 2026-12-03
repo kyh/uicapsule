@@ -6,7 +6,6 @@ import { z } from "zod";
 import { ENV_KEYS, PLATFORM_ENV_KEYS, parseEnv } from "./env.ts";
 
 const READ_BY_APPS = [
-  "CRON_SECRET",
   "EXTENSION_ORIGINS",
   "GITHUB_APP_ID",
   "GITHUB_APP_PRIVATE_KEY",

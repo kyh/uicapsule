@@ -28,14 +28,14 @@ export const assetsUrl = () => {
   return url;
 };
 
-/** Every blob under `prefix/` with when it was uploaded, followed across pages. */
-export const listBlobs = async (prefix: string) => {
+/** The pathname of every blob under `prefix/`, followed across pages. */
+export const listPathnames = async (prefix: string) => {
   const token = blobToken();
-  const blobs: { pathname: string; uploadedAt: Date }[] = [];
+  const pathnames: string[] = [];
 
   const collect: (cursor: string | undefined) => Promise<void> = async (cursor) => {
     const page = await list({ cursor, prefix: `${prefix}/`, token });
-    blobs.push(...page.blobs.map(({ pathname, uploadedAt }) => ({ pathname, uploadedAt })));
+    pathnames.push(...page.blobs.map((blob) => blob.pathname));
 
     if (page.hasMore) {
       await collect(page.cursor);
@@ -44,35 +44,14 @@ export const listBlobs = async (prefix: string) => {
 
   await collect(undefined);
 
-  return blobs;
-};
-
-/** The pathname of every blob under `prefix/`. */
-export const listPathnames = async (prefix: string) => {
-  const blobs = await listBlobs(prefix);
-
-  return blobs.map((blob) => blob.pathname);
-};
-
-const DELETE_BATCH = 500;
-
-/** Deletes the given blobs, a batch at a time. */
-export const deletePathnames = async (pathnames: string[]) => {
-  const token = blobToken();
-
-  const step: (rest: string[]) => Promise<void> = async (rest) => {
-    if (rest.length === 0) {
-      return;
-    }
-
-    await del(rest.slice(0, DELETE_BATCH), { token });
-    await step(rest.slice(DELETE_BATCH));
-  };
-
-  await step(pathnames);
+  return pathnames;
 };
 
 /** Deletes every blob under `prefix/`. */
 export const deletePrefix = async (prefix: string) => {
-  await deletePathnames(await listPathnames(prefix));
+  const pathnames = await listPathnames(prefix);
+
+  if (pathnames.length > 0) {
+    await del(pathnames, { token: blobToken() });
+  }
 };

@@ -138,10 +138,6 @@ Content is filesystem-driven; the web app never depends on content packages by n
     refresh and access tokens; its JWT access tokens are stateless, so `/mcp` also checks on every
     signed-in call that the token's `azp` still has a consent (`allowsApp`), which makes it
     immediate.
-  - **Nightly prune.** Vercel Cron (`apps/web/vercel.json`) calls `/api/cron/prune` with
-    `Bearer CRON_SECRET`; `service/src/storage/prune.ts` deletes every `components/<u>/<slug>/<build>/`
-    that no row serves and no featured cover points into, and every `captures/<owner>/<id>/` with no
-    capture row, once its newest file is a day old (`orphans.ts`, pure and tested).
   - **MCP account tools (publishing, captures) are on the one `/mcp` server, and only they need
     sign-in.** `/mcp` serves everyone anonymously and lists them to everyone (`app/mcp/publish-tools.ts`
     `PUBLISH_TOOL_NAMES`, `app/mcp/capture-tools.ts` `CAPTURE_TOOL_NAMES`). A request with an

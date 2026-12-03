@@ -85,8 +85,7 @@
     "GITHUB_APP_PRIVATE_KEY",
     "GITHUB_WEBHOOK_SECRET",
     "GITHUB_APP_SLUG",
-    "BLOB_READ_WRITE_TOKEN",
-    "CRON_SECRET"
+    "BLOB_READ_WRITE_TOKEN"
   ],
   "globalPassThroughEnv": [
     "NODE_ENV",

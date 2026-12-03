@@ -350,7 +350,7 @@ const privacySections: ProseBlock[] = [
   p("Specifically:"),
   bullets(
     "Your account, including its display name, username and email address, is kept until you delete it, or ask us to. Deleting it removes it along with everything attached to it, including its sessions, the apps you allowed to act for you, the components you published and the captures you saved, and we delete their files from storage.",
-    "A component you publish stays public, with its files, until you or we remove it or your account is deleted. Files you upload for a version you never publish, or that a newer version replaced, are deleted about a day after you upload them, as are the files of a capture whose save never finished.",
+    "A component you publish stays public, with its files, until you or we remove it or your account is deleted. Files you upload for a version you never publish may be deleted at any time.",
     "A capture you save while signed in, with the browser extension or the form, is private to your account: only you, and the apps you allow to act for you, can list or read it. Its files are stored at long, random addresses that are not password-protected, so anyone you give such an address to can open the file. A capture stays until you, or an app you allow, delete it, or until your account is deleted. A component you publish is private until you make it public: until then, only you and anyone you give its preview link to can open it.",
     "Each session record, including the IP address and user agent the session was created from, is deleted when you sign out or when your account is deleted.",
     "A sign-in code expires five minutes after it is sent and works only once.",

@@ -6,7 +6,7 @@ import {
 import { getDb } from "@repo/db/drizzle-client";
 import { user } from "@repo/db/drizzle-schema-auth";
 import { componentSubmission, contentComponent } from "@repo/db/drizzle-schema-component";
-import { and, asc, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { listPathnames } from "../storage/blob.ts";
@@ -240,30 +240,4 @@ export const claimUsername = async (userId: string, username: string) => {
     .limit(1);
 
   return account?.username ?? undefined;
-};
-
-/** The Blob prefix of every build a component serves, plus every build a featured cover points into. */
-export const listKeptBuildKeys = async () => {
-  const db = getDb();
-
-  const [builds, covers] = await Promise.all([
-    db
-      .select({
-        build: contentComponent.build,
-        slug: contentComponent.slug,
-        userId: contentComponent.userId,
-      })
-      .from(contentComponent),
-    db
-      .select({ cover: componentSubmission.cover })
-      .from(componentSubmission)
-      .where(isNotNull(componentSubmission.cover)),
-  ]);
-
-  return new Set([
-    ...builds.map((row) => componentBuildKey(row.userId, row.slug, row.build)),
-    ...covers.flatMap(({ cover }) =>
-      cover === null ? [] : [cover.split("/").slice(0, 4).join("/")],
-    ),
-  ]);
 };
