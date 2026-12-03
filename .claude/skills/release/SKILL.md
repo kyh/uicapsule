@@ -51,7 +51,7 @@ Item ID `gnmicdmjhhjjpfjmfliegaeondebgick`. `apps/extension/store/listing.md` ho
 
 The directory takes a zip of `apps/openai-plugin/` (manifest + assets) with every served skill in `skills/`.
 
-1. Bump `version` in `apps/openai-plugin/plugin.json` (minor for added or removed skills, patch otherwise). The directory refuses a version it already has.
+1. Bump `version` in `apps/openai-plugin/plugin.json` (minor for added or removed skills, patch otherwise). The directory refuses a version it already has. The floor is the dashboard's published version (platform.openai.com → Plugins), not the local file: it has run ahead of the repo before.
 2. Rewrite `extensions["com.openai"].publication.release_notes` from the changes since the last `openai-plugin@` tag: one or two plain sentences.
 3. Every `review.test_cases[].tools_triggered` must still be a live tool name in `apps/web/src/app/mcp/`. A renamed tool fails review.
 4. `pnpm plugin:openai` → `uicapsule-<version>.zip` at the repo root (gitignored). `unzip -l` shows `plugin.json` at the root, `skills/*/SKILL.md`, and only Markdown, text, JSON, YAML and raster images.
