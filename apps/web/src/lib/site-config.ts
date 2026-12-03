@@ -8,6 +8,7 @@ interface StoreListings {
 }
 
 const listings: StoreListings = {
+  chatgpt: "https://chatgpt.com/plugins/plugin_asdk_app_6b0bda13d2a88191af88b717a7207be7",
   chromeWebStore:
     "https://chromewebstore.google.com/detail/uicapsule/gnmicdmjhhjjpfjmfliegaeondebgick",
 };
@@ -22,7 +23,7 @@ export const siteConfig = {
   email: "uicapsule@kyh.io",
   /**
    * Store listings. One left unset isn't linked anywhere; set it once its listing is live.
-   * TODO: the ChatGPT plugin listing, and Claude's connector directory once it's listed there.
+   * TODO: Claude's connector directory, once the server is listed there.
    */
   listings,
   name: "UICapsule",
