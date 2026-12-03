@@ -1,0 +1,94 @@
+---
+name: release
+description: 'Ship uicapsule to any of its release channels, picked per run: the Chrome Web Store extension, the OpenAI plugin zip (ChatGPT/Codex directory), the Claude directory connector, and the MCP Registry entry. Detects which channels changed since their last release and asks which to ship. Use when the user wants to release, publish, resubmit or ship a new version. Args optional: targets and bump, e.g. "release extension", "release openai minor", "release claude", "release all".'
+allowed-tools: Bash(*), Read, Edit, Write, AskUserQuestion
+---
+
+# Release
+
+Ship one or more release channels. Each has its own version, change paths and tag, so they release independently. The web app itself is not a target: Vercel deploys every push to main.
+
+## Targets
+
+| Target      | What ships                                   | Version lives in                           | Change paths                                                               | Tag prefix                |
+| ----------- | -------------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------- | ------------------------- |
+| `extension` | Chrome Web Store zip (manual upload)         | `apps/extension/package.json`              | `apps/extension`, `packages/inspector`, `packages/ui`, `packages/contract` | `extension@`              |
+| `openai`    | ChatGPT/Codex plugin directory zip (manual)  | `apps/openai-plugin/plugin.json` `version` | `apps/openai-plugin`, `skills`                                             | `openai-plugin@`          |
+| `claude`    | Claude directory connector listing (manual)  | none: `/mcp` deploys with every push       | `apps/web/src/app/mcp`, `apps/web/src/lib/agent`, `skills`                 | `claude-connector@<date>` |
+| `registry`  | MCP Registry entry (`mcp-publisher publish`) | `server.json` `version`                    | `server.json`                                                              | `mcp-registry@`           |
+
+Aliases: `directories` = openai + claude; `all` = every target.
+
+- Current branch: !`git rev-parse --abbrev-ref HEAD`
+- Working tree: !`git status --short`
+
+## Choosing what ships
+
+1. Parse targets, bump (`patch` default) and `--force` from the message.
+2. For every target, find its last tag and its changes:
+   ```
+   LAST=$(git tag --list '<tag-prefix>*' --sort=-v:refname | head -1)
+   git log --oneline ${LAST:+$LAST..}HEAD -- <change-paths>
+   ```
+   No tag yet: use the commit that last changed the version field as the baseline (`git log -1 --format=%h -G'"version"' -- <version file>`).
+3. If the user named targets, release those (drop unchanged ones unless `--force`, with a note). If they named none, ask with `AskUserQuestion` (multiSelect): one option per changed target with its commit count. Never guess.
+4. `pnpm verify` on a clean tree first. A red gate stops the release.
+5. Every target ends with the person uploading or submitting. Do everything automatable first, then hand over one checklist.
+
+## `extension`: Chrome Web Store
+
+Item ID `gnmicdmjhhjjpfjmfliegaeondebgick`. `apps/extension/store/listing.md` holds every dashboard field and the pre-submit checklist; it is the source of truth, keep it current.
+
+1. **Live version.** `curl -sL https://chromewebstore.google.com/detail/gnmicdmjhhjjpfjmfliegaeondebgick | grep -oE '>[0-9]+\.[0-9]+\.[0-9]+<' | head -1`. The new version must be above it. If `package.json` is already above the live one and that version was never uploaded, keep it; otherwise bump (minor for new capability or permission, patch for fixes).
+2. **Permissions diff.** Compare the manifest `wxt.config.ts` builds in store mode against the last tag's (`git diff <LAST> -- apps/extension/wxt.config.ts`). A new permission or host means the Privacy practices tab needs a new justification and review takes longer: say so.
+3. **Production prerequisites.** Read listing.md's "Before you submit". Anything that needs production (env vars on Vercel, `pnpm db:push-remote`, live /privacy copy) is the person's: agents are denied `db:push-remote`. Check what you can without credentials: `curl -s -o /dev/null -w '%{http_code}' -X POST https://www.uicapsule.com/api/orpc/user/me -H 'Origin: chrome-extension://gnmicdmjhhjjpfjmfliegaeondebgick'` answers anything but 403 when `EXTENSION_ORIGINS` has the store ID; grep https://www.uicapsule.com/privacy for what the release adds.
+4. **Build.** `pnpm -F @repo/extension zip` → `apps/extension/.output/repoextension-<version>-chrome-store.zip`. `unzip -p <zip> manifest.json` must have no `key` and no `localhost` host permission.
+5. **Listing.** Update listing.md: version numbers, the checklist, privacy answers, and the description if behaviour changed. Screenshots go stale when the UI they show changed since the last tag: list which ones and say they need a re-shoot (driving it headlessly is in `apps/extension/AGENTS.md`).
+6. Commit (`release: extension@<version>`), tag `extension@<version>`.
+7. Hand off: Chrome Web Store dashboard → UICapsule → Package → upload the zip; paste any changed listing/privacy fields; Submit for review.
+
+## `openai`: ChatGPT / Codex plugin directory
+
+The directory takes a zip of `apps/openai-plugin/` (manifest + assets) with every served skill in `skills/`.
+
+1. Bump `version` in `apps/openai-plugin/plugin.json` (minor for added or removed skills, patch otherwise). The directory refuses a version it already has.
+2. Rewrite `extensions["com.openai"].publication.release_notes` from the changes since the last `openai-plugin@` tag: one or two plain sentences.
+3. Every `review.test_cases[].tools_triggered` must still be a live tool name in `apps/web/src/app/mcp/`. A renamed tool fails review.
+4. `pnpm plugin:openai` → `uicapsule-<version>.zip` at the repo root (gitignored). `unzip -l` shows `plugin.json` at the root, `skills/*/SKILL.md`, and only Markdown, text, JSON, YAML and raster images.
+5. Commit (`release: openai-plugin@<version>`), tag `openai-plugin@<version>`.
+6. Hand off: upload the zip as a new version in the OpenAI plugin directory dashboard, paste the release notes, submit. Domain verification is `/.well-known/openai-apps-challenge` (`OPENAI_APPS_CHALLENGE` on Vercel).
+
+## `claude`: Claude directory connector
+
+uicapsule is listed as an MCP connector (`https://www.uicapsule.com/mcp`). It ships with every deploy, so a resubmission is the listing form only.
+
+1. `curl -s https://www.uicapsule.com/mcp -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`: list the live tool names and their annotations.
+2. Diff against the last `claude-connector@` tag's annotation (`git tag -n99 <tag>`): new, renamed and removed tools, and any tool that now writes (`readOnlyHint: false`), are what the description and reviewer need to hear.
+3. Draft the form fields into the session scratchpad, never the repo: description, tools changed, auth, test account notes.
+4. Tag `claude-connector@<YYYY-MM-DD>` annotated with the tool list (`git tag -a … -F <file>`).
+5. Hand off: update the listing at claude.ai/directory/manage and resubmit.
+
+## `registry`: MCP Registry
+
+Only when `server.json` metadata (title, description, icons, remotes) changed.
+
+1. Bump `version` in `server.json`.
+2. `mcp-publisher publish`. On 401: `mcp-publisher login dns --domain uicapsule.com --private-key "$(openssl pkey -in ~/.config/uicapsule/mcp-registry-ed25519.pem -outform DER | tail -c 32 | xxd -p -c 64)"`, then publish again.
+3. Commit (`release: mcp-registry@<version>`), tag `mcp-registry@<version>`.
+
+## Commit, tag, push
+
+One commit for every version bump in the run (`release: extension@0.3.0, openai-plugin@1.2.0`), one annotated tag per target. Push with `git push --follow-tags origin <branch>`. Tags mark what was packed for submission; a store rejection is fixed with a new version, never a moved tag.
+
+## Report
+
+```
+Built:     repoextension-0.3.0-chrome-store.zip (tag extension@0.3.0) — upload pending
+Built:     uicapsule-1.2.0.zip (tag openai-plugin@1.2.0) — upload pending
+Drafted:   Claude connector form → <scratchpad path> — submit pending
+Skipped:   registry (server.json unchanged)
+Commit:    <sha> pushed to origin/<branch>
+You do:    1. … 2. …
+```
+
+If anything failed, lead with it and the state it left (built? committed? tagged? pushed?).

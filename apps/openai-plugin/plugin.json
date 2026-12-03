@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "uicapsule",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Skills that help agents build better UI, and interactive React components with unusual motion from the UICapsule gallery.",
   "author": {
     "name": "UICapsule",
@@ -16,10 +16,10 @@
       "interface": {
         "displayName": "UICapsule",
         "shortDescription": "Components that spark joy",
-        "longDescription": "A curated gallery of interactive React components with unusual motion: hardware gestures, OS animations and physical mechanisms. Search the gallery by what a component does or looks like, browse the results, and get any component's full source and install command to drop into a React 19 and Tailwind CSS v4 project. Bundled skills from Emil Kowalski and Jakub Krehel help in any project: motion, gestures, accessibility, typography, color, layout, copy and interface review.",
+        "longDescription": "A curated gallery of interactive React components with unusual motion: hardware gestures, OS animations and physical mechanisms. Search the gallery by what a component does or looks like, browse the results, and get any component's full source and install command to drop into a React 19 and Tailwind CSS v4 project. Signed in, save an interaction you saw as an idea for the UICapsule agent to build, and publish components you built to your own UICapsule profile, public or private. Bundled skills from Emil Kowalski and Jakub Krehel help in any project: motion, gestures, accessibility, typography, color, layout, copy and interface review.",
         "developerName": "UICapsule",
         "category": "Developer Tools",
-        "capabilities": ["Read"],
+        "capabilities": ["Read", "Write"],
         "websiteURL": "https://www.uicapsule.com",
         "supportURL": "https://github.com/kyh/uicapsule/issues",
         "privacyPolicyURL": "https://www.uicapsule.com/privacy",
@@ -86,7 +86,7 @@
         "commerce": false
       },
       "publication": {
-        "release_notes": "Bundles 30 UI skills from Emil Kowalski and Jakub Krehel (motion, gestures, accessibility, typography, color, layout, copy, interface review), the same set the UICapsule MCP server serves."
+        "release_notes": "Adds account tools: save ideas for the UICapsule agent to build, and publish, list, hide or take down your own components. These need sign-in; the gallery stays open to everyone."
       }
     }
   }

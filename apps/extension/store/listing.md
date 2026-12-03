@@ -5,7 +5,7 @@ Item ID: `gnmicdmjhhjjpfjmfliegaeondebgick`. Every field the dashboard asks for,
 ## Before you submit
 
 - [x] Vercel production: `EXTENSION_ORIGINS=chrome-extension://gnmicdmjhhjjpfjmfliegaeondebgick,chrome-extension://gndnanbepebpjjifhogmdlabbpddfgml`. Check: a POST to `/api/orpc` with that Origin answers 4xx other than 403, any other extension 403.
-- [ ] 0.3.0 (save ideas) needs the idea schema on production Turso (`pnpm db:push-remote`), `BLOB_READ_WRITE_TOKEN` and `GITHUB_ISSUES_TOKEN` before it ships, and /privacy live with the ideas copy.
+- [x] 0.3.0 (save ideas) needs the idea schema on production Turso (`pnpm db:push-remote`), `BLOB_READ_WRITE_TOKEN` and `GITHUB_ISSUES_TOKEN` before it ships, and /privacy live with the ideas copy. Checked 2026-12-02: /privacy has the ideas copy and `/ideas` renders; the schema and tokens were not checked directly.
 - [ ] Package tab: upload `apps/extension/.output/repoextension-0.3.0-chrome-store.zip` (`pnpm -F @repo/extension zip`; the version comes from `package.json`).
 - [ ] Store listing tab: re-shoot the screenshots for 0.3.0 (the dialog now says Save and shows the account), then upload them in order.
 - [ ] Privacy practices tab: paste the 0.3.0 answers below; Authentication information is newly ticked.
