@@ -1142,7 +1142,7 @@ export const mcpGuide: InstallGuide = {
       text:
         siteConfig.listings.claude === undefined
           ? `Add a [custom connector](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) under **Settings → Connectors** and paste \`${mcpServerUrl}\`. It works on claude.ai, the desktop app and mobile.`
-          : `Add UICapsule from [Claude's connector directory](${siteConfig.listings.claude}).`,
+          : `Add the [UICapsule plugin](${siteConfig.listings.claude}) from Claude's directory. If your plan can't install it, add a [custom connector](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) under **Settings → Connectors** and paste \`${mcpServerUrl}\`.`,
       title: "Claude",
     },
     ...(siteConfig.listings.chatgpt === undefined

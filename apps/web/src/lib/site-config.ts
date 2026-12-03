@@ -11,6 +11,7 @@ const listings: StoreListings = {
   chatgpt: "https://chatgpt.com/plugins/plugin_asdk_app_6b0bda13d2a88191af88b717a7207be7",
   chromeWebStore:
     "https://chromewebstore.google.com/detail/uicapsule/gnmicdmjhhjjpfjmfliegaeondebgick",
+  claude: "https://claude.ai/plugins/id/plugin_01NToPeFEcPGRCfHkktMTgqP",
 };
 
 export const siteConfig = {
@@ -21,10 +22,7 @@ export const siteConfig = {
   description: "A curated collection of components that spark joy",
   /** Published contact address — the same one the shadcn registry ships as its `author`. */
   email: "uicapsule@kyh.io",
-  /**
-   * Store listings. One left unset isn't linked anywhere; set it once its listing is live.
-   * TODO: Claude's connector directory, once the server is listed there.
-   */
+  /** Store listings. One left unset isn't linked anywhere; set it once its listing is live. */
   listings,
   name: "UICapsule",
   repository: "https://github.com/kyh/uicapsule",
