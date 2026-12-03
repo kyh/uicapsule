@@ -319,7 +319,7 @@ export const markRequestReady = async (
 };
 
 /**
- * Closes an open `request` issue as not planned, which takes it off the list; reopening it on
+ * Comments "Closed by admin" on an open `request` issue and closes it as not planned, which takes it off the list; reopening it on
  * GitHub brings it back. One the agent is building is refused, since its session is still running.
  */
 export const archiveRequest = async (
@@ -333,6 +333,14 @@ export const archiveRequest = async (
       message: `#${number} is building. Let it finish or stop it on GitHub first.`,
     });
   }
+
+  await callGitHub({
+    access,
+    failure: "Unable to archive the request. Try again later.",
+    init: { body: JSON.stringify({ body: "Closed by admin" }), method: "POST" },
+    path: `/issues/${number}/comments`,
+    schema: z.object({ id: z.number().int() }),
+  });
 
   await callGitHub({
     access,

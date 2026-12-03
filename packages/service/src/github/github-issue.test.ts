@@ -234,7 +234,9 @@ const recordingGitHub = (issue: ReturnType<typeof listedIssue>) => {
         calls.push({ body, method: received.method, url: received.url });
 
         if (received.method === "POST") {
-          return Response.json([{ name: "ready" }]);
+          return Response.json(
+            received.url.endsWith("/comments") ? { id: 1 } : [{ name: "ready" }],
+          );
         }
 
         return Response.json(received.method === "PATCH" ? { ...issue, state: "closed" } : issue);
@@ -288,11 +290,16 @@ test("marking ready refuses anything but an open request issue", async () => {
   );
 });
 
-test("archiving closes a request as not planned", async () => {
+test("archiving comments, then closes a request as not planned", async () => {
   const github = recordingGitHub(listedIssue(11, ["request", "ready"]));
 
   await archiveRequest(11, github.access);
 
+  assert.deepEqual(github.calls.at(-2), {
+    body: { body: "Closed by admin" },
+    method: "POST",
+    url: "https://api.github.com/repos/kyh/uicapsule/issues/11/comments",
+  });
   assert.deepEqual(github.calls.at(-1), {
     body: { state: "closed", state_reason: "not_planned" },
     method: "PATCH",
