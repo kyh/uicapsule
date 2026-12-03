@@ -1,6 +1,8 @@
 # Third-party skills
 
-Vendored from upstream at the commits below, then run through `oxfmt` (except `lock` rows, below). `build-content`,
+Covers this folder (the served skills) and the third-party skills in `.claude/skills/`.
+
+Vendored from upstream at the commits below, then run through `oxfmt` (except `lock` rows, below, and `stageshow`). `build-content`,
 `build-captures` and `cover-video` are first-party and not listed.
 
 | Skill                          | Source                                                                            | Commit    | License    |
@@ -39,30 +41,33 @@ Vendored from upstream at the commits below, then run through `oxfmt` (except `l
 | `remove-animations`            | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
 | `review-animations`            | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
 | `shadcn`                       | [shadcn-ui/ui](https://github.com/shadcn-ui/ui)                                   | `98a1fe6` | MIT        |
-| `stageshow`                    | [benjitaylor/skills](https://github.com/benjitaylor/skills)                       | lock      | MIT        |
+| `stageshow`                    | [benjitaylor/skills](https://github.com/benjitaylor/skills)                       | `299140f` | MIT        |
 | `state-machine`                | [jakubkrehel/skills](https://github.com/jakubkrehel/skills)                       | lock      | MIT        |
 | `variant`                      | [jakubkrehel/skills](https://github.com/jakubkrehel/skills)                       | lock      | MIT        |
 
-Rows whose commit reads `lock` are managed by the [`skills` CLI](https://github.com/vercel-labs/skills)
-and pinned, with a content hash, in the root `skills-lock.json`. They are byte-identical to
-upstream (no `oxfmt`: `.oxfmtrc.json` ignores them so the hash still matches), and `/mcp` serves
-them from this directory (`REPO_SKILLS` in `apps/web/src/lib/agent/mcp-skills.ts`), so there is
-no second copy.
+Rows whose commit reads `lock` are the skills `/mcp` and the OpenAI plugin zip ship. They live in
+this folder, managed by the [`skills` CLI](https://github.com/vercel-labs/skills) and pinned, with a
+content hash, in the root `skills-lock.json`, and `.claude/skills/<name>` links to each. They are
+byte-identical to upstream (no `oxfmt`: `.oxfmtrc.json` ignores `/skills` so the hash still
+matches). The CLI only writes agent folders, so `scripts/vendor-skills.ts` runs it in a temp
+project and copies its output here.
 
 - `pnpm skills:update` moves them to upstream HEAD and rewrites the lock. Review the diff
   before committing: these ship to every MCP client.
 - `pnpm skills:sync` restores exactly what the lock pins (after a bad local edit, or to check
   for drift: it should leave `git status` clean).
-- To add one: `pnpm exec skills add <owner>/<repo> -s <name> -a claude-code --copy -y`, add its
-  folder to `.oxfmtrc.json` `ignorePatterns`, a row here, and its name to `REPO_SKILLS` if
-  `/mcp` should serve it. Tests fail until the lock, the ignore list and `REPO_SKILLS` agree.
+- To add one: add its entry to `skills-lock.json` (run `pnpm exec skills add <owner>/<repo> -s
+  <name> -a claude-code --copy -y` in a scratch project and copy the entry it writes), then
+  `pnpm skills:sync`, add a row here and its name to `REPO_SKILLS`. Tests fail until the lock,
+  `skills/` and `REPO_SKILLS` agree.
 
 Local deviations:
 
 - `adapt` is the web half of impeccable's `adapt` subcommand, given its own frontmatter.
   Upstream folded it into the 2MB `impeccable` bundle; the native variant was dropped.
-- `stageshow` is cover tooling (design-system trailers, `cover-video`), not served over `/mcp`.
-  Its bundled app icons are not MIT; see its `NOTICE.md`.
+- `stageshow` is cover tooling (design-system trailers, `cover-video`), not served over `/mcp`,
+  so it is a plain copy in `.claude/skills/`, outside the lock. Its bundled app icons are not
+  MIT; see its `NOTICE.md`.
 - `better-*` siblings are included because `better-interface` only orchestrates them.
 - Upstream `agents/`, `evals/` and `demo/` folders were omitted, except in `lock` rows, which
   keep upstream's tree as is.

@@ -67,7 +67,7 @@
       "cache": false
     }
   },
-  "globalDependencies": ["content/**", ".claude/skills/**"],
+  "globalDependencies": ["content/**", "skills/**", ".claude/skills/**"],
   "globalEnv": [
     "TURSO_DATABASE_URL",
     "TURSO_AUTH_TOKEN",

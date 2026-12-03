@@ -1,7 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
-const skillsRoot = path.resolve(process.cwd(), "..", "..", ".claude", "skills");
+const skillsRoot = path.resolve(process.cwd(), "..", "..", "skills");
 
 const SKILL_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 
@@ -41,7 +41,7 @@ const readMarkdownFiles = async (root: string) => {
   );
 };
 
-/** Reads `.claude/skills/<name>/`: its Markdown files, SKILL.md first, and the name and description its frontmatter declares. */
+/** Reads `skills/<name>/`: its Markdown files, SKILL.md first, and the name and description its frontmatter declares. */
 export const readRepoSkill = async (name: string) => {
   if (!SKILL_NAME.test(name)) {
     throw new Error(`Invalid skill name: ${name}`);
@@ -57,7 +57,7 @@ export const readRepoSkill = async (name: string) => {
     description === null ||
     description === ""
   ) {
-    throw new Error(`.claude/skills/${name}/SKILL.md needs name: ${name} and a description`);
+    throw new Error(`skills/${name}/SKILL.md needs name: ${name} and a description`);
   }
 
   return { description, files, name };

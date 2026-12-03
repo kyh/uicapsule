@@ -115,6 +115,7 @@ There is no mobile or desktop target.
 apps/
   web/           # Next.js 16 app + the request builder agent — has its own AGENTS.md
   extension/     # Chrome MV3 extension (WXT) — has its own AGENTS.md
+  openai-plugin/ # ChatGPT/Codex plugin manifest; its `zip` script packs it with skills/ (`pnpm plugin:openai`)
 packages/
   contract/      # oRPC contract: zod inputs, outputs, client-safe request schemas
   service/       # oRPC implementation of the contract + better-auth
@@ -123,6 +124,7 @@ packages/
   inspector/     # Inspect bar, element picker, annotations: shared by the extension and web app
   mcp-app/       # MCP App views for /mcp: React built to one inline HTML file
 content/         # Gallery components, one workspace package per slug — has its own AGENTS.md
+skills/          # The skills /mcp and the plugin zip ship (skills-lock.json pins them); .claude/skills links to each
 .agents/skills/  # practices-* skills: which upstream practice each convention follows, with the link
 ```
 
@@ -156,8 +158,8 @@ Clients type against `ContractClient` / `RouterInputs` / `RouterOutputs` and imp
 - **Two ways in, one builder.** Visitors' captures live in the database's public build queue, so nothing a visitor files is public until it is accepted, and the request path needs no GitHub token. Issues stay as the owner's own intake (an idea filed by hand, or the template), started by the `ready` label. Both end as the same agent's pull request; don't route visitor captures through issues.
 - **Assets live in the `uicapsule-assets` Vercel Blob store.** Covers, illustrations, share stills and the home og video resolve against `NEXT_PUBLIC_ASSETS_URL`; `meta.json`, `cover-media.json` and `home-media.json` store bucket keys, never URLs. Nothing media goes in `apps/web/public`.
 - **Vercel builds on every push, deliberately. Do not add build-skipping.** Both Vercel's "Skip unaffected projects" and an Ignored Build Step / `turbo-ignore` are disabled on the project. Every skip mechanism decides "affected" from the _workspace dependency graph_, and `apps/web` intentionally never depends on `content/*` by name, so they classify every content-only commit as unaffected and silently cancel the deploy. Builds run ~44s, so skipping saves little. If this repo ever gains a second Vercel project, revisit; until then, always build.
-- **`turbo.json` declares `globalDependencies: ["content/**", ".claude/skills/**"]`. Do not remove either.** Same root cause: `apps/web` reads `content/*` (and `/mcp` the served skills) from the filesystem and never imports them, so they are absent from turbo's build-input graph. Without the line a content-only commit is a `FULL TURBO` cache hit that serves the _previous_ build, which hides content edits and, when a content source file was deleted or renamed, fails the Vercel deploy with `ENOENT` on the stale file in the cached Next.js trace.
-- **The root `build` task declares `"dependsOn": ["^build"]`. Do not remove it.** Only `apps/web` has a build script, so the dependency builds it chains run nothing; the chain exists for the hash. Turbo hashes a task from its own files plus the hashes of the tasks it depends on, never from its workspace dependencies' files, and `@repo/db` reaches `apps/web` only through `@repo/service`. Web's own `^build` reaches one hop; the root one makes `@repo/service#build` depend on `@repo/db#build`, which is what puts `packages/db` in web's build hash. Don't list `@repo/db` in `apps/web` to fix that instead: nothing there imports it.
+- **`turbo.json` declares `globalDependencies: ["content/**", "skills/**", ".claude/skills/**"]`. Do not remove any.** Same root cause: `apps/web` reads `content/*` (and `/mcp` the served skills) from the filesystem and never imports them, so they are absent from turbo's build-input graph. Without the line a content-only commit is a `FULL TURBO` cache hit that serves the _previous_ build, which hides content edits and, when a content source file was deleted or renamed, fails the Vercel deploy with `ENOENT` on the stale file in the cached Next.js trace.
+- **The root `build` task declares `"dependsOn": ["^build"]`. Do not remove it.** Of web's dependencies only `@repo/mcp-app` has a build script, so the chain otherwise runs nothing; it exists for the hash. Turbo hashes a task from its own files plus the hashes of the tasks it depends on, never from its workspace dependencies' files, and `@repo/db` reaches `apps/web` only through `@repo/service`. Web's own `^build` reaches one hop; the root one makes `@repo/service#build` depend on `@repo/db#build`, which is what puts `packages/db` in web's build hash. Don't list `@repo/db` in `apps/web` to fix that instead: nothing there imports it.
 - **`dev`/`dev:web` use `turbo run`, not `turbo watch`. Keep it.** `next dev` and the Vite preview server watch their own files. Under `turbo watch`, `globalDependencies` (`content/**`) restarts both on every content edit, which kills preview hot-swaps and blanks frames mid-edit.
 - Settled audit findings that should not be re-raised live in the pinned issue #84.
 
@@ -191,14 +193,15 @@ pnpm check:content    # Fail if any content/<slug> is not a loadable component
 pnpm build:previews   # Bundle every content preview into apps/web/public/previews with Vite (build runs it)
 pnpm dev:previews     # Vite dev server for previews on :5174 with hot reload (dev:web runs it)
 pnpm skills:update    # Bump the skills-lock.json skills (emilkowalski, jakubkrehel) to upstream HEAD; review the diff
-pnpm skills:sync      # Restore .claude/skills to exactly what skills-lock.json pins
+pnpm skills:sync      # Restore skills/ to exactly what skills-lock.json pins
+pnpm plugin:openai    # Zip apps/openai-plugin/ + the served skills for the ChatGPT/Codex portal (uicapsule-<version>.zip)
 pnpm og:video         # By hand, never in verify: records the home loop and share stills to Blob (apps/web/AGENTS.md)
 cd packages/ui && pnpm dlx shadcn@latest add <component>
 ```
 
 ## Map
 
-- `apps/{web,extension}` · `packages/{contract,service,db,ui,inspector,mcp-app}` · `content/<slug>/`
+- `apps/{web,extension,openai-plugin}` · `packages/{contract,service,db,ui,inspector,mcp-app}` · `content/<slug>/`
 - `.agents/skills/practices-*` — the upstream practice behind each convention, with its link
 - `apps/web/AGENTS.md` (content architecture, request builder, agent surfaces), `apps/extension/AGENTS.md`, `content/AGENTS.md` (authoring rules, curation philosophy) — what only matters inside that directory
 - `.claude/skills/{build-content,cover-video,build-captures}` — the content lifecycles: idea → scaffold → build → record → PR, and building one request (a `ready` issue, an accepted public capture, or a user's capture)

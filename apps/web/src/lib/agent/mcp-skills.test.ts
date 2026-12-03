@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, test } from "node:test";
 import { z } from "zod";
@@ -37,7 +37,7 @@ describe("mcp skills", () => {
     }
   });
 
-  test("serves each repo skill from .claude/skills with SKILL.md first and unique names", () => {
+  test("serves each repo skill from skills/ with SKILL.md first and unique names", () => {
     assert.equal(new Set(skills.map((skill) => skill.name)).size, skills.length);
 
     for (const skill of skills) {
@@ -62,17 +62,19 @@ describe("mcp skills", () => {
     }
   });
 
-  test("every served repo skill is pinned in skills-lock.json", async () => {
+  test("REPO_SKILLS is exactly skills/ and exactly what skills-lock.json pins", async () => {
+    const root = path.resolve(process.cwd(), "..", "..");
+
     const lock = z
       .object({ skills: z.record(z.string(), z.unknown()) })
-      .parse(
-        JSON.parse(
-          await readFile(path.resolve(process.cwd(), "..", "..", "skills-lock.json"), "utf-8"),
-        ),
-      );
+      .parse(JSON.parse(await readFile(path.join(root, "skills-lock.json"), "utf-8")));
 
-    for (const name of REPO_SKILLS) {
-      assert.ok(name in lock.skills, `${name} is missing from skills-lock.json`);
-    }
+    const entries = await readdir(path.join(root, "skills"), { withFileTypes: true });
+    const folders = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+
+    const served = REPO_SKILLS.toSorted();
+
+    assert.deepEqual(folders.toSorted(), served);
+    assert.deepEqual(Object.keys(lock.skills).toSorted(), served);
   });
 });
