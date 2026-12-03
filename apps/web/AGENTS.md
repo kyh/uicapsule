@@ -62,7 +62,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   (`window.__getReactRefreshIgnoredExports`) and, through the module's own accept, applies a changed
   export live (current values re-merged, `uicapsule:ready` re-announced). Its root is `apps/web` only so plugin-react
   resolves React; its watcher ignores everything there but `src/lib`, so it never watches what
-  `next dev` watches. `@repo/ui/globals.css` no longer scans
+  `next dev` watches. `@repo/ui/globals.css` doesn't scan
   `content/**`, so the site's CSS carries no component classes.
 - **`/preview-frame/<slug>` is a sandboxed document.** A static route handler
   returns the shell (`lib/content/preview-shell.ts`) with
