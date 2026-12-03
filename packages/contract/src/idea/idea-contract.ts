@@ -34,6 +34,22 @@ export interface Idea {
   source: { html: string | null; selector: string | null; url: string } | null;
 }
 
+/** Who filed a request issue: both arrive through the same token, so the `admin` label is the only tell. */
+export type IssueFiler = "admin" | "visitor";
+
+/** An open `request` issue on the repo, read back as an idea: how far the UICapsule agent has taken it. */
+export interface RequestIssue {
+  createdAt: Date;
+  description: string;
+  filedBy: IssueFiler;
+  issueUrl: string;
+  name: string;
+  number: number;
+  pageUrl: string | null;
+  preview: string | null;
+  status: "building" | "ready" | "requested";
+}
+
 /**
  * Where a saved idea went: a signed-in user's into their account; a visitor's or an admin's
  * into a GitHub issue, which the UICapsule agent builds into the repo once it is labelled `ready`.

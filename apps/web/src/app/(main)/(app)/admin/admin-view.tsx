@@ -2,6 +2,9 @@
 
 import type { ReactNode } from "react";
 import type { OwnComponent } from "@repo/contract/component/component-contract";
+import type { IssueFiler, RequestIssue } from "@repo/contract/idea/idea-contract";
+import { Badge } from "@repo/ui/components/badge";
+import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@repo/ui/components/tabs";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
@@ -36,6 +39,101 @@ const ComponentRow = ({ component }: { component: OwnComponent }) => (
     </span>
   </li>
 );
+
+const statusBadge = {
+  building: { label: "Building", variant: "default" },
+  ready: { label: "Ready", variant: "secondary" },
+  requested: { label: "Requested", variant: "outline" },
+} as const satisfies Record<RequestIssue["status"], { label: string; variant: string }>;
+
+const pageHost = (url: string) => URL.parse(url)?.host ?? url;
+
+const RequestRow = ({ request }: { request: RequestIssue }) => (
+  <li className="flex flex-col gap-1 p-4 text-sm">
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="font-medium">{request.name}</span>
+      <Badge variant={statusBadge[request.status].variant}>
+        {statusBadge[request.status].label}
+      </Badge>
+      <Badge variant="ghost">{request.filedBy}</Badge>
+      <a className="ml-auto underline" href={request.issueUrl} rel="noreferrer" target="_blank">
+        #{request.number}
+      </a>
+    </div>
+    {request.description === "" ? null : (
+      <p className="text-muted-foreground line-clamp-2">{request.description}</p>
+    )}
+    <span className="text-muted-foreground flex gap-3 text-xs">
+      <span>Filed {dateFormat.format(request.createdAt)}</span>
+      {request.pageUrl === null ? null : (
+        <a
+          className="hover:text-foreground"
+          href={request.pageUrl}
+          rel="noreferrer"
+          target="_blank"
+        >
+          {pageHost(request.pageUrl)}
+        </a>
+      )}
+    </span>
+  </li>
+);
+
+const requestFilters = [
+  { label: "All", value: "all" },
+  { label: "Admin", value: "admin" },
+  { label: "Visitor", value: "visitor" },
+] as const satisfies readonly { label: string; value: IssueFiler | "all" }[];
+
+const RequestList = ({ requests }: { requests: RequestIssue[] }) =>
+  requests.length === 0 ? (
+    <Empty>No open requests here.</Empty>
+  ) : (
+    <ul className="divide-y rounded-lg border">
+      {requests.map((request) => (
+        <RequestRow key={request.number} request={request} />
+      ))}
+    </ul>
+  );
+
+const OpenRequests = () => {
+  const requests = useQuery(orpc.admin.requests.queryOptions());
+
+  if (requests.isPending) {
+    return <div className="bg-muted h-40 animate-pulse rounded-lg" />;
+  }
+
+  if (requests.error) {
+    return <Empty>{requests.error.message}</Empty>;
+  }
+
+  return (
+    <Tabs defaultValue="all" render={<section />} className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-4">
+        <h2 className="font-medium">Open requests ({requests.data.length})</h2>
+        <TabsList aria-label="Filed by" className="ml-auto">
+          <TabsIndicator />
+          {requestFilters.map((filter) => (
+            <TabsTrigger key={filter.value} value={filter.value}>
+              {filter.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </div>
+      {requestFilters.map((filter) => (
+        <TabsContent key={filter.value} value={filter.value}>
+          <RequestList
+            requests={
+              filter.value === "all"
+                ? requests.data
+                : requests.data.filter((request) => request.filedBy === filter.value)
+            }
+          />
+        </TabsContent>
+      ))}
+    </Tabs>
+  );
+};
 
 const AllComponents = () => {
   const components = useQuery(orpc.admin.components.queryOptions());
@@ -73,5 +171,10 @@ export const AdminView = () => {
     return <Empty>Admins only.</Empty>;
   }
 
-  return <AllComponents />;
+  return (
+    <div className="flex flex-col gap-12">
+      <OpenRequests />
+      <AllComponents />
+    </div>
+  );
 };

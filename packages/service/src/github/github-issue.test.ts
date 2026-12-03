@@ -10,7 +10,7 @@ import {
   listRequestIssues,
   parseIssueBody,
 } from "./github-issue.ts";
-import type { IssueFiler } from "./github-issue.ts";
+import type { IssueFiler } from "@repo/contract/idea/idea-contract";
 
 const requestOf = (
   input: z.input<typeof ideaFieldsSchema>,

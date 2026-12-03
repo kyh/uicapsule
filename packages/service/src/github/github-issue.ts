@@ -1,4 +1,5 @@
 import "server-only";
+import type { IssueFiler, RequestIssue } from "@repo/contract/idea/idea-contract";
 import type { IdeaFields } from "@repo/contract/idea/idea-schema";
 import { ORPCError } from "@orpc/server";
 import { z } from "zod";
@@ -10,24 +11,8 @@ const REQUESTS_REPO = "kyh/uicapsule";
 const REQUEST_LABEL = "request";
 const ADMIN_LABEL = "admin";
 
-/** Who filed a request issue: both arrive through the same token, so the `admin` label is the only tell. */
-export type IssueFiler = "admin" | "visitor";
-
 /** What a request issue holds: what was written, who filed it, and its files already in GitHub's attachment store. */
 export type IssueRequest = IdeaFields & { attachments: string[]; filedBy: IssueFiler };
-
-/** An open request issue, read back as an idea. */
-export interface RequestIssue {
-  createdAt: Date;
-  description: string;
-  filedBy: IssueFiler;
-  issueUrl: string;
-  name: string;
-  number: number;
-  pageUrl: string | null;
-  preview: string | null;
-  status: "building" | "ready" | "requested";
-}
 
 const createdIssueSchema = z.object({ html_url: z.url(), number: z.number().int() });
 

@@ -6,7 +6,7 @@ import { ORPCError } from "@orpc/server";
 import { githubAccessFromEnv } from "../github/github-access.ts";
 import type { GitHubAccess } from "../github/github-access.ts";
 import { createRequestIssue } from "../github/github-issue.ts";
-import type { IssueFiler } from "../github/github-issue.ts";
+import type { IssueFiler } from "@repo/contract/idea/idea-contract";
 import { postUserAttachment } from "../github/github-upload.ts";
 import { assetsUrl, deletePrefix } from "../storage/blob.ts";
 
