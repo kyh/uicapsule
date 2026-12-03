@@ -174,26 +174,27 @@ Content is filesystem-driven; the web app never depends on content packages by n
   flow for every client: `idea.prepare` (anonymous: 5 an hour per keyed IP hash,
   `anonymous-limit.ts`; a user: quota) → `PUT` each signed URL (Blob, `ideas/<userId|anonymous>/<id>/`)
   → `idea.create` (honeypot `website`; checks every named file is uploaded), and the server routes
-  it. **A signed-in user's** is kept in their account (the Ideas tab of their profile) and builds into it. **A visitor's
-  or an admin's** (`role === "admin"`) is filed as a `request` issue (`idea-issue.ts`: each file
-  copied into GitHub's user-attachments store with `GITHUB_ISSUES_TOKEN` so the issue shows it
-  inline, `github/github-issue.ts` files it with mentions neutralized, then the Blob uploads are
-  deleted), and returns its URL; admin ideas never touch the database. Both come in through the
-  same token, so an admin's issue also carries the `admin` label, the only way to tell them apart.
-  For an admin, `list_ideas` reads back the repo's open `request` issues (`listRequestIssues`),
-  each with who filed it and whether it is requested, `ready` or `building`. An idea needs a file or a
-  reference link. Blob is public, so a file URL is unguessable rather than protected.
-  `idea_build` (1:1, `building` | `built` | `failed`, builder `agent` | `owner`) is where a user's
-  idea stands. Logic lives once in `@repo/service/idea/idea-service`; the oRPC router and the MCP
+  it. **Every signed-in account's**, the admin's included, is kept in the account (the Ideas tab of
+  its profile). **A visitor's** is filed as a `request` issue (`idea-issue.ts`: each file copied
+  into GitHub's user-attachments store with `GITHUB_ISSUES_TOKEN` so the issue shows it inline,
+  `github/github-issue.ts` files it with mentions neutralized, then the Blob uploads are deleted),
+  and returns its URL. An idea needs a file or a reference link. Blob is public, so a file URL is unguessable rather than protected.
+  `idea_build` (1:1, `building` | `built` | `failed`, builder `agent` | `owner`, target `account` |
+  `repository`, `pull_request_url`) is where an idea stands. Logic lives once in `@repo/service/idea/idea-service`; the oRPC router and the MCP
   tools (`start_idea` / `save_idea` / `list_ideas` / `get_idea` / `build_idea` / `delete_idea`)
   are thin wrappers.
-- **The request builder builds both** (`@repo/service/build/agent-build`). A user's Build on an
-  idea (3 a month, `AGENT_BUILDS_PER_MONTH`, a username required) POSTs `/eve/v1/session`
-  (`agent-session.ts`, Vercel OIDC on Vercel) and binds the session id to the `idea_build` row. The
-  agent's tools (`get-idea`, `start-publish`, `get-upload-urls`, `publish-build`, `report-build`)
-  act only on the idea bound to their own session, and publish it, private, into its owner's
-  account. A user can always build with their own agent over MCP instead. A `request` issue builds
-  into a pull request when `kyh` labels it `ready` (below). `pnpm set-role <email> admin`
+- **The request builder builds both** (`@repo/service/build/agent-build`). Build on an idea POSTs
+  `/eve/v1/session` (`agent-session.ts`, Vercel OIDC on Vercel) and binds the session id to the
+  `idea_build` row, whose `target` says where it goes. A user's (3 a month,
+  `AGENT_BUILDS_PER_MONTH`, a username required) is `account`: the agent's tools (`get-idea`,
+  `start-publish`, `get-upload-urls`, `publish-build`, `report-build`) act only on the idea bound
+  to their own session and publish it, private, into its owner's account, and
+  `refresh-github-access` refuses the session, so it can never push. An admin's (no quota, no
+  username needed) is `repository`: the agent clones the repo, builds it like a `ready` issue,
+  opens a pull request and records it with `report-pull-request`, which marks the idea built; the
+  account tools refuse it. A user can always build with their own agent over MCP instead, which
+  publishes into the account whoever they are. A `request` issue builds into a pull request when
+  `kyh` labels it `ready` (below). `pnpm set-role <email> admin`
   (`:remote` for production) makes an admin (better-auth `admin` plugin, checked by
   `requireAdmin`).
 - `/r/<slug>.json` serves the shadcn registry item. The docked code panel uses
@@ -212,8 +213,8 @@ Content is filesystem-driven; the web app never depends on content packages by n
 
 ## Ideas and requests
 
-`/request` is the idea form: signed out or as the admin it files a `request` issue, with credit
-fields for a visitor; signed in, it saves to the account's ideas (`idea.prepare` → `PUT` →
+`/request` is the idea form: signed out it files a `request` issue, with credit fields; signed in
+(the admin too), it saves to the account's ideas (`idea.prepare` → `PUT` →
 `idea.create`, the same calls the extension and `save_idea` make).
 
 Triage is manual: `kyh` labelling a `request` issue `ready` starts the **request builder** (issues

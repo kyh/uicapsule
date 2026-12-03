@@ -32,11 +32,7 @@ const Account = ({ session }: { session: Session | null }) => {
   }
 
   if (session.state === "signed-in") {
-    return (
-      <span title={session.email}>
-        {session.admin ? "Files a request on GitHub" : "Saves to your ideas"}
-      </span>
-    );
+    return <span title={session.email}>Saves to your ideas</span>;
   }
 
   if (session.state === "signed-out") {

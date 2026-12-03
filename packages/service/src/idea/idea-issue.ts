@@ -6,7 +6,6 @@ import { ORPCError } from "@orpc/server";
 import { githubAccessFromEnv } from "../github/github-access.ts";
 import type { GitHubAccess } from "../github/github-access.ts";
 import { createRequestIssue } from "../github/github-issue.ts";
-import type { IssueFiler } from "@repo/contract/idea/idea-contract";
 import { postUserAttachment } from "../github/github-upload.ts";
 import { assetsUrl, deletePrefix } from "../storage/blob.ts";
 
@@ -39,14 +38,13 @@ const copyToGitHub = async (prefix: string, name: string, token: string) => {
 };
 
 /**
- * Files a visitor's or an admin's idea as a `request` issue: copies the files uploaded under
+ * Files a visitor's idea as a `request` issue: copies the files uploaded under
  * `prefix` into GitHub's attachment store, so the issue shows them inline, files the issue, then
  * deletes the uploads, since the issue is now the only record.
  */
 export const fileIdeaIssue = async (
   prefix: string,
   { credit, description, files, name, references, source }: CreateIdeaInput,
-  filedBy: IssueFiler,
   access: GitHubAccess = githubAccessFromEnv,
 ) => {
   const { token } = access;
@@ -62,7 +60,7 @@ export const fileIdeaIssue = async (
   );
 
   const issue = await createRequestIssue(
-    { attachments, credit, description, filedBy, name, references, source },
+    { attachments, credit, description, name, references, source },
     access,
   );
 

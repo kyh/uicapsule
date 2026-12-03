@@ -1,5 +1,5 @@
 import "server-only";
-import type { IssueFiler, RequestIssue } from "@repo/contract/idea/idea-contract";
+import type { RequestIssue } from "@repo/contract/idea/idea-contract";
 import type { IdeaFields } from "@repo/contract/idea/idea-schema";
 import { ORPCError } from "@orpc/server";
 import { z } from "zod";
@@ -9,10 +9,9 @@ import type { GitHubAccess } from "./github-access.ts";
 
 const REQUESTS_REPO = "kyh/uicapsule";
 const REQUEST_LABEL = "request";
-const ADMIN_LABEL = "admin";
 
-/** What a request issue holds: what was written, who filed it, and its files already in GitHub's attachment store. */
-export type IssueRequest = IdeaFields & { attachments: string[]; filedBy: IssueFiler };
+/** What a visitor's request issue holds: what they wrote, and its files already in GitHub's attachment store. */
+export type IssueRequest = IdeaFields & { attachments: string[] };
 
 const READY_LABEL = "ready";
 const BUILDING_LABEL = "building";
@@ -194,7 +193,7 @@ export const createRequestIssue = async (
     init: {
       body: JSON.stringify({
         body: buildIssueBody(request),
-        labels: request.filedBy === "admin" ? [REQUEST_LABEL, ADMIN_LABEL] : [REQUEST_LABEL],
+        labels: [REQUEST_LABEL],
         title: `Request: ${neutralizeMentions(request.name)}`,
       }),
       method: "POST",
@@ -248,7 +247,7 @@ const isOpenRequest = (issue: z.infer<typeof issueSchema>) =>
   issue.state === "open" &&
   labelNames(issue).has(REQUEST_LABEL);
 
-/** The repo's open `request` issues, newest first, whoever filed them. */
+/** The repo's open `request` issues, newest first: visitors' requests and any filed by hand. */
 export const listRequestIssues = async (access: GitHubAccess = githubAccessFromEnv) => {
   const query = new URLSearchParams({
     direction: "desc",
@@ -271,7 +270,6 @@ export const listRequestIssues = async (access: GitHubAccess = githubAccessFromE
     return {
       ...parseIssueBody(issue.body ?? ""),
       createdAt: new Date(issue.created_at),
-      filedBy: labels.has(ADMIN_LABEL) ? "admin" : "visitor",
       issueUrl: issue.html_url,
       name: issue.title.replace(/^Request: /u, ""),
       number: issue.number,

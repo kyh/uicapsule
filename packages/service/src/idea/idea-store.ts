@@ -54,7 +54,7 @@ export const deleteOwnIdea = async (userId: string, id: string) => {
 
 /** Sets an idea's build, creating it on the first change. */
 export const saveBuild = async (
-  values: Pick<typeof ideaBuild.$inferInsert, "builder" | "ideaId" | "status"> &
+  values: Pick<typeof ideaBuild.$inferInsert, "builder" | "ideaId" | "status" | "target"> &
     Partial<typeof ideaBuild.$inferInsert>,
 ) => {
   const [row] = await getDb()
@@ -65,13 +65,26 @@ export const saveBuild = async (
         builder: values.builder,
         componentId: values.componentId ?? null,
         error: values.error ?? null,
+        pullRequestUrl: values.pullRequestUrl ?? null,
         sessionId: values.sessionId ?? null,
         status: values.status,
+        target: values.target,
         updatedAt: new Date(),
       },
       target: ideaBuild.ideaId,
     })
     .returning();
+
+  return row;
+};
+
+/** The build an agent session is bound to, if it is bound to one. */
+export const findBuildBySession = async (sessionId: string) => {
+  const [row] = await getDb()
+    .select()
+    .from(ideaBuild)
+    .where(eq(ideaBuild.sessionId, sessionId))
+    .limit(1);
 
   return row;
 };
@@ -85,8 +98,9 @@ export const bindSession = async (ideaId: string, sessionId: string) => {
 };
 
 /**
- * Ideas the UICapsule agent started building for one account since `since`. A start that failed
- * before a session existed costs nothing, so it is not counted.
+ * Ideas the UICapsule agent started building into one account since `since`. A start that failed
+ * before a session existed costs nothing, and an admin's builds into the repo are not the account's,
+ * so neither is counted.
  */
 export const countAgentBuildsSince = async (userId: string, since: Date) => {
   const [row] = await getDb()
@@ -97,6 +111,7 @@ export const countAgentBuildsSince = async (userId: string, since: Date) => {
       and(
         eq(idea.userId, userId),
         eq(ideaBuild.builder, "agent"),
+        eq(ideaBuild.target, "account"),
         gte(ideaBuild.createdAt, since),
         or(ne(ideaBuild.status, "failed"), isNotNull(ideaBuild.sessionId)),
       ),
