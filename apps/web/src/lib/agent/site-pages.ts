@@ -1186,10 +1186,6 @@ export const extensionGuide: InstallGuide = {
       text: "Only the tab you start a capture in, and only after you start it from the toolbar, a shortcut or the right-click menu. The [Privacy Policy](/privacy) lists exactly what a request includes.",
       title: "What pages can it see?",
     },
-    {
-      text: `Yes. Clone the [repository](${siteConfig.repository}), run \`pnpm install\` and \`pnpm -F @repo/extension build\`, then load \`apps/extension/.output/chrome-mv3\` with **Load unpacked** on \`chrome://extensions\` (Developer mode on).`,
-      title: "Can I build it from source?",
-    },
   ],
   features: [
     {

@@ -42,7 +42,15 @@ const Section = ({ title, children }: { title: string; children: ReactNode }) =>
   </section>
 );
 
-export const InstallGuideView = ({ guide, page }: { guide: InstallGuide; page: ProsePage }) => (
+export const InstallGuideView = ({
+  demo,
+  guide,
+  page,
+}: {
+  demo: ReactNode;
+  guide: InstallGuide;
+  page: ProsePage;
+}) => (
   <>
     <JsonLd node={buildProsePageGraph(page)} />
     <main className="flex max-w-3xl flex-col gap-14 p-8 select-text lg:p-20">
@@ -56,6 +64,8 @@ export const InstallGuideView = ({ guide, page }: { guide: InstallGuide; page: P
           <span className="text-muted-foreground text-sm">{guide.actionNote}</span>
         </div>
       </header>
+
+      {demo}
 
       <Section title={installSectionHeadings.install}>
         <ol className="flex flex-col gap-6">

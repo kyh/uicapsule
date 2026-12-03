@@ -131,7 +131,9 @@ export const ToolStage = <T extends string>({
 
   const observeTrack = useCallback((track: HTMLDivElement) => {
     const measure = () => {
-      setWidths([...track.children].map((panel) => panel.getBoundingClientRect().width));
+      setWidths(
+        [...track.children].map((panel) => (panel instanceof HTMLElement ? panel.offsetWidth : 0)),
+      );
     };
 
     const observer = new ResizeObserver(measure);
