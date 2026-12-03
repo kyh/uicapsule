@@ -52,7 +52,7 @@ const buildLabel = (build: CaptureBuild | null) => {
     return `Failed: ${build.error}`;
   }
 
-  return { built: "Built", declined: "Declined", queued: "Queued" }[build.status];
+  return "Built";
 };
 
 const useInvalidate = () => {
@@ -155,11 +155,6 @@ const CaptureRow = ({ capture, canBuild }: { capture: Capture; canBuild: boolean
   );
 };
 
-const SUBMISSION_BADGES = {
-  featured: <Badge>Featured</Badge>,
-  on_review: <Badge variant="secondary">In review</Badge>,
-  rejected: <Badge variant="outline">Not featured</Badge>,
-};
 
 const ComponentRow = ({ component }: { component: OwnComponent }) => {
   const invalidate = useInvalidate();
@@ -168,13 +163,11 @@ const ComponentRow = ({ component }: { component: OwnComponent }) => {
     orpc.component.setVisibility.mutationOptions({ onSettled: invalidate }),
   );
 
-  const submit = useMutation(orpc.component.submit.mutationOptions({ onSettled: invalidate }));
-
   const unpublish = useMutation(
     orpc.component.unpublish.mutationOptions({ onSettled: invalidate }),
   );
 
-  const error = visibility.error ?? submit.error ?? unpublish.error;
+  const error = visibility.error ?? unpublish.error;
   const isPublic = component.visibility === "public";
 
   return (
@@ -183,14 +176,8 @@ const ComponentRow = ({ component }: { component: OwnComponent }) => {
         <span className="flex items-center gap-2">
           <span className="truncate font-medium">{component.name}</span>
           <Badge variant="outline">{isPublic ? "Public" : "Private"}</Badge>
-          {component.submission ? SUBMISSION_BADGES[component.submission.status] : null}
         </span>
         <span className="text-muted-foreground truncate font-mono text-xs">{component.path}</span>
-        {component.submission?.status === "rejected" &&
-        component.submission.feedback !== null &&
-        component.submission.feedback !== "" ? (
-          <span className="text-muted-foreground text-xs">{component.submission.feedback}</span>
-        ) : null}
         {error ? <span className="text-destructive text-xs">{error.message}</span> : null}
       </div>
       <div className="flex flex-wrap gap-2">
@@ -225,17 +212,6 @@ const ComponentRow = ({ component }: { component: OwnComponent }) => {
         >
           {isPublic ? "Make private" : "Make public"}
         </Button>
-        {isPublic && component.submission === null ? (
-          <Button
-            size="sm"
-            loading={submit.isPending}
-            onClick={() => {
-              submit.mutate({ slug: component.slug });
-            }}
-          >
-            Submit to gallery
-          </Button>
-        ) : null}
         <Button
           size="sm"
           variant="ghost"
@@ -249,7 +225,7 @@ const ComponentRow = ({ component }: { component: OwnComponent }) => {
                 },
               },
               description:
-                "Its page, preview link and every build are deleted, and it leaves the gallery. This can't be undone.",
+                "Its page, preview link and every build are deleted. This can't be undone.",
             });
           }}
         >

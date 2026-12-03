@@ -6,7 +6,6 @@
   "exports": {
     ".": "./src/index.ts",
     "./admin/admin-contract": "./src/admin/admin-contract.ts",
-    "./admin/admin-schema": "./src/admin/admin-schema.ts",
     "./capture/capture-contract": "./src/capture/capture-contract.ts",
     "./capture/capture-schema": "./src/capture/capture-schema.ts",
     "./component/component-contract": "./src/component/component-contract.ts",

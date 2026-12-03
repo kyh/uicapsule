@@ -4,28 +4,23 @@ import { ORPCError } from "@orpc/server";
 
 import { bindSession, findCapture, saveBuild } from "../capture/capture-store.ts";
 import type { CaptureRecord } from "../capture/capture-store.ts";
-import { queuedView } from "../capture/capture-view.ts";
+import { captureView } from "../capture/capture-view.ts";
 import { createUploads, publishBuild, startBuild } from "../component/component-publish.ts";
 import { findPublisher } from "../component/component-store.ts";
 import { startAgentSession } from "./agent-session.ts";
 
-/** What the agent makes of a capture: a pull request for the gallery, or a component in its owner's account. */
-export type BuildTarget = "account" | "pull-request";
-
-const openingMessage = (captureId: string, target: BuildTarget) =>
-  target === "pull-request"
-    ? `Capture ${captureId} in the public build queue was accepted. Build it into a pull request against the repository.`
-    : `Capture ${captureId} is in its owner's build queue. Build it and publish it into their account.`;
+const openingMessage = (captureId: string) =>
+  `Capture ${captureId} is in its owner's build queue. Build it and publish it into their account.`;
 
 /**
  * Marks a capture building and starts the UICapsule agent on it. The session is bound to the
  * capture, so the agent's tools act on this capture, and its owner's account, and nothing else.
  */
-export const startAgentBuild = async (captureId: string, target: BuildTarget) => {
+export const startAgentBuild = async (captureId: string) => {
   await saveBuild({ builder: "agent", captureId, status: "building" });
 
   try {
-    await bindSession(captureId, await startAgentSession(openingMessage(captureId, target)));
+    await bindSession(captureId, await startAgentSession(openingMessage(captureId)));
   } catch (error) {
     await saveBuild({
       builder: "agent",
@@ -57,15 +52,7 @@ const boundCapture = async (sessionId: string, captureId: string) => {
 };
 
 const accountTarget = async (record: CaptureRecord) => {
-  const userId = record.capture.userId;
-
-  if (userId === null) {
-    throw new Error(
-      "This capture is from the public queue: open a pull request instead of publishing.",
-    );
-  }
-
-  const publisher = await findPublisher(userId);
+  const publisher = await findPublisher(record.capture.userId);
 
   if (!publisher) {
     throw new Error("The capture's owner no longer exists.");
@@ -74,16 +61,12 @@ const accountTarget = async (record: CaptureRecord) => {
   return publisher;
 };
 
-/** The capture an agent session is building, and what to make of it. */
+/** The capture an agent session is building, and the username it publishes under. */
 export const agentCapture = async (sessionId: string, captureId: string) => {
   const record = await boundCapture(sessionId, captureId);
-  const owner = record.capture.userId === null ? null : await findPublisher(record.capture.userId);
+  const owner = await accountTarget(record);
 
-  return {
-    capture: queuedView(record),
-    owner: owner && { username: owner.username },
-    target: record.capture.userId === null ? "pull-request" : "account",
-  } satisfies { capture: unknown; owner: unknown; target: BuildTarget };
+  return { capture: captureView(record), owner: { username: owner.username } };
 };
 
 /** Starts a build in the capture owner's account: its id and asset base. */
@@ -109,14 +92,10 @@ export const agentPublish = async (
     "agent",
   );
 
-/** Records how a build ended: the pull request it opened, or why it failed. */
-export const agentReport = async (
-  sessionId: string,
-  captureId: string,
-  result: { pullRequestUrl: string; status: "built" } | { error: string; status: "failed" },
-) => {
+/** Records why a build failed. A build that succeeds ends with `agentPublish` instead. */
+export const agentReportFailure = async (sessionId: string, captureId: string, error: string) => {
   await boundCapture(sessionId, captureId);
-  await saveBuild({ builder: "agent", captureId, sessionId, ...result });
+  await saveBuild({ builder: "agent", captureId, error, sessionId, status: "failed" });
 
-  return { captureId, status: result.status };
+  return { captureId, status: "failed" as const };
 };

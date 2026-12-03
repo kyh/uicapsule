@@ -10,20 +10,17 @@ export interface CaptureFile {
 }
 
 /**
- * Where a capture is in its build. `agent` is the UICapsule agent, which opens a pull request for a
- * public capture and publishes into its owner's account for theirs; `owner` is the owner's own agent.
+ * Where a capture is in its build into its owner's account: by the UICapsule agent (`agent`) or
+ * the owner's own agent (`owner`).
  */
 export type CaptureBuild =
-  | { status: "queued" }
   | { builder: "agent" | "owner"; status: "building" }
   | {
       builder: "agent" | "owner";
       component: { name: string; slug: string } | null;
-      pullRequestUrl: string | null;
       status: "built";
     }
-  | { builder: "agent" | "owner"; error: string; status: "failed" }
-  | { status: "declined" };
+  | { builder: "agent" | "owner"; error: string; status: "failed" };
 
 /** A capture as its owner and their agent read it. File URLs are public but unguessable. */
 export interface Capture {
@@ -37,8 +34,13 @@ export interface Capture {
   source: { html: string | null; selector: string | null; url: string } | null;
 }
 
-/** Where a saved capture went: the public build queue when nobody is signed in, else the account's own. */
-export type SavedCapture = { id: string; queue: "public" } | { capture: Capture; queue: "private" };
+/**
+ * Where a saved capture went: a signed-in user's into their account; a visitor's or an admin's
+ * into a GitHub issue, which the UICapsule agent builds into the repo once it is labelled `ready`.
+ */
+export type SavedCapture =
+  | { capture: Capture; savedTo: "account" }
+  | { issueUrl: string; savedTo: "github" };
 
 export const captureContract = {
   /** Builds one of the account's captures with the UICapsule agent, into the account. */

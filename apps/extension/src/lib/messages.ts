@@ -49,7 +49,7 @@ export type FileResult = z.infer<typeof fileResultSchema>;
 
 /** Who the extension saves for: the account signed in to the service, or where to sign in. */
 export const sessionSchema = z.discriminatedUnion("state", [
-  z.object({ email: z.string(), state: z.literal("signed-in") }),
+  z.object({ admin: z.boolean(), email: z.string(), state: z.literal("signed-in") }),
   z.object({ loginUrl: z.string(), state: z.literal("signed-out") }),
   z.object({ reason: z.string(), state: z.literal("unreachable") }),
 ]);
@@ -57,7 +57,7 @@ export const sessionSchema = z.discriminatedUnion("state", [
 export type Session = z.infer<typeof sessionSchema>;
 
 export const saveResultSchema = z.discriminatedUnion("ok", [
-  z.object({ id: z.string(), ok: z.literal(true), queue: z.enum(["private", "public"]) }),
+  z.object({ id: z.string(), ok: z.literal(true), savedTo: z.enum(["account", "github"]) }),
   z.object({ ok: z.literal(false), reason: z.string(), signedOut: z.boolean().default(false) }),
 ]);
 

@@ -23,16 +23,13 @@ const COMPONENT_MAX_BUILD_BYTES = 25 * 1024 * 1024;
 
 /**
  * Every build ships these: the bundle and stylesheet the preview shell loads by name, and the
- * source's preview, laid out like a `content/<slug>` package so a featured component can be read
- * and installed like a curated one.
+ * source's preview, laid out like a `content/<slug>` package so it can be read and installed like
+ * a curated one.
  */
 export const COMPONENT_REQUIRED_FILES = ["index.js", "index.css", "source/preview.tsx"] as const;
 
 /** Where a build's source sits: the same files a `content/<slug>` package holds. */
 export const COMPONENT_SOURCE_DIR = "source";
-
-/** An optional silent loop a build may carry, which featuring uses as its gallery cover. */
-export const COMPONENT_COVER_FILE = "cover.mp4";
 
 const SOURCE_EXTENSIONS = new Set([".json", ".md", ".ts", ".tsx"]);
 

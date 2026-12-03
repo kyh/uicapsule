@@ -272,14 +272,14 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
     URL.revokeObjectURL(phase.url);
     setPhase({ kind: "done" });
     setToast(
-      saved.queue === "private"
+      saved.savedTo === "account"
         ? {
             text: "Build it from your queue, or ask your agent: “build my latest UICapsule capture”.",
             title: "Saved to your queue",
           }
         : {
-            text: "If it's accepted, it's built into the gallery with your credit.",
-            title: "Sent to the build queue",
+            text: "If it's picked up, it's built into the gallery.",
+            title: "Filed as a request",
           },
     );
   };

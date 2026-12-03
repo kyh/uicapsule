@@ -33,7 +33,7 @@ export interface Filed {
   links: number;
   id: string;
   name: string;
-  queue: "private" | "public";
+  saved: { to: "account" } | { issueUrl: string; to: "github" };
 }
 
 const HOLE_RADIUS = 11;
@@ -108,25 +108,25 @@ const offsetWithin = (element: HTMLElement, root: HTMLElement) => {
   return { x, y };
 };
 
-const QUEUE_COPY = {
-  private: {
-    action: "Open your queue",
-    body: "It's in your build queue. Build it with the UICapsule agent or your own.",
-    href: "/queue",
-    label: "Yours",
-    title: "Saved.",
-  },
-  public: {
-    action: "Browse the gallery",
-    body: "It's in the build queue. If it's accepted, it gets built into the gallery with your credit.",
-    href: "/",
-    label: "Public",
-    title: "Filed. Thank you.",
-  },
-} as const;
+const receiptCopy = (saved: Filed["saved"]) =>
+  saved.to === "account"
+    ? {
+        action: "Open your queue",
+        body: "It's in your build queue. Build it with the UICapsule agent or your own.",
+        href: "/queue",
+        label: "Yours",
+        title: "Saved.",
+      }
+    : {
+        action: saved.issueUrl === "" ? "Browse the gallery" : "Follow the request",
+        body: "It's filed as a request. If it's picked up, it gets built into the gallery with your credit.",
+        href: saved.issueUrl === "" ? "/" : saved.issueUrl,
+        label: "Request",
+        title: "Filed. Thank you.",
+      };
 
 export const Receipt = ({ filed }: { filed: Filed }) => {
-  const copy = QUEUE_COPY[filed.queue];
+  const copy = receiptCopy(filed.saved);
   const horizontal = useMediaQuery();
   const reducedMotion = useReducedMotion() === true;
   const [layout, setLayout] = useState<ReceiptLayout | null>(null);

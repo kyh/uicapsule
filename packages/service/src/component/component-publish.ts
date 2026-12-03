@@ -19,14 +19,11 @@ import {
   countComponents,
   deleteOwnComponent,
   findOwnComponent,
-  findOwnRecord,
   isCompleteBuild,
-  listOwnRecords,
+  listOwnComponents,
   setVisibility,
-  submitForReview,
   upsertComponent,
   uploadedFiles,
-  withdrawSubmission,
 } from "./component-store.ts";
 import type { ComponentRecord } from "./component-store.ts";
 import { previewUrl } from "./preview-key.ts";
@@ -36,6 +33,7 @@ const MAX_COMPONENTS_PER_USER = 100;
 /** Who is publishing: the signed-in account, from a session or an MCP access token. */
 export interface Publisher {
   id: string;
+  role?: string | null | undefined;
   username?: string | null | undefined;
 }
 
@@ -61,7 +59,8 @@ const assertQuota = async (userId: string, slug: string) => {
   }
 };
 
-const ownView = async (handle: string, { component, submission }: ComponentRecord) =>
+/** A component as its owner, and the admin, see it. */
+export const componentView = async (handle: string, component: ComponentRecord) =>
   ({
     build: component.build,
     description: component.description,
@@ -70,14 +69,13 @@ const ownView = async (handle: string, { component, submission }: ComponentRecor
     path: componentPath(handle, component.slug),
     previewUrl: await previewUrl(component, handle, component.slug),
     slug: component.slug,
-    submission: submission && { feedback: submission.feedback, status: submission.status },
     tags: component.tags,
     updatedAt: component.updatedAt,
     visibility: component.visibility,
   }) satisfies OwnComponent;
 
 const ownRecord = async (publisher: Publisher, slug: string) => {
-  const record = await findOwnRecord(publisher.id, slug);
+  const record = await findOwnComponent(publisher.id, slug);
 
   if (!record) {
     throw new ORPCError("NOT_FOUND", { message: `No published component named ${slug}` });
@@ -156,7 +154,7 @@ export const publishBuild = async (
     await saveBuild({ builder, captureId: input.captureId, componentId: row.id, status: "built" });
   }
 
-  return await ownView(handle, await ownRecord(publisher, input.slug));
+  return await componentView(handle, await ownRecord(publisher, input.slug));
 };
 
 /** The account's content components, newest first; none until it has a username to publish under. */
@@ -167,12 +165,12 @@ export const listPublished = async (publisher: Publisher) => {
     return [];
   }
 
-  const records = await listOwnRecords(publisher.id);
+  const records = await listOwnComponents(publisher.id);
 
-  return await Promise.all(records.map(async (record) => await ownView(handle, record)));
+  return await Promise.all(records.map(async (record) => await componentView(handle, record)));
 };
 
-/** Makes a component public or private. Going private withdraws it from review and the gallery. */
+/** Makes a component public or private. */
 export const changeVisibility = async (
   publisher: Publisher,
   slug: string,
@@ -180,29 +178,9 @@ export const changeVisibility = async (
 ) => {
   const handle = requireHandle(publisher.username);
   const record = await ownRecord(publisher, slug);
-  await setVisibility(record.component.id, visibility);
+  await setVisibility(record.id, visibility);
 
-  if (visibility === "private") {
-    await withdrawSubmission(record.component.id);
-  }
-
-  return await ownView(handle, await ownRecord(publisher, slug));
-};
-
-/** Asks for a public component to be featured. A rejected one may be submitted again. */
-export const submitComponent = async (publisher: Publisher, slug: string) => {
-  const handle = requireHandle(publisher.username);
-  const record = await ownRecord(publisher, slug);
-
-  if (record.component.visibility !== "public") {
-    throw new ORPCError("PRECONDITION_FAILED", {
-      message: "Make the component public before submitting it",
-    });
-  }
-
-  await submitForReview(record.component.id);
-
-  return await ownView(handle, await ownRecord(publisher, slug));
+  return await componentView(handle, await ownRecord(publisher, slug));
 };
 
 /** Takes a component down, then deletes every build of it, the live one included. */

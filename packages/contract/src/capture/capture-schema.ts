@@ -101,6 +101,8 @@ export const captureFieldsSchema = z.object({
   source: captureSourceSchema.optional(),
 });
 
+export type CaptureFields = z.infer<typeof captureFieldsSchema>;
+
 export const createCaptureSchema = captureFieldsSchema
   .extend({
     files: fileListSchema(fileNameSchema, (name) => name),
@@ -122,7 +124,7 @@ export const newCaptureId = () =>
     byte.toString(16).padStart(2, "0"),
   ).join("");
 
-/** Blob key prefix of every capture one owner saved; anonymous captures share one. */
+/** Blob key prefix of every capture one owner saved; a visitor's files wait under one until filed. */
 export const captureOwnerKey = (userId: string | null) => `captures/${userId ?? "anonymous"}`;
 
 /** Blob key prefix of one capture's files. */

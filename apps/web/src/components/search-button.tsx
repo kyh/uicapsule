@@ -216,7 +216,7 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchEntry[] }
   };
 
   const trendingSuggestions: SearchSuggestion[] = trending.map((entry) => ({
-    href: entry.href,
+    href: `/ui/${entry.slug}`,
     kind: "component",
     label: entry.name,
     sublabel: entry.tags.slice(0, 2).map(tagLabel).join(", ") || "Component",
@@ -225,7 +225,7 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchEntry[] }
 
   const querySuggestions: SearchSuggestion[] = [
     ...componentMatches.map<SearchSuggestion>((entry) => ({
-      href: entry.href,
+      href: `/ui/${entry.slug}`,
       kind: "component",
       label: entry.name,
       sublabel: "Component",

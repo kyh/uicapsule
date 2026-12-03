@@ -3,25 +3,14 @@ import type { GalleryFilter } from "./content-categories.ts";
 
 import type { Cover } from "#/lib/assets.ts";
 
-/**
- * One card: a curated component (`/ui/<slug>`) or a featured content component, which carries
- * its `author`'s handle and lives at `/u/<author>/<slug>`. `slug` is unique across both.
- */
 export interface GalleryCard {
-  addedAt: string;
-  author?: string;
-  cover?: Cover;
-  featured: boolean;
-  href: string;
-  isNew: boolean;
-  name: string;
   slug: string;
+  name: string;
   tags: string[];
+  featured: boolean;
+  isNew: boolean;
+  cover?: Cover;
 }
-
-/** Curated and featured cards in one list, newest first; curated wins a same-day tie. */
-export const mergeGalleryCards = (curated: GalleryCard[], featured: GalleryCard[]) =>
-  [...curated, ...featured].toSorted((a, b) => b.addedAt.localeCompare(a.addedAt));
 
 export const DEFAULT_GALLERY_FILTER: GalleryFilter = { elements: [], styles: [], view: "recent" };
 

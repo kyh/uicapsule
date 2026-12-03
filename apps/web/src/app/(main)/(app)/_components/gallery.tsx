@@ -92,8 +92,7 @@ export const Gallery = ({ cards }: { cards: GalleryCard[] }) => {
           visible.map((card, index) => (
             <ContentPreview
               key={card.slug}
-              author={card.author}
-              href={card.href}
+              slug={card.slug}
               name={card.name}
               index={index}
               tags={card.tags}

@@ -1,0 +1,128 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { z } from "zod";
+
+import { captureFieldsSchema } from "@repo/contract/capture/capture-schema";
+
+import { buildIssueBody, createRequestIssue } from "./github-issue.ts";
+
+const requestOf = (input: z.input<typeof captureFieldsSchema>, attachments: string[] = []) => ({
+  ...captureFieldsSchema.parse(input),
+  attachments,
+});
+
+const request = requestOf(
+  {
+    credit: { name: "Ada", url: "https://github.com/ada" },
+    description: "A camera shutter that ripples on press.\nSecond line @claude",
+    name: "Shutter button @claude",
+    references: ["https://x.com/someone/status/1"],
+  },
+  [
+    "https://github.com/user-attachments/assets/aaa-111",
+    "https://github.com/user-attachments/assets/bbb-222",
+  ],
+);
+
+test("files a labelled issue with mentions neutralized", async () => {
+  let received: Request | undefined;
+
+  const issue = await createRequestIssue(request, {
+    send: async (input, init) => {
+      received = new Request(input, init);
+
+      return await Promise.resolve(
+        Response.json({ html_url: "https://github.com/kyh/uicapsule/issues/7", number: 7 }),
+      );
+    },
+    token: "test-token",
+  });
+
+  assert.deepEqual(issue, { html_url: "https://github.com/kyh/uicapsule/issues/7", number: 7 });
+  assert.ok(received);
+  assert.equal(received.url, "https://api.github.com/repos/kyh/uicapsule/issues");
+  assert.equal(received.method, "POST");
+  assert.equal(received.headers.get("authorization"), "Bearer test-token");
+  const payload: unknown = await received.json();
+  assert.deepEqual(payload, {
+    body: buildIssueBody(request),
+    labels: ["request"],
+    title: "Request: Shutter button ＠claude",
+  });
+  assert.ok(!buildIssueBody(request).includes("@"));
+  assert.match(buildIssueBody(request), /> A camera shutter[\s\S]*> Second line/u);
+  assert.match(buildIssueBody(request), /\[Ada\]\(https:\/\/github\.com\/ada\)/u);
+  assert.match(
+    buildIssueBody(request),
+    /### Attachments\n\nhttps:\/\/github\.com\/user-attachments\/assets\/aaa-111\n\nhttps:\/\/github\.com\/user-attachments\/assets\/bbb-222\n/u,
+  );
+});
+
+test("credit falls back to anonymous and references to none", () => {
+  const body = buildIssueBody(
+    requestOf({
+      credit: { name: "", url: "" },
+      description: "A latch that snaps shut with a visible overshoot.",
+      name: "Latch",
+      references: [],
+    }),
+  );
+
+  assert.match(body, /_anonymous_/u);
+  assert.equal(body.match(/_none_/gu)?.length, 2);
+});
+
+const unavailable = { code: "SERVICE_UNAVAILABLE" };
+
+test("reports missing token, provider failure, and network failure as unavailable", async () => {
+  await assert.rejects(
+    createRequestIssue(request, {
+      send: async () => await Promise.resolve(Response.json({})),
+      token: undefined,
+    }),
+    unavailable,
+  );
+
+  await assert.rejects(
+    createRequestIssue(request, {
+      send: async () => await Promise.resolve(new Response("nope", { status: 401 })),
+      token: "test-token",
+    }),
+    unavailable,
+  );
+  await assert.rejects(
+    createRequestIssue(request, {
+      send: async () => await Promise.reject(new Error("offline")),
+      token: "test-token",
+    }),
+    unavailable,
+  );
+});
+
+test("an extension capture adds the page, the element, and its HTML in a fence it cannot close", () => {
+  const body = buildIssueBody(
+    requestOf({
+      source: {
+        html: '<pre>```js\nconsole.log("@claude")\n```</pre>',
+        selector: "main > div.hero:nth-of-type(2)",
+        url: "https://example.com/landing",
+      },
+      description: "A hero that folds open like a pop-up book page.",
+      name: "Pop-up hero",
+      references: [],
+    }),
+  );
+
+  assert.match(body, /### Captured from\n\n- Page: https:\/\/example\.com\/landing\n/u);
+  assert.match(body, /- Element: ` main > div\.hero:nth-of-type\(2\) `\n/u);
+  assert.match(body, /\n````html\n<pre>```js\n[\s\S]*\n```<\/pre>\n````\n/u);
+  assert.ok(!body.includes("@"));
+  assert.match(body, /_Filed from the UICapsule browser extension\._$/u);
+});
+
+test("a request without a capture keeps the form footer and no capture section", () => {
+  const body = buildIssueBody(request);
+
+  assert.ok(!body.includes("### Captured from"));
+  assert.match(body, /_Filed from the request form on uicapsule\.com\._$/u);
+});

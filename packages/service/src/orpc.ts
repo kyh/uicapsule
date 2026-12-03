@@ -3,14 +3,7 @@ import { implement, ORPCError, os as builder } from "@orpc/server";
 
 import { getAuth } from "./auth/auth.ts";
 
-/**
- * `featuredChanged` runs after a procedure that may change what the gallery features, so the host
- * can expire whatever it caches of that list.
- */
-export const createORPCContext = (headers: Headers, featuredChanged: () => void) => ({
-  featuredChanged,
-  headers,
-});
+export const createORPCContext = (headers: Headers) => ({ headers });
 
 type ORPCContext = ReturnType<typeof createORPCContext>;
 

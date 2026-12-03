@@ -25,7 +25,6 @@ export interface OwnComponent {
   path: string;
   previewUrl: string;
   slug: string;
-  submission: { feedback: string | null; status: "featured" | "on_review" | "rejected" } | null;
   tags: string[];
   updatedAt: Date;
   visibility: "private" | "public";
@@ -43,10 +42,8 @@ export const componentContract = {
   prepare: protectedBase.input(prepareSchema).output(type<{ assetBase: string; build: string }>()),
   /** Points the slug at an uploaded build, creating the component, private, on first publish. */
   publish: protectedBase.input(publishSchema).output(type<OwnComponent>()),
-  /** Makes a component public or private. Making it private withdraws a submission. */
+  /** Makes a component public or private. */
   setVisibility: protectedBase.input(setVisibilitySchema).output(type<OwnComponent>()),
-  /** Asks for a public component to be featured in the gallery. */
-  submit: protectedBase.input(componentRefSchema).output(type<OwnComponent>()),
   /** Takes the component down and deletes every build of it. */
   unpublish: protectedBase.input(componentRefSchema).output(type<{ slug: string }>()),
 };

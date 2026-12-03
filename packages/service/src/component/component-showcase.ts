@@ -6,15 +6,10 @@ import {
 } from "@repo/contract/component/component-schema";
 
 import { listPathnames } from "../storage/blob.ts";
-import {
-  findPublishedComponent,
-  listFeaturedComponents,
-  listPublicComponents,
-} from "./component-store.ts";
+import { findPublishedComponent, listPublicComponents } from "./component-store.ts";
 
 interface PublicComponent {
   description: string;
-  featured: boolean;
   handle: string;
   name: string;
   path: string;
@@ -23,37 +18,14 @@ interface PublicComponent {
   updatedAt: Date;
 }
 
-/** Featured components for the gallery, newest feature first. `cover` is an assets-store key. */
-export const featuredComponents = async () => {
-  const rows = await listFeaturedComponents();
-
-  return rows.flatMap(({ component, handle, submission }) =>
-    handle === null
-      ? []
-      : [
-          {
-            cover: submission.cover,
-            description: component.description,
-            handle,
-            name: component.name,
-            path: componentPath(handle, component.slug),
-            reviewedAt: submission.reviewedAt,
-            slug: component.slug,
-            tags: component.tags,
-          },
-        ],
-  );
-};
-
 /** Every public component under `/u/<handle>`, newest first. */
 export const publicComponents = async (handle: string) => {
   const rows = await listPublicComponents(handle);
 
   return rows.map(
-    ({ component, submission }) =>
+    ({ component }) =>
       ({
         description: component.description,
-        featured: submission?.status === "featured",
         handle,
         name: component.name,
         path: componentPath(handle, component.slug),

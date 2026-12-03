@@ -3,7 +3,6 @@ import { appRouter, createORPCContext } from "@repo/service";
 import { ORPCError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
 
-import { revalidateFeatured } from "#/lib/content/featured-cache.ts";
 import { isAllowedOrigin } from "#/lib/request-origin.ts";
 
 const handler = new RPCHandler(appRouter, {
@@ -28,7 +27,7 @@ const handleRequest = async (req: NextRequest) => {
   }
 
   const { response } = await handler.handle(req, {
-    context: createORPCContext(req.headers, revalidateFeatured),
+    context: createORPCContext(req.headers),
     prefix: "/api/orpc",
   });
 

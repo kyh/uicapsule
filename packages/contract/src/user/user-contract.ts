@@ -4,7 +4,7 @@ import { protectedBase } from "../base.ts";
 import { revokeAppSchema } from "./user-schema.ts";
 
 /** better-auth's session user as `auth.api.getSession` returns it with this app's options (the
- * username plugin, no additional fields). */
+ * username and admin plugins, no additional fields). */
 interface SessionUser {
   createdAt: Date;
   email: string;
@@ -12,6 +12,7 @@ interface SessionUser {
   id: string;
   image?: string | null | undefined;
   name: string;
+  role?: string | null | undefined;
   updatedAt: Date;
   username?: string | null | undefined;
 }

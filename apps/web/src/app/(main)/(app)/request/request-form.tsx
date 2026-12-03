@@ -123,10 +123,10 @@ interface RequestFieldsProps {
   register: UseFormRegister<FormValues>;
   errors: FieldErrors<FormValues>;
   isSubmitting: boolean;
-  signedIn: boolean;
+  filesRequest: boolean;
 }
 
-const RequestFields = ({ register, errors, isSubmitting, signedIn }: RequestFieldsProps) => (
+const RequestFields = ({ register, errors, isSubmitting, filesRequest }: RequestFieldsProps) => (
   <FieldGroup className="gap-5">
     <Field>
       <FieldLabel htmlFor="request-name">Name</FieldLabel>
@@ -168,7 +168,7 @@ const RequestFields = ({ register, errors, isSubmitting, signedIn }: RequestFiel
       </FieldDescription>
       <FieldError errors={errors.references ? [errors.references] : undefined} />
     </Field>
-    <div className={cn("grid grid-cols-2 gap-3", signedIn && "hidden")}>
+    <div className={cn("grid grid-cols-2 gap-3", !filesRequest && "hidden")}>
       <Field>
         <FieldLabel htmlFor="request-credit-name">Your name</FieldLabel>
         <Input
@@ -203,7 +203,7 @@ const RequestFields = ({ register, errors, isSubmitting, signedIn }: RequestFiel
     />
     <FieldError errors={errors.root ? [errors.root] : undefined} />
     <Button type="submit" loading={isSubmitting} className="self-start rounded-full">
-      {signedIn ? "Save to your queue" : "File request"}
+      {filesRequest ? "File request" : "Save to your queue"}
     </Button>
   </FieldGroup>
 );
@@ -218,7 +218,7 @@ export const RequestForm = ({ className }: { className?: string }) => {
   const prepare = useMutation(orpc.capture.prepare.mutationOptions());
   const create = useMutation(orpc.capture.create.mutationOptions());
   const { data: session } = authClient.useSession();
-  const signedIn = session !== null && session !== undefined;
+  const filesRequest = session === null || session === undefined || session.user.role === "admin";
 
   const form = useForm({
     defaultValues: {
@@ -316,7 +316,7 @@ export const RequestForm = ({ className }: { className?: string }) => {
       );
 
       const saved = await create.mutateAsync({
-        credit: signedIn ? undefined : values.credit,
+        credit: filesRequest ? values.credit : undefined,
         description: values.description,
         files: kept.map((a) => a.storedName),
         id,
@@ -332,7 +332,10 @@ export const RequestForm = ({ className }: { className?: string }) => {
         id,
         links: references.length,
         name: values.name,
-        queue: saved.queue,
+        saved:
+          saved.savedTo === "account"
+            ? { to: "account" }
+            : { issueUrl: saved.issueUrl, to: "github" },
       });
     } catch (error) {
       form.setError("root", {
@@ -446,7 +449,7 @@ export const RequestForm = ({ className }: { className?: string }) => {
             register={register}
             errors={errors}
             isSubmitting={isSubmitting}
-            signedIn={signedIn}
+            filesRequest={filesRequest}
           />
         </motion.form>
       )}

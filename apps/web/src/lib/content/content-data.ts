@@ -1,17 +1,13 @@
-import { featuredComponents } from "@repo/service/component/component-showcase";
-import { cacheLife, cacheTag } from "next/cache";
+import { cacheLife } from "next/cache";
 
 import { resolveCover } from "../assets.ts";
 import { siteConfig } from "../site-config.ts";
-import { FEATURED_CACHE_TAG } from "./featured-cache.ts";
 import {
   buildShadcnRegistryItem,
   readContentBySlug,
   readContentIndex,
   readSourceFiles,
 } from "./content-fs.ts";
-import { mergeGalleryCards } from "./gallery.ts";
-import type { GalleryCard } from "./gallery.ts";
 import { readRepoSkill } from "./skills-fs.ts";
 
 export const getAllContent = async () => {
@@ -29,100 +25,44 @@ export const getLocalSlugs = async () => {
 
 const NEW_FOR_DAYS = 30;
 
-const newSince = () =>
-  new Date(Date.now() - NEW_FOR_DAYS * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-
-const getCuratedCards = async () => {
+export const getGalleryCards = async () => {
   "use cache";
   cacheLife("max");
 
-  const since = newSince();
+  const newSince = new Date(Date.now() - NEW_FOR_DAYS * 24 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10);
+
   const all = await getAllContent();
 
-  return all.map<GalleryCard>((component) => ({
-    addedAt: component.addedAt,
+  return all.map((component) => ({
     cover: resolveCover(component.cover),
     featured: Boolean(component.featured),
-    href: `/ui/${component.slug}`,
-    isNew: component.addedAt >= since,
+    isNew: component.addedAt >= newSince,
     name: component.name,
     slug: component.slug,
     tags: component.tags,
   }));
 };
 
-const getFeatured = async () => {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag(FEATURED_CACHE_TAG);
-
-  return await featuredComponents().catch(() => []);
-};
-
-const getFeaturedCards = async () => {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag(FEATURED_CACHE_TAG);
-
-  const since = newSince();
-  const featured = await getFeatured();
-
-  return featured.map<GalleryCard>((component) => {
-    const addedAt = (component.reviewedAt ?? new Date(0)).toISOString().slice(0, 10);
-
-    return {
-      addedAt,
-      author: component.handle,
-      cover: resolveCover(component.cover ?? undefined),
-      featured: true,
-      href: component.path,
-      isNew: addedAt >= since,
-      name: component.name,
-      slug: `${component.handle}/${component.slug}`,
-      tags: component.tags,
-    };
-  });
-};
-
-/** Every gallery card, curated and featured, newest first. */
-export const getGalleryCards = async () =>
-  mergeGalleryCards(await getCuratedCards(), await getFeaturedCards());
-
 export interface SearchEntry {
-  description: string;
-  href: string;
-  name: string;
   slug: string;
+  name: string;
+  description: string;
   tags: string[];
 }
 
-const getCuratedSearchEntries = async () => {
+export const getSearchEntries = async () => {
   "use cache";
   cacheLife("max");
   const all = await getAllContent();
 
-  return all.map<SearchEntry>((component) => ({
+  return all.map((component) => ({
     description: component.description,
-    href: `/ui/${component.slug}`,
     name: component.name,
     slug: component.slug,
     tags: component.tags,
   }));
-};
-
-export const getSearchEntries = async () => {
-  const featured = await getFeatured();
-
-  return [
-    ...(await getCuratedSearchEntries()),
-    ...featured.map<SearchEntry>((component) => ({
-      description: component.description,
-      href: component.path,
-      name: component.name,
-      slug: `${component.handle}/${component.slug}`,
-      tags: component.tags,
-    })),
-  ];
 };
 
 export const getSourceFiles = async (slug: string) => {

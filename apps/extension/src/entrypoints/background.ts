@@ -67,7 +67,11 @@ const session = async () => {
   try {
     const user = await clientFor(serviceUrl).user.me();
 
-    return { email: user.email, state: "signed-in" } satisfies Session;
+    return {
+      admin: user.role === "admin",
+      email: user.email,
+      state: "signed-in",
+    } satisfies Session;
   } catch (error) {
     const failure = error instanceof Error ? error : null;
 
@@ -133,7 +137,7 @@ const save = async (request: Extract<WorkerRequest, { type: "save" }>) => {
       id,
     });
 
-    return { id, ok: true, queue: saved.queue } satisfies SaveResult;
+    return { id, ok: true, savedTo: saved.savedTo } satisfies SaveResult;
   } catch (error) {
     if (isSignedOut(error instanceof Error ? error : null)) {
       return {

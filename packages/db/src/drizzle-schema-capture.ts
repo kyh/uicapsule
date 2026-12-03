@@ -5,9 +5,9 @@ import { user } from "./drizzle-schema-auth.ts";
 import { contentComponent } from "./drizzle-schema-component.ts";
 
 /**
- * Something seen on a page and saved to be built: a screenshot, what the visitor wrote, and where
- * it came from. A signed-in user's capture sits in their own build queue; an anonymous one, with
- * no `userId`, in the public queue. Its files live in Blob under `captures/<owner>/<id>/`.
+ * Something seen on a page and saved to be built: a screenshot, what the user wrote, and where it
+ * came from. Only a signed-in user's capture is kept here; a visitor's or an admin's is filed as a
+ * GitHub issue instead. Its files live in Blob under `captures/<userId>/<id>/`.
  */
 export const capture = sqliteTable(
   "capture",
@@ -15,8 +15,6 @@ export const capture = sqliteTable(
     createdAt: integer("created_at", { mode: "timestamp_ms" })
       .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
       .notNull(),
-    creditName: text("credit_name"),
-    creditUrl: text("credit_url"),
     description: text("description").notNull(),
     files: text("files", { mode: "json" }).$type<string[]>().notNull(),
     html: text("html"),
@@ -25,16 +23,16 @@ export const capture = sqliteTable(
     pageUrl: text("page_url"),
     references: text("references", { mode: "json" }).$type<string[]>().notNull(),
     selector: text("selector"),
-    userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
   },
   (table) => [index("capture_user_created_idx").on(table.userId, table.createdAt)],
 );
 
 /**
- * Where a capture is in its build. A capture with no row has not been queued: a user's capture
- * until they build it, never a public one, which is queued when it is saved. `builder` is who
- * builds it: the UICapsule agent (into a pull request for a public capture, into the owner's
- * account for theirs) or the owner's own agent.
+ * Where a capture is in its build; a capture with no row has not been built. `builder` is who
+ * builds it into the owner's account: the UICapsule agent or the owner's own agent.
  */
 export const captureBuild = sqliteTable(
   "capture_build",
@@ -50,23 +48,19 @@ export const captureBuild = sqliteTable(
       .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
       .notNull(),
     error: text("error"),
-    pullRequestUrl: text("pull_request_url"),
     sessionId: text("session_id"),
     status: text("status", {
-      enum: ["queued", "building", "built", "failed", "declined"],
+      enum: ["building", "built", "failed"],
     }).notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp_ms" })
       .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
       .$onUpdate(() => new Date())
       .notNull(),
   },
-  (table) => [
-    index("capture_build_status_idx").on(table.status, table.createdAt),
-    index("capture_build_session_idx").on(table.sessionId),
-  ],
+  (table) => [index("capture_build_session_idx").on(table.sessionId)],
 );
 
-/** Anonymous writes per client per window, so the public queue can't be flooded. */
+/** Anonymous writes per client per window, so visitors can't flood the request issues. */
 export const anonymousWrite = sqliteTable("anonymous_write", {
   count: integer("count").notNull(),
   key: text("key").primaryKey(),

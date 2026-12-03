@@ -21,6 +21,7 @@ import type { Publisher } from "../component/component-publish.ts";
 import { deletePrefix, listPathnames } from "../storage/blob.ts";
 import { signedUploadUrl } from "../storage/upload.ts";
 import { spendAnonymousWrite } from "./anonymous-limit.ts";
+import { fileCaptureIssue } from "./capture-issue.ts";
 import {
   countAgentBuildsSince,
   countOwnCaptures,
@@ -28,14 +29,16 @@ import {
   findOwnCapture,
   insertCapture,
   listOwnCaptures,
-  saveBuild,
 } from "./capture-store.ts";
 import { captureView } from "./capture-view.ts";
 
-/** Whose capture: the signed-in account, from a session or an MCP access token, or nobody. */
+/** Who is saving: the signed-in account, from a session or an MCP access token. */
 export interface Owner {
   id: string;
+  role?: string | null | undefined;
 }
+
+const isAdmin = (owner: Owner) => owner.role === "admin";
 
 const notFound = (id: string) =>
   new ORPCError("NOT_FOUND", { message: `No capture ${id} on this account` });
@@ -62,7 +65,7 @@ export const prepareCapture = async (
 ) => {
   if (owner === null) {
     await spendAnonymousWrite(headers, ANONYMOUS_CAPTURES_PER_HOUR);
-  } else if ((await countOwnCaptures(owner.id)) >= CAPTURE_MAX_COUNT) {
+  } else if (!isAdmin(owner) && (await countOwnCaptures(owner.id)) >= CAPTURE_MAX_COUNT) {
     throw new ORPCError("FORBIDDEN", {
       message: `An account can keep up to ${CAPTURE_MAX_COUNT} captures. Delete some first.`,
     });
@@ -82,22 +85,17 @@ export const prepareCapture = async (
   return { id, uploads };
 };
 
-const creditFor = (owner: Owner | null, credit: CreateCaptureInput["credit"]) =>
-  owner === null && credit !== undefined && credit.name !== ""
-    ? { name: credit.name, url: credit.url === "" ? null : credit.url }
-    : null;
-
 /**
- * Saves a capture once every file it names is uploaded under its id: into the owner's queue, or,
- * with no owner, into the public queue. A filled honeypot answers as if saved and keeps nothing.
+ * Saves a capture once every file it names is uploaded under its id: into the owner's account, or,
+ * for a visitor or an admin, into a GitHub issue. A filled honeypot answers as if filed and keeps
+ * nothing.
  */
 export const createCapture = async (owner: Owner | null, input: CreateCaptureInput) => {
   if (owner === null && input.website !== undefined && input.website !== "") {
-    return { id: input.id, queue: "public" } satisfies SavedCapture;
+    return { issueUrl: "", savedTo: "github" } satisfies SavedCapture;
   }
 
-  const userId = owner?.id ?? null;
-  const prefix = captureKey(userId, input.id);
+  const prefix = captureKey(owner?.id ?? null, input.id);
   const stored = new Set(await listPathnames(prefix));
   const missing = input.files.filter((name) => !stored.has(`${prefix}/${name}`));
 
@@ -107,11 +105,13 @@ export const createCapture = async (owner: Owner | null, input: CreateCaptureInp
     });
   }
 
-  const credit = creditFor(owner, input.credit);
+  if (owner === null || isAdmin(owner)) {
+    const issue = await fileCaptureIssue(prefix, input);
+
+    return { issueUrl: issue.html_url, savedTo: "github" } satisfies SavedCapture;
+  }
 
   const row = await insertCapture({
-    creditName: credit?.name ?? null,
-    creditUrl: credit?.url ?? null,
     description: input.description,
     files: input.files,
     html: input.source?.html ?? null,
@@ -120,20 +120,14 @@ export const createCapture = async (owner: Owner | null, input: CreateCaptureInp
     pageUrl: input.source?.url ?? null,
     references: input.references,
     selector: input.source?.selector ?? null,
-    userId,
+    userId: owner.id,
   });
 
   if (!row) {
     throw new ORPCError("CONFLICT", { message: "This capture is already saved" });
   }
 
-  if (owner === null) {
-    await saveBuild({ builder: "agent", captureId: row.id, status: "queued" });
-
-    return { id: row.id, queue: "public" } satisfies SavedCapture;
-  }
-
-  return { capture: await getCapture(owner, row.id), queue: "private" } satisfies SavedCapture;
+  return { capture: await getCapture(owner, row.id), savedTo: "account" } satisfies SavedCapture;
 };
 
 /** The account's captures, newest first. */
@@ -184,7 +178,7 @@ export const buildCapture = async (owner: Publisher, id: string) => {
     });
   }
 
-  await startAgentBuild(id, "account");
+  await startAgentBuild(id);
 
   return await getCapture(owner, id);
 };

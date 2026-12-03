@@ -5,8 +5,8 @@ import {
 } from "@repo/contract/component/component-schema";
 import { getDb } from "@repo/db/drizzle-client";
 import { user } from "@repo/db/drizzle-schema-auth";
-import { componentSubmission, contentComponent } from "@repo/db/drizzle-schema-component";
-import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
+import { contentComponent } from "@repo/db/drizzle-schema-component";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { listPathnames } from "../storage/blob.ts";
@@ -77,24 +77,12 @@ export const deleteOwnComponent = async (userId: string, slug: string) => {
   return row;
 };
 
-const withSubmission = () =>
-  getDb()
-    .select({ component: contentComponent, submission: componentSubmission })
+export type ComponentRecord = typeof contentComponent.$inferSelect;
+
+export const listOwnComponents = async (userId: string) =>
+  await getDb()
+    .select()
     .from(contentComponent)
-    .leftJoin(componentSubmission, eq(componentSubmission.componentId, contentComponent.id));
-
-export type ComponentRecord = NonNullable<Awaited<ReturnType<typeof findOwnRecord>>>;
-
-export const findOwnRecord = async (userId: string, slug: string) => {
-  const [row] = await withSubmission()
-    .where(and(eq(contentComponent.userId, userId), eq(contentComponent.slug, slug)))
-    .limit(1);
-
-  return row;
-};
-
-export const listOwnRecords = async (userId: string) =>
-  await withSubmission()
     .where(eq(contentComponent.userId, userId))
     .orderBy(desc(contentComponent.updatedAt));
 
@@ -102,68 +90,22 @@ export const setVisibility = async (id: string, visibility: "private" | "public"
   await getDb().update(contentComponent).set({ visibility }).where(eq(contentComponent.id, id));
 };
 
-/** Puts a component up for review, again after a rejection; a featured one stays featured. */
-export const submitForReview = async (componentId: string) => {
-  await getDb()
-    .insert(componentSubmission)
-    .values({ componentId, status: "on_review" })
-    .onConflictDoUpdate({
-      set: { feedback: null, reviewedAt: null, status: "on_review", submittedAt: new Date() },
-      setWhere: eq(componentSubmission.status, "rejected"),
-      target: componentSubmission.componentId,
-    });
-};
-
-export const withdrawSubmission = async (componentId: string) => {
-  await getDb().delete(componentSubmission).where(eq(componentSubmission.componentId, componentId));
-};
-
-const submissionQuery = () =>
-  getDb()
-    .select({ component: contentComponent, handle: user.username, submission: componentSubmission })
-    .from(componentSubmission)
-    .innerJoin(contentComponent, eq(contentComponent.id, componentSubmission.componentId))
-    .innerJoin(user, eq(user.id, contentComponent.userId));
-
-export type SubmissionRecord = Awaited<ReturnType<typeof listSubmissions>>[number];
-
-export const listSubmissions = async (status: "featured" | "on_review" | "rejected") =>
-  await submissionQuery()
-    .where(eq(componentSubmission.status, status))
-    .orderBy(asc(componentSubmission.submittedAt));
-
-export const findSubmission = async (componentId: string) => {
-  const [row] = await submissionQuery()
-    .where(eq(componentSubmission.componentId, componentId))
-    .limit(1);
-
-  return row;
-};
-
-export const reviewSubmission = async (
-  componentId: string,
-  review: { cover: string | null; feedback: string | null; status: "featured" | "rejected" },
-) => {
-  await getDb()
-    .update(componentSubmission)
-    .set({ ...review, reviewedAt: new Date() })
-    .where(eq(componentSubmission.componentId, componentId));
-};
-
-/** Public components on one account, newest first, with whether each is featured. */
+/** Public components on one account, newest first. */
 export const listPublicComponents = async (handle: string) =>
-  await withSubmission()
+  await getDb()
+    .select({ component: contentComponent })
+    .from(contentComponent)
     .innerJoin(user, eq(user.id, contentComponent.userId))
     .where(and(eq(user.username, handle), eq(contentComponent.visibility, "public")))
     .orderBy(desc(contentComponent.updatedAt));
 
-/** Every featured component, newest first, for the gallery. */
-export const listFeaturedComponents = async () =>
-  await submissionQuery()
-    .where(
-      and(eq(componentSubmission.status, "featured"), eq(contentComponent.visibility, "public")),
-    )
-    .orderBy(desc(componentSubmission.reviewedAt));
+/** Every account's components with their owner's username, newest first, for the admin. */
+export const listAllComponents = async () =>
+  await getDb()
+    .select({ component: contentComponent, handle: user.username })
+    .from(contentComponent)
+    .innerJoin(user, eq(user.id, contentComponent.userId))
+    .orderBy(desc(contentComponent.updatedAt));
 
 /**
  * The component published at `/u/<handle>/<slug>`, or undefined. `buildKey` is its Blob key
@@ -192,7 +134,7 @@ export const findPublishedComponent = async (handle: string, slug: string) => {
 /** The account an MCP access token's subject names, or undefined. */
 export const findPublisher = async (userId: string) => {
   const [row] = await getDb()
-    .select({ id: user.id, username: user.username })
+    .select({ id: user.id, role: user.role, username: user.username })
     .from(user)
     .where(eq(user.id, userId))
     .limit(1);

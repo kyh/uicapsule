@@ -1,7 +1,6 @@
 import "server-only";
 import type { Capture, CaptureBuild } from "@repo/contract/capture/capture-contract";
 import { captureContentType, captureFileKey } from "@repo/contract/capture/capture-schema";
-import type { QueuedCapture } from "@repo/contract/admin/admin-contract";
 
 import { assetsUrl } from "../storage/blob.ts";
 import type { CaptureRecord } from "./capture-store.ts";
@@ -16,13 +15,10 @@ const buildOf = ({ build, component }: CaptureRecord) => {
   let view: CaptureBuild = {
     builder,
     component: component?.slug === undefined ? null : component,
-    pullRequestUrl: build.pullRequestUrl,
     status: "built",
   };
 
-  if (status === "queued" || status === "declined") {
-    view = { status };
-  } else if (status === "building") {
+  if (status === "building") {
     view = { builder, status };
   } else if (status === "failed") {
     view = { builder, error: build.error ?? "The build failed", status };
@@ -31,7 +27,7 @@ const buildOf = ({ build, component }: CaptureRecord) => {
   return view;
 };
 
-/** A capture as its owner, their agent and the admin read it. */
+/** A capture as its owner and their agent read it. */
 export const captureView = (record: CaptureRecord) => {
   const { capture } = record;
   const base = assetsUrl();
@@ -54,13 +50,3 @@ export const captureView = (record: CaptureRecord) => {
         : { html: capture.html, selector: capture.selector, url: capture.pageUrl },
   } satisfies Capture;
 };
-
-/** A capture in the public queue, with the credit its visitor asked for. */
-export const queuedView = (record: CaptureRecord) =>
-  ({
-    ...captureView(record),
-    credit:
-      record.capture.creditName === null || record.capture.creditName === ""
-        ? null
-        : { name: record.capture.creditName, url: record.capture.creditUrl },
-  }) satisfies QueuedCapture;

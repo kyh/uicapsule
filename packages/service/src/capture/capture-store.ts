@@ -2,7 +2,7 @@ import "server-only";
 import { getDb } from "@repo/db/drizzle-client";
 import { capture, captureBuild } from "@repo/db/drizzle-schema-capture";
 import { contentComponent } from "@repo/db/drizzle-schema-component";
-import { and, asc, count, desc, eq, gte, isNotNull, isNull, ne, or } from "drizzle-orm";
+import { and, count, desc, eq, gte, isNotNull, ne, or } from "drizzle-orm";
 
 const withBuild = () =>
   getDb()
@@ -43,12 +43,6 @@ export const findOwnCapture = async (userId: string, id: string) => {
 export const listOwnCaptures = async (userId: string) =>
   await withBuild().where(eq(capture.userId, userId)).orderBy(desc(capture.createdAt));
 
-/** The public build queue: anonymous captures whose build is in `status`, oldest first. */
-export const listPublicQueue = async (status: (typeof captureBuild.$inferSelect)["status"]) =>
-  await withBuild()
-    .where(and(isNull(capture.userId), eq(captureBuild.status, status)))
-    .orderBy(asc(capture.createdAt));
-
 export const deleteOwnCapture = async (userId: string, id: string) => {
   const [row] = await getDb()
     .delete(capture)
@@ -71,7 +65,6 @@ export const saveBuild = async (
         builder: values.builder,
         componentId: values.componentId ?? null,
         error: values.error ?? null,
-        pullRequestUrl: values.pullRequestUrl ?? null,
         sessionId: values.sessionId ?? null,
         status: values.status,
         updatedAt: new Date(),

@@ -14,7 +14,6 @@ import {
   publishBuild,
   changeVisibility,
   startBuild,
-  submitComponent,
   unpublish,
 } from "@repo/service/component/component-publish";
 import type { Publisher } from "@repo/service/component/component-publish";
@@ -22,7 +21,6 @@ import { claimUsername } from "@repo/service/component/component-store";
 import { z } from "zod";
 
 import { SIGN_IN_NOTE, bundleRules, uploadCommand } from "#/lib/agent/mcp-publish.ts";
-import { revalidateFeatured } from "#/lib/content/featured-cache.ts";
 
 const writes = { annotations: { destructiveHint: false, openWorldHint: false } };
 
@@ -53,7 +51,6 @@ export const PUBLISH_TOOL_NAMES = [
   "publish_component",
   "set_component_visibility",
   "start_publish",
-  "submit_component",
   "unpublish_component",
 ] as const;
 
@@ -92,7 +89,7 @@ export const publishTools = (signedIn: Publisher | null) => {
       .meta(
         mcp.tool({
           annotations: { destructiveHint: false, openWorldHint: false, readOnlyHint: true },
-          description: `${SIGN_IN_NOTE} List this account's content components, newest first, with each one's visibility, review status and preview URL (a private one's URL carries its key).`,
+          description: `${SIGN_IN_NOTE} List this account's content components, newest first, with each one's visibility and preview URL (a private one's URL carries its key).`,
           title: "List my components",
         }),
       )
@@ -145,38 +142,19 @@ export const publishTools = (signedIn: Publisher | null) => {
         }),
       )
       .input(componentRefSchema)
-      .handler(async ({ input }) => {
-        const removed = await unpublish(account(), input.slug);
-        revalidateFeatured();
-
-        return removed;
-      }),
+      .handler(async ({ input }) => await unpublish(account(), input.slug)),
 
     set_component_visibility: os
       .meta(
         mcp.tool({
           ...writes,
-          description: `${SIGN_IN_NOTE} Make a component public, listed on the user's profile, or private, reachable only by its keyed preview link. Making it private withdraws it from the gallery. Only when the user asks.`,
+          description: `${SIGN_IN_NOTE} Make a component public, listed on the user's profile, or private, reachable only by its keyed preview link. Only when the user asks.`,
           title: "Set component visibility",
         }),
       )
       .input(setVisibilitySchema)
-      .handler(async ({ input }) => {
-        const changed = await changeVisibility(account(), input.slug, input.visibility);
-        revalidateFeatured();
-
-        return changed;
-      }),
-
-    submit_component: os
-      .meta(
-        mcp.tool({
-          ...writes,
-          description: `${SIGN_IN_NOTE} Ask for a public component to be featured in the gallery. An admin reviews it; list_my_components shows the answer. Only when the user asks.`,
-          title: "Submit component",
-        }),
-      )
-      .input(componentRefSchema)
-      .handler(async ({ input }) => await submitComponent(account(), input.slug)),
+      .handler(
+        async ({ input }) => await changeVisibility(account(), input.slug, input.visibility),
+      ),
   };
 };

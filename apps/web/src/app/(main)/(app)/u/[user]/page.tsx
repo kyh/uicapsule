@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { handleSchema } from "@repo/contract/component/component-schema";
 import { publicComponents } from "@repo/service/component/component-showcase";
-import { Badge } from "@repo/ui/components/badge";
 
 import { canonicalAlternates } from "#/lib/agent/page-metadata.ts";
 
@@ -46,10 +45,7 @@ const Components = async ({ params }: ProfileProps) => {
                 href={component.path}
                 className="hover:bg-muted/50 flex h-full flex-col gap-2 p-5 transition-colors"
               >
-                <span className="flex items-center justify-between gap-3">
-                  <span className="font-medium">{component.name}</span>
-                  {component.featured ? <Badge variant="secondary">Featured</Badge> : null}
-                </span>
+                <span className="font-medium">{component.name}</span>
                 {component.description === "" ? null : (
                   <span className="text-muted-foreground line-clamp-2 text-sm">
                     {component.description}

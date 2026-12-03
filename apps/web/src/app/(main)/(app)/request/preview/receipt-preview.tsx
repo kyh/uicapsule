@@ -12,7 +12,7 @@ export const ReceiptPreview = ({ art }: { art?: string }) => (
       id: "c4f19a2e",
       links: 2,
       name: "Shutter button",
-      queue: "public",
+      saved: { issueUrl: "", to: "github" },
     }}
   />
 );
