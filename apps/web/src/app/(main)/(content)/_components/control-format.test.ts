@@ -24,7 +24,7 @@ import {
   selectOptions,
   snapNumber,
   stepDecimals,
-} from "./control-format";
+} from "./control-format.ts";
 
 test("prop names humanize into sentence case, keeping acronyms", () => {
   assert.equal(humanizeName("rotationSpeed"), "Rotation speed");

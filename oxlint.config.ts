@@ -55,21 +55,13 @@ export default defineConfig({
       rules: { "no-restricted-imports": ["error", { patterns: [noDatabase, noService, noNode] }] },
     },
     {
-      files: [
-        "packages/{contract,db,inspector,service}/**",
-        "scripts/**",
-        "apps/extension/src/**/*.test.ts",
-        "apps/web/src/lib/{preview-controls,preview-protocol}.ts",
-        "apps/web/src/lib/content/{content-categories,content-schema,preview-shell}.ts",
-      ],
-      excludeFiles: ["scripts/templates/**"],
-      rules: {
-        "import/extensions": ["error", "always", { checkTypeImports: true, ignorePackages: true }],
-      },
+      files: ["content/**", "scripts/templates/**"],
+      rules: { "import/extensions": "off" },
     },
   ],
   rules: {
     "anti-slop/require-safety-comment-for-type-assertion": "off",
+    "import/extensions": ["error", "always", { checkTypeImports: true, ignorePackages: true }],
     "typescript/consistent-type-assertions": ["error", { assertionStyle: "never" }],
     "typescript/no-floating-promises": [
       "error",

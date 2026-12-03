@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react";
 import { cn } from "cn";
 
-import { useInView } from "./use-in-view";
-import { useReducedMotion } from "./use-reduced-motion";
+import { useInView } from "./use-in-view.ts";
+import { useReducedMotion } from "./use-reduced-motion.ts";
 
-import type { GalleryCover } from "./gallery-schema";
+import type { GalleryCover } from "./gallery-schema.ts";
 
 const play = async (video: HTMLVideoElement) => {
   try {

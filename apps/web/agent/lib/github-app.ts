@@ -2,7 +2,7 @@ import type { SandboxNetworkPolicy } from "eve/sandbox";
 import { createSign } from "node:crypto";
 import { z } from "zod";
 
-import { AGENT_REPOSITORY } from "./github-trigger";
+import { AGENT_REPOSITORY } from "./github-trigger.ts";
 
 const API = "https://api.github.com";
 

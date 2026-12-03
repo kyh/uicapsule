@@ -5,7 +5,7 @@ import { Input } from "@repo/ui/components/input";
 import { Logo } from "@repo/ui/components/logo";
 import { Switch } from "@repo/ui/components/switch";
 
-import { DEFAULT_SERVICE_URL, preferencesItem, serviceUrlItem } from "@/lib/storage";
+import { DEFAULT_SERVICE_URL, preferencesItem, serviceUrlItem } from "#/lib/storage.ts";
 
 const ALL_SITES = { origins: ["<all_urls>"] };
 

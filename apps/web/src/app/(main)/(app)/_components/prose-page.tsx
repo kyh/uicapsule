@@ -2,11 +2,11 @@ import { Fragment } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 
-import { CodeSnippet } from "@/components/code-snippet";
-import { parseInline } from "@/lib/agent/inline-markup";
-import { headingIds, rendersOutsideRouter } from "@/lib/agent/site-pages";
+import { CodeSnippet } from "#/components/code-snippet.tsx";
+import { parseInline } from "#/lib/agent/inline-markup.ts";
+import { headingIds, rendersOutsideRouter } from "#/lib/agent/site-pages.ts";
 
-import type { ProseBlock, ProseListItem, ProsePage } from "@/lib/agent/site-pages";
+import type { ProseBlock, ProseListItem, ProsePage } from "#/lib/agent/site-pages.ts";
 
 const isOffSite = (href: string) => href.startsWith("http") || href.startsWith("mailto:");
 

@@ -1,9 +1,9 @@
-import type { AnnotationTool } from "@repo/inspector/annotation-layer";
+import type { AnnotationTool } from "./annotation-layer.tsx";
 
 /** What a key press asks the bar to do. */
 export type BarCommand =
   | { kind: "back" }
-  | { kind: "request" }
+  | { kind: "submit" }
   | { kind: "visible" }
   | { kind: "tool"; tool: AnnotationTool | "inspect" | "last-annotate" };
 
@@ -18,7 +18,7 @@ const TOOL_KEYS = new Map<string, AnnotationTool>([
 export const toolKey = (tool: AnnotationTool) =>
   [...TOOL_KEYS].find(([, value]) => value === tool)?.[0].toUpperCase() ?? "";
 
-/** The bar's keyboard map: letters pick tools, 1 and 2 switch groups, Enter saves. */
+/** The bar's keyboard map: letters pick tools, 1 and 2 switch groups, Enter runs the bar's action. */
 export const barCommand = (event: {
   altKey: boolean;
   ctrlKey: boolean;
@@ -39,7 +39,7 @@ export const barCommand = (event: {
   }
 
   if (event.key === "Enter") {
-    return { kind: "request" } satisfies BarCommand;
+    return { kind: "submit" } satisfies BarCommand;
   }
 
   if (key === "v") {

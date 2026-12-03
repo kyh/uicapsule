@@ -3,7 +3,7 @@ import { defineTool } from "eve/tools";
 import path from "node:path";
 import { z } from "zod";
 
-import { environment } from "../sandbox";
+import { environment } from "../sandbox.ts";
 
 const MAX_VIDEO_BYTES = 10 * 1024 * 1024;
 

@@ -1,5 +1,5 @@
-import { renderLlmsTxt } from "@/lib/agent/llms-txt";
-import { getAllContent } from "@/lib/content/content-data";
+import { renderLlmsTxt } from "#/lib/agent/llms-txt.ts";
+import { getAllContent } from "#/lib/content/content-data.ts";
 
 /**
  * `/llms.txt` — the llmstxt.org index. Serves the complete catalog, including

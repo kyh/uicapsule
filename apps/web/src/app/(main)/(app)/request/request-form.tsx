@@ -32,12 +32,12 @@ import { useForm } from "react-hook-form";
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import { z } from "zod";
 
-import { authClient } from "@/lib/auth-client";
-import { orpc } from "@/orpc/react";
+import { authClient } from "#/lib/auth-client.ts";
+import { orpc } from "#/orpc/react.tsx";
 
-import { Receipt } from "./receipt";
-import type { Filed } from "./receipt";
-import { getRandomReceiptArt } from "./receipt-art";
+import { Receipt } from "./receipt.tsx";
+import type { Filed } from "./receipt.tsx";
+import { getRandomReceiptArt } from "./receipt-art.tsx";
 
 const splitLines = (value: string) =>
   value

@@ -9,13 +9,13 @@ import {
   contentElements,
   contentStyles,
   parseGalleryFilter,
-} from "@/lib/content/content-categories";
-import type { ContentFilter, GalleryFilter } from "@/lib/content/content-categories";
-import { countFilters, DEFAULT_GALLERY_FILTER, filterGallery } from "@/lib/content/gallery";
-import type { GalleryCard } from "@/lib/content/gallery";
-import { ContentPreview } from "./content-preview";
-import { FilterBar } from "./filter-bar";
-import type { Facet } from "./filter-bar";
+} from "#/lib/content/content-categories.ts";
+import type { ContentFilter, GalleryFilter } from "#/lib/content/content-categories.ts";
+import { countFilters, DEFAULT_GALLERY_FILTER, filterGallery } from "#/lib/content/gallery.ts";
+import type { GalleryCard } from "#/lib/content/gallery.ts";
+import { ContentPreview } from "./content-preview.tsx";
+import { FilterBar } from "./filter-bar.tsx";
+import type { Facet } from "./filter-bar.tsx";
 
 const gridClassname =
   "bg-border grid gap-px md:h-auto md:grid-cols-10 md:grid-rows-2 md:*:col-span-2 md:[&>*:nth-child(10n+1)]:col-span-4 md:[&>*:nth-child(10n+1)]:row-span-2 md:[&>*:nth-child(10n+1)]:h-auto";

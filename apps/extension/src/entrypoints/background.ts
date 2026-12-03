@@ -1,11 +1,11 @@
 import { ORPCError } from "@orpc/client";
 import { captureExtension, captureFieldsSchema } from "@repo/contract/capture/capture-schema";
 
-import { clientFor, putFile } from "@/lib/api";
-import { cropScreenshot, downloadVideo } from "@/lib/capture";
-import { decodeFile, encodeBlob } from "@/lib/encoding";
+import { clientFor, putFile } from "#/lib/api.ts";
+import { cropScreenshot, downloadVideo } from "#/lib/capture.ts";
+import { decodeFile, encodeBlob } from "#/lib/encoding.ts";
 import { clampToViewport } from "@repo/inspector/geometry";
-import { workerRequestSchema } from "@/lib/messages";
+import { workerRequestSchema } from "#/lib/messages.ts";
 import type {
   Encoded,
   FileResult,
@@ -14,8 +14,8 @@ import type {
   SaveResult,
   Session,
   WorkerRequest,
-} from "@/lib/messages";
-import { serviceUrlItem } from "@/lib/storage";
+} from "#/lib/messages.ts";
+import { serviceUrlItem } from "#/lib/storage.ts";
 
 const FALLBACK = "Something went wrong. Try again.";
 

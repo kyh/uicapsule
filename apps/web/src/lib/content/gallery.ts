@@ -1,7 +1,7 @@
-import { elementSlugs, styleSlugs } from "./content-categories";
-import type { GalleryFilter } from "./content-categories";
+import { elementSlugs, styleSlugs } from "./content-categories.ts";
+import type { GalleryFilter } from "./content-categories.ts";
 
-import type { Cover } from "@/lib/assets";
+import type { Cover } from "#/lib/assets.ts";
 
 /**
  * One card: a curated component (`/ui/<slug>`) or a featured content component, which carries

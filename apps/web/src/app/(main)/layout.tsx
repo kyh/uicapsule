@@ -5,11 +5,11 @@ import { GlobalAlertDialog } from "@repo/ui/components/alert-dialog";
 import { Toaster } from "@repo/ui/components/toast";
 import { TooltipProvider } from "@repo/ui/components/tooltip";
 
-import { MotionProvider } from "@/components/motion-provider";
-import { ThemeProvider } from "@/components/theme-provider";
-import { ogImage } from "@/lib/content/social-video";
-import { siteConfig } from "@/lib/site-config";
-import { ORPCReactProvider } from "@/orpc/react";
+import { MotionProvider } from "#/components/motion-provider.tsx";
+import { ThemeProvider } from "#/components/theme-provider.tsx";
+import { ogImage } from "#/lib/content/social-video.ts";
+import { siteConfig } from "#/lib/site-config.ts";
+import { ORPCReactProvider } from "#/orpc/react.tsx";
 
 import "../styles/globals.css";
 

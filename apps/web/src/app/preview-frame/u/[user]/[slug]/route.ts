@@ -3,8 +3,8 @@ import { componentSlugSchema, handleSchema } from "@repo/contract/component/comp
 import { findPublishedComponent } from "@repo/service/component/component-store";
 import { isPreviewKey } from "@repo/service/component/preview-key";
 
-import { assetUrl } from "@/lib/assets";
-import { previewNotFound, renderComponentShell } from "@/lib/content/preview-shell";
+import { assetUrl } from "#/lib/assets.ts";
+import { previewNotFound, renderComponentShell } from "#/lib/content/preview-shell.ts";
 
 export const GET = async (
   request: NextRequest,

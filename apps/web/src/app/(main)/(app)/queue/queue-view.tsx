@@ -14,8 +14,8 @@ import { Input } from "@repo/ui/components/input";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
 
-import { authClient } from "@/lib/auth-client";
-import { orpc } from "@/orpc/react";
+import { authClient } from "#/lib/auth-client.ts";
+import { orpc } from "#/orpc/react.tsx";
 
 const Section = ({
   action,

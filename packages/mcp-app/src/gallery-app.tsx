@@ -6,13 +6,13 @@ import { Input } from "@repo/ui/components/input";
 import { Spinner } from "@repo/ui/components/spinner";
 import { Maximize2Icon } from "lucide-react";
 
-import { ComponentDetail } from "./component-detail";
-import { GalleryGrid } from "./gallery-grid";
-import { searchArgumentsSchema } from "./gallery-schema";
-import { toResults } from "./tool-result";
+import { ComponentDetail } from "./component-detail.tsx";
+import { GalleryGrid } from "./gallery-grid.tsx";
+import { searchArgumentsSchema } from "./gallery-schema.ts";
+import { toResults } from "./tool-result.ts";
 
-import type { GalleryEntry } from "./gallery-schema";
-import type { Results } from "./tool-result";
+import type { GalleryEntry } from "./gallery-schema.ts";
+import type { Results } from "./tool-result.ts";
 
 const SEARCH_LIMIT = 24;
 

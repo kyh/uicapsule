@@ -1,20 +1,20 @@
 import type { ReactNode } from "react";
 import { CopyButton } from "@repo/ui/components/copy-button";
-import { CodeSnippet } from "@/components/code-snippet";
-import { JsonLd } from "@/components/json-ld";
+import { CodeSnippet } from "#/components/code-snippet.tsx";
+import { JsonLd } from "#/components/json-ld.tsx";
 import {
   canonicalAlternates,
   pageOpenGraph,
   pageTwitter,
   shareCardImage,
-} from "@/lib/agent/page-metadata";
-import { installSectionHeadings, slugifyHeading } from "@/lib/agent/site-pages";
-import { buildProsePageGraph } from "@/lib/agent/structured-data";
+} from "#/lib/agent/page-metadata.ts";
+import { installSectionHeadings, slugifyHeading } from "#/lib/agent/site-pages.ts";
+import { buildProsePageGraph } from "#/lib/agent/structured-data.ts";
 
-import { Inline } from "../../_components/prose-page";
-import { HeroAction } from "./hero-action";
+import { Inline } from "../../_components/prose-page.tsx";
+import { HeroAction } from "./hero-action.tsx";
 
-import type { InstallGuide, PageCopy, ProsePage } from "@/lib/agent/site-pages";
+import type { InstallGuide, PageCopy, ProsePage } from "#/lib/agent/site-pages.ts";
 import type { Metadata } from "next";
 
 export const installMetadata = (guide: PageCopy) => {

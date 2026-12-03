@@ -4,7 +4,7 @@ import { captureRefSchema } from "@repo/contract/capture/capture-schema";
 import { getCapture, listCaptures, removeCapture } from "@repo/service/capture/capture-service";
 import type { Owner } from "@repo/service/capture/capture-service";
 
-import { SIGN_IN_NOTE } from "@/lib/agent/mcp-publish";
+import { SIGN_IN_NOTE } from "#/lib/agent/mcp-publish.ts";
 
 const reads = { destructiveHint: false, openWorldHint: false, readOnlyHint: true };
 

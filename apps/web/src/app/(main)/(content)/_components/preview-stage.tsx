@@ -1,17 +1,23 @@
 "use client";
 
-import { memo, useRef, useState } from "react";
+import { memo, useEffect, useEffectEvent, useState } from "react";
 import { noop } from "@tanstack/react-query";
-import { cn } from "cn";
+import { toast } from "@repo/ui/components/toast";
 
-import type { ContentComponentSummary } from "@/lib/content/content-schema";
-import type { ControlValue, PreviewControls } from "@/lib/preview-controls";
-import { previewFrameSrc } from "@/lib/preview-protocol";
-import type { InspectBox } from "@/lib/preview-protocol";
+import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
+import type { ControlValue, PreviewControls } from "#/lib/preview-controls.ts";
+import { previewFrameSrc } from "#/lib/preview-protocol.ts";
 
-import { MediaReveal } from "@/components/media-reveal";
-import { Resizable } from "./resizable";
-import { usePreviewChannel } from "./use-preview-channel";
+import { MediaReveal } from "#/components/media-reveal.tsx";
+import { Resizable } from "./resizable.tsx";
+import { usePreviewChannel } from "./use-preview-channel.ts";
+
+const TEXT_ENTRY =
+  'textarea, select, input:not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="button"], [type="submit"], [type="reset"])';
+
+const isEditable = (target: EventTarget | null) =>
+  target instanceof HTMLElement &&
+  (target.isContentEditable || target.closest(TEXT_ENTRY) !== null);
 
 const NO_VALUES: Readonly<Record<string, ControlValue>> = {};
 
@@ -20,6 +26,7 @@ export const PREVIEW_WIDTH = { full: 4000, md: 720, sm: 375 } as const;
 interface PreviewStageProps {
   component: ContentComponentSummary;
   inspect: boolean;
+  onInspectEnd: () => void;
   width: number;
   onWidthChange: (width: number) => void;
   values?: Readonly<Record<string, ControlValue>>;
@@ -29,34 +36,58 @@ interface PreviewStageProps {
 const PreviewStageBase = ({
   component,
   inspect,
+  onInspectEnd,
   width,
   onWidthChange,
   values = NO_VALUES,
   onControlsChange = noop,
 }: PreviewStageProps) => {
-  const wrapperRef = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState<HTMLIFrameElement | null>(null);
-  const [box, setBox] = useState<InspectBox | null>(null);
+  const endInspect = useEffectEvent(onInspectEnd);
 
   usePreviewChannel(component.type === "local" ? frame : null, {
+    component,
     inspect,
     onControlsChange,
-    onInspectBox: (viewportBox) => {
-      const outer = wrapperRef.current?.getBoundingClientRect();
-
-      setBox(
-        viewportBox && outer
-          ? { ...viewportBox, x: viewportBox.x - outer.left, y: viewportBox.y - outer.top }
-          : null,
-      );
+    onInspectClose: onInspectEnd,
+    onInspectCopied: (ok) => {
+      if (ok) {
+        toast.success("Copied prompt", { description: "Paste it into your agent." });
+      } else {
+        toast.error("Failed to copy prompt to clipboard.");
+      }
+    },
+    onInspectFailed: () => {
+      toast.error("Couldn't load the inspector", { description: "Reload the page and try again." });
+      onInspectEnd();
     },
     values,
   });
 
+  useEffect(() => {
+    if (!inspect || !frame) {
+      return noop;
+    }
+
+    frame.focus();
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented && !isEditable(event.target)) {
+        endInspect();
+      }
+    };
+
+    window.addEventListener("keydown", onKey);
+
+    return () => {
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [inspect, frame]);
+
   const src = component.type === "remote" ? component.iframeUrl : previewFrameSrc(component.slug);
 
   return (
-    <div ref={wrapperRef} className="relative flex h-full min-h-0 justify-center p-3 md:px-6">
+    <div className="relative flex h-full min-h-0 justify-center p-3 md:px-6">
       <Resizable
         className="h-full"
         width={width}
@@ -73,19 +104,6 @@ const PreviewStageBase = ({
           />
         </div>
       </Resizable>
-      {inspect && box && (
-        <div
-          aria-hidden
-          className="border-primary bg-primary/10 pointer-events-none absolute z-10 rounded-[2px] border"
-          style={{ height: box.height, left: box.x, top: box.y, width: box.width }}
-        >
-          <span className={cn("absolute left-[-1px]", box.y < 20 ? "top-0" : "-top-5")}>
-            <span className="bg-primary text-primary-foreground block max-w-64 truncate rounded-sm px-1.5 py-0.5 font-[monospace] text-[10px] leading-none whitespace-nowrap">
-              {box.label}
-            </span>
-          </span>
-        </div>
-      )}
     </div>
   );
 };

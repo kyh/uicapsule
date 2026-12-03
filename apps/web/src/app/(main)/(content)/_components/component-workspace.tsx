@@ -19,21 +19,21 @@ import { Tabs, TabsIndicator, TabsList, TabsTrigger } from "@repo/ui/components/
 import { useMediaQuery } from "@repo/ui/hooks/use-media-query";
 import { cn } from "cn";
 
-import { contentElements } from "@/lib/content/content-categories";
-import type { ContentComponentSummary, DefaultSize } from "@/lib/content/content-schema";
-import { previewFrameSrc } from "@/lib/preview-protocol";
-import { siteConfig } from "@/lib/site-config";
-import { InfoPager, InfoPanel } from "./info-panel";
-import { MobileSheet } from "./mobile-sheet";
-import { PanelHandle } from "./panel-handle";
-import { panelLayoutScript, usePanelLayout } from "./panel-layout";
-import { PREVIEW_WIDTH, PreviewStage } from "./preview-stage";
-import { PropsPanel } from "./props-panel";
-import { ToolbarButton } from "./toolbar-button";
-import { useLiveProps } from "./use-live-props";
+import { contentElements } from "#/lib/content/content-categories.ts";
+import type { ContentComponentSummary, DefaultSize } from "#/lib/content/content-schema.ts";
+import { previewFrameSrc } from "#/lib/preview-protocol.ts";
+import { siteConfig } from "#/lib/site-config.ts";
+import { InfoPager, InfoPanel } from "./info-panel.tsx";
+import { MobileSheet } from "./mobile-sheet.tsx";
+import { PanelHandle } from "./panel-handle.tsx";
+import { panelLayoutScript, usePanelLayout } from "./panel-layout.ts";
+import { PREVIEW_WIDTH, PreviewStage } from "./preview-stage.tsx";
+import { PropsPanel } from "./props-panel.tsx";
+import { ToolbarButton } from "./toolbar-button.tsx";
+import { useLiveProps } from "./use-live-props.ts";
 
 const CodeDock = dynamic(async () => {
-  const mod = await import("./code-dock");
+  const mod = await import("./code-dock.tsx");
 
   return mod.CodeDock;
 });
@@ -207,6 +207,10 @@ export const ComponentWorkspace = ({ initialSlug, feed }: ComponentWorkspaceProp
     };
   }, [activeIndex, ordered, select]);
 
+  const endInspect = useCallback(() => {
+    setInspect(false);
+  }, []);
+
   const onWidthChange = useCallback(
     (width: number) => {
       setWidths((previous) => ({ ...previous, [activeSlug]: width }));
@@ -355,6 +359,7 @@ export const ComponentWorkspace = ({ initialSlug, feed }: ComponentWorkspaceProp
             <PreviewStage
               component={active}
               inspect={inspect}
+              onInspectEnd={endInspect}
               width={width}
               values={liveProps.status === "ready" ? liveProps.values : undefined}
               onWidthChange={onWidthChange}

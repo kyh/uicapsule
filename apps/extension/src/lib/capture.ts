@@ -1,7 +1,7 @@
 import { CAPTURE_MAX_FILE_BYTES, captureFileKind } from "@repo/contract/capture/capture-schema";
 
 import { toImagePixels } from "@repo/inspector/geometry";
-import type { Rect } from "./messages";
+import type { Rect } from "./messages.ts";
 
 const EXTENSION_TYPES = new Map<string, string>([
   ["m4v", "video/mp4"],

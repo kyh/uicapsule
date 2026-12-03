@@ -3,10 +3,10 @@
 import { Badge } from "@repo/ui/components/badge";
 import { useWebHaptics } from "web-haptics/react";
 
-import type { Cover } from "@/lib/assets";
-import { elementBadge } from "@/lib/content/content-categories";
-import { MediaReveal } from "@/components/media-reveal";
-import { PrefetchLink } from "@/components/prefetch-link";
+import type { Cover } from "#/lib/assets.ts";
+import { elementBadge } from "#/lib/content/content-categories.ts";
+import { MediaReveal } from "#/components/media-reveal.tsx";
+import { PrefetchLink } from "#/components/prefetch-link.tsx";
 
 interface ContentPreviewProps {
   author?: string;

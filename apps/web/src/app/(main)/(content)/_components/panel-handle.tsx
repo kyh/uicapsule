@@ -5,8 +5,8 @@ import type { KeyboardEvent, PointerEvent } from "react";
 import { motion, useReducedMotion, useSpring } from "motion/react";
 import { cn } from "cn";
 
-import { PANEL_BOUNDS, clampPanel } from "./panel-layout";
-import type { PanelId, PanelState } from "./panel-layout";
+import { PANEL_BOUNDS, clampPanel } from "./panel-layout.ts";
+import type { PanelId, PanelState } from "./panel-layout.ts";
 
 const KEYBOARD_STEP = 24;
 

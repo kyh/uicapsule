@@ -5,7 +5,7 @@ import {
   isOwnerMention,
   isReadyLabel,
   READY_LABEL,
-} from "../lib/github-trigger";
+} from "../lib/github-trigger.ts";
 
 export default githubChannel({
   onComment: (ctx, comment) =>

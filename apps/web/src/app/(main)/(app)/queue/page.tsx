@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { QueueView } from "./queue-view";
+import { QueueView } from "./queue-view.tsx";
 
 export const metadata: Metadata = {
   robots: { follow: false, index: false },

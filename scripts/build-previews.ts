@@ -362,7 +362,7 @@ const buildComponentRuntime = async () => {
     },
     configFile: false,
     logLevel: "warn",
-    plugins: [sharedModules],
+    plugins: [sharedModules, react()],
     publicDir: false,
     root: webRoot,
   });

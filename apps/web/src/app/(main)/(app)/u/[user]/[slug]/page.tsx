@@ -5,10 +5,10 @@ import { componentSlugSchema, handleSchema } from "@repo/contract/component/comp
 import { publicComponent } from "@repo/service/component/component-showcase";
 import { Badge } from "@repo/ui/components/badge";
 
-import { MediaReveal } from "@/components/media-reveal";
-import { canonicalAlternates } from "@/lib/agent/page-metadata";
-import { assetUrl } from "@/lib/assets";
-import { componentPreviewFrameSrc } from "@/lib/preview-protocol";
+import { MediaReveal } from "#/components/media-reveal.tsx";
+import { canonicalAlternates } from "#/lib/agent/page-metadata.ts";
+import { assetUrl } from "#/lib/assets.ts";
+import { componentPreviewFrameSrc } from "#/lib/preview-protocol.ts";
 
 import type { Metadata } from "next";
 

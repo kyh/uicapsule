@@ -1,17 +1,17 @@
 import { featuredComponents } from "@repo/service/component/component-showcase";
 import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 
-import { resolveCover } from "../assets";
-import { siteConfig } from "../site-config";
+import { resolveCover } from "../assets.ts";
+import { siteConfig } from "../site-config.ts";
 import {
   buildShadcnRegistryItem,
   readContentBySlug,
   readContentIndex,
   readSourceFiles,
-} from "./content-fs";
-import { mergeGalleryCards } from "./gallery";
-import type { GalleryCard } from "./gallery";
-import { readRepoSkill } from "./skills-fs";
+} from "./content-fs.ts";
+import { mergeGalleryCards } from "./gallery.ts";
+import type { GalleryCard } from "./gallery.ts";
+import { readRepoSkill } from "./skills-fs.ts";
 
 export const getAllContent = async () => {
   "use cache";

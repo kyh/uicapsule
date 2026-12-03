@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { AdminView } from "./admin-view";
+import { AdminView } from "./admin-view.tsx";
 
 export const metadata: Metadata = {
   robots: { follow: false, index: false },

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { AuthForm, AuthSwitchLink } from "@/app/(main)/(auth)/_components/auth-form";
+import { AuthForm, AuthSwitchLink } from "#/app/(main)/(auth)/_components/auth-form.tsx";
 
 export const metadata: Metadata = {
   title: "Login",

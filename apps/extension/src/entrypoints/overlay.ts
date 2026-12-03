@@ -1,5 +1,5 @@
-import { overlayMessageSchema } from "@/lib/messages";
-import { mountOverlay } from "@/lib/overlay/mount";
+import { overlayMessageSchema } from "#/lib/messages.ts";
+import { mountOverlay } from "#/lib/overlay/mount.tsx";
 
 const INSTALLED = "data-uicapsule-capture";
 

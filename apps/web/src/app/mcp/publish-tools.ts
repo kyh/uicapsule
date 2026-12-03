@@ -21,8 +21,8 @@ import type { Publisher } from "@repo/service/component/component-publish";
 import { claimUsername } from "@repo/service/component/component-store";
 import { z } from "zod";
 
-import { SIGN_IN_NOTE, bundleRules, uploadCommand } from "@/lib/agent/mcp-publish";
-import { revalidateFeatured } from "@/lib/content/content-data";
+import { SIGN_IN_NOTE, bundleRules, uploadCommand } from "#/lib/agent/mcp-publish.ts";
+import { revalidateFeatured } from "#/lib/content/content-data.ts";
 
 const writes = { annotations: { destructiveHint: false, openWorldHint: false } };
 

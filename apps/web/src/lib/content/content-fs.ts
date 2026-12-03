@@ -3,11 +3,11 @@ import path from "node:path";
 import { cache } from "react";
 import type { z } from "zod";
 
-import { siteConfig } from "../site-config";
+import { siteConfig } from "../site-config.ts";
 
-import { contentMetaSchema, contentPackageSchema } from "./content-schema";
+import { contentMetaSchema, contentPackageSchema } from "./content-schema.ts";
 
-import type { LocalContentComponentSummary, SourceFile } from "./content-schema";
+import type { LocalContentComponentSummary, SourceFile } from "./content-schema.ts";
 
 const contentRoot = path.resolve(process.cwd(), "..", "..", "content");
 

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { ogVideo, pageOpenGraph, pageTwitter, shareCardImage } from "./page-metadata";
-import { prosePages, requestPage, sharePages } from "./site-pages";
+import { ogVideo, pageOpenGraph, pageTwitter, shareCardImage } from "./page-metadata.ts";
+import { prosePages, requestPage, sharePages } from "./site-pages.ts";
 
 describe("shareCardImage", () => {
   test("points at the page's /card route with its own alt", () => {

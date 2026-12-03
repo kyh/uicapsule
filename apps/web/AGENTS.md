@@ -73,7 +73,14 @@ Content is filesystem-driven; the web app never depends on content packages by n
   cookies and no storage, even when its URL is opened top-level (so `/previews/*` answers
   CORS with `*`, since module scripts from an opaque origin are CORS fetches). The site talks
   to a frame only through `postMessage` (`lib/preview-protocol.ts`: inspect and control
-  values in; ready with its controls and inspect boxes out; all zod-parsed), never `contentDocument`.
+  values in; ready with its controls, inspect copied, close and failed out; all zod-parsed), never `contentDocument`.
+  Inspect runs inside the frame: the runtime lazy-loads `lib/content/preview-inspector.tsx`, the
+  extension's bar (`@repo/inspector`, in a shadow root) whose action is Copy prompt. The frame
+  builds the prompt (`lib/agent/inspect-prompt.ts`: `get_component` plus the pick and each
+  annotation with the element it lands on) from the name, slug and site origin the inspect message
+  carries, and writes the clipboard itself, inside the click or Enter, since a copy relayed to the
+  site would have lost the gesture; the site only shows the toast. The site focuses the
+  frame when inspect turns on so the bar's shortcuts work; Escape steps back, then closes it.
   A frame never follows the site's light/dark theme: the shell is always `color-scheme: light`
   with the light tokens, and each component paints its own background. Most are built for one
   look, so following the site flipped the frame's tokens under hard-coded colors. A component
@@ -292,9 +299,12 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   `.claude/skills/` by `lib/content/skills-fs.ts`, so dev agents and MCP clients load the same
   single copy; the rest of `.claude/skills` (first-party workflow skills, other third-party) is
   never served. How to use uicapsule itself lives in the server instructions
-  (`serverInstructions`), not a skill. The one exception is the ChatGPT plugin package in `plugins/uicapsule/` (zipped whole and
-  uploaded to OpenAI's plugin portal, which requires a skill): its `uicapsule` skill restates
-  `serverInstructions`, so change both together. The portal verifies the domain through
+  (`serverInstructions`), not a skill. The ChatGPT plugin package in `plugins/uicapsule/` is
+  uploaded to OpenAI's plugin portal as the ZIP `pnpm plugin:openai [out.zip]` builds (default
+  `uicapsule-<version>.zip`, same shape as vibedgames' `pnpm plugin:openai`). The
+  portal lists only skills bundled in the package, not ones `/mcp` serves, so the script copies
+  `REPO_SKILLS` from `.claude/skills/` into it; never commit a `skills/` folder under `plugins/`.
+  The MCP server it declares (`mcp.json`) shows in the listing as an App. The portal verifies the domain through
   `/.well-known/openai-apps-challenge`, which serves the `OPENAI_APPS_CHALLENGE` env var. The served skills are pinned in `skills-lock.json` by Vercel's `skills` CLI and kept byte-identical to
   upstream (oxfmt ignores them); provenance and the update recipe are in
   `.claude/skills/THIRD_PARTY.md`. It ships with each

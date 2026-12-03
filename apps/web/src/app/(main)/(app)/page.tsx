@@ -3,11 +3,11 @@ import {
   ogVideo,
   pageOpenGraph,
   pageTwitter,
-} from "@/lib/agent/page-metadata";
-import { getGalleryCards } from "@/lib/content/content-data";
-import { homeVideo, ogImage } from "@/lib/content/social-video";
-import { Gallery } from "./_components/gallery";
-import { GalleryOutline, GalleryStructuredData } from "./_components/gallery-outline";
+} from "#/lib/agent/page-metadata.ts";
+import { getGalleryCards } from "#/lib/content/content-data.ts";
+import { homeVideo, ogImage } from "#/lib/content/social-video.ts";
+import { Gallery } from "./_components/gallery.tsx";
+import { GalleryOutline, GalleryStructuredData } from "./_components/gallery-outline.tsx";
 
 import type { Metadata } from "next";
 

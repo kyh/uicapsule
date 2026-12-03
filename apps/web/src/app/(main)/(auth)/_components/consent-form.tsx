@@ -6,7 +6,7 @@ import { Button } from "@repo/ui/components/button";
 import { FieldError } from "@repo/ui/components/field";
 import { z } from "zod";
 
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "#/lib/auth-client.ts";
 
 const continuationSchema = z.object({ url: z.string() });
 

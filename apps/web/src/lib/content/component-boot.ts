@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { startPreview } from "./preview-runtime";
+import { startPreview } from "./preview-runtime.ts";
 
 type PreviewModule = Parameters<typeof startPreview>[0];
 

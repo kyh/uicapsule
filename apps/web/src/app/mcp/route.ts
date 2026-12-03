@@ -1,6 +1,11 @@
 import { createMcpProtectedRequestHandler } from "@better-auth/mcp";
 import { registerAppResource } from "@modelcontextprotocol/ext-apps/server";
-import { McpServer, ProtocolError, createMcpHandler } from "@modelcontextprotocol/server";
+import {
+  McpServer,
+  ProtocolError,
+  createMcpHandler,
+  originValidationResponse,
+} from "@modelcontextprotocol/server";
 import { McpRegistrar, mcp } from "@orpc/mcp";
 import { ORPCError, os } from "@orpc/server";
 import { galleryHtml } from "@repo/mcp-app";
@@ -16,23 +21,23 @@ import {
   galleryResourceContents,
   galleryResourceMeta,
   galleryToolMeta,
-} from "@/lib/agent/mcp-app";
-import { componentDetail, searchCatalog, serverInstructions } from "@/lib/agent/mcp-catalog";
-import { captureInstructions } from "@/lib/agent/mcp-captures";
-import { publishInstructions } from "@/lib/agent/mcp-publish";
+} from "#/lib/agent/mcp-app.ts";
+import { componentDetail, searchCatalog, serverInstructions } from "#/lib/agent/mcp-catalog.ts";
+import { captureInstructions } from "#/lib/agent/mcp-captures.ts";
+import { publishInstructions } from "#/lib/agent/mcp-publish.ts";
 import {
   REPO_SKILLS,
   SKILL_CACHE_HINT,
   SKILLS_EXTENSION,
   skillCatalog,
   skillUri,
-} from "@/lib/agent/mcp-skills";
-import { contentElements, contentStyles } from "@/lib/content/content-categories";
-import { getAllContent, getRepoSkills, getShadcnRegistryItem } from "@/lib/content/content-data";
-import { siteConfig } from "@/lib/site-config";
+} from "#/lib/agent/mcp-skills.ts";
+import { contentElements, contentStyles } from "#/lib/content/content-categories.ts";
+import { getAllContent, getRepoSkills, getShadcnRegistryItem } from "#/lib/content/content-data.ts";
+import { siteConfig } from "#/lib/site-config.ts";
 
-import { CAPTURE_TOOL_NAMES, captureTools } from "./capture-tools";
-import { PUBLISH_TOOL_NAMES, publishTools } from "./publish-tools";
+import { CAPTURE_TOOL_NAMES, captureTools } from "./capture-tools.ts";
+import { PUBLISH_TOOL_NAMES, publishTools } from "./publish-tools.ts";
 
 const tagSlugs = [...contentElements, ...contentStyles].map((filter) => filter.slug);
 const slugList = (filters: { slug: string }[]) => filters.map((filter) => filter.slug).join(", ");
@@ -227,9 +232,12 @@ const callsAccountTool = async (request: Request) => {
   );
 };
 
-const serve = async (request: Request) =>
+const route = async (request: Request) =>
   request.headers.has("authorization") || (await callsAccountTool(request))
     ? await signedIn(request)
     : await anonymous.fetch(request);
+
+const serve = async (request: Request) =>
+  originValidationResponse(request, [new URL(request.url).hostname]) ?? (await route(request));
 
 export { serve as GET, serve as POST };
