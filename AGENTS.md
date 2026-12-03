@@ -107,6 +107,7 @@ There is no mobile or desktop target.
 apps/
   web/           # Next.js 16 app + the request builder agent — has its own AGENTS.md
   extension/     # Chrome MV3 extension (WXT) — has its own AGENTS.md
+  openai-plugin/ # ChatGPT/Codex plugin manifest; its `zip` script packs it with skills/ (`pnpm plugin:openai`)
 packages/
   contract/      # oRPC contract: zod inputs, outputs, client-safe request schemas
   service/       # oRPC implementation of the contract + better-auth
@@ -116,7 +117,6 @@ packages/
   mcp-app/       # MCP App views for /mcp: React built to one inline HTML file
 content/         # Gallery components, one workspace package per slug — has its own AGENTS.md
 skills/          # The skills /mcp and the plugin zip ship (skills-lock.json pins them); .claude/skills links to each
-openai-plugin/   # ChatGPT/Codex plugin manifest, zipped with the served skills by `pnpm plugin:openai`
 .agents/skills/  # practices-* skills: which upstream practice each convention follows, with the link
 ```
 
@@ -182,7 +182,7 @@ pnpm build:previews   # Bundle every content preview into apps/web/public/previe
 pnpm dev:previews     # Vite dev server for previews on :5174 with hot reload (dev:web runs it)
 pnpm skills:update    # Bump the skills-lock.json skills (emilkowalski, jakubkrehel) to upstream HEAD; review the diff
 pnpm skills:sync      # Restore skills/ to exactly what skills-lock.json pins
-pnpm plugin:openai    # Zip openai-plugin/ + the served skills for the ChatGPT/Codex portal (uicapsule-<version>.zip)
+pnpm plugin:openai    # Zip apps/openai-plugin/ + the served skills for the ChatGPT/Codex portal (uicapsule-<version>.zip)
 pnpm og:video         # By hand, never in verify: records the home loop and share stills to Blob (apps/web/AGENTS.md)
 cd packages/ui && pnpm dlx shadcn@latest add <component>
 ```

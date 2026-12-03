@@ -199,12 +199,12 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   each, as in vibedgames, so dev agents and MCP clients load the same single copy; the rest of
   `.claude/skills` (first-party workflow skills, other third-party) is never served. How to use uicapsule itself lives in the server instructions
   (`serverInstructions`), not a skill. The ChatGPT/Codex plugin manifest lives in the
-  top-level `openai-plugin/` (`plugin.json`, `mcp.json`, `assets/`) and ships only inside the ZIP
+  `apps/openai-plugin/` workspace (`plugin.json`, `mcp.json`, `assets/`, and the `zip` script) and ships only inside the ZIP
   `pnpm plugin:openai [out.zip]` builds and uploads to OpenAI's plugin portal (`plugin.json` at the
   zip root, default `uicapsule-<version>.zip`: the same contract as vibedgames'
   `pnpm plugin:openai`, so keep it stable). The portal lists only skills bundled in the package,
   not ones `/mcp` serves, so the script stages every `skills/` folder in it, and the zip and `/mcp`
-  ship exactly the same set; never commit a `skills/` folder under `openai-plugin/`.
+  ship exactly the same set; the script copies only the manifest files from `apps/openai-plugin/`, never a `skills/` folder there.
   The MCP server it declares (`mcp.json`) shows in the listing as an App. The portal verifies the domain through
   `/.well-known/openai-apps-challenge`, which serves the `OPENAI_APPS_CHALLENGE` env var. The served skills are pinned in `skills-lock.json` by Vercel's `skills` CLI and kept byte-identical to
   upstream (oxfmt ignores `/skills`). The CLI only writes agent folders, so `pnpm skills:sync` /
