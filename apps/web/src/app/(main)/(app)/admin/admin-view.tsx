@@ -195,7 +195,11 @@ const SubmissionRow = ({ submission }: { submission: Submission }) => {
       <div className="flex flex-col gap-2 sm:flex-row">
         <Input
           aria-label="Cover key"
-          placeholder="Cover key, like components/<user>/<slug>/<build>/cover.mp4"
+          placeholder={
+            submission.suggestedCover === null
+              ? "Cover key, like components/<user>/<slug>/<build>/cover.mp4"
+              : `Blank uses the build's ${submission.suggestedCover.split("/").at(-1) ?? "cover"}`
+          }
           value={cover}
           onChange={(event) => {
             setCover(event.currentTarget.value);

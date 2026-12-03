@@ -95,7 +95,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   but hosted rather than committed, so their code never enters the repo. The schema follows
   21st.dev/CodePen: **visibility is the author's** (`private` by default, `public` = its page and
   a listing on `/u/<username>`), and **featuring is the admin's**, a 1:1 `component_submission`
-  (`on_review` → `featured` | `rejected` with feedback, plus the cover key the admin sets) that
+  (`on_review` → `featured` | `rejected` with feedback, plus the cover key the admin sets, which defaults to the build's own `cover.mp4` when it has one) that
   only a public component can have; making it private withdraws it. Slug is unique per user.
   Accounts carry a `username` (better-auth `username` plugin, validated by `handleSchema`),
   claimed on `/queue` or at first publish; a component lives at `/u/<username>/<slug>`, its frame
@@ -124,12 +124,24 @@ Content is filesystem-driven; the web app never depends on content packages by n
     tokens so a plain `curl` can do it, which caps a file at 4MB (Vercel's body limit). Blob keys
     use the user id, never the username: `components/<userId>/<slug>/<build>/<file>`.
     `component.unpublish` / `unpublish_component` deletes the row, then the slug's whole prefix.
-  - **Account deletion** is by email request: `pnpm delete-account <email>` (`:remote` reads
-    `.env.production.local`) calls better-auth's `internalAdapter.deleteUser`, whose
-    `databaseHooks.user.delete.before` (`service/src/account/account-files.ts`) empties
-    `components/<userId>/` and `captures/<userId>/` first, so a failed Blob delete leaves the account
-    intact to retry. Rows go by foreign-key cascade. Never delete a user row by hand: its files
-    would be orphaned, and the privacy policy promises they are deleted.
+  - **`/settings`** (`user.account`, `user.revokeApp`; `service/src/user/`) shows the username
+    (claimable there or on `/queue`, never changed once set), agent builds left this month, the
+    connected apps and Delete account. **Deletion** is better-auth's `deleteUser`
+    (`user.deleteUser.enabled`), which needs a session from the last day (`SESSION_EXPIRED`
+    otherwise: sign in again); `pnpm delete-account <email>` (`:remote` reads
+    `.env.production.local`) does the same for a request by email. Both go through
+    `internalAdapter.deleteUser`, whose `databaseHooks.user.delete.before`
+    (`service/src/account/account-files.ts`) empties `components/<userId>/` and
+    `captures/<userId>/` first, so a failed Blob delete keeps the account and its files to retry (better-auth has already deleted its sessions by then, so the user signs in again). Outside production with no Blob token there are no files, so the hook skips them. Rows go
+    by foreign-key cascade. Never delete a user row by hand: its files would be orphaned, and the
+    privacy policy promises they are deleted. **Disconnecting an app** deletes its consent and its
+    refresh and access tokens; its JWT access tokens are stateless, so `/mcp` also checks on every
+    signed-in call that the token's `azp` still has a consent (`allowsApp`), which makes it
+    immediate.
+  - **Nightly prune.** Vercel Cron (`apps/web/vercel.json`) calls `/api/cron/prune` with
+    `Bearer CRON_SECRET`; `service/src/storage/prune.ts` deletes every `components/<u>/<slug>/<build>/`
+    that no row serves and no featured cover points into, and every `captures/<owner>/<id>/` with no
+    capture row, once its newest file is a day old (`orphans.ts`, pure and tested).
   - **MCP account tools (publishing, captures) are on the one `/mcp` server, and only they need
     sign-in.** `/mcp` serves everyone anonymously and lists them to everyone (`app/mcp/publish-tools.ts`
     `PUBLISH_TOOL_NAMES`, `app/mcp/capture-tools.ts` `CAPTURE_TOOL_NAMES`). A request with an
@@ -155,7 +167,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
     origin> <bundle origin> <inline hashes>` to the sandbox CSP, so a published bundle can't load
     code from anywhere else. `pnpm publish:component` is the same flow over oRPC for a person with a
     session token (better-auth `bearer`, admitted by `/api/orpc`'s Origin guard because it sends no
-    Origin). Not done yet: revoking an app, and cleanup of builds uploaded but never published.
+    Origin).
   - **Read side.** `@repo/service/component/component-showcase` is the public view: featured
     components (merged into the gallery cards and search by `content-data.ts`, cached
     `"minutes"` and empty when the database can't be reached, so a build without one still

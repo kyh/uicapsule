@@ -28,6 +28,8 @@ export interface Submission {
   };
   cover: string | null;
   feedback: string | null;
+  /** The build's own `cover.mp4`, which featuring uses when no cover is given. */
+  suggestedCover: string | null;
   status: "featured" | "on_review" | "rejected";
   submittedAt: Date;
 }

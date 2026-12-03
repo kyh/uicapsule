@@ -349,8 +349,8 @@ const privacySections: ProseBlock[] = [
   ),
   p("Specifically:"),
   bullets(
-    "Your account, including its display name, username and email address, is kept until you ask us to delete it. Deleting it removes it along with everything attached to it, including its sessions, the apps you allowed to act for you, the components you published and the captures you saved, and we delete their files from storage.",
-    "A component you publish stays public, with its files, until you or we remove it or your account is deleted. Files you upload for a version you never publish may be deleted at any time.",
+    "Your account, including its display name, username and email address, is kept until you delete it, or ask us to. Deleting it removes it along with everything attached to it, including its sessions, the apps you allowed to act for you, the components you published and the captures you saved, and we delete their files from storage.",
+    "A component you publish stays public, with its files, until you or we remove it or your account is deleted. Files you upload for a version you never publish, or that a newer version replaced, are deleted about a day after you upload them, as are the files of a capture whose save never finished.",
     "A capture you save while signed in, with the browser extension or the form, is private to your account: only you, and the apps you allow to act for you, can list or read it. Its files are stored at long, random addresses that are not password-protected, so anyone you give such an address to can open the file. A capture stays until you, or an app you allow, delete it, or until your account is deleted. A component you publish is private until you make it public: until then, only you and anyone you give its preview link to can open it.",
     "Each session record, including the IP address and user agent the session was created from, is deleted when you sign out or when your account is deleted.",
     "A sign-in code expires five minutes after it is sent and works only once.",
@@ -434,7 +434,7 @@ const privacySections: ProseBlock[] = [
     "**Declining to provide information.** We need to collect personal information to provide certain services. If you do not provide the information we identify as required or mandatory, we may not be able to provide those services.",
   ),
   p(
-    `**Delete your content or close your account.** Accounts cannot be deleted from within the Service. If you wish to close your account, email us at ${EMAIL}, and we will delete it along with its sessions and everything else attached to it. Email us as well to have a component request you filed, or your credit on a component, edited or removed. We can edit or delete the GitHub issue; removing a file you attached may also require a request to GitHub.`,
+    `**Delete your content or close your account.** You can delete your account from its Settings page at any time, which deletes it along with its sessions and everything else attached to it, files included; deleting needs a sign-in from the last day. Settings also lists the apps you allowed to act for you, and disconnecting one stops it at once. If you can't sign in, email us at ${EMAIL} and we will delete it for you. Email us as well to have a component request you filed, or your credit on a component, edited or removed. We can edit or delete the GitHub issue; removing a file you attached may also require a request to GitHub.`,
   ),
 
   h2(privacySection.otherSites),

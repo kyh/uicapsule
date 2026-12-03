@@ -40,10 +40,18 @@ export interface Owner {
 const notFound = (id: string) =>
   new ORPCError("NOT_FOUND", { message: `No capture ${id} on this account` });
 
-const startOfMonth = () => {
-  const now = new Date();
+const startOfMonth = (now = new Date()) =>
+  new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+/** How many builds the UICapsule agent has left for an account this month, and when that resets. */
+export const agentBuildsLeft = async (userId: string, now = new Date()) => {
+  const used = await countAgentBuildsSince(userId, startOfMonth(now));
+
+  return {
+    left: Math.max(0, AGENT_BUILDS_PER_MONTH - used),
+    perMonth: AGENT_BUILDS_PER_MONTH,
+    resetsAt: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)),
+  };
 };
 
 /** Starts a save: checks the owner's quota or the anonymous allowance, then hands out an id and URLs. */

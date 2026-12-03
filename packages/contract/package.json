@@ -10,7 +10,9 @@
     "./capture/capture-contract": "./src/capture/capture-contract.ts",
     "./capture/capture-schema": "./src/capture/capture-schema.ts",
     "./component/component-contract": "./src/component/component-contract.ts",
-    "./component/component-schema": "./src/component/component-schema.ts"
+    "./component/component-schema": "./src/component/component-schema.ts",
+    "./user/user-contract": "./src/user/user-contract.ts",
+    "./user/user-schema": "./src/user/user-schema.ts"
   },
   "scripts": {
     "clean": "git clean -xdf .cache .turbo node_modules",

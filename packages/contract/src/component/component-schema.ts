@@ -31,6 +31,9 @@ export const COMPONENT_REQUIRED_FILES = ["index.js", "index.css", "source/previe
 /** Where a build's source sits: the same files a `content/<slug>` package holds. */
 export const COMPONENT_SOURCE_DIR = "source";
 
+/** An optional silent loop a build may carry, which featuring uses as its gallery cover. */
+export const COMPONENT_COVER_FILE = "cover.mp4";
+
 const SOURCE_EXTENSIONS = new Set([".json", ".md", ".ts", ".tsx"]);
 
 /**

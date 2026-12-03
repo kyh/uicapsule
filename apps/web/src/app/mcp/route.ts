@@ -12,6 +12,7 @@ import { galleryHtml } from "@repo/mcp-app";
 import { AUTH_ISSUER, MCP_RESOURCE } from "@repo/service/auth";
 import type { Publisher } from "@repo/service/component/component-publish";
 import { findPublisher } from "@repo/service/component/component-store";
+import { allowsApp } from "@repo/service/user/account-store";
 import { track } from "@vercel/analytics/server";
 import { after } from "next/server";
 import { z } from "zod";
@@ -196,16 +197,25 @@ const createServer = async (publisher: Publisher | null) => {
   return server;
 };
 
+const tokenClaims = z.object({ azp: z.string().min(1), sub: z.string().min(1) });
+
 const anonymous = createMcpHandler(async () => await createServer(null));
 
 const signedIn = createMcpProtectedRequestHandler(
   { audience: MCP_RESOURCE, issuer: AUTH_ISSUER, jwksUrl: `${AUTH_ISSUER}/jwks` },
   async (request, claims) => {
+    const token = tokenClaims.safeParse(claims);
+
     const publisher =
-      claims.sub !== undefined && claims.sub !== "" ? await findPublisher(claims.sub) : undefined;
+      token.success && (await allowsApp(token.data.sub, token.data.azp))
+        ? await findPublisher(token.data.sub)
+        : undefined;
 
     if (!publisher) {
-      return Response.json({ error: "This account no longer exists" }, { status: 401 });
+      return Response.json(
+        { error: "This account no longer exists, or no longer allows this app" },
+        { status: 401 },
+      );
     }
 
     return await createMcpHandler(async () => await createServer(publisher)).fetch(request);

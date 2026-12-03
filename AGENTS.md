@@ -183,7 +183,7 @@ pnpm db:push-remote   # Production Turso: prints the plan, asks for a typed yes.
 pnpm -F @repo/db push:check   # Fail unless a second push would change nothing
 pnpm sign-in-code     # Print a fresh sign-in code for dev@uicapsule.local (or the email given)
 pnpm set-role <email> admin  # Make an account the admin (:remote for production)
-pnpm delete-account <email>  # Delete an account, its rows and its Blob files (:remote for production)
+pnpm delete-account <email>  # Delete an account by email request (users self-serve in /settings; :remote for production)
 pnpm publish:component <dir> --slug <s> --name <n>  # Build <dir>/preview.tsx to the plain-ESM contract and publish it (UICAPSULE_TOKEN, UICAPSULE_URL; --username once; --out to only build)
 
 pnpm new:content <slug>  # Scaffold content/<slug> (--design-system for the template)

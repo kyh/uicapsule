@@ -1,7 +1,12 @@
 import "server-only";
 import type { Submission } from "@repo/contract/admin/admin-contract";
 import type { ReviewInput } from "@repo/contract/admin/admin-schema";
-import { componentPath } from "@repo/contract/component/component-schema";
+import {
+  COMPONENT_COVER_FILE,
+  componentBuildKey,
+  componentFileKey,
+  componentPath,
+} from "@repo/contract/component/component-schema";
 import { ORPCError } from "@orpc/server";
 
 import { startAgentBuild } from "../build/agent-build.ts";
@@ -10,6 +15,7 @@ import { queuedView } from "../capture/capture-view.ts";
 import { findSubmission, listSubmissions, reviewSubmission } from "../component/component-store.ts";
 import type { SubmissionRecord } from "../component/component-store.ts";
 import { previewUrl } from "../component/preview-key.ts";
+import { listPathnames } from "../storage/blob.ts";
 
 const publicCapture = async (id: string) => {
   const record = await findCapture(id);
@@ -54,6 +60,21 @@ export const declineCapture = async (id: string, reason: string | undefined) => 
   return queuedView(await publicCapture(id));
 };
 
+const buildCover = async (component: SubmissionRecord["component"]) => {
+  const key = componentFileKey(
+    component.userId,
+    component.slug,
+    component.build,
+    COMPONENT_COVER_FILE,
+  );
+
+  const files = await listPathnames(
+    componentBuildKey(component.userId, component.slug, component.build),
+  );
+
+  return files.includes(key) ? key : null;
+};
+
 const submissionView = async ({ component, handle, submission }: SubmissionRecord) => {
   const owner = handle ?? "";
 
@@ -71,6 +92,7 @@ const submissionView = async ({ component, handle, submission }: SubmissionRecor
     feedback: submission.feedback,
     status: submission.status,
     submittedAt: submission.submittedAt,
+    suggestedCover: await buildCover(component),
   } satisfies Submission;
 };
 
@@ -97,7 +119,11 @@ export const review = async (input: ReviewInput) => {
   await reviewSubmission(
     input.componentId,
     input.status === "featured"
-      ? { cover: input.cover ?? record.submission.cover, feedback: null, status: "featured" }
+      ? {
+          cover: input.cover ?? record.submission.cover ?? (await buildCover(record.component)),
+          feedback: null,
+          status: "featured",
+        }
       : { cover: record.submission.cover, feedback: input.feedback, status: "rejected" },
   );
 

@@ -87,6 +87,7 @@ export const authOptionsOf = (source: Env) => {
       window: 60,
     },
     secret: source.BETTER_AUTH_SECRET,
+    user: { deleteUser: { enabled: true } },
   } satisfies BetterAuthOptions;
 };
 

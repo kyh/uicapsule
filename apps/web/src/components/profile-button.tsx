@@ -14,6 +14,7 @@ import {
   MoonIcon,
   PlugIcon,
   PuzzleIcon,
+  SettingsIcon,
   ShieldIcon,
   SunIcon,
   SunMoonIcon,
@@ -154,6 +155,12 @@ const ProfileMenuItems = ({ user, onSignOut }: { user?: SessionUser; onSignOut: 
         <ProfileLink href="/queue">
           <InboxIcon aria-hidden="true" className={menuItemIconClassName} />
           Your queue
+        </ProfileLink>
+      ) : null}
+      {user ? (
+        <ProfileLink href="/settings">
+          <SettingsIcon aria-hidden="true" className={menuItemIconClassName} />
+          Settings
         </ProfileLink>
       ) : (
         <ProfileLink href="/request">

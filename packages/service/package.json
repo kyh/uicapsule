@@ -13,7 +13,9 @@
     "./component/component-publish": "./src/component/component-publish.ts",
     "./component/component-store": "./src/component/component-store.ts",
     "./component/preview-key": "./src/component/preview-key.ts",
-    "./component/component-showcase": "./src/component/component-showcase.ts"
+    "./component/component-showcase": "./src/component/component-showcase.ts",
+    "./user/account-store": "./src/user/account-store.ts",
+    "./storage/prune": "./src/storage/prune.ts"
   },
   "scripts": {
     "clean": "git clean -xdf .cache .turbo node_modules",

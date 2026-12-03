@@ -1,6 +1,7 @@
 import "server-only";
 import { getDb } from "@repo/db/drizzle-client";
 import { capture, captureBuild } from "@repo/db/drizzle-schema-capture";
+import { captureKey } from "@repo/contract/capture/capture-schema";
 import { contentComponent } from "@repo/db/drizzle-schema-component";
 import { and, asc, count, desc, eq, gte, isNotNull, isNull, ne, or } from "drizzle-orm";
 
@@ -110,4 +111,11 @@ export const countAgentBuildsSince = async (userId: string, since: Date) => {
     );
 
   return row?.builds ?? 0;
+};
+
+/** The Blob prefix of every capture that still exists. */
+export const listCaptureKeys = async () => {
+  const rows = await getDb().select({ id: capture.id, userId: capture.userId }).from(capture);
+
+  return new Set(rows.map((row) => captureKey(row.userId, row.id)));
 };
