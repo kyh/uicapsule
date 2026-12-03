@@ -5,7 +5,7 @@ Item ID: `gnmicdmjhhjjpfjmfliegaeondebgick`. Every field the dashboard asks for,
 ## Before you submit
 
 - [x] Vercel production: `EXTENSION_ORIGINS=chrome-extension://gnmicdmjhhjjpfjmfliegaeondebgick,chrome-extension://gndnanbepebpjjifhogmdlabbpddfgml`. Check: a POST to `/api/orpc` with that Origin answers 4xx other than 403, any other extension 403.
-- [ ] 0.3.0 (save to a queue) needs the capture schema on production Turso (`pnpm db:push-remote`) and `BLOB_READ_WRITE_TOKEN` before it ships, and /privacy live with the capture copy.
+- [ ] 0.3.0 (save ideas) needs the idea schema on production Turso (`pnpm db:push-remote`), `BLOB_READ_WRITE_TOKEN` and `GITHUB_ISSUES_TOKEN` before it ships, and /privacy live with the ideas copy.
 - [ ] Package tab: upload `apps/extension/.output/repoextension-0.3.0-chrome-store.zip` (`pnpm -F @repo/extension zip`; the version comes from `package.json`).
 - [ ] Store listing tab: re-shoot the screenshots for 0.3.0 (the dialog now says Save and shows the account), then upload them in order.
 - [ ] Privacy practices tab: paste the 0.3.0 answers below; Authentication information is newly ticked.
@@ -33,7 +33,7 @@ Name and summary come from the manifest: "UICapsule" and "Select part of any pag
 Description:
 
 ```text
-See an interaction you want built? UICapsule lets you select it on any web page and save it, with a screenshot and a link back to where you saw it. Signed in, it lands in your own build queue for the UICapsule agent or yours to build. Signed out, it goes to UICapsule's public build queue, and accepted ones are built into the gallery with your credit.
+See an interaction you want built? UICapsule lets you select it on any web page and save it, with a screenshot and a link back to where you saw it. Signed in, it lands in your own ideas for the UICapsule agent or yours to build. Signed out, it's filed as a public request on UICapsule's GitHub, and ones we pick up are built into the gallery with your credit.
 
 HOW IT WORKS
 • Optionally sign in on uicapsule.com with a code we email you. The extension saves to that account.
@@ -45,7 +45,7 @@ HOW IT WORKS
 • Name it, add notes for your agent if you like, and press Save.
 
 BUILD IT WITH YOUR AGENT
-Press Build in your queue at https://www.uicapsule.com/queue, or connect Claude Code, Cursor or any MCP client to https://www.uicapsule.com/mcp and ask it to "build my latest UICapsule capture". It reads the screenshot, the page and your notes, and publishes the component to your account, private until you share it.
+Press Build in your ideas at https://www.uicapsule.com/ideas, or connect Claude Code, Cursor or any MCP client to https://www.uicapsule.com/mcp and ask it to "build my latest UICapsule idea". It reads the screenshot, the page and your notes, and publishes the component to your account, private until you share it.
 
 VIDEO KEEPS THE MOTION
 A picked video is attached as its file when it's small enough, as a few seconds' recording when it isn't, and as a link when the page allows neither. To attach video files served from other sites, allow it once in Settings.
@@ -54,7 +54,7 @@ ONLY WHAT YOU CAPTURE
 • Nothing on a page is read until you start a capture, and only in the tab you start it in.
 • Nothing is sent until you press Save.
 • A capture includes your screenshot, the page address, the name and notes you write and, for a snapped element, its CSS selector and HTML with scripts removed. You can turn off HTML and video in Settings.
-• Signed-in captures are private to your account; signed-out ones are seen only by UICapsule. No analytics.
+• Signed-in ideas are private to your account; signed-out requests are public GitHub issues. No analytics.
 
 The extension is open source: https://github.com/kyh/uicapsule
 

@@ -93,7 +93,7 @@ export const createIdea = async (owner: Owner | null, input: CreateIdeaInput) =>
   }
 
   const prefix = ideaKey(owner?.id ?? null, input.id);
-  const stored = new Set(await listPathnames(prefix));
+  const stored = new Set(input.files.length === 0 ? [] : await listPathnames(prefix));
   const missing = input.files.filter((name) => !stored.has(`${prefix}/${name}`));
 
   if (missing.length > 0) {

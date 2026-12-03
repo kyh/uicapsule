@@ -64,7 +64,9 @@ export const fileIdeaIssue = async (
     access,
   );
 
-  await deletePrefix(prefix);
+  if (files.length > 0) {
+    await deletePrefix(prefix);
+  }
 
   return issue;
 };

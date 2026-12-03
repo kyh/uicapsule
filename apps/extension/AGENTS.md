@@ -1,6 +1,6 @@
 # apps/extension
 
-The Chrome MV3 extension (WXT): capture part of any page into a build queue. Root `AGENTS.md` holds everything shared; this file is what only matters here.
+The Chrome MV3 extension (WXT): capture part of any page as an idea, or a request when signed out. Root `AGENTS.md` holds everything shared; this file is what only matters here.
 
 - `pnpm dev:extension` builds to `.output/chrome-mv3` (load-unpacked). `verify` gives it typecheck, tests and `wxt build`.
 - It imports `@repo/contract`, `@repo/inspector` and `@repo/ui`, never `@repo/service` or `@repo/db` (lint enforces it).
@@ -20,13 +20,14 @@ draws a box, handles move or resize it; Visible area) and Annotate (Select, Arro
 undo), then the host's action: Save here, Copy prompt in the web app's preview frames. There is
 no close button; Escape steps back, then closes. Save hides the bar's chrome, screenshots the selection grown to fit the annotations, then
 a save dialog over the page, then a toast. The background crops `captureVisibleTab` to the box; files cross to it as base64
-(`lib/encoding.ts`) and it saves a capture (`capture.prepare` → `PUT` → `capture.create`) with
+(`lib/encoding.ts`) and it saves an idea (`idea.prepare` → `PUT` → `idea.create`) with
 `source` (page URL, element selector, scrubbed HTML). Selector and HTML exist only for a snapped,
 unadjusted box. The extension has no auth of its own: its oRPC calls send `credentials: "include"`,
 so the session cookie from signing in on the site rides along (Chrome treats a request to a host the
 extension holds permission for as same-site, so `SameSite=Lax` doesn't stop it). The dialog asks the
-background for `user.me` when it opens and asks again on window focus. Signed out, it still saves,
-to the public queue, and shows the credit fields and a sign-in link. Settings
+background for `user.me` when it opens and asks again on window focus. Signed out, it files a request
+issue instead, and shows the credit fields and a sign-in link; an admin's save files an issue too
+(`user.me`'s `role`). Settings
 (service URL, attach video, include HTML, the optional `<all_urls>` grant video downloads need)
 live on the options page. A picked `<video>` (or the only video inside the picked
 element) is attached as its file when it is ≤4MB and an allowed type; otherwise the page records a
