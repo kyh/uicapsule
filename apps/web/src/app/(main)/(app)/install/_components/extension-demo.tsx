@@ -420,6 +420,7 @@ const Overlay = ({ instant, scene }: { instant: boolean; scene: ExtensionScene }
           tool={scene.tool}
           visible={false}
           onGroup={noop}
+          onInspect={noop}
           onTool={noop}
           onVisible={noop}
         />

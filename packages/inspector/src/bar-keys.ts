@@ -3,6 +3,7 @@ import type { AnnotationTool } from "./annotation-layer.tsx";
 /** What a key press asks the bar to do. */
 export type BarCommand =
   | { kind: "back" }
+  | { kind: "inspect" }
   | { kind: "submit" }
   | { kind: "visible" }
   | { kind: "tool"; tool: AnnotationTool | "inspect" | "last-annotate" };
@@ -18,7 +19,10 @@ const TOOL_KEYS = new Map<string, AnnotationTool>([
 export const toolKey = (tool: AnnotationTool) =>
   [...TOOL_KEYS].find(([, value]) => value === tool)?.[0].toUpperCase() ?? "";
 
-/** The bar's keyboard map: letters pick tools, 1 and 2 switch groups, Enter runs the bar's action. */
+/**
+ * The bar's keyboard map: letters pick tools, 1 and 2 switch groups, Enter runs the bar's action.
+ * I is the Inspect button (it leaves Visible area); 1 only switches back to the Capture group.
+ */
 export const barCommand = (event: {
   altKey: boolean;
   ctrlKey: boolean;
@@ -46,7 +50,11 @@ export const barCommand = (event: {
     return { kind: "visible" } satisfies BarCommand;
   }
 
-  if (key === "i" || key === "1") {
+  if (key === "i") {
+    return { kind: "inspect" } satisfies BarCommand;
+  }
+
+  if (key === "1") {
     return { kind: "tool", tool: "inspect" } satisfies BarCommand;
   }
 

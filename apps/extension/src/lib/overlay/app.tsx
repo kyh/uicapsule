@@ -284,6 +284,14 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
     );
   };
 
+  const inspect = () => {
+    if (selection?.kind === "visible") {
+      setSelection(null);
+    }
+
+    chooseTool("inspect");
+  };
+
   const back = () => {
     if (annotations.selectedId !== null) {
       annotations.setSelectedId(null);
@@ -299,6 +307,11 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
     switch (command.kind) {
       case "back": {
         back();
+        break;
+      }
+
+      case "inspect": {
+        inspect();
         break;
       }
 
@@ -382,6 +395,7 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
           onGroup={(group) => {
             chooseTool(group === "capture" ? "inspect" : lastAnnotate);
           }}
+          onInspect={inspect}
           onTool={chooseTool}
           onVisible={() => {
             setSelection({ kind: "visible" });

@@ -21,6 +21,8 @@ const pointOf = (event: ReactPointerEvent) => ({
 const placed = (rect: Rect) =>
   ({ height: rect.height, left: rect.x, top: rect.y, width: rect.width }) satisfies CSSProperties;
 
+const isDrawing = (gesture: Gesture | null) => gesture?.kind === "draw" && gesture.moved;
+
 const isHandle = (value: string | undefined): value is Handle =>
   HANDLES.some((handle) => handle === value);
 
@@ -206,7 +208,8 @@ export const ElementPicker = ({
 
   const box = draft ?? (selection ? visiblePart(selectionBox(selection)) : null);
   const whole = draft === null && selection?.kind === "visible";
-  const highlighted = picking ? hovered : null;
+  const drawing = isDrawing(gesture);
+  const highlighted = picking && !drawing ? hovered : null;
   const showHint = picking && gesture === null && hint !== undefined;
 
   return (
@@ -226,7 +229,7 @@ export const ElementPicker = ({
       {box ? (
         <Frame
           box={box}
-          drawing={gesture?.kind === "draw"}
+          drawing={drawing}
           handles={active && gesture === null && !whole}
           whole={whole}
           onGrab={(event, kind) => {

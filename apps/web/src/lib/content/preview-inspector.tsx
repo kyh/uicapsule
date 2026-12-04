@@ -167,6 +167,14 @@ const PreviewInspector = ({ name, onClose, onCopied, siteUrl, slug }: InspectorO
     }
   };
 
+  const inspect = () => {
+    if (selection?.kind === "visible") {
+      setSelection(null);
+    }
+
+    chooseTool("inspect");
+  };
+
   const back = () => {
     if (annotations.selectedId !== null) {
       annotations.setSelectedId(null);
@@ -182,6 +190,11 @@ const PreviewInspector = ({ name, onClose, onCopied, siteUrl, slug }: InspectorO
     switch (command.kind) {
       case "back": {
         back();
+        break;
+      }
+
+      case "inspect": {
+        inspect();
         break;
       }
 
@@ -256,6 +269,7 @@ const PreviewInspector = ({ name, onClose, onCopied, siteUrl, slug }: InspectorO
         onGroup={(group) => {
           chooseTool(group === "capture" ? "inspect" : lastAnnotate);
         }}
+        onInspect={inspect}
         onTool={chooseTool}
         onVisible={() => {
           setSelection({ kind: "visible" });
