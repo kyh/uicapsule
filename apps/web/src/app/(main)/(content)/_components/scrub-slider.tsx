@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "cn";
@@ -64,6 +64,42 @@ const overshootAt = (clientX: number, rect: DOMRect) => {
   return clientX > rect.right ? clientX - rect.right : 0;
 };
 
+type ScrubMode =
+  | { readonly kind: "idle" }
+  | { readonly kind: "dragging"; readonly stretch: number }
+  | { readonly kind: "editing"; readonly draft: string };
+
+type ScrubEvent =
+  | { readonly type: "drag"; readonly stretch: number }
+  | { readonly type: "edit"; readonly draft: string }
+  | { readonly type: "settle" };
+
+const IDLE = { kind: "idle" } satisfies ScrubMode;
+
+const reduceScrub = (mode: ScrubMode, event: ScrubEvent) => {
+  switch (event.type) {
+    case "drag": {
+      return mode.kind === "editing"
+        ? mode
+        : ({ kind: "dragging", stretch: event.stretch } satisfies ScrubMode);
+    }
+
+    case "edit": {
+      return mode.kind === "dragging"
+        ? mode
+        : ({ draft: event.draft, kind: "editing" } satisfies ScrubMode);
+    }
+
+    case "settle": {
+      return IDLE;
+    }
+
+    default: {
+      return mode;
+    }
+  }
+};
+
 interface ScrubSliderProps {
   control: NumberControl;
   label: string;
@@ -88,14 +124,14 @@ export const ScrubSlider = ({ control, label, value, onChange }: ScrubSliderProp
   const draftRef = useRef<HTMLInputElement>(null);
   const gesture = useRef<Gesture | null>(null);
   const editCancelled = useRef(false);
-  const [dragging, setDragging] = useState(false);
-  const [stretch, setStretch] = useState(0);
-  const [draft, setDraft] = useState<string | null>(null);
+  const [mode, dispatch] = useReducer(reduceScrub, IDLE);
   const [layout, setLayout] = useState<TrackLayout | null>(null);
 
   const ratio = numberRatio(value, control);
   const text = formatNumber(value, control);
-  const editing = draft !== null;
+  const dragging = mode.kind === "dragging";
+  const editing = mode.kind === "editing";
+  const stretch = mode.kind === "dragging" ? mode.stretch : 0;
   const crowded = layout !== null && handleCrowdsText(ratio, layout);
 
   useLayoutEffect(() => {
@@ -163,13 +199,14 @@ export const ScrubSlider = ({ control, label, value, onChange }: ScrubSliderProp
       onChange(active.startValue);
     }
 
-    setDragging(false);
-    setStretch(0);
+    if (active.dragging) {
+      dispatch({ type: "settle" });
+    }
   };
 
   const startEditing = () => {
     editCancelled.current = false;
-    setDraft(text);
+    dispatch({ draft: text, type: "edit" });
   };
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -203,10 +240,9 @@ export const ScrubSlider = ({ control, label, value, onChange }: ScrubSliderProp
       }
 
       active.dragging = true;
-      setDragging(true);
     }
 
-    setStretch(rubberStretch(overshootAt(event.clientX, active.rect)));
+    dispatch({ stretch: rubberStretch(overshootAt(event.clientX, active.rect)), type: "drag" });
     change(draggedNumber(ratioAt(event.clientX, active.rect), control));
   };
 
@@ -261,13 +297,15 @@ export const ScrubSlider = ({ control, label, value, onChange }: ScrubSliderProp
 
   const commitDraft = () => {
     const parsed =
-      draft === null || editCancelled.current ? null : parseNumberInput(draft, control);
+      mode.kind !== "editing" || editCancelled.current
+        ? null
+        : parseNumberInput(mode.draft, control);
 
     if (parsed !== null) {
       change(parsed);
     }
 
-    setDraft(null);
+    dispatch({ type: "settle" });
   };
 
   const onDraftKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -377,18 +415,18 @@ export const ScrubSlider = ({ control, label, value, onChange }: ScrubSliderProp
       </span>
       {dragging &&
         createPortal(<div className="fixed inset-0 z-50 cursor-ew-resize" />, document.body)}
-      {editing && (
+      {mode.kind === "editing" && (
         <input
           ref={draftRef}
           type="text"
           inputMode="decimal"
           aria-label={`${label} value`}
-          value={draft}
+          value={mode.draft}
           autoComplete="off"
           spellCheck={false}
           className="text-foreground caret-primary border-muted-foreground absolute top-1/2 right-3 w-[7ch] translate-y-[calc(-50%_+_1px)] border-b bg-transparent pb-px text-right font-mono text-[13px] font-medium outline-none"
           onChange={(event) => {
-            setDraft(event.currentTarget.value);
+            dispatch({ draft: event.currentTarget.value, type: "edit" });
           }}
           onKeyDown={onDraftKeyDown}
           onBlur={commitDraft}
