@@ -137,12 +137,12 @@ Content is filesystem-driven; the web app never depends on content packages by n
     by foreign-key cascade. Never delete a user row by hand: its files would be orphaned, and the
     privacy policy promises they are deleted. **Disconnecting an app** deletes its consent and its
     refresh and access tokens; its JWT access tokens are stateless, so `/mcp` also checks on every
-    signed-in call that the token's `azp` still has a consent (`allowsApp`), which makes it
+    signed-in call that the token's `azp` still has a consent (`accountForApp`), which makes it
     immediate.
   - **MCP account tools (publishing, ideas) are on the one `/mcp` server, and only they need
-    sign-in.** `/mcp` serves everyone anonymously and lists them to everyone (`app/mcp/publish-tools.ts`
-    `PUBLISH_TOOL_NAMES`, `app/mcp/idea-tools.ts` `IDEA_TOOL_NAMES`). A request with an
-    `Authorization` header, or a `tools/call` naming one of them, goes through the token check instead; so an anonymous client's first publish call
+    sign-in.** `/mcp` serves everyone anonymously and lists them to everyone (`app/mcp/account-tools.ts`
+    composes `publish-tools.ts` and `idea-tools.ts`, and `callsAccountTool` knows their names from
+    it). A request with an `Authorization` header, or a `tools/call` naming one of them, goes through the token check instead; so an anonymous client's first publish call
     gets a 401 challenge, which MCP clients answer by running OAuth and retrying (the TS SDK does on
     any request, not only `initialize`), and nothing else ever asks for an account. `/mcp` is an
     OAuth 2.1 resource for that: better-auth's `@better-auth/mcp` plugin
@@ -171,7 +171,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
 - **An idea goes where its saver's work ends up** (contract `idea/`, service `idea/`, tables
   `idea`, `idea_build`, `anonymous_write` in `@repo/db/drizzle-schema-idea`). An idea is a
   screenshot or recording, a name, notes, links and, from the extension, the page and element. One
-  flow for every client: `idea.prepare` (anonymous: 5 an hour per keyed IP hash,
+  flow for every client, written once as `saveIdea` (`@repo/contract/idea/save-idea`): `idea.prepare` (anonymous: 5 an hour per keyed IP hash,
   `anonymous-limit.ts`; a user: quota) → `PUT` each signed URL (Blob, `ideas/<userId|anonymous>/<id>/`)
   → `idea.create` (honeypot `website`; checks every named file is uploaded), and the server routes
   it. **Every signed-in account's**, the admin's included, is kept in the account (the Ideas tab of

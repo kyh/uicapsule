@@ -2,8 +2,9 @@ import "server-only";
 import type { Account } from "@repo/contract/user/user-contract";
 import { ORPCError } from "@orpc/server";
 
+import { findPublisher } from "../component/component-store.ts";
 import { agentBuildsLeft } from "../idea/idea-service.ts";
-import { deleteAppGrant, listConnectedApps } from "./account-store.ts";
+import { allowsApp, deleteAppGrant, listConnectedApps } from "./account-store.ts";
 
 interface AccountUser {
   id: string;
@@ -32,3 +33,11 @@ export const revokeApp = async (owner: AccountUser, clientId: string) => {
 
   return { clientId };
 };
+
+/**
+ * The account an app's access token acts for, or undefined once the account is gone or no longer
+ * allows the app. Access tokens are stateless, so every signed-in MCP call asks: a revoke is
+ * immediate.
+ */
+export const accountForApp = async (userId: string, clientId: string) =>
+  (await allowsApp(userId, clientId)) ? await findPublisher(userId) : undefined;

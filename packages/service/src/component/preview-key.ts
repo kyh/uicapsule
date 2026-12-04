@@ -1,9 +1,14 @@
 import "server-only";
-import { componentFramePath } from "@repo/contract/component/component-schema";
+import {
+  componentFramePath,
+  componentSlugSchema,
+  handleSchema,
+} from "@repo/contract/component/component-schema";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 import { canonicalOrigin, getAuth } from "../auth/auth.ts";
 import { env } from "../env.ts";
+import { findPublishedComponent } from "./component-store.ts";
 
 const keyOf = async (componentId: string) => {
   const { secret } = await getAuth().$context;
@@ -11,8 +16,7 @@ const keyOf = async (componentId: string) => {
   return createHmac("sha256", `preview:${secret}`).update(componentId).digest("base64url");
 };
 
-/** Whether `key` is the one a private component's preview link carries. */
-export const isPreviewKey = async (componentId: string, key: string | null) => {
+const isPreviewKey = async (componentId: string, key: string | null) => {
   if (key === null || key === "") {
     return false;
   }
@@ -41,4 +45,27 @@ export const previewUrl = async (
   }
 
   return url.href;
+};
+
+/**
+ * The component a preview frame at `/preview-frame/u/<handle>/<slug>` shows, or null: a public
+ * one to anyone, a private one only with the `key` its owner's link carries. `buildKey` is its
+ * Blob key prefix, to resolve against the assets store's public URL.
+ */
+export const framedComponent = async (handle: string, slug: string, key: string | null) => {
+  const user = handleSchema.safeParse(handle);
+  const name = componentSlugSchema.safeParse(slug);
+
+  const found =
+    user.success && name.success ? await findPublishedComponent(user.data, name.data) : undefined;
+
+  if (!found) {
+    return null;
+  }
+
+  if (found.visibility === "private" && !(await isPreviewKey(found.id, key))) {
+    return null;
+  }
+
+  return { buildKey: found.buildKey, name: found.name, visibility: found.visibility };
 };

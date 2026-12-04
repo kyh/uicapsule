@@ -22,8 +22,7 @@ import {
   MAX_REFERENCE_LINKS,
 } from "@repo/contract/idea/idea-schema";
 import type { IdeaFileKind } from "@repo/contract/idea/idea-schema";
-import type { IdeaFile } from "@repo/contract/idea/idea-contract";
-import { useMutation } from "@tanstack/react-query";
+import { saveIdea } from "@repo/contract/idea/save-idea";
 import { cn } from "cn";
 import { UploadIcon, XIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -33,7 +32,7 @@ import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import { z } from "zod";
 
 import { authClient } from "#/lib/auth-client.ts";
-import { orpc } from "#/orpc/react.tsx";
+import { client } from "#/orpc/react.tsx";
 
 import { Receipt } from "./receipt.tsx";
 import type { Filed } from "./receipt.tsx";
@@ -74,18 +73,6 @@ interface Attachment {
 
 const ACCEPT = "image/gif,image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm";
 const MAX_MB = Math.round(IDEA_MAX_FILE_BYTES / 1024 / 1024);
-
-const uploadFile = async (upload: IdeaFile, file: File) => {
-  const res = await fetch(upload.url, {
-    body: file,
-    headers: { "Content-Type": upload.contentType },
-    method: "PUT",
-  });
-
-  if (!res.ok) {
-    throw new Error(`Couldn't upload ${file.name}. Try again.`);
-  }
-};
 
 const AttachmentMedia = ({
   attachment,
@@ -215,8 +202,6 @@ export const RequestForm = ({ className }: { className?: string }) => {
   const [dragging, setDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const previewUrls = useRef(new Set<string>());
-  const prepare = useMutation(orpc.idea.prepare.mutationOptions());
-  const create = useMutation(orpc.idea.create.mutationOptions());
   const { data: session } = authClient.useSession();
   const filesRequest = session === null || session === undefined;
 
@@ -301,29 +286,17 @@ export const RequestForm = ({ className }: { className?: string }) => {
       const kept = attachments.filter((a) => a.error === undefined);
       const references = splitLines(values.references);
 
-      const { id, uploads } = await prepare.mutateAsync({
-        files: kept.map((a) => ({ name: a.storedName, size: a.file.size })),
-      });
-
-      await Promise.all(
-        uploads.map(async (upload) => {
-          const attachment = kept.find((a) => a.storedName === upload.name);
-
-          if (attachment) {
-            await uploadFile(upload, attachment.file);
-          }
-        }),
+      const { id, saved } = await saveIdea(
+        {
+          credit: filesRequest ? values.credit : undefined,
+          description: values.description,
+          files: kept.map((a) => new File([a.file], a.storedName, { type: a.file.type })),
+          name: values.name,
+          references,
+          website: values.website,
+        },
+        { client },
       );
-
-      const saved = await create.mutateAsync({
-        credit: filesRequest ? values.credit : undefined,
-        description: values.description,
-        files: kept.map((a) => a.storedName),
-        id,
-        name: values.name,
-        references,
-        website: values.website,
-      });
 
       setFiled({
         art: getRandomReceiptArt(),
