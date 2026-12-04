@@ -51,6 +51,7 @@ const GROUPS: SwitchOption<"annotate" | "capture">[] = [
 export const CaptureBar = ({
   action,
   onGroup,
+  onInspect,
   onTool,
   onVisible,
   tool,
@@ -58,6 +59,8 @@ export const CaptureBar = ({
 }: {
   action: BarAction;
   onGroup: (group: "annotate" | "capture") => void;
+  /** The Inspect button: back to picking, leaving Visible area if it is selected. */
+  onInspect: () => void;
   onTool: (tool: BarTool) => void;
   onVisible: () => void;
   tool: BarTool;
@@ -85,9 +88,7 @@ export const CaptureBar = ({
                   label="Inspect"
                   pressed={capturing && !visible}
                   shortcut="I"
-                  onPress={() => {
-                    onTool("inspect");
-                  }}
+                  onPress={onInspect}
                 />
                 <ToolButton
                   icon={<Fullscreen />}

@@ -11,7 +11,8 @@ const press = (
 test("letters pick tools and digits switch groups", () => {
   assert.deepEqual(press("d"), { kind: "tool", tool: "arrow" });
   assert.deepEqual(press("N"), { kind: "tool", tool: "pen" });
-  assert.deepEqual(press("i"), { kind: "tool", tool: "inspect" });
+  assert.deepEqual(press("i"), { kind: "inspect" });
+  assert.deepEqual(press("1"), { kind: "tool", tool: "inspect" });
   assert.deepEqual(press("2"), { kind: "tool", tool: "last-annotate" });
   assert.deepEqual(press("v"), { kind: "visible" });
 });
