@@ -6,43 +6,43 @@ packages:
 catalog:
   "@base-ui/react": ^1.9.0
   # In lockstep with better-auth: auth.ts imports its relations-v2 entry directly.
-  "@better-auth/drizzle-adapter": ^1.7.27
-  "@better-auth/cimd": 1.7.27
-  "@better-auth/mcp": 1.7.27
-  "@better-auth/oauth-provider": 1.7.27
+  "@better-auth/drizzle-adapter": ^1.7.29
+  "@better-auth/cimd": 1.7.29
+  "@better-auth/mcp": 1.7.29
+  "@better-auth/oauth-provider": 1.7.29
   "@kyh/tsconfig": ^1.4.0
   "@libsql/client": ^0.18.0
-  "@orpc/client": 2.0.0-beta.45
-  "@orpc/contract": 2.0.0-beta.45
-  "@orpc/mcp": 2.0.0-beta.45
-  "@orpc/server": 2.0.0-beta.45
-  "@orpc/tanstack-query": 2.0.0-beta.45
+  "@orpc/client": 2.0.0-beta.54
+  "@orpc/contract": 2.0.0-beta.54
+  "@orpc/mcp": 2.0.0-beta.54
+  "@orpc/server": 2.0.0-beta.54
+  "@orpc/tanstack-query": 2.0.0-beta.54
   "@tailwindcss/postcss": ^4.3.5
-  "@tailwindcss/vite": ^4.2.2
-  "@tanstack/react-query": ^5.108.2
-  "@types/node": ^26.6.6
-  "@types/react": ^19.3.0
+  "@tailwindcss/vite": ^4.3.5
+  "@tanstack/react-query": ^5.108.4
+  "@types/node": ^26.6.11
+  "@types/react": ^19.3.3
   "@types/react-dom": ^19.3.0
-  "@vitejs/plugin-react": ^6.3.0
+  "@vitejs/plugin-react": ^6.3.1
   # eve's peer: the request builder's tools type against its model output
-  ai: ^7.0.179
-  better-auth: ^1.7.27
-  cn: ^0.4.0
+  ai: ^7.0.187
+  better-auth: ^1.7.29
+  cn: ^0.5.2
   # drizzle-kit and drizzle-seed must match drizzle-orm exactly.
-  drizzle-kit: 1.0.0-rc.4
-  drizzle-orm: 1.0.0-rc.4
-  drizzle-seed: 1.0.0-rc.4
+  drizzle-kit: 1.0.0-rc.6
+  drizzle-orm: 1.0.0-rc.6
+  drizzle-seed: 1.0.0-rc.5
   # Exact: the request builder (apps/web/agent) is written against this release's docs, and its
   # session store strands a running session on an upgrade.
-  eve: 1.5.0
-  lucide-react: ^1.77.0
+  eve: 1.6.1
+  lucide-react: ^1.86.0
   motion: ^14.14.0
-  next: ^16.4.6
+  next: ^16.5.0
   react: ^19.3.1
   react-dom: ^19.3.1
   tailwindcss: ^4.3.5
   typescript: ^7.0.2
-  vite: ^8.3.8
+  vite: ^8.4.1
   zod: ^4.6.7
 
 catalogPrune: true
@@ -67,20 +67,20 @@ minimumReleaseAge: 1440
 minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
   - "@kyh/tsconfig@1.4.0"
-  - "@orpc/client@2.0.0-beta.45"
-  - "@orpc/contract@2.0.0-beta.45"
-  - "@orpc/json-schema@2.0.0-beta.45"
-  - "@orpc/mcp@2.0.0-beta.45"
-  - "@orpc/openapi@2.0.0-beta.45"
-  - "@orpc/server@2.0.0-beta.45"
-  - "@orpc/shared@2.0.0-beta.45"
-  - "@orpc/tanstack-query@2.0.0-beta.45"
+  - "@orpc/client@2.0.0-beta.54"
+  - "@orpc/contract@2.0.0-beta.54"
+  - "@orpc/json-schema@2.0.0-beta.54"
+  - "@orpc/mcp@2.0.0-beta.54"
+  - "@orpc/openapi@2.0.0-beta.54"
+  - "@orpc/server@2.0.0-beta.54"
+  - "@orpc/shared@2.0.0-beta.54"
+  - "@orpc/tanstack-query@2.0.0-beta.54"
 
 ignoredOptionalDependencies:
   - "@mongodb-js/zstd"
   - "node-liblzma"
 
 overrides:
-  # The plugins peer on @better-auth/core ^1.7.27, which would resolve 1.7.28 beside better-auth's
-  # own 1.7.27 and make their plugin types incompatible. Bump in lockstep with better-auth.
-  "@better-auth/core": 1.7.27
+  # The plugins peer on @better-auth/core ^1.7.29, which would resolve a newer patch beside better-auth's
+  # own 1.7.29 and make their plugin types incompatible. Bump in lockstep with better-auth.
+  "@better-auth/core": 1.7.29

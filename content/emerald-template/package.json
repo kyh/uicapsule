@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
-    "@icons-pack/react-simple-icons": "^13.15.1",
+    "@icons-pack/react-simple-icons": "^13.16.0",
     "@radix-ui/react-use-controllable-state": "^1.3.0",
     "cn": "catalog:",
     "lucide-react": "catalog:",
