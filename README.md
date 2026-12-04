@@ -8,7 +8,9 @@ A curated collection of components that spark joy
 npx shadcn@latest add @uicapsule/<slug>
 ```
 
-Browse [www.uicapsule.com](https://www.uicapsule.com) for slugs.
+Browse [www.uicapsule.com](https://www.uicapsule.com) for slugs. Design systems install the same
+way: each one ships its tokens, foundations and components in one package
+([browse them](https://www.uicapsule.com/?element=design-systems)).
 
 ## MCP
 

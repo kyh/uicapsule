@@ -156,7 +156,7 @@ export const aboutPage: ProsePage = {
     },
     {
       kind: "paragraph",
-      text: "UICapsule grew out of that collection. What started as a private stash is now open source. Every component installs with a single shadcn command, and agents can find them through the [MCP server](/install/mcp), which also serves skills that help them build better UI.",
+      text: "UICapsule grew out of that collection. What started as a private stash is now open source. Every component, and each of the [design systems](/?element=design-systems), installs with a single shadcn command, and agents can find them through the [MCP server](/install/mcp), which also serves skills that help them build better UI.",
     },
     {
       kind: "paragraph",

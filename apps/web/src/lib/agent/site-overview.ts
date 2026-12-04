@@ -12,7 +12,7 @@ export const siteSummary = `${siteConfig.name} is an open-source gallery of comp
 
 export const siteIntroParagraphs: string[] = [
   `${siteConfig.name} is a curated gallery of interactive React components, built and maintained by ${siteConfig.author.name}. Each entry is a working component rendered live in the browser, not a screenshot: the grid you see is the code running.`,
-  "Components are chosen for interactions the web does not usually have — hardware gestures, operating-system motion, physical mechanisms, instruments — or for collisions between a familiar interaction and an unexpected domain. Every one has to read from motion alone.",
+  "Components are chosen for interactions the web does not usually have — hardware gestures, operating-system motion, physical mechanisms, instruments — or for collisions between a familiar interaction and an unexpected domain. Every one has to read from motion alone. Alongside them sit a few complete design systems, each a whole visual language for one kind of product: tokens, foundations, components and demo screens in a single package.",
   `Everything is MIT licensed and free. Each component ships as a shadcn registry item, so \`npx shadcn@latest add ${siteConfig.url}/r/<slug>.json\` drops its source straight into your project, dependencies and all. The full source of the gallery itself is on GitHub.`,
   "A free account adds a profile at `/u/<username>` for components you publish, private until you make them public, and ideas: interactions you saved from any page with the browser extension, for your agent or the UICapsule agent to build.",
 ];
@@ -29,6 +29,10 @@ export const whenToUse: ProseListItem[] = [
   {
     label: "You want installable source, not inspiration",
     text: `every component is a shadcn registry item at \`${siteConfig.url}/r/<slug>.json\`; run \`npx shadcn@latest add\` against that URL and the files land in the project`,
+  },
+  {
+    label: "You want a whole visual language, not one component",
+    text: `the design systems (\`${siteConfig.url}/?element=design-systems\`) each ship tokens, foundations and components scoped to one class, installable like any other entry`,
   },
   {
     label: "You are surveying interaction-design prior art",
