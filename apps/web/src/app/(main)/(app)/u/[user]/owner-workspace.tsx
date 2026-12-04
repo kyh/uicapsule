@@ -53,7 +53,7 @@ const buildLabel = (build: IdeaBuild | null) => {
     return `Failed: ${build.error}`;
   }
 
-  return "Built";
+  return build.target === "repository" ? "Pull request open" : "Built";
 };
 
 const useInvalidate = () => {
@@ -67,7 +67,7 @@ const useInvalidate = () => {
   };
 };
 
-const IdeaRow = ({ handle, idea }: { handle: string; idea: Idea }) => {
+const IdeaRow = ({ admin, handle, idea }: { admin: boolean; handle: string; idea: Idea }) => {
   const invalidate = useInvalidate();
   const build = useMutation(orpc.idea.build.mutationOptions({ onSettled: invalidate }));
   const remove = useMutation(orpc.idea.remove.mutationOptions({ onSettled: invalidate }));
@@ -100,6 +100,16 @@ const IdeaRow = ({ handle, idea }: { handle: string; idea: Idea }) => {
         ) : null}
       </div>
       <div className="flex flex-wrap gap-2">
+        {idea.build?.status === "built" && idea.build.pullRequestUrl !== null ? (
+          <Button
+            size="sm"
+            variant="outline"
+            nativeButton={false}
+            render={<Link href={idea.build.pullRequestUrl} rel="noreferrer" target="_blank" />}
+          >
+            View pull request
+          </Button>
+        ) : null}
         {idea.build?.status === "built" && idea.build.component ? (
           <Button
             size="sm"
@@ -119,7 +129,7 @@ const IdeaRow = ({ handle, idea }: { handle: string; idea: Idea }) => {
                 build.mutate({ id: idea.id });
               }}
             >
-              Build with UICapsule
+              {admin ? "Build into a pull request" : "Build with UICapsule"}
             </Button>
             <CopyButton
               size="sm"
@@ -239,6 +249,8 @@ const listClassName = "divide-y rounded-lg border";
 
 const IdeasPanel = ({ handle }: { handle: string }) => {
   const ideas = useQuery(orpc.idea.list.queryOptions());
+  const { data: session } = authClient.useSession();
+  const admin = session?.user.role === "admin";
 
   return (
     <Section
@@ -249,14 +261,21 @@ const IdeasPanel = ({ handle }: { handle: string }) => {
         </Button>
       }
     >
-      <p className="text-muted-foreground text-xs">
-        The UICapsule agent builds {AGENT_BUILDS_PER_MONTH} ideas a month into your account. Build
-        the rest with your own agent over{" "}
-        <Link className="underline" href="/install/mcp">
-          MCP
-        </Link>
-        . Only you see them.
-      </p>
+      {admin ? (
+        <p className="text-muted-foreground text-xs">
+          As the admin, the UICapsule agent builds your ideas into pull requests on the repo, with
+          no monthly limit. Only you see them.
+        </p>
+      ) : (
+        <p className="text-muted-foreground text-xs">
+          The UICapsule agent builds {AGENT_BUILDS_PER_MONTH} ideas a month into your account. Build
+          the rest with your own agent over{" "}
+          <Link className="underline" href="/install/mcp">
+            MCP
+          </Link>
+          . Only you see them.
+        </p>
+      )}
       {ideas.data?.length === 0 ? (
         <Empty>
           No ideas yet. Use the{" "}
@@ -268,7 +287,7 @@ const IdeasPanel = ({ handle }: { handle: string }) => {
       ) : (
         <ul className={listClassName}>
           {ideas.data?.map((idea) => (
-            <IdeaRow key={idea.id} handle={handle} idea={idea} />
+            <IdeaRow key={idea.id} admin={admin} handle={handle} idea={idea} />
           ))}
         </ul>
       )}

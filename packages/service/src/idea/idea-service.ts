@@ -18,7 +18,6 @@ import type { Publisher } from "../component/component-publish.ts";
 import { deletePrefix, listPathnames } from "../storage/blob.ts";
 import { signedUploadUrl } from "../storage/upload.ts";
 import { spendAnonymousWrite } from "./anonymous-limit.ts";
-import { listRequestIssues } from "../github/github-issue.ts";
 import { fileIdeaIssue } from "./idea-issue.ts";
 import {
   countAgentBuildsSince,
@@ -84,9 +83,9 @@ export const prepareIdea = async (
 };
 
 /**
- * Saves an idea once every file it names is uploaded under its id: into the owner's account, or,
- * for a visitor or an admin, into a GitHub issue. A filled honeypot answers as if filed and keeps
- * nothing.
+ * Saves an idea once every file it names is uploaded under its id: into the owner's account
+ * (every signed-in account, the admin's too), or, for a visitor, into a GitHub issue. A filled
+ * honeypot answers as if filed and keeps nothing.
  */
 export const createIdea = async (owner: Owner | null, input: CreateIdeaInput) => {
   if (owner === null && input.website !== undefined && input.website !== "") {
@@ -103,8 +102,8 @@ export const createIdea = async (owner: Owner | null, input: CreateIdeaInput) =>
     });
   }
 
-  if (owner === null || isAdmin(owner)) {
-    const issue = await fileIdeaIssue(prefix, input, owner === null ? "visitor" : "admin");
+  if (owner === null) {
+    const issue = await fileIdeaIssue(prefix, input);
 
     return { issueUrl: issue.html_url, savedTo: "github" } satisfies SavedIdea;
   }
@@ -135,10 +134,6 @@ export const listIdeas = async (owner: Owner) => {
   return rows.map((row) => ideaView(row));
 };
 
-/** An admin's ideas live as the repo's open `request` issues, so that is what they read back; nobody else has any. */
-export const listRequestIdeas = async (owner: Owner) =>
-  isAdmin(owner) ? await listRequestIssues() : [];
-
 export const getIdea = async (owner: Owner, id: string) => {
   const row = await findOwnIdea(owner.id, id);
 
@@ -160,9 +155,17 @@ export const removeIdea = async (owner: Owner, id: string) => {
   return { id };
 };
 
-/** Has the UICapsule agent build one of the account's ideas into the account, within its quota. */
+/**
+ * Has the UICapsule agent build one of the account's ideas. A user's builds into their account,
+ * within its monthly quota; an admin's builds into a pull request on the repo, with no quota and
+ * no username needed, since nothing is published to the account.
+ */
 export const buildIdea = async (owner: Publisher, id: string) => {
-  requireHandle(owner.username);
+  const admin = isAdmin(owner);
+
+  if (!admin) {
+    requireHandle(owner.username);
+  }
 
   const row = await findOwnIdea(owner.id, id);
 
@@ -174,13 +177,13 @@ export const buildIdea = async (owner: Publisher, id: string) => {
     throw new ORPCError("CONFLICT", { message: `This idea is already ${row.build.status}` });
   }
 
-  if ((await countAgentBuildsSince(owner.id, startOfMonth())) >= AGENT_BUILDS_PER_MONTH) {
+  if (!admin && (await countAgentBuildsSince(owner.id, startOfMonth())) >= AGENT_BUILDS_PER_MONTH) {
     throw new ORPCError("FORBIDDEN", {
       message: `The UICapsule agent builds ${AGENT_BUILDS_PER_MONTH} ideas per account a month. Build this one with your own agent over MCP.`,
     });
   }
 
-  await startAgentBuild(id);
+  await startAgentBuild(id, admin ? "repository" : "account");
 
   return await getIdea(owner, id);
 };

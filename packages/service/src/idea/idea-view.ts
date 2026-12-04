@@ -10,18 +10,20 @@ const buildOf = ({ build, component }: IdeaRecord) => {
     return null;
   }
 
-  const { builder, status } = build;
+  const { builder, status, target } = build;
 
   let view: IdeaBuild = {
     builder,
     component: component?.slug === undefined ? null : component,
+    pullRequestUrl: build.pullRequestUrl,
     status: "built",
+    target,
   };
 
   if (status === "building") {
-    view = { builder, status };
+    view = { builder, status, target };
   } else if (status === "failed") {
-    view = { builder, error: build.error ?? "The build failed", status };
+    view = { builder, error: build.error ?? "The build failed", status, target };
   }
 
   return view;

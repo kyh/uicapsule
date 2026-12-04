@@ -1,24 +1,28 @@
 ---
 name: build-ideas
 description: >
-  Build one request into a content component: a GitHub issue the owner labelled `ready`, into a PR
-  against the repo; or a user's idea into their own account. Run by the UICapsule eve agent on the
-  label or the user's Build; locally, drains open `ready` issues. Not for an ad-hoc idea (use build-content) or a single cover
-  (cover-video).
+  Build one request into a content component: a GitHub issue the owner labelled `ready`, or an
+  admin's idea, into a PR against the repo; or a user's idea into their own account. Run by the
+  UICapsule eve agent on the label or the Build button; locally, drains open `ready` issues. Not for
+  an ad-hoc idea (use build-content) or a single cover (cover-video).
 ---
 
 # Build Ideas
 
-read the request → build-content → cover-video → a PR (an issue) or publish-build (an idea).
+read the request → build-content → cover-video → a PR (an issue or an admin's idea) or
+publish-build (a user's idea).
 
 A request comes from one of two places, and the opening message says which:
 
 - **An issue** labelled `ready` by the owner: a visitor's request from `/request` or the
-  extension, an admin's own idea (both filed by the site), or one filed by hand with the template.
-  Always built into a PR that closes the issue.
-- **A user's idea** from their account at `/ideas`: screenshots or recordings, their note,
-  references, and, when it came from a page, its address and the element's selector and HTML.
-  Built into their account, never the repo.
+  extension (filed by the site), or one filed by hand with the template. Always built into a PR
+  that closes the issue.
+- **An idea** from an account's Ideas tab: screenshots or recordings, their note, references, and,
+  when it came from a page, its address and the element's selector and HTML. `get-idea` returns
+  its `target`:
+  - `account`, a user's idea: built into their account, never the repo.
+  - `repository`, an admin's idea: built into a PR against the repo, like an issue, but with no
+    issue to close; recorded on the idea with `report-pull-request`.
 
 The eve agent in `apps/web/agent` runs this skill for that one request in a Vercel Sandbox.
 Locally (`claude -p "/build-ideas"` from a clean `main`, `pnpm dev:web` on :3000, the Vercel CLI
@@ -28,10 +32,12 @@ the agent, whose tools are bound to its session.
 
 ## Running as the eve agent
 
-- eve checks the repo out (detached, depth 1) before every turn. For an issue build its
-  firewall rule lets `git` fetch and push; `gh` needs the `refresh-github-access` tool, at the start
-  of every turn, after any long step, and on a 401/403. From the second turn on,
-  `git switch kyh/<slug>` first.
+- For an issue, eve checks the repo out (detached, depth 1) before every turn, and its firewall
+  rule lets `git` fetch and push. An idea session has no checkout: clone
+  `https://github.com/kyh/uicapsule` (depth 1) into the workspace first. For an issue or a
+  `repository` idea, `gh` and pushing need the `refresh-github-access` tool, at the start of every
+  turn, after any long step, and on a 401/403; an `account` idea's session is refused it. From the
+  second turn of an issue on, `git switch kyh/<slug>` first.
 - This skill, `build-content` and `cover-video` are loaded with `eve__skill`; the
   `../<skill>/SKILL.md` links below name those skills.
 - Set up the checkout yourself, once per session: `pnpm install --frozen-lockfile`,
@@ -53,7 +59,8 @@ the agent, whose tools are bound to its session.
 ## 1. Read the request
 
 **An idea:** `get-idea` with the id from the opening message. The working name is the
-idea's name, its note is the brief, its files, page and references are the source material.
+idea's name, its note is the brief, its files, page and references are the source material. Its
+`target` picks the branch of §2: `repository` builds as "A PR", `account` as "A user's idea".
 
 **An issue:** `gh issue view <n> --json number,title,body,author,url,labels`, then claim it:
 `gh issue edit <n> --remove-label ready --add-label building`. The title minus `Request:` is the
@@ -69,22 +76,25 @@ must match what was asked for, not a generic cousin.
 Follow `../build-content/SKILL.md` (scaffold with `pnpm new:content <slug>`, build, verify,
 record). Then by source:
 
-### An issue
+### A PR (an issue, or a `repository` idea)
 
 Branch `kyh/<slug>`, open the PR as `build-content` says, with:
 
 - `meta.json` provenance:
   - `inspiredBy`: one `{ label, url }` per reference link and the page it was saved from, when
-    the issue names one. Link the issue first (`{ label: "Request #<n>", url }`), and never a
-    `github.com/user-attachments/…` blob: those are issue-scoped, and the issue link covers them.
-  - `requestedBy`: `{ name, url }` from the issue's **Credit** section;
-    omit it when there is none or it says anonymous. Never fall back to the issue's author.
-- PR body: one line at the top, "Requested in #<n>", for the reviewer, and `Closes #<n>` on its
-  own line before the recordings.
+    the request names one. For an issue, link the issue first (`{ label: "Request #<n>", url }`),
+    and never a `github.com/user-attachments/…` blob: those are issue-scoped, and the issue link
+    covers them. For an idea, never link its file URLs: they are unguessable, not public.
+  - `requestedBy`: for an issue, `{ name, url }` from its **Credit** section; omit it when there
+    is none or it says anonymous. Never fall back to the issue's author. An admin's idea has none.
+- PR body: one line at the top for the reviewer, "Requested in #<n>" with `Closes #<n>` on its
+  own line before the recordings for an issue, or "Built from idea `<id>`: <name>" for an idea.
+  An idea's screenshots go in the body as images (their URLs from `get-idea`), so the reviewer
+  sees what was saved.
 - Three variants with a video each (below), and the cover (§3).
 - End with §5.
 
-#### Variants and PR videos (issues only)
+#### Variants and PR videos (every PR)
 
 Every agent PR carries the request plus two alternatives, each with its own video:
 
@@ -111,7 +121,7 @@ Every agent PR carries the request plus two alternatives, each with its own vide
 - **`keep <variant>`** from the owner: delete the other variants and the `variant` control,
   re-run `pnpm verify`, push, and edit the PR body to keep only that video.
 
-### An idea
+### A user's idea (`account`)
 
 Nothing is committed or pushed, and there is no cover. Build in `content/<slug>` in the sandbox,
 as for a PR, with one variant: the best reading of the idea. Then:
@@ -133,7 +143,7 @@ upload, gallery confirm. Every shortcut it warns about has already cost a take.
 
 ## 4. Done gate — every line must pass before `gh pr create` or `publish-build`
 
-Nothing here is optional. An idea's build runs line 1; the rest check a PR. A request build that fails one of these is not done; fix it
+Nothing here is optional. A user's idea runs line 1; the rest check a PR. A request build that fails one of these is not done; fix it
 or fail it (§5). Print each result in the run log.
 
 ```bash
@@ -168,7 +178,8 @@ must differ and show the climax beat. A lively-but-pointless loop is a failed co
 
 ## 5. Hand off and report
 
-**An idea** that can't be built: `report-build` with the reason.
+**An idea** that can't be built: `report-build` with the reason. A `repository` idea whose PR is
+open: `report-pull-request` with its URL, which marks the idea built.
 
 **An issue:** on success leave `building` on, since the PR's merge closes it. On failure (the
 reference can't be reproduced, or a done-gate line still fails after 2 attempts), run

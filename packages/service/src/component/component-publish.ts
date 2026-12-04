@@ -151,7 +151,13 @@ export const publishBuild = async (
   });
 
   if (input.ideaId !== undefined) {
-    await saveBuild({ builder, ideaId: input.ideaId, componentId: row.id, status: "built" });
+    await saveBuild({
+      builder,
+      componentId: row.id,
+      ideaId: input.ideaId,
+      status: "built",
+      target: "account",
+    });
   }
 
   return await componentView(handle, await ownRecord(publisher, input.slug));

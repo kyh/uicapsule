@@ -10,17 +10,22 @@ export interface IdeaFile {
 }
 
 /**
- * Where an idea is in its build into its owner's account: by the UICapsule agent (`agent`) or
- * the owner's own agent (`owner`).
+ * Where an idea is in its build, by the UICapsule agent (`agent`) or the owner's own agent
+ * (`owner`), and where it goes: into the owner's account, or, for an admin's idea the agent
+ * builds, into a pull request on the repository (`pullRequestUrl` once it is open).
  */
-export type IdeaBuild =
-  | { builder: "agent" | "owner"; status: "building" }
+export type IdeaBuild = { builder: "agent" | "owner"; target: BuildTarget } & (
+  | { status: "building" }
   | {
-      builder: "agent" | "owner";
       component: { name: string; slug: string } | null;
+      pullRequestUrl: string | null;
       status: "built";
     }
-  | { builder: "agent" | "owner"; error: string; status: "failed" };
+  | { error: string; status: "failed" }
+);
+
+/** Where a build goes: the owner's account (every build but one), or a pull request on the repo. */
+export type BuildTarget = "account" | "repository";
 
 /** An idea as its owner and their agent read it. File URLs are public but unguessable. */
 export interface Idea {
@@ -34,14 +39,10 @@ export interface Idea {
   source: { html: string | null; selector: string | null; url: string } | null;
 }
 
-/** Who filed a request issue: both arrive through the same token, so the `admin` label is the only tell. */
-export type IssueFiler = "admin" | "visitor";
-
 /** An open `request` issue on the repo, read back as an idea: how far the UICapsule agent has taken it. */
 export interface RequestIssue {
   createdAt: Date;
   description: string;
-  filedBy: IssueFiler;
   issueUrl: string;
   name: string;
   number: number;
@@ -51,7 +52,7 @@ export interface RequestIssue {
 }
 
 /**
- * Where a saved idea went: a signed-in user's into their account; a visitor's or an admin's
+ * Where a saved idea went: a signed-in account's (the admin's too) into the account; a visitor's
  * into a GitHub issue, which the UICapsule agent builds into the repo once it is labelled `ready`.
  */
 export type SavedIdea =
@@ -59,7 +60,7 @@ export type SavedIdea =
   | { issueUrl: string; savedTo: "github" };
 
 export const ideaContract = {
-  /** Builds one of the account's ideas with the UICapsule agent, into the account. */
+  /** Builds one of the account's ideas with the UICapsule agent: into the account, or, for an admin, into a pull request. */
   build: protectedBase.input(ideaRefSchema).output(type<Idea>()),
   /** Saves an idea whose files are uploaded under the id `prepare` returned. */
   create: publicBase.input(createIdeaSchema).output(type<SavedIdea>()),

@@ -68,7 +68,6 @@ const session = async () => {
     const user = await clientFor(serviceUrl).user.me();
 
     return {
-      admin: user.role === "admin",
       email: user.email,
       state: "signed-in",
     } satisfies Session;

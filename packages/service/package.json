@@ -23,7 +23,7 @@
     "set-role": "dotenv -e ../../.env -- node --conditions=react-server src/set-role.ts",
     "set-role:remote": "dotenv -e ../../.env.production.local -- node --conditions=react-server src/set-role.ts",
     "sign-in-code": "dotenv -e ../../.env -- node --conditions=react-server src/sign-in-code.ts",
-    "test": "TEST_TURSO_DATABASE_URL=file:../../packages/db/test.db TURSO_DATABASE_URL=file:../../packages/db/test.db TURSO_AUTH_TOKEN= node --conditions=react-server --test --test-concurrency=1 'src/**/*.test.ts'",
+    "test": "NEXT_PUBLIC_ASSETS_URL=https://assets.example.com TEST_TURSO_DATABASE_URL=file:../../packages/db/test.db TURSO_DATABASE_URL=file:../../packages/db/test.db TURSO_AUTH_TOKEN= node --conditions=react-server --test --test-concurrency=1 'src/**/*.test.ts'",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -35,7 +35,7 @@
     "@repo/contract": "workspace:^",
     "@repo/db": "workspace:^",
     "@vercel/blob": "^2.9.0",
-    "@vercel/oidc": "^3.8.10",
+    "@vercel/oidc": "^5.0.0",
     "better-auth": "catalog:",
     "drizzle-orm": "catalog:",
     "server-only": "^0.0.1",

@@ -39,7 +39,6 @@ interface CustomCSS extends CSSProperties {
 
 interface CardState {
   index: number;
-  work: Work;
   cur: Pose;
   from: Pose;
   hov: number;
@@ -47,6 +46,13 @@ interface CardState {
   prevZ: number;
   outer: HTMLDivElement | null;
   inner: HTMLDivElement | null;
+}
+
+interface Tuning {
+  cardScale: number;
+  morphDuration: number;
+  morphStagger: number;
+  parallax: number;
 }
 
 interface LoopState {
@@ -60,6 +66,11 @@ interface LoopState {
   morphing: boolean;
   morphMs: number;
   seeded: boolean;
+  cards: CardState[];
+  layout: FmLayout | null;
+  box: { h: number; left: number; top: number; w: number };
+  mode: FormationMode;
+  tuning: Tuning;
   hoverCard: CardState | null;
   lastFocused: CardState | null;
   curTX: number;
@@ -80,38 +91,50 @@ const zeroPose = () => ({
   z: 0,
 });
 
-const createState = () => ({
-  browse: 0,
-  curTX: 0,
-  curTY: 0,
-  cursor: { inside: false, x: 0, y: 0 },
-  hoverCard: null,
-  lastFocused: null,
-  lastTime: 0,
-  lastX: 0,
-  morphMs: 0,
-  morphing: false,
-  onScreen: true,
-  press: null,
-  raf: 0,
-  reduced: false,
-  seeded: false,
-  vel: 0,
-  visible: true,
-});
+const createState = (mode: FormationMode, tuning: Tuning) => {
+  const state: LoopState = {
+    box: { h: 0, left: 0, top: 0, w: 0 },
+    browse: 0,
+    cards: [],
+    curTX: 0,
+    curTY: 0,
+    cursor: { inside: false, x: 0, y: 0 },
+    hoverCard: null,
+    lastFocused: null,
+    lastTime: 0,
+    lastX: 0,
+    layout: null,
+    mode,
+    morphMs: 0,
+    morphing: false,
+    onScreen: true,
+    press: null,
+    raf: 0,
+    reduced: false,
+    seeded: false,
+    tuning,
+    vel: 0,
+    visible: true,
+  };
 
-const makeCards = (works: Work[]) =>
-  works.map((work, index) => ({
+  return state;
+};
+
+const makeCards = (
+  count: number,
+  outers: readonly (HTMLDivElement | null)[],
+  inners: readonly (HTMLDivElement | null)[],
+) =>
+  Array.from({ length: count }, (_, index) => ({
     cur: zeroPose(),
     from: zeroPose(),
     hov: 0,
     index,
-    inner: null,
-    outer: null,
+    inner: inners[index] ?? null,
+    outer: outers[index] ?? null,
     prevZ: 0,
     swap: 0,
-    work,
-  }));
+  })) satisfies CardState[];
 
 const applyCardSizes = (cards: CardState[], L: FmLayout) => {
   for (const card of cards) {
@@ -130,7 +153,90 @@ const applyCardSizes = (cards: CardState[], L: FmLayout) => {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+const counterText = (index: number, total: number) => `${pad(index + 1)} — ${pad(total)}`;
+
 const isDragging = (s: LoopState) => s.press?.committed === true;
+
+const hoverHit = (st: LoopState, px: number, py: number) => {
+  const { box } = st;
+
+  const inRect = (el: HTMLDivElement) => {
+    const r = el.getBoundingClientRect();
+    const l = r.left - box.left;
+    const t = r.top - box.top;
+
+    return px >= l && px <= l + r.width && py >= t && py <= t + r.height;
+  };
+
+  const stickyCard = st.hoverCard;
+
+  if (stickyCard && stickyCard.cur.o >= 0.5 && stickyCard.outer && inRect(stickyCard.outer)) {
+    return stickyCard;
+  }
+
+  let best: CardState | null = null;
+  let bestZ = -Infinity;
+
+  for (const card of st.cards) {
+    if (card.cur.o < 0.5) {
+      continue;
+    }
+
+    const el = card.outer;
+
+    if (!el) {
+      continue;
+    }
+
+    if (inRect(el) && card.cur.z > bestZ) {
+      bestZ = card.cur.z;
+      best = card;
+    }
+  }
+
+  return best;
+};
+
+const renderStatic = (
+  st: LoopState,
+  parallaxEl: HTMLDivElement | null,
+  counterEl: HTMLSpanElement | null,
+) => {
+  const L = st.layout;
+
+  if (!L) {
+    return;
+  }
+
+  let focused: CardState | null = null;
+  let best = Infinity;
+
+  for (const card of st.cards) {
+    const p = poseFor(st.mode, card.index, L, 0);
+    copyPose(card.cur, p);
+
+    if (card.outer) {
+      card.outer.style.transform = poseTransform(p);
+      card.outer.style.opacity = String(p.o);
+    }
+
+    card.inner?.style.setProperty("--hv", "0");
+    const score = focusScore(p);
+
+    if (score < best) {
+      best = score;
+      focused = card;
+    }
+  }
+
+  if (parallaxEl) {
+    parallaxEl.style.transform = "";
+  }
+
+  if (counterEl && focused) {
+    counterEl.textContent = counterText(focused.index, st.cards.length);
+  }
+};
 
 export interface FormationProps {
   works: Work[];
@@ -170,140 +276,41 @@ export const Formation = ({
   const rootRef = useRef<HTMLElement | null>(null);
   const parallaxRef = useRef<HTMLDivElement | null>(null);
   const counterRef = useRef<HTMLSpanElement | null>(null);
-
-  const sRef = useRef<LoopState | null>(null);
-
-  sRef.current ??= createState();
-
-  const S = sRef.current;
-
-  const worksRef = useRef<Work[] | null>(null);
-  const cardsRef = useRef<CardState[]>([]);
-
-  if (worksRef.current !== works) {
-    worksRef.current = works;
-    cardsRef.current = makeCards(works);
-  }
-
-  const cards = cardsRef.current;
-  const n = cards.length;
-
-  const layoutRef = useRef<FmLayout | null>(null);
-  const boxRef = useRef({ h: 0, left: 0, top: 0, w: 0 });
-  const modeRef = useRef<FormationMode>("flat");
-  const firstMode = useRef(true);
-
-  const renderStaticRef = useRef<(() => void) | null>(null);
-  const tuningRef = useRef({ cardScale, morphDuration, morphStagger, parallax });
-
-  const hoverHit = (px: number, py: number) => {
-    const box = boxRef.current;
-
-    const inRect = (el: HTMLDivElement) => {
-      const r = el.getBoundingClientRect();
-      const l = r.left - box.left;
-      const t = r.top - box.top;
-
-      return px >= l && px <= l + r.width && py >= t && py <= t + r.height;
-    };
-
-    const stickyCard = S.hoverCard;
-
-    if (stickyCard && stickyCard.cur.o >= 0.5 && stickyCard.outer && inRect(stickyCard.outer)) {
-      return stickyCard;
-    }
-
-    let best: CardState | null = null;
-    let bestZ = -Infinity;
-
-    for (const card of cards) {
-      if (card.cur.o < 0.5) {
-        continue;
-      }
-
-      const el = card.outer;
-
-      if (!el) {
-        continue;
-      }
-
-      if (inRect(el) && card.cur.z > bestZ) {
-        bestZ = card.cur.z;
-        best = card;
-      }
-    }
-
-    return best;
-  };
-
-  const renderStatic = () => {
-    const L = layoutRef.current;
-
-    if (!L) {
-      return;
-    }
-
-    const m = modeRef.current;
-    let focused: CardState | null = null;
-    let best = Infinity;
-
-    for (const card of cards) {
-      const p = poseFor(m, card.index, L, 0);
-      copyPose(card.cur, p);
-
-      if (card.outer) {
-        card.outer.style.transform = poseTransform(p);
-        card.outer.style.opacity = String(p.o);
-      }
-
-      card.inner?.style.setProperty("--hv", "0");
-      const score = focusScore(p);
-
-      if (score < best) {
-        best = score;
-        focused = card;
-      }
-    }
-
-    if (parallaxRef.current) {
-      parallaxRef.current.style.transform = "";
-    }
-
-    if (counterRef.current && focused) {
-      counterRef.current.textContent = `${pad(focused.index + 1)} — ${pad(n)}`;
-    }
-  };
+  const outersRef = useRef<(HTMLDivElement | null)[]>([]);
+  const innersRef = useRef<(HTMLDivElement | null)[]>([]);
+  const stateRef = useRef(createState(mode, { cardScale, morphDuration, morphStagger, parallax }));
 
   const onPointerDown = (e: ReactPointerEvent<HTMLElement>) => {
-    if (S.press) {
+    const st = stateRef.current;
+
+    if (st.press) {
       return;
     }
 
-    const box = boxRef.current;
-    const lx = e.clientX - box.left;
-    const ly = e.clientY - box.top;
-    S.cursor.x = lx;
-    S.cursor.y = ly;
-    S.cursor.inside = true;
-    S.lastX = lx;
-    S.press = { committed: false, id: e.pointerId, x: lx, y: ly };
+    const lx = e.clientX - st.box.left;
+    const ly = e.clientY - st.box.top;
+    st.cursor.x = lx;
+    st.cursor.y = ly;
+    st.cursor.inside = true;
+    st.lastX = lx;
+    st.press = { committed: false, id: e.pointerId, x: lx, y: ly };
   };
 
   const onPointerMove = (e: ReactPointerEvent<HTMLElement>) => {
-    const { press } = S;
+    const st = stateRef.current;
+    const { press } = st;
 
     if (press && press.id !== e.pointerId) {
       return;
     }
 
-    const box = boxRef.current;
-    const lx = e.clientX - box.left;
-    const ly = e.clientY - box.top;
-    S.cursor.x = lx;
-    S.cursor.y = ly;
-    S.cursor.inside = true;
+    const lx = e.clientX - st.box.left;
+    const ly = e.clientY - st.box.top;
+    st.cursor.x = lx;
+    st.cursor.y = ly;
+    st.cursor.inside = true;
 
-    if (press && !S.morphing) {
+    if (press && !st.morphing) {
       if (!press.committed) {
         const dist = Math.hypot(lx - press.x, ly - press.y);
 
@@ -321,18 +328,19 @@ export const Formation = ({
       }
 
       if (press.committed) {
-        const gain = modeRef.current === "flat" || modeRef.current === "ring" ? 1.4 : 1;
-        const d = (lx - S.lastX) * gain;
-        S.browse += d;
-        S.vel = d;
+        const gain = st.mode === "flat" || st.mode === "ring" ? 1.4 : 1;
+        const d = (lx - st.lastX) * gain;
+        st.browse += d;
+        st.vel = d;
       }
     }
 
-    S.lastX = lx;
+    st.lastX = lx;
   };
 
   const endPress = (e: ReactPointerEvent<HTMLElement>) => {
-    const { press } = S;
+    const st = stateRef.current;
+    const { press } = st;
 
     if (!press || press.id !== e.pointerId) {
       return;
@@ -344,26 +352,27 @@ export const Formation = ({
       root.releasePointerCapture(press.id);
     }
 
-    S.press = null;
+    st.press = null;
   };
 
   const onPointerLeave = () => {
-    if (S.press && !S.press.committed) {
-      S.press = null;
+    const st = stateRef.current;
+
+    if (st.press && !st.press.committed) {
+      st.press = null;
     }
 
-    if (isDragging(S)) {
+    if (isDragging(st)) {
       return;
     }
 
-    S.cursor.inside = false;
-    S.hoverCard = null;
+    st.cursor.inside = false;
+    st.hoverCard = null;
   };
 
   useEffect(() => {
-    renderStaticRef.current = renderStatic;
-    tuningRef.current = { cardScale, morphDuration, morphStagger, parallax };
-  });
+    stateRef.current.tuning = { cardScale, morphDuration, morphStagger, parallax };
+  }, [cardScale, morphDuration, morphStagger, parallax]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -372,11 +381,15 @@ export const Formation = ({
       return noop;
     }
 
-    const st = S;
-
+    const st = stateRef.current;
+    const n = works.length;
+    const cards = makeCards(n, outersRef.current, innersRef.current);
+    st.cards = cards;
+    st.hoverCard = null;
+    st.lastFocused = null;
     st.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const box = boxRef.current;
+    const { box } = st;
 
     const measure = () => {
       const r = root.getBoundingClientRect();
@@ -401,8 +414,8 @@ export const Formation = ({
         return;
       }
 
-      const L = getLayout(box.w, box.h, n, tuningRef.current.cardScale);
-      layoutRef.current = L;
+      const L = getLayout(box.w, box.h, n, st.tuning.cardScale);
+      st.layout = L;
 
       if (!st.cursor.inside) {
         st.cursor.x = box.w / 2;
@@ -412,7 +425,7 @@ export const Formation = ({
       applyCardSizes(cards, L);
 
       if (st.reduced) {
-        renderStatic();
+        renderStatic(st, parallaxRef.current, counterRef.current);
       }
     };
 
@@ -438,7 +451,7 @@ export const Formation = ({
         st.lastFocused = focused;
 
         if (counterRef.current) {
-          counterRef.current.textContent = `${pad(focused.index + 1)} — ${pad(n)}`;
+          counterRef.current.textContent = counterText(focused.index, n);
         }
       }
     };
@@ -449,7 +462,7 @@ export const Formation = ({
       if (st.morphing) {
         st.morphMs += dt;
         let allDone = true;
-        const { morphDuration: dur, morphStagger: stagger } = tuningRef.current;
+        const { morphDuration: dur, morphStagger: stagger } = st.tuning;
 
         for (const card of cards) {
           const p = clamp((st.morphMs - (stagger * card.index) / staggerDenom) / dur, 0, 1);
@@ -513,7 +526,7 @@ export const Formation = ({
     };
 
     const frame = (now: number) => {
-      const L = layoutRef.current;
+      const L = st.layout;
 
       if (!L) {
         st.raf = requestAnimationFrame(frame);
@@ -523,7 +536,7 @@ export const Formation = ({
 
       const dt = Math.min(50, now - (st.lastTime || now));
       st.lastTime = now;
-      const mode2 = modeRef.current;
+      const mode2 = st.mode;
       const dragging = isDragging(st);
 
       const rr = root.getBoundingClientRect();
@@ -533,7 +546,7 @@ export const Formation = ({
       if (dragging || st.morphing) {
         st.hoverCard = null;
       } else if (st.cursor.inside) {
-        st.hoverCard = hoverHit(st.cursor.x, st.cursor.y);
+        st.hoverCard = hoverHit(st, st.cursor.x, st.cursor.y);
       }
 
       root.style.cursor = dragging ? "grabbing" : "grab";
@@ -547,7 +560,7 @@ export const Formation = ({
         }
       }
 
-      const lean = tuningRef.current.parallax;
+      const lean = st.tuning.parallax;
       const ty = (st.cursor.x / L.W - 0.5) * lean;
       const tx = (0.5 - st.cursor.y / L.H) * lean;
       st.curTX += (tx - st.curTX) * 0.06;
@@ -646,7 +659,7 @@ export const Formation = ({
         return;
       }
 
-      const gain = modeRef.current === "flat" || modeRef.current === "ring" ? 0.6 : 0.8;
+      const gain = st.mode === "flat" || st.mode === "ring" ? 0.6 : 0.8;
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       const impulse = -delta * gain;
       st.browse += impulse;
@@ -659,7 +672,45 @@ export const Formation = ({
       start();
     }
 
+    const inners = cards.map((c) => c.inner).filter((el): el is HTMLDivElement => el !== null);
+    let cancelled = false;
+    let tween: gsap.core.Tween | null = null;
+
+    if (st.reduced) {
+      gsap.set(inners, { filter: "none", opacity: 1, scale: 1, yPercent: 0 });
+    } else if (inners.length) {
+      gsap.set(inners, {
+        filter: "blur(10px)",
+        opacity: 0,
+        scale: 0.7,
+        yPercent: 8,
+      });
+
+      const playWhenReady = async () => {
+        await document.fonts.ready;
+
+        if (cancelled) {
+          return;
+        }
+
+        tween = gsap.to(inners, {
+          delay: 0.1,
+          duration: 1,
+          ease: "power4.out",
+          filter: "blur(0px)",
+          opacity: 1,
+          scale: 1,
+          stagger: { each: 0.035, from: "edges" },
+          yPercent: 0,
+        });
+      };
+
+      void playWhenReady();
+    }
+
     return () => {
+      cancelled = true;
+      tween?.kill();
       stop();
       io.disconnect();
       ro.disconnect();
@@ -667,112 +718,59 @@ export const Formation = ({
       window.removeEventListener("resize", relayout);
       root.removeEventListener("wheel", onWheel);
       st.seeded = false;
-      firstMode.current = true;
+      st.morphing = false;
       box.w = 0;
       box.h = 0;
     };
-    // oxlint-disable-next-line react/rule-suppression -- the component reads its engine refs during render by design; letting the compiler in surfaces ~20 refs/immutability errors that need a state-model rewrite, not a deps fix
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cards, n, S]);
-
-  useEffect(() => {
-    const inners = cards.map((c) => c.inner).filter((el): el is HTMLDivElement => el !== null);
-
-    if (!inners.length) {
-      return noop;
-    }
-
-    if (S.reduced) {
-      gsap.set(inners, { filter: "none", opacity: 1, scale: 1, yPercent: 0 });
-
-      return noop;
-    }
-
-    gsap.set(inners, {
-      filter: "blur(10px)",
-      opacity: 0,
-      scale: 0.7,
-      yPercent: 8,
-    });
-    let cancelled = false;
-    let tween: gsap.core.Tween | null = null;
-
-    const play = () => {
-      if (cancelled) {
-        return;
-      }
-
-      tween = gsap.to(inners, {
-        delay: 0.1,
-        duration: 1,
-        ease: "power4.out",
-        filter: "blur(0px)",
-        opacity: 1,
-        scale: 1,
-        stagger: { each: 0.035, from: "edges" },
-        yPercent: 0,
-      });
-    };
-
-    const playWhenReady = async () => {
-      await document.fonts.ready;
-      play();
-    };
-
-    void playWhenReady();
-
-    return () => {
-      cancelled = true;
-      tween?.kill();
-    };
-  }, [cards, S]);
+  }, [works]);
 
   useEffect(() => {
     if (showCounter) {
-      S.lastFocused = null;
+      stateRef.current.lastFocused = null;
     }
-  }, [showCounter, S]);
+  }, [showCounter]);
 
   useEffect(() => {
-    const box = boxRef.current;
+    const st = stateRef.current;
+    const { box } = st;
 
     if (box.w < 1 || box.h < 1) {
       return;
     }
 
-    const L = getLayout(box.w, box.h, n, cardScale);
-    layoutRef.current = L;
-    applyCardSizes(cards, L);
+    const L = getLayout(box.w, box.h, st.cards.length, cardScale);
+    st.layout = L;
+    applyCardSizes(st.cards, L);
 
-    if (S.reduced) {
-      renderStaticRef.current?.();
+    if (st.reduced) {
+      renderStatic(st, parallaxRef.current, counterRef.current);
     }
-  }, [cardScale, cards, n, S]);
+  }, [cardScale]);
 
   useEffect(() => {
-    modeRef.current = mode;
+    const st = stateRef.current;
 
-    if (firstMode.current) {
-      firstMode.current = false;
+    if (st.mode === mode) {
+      return;
+    }
+
+    st.mode = mode;
+
+    if (st.reduced) {
+      renderStatic(st, parallaxRef.current, counterRef.current);
 
       return;
     }
 
-    if (S.reduced) {
-      renderStaticRef.current?.();
-
-      return;
-    }
-
-    for (const card of cards) {
+    for (const card of st.cards) {
       copyPose(card.from, card.cur);
     }
 
-    S.browse = 0;
-    S.vel = 0;
-    S.morphing = true;
-    S.morphMs = 0;
-  }, [mode, cards, S]);
+    st.browse = 0;
+    st.vel = 0;
+    st.morphing = true;
+    st.morphMs = 0;
+  }, [mode]);
 
   const stageStyle: CustomCSS = {
     "--fm-fg": "#fafafa",
@@ -802,21 +800,21 @@ export const Formation = ({
           className="absolute inset-0"
           style={{ transformStyle: "preserve-3d" }}
         >
-          {cards.map((card) => (
+          {works.map((work, index) => (
             <div
-              key={card.index}
+              key={index}
               ref={(el) => {
-                card.outer = el;
+                outersRef.current[index] = el;
               }}
               // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the card is a composite of DOM children that <img> cannot hold; role="img" deliberately presents it as one labelled picture
               role="img"
-              aria-label={card.work.title}
+              aria-label={work.title}
               className="absolute left-1/2 top-1/2"
               style={{ opacity: 0, transformStyle: "preserve-3d" }}
             >
               <div
                 ref={(el) => {
-                  card.inner = el;
+                  innersRef.current[index] = el;
                 }}
                 className="absolute inset-0 overflow-hidden"
                 style={{
@@ -835,7 +833,7 @@ export const Formation = ({
                   <div
                     className="absolute inset-0"
                     style={{
-                      backgroundImage: `url(${card.work.image})`,
+                      backgroundImage: `url(${work.image})`,
                       backgroundPosition: "center",
                       backgroundSize: "cover",
                       borderRadius: cornerRadius,
@@ -865,7 +863,7 @@ export const Formation = ({
               opacity: 0.5,
             }}
           >
-            {`01 — ${pad(n)}`}
+            {counterText(0, works.length)}
           </span>
         </footer>
       ) : null}
