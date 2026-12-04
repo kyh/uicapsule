@@ -53,6 +53,11 @@ export const renderLlmsTxt = (components: ContentComponentSummary[]) => {
         label: "Browser extension",
         text: "how to install the extension that saves components from any page to your account",
       },
+      {
+        href: "/request",
+        label: "Request a component",
+        text: "pitch an interaction you want built into the gallery",
+      },
       { href: "/contact", label: "Contact", text: "email and GitHub issues" },
       {
         href: "/privacy",

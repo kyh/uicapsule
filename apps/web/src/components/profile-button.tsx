@@ -155,7 +155,7 @@ const ProfileMenuItems = ({ user, onSignOut }: { user?: SessionUser; onSignOut: 
       {user?.username === undefined || user.username === null || user.username === "" ? null : (
         <ProfileLink href={profilePath(user.username)}>
           <InboxIcon aria-hidden="true" className={menuItemIconClassName} />
-          Your components
+          Your profile
         </ProfileLink>
       )}
       {user ? (

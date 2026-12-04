@@ -156,7 +156,11 @@ export const aboutPage: ProsePage = {
     },
     {
       kind: "paragraph",
-      text: "UICapsule grew out of that collection. What started as a private stash is now open source. Every component installs with a single shadcn command, and agents can find them through the MCP server, which also serves skills that help them build better UI.",
+      text: "UICapsule grew out of that collection. What started as a private stash is now open source. Every component, and each of the [design systems](/?element=design-systems), installs with a single shadcn command, and agents can find them through the [MCP server](/install/mcp), which also serves skills that help them build better UI.",
+    },
+    {
+      kind: "paragraph",
+      text: "Sign in and it's yours to add to: publish your own components to a profile, and save interactions you spot on the web as ideas with the [browser extension](/install/extension), for your agent or ours to build.",
     },
     {
       kind: "paragraph",
@@ -1265,8 +1269,8 @@ export const extensionGuide: InstallGuide = {
       title: "Pin it",
     },
     {
-      text: "On any page, press `⌥⇧R` (`Alt+Shift+R` on Windows and Linux), select what you want built and file it.",
-      title: "Request something",
+      text: "On any page, press `⌥⇧R` (`Alt+Shift+R` on Windows and Linux), select what you want built and press **Save**.",
+      title: "Save an idea",
     },
   ],
   title: "Browser extension",

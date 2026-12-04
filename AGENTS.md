@@ -20,7 +20,7 @@ Liveness: `curl -s -o /dev/null -w '%{http_code}' localhost:3000/` → `200`.
 
 ## Login
 
-**There is no seeded user.** Auth exists and works, but nothing in the gallery is gated by it (`/ideas`, `/settings`, `/admin` and the account procedures are, see Decisions). Sign-in is an emailed six-digit code, never a password (better-auth's `emailOTP`: five minutes, three tries), and the same call signs a new address up, so it is idempotent. `pnpm sign-in-code [email]` mints a code straight into the database (`getAuth().api.createVerificationOTP`, default `dev@uicapsule.local`), so nothing needs an inbox:
+**There is no seeded user.** Auth exists and works, but nothing in the gallery is gated by it (`/settings`, `/admin`, a profile's owner view and the account procedures are, see Decisions). Sign-in is an emailed six-digit code, never a password (better-auth's `emailOTP`: five minutes, three tries), and the same call signs a new address up, so it is idempotent. `pnpm sign-in-code [email]` mints a code straight into the database (`getAuth().api.createVerificationOTP`, default `dev@uicapsule.local`), so nothing needs an inbox:
 
 ```sh
 curl -s -i -X POST localhost:3000/api/auth/sign-in/email-otp \
@@ -154,7 +154,7 @@ Clients type against `ContractClient` / `RouterInputs` / `RouterOutputs` and imp
 
 ## Decisions (do not re-litigate)
 
-- **auth + oRPC are kept.** oRPC serves `idea.*`, called by the `/request` form, `/ideas` and the browser extension (with `user.me`), `component.*`, called by `/ideas` and `pnpm publish:component`, `user.*`, called by `/settings`, and `admin.*`, called by `/admin`. Make them correct; don't propose deleting them.
+- **auth + oRPC are kept.** oRPC serves `idea.*`, called by the `/request` form, the Ideas tab on `/u/<username>` and the browser extension (with `user.me`), `component.*`, called by `/u/<username>` and `pnpm publish:component`, `user.*`, called by `/settings`, and `admin.*`, called by `/admin`. Make them correct; don't propose deleting them.
 - **Where an idea goes depends on who saves it, and where it builds on who builds it.** One client flow (`idea.prepare` → `PUT` → `idea.create`) everywhere; the server routes it. Every signed-in account's idea, the admin's included, is kept in the account (the database). The UICapsule agent builds a user's into their account (Blob, never the repo) and an admin's into a pull request on the repo (`idea_build.target`). Only a visitor's is filed as a `request` issue on the repo (its files copied into GitHub's attachment store, the Blob uploads deleted), and the `ready` label builds it into a PR. Gallery components live only in the repo: there is no featuring of user components.
 - **Assets live in the `uicapsule-assets` Vercel Blob store.** Covers, illustrations, share stills and the home og video resolve against `NEXT_PUBLIC_ASSETS_URL`; `meta.json`, `cover-media.json` and `home-media.json` store bucket keys, never URLs. Nothing media goes in `apps/web/public`.
 - **Vercel builds on every push, deliberately. Do not add build-skipping.** Both Vercel's "Skip unaffected projects" and an Ignored Build Step / `turbo-ignore` are disabled on the project. Every skip mechanism decides "affected" from the _workspace dependency graph_, and `apps/web` intentionally never depends on `content/*` by name, so they classify every content-only commit as unaffected and silently cancel the deploy. Builds run ~44s, so skipping saves little. If this repo ever gains a second Vercel project, revisit; until then, always build.
@@ -186,7 +186,7 @@ pnpm -F @repo/db push:check   # Fail unless a second push would change nothing
 pnpm sign-in-code     # Print a fresh sign-in code for dev@uicapsule.local (or the email given)
 pnpm set-role <email> admin  # Make an account the admin (:remote for production)
 pnpm delete-account <email>  # Delete an account by email request (users self-serve in /settings; :remote for production)
-pnpm publish:component <dir> --slug <s> --name <n>  # Build <dir>/preview.tsx to the plain-ESM contract and publish it (UICAPSULE_TOKEN, UICAPSULE_URL; --username once; --out to only build)
+pnpm publish:component <dir> --slug <s> --name <n>  # Build <dir>/preview.tsx to the plain-ESM contract and publish it (UICAPSULE_TOKEN, UICAPSULE_URL; --username once; --idea <id> marks an idea built; --out to only build)
 
 pnpm new:content <slug>  # Scaffold content/<slug> (--design-system for the template)
 pnpm check:content    # Fail if any content/<slug> is not a loadable component
