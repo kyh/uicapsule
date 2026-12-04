@@ -18,7 +18,10 @@ plain CSS scoped under `.uic-inspector` so it works in a shadow root or the web 
 exports, no barrel), shared with the web app: Capture (Inspect: hover highlights, click snaps, drag
 draws a box, handles move or resize it; Visible area) and Annotate (Select, Arrow, Pen, Text, with
 undo), then the host's action: Save here, Copy prompt in the web app's preview frames. There is
-no close button; Escape steps back, then closes. Save hides the bar's chrome, screenshots the selection grown to fit the annotations, then
+no close button; Escape steps back, then closes. Both hosts get the bar's state and keys from
+`useCaptureBar` (`@repo/inspector/use-capture-bar`): the selection, the tool and the last annotate
+tool are one reducer (`capture-state.ts`, with tests), so a change to how the bar behaves is made
+once, there, and each host supplies only its action and when its keys are live. Save hides the bar's chrome, screenshots the selection grown to fit the annotations, then
 a save dialog over the page, then a toast. The background crops `captureVisibleTab` to the box; files cross to it as base64
 (`lib/encoding.ts`) and it saves an idea (`idea.prepare` → `PUT` → `idea.create`) with
 `source` (page URL, element selector, scrubbed HTML). Selector and HTML exist only for a snapped,

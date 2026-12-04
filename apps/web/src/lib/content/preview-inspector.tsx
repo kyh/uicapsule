@@ -1,14 +1,9 @@
-import { useEffect, useEffectEvent, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Copy } from "lucide-react";
 import { AnnotationLayer } from "@repo/inspector/annotation-layer";
-import type { AnnotationTool } from "@repo/inspector/annotation-layer";
 import type { Annotation } from "@repo/inspector/annotations";
 import { strokeBounds } from "@repo/inspector/annotations";
-import { barCommand } from "@repo/inspector/bar-keys";
-import type { BarCommand } from "@repo/inspector/bar-keys";
 import { CaptureBar } from "@repo/inspector/capture-bar";
-import type { BarTool } from "@repo/inspector/capture-bar";
 import { labelFor, selectorFor } from "@repo/inspector/element";
 import { ElementPicker } from "@repo/inspector/element-picker";
 import type { Point, Rect } from "@repo/inspector/geometry";
@@ -17,6 +12,7 @@ import { selectionBox } from "@repo/inspector/selection";
 import type { Selection } from "@repo/inspector/selection";
 import { inspectorCss } from "@repo/inspector/styles";
 import { isTyping, useAnnotations } from "@repo/inspector/use-annotations";
+import { useCaptureBar } from "@repo/inspector/use-capture-bar";
 
 import { mcpInspectPrompt } from "../agent/inspect-prompt.ts";
 import type { InspectPick } from "../agent/inspect-prompt.ts";
@@ -140,20 +136,9 @@ const describeMarks = (annotations: Annotation[]) =>
   });
 
 const PreviewInspector = ({ name, onClose, onCopied, siteUrl, slug }: InspectorOptions) => {
-  const [selection, setSelection] = useState<Selection | null>(null);
-  const [tool, setTool] = useState<BarTool>("inspect");
-  const [lastAnnotate, setLastAnnotate] = useState<AnnotationTool>("select");
   const annotations = useAnnotations(true);
 
-  const chooseTool = (next: BarTool) => {
-    setTool(next);
-
-    if (next !== "inspect") {
-      setLastAnnotate(next);
-    }
-  };
-
-  const copyPrompt = async () => {
+  const copyPrompt = async (selection: Selection | null) => {
     const pick = {
       marks: describeMarks(annotations.annotations),
       selection: describeSelection(selection ?? { kind: "visible" }),
@@ -167,113 +152,41 @@ const PreviewInspector = ({ name, onClose, onCopied, siteUrl, slug }: InspectorO
     }
   };
 
-  const inspect = () => {
-    if (selection?.kind === "visible") {
-      setSelection(null);
-    }
-
-    chooseTool("inspect");
-  };
-
-  const back = () => {
-    if (annotations.selectedId !== null) {
-      annotations.setSelectedId(null);
-    } else if (selection === null) {
-      onClose();
-    } else {
-      setSelection(null);
-      chooseTool("inspect");
-    }
-  };
-
-  const run = (command: BarCommand) => {
-    switch (command.kind) {
-      case "back": {
-        back();
-        break;
-      }
-
-      case "inspect": {
-        inspect();
-        break;
-      }
-
-      case "submit": {
-        void copyPrompt();
-        break;
-      }
-
-      case "visible": {
-        setSelection({ kind: "visible" });
-        chooseTool("inspect");
-        break;
-      }
-
-      case "tool": {
-        chooseTool(command.tool === "last-annotate" ? lastAnnotate : command.tool);
-        break;
-      }
-
-      default: {
-        break;
-      }
-    }
-  };
-
-  const onKey = useEffectEvent((event: KeyboardEvent) => {
-    const command = typingInInspector(event) ? null : barCommand(event);
-
-    if (command) {
-      event.preventDefault();
-      event.stopPropagation();
-      run(command);
-    }
+  const capture = useCaptureBar({
+    annotations,
+    ignoreKey: typingInInspector,
+    keys: true,
+    onClose,
+    onSubmit: (selection) => {
+      void copyPrompt(selection);
+    },
   });
-
-  useEffect(() => {
-    const listener = (event: KeyboardEvent) => {
-      onKey(event);
-    };
-
-    window.addEventListener("keydown", listener, { capture: true });
-
-    return () => {
-      window.removeEventListener("keydown", listener, { capture: true });
-    };
-  }, []);
 
   return (
     <Inspector>
       <ElementPicker
-        active={tool === "inspect"}
+        active={capture.tool === "inspect"}
         hint={
           <>
             Click an element or drag an area. <kbd>Esc</kbd> to close.
           </>
         }
         labelFor={labelFor}
-        selection={selection}
-        onSelect={setSelection}
+        {...capture.picker}
       />
-      <AnnotationLayer state={annotations} tool={tool === "inspect" ? null : tool} />
+      <AnnotationLayer
+        state={annotations}
+        tool={capture.tool === "inspect" ? null : capture.tool}
+      />
       <CaptureBar
         action={{
           icon: <Copy />,
           label: "Copy prompt",
           onPress: () => {
-            void copyPrompt();
+            void copyPrompt(capture.selection);
           },
         }}
-        tool={tool}
-        visible={selection?.kind === "visible"}
-        onGroup={(group) => {
-          chooseTool(group === "capture" ? "inspect" : lastAnnotate);
-        }}
-        onInspect={inspect}
-        onTool={chooseTool}
-        onVisible={() => {
-          setSelection({ kind: "visible" });
-        }}
+        {...capture.bar}
       />
     </Inspector>
   );

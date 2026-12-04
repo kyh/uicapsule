@@ -15,7 +15,8 @@
     "./inspector-root": "./src/inspector-root.tsx",
     "./selection": "./src/selection.ts",
     "./styles": "./src/styles.ts",
-    "./use-annotations": "./src/use-annotations.ts"
+    "./use-annotations": "./src/use-annotations.ts",
+    "./use-capture-bar": "./src/use-capture-bar.ts"
   },
   "scripts": {
     "clean": "git clean -xdf .cache .turbo node_modules",
