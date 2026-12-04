@@ -42,7 +42,7 @@ const fixtureFiles: [string, string][] = [
     JSON.stringify({
       addedAt: "2026-01-02",
       description: "Remote.",
-      iframeUrl: "https://example.com/preview",
+      iframeUrl: "https://covid-19.kyh.io",
       name: "Remote",
       sourceUrl: "https://example.com/source",
       tags,
@@ -105,7 +105,7 @@ test("indexes loadable metadata without reading component source", async () => {
       {
         addedAt: "2026-01-02",
         description: "Remote.",
-        iframeUrl: "https://example.com/preview",
+        iframeUrl: "https://covid-19.kyh.io",
         name: "Remote",
         slug: "remote",
         sourceUrl: "https://example.com/source",

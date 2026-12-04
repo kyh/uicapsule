@@ -14,6 +14,15 @@ const coverKeySchema = z.string().regex(/^[a-z0-9-]+\/[\w.-]+\.(?:mp4|webm|png|j
   message: "cover must be a bucket key like <slug>/<slug>.mp4",
 });
 
+// WARNING: the site frames these hosts, so adding one is a reviewed edit here, never a meta.json field.
+const REMOTE_FRAME_HOSTS: ReadonlySet<string> = new Set(["covid-19.kyh.io"]);
+
+const iframeUrlSchema = z
+  .url({ protocol: /^https$/u })
+  .refine((url) => REMOTE_FRAME_HOSTS.has(new URL(url).hostname), {
+    message: `iframeUrl host must be one of: ${[...REMOTE_FRAME_HOSTS].join(", ")}`,
+  });
+
 const linkedPersonSchema = z.object({
   avatarUrl: z.url().optional(),
   name: z.string().min(1),
@@ -38,7 +47,7 @@ export const contentMetaSchema = z.discriminatedUnion("type", [
   z.object({ ...metadataFields, type: z.literal("local").default("local") }),
   z.object({
     ...metadataFields,
-    iframeUrl: z.string().min(1),
+    iframeUrl: iframeUrlSchema,
     sourceUrl: z.string().min(1),
     type: z.literal("remote"),
   }),

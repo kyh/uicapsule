@@ -161,7 +161,12 @@ Clients type against `ContractClient` / `RouterInputs` / `RouterOutputs` and imp
 - **`turbo.json` declares `globalDependencies: ["content/**", "skills/**", ".claude/skills/**"]`. Do not remove any.** Same root cause: `apps/web` reads `content/*` (and `/mcp` the served skills) from the filesystem and never imports them, so they are absent from turbo's build-input graph. Without the line a content-only commit is a `FULL TURBO` cache hit that serves the _previous_ build, which hides content edits and, when a content source file was deleted or renamed, fails the Vercel deploy with `ENOENT` on the stale file in the cached Next.js trace.
 - **The root `build` task declares `"dependsOn": ["^build"]`. Do not remove it.** Of web's dependencies only `@repo/mcp-app` has a build script, so the chain otherwise runs nothing; it exists for the hash. Turbo hashes a task from its own files plus the hashes of the tasks it depends on, never from its workspace dependencies' files, and `@repo/db` reaches `apps/web` only through `@repo/service`. Web's own `^build` reaches one hop; the root one makes `@repo/service#build` depend on `@repo/db#build`, which is what puts `packages/db` in web's build hash. Don't list `@repo/db` in `apps/web` to fix that instead: nothing there imports it.
 - **`dev`/`dev:web` use `turbo run`, not `turbo watch`. Keep it.** `next dev` and the Vite preview server watch their own files. Under `turbo watch`, `globalDependencies` (`content/**`) restarts both on every content edit, which kills preview hot-swaps and blanks frames mid-edit.
-- Settled audit findings that should not be re-raised live in the pinned issue #84.
+- **Settled audit findings. Do not re-raise.**
+  - The `[slug]` routes are not a path traversal: a slug reaches the filesystem only after it matches `readContentIndex`'s own directory listing.
+  - `content/*` packages are standalone on purpose; the registry ships each one alone. Do not extract shared helpers across them.
+  - `shadcn` is a runtime dependency of `packages/ui` (`theme.css` imports `shadcn/tailwind.css`). Do not move it to devDependencies.
+  - Lint hits that are the right code: react-three-fiber mutating materials and typed arrays inside `useFrame` (allocating per frame is the real bug), WebGL's `gl.useProgram` read as a hook, and effect deps added on purpose as re-run triggers. Suppress with a reason; do not rewrite.
+  - `set-state-in-effect` in components that drive a timer, GSAP or camera sequence and seed its start state: untangling them moves animation timing, so it waits for visual-regression coverage.
 
 ## Commands
 

@@ -26,7 +26,6 @@
     "class-variance-authority": "^0.7.1",
     "cmdk": "^1.1.1",
     "cn": "catalog:",
-    "date-fns": "^4.4.0",
     "hast-util-to-jsx-runtime": "^2.3.7",
     "lucide-react": "catalog:",
     "motion": "catalog:",
@@ -44,7 +43,6 @@
     "typescript": "catalog:"
   },
   "peerDependencies": {
-    "react": "catalog:",
-    "zod": "catalog:"
+    "react": "catalog:"
   }
 }
