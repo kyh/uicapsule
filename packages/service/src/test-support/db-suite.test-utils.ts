@@ -2,6 +2,8 @@ import { after, beforeEach } from "node:test";
 import { createClient } from "@libsql/client";
 import { getDb } from "@repo/db/drizzle-client";
 import * as schemaAuth from "@repo/db/drizzle-schema-auth";
+import * as schemaComponent from "@repo/db/drizzle-schema-component";
+import * as schemaIdea from "@repo/db/drizzle-schema-idea";
 import { drizzle } from "drizzle-orm/libsql";
 import { reset } from "drizzle-seed";
 
@@ -23,7 +25,7 @@ if (process.env.TURSO_DATABASE_URL !== testDatabaseUrl) {
 }
 
 /**
- * Call once in a database suite: every test starts from empty tables, and the suite closes its
+ * Call once in a database suite: every test starts from empty tables (all of them), and the suite closes its
  * connections. The reset runs on a connection opened from TEST_TURSO_DATABASE_URL itself, so it
  * can empty no other database.
  */
@@ -32,7 +34,7 @@ export const resetDatabaseBeforeEach = () => {
   const testDb = drizzle({ client });
 
   beforeEach(async () => {
-    await reset(testDb, schemaAuth);
+    await reset(testDb, { ...schemaAuth, ...schemaComponent, ...schemaIdea });
   });
 
   after(() => {

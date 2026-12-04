@@ -11,8 +11,7 @@ import { ORPCError, os } from "@orpc/server";
 import { galleryHtml } from "@repo/mcp-app";
 import { AUTH_ISSUER, MCP_RESOURCE } from "@repo/service/auth";
 import type { Publisher } from "@repo/service/component/component-publish";
-import { findPublisher } from "@repo/service/component/component-store";
-import { allowsApp } from "@repo/service/user/account-store";
+import { accountForApp } from "@repo/service/user/account-service";
 import { track } from "@vercel/analytics/server";
 import { after } from "next/server";
 import { z } from "zod";
@@ -37,8 +36,7 @@ import { contentElements, contentStyles } from "#/lib/content/content-categories
 import { getAllContent, getRepoSkills, getShadcnRegistryItem } from "#/lib/content/content-data.ts";
 import { siteConfig } from "#/lib/site-config.ts";
 
-import { IDEA_TOOL_NAMES, ideaTools } from "./idea-tools.ts";
-import { PUBLISH_TOOL_NAMES, publishTools } from "./publish-tools.ts";
+import { accountTools, callsAccountTool } from "./account-tools.ts";
 
 const tagSlugs = [...contentElements, ...contentStyles].map((filter) => filter.slug);
 const slugList = (filters: { slug: string }[]) => filters.map((filter) => filter.slug).join(", ");
@@ -189,8 +187,7 @@ const createServer = async (publisher: Publisher | null) => {
   );
 
   await registrar.register(server);
-  await new McpRegistrar(publishTools(publisher)).register(server);
-  await new McpRegistrar(ideaTools(publisher)).register(server);
+  await new McpRegistrar(accountTools(publisher)).register(server);
   await registerSkills(server);
   registerGallery(server);
 
@@ -206,10 +203,9 @@ const signedIn = createMcpProtectedRequestHandler(
   async (request, claims) => {
     const token = tokenClaims.safeParse(claims);
 
-    const publisher =
-      token.success && (await allowsApp(token.data.sub, token.data.azp))
-        ? await findPublisher(token.data.sub)
-        : undefined;
+    const publisher = token.success
+      ? await accountForApp(token.data.sub, token.data.azp)
+      : undefined;
 
     if (!publisher) {
       return Response.json(
@@ -221,26 +217,6 @@ const signedIn = createMcpProtectedRequestHandler(
     return await createMcpHandler(async () => await createServer(publisher)).fetch(request);
   },
 );
-
-const accountCall = z.object({
-  method: z.literal("tools/call"),
-  params: z.object({ name: z.enum([...PUBLISH_TOOL_NAMES, ...IDEA_TOOL_NAMES]) }),
-});
-
-const callsAccountTool = async (request: Request) => {
-  if (request.method !== "POST") {
-    return false;
-  }
-
-  const body: unknown = await request
-    .clone()
-    .json()
-    .catch(() => null);
-
-  return (Array.isArray(body) ? body : [body]).some(
-    (message) => accountCall.safeParse(message).success,
-  );
-};
 
 const serve = async (request: Request) =>
   originValidationResponse(request, [new URL(request.url).hostname]) ??

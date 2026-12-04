@@ -16,6 +16,7 @@ import { findOwnIdea, saveBuild } from "../idea/idea-store.ts";
 import { assetsUrl, deletePrefix } from "../storage/blob.ts";
 import { signedUploadUrl } from "../storage/upload.ts";
 import {
+  claimUsername,
   countComponents,
   deleteOwnComponent,
   findOwnComponent,
@@ -84,9 +85,35 @@ const ownRecord = async (publisher: Publisher, slug: string) => {
   return record;
 };
 
-/** Starts a build: checks the account may publish the slug, and names the build's public URL. */
-export const startBuild = async (publisher: Publisher, slug: string) => {
-  requireHandle(publisher.username);
+const withUsername = async (publisher: Publisher, username: string | undefined) => {
+  if (
+    (publisher.username !== undefined &&
+      publisher.username !== null &&
+      publisher.username !== "") ||
+    username === undefined ||
+    username === ""
+  ) {
+    return publisher;
+  }
+
+  const claimed = await claimUsername(publisher.id, username);
+
+  if (claimed === undefined || claimed === "") {
+    throw new ORPCError("CONFLICT", {
+      message: `The username ${username} is taken. Pick another.`,
+    });
+  }
+
+  return { ...publisher, username: claimed };
+};
+
+/**
+ * Starts a build: checks the account may publish the slug, and names the build's public URL. An
+ * account with no username yet claims `username` first, since every URL it publishes names one.
+ */
+export const startBuild = async (publisher: Publisher, slug: string, username?: string) => {
+  const claimed = await withUsername(publisher, username);
+  requireHandle(claimed.username);
   await assertQuota(publisher.id, slug);
   const build = newComponentBuild();
 

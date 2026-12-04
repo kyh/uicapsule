@@ -9,6 +9,7 @@
     "./admin/admin-schema": "./src/admin/admin-schema.ts",
     "./idea/idea-contract": "./src/idea/idea-contract.ts",
     "./idea/idea-schema": "./src/idea/idea-schema.ts",
+    "./idea/save-idea": "./src/idea/save-idea.ts",
     "./component/component-contract": "./src/component/component-contract.ts",
     "./component/component-schema": "./src/component/component-schema.ts",
     "./user/user-contract": "./src/user/user-contract.ts",

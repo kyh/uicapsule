@@ -11,10 +11,9 @@
     "./github/github-upload": "./src/github/github-upload.ts",
     "./storage/upload": "./src/storage/upload.ts",
     "./component/component-publish": "./src/component/component-publish.ts",
-    "./component/component-store": "./src/component/component-store.ts",
     "./component/preview-key": "./src/component/preview-key.ts",
     "./component/component-showcase": "./src/component/component-showcase.ts",
-    "./user/account-store": "./src/user/account-store.ts"
+    "./user/account-service": "./src/user/account-service.ts"
   },
   "scripts": {
     "clean": "git clean -xdf .cache .turbo node_modules",

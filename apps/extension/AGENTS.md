@@ -23,7 +23,7 @@ no close button; Escape steps back, then closes. Both hosts get the bar's state 
 tool are one reducer (`capture-state.ts`, with tests), so a change to how the bar behaves is made
 once, there, and each host supplies only its action and when its keys are live. Save hides the bar's chrome, screenshots the selection grown to fit the annotations, then
 a save dialog over the page, then a toast. The background crops `captureVisibleTab` to the box; files cross to it as base64
-(`lib/encoding.ts`) and it saves an idea (`idea.prepare` → `PUT` → `idea.create`) with
+(`lib/encoding.ts`) and it saves an idea with `saveIdea` (`idea.prepare` → `PUT` → `idea.create`) with
 `source` (page URL, element selector, scrubbed HTML). Selector and HTML exist only for a snapped,
 unadjusted box. The extension has no auth of its own: its oRPC calls send `credentials: "include"`,
 so the session cookie from signing in on the site rides along (Chrome treats a request to a host the

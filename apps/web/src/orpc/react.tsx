@@ -51,7 +51,7 @@ const link = new RPCLink({
   url: "/api/orpc",
 });
 
-const client: ContractClient = createORPCClient(link);
+export const client: ContractClient = createORPCClient(link);
 
 export const orpc = createTanstackQueryUtils(client);
 

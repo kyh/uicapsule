@@ -1,7 +1,8 @@
 import { ORPCError } from "@orpc/client";
 import { ideaExtension, ideaFieldsSchema } from "@repo/contract/idea/idea-schema";
+import { saveIdea } from "@repo/contract/idea/save-idea";
 
-import { clientFor, putFile } from "#/lib/api.ts";
+import { clientFor } from "#/lib/api.ts";
 import { cropScreenshot, downloadVideo } from "#/lib/capture.ts";
 import { decodeFile, encodeBlob } from "#/lib/encoding.ts";
 import { clampToViewport } from "@repo/inspector/geometry";
@@ -116,25 +117,7 @@ const save = async (request: Extract<WorkerRequest, { type: "save" }>) => {
   const files = request.files.map((file, index) => namedFile(file, index));
 
   try {
-    const { id, uploads } = await client.idea.prepare({
-      files: files.map((file) => ({ name: file.name, size: file.size })),
-    });
-
-    await Promise.all(
-      uploads.map(async (upload) => {
-        const file = files.find((candidate) => candidate.name === upload.name);
-
-        if (file) {
-          await putFile(upload.url, file);
-        }
-      }),
-    );
-
-    const saved = await client.idea.create({
-      ...parsed.data,
-      files: files.map((file) => file.name),
-      id,
-    });
+    const { id, saved } = await saveIdea({ ...parsed.data, files }, { client });
 
     return { id, ok: true, savedTo: saved.savedTo } satisfies SaveResult;
   } catch (error) {
