@@ -2,18 +2,15 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ArrowUp } from "lucide-react";
 import { AnnotationLayer, marksBox } from "@repo/inspector/annotation-layer";
-import type { AnnotationTool } from "@repo/inspector/annotation-layer";
-import { barCommand } from "@repo/inspector/bar-keys";
-import type { BarCommand } from "@repo/inspector/bar-keys";
 import { CaptureBar } from "@repo/inspector/capture-bar";
-import type { BarTool } from "@repo/inspector/capture-bar";
 import { labelFor } from "@repo/inspector/element";
 import { ElementPicker } from "@repo/inspector/element-picker";
 import { Inspector } from "@repo/inspector/inspector-root";
 import { unionRect } from "@repo/inspector/geometry";
 import { selectionBox, visiblePart } from "@repo/inspector/selection";
 import type { Selection } from "@repo/inspector/selection";
-import { isTyping, useAnnotations } from "@repo/inspector/use-annotations";
+import { useAnnotations } from "@repo/inspector/use-annotations";
+import { useCaptureBar } from "@repo/inspector/use-capture-bar";
 
 import { decodeFile } from "../encoding.ts";
 import type { Encoded, OverlayStart, Session } from "../messages.ts";
@@ -103,9 +100,6 @@ const shotRect = (selection: Selection, marks: Element | null) => {
  * the selection with its annotations, then a toast. Closing before saving keeps nothing.
  */
 export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: OverlayStart }) => {
-  const [selection, setSelection] = useState<Selection | null>(() => initialSelection(start));
-  const [tool, setTool] = useState<BarTool>("inspect");
-  const [lastAnnotate, setLastAnnotate] = useState<AnnotationTool>("select");
   const [phase, setPhase] = useState<Phase>({ kind: "editing" });
   const [toast, setToast] = useState<ToastData | null>(null);
   const generation = useRef(0);
@@ -113,19 +107,21 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
   const editing = phase.kind === "editing";
   const annotations = useAnnotations(editing);
 
+  const capture = useCaptureBar({
+    annotations,
+    initialSelection: () => initialSelection(start),
+    keys: editing,
+    onClose,
+    onSubmit: (selection) => {
+      void request(selection);
+    },
+  });
+
   const updateFiling = (patch: Partial<Filing>) => {
     setPhase((current) => (current.kind === "dialog" ? { ...current, ...patch } : current));
   };
 
-  const chooseTool = (next: BarTool) => {
-    setTool(next);
-
-    if (next !== "inspect") {
-      setLastAnnotate(next);
-    }
-  };
-
-  const request = async () => {
+  const request = async (selection: Selection | null) => {
     const target = selection ?? ({ kind: "visible" } satisfies Selection);
     const rect = shotRect(target, marks.current);
 
@@ -284,100 +280,24 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
     );
   };
 
-  const inspect = () => {
-    if (selection?.kind === "visible") {
-      setSelection(null);
-    }
-
-    chooseTool("inspect");
-  };
-
-  const back = () => {
-    if (annotations.selectedId !== null) {
-      annotations.setSelectedId(null);
-    } else if (selection === null) {
-      onClose();
-    } else {
-      setSelection(null);
-      chooseTool("inspect");
-    }
-  };
-
-  const run = (command: BarCommand) => {
-    switch (command.kind) {
-      case "back": {
-        back();
-        break;
-      }
-
-      case "inspect": {
-        inspect();
-        break;
-      }
-
-      case "submit": {
-        void request();
-        break;
-      }
-
-      case "visible": {
-        setSelection({ kind: "visible" });
-        chooseTool("inspect");
-        break;
-      }
-
-      case "tool": {
-        chooseTool(command.tool === "last-annotate" ? lastAnnotate : command.tool);
-        break;
-      }
-
-      default: {
-        break;
-      }
-    }
-  };
-
-  const onKey = useEffectEvent((event: KeyboardEvent) => {
-    const command = editing && !isTyping(event) ? barCommand(event) : null;
-
-    if (command) {
-      event.preventDefault();
-      event.stopPropagation();
-      run(command);
-    }
-  });
-
-  useEffect(() => {
-    const listener = (event: KeyboardEvent) => {
-      onKey(event);
-    };
-
-    window.addEventListener("keydown", listener, { capture: true });
-
-    return () => {
-      window.removeEventListener("keydown", listener, { capture: true });
-    };
-  }, []);
-
   return (
     <Inspector capturing={phase.kind === "capturing"}>
       {phase.kind === "done" ? null : (
         <>
           <ElementPicker
-            active={editing && tool === "inspect"}
+            active={editing && capture.tool === "inspect"}
             hint={
               <>
                 Click an element or drag an area. <kbd>Esc</kbd> to close.
               </>
             }
             labelFor={labelFor}
-            selection={selection}
-            onSelect={setSelection}
+            {...capture.picker}
           />
           <AnnotationLayer
             ref={marks}
             state={annotations}
-            tool={editing && tool !== "inspect" ? tool : null}
+            tool={editing && capture.tool !== "inspect" ? capture.tool : null}
           />
         </>
       )}
@@ -387,19 +307,10 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
             icon: <ArrowUp />,
             label: "Save",
             onPress: () => {
-              void request();
+              void request(capture.selection);
             },
           }}
-          tool={tool}
-          visible={selection?.kind === "visible"}
-          onGroup={(group) => {
-            chooseTool(group === "capture" ? "inspect" : lastAnnotate);
-          }}
-          onInspect={inspect}
-          onTool={chooseTool}
-          onVisible={() => {
-            setSelection({ kind: "visible" });
-          }}
+          {...capture.bar}
         />
       ) : null}
       {phase.kind === "dialog" ? (

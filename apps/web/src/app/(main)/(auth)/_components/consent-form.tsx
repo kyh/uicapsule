@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@repo/ui/components/button";
 import { FieldError } from "@repo/ui/components/field";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { authClient } from "#/lib/auth-client.ts";
@@ -16,43 +16,41 @@ export const ConsentForm = () => {
   const params = useSearchParams();
   const clientId = params.get("client_id") ?? "";
   const { data: session } = authClient.useSession();
-  const [clientName, setClientName] = useState<string | null>(null);
-  const [pending, setPending] = useState<"allow" | "deny" | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!clientId) {
-      return;
-    }
+  const { data: clientName } = useQuery({
+    enabled: clientId !== "",
+    queryFn: async () => {
+      const { data } = await authClient.oauth2.publicClient({ query: { client_id: clientId } });
 
-    const load = async () => {
-      try {
-        const { data } = await authClient.oauth2.publicClient({ query: { client_id: clientId } });
-        setClientName(clientSchema.safeParse(data).data?.client_name ?? null);
-      } catch {
-        setClientName(null);
+      return clientSchema.safeParse(data).data?.client_name ?? null;
+    },
+    queryKey: ["oauth-client", clientId],
+    retry: false,
+  });
+
+  const answer = useMutation({
+    mutationFn: async (choice: "allow" | "deny") => {
+      const result = await authClient.oauth2
+        .consent({ accept: choice === "allow" })
+        .catch(() => null);
+
+      const next = continuationSchema.safeParse(result?.data);
+
+      if (!next.success) {
+        throw new Error(
+          result?.error?.message ?? "Unable to answer. Start the sign-in again from the app.",
+        );
       }
-    };
 
-    void load();
-  }, [clientId]);
+      return next.data.url;
+    },
+    onSuccess: (url) => {
+      window.location.assign(url);
+    },
+  });
 
-  const answer = async (accept: boolean) => {
-    setPending(accept ? "allow" : "deny");
-    setError(null);
-
-    const result = await authClient.oauth2.consent({ accept }).catch(() => null);
-    const next = continuationSchema.safeParse(result?.data);
-
-    if (next.success) {
-      window.location.assign(next.data.url);
-
-      return;
-    }
-
-    setPending(null);
-    setError(result?.error?.message ?? "Unable to answer. Start the sign-in again from the app.");
-  };
+  const answering = answer.isPending || answer.isSuccess;
+  const error = answer.error?.message;
 
   const app = clientName ?? "An app";
 
@@ -70,23 +68,23 @@ export const ConsentForm = () => {
           and list the ones you have published. It cannot read your email address.
         </p>
       </div>
-      <FieldError errors={error !== null && error !== "" ? [{ message: error }] : undefined} />
+      <FieldError errors={error === undefined || error === "" ? undefined : [{ message: error }]} />
       <div className="grid grid-cols-2 gap-2">
         <Button
           variant="outline"
-          loading={pending === "deny"}
-          disabled={pending !== null}
+          loading={answering && answer.variables === "deny"}
+          disabled={answering}
           onClick={() => {
-            void answer(false);
+            answer.mutate("deny");
           }}
         >
           Deny
         </Button>
         <Button
-          loading={pending === "allow"}
-          disabled={pending !== null}
+          loading={answering && answer.variables === "allow"}
+          disabled={answering}
           onClick={() => {
-            void answer(true);
+            answer.mutate("allow");
           }}
         >
           Allow

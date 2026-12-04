@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useReducer, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   ArrowLeftIcon,
@@ -31,6 +31,7 @@ import { PREVIEW_WIDTH, PreviewStage } from "./preview-stage.tsx";
 import { PropsPanel } from "./props-panel.tsx";
 import { ToolbarButton } from "./toolbar-button.tsx";
 import { useLiveProps } from "./use-live-props.ts";
+import { initialWorkspace, reduceWorkspace } from "./workspace-state.ts";
 
 const CodeDock = dynamic(async () => {
   const mod = await import("./code-dock.tsx");
@@ -117,11 +118,10 @@ export const ComponentWorkspace = ({ initialSlug, feed }: ComponentWorkspaceProp
   const [codeMounted, setCodeMounted] = useState(layout.code.open);
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
   const [dragging, setDragging] = useState(false);
-  const [activeSlug, setActiveSlug] = useState(initialSlug);
+  const [workspace, dispatch] = useReducer(reduceWorkspace, initialSlug, initialWorkspace);
   const [prevInitialSlug, setPrevInitialSlug] = useState(initialSlug);
-  const [inspect, setInspect] = useState(false);
-  const [widths, setWidths] = useState<Record<string, number>>({});
   const [mobileInfoOpen, setMobileInfoOpen] = useState(false);
+  const { inspect, widths } = workspace;
 
   if (layout.code.open && !codeMounted) {
     setCodeMounted(true);
@@ -129,14 +129,14 @@ export const ComponentWorkspace = ({ initialSlug, feed }: ComponentWorkspaceProp
 
   if (prevInitialSlug !== initialSlug) {
     setPrevInitialSlug(initialSlug);
-    setActiveSlug(initialSlug);
+    dispatch({ slug: initialSlug, type: "select" });
   }
 
   const ordered = useMemo(() => orderComponents(feed), [feed]);
 
   const activeIndex = Math.max(
     0,
-    ordered.findIndex((c) => c.slug === activeSlug),
+    ordered.findIndex((c) => c.slug === workspace.slug),
   );
 
   const active = ordered[activeIndex];
@@ -151,8 +151,7 @@ export const ComponentWorkspace = ({ initialSlug, feed }: ComponentWorkspaceProp
   } = useLiveProps(frameSlug(active));
 
   const select = useCallback((slug: string) => {
-    setActiveSlug(slug);
-    setInspect(false);
+    dispatch({ slug, type: "select" });
 
     const path = `/ui/${slug}`;
 
@@ -172,7 +171,7 @@ export const ComponentWorkspace = ({ initialSlug, feed }: ComponentWorkspaceProp
       const slug = slugFromPath(window.location.pathname);
 
       if (slug !== undefined && slug !== "") {
-        setActiveSlug(slug);
+        dispatch({ slug, type: "select" });
       }
     };
 
@@ -208,15 +207,12 @@ export const ComponentWorkspace = ({ initialSlug, feed }: ComponentWorkspaceProp
   }, [activeIndex, ordered, select]);
 
   const endInspect = useCallback(() => {
-    setInspect(false);
+    dispatch({ type: "end-inspect" });
   }, []);
 
-  const onWidthChange = useCallback(
-    (width: number) => {
-      setWidths((previous) => ({ ...previous, [activeSlug]: width }));
-    },
-    [activeSlug],
-  );
+  const onWidthChange = useCallback((width: number) => {
+    dispatch({ type: "resize", width });
+  }, []);
 
   if (!active) {
     return null;
@@ -410,7 +406,7 @@ export const ComponentWorkspace = ({ initialSlug, feed }: ComponentWorkspaceProp
                       on={inspect}
                       disabled={active.type === "remote"}
                       onToggle={() => {
-                        setInspect((on) => !on);
+                        dispatch({ type: "toggle-inspect" });
                       }}
                     />
                     <CodeToggle

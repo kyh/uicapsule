@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 import { motion, MotionConfig, useReducedMotion } from "motion/react";
 
 import { cn } from "cn";
@@ -35,6 +35,38 @@ const SANITIZE = {
 } satisfies Record<"numeric" | "alphanumeric", RegExp>;
 
 type VerifyState = "idle" | "success" | "error";
+
+interface Entry {
+  readonly state: VerifyState;
+  readonly value: string;
+}
+
+type EntryEvent =
+  | { readonly type: "input"; readonly value: string }
+  | { readonly type: "settle"; readonly ok: boolean }
+  | { readonly type: "clear" };
+
+const reduceEntry = (entry: Entry, event: EntryEvent) => {
+  switch (event.type) {
+    case "input": {
+      return entry.state === "idle" ? { ...entry, value: event.value } : entry;
+    }
+
+    case "settle": {
+      return entry.state === "idle"
+        ? ({ ...entry, state: event.ok ? "success" : "error" } satisfies Entry)
+        : entry;
+    }
+
+    case "clear": {
+      return { state: "idle", value: "" } satisfies Entry;
+    }
+
+    default: {
+      return entry;
+    }
+  }
+};
 
 const LIVE_MESSAGE: Record<VerifyState, string> = {
   error: "Wrong code, the field will clear. Try again.",
@@ -136,10 +168,14 @@ const OTPInput = ({
     return normalizeValue ? normalizeValue(stripped) : stripped;
   };
 
-  const [value, setValue] = useState(() => sanitize(defaultValue));
+  const [{ state, value }, dispatch] = useReducer(
+    reduceEntry,
+    defaultValue,
+    (initial) => ({ state: "idle", value: sanitize(initial) }) satisfies Entry,
+  );
+
   const [sel, setSel] = useState({ end: 0, start: 0 });
   const [focused, setFocused] = useState(false);
-  const [state, setState] = useState<VerifyState>("idle");
 
   const inputRef = useRef<HTMLInputElement>(null);
   const settleTimerRef = useRef<number>(0);
@@ -162,7 +198,7 @@ const OTPInput = ({
   };
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setValue(sanitize(event.target.value));
+    dispatch({ type: "input", value: sanitize(event.target.value) });
   };
 
   const handleMouseDown = (event: React.MouseEvent) => {
@@ -182,17 +218,16 @@ const OTPInput = ({
   });
 
   const settle = useEffectEvent((result: boolean | string, candidate: string) => {
-    if (result === false) {
-      setState("error");
+    dispatch({ ok: result !== false, type: "settle" });
 
+    if (result === false) {
       const clearDelay =
         reducedMotion === true
           ? 400
           : SHAKE_TRANSITION.duration * 1000 + length * STAGGER_S * 1000 + 260;
 
       settleTimerRef.current = window.setTimeout(() => {
-        setValue("");
-        setState("idle");
+        dispatch({ type: "clear" });
         const el = inputRef.current;
 
         if (el && document.activeElement === el) {
@@ -203,7 +238,6 @@ const OTPInput = ({
         }
       }, clearDelay);
     } else {
-      setState("success");
       const successDelay = reducedMotion === true ? 0 : length * FILL_S * 1000 + 500;
       settleTimerRef.current = window.setTimeout(
         () => onSuccess?.(result === true ? candidate : result),

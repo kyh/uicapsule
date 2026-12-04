@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 import type { MouseEvent, ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -18,6 +18,9 @@ import { cn } from "cn";
 import { contentElements, contentStyles, tagLabel } from "#/lib/content/content-categories.ts";
 import type { ContentFilter } from "#/lib/content/content-categories.ts";
 import type { SearchEntry } from "#/lib/content/content-data.ts";
+
+import { closedSearch, reduceSearch } from "./search-state.ts";
+import type { SearchView } from "./search-state.ts";
 
 const SEARCH_RESULT_LIMIT = 12;
 const TRENDING_LIMIT = 8;
@@ -77,12 +80,11 @@ const AnimateHeight = ({ children }: { children: ReactNode }) => (
 );
 
 export const SearchButton = ({ searchEntries }: { searchEntries: SearchEntry[] }) => {
-  type SearchView = "trending" | FacetKind;
-
   const router = useRouter();
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const [activeView, setActiveView] = useState<SearchView>("trending");
+  const [search, dispatch] = useReducer(reduceSearch, closedSearch);
+  const searchOpen = search.status === "open";
+  const query = search.status === "open" ? search.query : "";
+  const activeView = search.status === "open" ? search.view : "trending";
 
   const tagCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -98,25 +100,15 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchEntry[] }
 
   const trending = useMemo(() => searchEntries.slice(0, TRENDING_LIMIT), [searchEntries]);
 
-  const resetSearch = useCallback(() => {
-    setActiveView("trending");
-    setQuery("");
+  const changeSearchOpen = useCallback((open: boolean) => {
+    dispatch({ type: open ? "open" : "close" });
   }, []);
-
-  const changeSearchOpen = useCallback(
-    (open: boolean) => {
-      setSearchOpen(open);
-      resetSearch();
-    },
-    [resetSearch],
-  );
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
-        setSearchOpen((open) => !open);
-        resetSearch();
+        dispatch({ type: "toggle" });
       }
     };
 
@@ -125,7 +117,7 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchEntry[] }
     return () => {
       document.removeEventListener("keydown", down);
     };
-  }, [resetSearch]);
+  }, []);
 
   const facetSuggestions = useMemo(
     () =>
@@ -312,7 +304,9 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchEntry[] }
               <CommandInputBare
                 autoFocus
                 value={query}
-                onValueChange={setQuery}
+                onValueChange={(value) => {
+                  dispatch({ query: value, type: "type" });
+                }}
                 placeholder="Components, sources, styles or keywords..."
                 className="h-full text-base"
               />
@@ -340,7 +334,7 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchEntry[] }
                           activeView === view.id ? "bg-muted" : "hover:bg-muted/50",
                         )}
                         onClick={() => {
-                          setActiveView(view.id);
+                          dispatch({ type: "browse", view: view.id });
                         }}
                       >
                         <view.icon className="text-muted-foreground size-3.5" aria-hidden="true" />
@@ -359,7 +353,7 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchEntry[] }
                           activeView === view.id ? "bg-muted" : "hover:bg-muted/50",
                         )}
                         onClick={() => {
-                          setActiveView(view.id);
+                          dispatch({ type: "browse", view: view.id });
                         }}
                       >
                         <view.icon className="text-muted-foreground size-4" aria-hidden="true" />

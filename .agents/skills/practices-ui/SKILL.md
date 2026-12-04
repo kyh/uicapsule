@@ -1,6 +1,6 @@
 ---
 name: practices-ui
-description: How this repo does UI and the public docs each convention follows (Tailwind, shadcn and motion). Use before adding or changing shared components, components.json or the global styles in packages/ui, so the change follows the current upstream guide.
+description: How this repo does UI and the public docs each convention follows (Tailwind, shadcn, motion and component state). Use before adding or changing shared components, components.json or the global styles in packages/ui, so the change follows the current upstream guide.
 ---
 
 # UI practices
@@ -16,6 +16,7 @@ How this repo does it, and the public guide each choice follows. Each row is a c
 | Components live in one shared package in the shadcn monorepo layout, added with the shadcn CLI. Each workspace has a `components.json` with the same `style`, `iconLibrary` and `baseColor`; the app's routes primitives to `@repo/ui`. | `packages/ui/components.json`, `apps/web/components.json` | [shadcn: monorepo](https://ui.shadcn.com/docs/monorepo) |
 | `components.json` aliases are import paths that resolve. Components import `cn` from the `cn` package; `lib/utils.ts` re-exports it, and `aliases.utils` points there. Inside a workspace the aliases are its `package.json` `imports` (`#/components`, `#/lib`, …; no tsconfig `paths`), so generated imports keep the file extension; `apps/web`'s `ui` and `utils` point at `@repo/ui`'s `exports`. | `packages/ui/components.json`, `apps/web/components.json`, `packages/ui/src/lib/utils.ts` | [shadcn: manual installation](https://ui.shadcn.com/docs/installation/manual), [shadcn: package imports](https://ui.shadcn.com/docs/package-imports) |
 | Dark mode is class-driven through `@custom-variant dark`. | `packages/ui/src/styles/theme.css` | [Tailwind: dark mode](https://tailwindcss.com/docs/dark-mode) |
+| State that moves through modes (a drag versus a text edit, the inspect bar's tool and selection, a code being checked) is one `useReducer` over a discriminated union, so contradictory flags can't exist. The reducer is pure, in a `.ts` beside the component (`*-state.ts`), with a `node:test` file that pins its transitions. Flags that change independently stay `useState`; a server call uses react-query's `useMutation` or `useQuery`, whose status is already that machine. | `packages/inspector/src/capture-state.ts`, `apps/web/src/app/(main)/(content)/_components/workspace-state.ts` | [React: extracting state logic into a reducer](https://react.dev/learn/extracting-state-logic-into-a-reducer), [React: avoid contradictions in state](https://react.dev/learn/choosing-the-state-structure#avoid-contradictions-in-state), [TanStack Query: mutations](https://tanstack.com/query/latest/docs/framework/react/guides/mutations) |
 | Reduced motion is honoured by one global `prefers-reduced-motion` rule that collapses durations, so end events still fire. | `packages/ui/src/styles/theme.css` | [MDN: prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion) |
 
 ## Known gap

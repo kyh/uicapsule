@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 
 import type { AnnotationTool } from "./annotation-layer.tsx";
 import { toolKey } from "./bar-keys.ts";
+import type { BarTool } from "./capture-state.ts";
 import {
   BarDivider,
   InspectBar,
@@ -22,8 +23,7 @@ import {
 } from "./inspect-bar.tsx";
 import type { SwitchOption } from "./inspect-bar.tsx";
 
-/** The bar's tools: one picks what to capture, the rest draw on top of it. */
-export type BarTool = "inspect" | AnnotationTool;
+export type { BarTool } from "./capture-state.ts";
 
 /** What the bar's last button does with the selection: request it, copy a prompt for it. */
 export interface BarAction {

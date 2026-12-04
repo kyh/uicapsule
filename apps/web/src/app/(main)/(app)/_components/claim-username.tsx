@@ -3,35 +3,31 @@
 import { useState } from "react";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
+import { useMutation } from "@tanstack/react-query";
 
 import { authClient } from "#/lib/auth-client.ts";
 
 /** Claims the account's username, which its components' addresses carry and which never changes. */
 export const ClaimUsername = ({ onClaimed }: { onClaimed: () => void }) => {
   const [username, setUsername] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
 
-  const claim = async () => {
-    setPending(true);
-    const result = await authClient.updateUser({ username });
-    setPending(false);
+  const claim = useMutation({
+    mutationFn: async (name: string) => {
+      const { error } = await authClient.updateUser({ username: name });
 
-    if (result.error) {
-      setError(result.error.message ?? "That username isn't available.");
-
-      return;
-    }
-
-    onClaimed();
-  };
+      if (error) {
+        throw new Error(error.message ?? "That username isn't available.");
+      }
+    },
+    onSuccess: onClaimed,
+  });
 
   return (
     <form
       className="flex flex-col gap-3 rounded-lg border p-5"
       onSubmit={(event) => {
         event.preventDefault();
-        void claim();
+        claim.mutate(username);
       }}
     >
       <p className="text-sm">
@@ -48,11 +44,13 @@ export const ClaimUsername = ({ onClaimed }: { onClaimed: () => void }) => {
             setUsername(event.currentTarget.value.toLowerCase());
           }}
         />
-        <Button type="submit" loading={pending} disabled={username === ""}>
+        <Button type="submit" loading={claim.isPending} disabled={username === ""}>
           Claim
         </Button>
       </div>
-      {error === null ? null : <p className="text-destructive text-xs">{error}</p>}
+      {claim.error === null ? null : (
+        <p className="text-destructive text-xs">{claim.error.message}</p>
+      )}
     </form>
   );
 };
