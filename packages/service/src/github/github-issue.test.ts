@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { z } from "zod";
+import type { z } from "zod";
 
 import { ideaFieldsSchema } from "@repo/contract/idea/idea-schema";
 
@@ -12,16 +12,10 @@ import {
   markRequestReady,
   parseIssueBody,
 } from "./github-issue.ts";
-import type { IssueFiler } from "@repo/contract/idea/idea-contract";
 
-const requestOf = (
-  input: z.input<typeof ideaFieldsSchema>,
-  attachments: string[] = [],
-  filedBy: IssueFiler = "visitor",
-) => ({
+const requestOf = (input: z.input<typeof ideaFieldsSchema>, attachments: string[] = []) => ({
   ...ideaFieldsSchema.parse(input),
   attachments,
-  filedBy,
 });
 
 const request = requestOf(
@@ -140,25 +134,6 @@ test("a request without a capture keeps the form footer and no capture section",
   assert.match(body, /_Filed from the request form on uicapsule\.com\._$/u);
 });
 
-test("an admin's request carries the admin label", async () => {
-  let labels: unknown;
-  const labelsSchema = z.object({ labels: z.array(z.string()) });
-
-  await createRequestIssue(
-    { ...request, filedBy: "admin" },
-    {
-      send: async (input, init) => {
-        ({ labels } = labelsSchema.parse(await new Request(input, init).json()));
-
-        return Response.json({ html_url: "https://github.com/kyh/uicapsule/issues/8", number: 8 });
-      },
-      token: "test-token",
-    },
-  );
-
-  assert.deepEqual(labels, ["request", "admin"]);
-});
-
 test("reads back the note, page, and first file a body was built with", () => {
   const body = buildIssueBody(
     requestOf(
@@ -191,7 +166,7 @@ const listedIssue = (number: number, labels: string[], extra = {}) => ({
   ...extra,
 });
 
-test("lists open request issues with who filed them and how far along they are, skipping pull requests", async () => {
+test("lists open request issues with how far along they are, skipping pull requests", async () => {
   let received: Request | undefined;
 
   const issues = await listRequestIssues({
@@ -200,7 +175,7 @@ test("lists open request issues with who filed them and how far along they are, 
 
       return await Promise.resolve(
         Response.json([
-          listedIssue(3, ["request", "admin", "ready"]),
+          listedIssue(3, ["request", "ready"]),
           listedIssue(2, ["request", "building"]),
           listedIssue(1, ["request"], { pull_request: {} }),
         ]),
@@ -214,10 +189,10 @@ test("lists open request issues with who filed them and how far along they are, 
   assert.equal(url.searchParams.get("labels"), "request");
   assert.equal(url.searchParams.get("state"), "open");
   assert.deepEqual(
-    issues.map(({ filedBy, name, number, status }) => ({ filedBy, name, number, status })),
+    issues.map(({ name, number, status }) => ({ name, number, status })),
     [
-      { filedBy: "admin", name: "Shutter", number: 3, status: "ready" },
-      { filedBy: "visitor", name: "Shutter", number: 2, status: "building" },
+      { name: "Shutter", number: 3, status: "ready" },
+      { name: "Shutter", number: 2, status: "building" },
     ],
   );
   await assert.rejects(listRequestIssues({ token: undefined }), unavailable);

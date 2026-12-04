@@ -10,7 +10,6 @@ import {
   createIdea,
   getIdea,
   listIdeas,
-  listRequestIdeas,
   prepareIdea,
   removeIdea,
 } from "@repo/service/idea/idea-service";
@@ -49,7 +48,7 @@ export const ideaTools = (signedIn: Publisher | null) => {
       .meta(
         mcp.tool({
           annotations: { ...writes, idempotentHint: false },
-          description: `${SIGN_IN_NOTE} Have the UICapsule agent build one of the account's ideas and publish it, private, into the account. It counts against the account's monthly agent builds; get_idea shows its progress. Only when the user asks the UICapsule agent to build it rather than you.`,
+          description: `${SIGN_IN_NOTE} Have the UICapsule agent build one of the account's ideas and publish it, private, into the account; it counts against the account's monthly agent builds. For an admin it builds the idea into a pull request on the UICapsule repository instead, with no monthly limit. get_idea shows its progress, and the pull request once it is open. Only when the user asks the UICapsule agent to build it rather than you.`,
           title: "Build idea",
         }),
       )
@@ -82,7 +81,7 @@ export const ideaTools = (signedIn: Publisher | null) => {
       .meta(
         mcp.tool({
           annotations: { ...writes, idempotentHint: false },
-          description: `${SIGN_IN_NOTE} Save an idea once start_idea's uploads are done: what the user saw, their note, links to where they saw it, and the page it came from. It goes into the account's ideas, or, for an admin, is filed as a request issue on the repository, which the UICapsule agent builds into a pull request once it is labelled ready. Returns where it went.`,
+          description: `${SIGN_IN_NOTE} Save an idea once start_idea's uploads are done: what the user saw, their note, links to where they saw it, and the page it came from. It goes into the account's ideas. Returns the saved idea.`,
           title: "Save idea",
         }),
       )
@@ -114,31 +113,22 @@ export const ideaTools = (signedIn: Publisher | null) => {
       .meta(
         mcp.tool({
           annotations: reads,
-          description: `${SIGN_IN_NOTE} List this account's ideas, newest first: id, name, note, page address, first file's URL and build status. Call get_idea for the rest. For an admin it also lists the repository's open request issues, each with its issue URL, who filed it (admin or visitor), and whether it is requested, ready (labelled for the agent) or building; those are managed on GitHub, not with the other idea tools.`,
+          description: `${SIGN_IN_NOTE} List this account's ideas, newest first: id, name, note, page address, first file's URL and build status. Call get_idea for the rest.`,
           title: "List ideas",
         }),
       )
       .handler(async () => {
-        const owner = account();
-        const [ideas, issues] = await Promise.all([listIdeas(owner), listRequestIdeas(owner)]);
+        const ideas = await listIdeas(account());
 
-        return [
-          ...ideas.map(({ build, createdAt, description, files, id, name, source }) => ({
-            build: build?.status ?? "saved",
-            createdAt,
-            description,
-            id,
-            name,
-            pageUrl: source?.url ?? null,
-            preview: files[0]?.url ?? null,
-            savedTo: "account" as const,
-          })),
-          ...issues.map(({ status, ...issue }) => ({
-            ...issue,
-            build: status,
-            savedTo: "github" as const,
-          })),
-        ].toSorted((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+        return ideas.map(({ build, createdAt, description, files, id, name, source }) => ({
+          build: build?.status ?? "saved",
+          createdAt,
+          description,
+          id,
+          name,
+          pageUrl: source?.url ?? null,
+          preview: files[0]?.url ?? null,
+        }));
       }),
   };
 };

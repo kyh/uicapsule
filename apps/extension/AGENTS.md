@@ -26,8 +26,8 @@ unadjusted box. The extension has no auth of its own: its oRPC calls send `crede
 so the session cookie from signing in on the site rides along (Chrome treats a request to a host the
 extension holds permission for as same-site, so `SameSite=Lax` doesn't stop it). The dialog asks the
 background for `user.me` when it opens and asks again on window focus. Signed out, it files a request
-issue instead, and shows the credit fields and a sign-in link; an admin's save files an issue too
-(`user.me`'s `role`). Settings
+issue instead, and shows the credit fields and a sign-in link; every signed-in save, the admin's
+too, goes to the account's ideas. Settings
 (service URL, attach video, include HTML, the optional `<all_urls>` grant video downloads need)
 live on the options page. A picked `<video>` (or the only video inside the picked
 element) is attached as its file when it is ≤4MB and an allowed type; otherwise the page records a

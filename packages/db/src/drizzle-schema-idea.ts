@@ -6,8 +6,8 @@ import { contentComponent } from "./drizzle-schema-component.ts";
 
 /**
  * Something seen on a page and saved to be built: a screenshot, what the user wrote, and where it
- * came from. Only a signed-in user's idea is kept here; a visitor's or an admin's is filed as a
- * GitHub issue instead. Its files live in Blob under `ideas/<userId>/<id>/`.
+ * came from. Every signed-in account's idea, the admin's included, is kept here; only a visitor's
+ * is filed as a GitHub issue instead. Its files live in Blob under `ideas/<userId>/<id>/`.
  */
 export const idea = sqliteTable(
   "idea",
@@ -31,8 +31,9 @@ export const idea = sqliteTable(
 );
 
 /**
- * Where an idea is in its build; an idea with no row has not been built. `builder` is who
- * builds it into the owner's account: the UICapsule agent or the owner's own agent.
+ * Where an idea is in its build; an idea with no row has not been built. `builder` is who builds
+ * it: the UICapsule agent or the owner's own agent. `target` is where the build goes: the owner's
+ * account, or, for an admin's idea the agent builds, a pull request on the repo (`pullRequestUrl`).
  */
 export const ideaBuild = sqliteTable(
   "idea_build",
@@ -48,10 +49,14 @@ export const ideaBuild = sqliteTable(
       .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
       .notNull(),
     error: text("error"),
+    pullRequestUrl: text("pull_request_url"),
     sessionId: text("session_id"),
     status: text("status", {
       enum: ["building", "built", "failed"],
     }).notNull(),
+    target: text("target", { enum: ["account", "repository"] })
+      .default("account")
+      .notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp_ms" })
       .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
       .$onUpdate(() => new Date())

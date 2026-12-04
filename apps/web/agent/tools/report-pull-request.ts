@@ -1,0 +1,15 @@
+import { agentRecordPullRequest } from "@repo/service/build/agent-build";
+import { defineTool } from "eve/tools";
+import { z } from "zod";
+
+export default defineTool({
+  description:
+    "For a `repository` idea only (an admin's): record the pull request you opened for it, which marks the idea built and links the pull request from the idea. This ends the build; reply with the pull request URL.",
+  inputSchema: z.object({
+    ideaId: z.string().regex(/^[a-f0-9]{16}$/u),
+    url: z.url().describe("The pull request's URL, https://github.com/kyh/uicapsule/pull/<number>"),
+  }),
+  async execute(input, ctx) {
+    return await agentRecordPullRequest(ctx.session.id, input.ideaId, input.url);
+  },
+});

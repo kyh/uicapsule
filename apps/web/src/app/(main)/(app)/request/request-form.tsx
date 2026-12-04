@@ -218,7 +218,7 @@ export const RequestForm = ({ className }: { className?: string }) => {
   const prepare = useMutation(orpc.idea.prepare.mutationOptions());
   const create = useMutation(orpc.idea.create.mutationOptions());
   const { data: session } = authClient.useSession();
-  const filesRequest = session === null || session === undefined || session.user.role === "admin";
+  const filesRequest = session === null || session === undefined;
 
   const form = useForm({
     defaultValues: {

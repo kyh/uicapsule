@@ -2,10 +2,9 @@
 
 import type { ReactNode } from "react";
 import type { OwnComponent } from "@repo/contract/component/component-contract";
-import type { IssueFiler, RequestIssue } from "@repo/contract/idea/idea-contract";
+import type { RequestIssue } from "@repo/contract/idea/idea-contract";
 import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
-import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@repo/ui/components/tabs";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 
@@ -101,7 +100,6 @@ const RequestRow = ({ request }: { request: RequestIssue }) => (
       <Badge variant={statusBadge[request.status].variant}>
         {statusBadge[request.status].label}
       </Badge>
-      <Badge variant="ghost">{request.filedBy}</Badge>
       <span className="ml-auto flex items-center gap-3">
         <RequestActions request={request} />
         <a className="underline" href={request.issueUrl} rel="noreferrer" target="_blank">
@@ -128,12 +126,6 @@ const RequestRow = ({ request }: { request: RequestIssue }) => (
   </li>
 );
 
-const requestFilters = [
-  { label: "All", value: "all" },
-  { label: "Admin", value: "admin" },
-  { label: "Visitor", value: "visitor" },
-] as const satisfies readonly { label: string; value: IssueFiler | "all" }[];
-
 const RequestList = ({ requests }: { requests: RequestIssue[] }) =>
   requests.length === 0 ? (
     <Empty>No open requests here.</Empty>
@@ -157,30 +149,10 @@ const OpenRequests = () => {
   }
 
   return (
-    <Tabs defaultValue="all" render={<section />} className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-4">
-        <h2 className="font-medium">Open requests ({requests.data.length})</h2>
-        <TabsList aria-label="Filed by" className="ml-auto">
-          <TabsIndicator />
-          {requestFilters.map((filter) => (
-            <TabsTrigger key={filter.value} value={filter.value}>
-              {filter.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </div>
-      {requestFilters.map((filter) => (
-        <TabsContent key={filter.value} value={filter.value}>
-          <RequestList
-            requests={
-              filter.value === "all"
-                ? requests.data
-                : requests.data.filter((request) => request.filedBy === filter.value)
-            }
-          />
-        </TabsContent>
-      ))}
-    </Tabs>
+    <section className="flex flex-col gap-4">
+      <h2 className="font-medium">Open requests ({requests.data.length})</h2>
+      <RequestList requests={requests.data} />
+    </section>
   );
 };
 
