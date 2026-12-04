@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { contentMetaSchema } from "./content-schema.ts";
+
+const remote = (iframeUrl: string) => ({
+  addedAt: "2026-01-01",
+  description: "Remote.",
+  iframeUrl,
+  name: "Remote",
+  sourceUrl: "https://github.com/kyh/kyh.io",
+  tags: ["effects"],
+  type: "remote",
+});
+
+test("a remote component embeds only an allowlisted https host", () => {
+  assert.ok(contentMetaSchema.safeParse(remote("https://covid-19.kyh.io")).success);
+  assert.ok(!contentMetaSchema.safeParse(remote("http://covid-19.kyh.io")).success);
+  assert.ok(!contentMetaSchema.safeParse(remote("https://evil.example")).success);
+  assert.ok(!contentMetaSchema.safeParse(remote("https://kyh.io.evil.example")).success);
+});
