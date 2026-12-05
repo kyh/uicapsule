@@ -25,7 +25,7 @@ export const ideaTools = (account: () => Publisher) => ({
   build_idea: os
     .meta(
       mcp.tool({
-        annotations: { ...writes, idempotentHint: false },
+        annotations: { ...writes, idempotentHint: false, openWorldHint: true },
         description: `${SIGN_IN_NOTE} Have the UICapsule agent build one of the account's ideas and publish it, private, into the account; it counts against the account's monthly agent builds. For an admin it builds the idea into a pull request on the UICapsule repository instead, with no monthly limit. get_idea shows its progress, and the pull request once it is open. Only when the user asks the UICapsule agent to build it rather than you.`,
         title: "Build idea",
       }),

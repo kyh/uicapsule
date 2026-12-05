@@ -23,6 +23,7 @@ import {
   galleryToolMeta,
 } from "#/lib/agent/mcp-app.ts";
 import { componentDetail, searchCatalog, serverInstructions } from "#/lib/agent/mcp-catalog.ts";
+import { refuseUnknownArguments } from "#/lib/agent/mcp-arguments.ts";
 import { ideaInstructions } from "#/lib/agent/mcp-ideas.ts";
 import { publishInstructions } from "#/lib/agent/mcp-publish.ts";
 import {
@@ -123,7 +124,7 @@ const router = {
     }),
 };
 
-const registrar = new McpRegistrar(router);
+const registrar = new McpRegistrar(router, { clientInterceptors: [refuseUnknownArguments] });
 
 const registerSkills = async (server: McpServer) => {
   const skills = await getRepoSkills(REPO_SKILLS);
@@ -187,7 +188,9 @@ const createServer = async (publisher: Publisher | null) => {
   );
 
   await registrar.register(server);
-  await new McpRegistrar(accountTools(publisher)).register(server);
+  await new McpRegistrar(accountTools(publisher), {
+    clientInterceptors: [refuseUnknownArguments],
+  }).register(server);
   await registerSkills(server);
   registerGallery(server);
 
