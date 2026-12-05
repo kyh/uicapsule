@@ -1,15 +1,13 @@
 {
-  "name": "@uicapsule/diffusion-reveal",
+  "name": "@uicapsule/dither-upload",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "exports": {
-    "./preview": "./preview.tsx"
-  },
   "scripts": {
     "clean": "git clean -xdf .cache .turbo dist node_modules"
   },
   "dependencies": {
+    "lucide-react": "catalog:",
     "motion": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"

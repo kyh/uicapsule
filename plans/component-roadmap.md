@@ -78,7 +78,7 @@ Each entry: the interaction + the detail that makes it feel real.
 - [x] **swipe-approvals** — agent tool calls as cards: swipe right approve, left reject, stack physics · **cut** — curated out 2026-09-24
 - [x] **token-confidence** — generated text w/ per-token certainty as opacity/weight; hover a shaky word → alternatives fan out · **cut** — curated out 2026-09-24
 - [x] **citation-beams** — hover a citation → beam draws to source panel, passage highlights · **cut** — curated out 2026-09-24
-- [x] **diffusion-reveal** — image gen loading: noise → coarse blobs → sharp, real denoise feel · **landed**
+- [x] **diffusion-reveal** — image gen loading: noise → coarse blobs → sharp, real denoise feel · **cut** — replaced by dither-upload 2026-12-04
 - [x] **assistant-orb** — orb-family entry: idle / listening / thinking / speaking states w/ distinct motion signatures · **cut** — curated out 2026-09-24
 - [x] **vibe-dial** — temperature knob: turning it live-morphs sample output (type, color, copy get weirder) · **landed**
 - [x] **context-chips** — @-mention: file chips fly into composer, squish in as tokens, overflow stacks · **cut** — curated out 2026-09-24
