@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { isOwnerMention, isReadyLabel, OWNER_ID } from "./github-trigger.ts";
+import {
+  buildCiFailureMessage,
+  builderCiFailure,
+  isOwnerMention,
+  isReadyLabel,
+  OWNER_ID,
+} from "./github-trigger.ts";
 
 const owner = { repository: "kyh/uicapsule", senderId: OWNER_ID };
 const issue = (...names: string[]) => ({ labels: names.map((name) => ({ name })), number: 42 });
@@ -74,5 +80,50 @@ describe("isOwnerMention", () => {
       false,
     );
     assert.equal(isOwnerMention({ ...owner, body: "@ go", botName: undefined }), false);
+  });
+});
+
+const workflowRun = (actor: string, event = "pull_request") => ({
+  actor: { login: actor },
+  event,
+  html_url: "https://github.com/kyh/uicapsule/actions/runs/7",
+  id: 7,
+  name: "CI",
+});
+
+describe("builderCiFailure", () => {
+  const failed = {
+    action: "completed",
+    botName: "uicapsule",
+    conclusion: "failure",
+    pullRequests: [216],
+    raw: workflowRun("uicapsule[bot]"),
+    repository: "kyh/uicapsule",
+  };
+
+  test("fixes a failed pull request run the App pushed", () => {
+    const failure = builderCiFailure(failed);
+
+    assert.deepEqual(failure, {
+      name: "CI",
+      pullRequest: 216,
+      runId: 7,
+      url: "https://github.com/kyh/uicapsule/actions/runs/7",
+    });
+    assert.ok(failure !== null && buildCiFailureMessage(failure).includes("#216"));
+  });
+
+  test("leaves the owner's runs, other events, passing runs and other repositories alone", () => {
+    assert.equal(builderCiFailure({ ...failed, raw: workflowRun("kyh") }), null);
+    assert.equal(builderCiFailure({ ...failed, raw: workflowRun("uicapsule[bot]", "push") }), null);
+    assert.equal(builderCiFailure({ ...failed, conclusion: "success" }), null);
+    assert.equal(builderCiFailure({ ...failed, action: "requested" }), null);
+    assert.equal(builderCiFailure({ ...failed, repository: "kyh/other" }), null);
+  });
+
+  test("needs a pull request, a known App and a run it can read", () => {
+    assert.equal(builderCiFailure({ ...failed, pullRequests: [] }), null);
+    assert.equal(builderCiFailure({ ...failed, botName: undefined }), null);
+    assert.equal(builderCiFailure({ ...failed, raw: {} }), null);
   });
 });
