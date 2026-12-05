@@ -135,7 +135,7 @@ const ProfileMenuItems = ({ user, onSignOut }: { user?: SessionUser; onSignOut: 
 
   return (
     <>
-      {user && (
+      {user ? (
         <>
           <div className="flex flex-col px-2 py-1.5 text-sm">
             <span className="truncate">
@@ -145,6 +145,14 @@ const ProfileMenuItems = ({ user, onSignOut }: { user?: SessionUser; onSignOut: 
             </span>
             <span className="text-muted-foreground truncate text-xs">{user.email}</span>
           </div>
+          <DropdownMenuSeparator />
+        </>
+      ) : (
+        <>
+          <ProfileLink href="/auth/login">
+            <LogInIcon aria-hidden="true" className={menuItemIconClassName} />
+            Login
+          </ProfileLink>
           <DropdownMenuSeparator />
         </>
       )}
@@ -227,18 +235,15 @@ const ProfileMenuItems = ({ user, onSignOut }: { user?: SessionUser; onSignOut: 
           </TabsList>
         </Tabs>
       </div>
-      <DropdownMenuSeparator />
       {user ? (
-        <ProfileAction onClick={onSignOut}>
-          <LogOutIcon aria-hidden="true" className={menuItemIconClassName} />
-          Sign out
-        </ProfileAction>
-      ) : (
-        <ProfileLink href="/auth/login">
-          <LogInIcon aria-hidden="true" className={menuItemIconClassName} />
-          Login
-        </ProfileLink>
-      )}
+        <>
+          <DropdownMenuSeparator />
+          <ProfileAction onClick={onSignOut}>
+            <LogOutIcon aria-hidden="true" className={menuItemIconClassName} />
+            Sign out
+          </ProfileAction>
+        </>
+      ) : null}
     </>
   );
 };
