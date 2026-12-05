@@ -14,57 +14,75 @@ export const bayer = (x: number, y: number) => BAYER[wrap8(y) * 8 + wrap8(x)] ??
 
 export const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
-type StageMode = "full" | "mono" | "palette" | "posterize" | "tone";
+const expandHex = (body: string) =>
+  body.length === 3
+    ? body
+        .split("")
+        .map((digit) => digit + digit)
+        .join("")
+    : body.padEnd(6, "0");
 
-interface Stage {
-  cell: number;
-  label: string;
-  mode: StageMode;
-}
+export const hexToRgb = (hex: string) => {
+  const full = expandHex(hex.replace("#", ""));
 
-export const STAGES: readonly Stage[] = [
-  { cell: 10, label: "1-bit", mode: "mono" },
-  { cell: 6, label: "1-bit", mode: "mono" },
-  { cell: 4, label: "2-bit", mode: "tone" },
-  { cell: 3, label: "8 colours", mode: "palette" },
-  { cell: 2, label: "125 colours", mode: "posterize" },
-  { cell: 1, label: "Full colour", mode: "full" },
-];
+  const channel = (start: number) => {
+    const value = Number.parseInt(full.slice(start, start + 2), 16);
 
-export const STAGE_ENDS = [0, 0.12, 0.3, 0.5, 0.7, 0.93];
+    return Number.isNaN(value) ? 0 : value;
+  };
 
-export const LAST_STAGE = STAGES.length - 1;
-
-export const stageAt = (q: number) => {
-  let index = 0;
-
-  while (index < LAST_STAGE && q >= (STAGE_ENDS[index + 1] ?? 1)) {
-    index += 1;
-  }
-
-  return index;
+  return [channel(0), channel(2), channel(4)] satisfies Rgb;
 };
 
-const mix = (from: Rgb, to: Rgb, amount: number) =>
+export const mix = (from: Rgb, to: Rgb, amount: number) =>
   [
     from[0] + (to[0] - from[0]) * amount,
     from[1] + (to[1] - from[1]) * amount,
     from[2] + (to[2] - from[2]) * amount,
   ] satisfies Rgb;
 
+export const rgbString = (color: Rgb) =>
+  `rgb(${String(Math.round(color[0]))} ${String(Math.round(color[1]))} ${String(Math.round(color[2]))})`;
+
+type StageMode = "full" | "mono" | "palette" | "posterize" | "tone";
+
+interface Stage {
+  cell: number;
+  mode: StageMode;
+}
+
+export const STAGE_ENDS = [0, 0.12, 0.3, 0.5, 0.7, 0.93];
+
+export const LAST_STAGE = STAGE_ENDS.length - 1;
+
+export const stagesFor = (coarsest: number) => {
+  const cell = Math.max(4, Math.round(coarsest));
+
+  const stages: Stage[] = [
+    { cell, mode: "mono" },
+    { cell: Math.max(3, Math.round(cell * 0.6)), mode: "mono" },
+    { cell: Math.max(2, Math.round(cell * 0.4)), mode: "tone" },
+    { cell: Math.max(2, Math.round(cell * 0.3)), mode: "palette" },
+    { cell: 2, mode: "posterize" },
+    { cell: 1, mode: "full" },
+  ];
+
+  return stages;
+};
+
 const luma = (color: Rgb) => (0.299 * color[0] + 0.587 * color[1] + 0.114 * color[2]) / 255;
 
 const distance = (a: Rgb, b: Rgb) =>
   (a[0] - b[0]) ** 2 * 0.3 + (a[1] - b[1]) ** 2 * 0.59 + (a[2] - b[2]) ** 2 * 0.11;
-
-const pixelAt = (data: Uint8ClampedArray, index: number) =>
-  [data[index] ?? 0, data[index + 1] ?? 0, data[index + 2] ?? 0] satisfies Rgb;
 
 interface Analysis {
   high: number;
   low: number;
   palette: Rgb[];
 }
+
+const pixelAt = (data: Uint8ClampedArray, index: number) =>
+  [data[index] ?? 0, data[index + 1] ?? 0, data[index + 2] ?? 0] satisfies Rgb;
 
 const sampleGrid = (base: ImageData) => {
   const samples: Rgb[] = [];
@@ -141,7 +159,7 @@ interface ShadeContext {
   paper: Rgb;
 }
 
-const shadeCell = (color: Rgb, threshold: number, mode: StageMode, shade: ShadeContext) => {
+const shadeTone = (color: Rgb, threshold: number, mode: StageMode, shade: ShadeContext) => {
   const { analysis } = shade;
   const level = clamp01((luma(color) - analysis.low) / (analysis.high - analysis.low));
 
@@ -149,14 +167,22 @@ const shadeCell = (color: Rgb, threshold: number, mode: StageMode, shade: ShadeC
     return mix(shade.ink, shade.paper, level > threshold ? 1 : 0);
   }
 
-  if (mode === "tone") {
-    return mix(shade.ink, shade.paper, Math.min(3, Math.floor(level * 3 + threshold)) / 3);
+  return mix(shade.ink, shade.paper, Math.min(3, Math.floor(level * 3 + threshold)) / 3);
+};
+
+const shadeCell = (color: Rgb, threshold: number, mode: StageMode, shade: ShadeContext) => {
+  if (mode === "mono" || mode === "tone") {
+    return shadeTone(color, threshold, mode, shade);
   }
 
   if (mode === "palette") {
     const offset = (threshold - 0.5) * 64;
 
-    return nearestOf(analysis.palette, [color[0] + offset, color[1] + offset, color[2] + offset]);
+    return nearestOf(shade.analysis.palette, [
+      color[0] + offset,
+      color[1] + offset,
+      color[2] + offset,
+    ]);
   }
 
   const quantise = (channel: number) =>
@@ -195,7 +221,9 @@ const averageCell = (base: ImageData, box: CellBox) => {
 const fillCell = (out: ImageData, box: CellBox, color: Rgb) => {
   for (let y = box.y0; y < box.y1; y += 1) {
     for (let x = box.x0; x < box.x1; x += 1) {
-      out.data.set([color[0], color[1], color[2], 255], (y * out.width + x) * 4);
+      const index = (y * out.width + x) * 4;
+
+      out.data.set([color[0], color[1], color[2], 255], index);
     }
   }
 };
@@ -221,30 +249,92 @@ const buildStage = (base: ImageData, stage: Stage, shade: ShadeContext) => {
   return out;
 };
 
-export const buildStages = (scene: HTMLCanvasElement, ink: Rgb, paper: Rgb) => {
-  const base = scene
+const coverCanvas = (image: HTMLImageElement, width: number, height: number) => {
+  const canvas = document.createElement("canvas");
+
+  canvas.width = width;
+  canvas.height = height;
+
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+
+  if (context) {
+    const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+    const drawWidth = image.naturalWidth * scale;
+    const drawHeight = image.naturalHeight * scale;
+
+    context.imageSmoothingQuality = "high";
+    context.drawImage(
+      image,
+      (width - drawWidth) / 2,
+      (height - drawHeight) / 2,
+      drawWidth,
+      drawHeight,
+    );
+  }
+
+  return canvas;
+};
+
+interface BuildOptions {
+  coarsest: number;
+  density: number;
+  height: number;
+  ink: Rgb;
+  paper: Rgb;
+  width: number;
+}
+
+export const buildStagesInSteps = (
+  image: HTMLImageElement,
+  options: BuildOptions,
+  onDone: (stages: HTMLCanvasElement[]) => void,
+) => {
+  const { coarsest, density, height, ink, paper, width } = options;
+
+  const base = coverCanvas(image, width, height)
     .getContext("2d", { willReadFrequently: true })
-    ?.getImageData(0, 0, scene.width, scene.height);
+    ?.getImageData(0, 0, width, height);
+
+  const plan = stagesFor(coarsest);
+  const stages: HTMLCanvasElement[] = [];
+  let timer: ReturnType<typeof setTimeout> | undefined;
 
   if (!base) {
-    return [];
+    return () => null;
   }
 
   const shade: ShadeContext = { analysis: analyse(base, ink, paper), ink, paper };
 
-  return STAGES.map((stage) => {
-    if (stage.mode === "full") {
-      return scene;
+  const step = () => {
+    const stage = plan[stages.length];
+
+    if (!stage) {
+      onDone(stages);
+
+      return;
     }
 
-    const canvas = document.createElement("canvas");
+    if (stage.mode === "full") {
+      stages.push(coverCanvas(image, Math.round(width * density), Math.round(height * density)));
+    } else {
+      const canvas = document.createElement("canvas");
 
-    canvas.width = scene.width;
-    canvas.height = scene.height;
-    canvas.getContext("2d")?.putImageData(buildStage(base, stage, shade), 0, 0);
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext("2d")?.putImageData(buildStage(base, stage, shade), 0, 0);
+      stages.push(canvas);
+    }
 
-    return canvas;
-  });
+    timer = setTimeout(step, 0);
+  };
+
+  timer = setTimeout(step, 0);
+
+  return () => {
+    clearTimeout(timer);
+
+    return null;
+  };
 };
 
 interface CellRange {
