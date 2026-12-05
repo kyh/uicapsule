@@ -1,7 +1,17 @@
 {
   "name": "Diffusion Reveal",
-  "description": "The image-gen loading ritual done honestly — pure noise resolves through coarse color blobs into the sharp frame, the way a denoiser actually converges.",
+  "description": "The image-gen loading ritual as a progressive dither — the frame blooms in as coarse one-bit cells and resolves pass by pass, two-bit, its own eight colours, posterised, then sharp, each pass dissolving down a scan line.",
   "addedAt": "2026-09-19",
   "cover": "diffusion-reveal/diffusion-reveal.20260926.mp4",
-  "tags": ["effects", "colorful"]
+  "tags": [
+    "effects",
+    "colorful",
+    "pixel-art"
+  ],
+  "inspiredBy": [
+    {
+      "label": "chatcn Dither upload",
+      "url": "https://chatcn.dev/docs/components/dither-upload"
+    }
+  ]
 }

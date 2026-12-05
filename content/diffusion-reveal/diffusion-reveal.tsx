@@ -1,7 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useReducer, useRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
+
+import { composeFrame, drawBar, drawGrain, surface } from "./dither-frame";
+import { buildStages, LAST_STAGE, STAGES, stageAt } from "./dither-stages";
+import type { Rgb } from "./dither-stages";
 
 const noop = () => null;
 
@@ -9,6 +13,12 @@ const WIDTH = 520;
 const HEIGHT = 300;
 const REGENERATE_HUE_STEP = 73;
 const LOOP_PAUSE_MS = 1800;
+const SCALE = 2;
+const INK: Rgb = [20, 13, 33];
+const PAPER: Rgb = [238, 228, 250];
+const DONE_COLOR = "rgb(52 211 153 / 0.85)";
+const BAR_COLOR = "rgb(255 255 255 / 0.62)";
+const TRACK_COLOR = "rgb(255 255 255 / 0.07)";
 
 const paintScene = (ctx: CanvasRenderingContext2D, hueShift: number) => {
   const h = (base: number) => (base + hueShift) % 360;
@@ -74,6 +84,59 @@ export interface DiffusionRevealProps {
   steps?: number;
 }
 
+interface RunState {
+  elapsed: number | null;
+  seed: number;
+  step: number;
+}
+
+type RunAction = { type: "regenerate" } | { elapsed: number | null; step: number; type: "tick" };
+
+const initialRun: RunState = { elapsed: null, seed: 0, step: 0 };
+
+const runReducer = (state: RunState, action: RunAction) => {
+  switch (action.type) {
+    case "regenerate": {
+      return { elapsed: null, seed: state.seed + 1, step: 0 };
+    }
+
+    case "tick": {
+      return action.step === state.step && action.elapsed === state.elapsed
+        ? state
+        : { ...state, elapsed: action.elapsed, step: action.step };
+    }
+
+    default: {
+      return state;
+    }
+  }
+};
+
+const prepare = (canvas: HTMLCanvasElement, hueShift: number) => {
+  const target = surface(WIDTH, HEIGHT, SCALE, canvas);
+  const scratch = surface(WIDTH, HEIGHT, SCALE);
+  const full = surface(WIDTH, HEIGHT, SCALE);
+  const low = surface(WIDTH, HEIGHT, 1);
+
+  if (!target || !scratch || !full || !low) {
+    return null;
+  }
+
+  paintScene(full.context, hueShift);
+  paintScene(low.context, hueShift);
+
+  const stages = buildStages(low.canvas, INK, PAPER);
+
+  stages[LAST_STAGE] = full.canvas;
+
+  return { scratch, stages, target };
+};
+
+/**
+ * An image-gen loading moment rendered as a progressive dither: the frame blooms in as coarse
+ * one-bit cells and resolves pass by pass, two-bit, its own eight colours, posterised, full, each
+ * pass dissolving in down a scan line as the sampler steps.
+ */
 export const DiffusionReveal = ({
   duration = 6.2,
   grain = 1,
@@ -83,108 +146,61 @@ export const DiffusionReveal = ({
   steps = 30,
 }: DiffusionRevealProps) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [progress, setProgress] = useState(0);
-  const [seed, setSeed] = useState(0);
-  const [elapsed, setElapsed] = useState<number | null>(null);
+  const barRef = useRef<HTMLCanvasElement | null>(null);
+  const [run, dispatch] = useReducer(runReducer, initialRun);
   const reduceMotion = useReducedMotion() ?? false;
-
-  const regenerate = () => {
-    setElapsed(null);
-    setProgress(0);
-    setSeed((s) => s + 1);
-  };
+  const { elapsed, seed, step } = run;
+  const done = elapsed !== null;
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
+    const prepared = canvas ? prepare(canvas, hue + seed * REGENERATE_HUE_STEP) : null;
 
-    if (!canvas || !ctx) {
+    if (!prepared) {
       return noop;
     }
 
-    const scene = document.createElement("canvas");
-    scene.width = WIDTH;
-    scene.height = HEIGHT;
-    const sceneCtx = scene.getContext("2d");
-
-    if (!sceneCtx) {
-      return noop;
-    }
-
-    paintScene(sceneCtx, hue + seed * REGENERATE_HUE_STEP);
-
-    const noise = document.createElement("canvas");
-    noise.width = 128;
-    noise.height = 128;
-    const noiseCtx = noise.getContext("2d");
-
-    if (!noiseCtx) {
-      return noop;
-    }
-
-    const refreshNoise = () => {
-      const data = noiseCtx.createImageData(128, 128);
-
-      for (let i = 0; i < data.data.length; i += 4) {
-        const v = Math.random() * 255;
-        data.data[i] = v;
-        data.data[i + 1] = v * (0.85 + Math.random() * 0.3);
-        data.data[i + 2] = v * (0.9 + Math.random() * 0.3);
-        data.data[i + 3] = 255;
-      }
-
-      noiseCtx.putImageData(data, 0, 0);
-    };
-
-    let raf = 0;
-    let frame = 0;
+    const { scratch, stages, target } = prepared;
     const start = performance.now();
     const durationMs = duration * 1000;
+    let last = start;
+    let q = 0;
+    let reveal = reduceMotion ? 1 : 0;
+    let frame = 0;
+    let raf = 0;
 
     const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
       const t = Math.min(1, (now - start) / durationMs);
-      const denoised = Math.floor(t * steps) / steps;
-      const eased = denoised * denoised * (3 - 2 * denoised);
-      setProgress(t);
+      const stepped = t >= 1 ? 1 : Math.floor(t * steps) / steps;
 
-      if (t >= 1) {
-        setElapsed((now - start) / 1000);
-      }
-
+      last = now;
       frame += 1;
+      q = reduceMotion ? stepped : q + (stepped - q) * Math.min(1, dt * 10);
+      reveal = Math.min(1, reveal + dt / 0.5);
+      composeFrame(target, scratch, stages, { crawling: t < 1, q, reveal });
+      drawGrain(target, grain * (1 - q) ** 1.35, reduceMotion ? 1 : Math.floor(frame / 3) + 1);
 
-      if (!reduceMotion && frame % 3 === 0 && t < 1) {
-        refreshNoise();
+      if (barRef.current) {
+        drawBar(barRef.current, {
+          color: t >= 1 ? DONE_COLOR : BAR_COLOR,
+          crawl: reduceMotion || t >= 1 ? 0 : Math.floor((now / 1000) * 14),
+          progress: t,
+          track: TRACK_COLOR,
+        });
       }
 
-      const res = Math.max(0.012, eased ** 1.6);
-      const rw = Math.max(6, Math.round(WIDTH * res));
-      const rh = Math.max(4, Math.round(HEIGHT * res));
-      ctx.imageSmoothingEnabled = true;
-      ctx.clearRect(0, 0, WIDTH, HEIGHT);
-      ctx.drawImage(scene, 0, 0, WIDTH, HEIGHT, 0, 0, rw, rh);
-      ctx.drawImage(canvas, 0, 0, rw, rh, 0, 0, WIDTH, HEIGHT);
+      dispatch({
+        elapsed: t >= 1 ? (now - start) / 1000 : null,
+        step: Math.min(steps, Math.max(1, Math.ceil(t * steps))),
+        type: "tick",
+      });
 
-      const noiseAlpha = grain * (1 - eased) ** 1.35;
-
-      if (noiseAlpha > 0.004) {
-        ctx.globalAlpha = noiseAlpha;
-
-        for (let x = 0; x < WIDTH; x += 128) {
-          for (let y = 0; y < HEIGHT; y += 128) {
-            ctx.drawImage(noise, x, y);
-          }
-        }
-
-        ctx.globalAlpha = 1;
-      }
-
-      if (t < 1) {
+      if (t < 1 || Math.abs(1 - q) > 0.001 || reveal < 1) {
         raf = requestAnimationFrame(tick);
       }
     };
 
-    refreshNoise();
     raf = requestAnimationFrame(tick);
 
     return () => {
@@ -192,24 +208,21 @@ export const DiffusionReveal = ({
     };
   }, [seed, reduceMotion, duration, grain, hue, steps]);
 
-  const step = Math.min(steps, Math.max(1, Math.ceil(progress * steps)));
-  const done = progress >= 1;
-
   useEffect(() => {
     if (!loop || !done) {
       return noop;
     }
 
     const timeout = window.setTimeout(() => {
-      setElapsed(null);
-      setProgress(0);
-      setSeed((s) => s + 1);
+      dispatch({ type: "regenerate" });
     }, LOOP_PAUSE_MS);
 
     return () => {
       window.clearTimeout(timeout);
     };
   }, [loop, done]);
+
+  const pass = STAGES[stageAt(step / steps)]?.label ?? "";
 
   return (
     <div className="w-[560px] rounded-3xl bg-[#150f22] p-5 shadow-2xl shadow-black/60 ring-1 ring-white/10 select-none">
@@ -220,8 +233,10 @@ export const DiffusionReveal = ({
         </p>
         <button
           type="button"
-          onClick={regenerate}
-          className="shrink-0 rounded-full bg-white/[0.07] px-3.5 py-1.5 text-[11px] font-medium text-white/70 transition-colors hover:bg-white/[0.12]"
+          onClick={() => {
+            dispatch({ type: "regenerate" });
+          }}
+          className="shrink-0 rounded-full bg-white/[0.07] px-3.5 py-1.5 text-[11px] font-medium text-white/70 transition-[background-color,transform] duration-150 hover:bg-white/[0.12] active:scale-[0.96]"
         >
           Regenerate
         </button>
@@ -230,24 +245,24 @@ export const DiffusionReveal = ({
       <motion.div
         animate={{ scale: done ? 1 : 0.995 }}
         transition={{ damping: 24, stiffness: 300, type: "spring" }}
-        className="relative overflow-hidden rounded-2xl ring-1 ring-white/[0.08]"
+        className="relative overflow-hidden rounded-2xl bg-[#0d0916] ring-1 ring-white/[0.08]"
       >
-        <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} className="block w-full" />
-        <div className="absolute top-3 left-3 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-medium text-white/85 backdrop-blur tabular-nums">
-          {done && elapsed !== null
+        <canvas
+          ref={canvasRef}
+          width={WIDTH * SCALE}
+          height={HEIGHT * SCALE}
+          className="block aspect-[520/300] w-full"
+        />
+        <div className="absolute top-3 left-3 rounded-full bg-black/55 px-2.5 py-1 font-mono text-[10px] font-medium text-white/85 backdrop-blur tabular-nums">
+          {done
             ? `Done in ${elapsed.toFixed(1)}s`
-            : `Denoising · step ${String(step)}/${String(steps)}`}
+            : `Step ${String(step)}/${String(steps)} · ${pass}`}
         </div>
       </motion.div>
 
       <div className="mt-4 px-1.5 pb-1">
-        <div className="h-[4px] overflow-hidden rounded-full bg-white/[0.07]">
-          <motion.div
-            animate={{ width: `${String(progress * 100)}%` }}
-            transition={{ duration: 0.1, ease: "linear" }}
-            className={`h-full rounded-full ${done ? "bg-emerald-400/80" : "bg-white/60"}`}
-          />
-        </div>
+        <canvas ref={barRef} aria-hidden className="block h-[4px] w-full rounded-[1px]" />
+        <progress className="sr-only" max={steps} value={step} aria-label="Generation progress" />
       </div>
     </div>
   );
