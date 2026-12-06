@@ -7,7 +7,7 @@ import {
   originValidationResponse,
 } from "@modelcontextprotocol/server";
 import { McpRegistrar, mcp } from "@orpc/mcp";
-import { ORPCError, os } from "@orpc/server";
+import { os } from "@orpc/server";
 import { galleryHtml } from "@repo/mcp-app";
 import { AUTH_ISSUER, MCP_RESOURCE } from "@repo/service/auth";
 import type { Publisher } from "@repo/service/component/component-publish";
@@ -24,6 +24,7 @@ import {
 } from "#/lib/agent/mcp-app.ts";
 import { componentDetail, searchCatalog, serverInstructions } from "#/lib/agent/mcp-catalog.ts";
 import { refuseUnknownArguments } from "#/lib/agent/mcp-arguments.ts";
+import { guideErrors, toolError } from "#/lib/agent/mcp-guidance.ts";
 import { ideaInstructions } from "#/lib/agent/mcp-ideas.ts";
 import { publishInstructions } from "#/lib/agent/mcp-publish.ts";
 import {
@@ -73,7 +74,11 @@ const router = {
       });
 
       if (!component) {
-        throw new ORPCError("NOT_FOUND", { message: `Component not found: ${slug}` });
+        throw toolError(
+          "NOT_FOUND",
+          `Component not found: ${slug}`,
+          "Call search_components with what the component does or looks like, then call get_component with a slug it returns.",
+        );
       }
 
       return componentDetail(component, await getShadcnRegistryItem(slug));
@@ -120,11 +125,19 @@ const router = {
         });
       });
 
-      return results;
+      return {
+        ...results,
+        guidance:
+          results.components.length === 0
+            ? "No component matched. Try fewer or other words, drop tags, or omit the query to list everything."
+            : undefined,
+      };
     }),
 };
 
-const registrar = new McpRegistrar(router, { clientInterceptors: [refuseUnknownArguments] });
+const registrar = new McpRegistrar(router, {
+  clientInterceptors: [guideErrors, refuseUnknownArguments],
+});
 
 const registerSkills = async (server: McpServer) => {
   const skills = await getRepoSkills(REPO_SKILLS);
@@ -189,7 +202,7 @@ const createServer = async (publisher: Publisher | null) => {
 
   await registrar.register(server);
   await new McpRegistrar(accountTools(publisher), {
-    clientInterceptors: [refuseUnknownArguments],
+    clientInterceptors: [guideErrors, refuseUnknownArguments],
   }).register(server);
   await registerSkills(server);
   registerGallery(server);

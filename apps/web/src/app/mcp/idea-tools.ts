@@ -79,6 +79,10 @@ export const ideaTools = (account: () => Publisher) => ({
       const { id, uploads } = await prepareIdea(account(), input, new Headers());
 
       return {
+        guidance:
+          uploads.length === 0
+            ? `Call save_idea with id "${id}".`
+            : `Run every upload command within 15 minutes, then call save_idea with id "${id}".`,
         id,
         uploads: uploads.map((upload) => ({
           ...upload,
