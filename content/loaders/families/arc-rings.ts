@@ -177,19 +177,23 @@ const samplers: Record<ArcAnimation, Sampler> = {
 
 const FADE_STEPS = 14;
 
-const draw = ({ ctx, size }: LoaderPaint, attrs: Float32Array) => {
+const draw = ({ compact, ctx, size }: LoaderPaint, attrs: Float32Array) => {
   const c = size / 2;
-  const width = Math.max(0.8, size * 0.0095);
+  const width = compact ? Math.max(1, size * 0.07) : Math.max(1, size * 0.0095);
   ctx.lineWidth = width;
   ctx.lineCap = "butt";
 
   for (let i = 0; i < RINGS; i += 1) {
+    if (compact && i === 1) {
+      continue;
+    }
+
     const o = i * STRIDE;
     const rot = attrs[o] ?? 0;
     const cut = clamp(attrs[o + 1] ?? 1, 0, 1.6);
     const head = clamp(attrs[o + 2] ?? 1);
     const tail = clamp(attrs[o + 3] ?? 0);
-    const radius = size * (0.34 - i * 0.07) * (attrs[o + 4] ?? 1);
+    const radius = size * (compact ? 0.4 - i * 0.12 : 0.34 - i * 0.07) * (attrs[o + 4] ?? 1);
     const alpha = clamp(attrs[o + 5] ?? 1);
     const fade = clamp(attrs[o + 6] ?? 0);
     const lit = clamp(attrs[o + 7] ?? 0);

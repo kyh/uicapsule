@@ -262,12 +262,16 @@ export const createGrid = (outline: "square" | "circle") => {
     },
   };
 
-  const draw = ({ ctx, size }: LoaderPaint, attrs: Float32Array) => {
+  const draw = ({ compact, ctx, size }: LoaderPaint, attrs: Float32Array) => {
     const pad = size * 0.14;
     const cell = (size - pad * 2) / span;
-    const base = cell * 0.36;
+    const base = cell * (compact ? 0.8 : 0.36);
 
     for (const [i, dot] of dots.entries()) {
+      if (compact && (dot.col % 2 === 1 || dot.row % 2 === 1)) {
+        continue;
+      }
+
       ctx.globalAlpha = clamp(attrs[i * STRIDE + 1] ?? 0);
       fillDot(
         ctx,

@@ -258,18 +258,19 @@ const waveSamplers: Record<WaveAnimation, Sampler> = {
   }),
 };
 
-const drawRing = ({ ctx, size }: LoaderPaint, attrs: Float32Array) => {
+const drawRing = ({ compact, ctx, size }: LoaderPaint, attrs: Float32Array) => {
   const c = size / 2;
-  const inner = size * 0.25;
-  ctx.lineWidth = Math.max(0.8, size * 0.011);
+  const inner = size * (compact ? 0.2 : 0.25);
+  const reach = size * (compact ? 0.22 : 0.11);
+  ctx.lineWidth = compact ? Math.max(1, size * 0.07) : Math.max(1, size * 0.011);
   ctx.lineCap = "round";
 
-  for (let i = 0; i < RING_BARS; i += 1) {
+  for (let i = 0; i < RING_BARS; i += compact ? 4 : 1) {
     const o = i * STRIDE;
     const len = attrs[o] ?? 0;
     const angle = (i / RING_BARS) * Math.PI * 2 - Math.PI / 2;
     const start = inner + size * 0.045 * (attrs[o + 2] ?? 0);
-    const end = start + size * 0.11 * len;
+    const end = start + reach * len;
 
     if (len <= 0.02) {
       continue;
@@ -283,14 +284,14 @@ const drawRing = ({ ctx, size }: LoaderPaint, attrs: Float32Array) => {
   }
 };
 
-const drawWave = ({ ctx, size }: LoaderPaint, attrs: Float32Array) => {
+const drawWave = ({ compact, ctx, size }: LoaderPaint, attrs: Float32Array) => {
   const pitch = (size * 0.62) / (WAVE_BARS - 1);
   const left = size / 2 - (pitch * (WAVE_BARS - 1)) / 2;
-  const width = Math.max(1, pitch * 0.42);
+  const width = Math.max(1, pitch * (compact ? 0.9 : 0.42));
   ctx.lineWidth = width;
   ctx.lineCap = "round";
 
-  for (let k = 0; k < WAVE_BARS; k += 1) {
+  for (let k = 0; k < WAVE_BARS; k += compact ? 2 : 1) {
     const o = k * STRIDE;
     const half = Math.max(0.5, (size * 0.5 * clamp(attrs[o] ?? 0, 0, 1.2)) / 2);
     const x = left + k * pitch;

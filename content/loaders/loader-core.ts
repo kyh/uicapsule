@@ -8,6 +8,7 @@ export interface LoaderPaint {
   ctx: CanvasRenderingContext2D;
   size: number;
   t: number;
+  compact: boolean;
 }
 
 export type Sampler = (frame: LoaderFrame, out: Float32Array) => void;

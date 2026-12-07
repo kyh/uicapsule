@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ComponentProps } from "react";
+
+import { cn } from "cn";
 
 import { createArcRings } from "./families/arc-rings";
 import { createBarRing, createWaveBars } from "./families/bars";
@@ -138,10 +140,6 @@ type LoaderProps = Omit<ComponentProps<"output">, "children"> & {
   family?: LoaderFamilyId;
   /** Which state of the family runs. Changing it blends from the old motion to the new one. */
   animation?: string;
-  /** Width and height in px. */
-  size?: number;
-  /** Any CSS color. Defaults to the inherited text color. */
-  color?: string;
   /** Pace multiplier: 2 is twice as fast. */
   speed?: number;
   /** Coast to a stop on the current frame without unmounting. */
@@ -158,8 +156,6 @@ type LoaderProps = Omit<ComponentProps<"output">, "children"> & {
   dot?: RendererOptions["dot"];
   /** Pixel family: dots per row. */
   gridSize?: number;
-  /** Accessible name; the wrapper is role="status". */
-  label?: string;
 };
 
 interface Blend {
@@ -170,8 +166,7 @@ interface Blend {
 export const Loader = ({
   family = "globe",
   animation,
-  size = 160,
-  color = "currentColor",
+  className,
   speed = 1,
   paused = false,
   progress,
@@ -180,13 +175,34 @@ export const Loader = ({
   rainbow = false,
   dot = "square",
   gridSize = 5,
-  label = "Loading",
-  style,
   ...props
 }: LoaderProps) => {
   const reducedMotion = usePrefersReducedMotion();
   const wrapperRef = useRef<HTMLOutputElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [size, setSize] = useState(0);
+
+  useEffect(() => {
+    const wrapper = wrapperRef.current;
+
+    if (wrapper === null) {
+      return noop;
+    }
+
+    const observer = new ResizeObserver(([entry]) => {
+      const box = entry?.contentRect;
+
+      if (box !== undefined) {
+        setSize(Math.round(Math.min(box.width, box.height)));
+      }
+    });
+
+    observer.observe(wrapper);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
 
   const renderer = useMemo<LoaderRenderer>(
     () => createRenderer(family, { dot, gridSize }),
@@ -214,7 +230,7 @@ export const Loader = ({
     const wrapper = wrapperRef.current;
     const ctx = canvas?.getContext("2d");
 
-    if (canvas === null || wrapper === null || ctx === null || ctx === undefined) {
+    if (canvas === null || wrapper === null || ctx === null || ctx === undefined || size === 0) {
       return noop;
     }
 
@@ -290,7 +306,7 @@ export const Loader = ({
       ctx.strokeStyle = paint;
       ctx.shadowColor = paint;
       ctx.shadowBlur = opts.glow > 0 ? opts.glow * size * 0.06 : 0;
-      renderer.draw({ ctx, size, t: clock }, out);
+      renderer.draw({ compact: size < 48, ctx, size, t: clock }, out);
       ctx.globalAlpha = 1;
     };
 
@@ -322,16 +338,22 @@ export const Loader = ({
       drawRef.current?.(performance.now());
     }
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- redraw the still frame when what it shows changes
-  }, [color, reducedMotion, state, glow]);
+  }, [reducedMotion, state, glow]);
 
   return (
     <output
       ref={wrapperRef}
-      aria-label={label}
-      style={{ color, display: "inline-block", height: size, lineHeight: 0, width: size, ...style }}
+      data-slot="loader"
+      aria-label="Loading"
+      className={cn("relative inline-block size-4 shrink-0 align-middle", className)}
       {...props}
     >
-      <canvas ref={canvasRef} aria-hidden style={{ height: size, width: size }} />
+      <canvas
+        ref={canvasRef}
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-1/2"
+        style={{ height: size, width: size }}
+      />
     </output>
   );
 };

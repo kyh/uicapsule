@@ -19,6 +19,7 @@ const STRIDE = 4;
 const REST_LIGHT = 0.6;
 
 interface GlobePoint {
+  col: number;
   lat: number;
   lon: number;
   u: number;
@@ -33,7 +34,7 @@ const buildPoints = () => {
     const count = Math.max(4, Math.round(26 * Math.cos(lat)));
 
     for (let i = 0; i < count; i += 1) {
-      points.push({ lat, lon: (i / count) * TAU + row * 0.37, row, u: row / (ROWS - 1) });
+      points.push({ col: i, lat, lon: (i / count) * TAU + row * 0.37, row, u: row / (ROWS - 1) });
     }
   }
 
@@ -194,14 +195,18 @@ export const createGlobe = () => {
     },
   };
 
-  const draw = ({ ctx, size }: LoaderPaint, attrs: Float32Array) => {
+  const draw = ({ compact, ctx, size }: LoaderPaint, attrs: Float32Array) => {
     const c = size / 2;
     const radius = size * 0.4;
-    const base = Math.max(0.6, size * 0.011);
+    const base = compact ? Math.max(0.55, size * 0.034) : Math.max(0.6, size * 0.011);
     const cosT = Math.cos(TILT);
     const sinT = Math.sin(TILT);
 
     for (const [i, pt] of points.entries()) {
+      if (compact && (pt.row % 2 === 1 || pt.col % 2 === 1)) {
+        continue;
+      }
+
       const o = i * STRIDE;
       const yaw = attrs[o] ?? 0;
       const radial = attrs[o + 1] ?? 1;

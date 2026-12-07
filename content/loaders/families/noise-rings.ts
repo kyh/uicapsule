@@ -162,12 +162,16 @@ const samplers: Record<NoiseAnimation, Sampler> = {
   },
 };
 
-const draw = ({ ctx, size, t }: LoaderPaint, attrs: Float32Array) => {
+const draw = ({ compact, ctx, size, t }: LoaderPaint, attrs: Float32Array) => {
   const c = size / 2;
   const radius = size * 0.4;
-  ctx.lineWidth = Math.max(0.75, size * 0.008);
+  ctx.lineWidth = Math.max(1, size * 0.008);
 
   for (let i = 0; i < RINGS; i += 1) {
+    if (compact && i % 2 === 0) {
+      continue;
+    }
+
     const o = i * STRIDE;
     const amp = attrs[o] ?? 0;
     const rot = attrs[o + 1] ?? 0;
