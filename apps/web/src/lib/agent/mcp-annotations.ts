@@ -15,16 +15,26 @@ export const reads = {
   readOnlyHint: true,
 } satisfies ToolHints;
 
-/** Hints for a tool that adds to or edits what the account holds, and loses nothing. */
+/** Hints for a tool that only adds to what the account holds: nothing is overwritten, revoked or lost. */
 export const writes = {
   destructiveHint: false,
   openWorldHint: false,
   readOnlyHint: false,
 } satisfies ToolHints;
 
-/** Hints for a tool that replaces or deletes something that can't be brought back. */
+/**
+ * Hints for a tool that overwrites, deletes or revokes: an edit to a saved field counts, and so does
+ * one the user could undo.
+ */
 export const destroys = {
   destructiveHint: true,
   openWorldHint: false,
   readOnlyHint: false,
 } satisfies ToolHints;
+
+/**
+ * Spread after `reads`, `writes` or `destroys` on a tool that reaches past the account: it reads a
+ * page on the public web, or puts something where anyone with the address can open it. A tool that
+ * stays inside the account or the gallery's own catalog is not open world, wherever that is hosted.
+ */
+export const openWorld = { openWorldHint: true } satisfies ToolAnnotations;

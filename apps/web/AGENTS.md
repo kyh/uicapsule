@@ -318,8 +318,11 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   over RPC. A tool's name is its router key, its title and hints are `mcp.tool` meta, a
   thrown `ORPCError` is a tool error. Every tool states `readOnlyHint`, `destructiveHint` and
   `openWorldHint`, from `reads` / `writes` / `destroys` in `lib/agent/mcp-annotations.ts`: the
-  directories' scans flag a tool that leaves one to MCP's default
-  ([OpenAI: annotations](https://developers.openai.com/apps-sdk/reference)). Ranking and payload shapes live in
+  directories' scans flag a tool that leaves one to MCP's default, and one whose hint understates
+  what it does. `writes` is for additive writes only; a tool that overwrites a saved field, deletes
+  or revokes access is `destroys`, undoable or not. `openWorld` is spread on top for a tool that
+  reads a page on the public web or puts something at an address anyone can open
+  ([OpenAI: correct annotation](https://developers.openai.com/plugins/plugin-guidelines)). Ranking and payload shapes live in
   `lib/agent/mcp-catalog.ts`; the route only wires them to `content-data`. The server declares
   `listChanged: false` for tools and resources (`lib/agent/mcp-capabilities.ts`): nothing changes
   within a deploy, and at the SDK's default every `subscriptions/listen` stream is held open

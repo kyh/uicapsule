@@ -21,7 +21,7 @@ import {
 import type { Publisher } from "@repo/service/component/component-publish";
 import { z } from "zod";
 
-import { destroys, reads, writes } from "#/lib/agent/mcp-annotations.ts";
+import { destroys, openWorld, reads, writes } from "#/lib/agent/mcp-annotations.ts";
 import { SIGN_IN_NOTE, uploadCommand } from "#/lib/agent/mcp-publish.ts";
 
 const summaryOf = ({
@@ -52,7 +52,7 @@ export const referenceTools = (account: () => Publisher) => ({
   build_reference: os
     .meta(
       mcp.tool({
-        annotations: { ...writes, idempotentHint: false, openWorldHint: true },
+        annotations: { ...writes, ...openWorld, idempotentHint: false },
         description: `${SIGN_IN_NOTE} Have the UICapsule agent build one of the account's references and publish it, private, into the account; it counts against the account's monthly agent builds. For an admin it builds the reference into a pull request on the UICapsule repository instead, with no monthly limit. get_reference shows its progress, and the pull request once it is open. Only when the user asks the UICapsule agent to build it rather than you.`,
         title: "Build reference",
       }),
@@ -85,7 +85,7 @@ export const referenceTools = (account: () => Publisher) => ({
   save_reference: os
     .meta(
       mcp.tool({
-        annotations: { ...writes, idempotentHint: false },
+        annotations: { ...writes, ...openWorld, idempotentHint: false },
         description: `${SIGN_IN_NOTE} Save a reference once start_reference's uploads are done: what the user saw, their note, tags, who made the original, links to where they saw it, and the page it came from. Saved with links and no files, the first link's page is read for its image or video and its author. It goes into the account's references. Returns the saved reference.`,
         title: "Save reference",
       }),
@@ -179,7 +179,7 @@ export const referenceTools = (account: () => Publisher) => ({
   update_reference: os
     .meta(
       mcp.tool({
-        annotations: { ...writes, idempotentHint: true },
+        annotations: { ...destroys, idempotentHint: true },
         description: `${SIGN_IN_NOTE} Change a saved reference's name, note, tags or author. A field left out stays as it is; tags replace the reference's tags. Only when the user asks, or to tag references they asked you to organize.`,
         title: "Update reference",
       }),

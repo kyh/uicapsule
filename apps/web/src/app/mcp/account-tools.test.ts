@@ -99,3 +99,27 @@ test("every account tool states whether it reads, destroys and reaches outside",
     assert.equal(statedHints.safeParse(annotations).success, true, `${name} leaves a hint unset`);
   }
 });
+
+test("the tools that overwrite, delete or revoke say so, and so do the ones that reach the public web", async () => {
+  const tools = await listTools();
+
+  const stating = (hint: keyof z.infer<typeof statedHints>) =>
+    tools
+      .filter(({ annotations }) => statedHints.parse(annotations)[hint])
+      .map(({ name }) => name)
+      .toSorted();
+
+  assert.deepEqual(stating("destructiveHint"), [
+    "delete_reference",
+    "publish_component",
+    "set_component_visibility",
+    "unpublish_component",
+    "update_reference",
+  ]);
+  assert.deepEqual(stating("openWorldHint"), [
+    "build_reference",
+    "publish_component",
+    "save_reference",
+    "set_component_visibility",
+  ]);
+});

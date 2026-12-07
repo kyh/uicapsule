@@ -19,7 +19,7 @@ import {
 import type { Publisher } from "@repo/service/component/component-publish";
 import { z } from "zod";
 
-import { destroys, reads, writes } from "#/lib/agent/mcp-annotations.ts";
+import { destroys, openWorld, reads, writes } from "#/lib/agent/mcp-annotations.ts";
 import { SIGN_IN_NOTE, bundleRules, uploadCommand } from "#/lib/agent/mcp-publish.ts";
 
 /** The publishing tools, for the account `account` returns (it throws when nobody is signed in). */
@@ -59,7 +59,7 @@ export const publishTools = (account: () => Publisher) => ({
   publish_component: os
     .meta(
       mcp.tool({
-        annotations: { ...destroys, idempotentHint: true },
+        annotations: { ...destroys, ...openWorld, idempotentHint: true },
         description: `${SIGN_IN_NOTE} Make an uploaded build the live version of the slug, creating the component, private, on its first publish. It replaces the slug's previous build, which stays stored but no longer shows. Pass the reference id when you built it from one of the user's references.`,
         title: "Publish component",
       }),
@@ -123,7 +123,7 @@ export const publishTools = (account: () => Publisher) => ({
   set_component_visibility: os
     .meta(
       mcp.tool({
-        annotations: writes,
+        annotations: { ...destroys, ...openWorld, idempotentHint: true },
         description: `${SIGN_IN_NOTE} Make a component public, listed on the user's profile, or private, reachable only by its keyed preview link. Only when the user asks.`,
         title: "Set component visibility",
       }),
