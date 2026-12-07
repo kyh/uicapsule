@@ -1,4 +1,4 @@
-import { ideaSourceSchema } from "@repo/contract/idea/idea-schema";
+import { referenceSourceSchema } from "@repo/contract/reference/reference-schema";
 import { z } from "zod";
 
 const rectSchema = z.object({
@@ -24,8 +24,8 @@ const draftSchema = z.object({
   credit: z.object({ name: z.string(), url: z.string() }).optional(),
   description: z.string(),
   name: z.string(),
-  references: z.array(z.string()),
-  source: ideaSourceSchema,
+  links: z.array(z.string()),
+  source: referenceSourceSchema,
 });
 
 export type Draft = z.infer<typeof draftSchema>;

@@ -3,7 +3,7 @@ import { createClient } from "@libsql/client";
 import { getDb } from "@repo/db/drizzle-client";
 import * as schemaAuth from "@repo/db/drizzle-schema-auth";
 import * as schemaComponent from "@repo/db/drizzle-schema-component";
-import * as schemaIdea from "@repo/db/drizzle-schema-idea";
+import * as schemaReference from "@repo/db/drizzle-schema-reference";
 import { drizzle } from "drizzle-orm/libsql";
 import { reset } from "drizzle-seed";
 
@@ -34,7 +34,7 @@ export const resetDatabaseBeforeEach = () => {
   const testDb = drizzle({ client });
 
   beforeEach(async () => {
-    await reset(testDb, { ...schemaAuth, ...schemaComponent, ...schemaIdea });
+    await reset(testDb, { ...schemaAuth, ...schemaComponent, ...schemaReference });
   });
 
   after(() => {

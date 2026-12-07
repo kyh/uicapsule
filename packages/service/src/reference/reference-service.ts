@@ -1,15 +1,18 @@
 import "server-only";
 import {
   AGENT_BUILDS_PER_MONTH,
-  ANONYMOUS_IDEAS_PER_HOUR,
-  IDEA_MAX_COUNT,
-  ideaContentType,
-  ideaFileKey,
-  ideaKey,
-  newIdeaId,
-} from "@repo/contract/idea/idea-schema";
-import type { CreateIdeaInput, PrepareIdeaInput } from "@repo/contract/idea/idea-schema";
-import type { SavedIdea } from "@repo/contract/idea/idea-contract";
+  ANONYMOUS_REFERENCES_PER_HOUR,
+  REFERENCE_MAX_COUNT,
+  referenceContentType,
+  referenceFileKey,
+  referenceKey,
+  newReferenceId,
+} from "@repo/contract/reference/reference-schema";
+import type {
+  CreateReferenceInput,
+  PrepareReferenceInput,
+} from "@repo/contract/reference/reference-schema";
+import type { SavedReference } from "@repo/contract/reference/reference-contract";
 import { ORPCError } from "@orpc/server";
 
 import { startAgentBuild } from "../build/agent-build.ts";
@@ -18,16 +21,16 @@ import type { Publisher } from "../component/component-publish.ts";
 import { deletePrefix, listPathnames } from "../storage/blob.ts";
 import { signedUploadUrl } from "../storage/upload.ts";
 import { spendAnonymousWrite } from "./anonymous-limit.ts";
-import { fileIdeaIssue } from "./idea-issue.ts";
+import { fileReferenceIssue } from "./reference-issue.ts";
 import {
   countAgentBuildsSince,
-  countOwnIdeas,
-  deleteOwnIdea,
-  findOwnIdea,
-  insertIdea,
-  listOwnIdeas,
-} from "./idea-store.ts";
-import { ideaView } from "./idea-view.ts";
+  countOwnReferences,
+  deleteOwnReference,
+  findOwnReference,
+  insertReference,
+  listOwnReferences,
+} from "./reference-store.ts";
+import { referenceView } from "./reference-view.ts";
 
 /** Who is saving: the signed-in account, from a session or an MCP access token. */
 export interface Owner {
@@ -38,7 +41,7 @@ export interface Owner {
 const isAdmin = (owner: Owner) => owner.role === "admin";
 
 const notFound = (id: string) =>
-  new ORPCError("NOT_FOUND", { message: `No idea ${id} on this account` });
+  new ORPCError("NOT_FOUND", { message: `No reference ${id} on this account` });
 
 const startOfMonth = (now = new Date()) =>
   new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
@@ -55,25 +58,25 @@ export const agentBuildsLeft = async (userId: string, now = new Date()) => {
 };
 
 /** Starts a save: checks the owner's quota or the anonymous allowance, then hands out an id and URLs. */
-export const prepareIdea = async (
+export const prepareReference = async (
   owner: Owner | null,
-  input: PrepareIdeaInput,
+  input: PrepareReferenceInput,
   headers: Headers,
 ) => {
   if (owner === null) {
-    await spendAnonymousWrite(headers, ANONYMOUS_IDEAS_PER_HOUR);
-  } else if (!isAdmin(owner) && (await countOwnIdeas(owner.id)) >= IDEA_MAX_COUNT) {
+    await spendAnonymousWrite(headers, ANONYMOUS_REFERENCES_PER_HOUR);
+  } else if (!isAdmin(owner) && (await countOwnReferences(owner.id)) >= REFERENCE_MAX_COUNT) {
     throw new ORPCError("FORBIDDEN", {
-      message: `An account can keep up to ${IDEA_MAX_COUNT} ideas. Delete some first.`,
+      message: `An account can keep up to ${REFERENCE_MAX_COUNT} references. Delete some first.`,
     });
   }
 
-  const id = newIdeaId();
+  const id = newReferenceId();
 
   const uploads = await Promise.all(
     input.files.map(async ({ name, size }) => {
-      const contentType = ideaContentType(name) ?? "application/octet-stream";
-      const pathname = ideaFileKey(owner?.id ?? null, id, name);
+      const contentType = referenceContentType(name) ?? "application/octet-stream";
+      const pathname = referenceFileKey(owner?.id ?? null, id, name);
 
       return { contentType, name, url: await signedUploadUrl({ contentType, pathname, size }) };
     }),
@@ -83,16 +86,16 @@ export const prepareIdea = async (
 };
 
 /**
- * Saves an idea once every file it names is uploaded under its id: into the owner's account
+ * Saves a reference once every file it names is uploaded under its id: into the owner's account
  * (every signed-in account, the admin's too), or, for a visitor, into a GitHub issue. A filled
  * honeypot answers as if filed and keeps nothing.
  */
-export const createIdea = async (owner: Owner | null, input: CreateIdeaInput) => {
+export const createReference = async (owner: Owner | null, input: CreateReferenceInput) => {
   if (owner === null && input.website !== undefined && input.website !== "") {
-    return { issueUrl: "", savedTo: "github" } satisfies SavedIdea;
+    return { issueUrl: "", savedTo: "github" } satisfies SavedReference;
   }
 
-  const prefix = ideaKey(owner?.id ?? null, input.id);
+  const prefix = referenceKey(owner?.id ?? null, input.id);
   const stored = new Set(input.files.length === 0 ? [] : await listPathnames(prefix));
   const missing = input.files.filter((name) => !stored.has(`${prefix}/${name}`));
 
@@ -103,87 +106,90 @@ export const createIdea = async (owner: Owner | null, input: CreateIdeaInput) =>
   }
 
   if (owner === null) {
-    const issue = await fileIdeaIssue(prefix, input);
+    const issue = await fileReferenceIssue(prefix, input);
 
-    return { issueUrl: issue.html_url, savedTo: "github" } satisfies SavedIdea;
+    return { issueUrl: issue.html_url, savedTo: "github" } satisfies SavedReference;
   }
 
-  const row = await insertIdea({
+  const row = await insertReference({
     description: input.description,
     files: input.files,
     html: input.source?.html ?? null,
     id: input.id,
     name: input.name,
     pageUrl: input.source?.url ?? null,
-    references: input.references,
+    links: input.links,
     selector: input.source?.selector ?? null,
     userId: owner.id,
   });
 
   if (!row) {
-    throw new ORPCError("CONFLICT", { message: "This idea is already saved" });
+    throw new ORPCError("CONFLICT", { message: "This reference is already saved" });
   }
 
-  return { idea: await getIdea(owner, row.id), savedTo: "account" } satisfies SavedIdea;
+  return {
+    reference: await getReference(owner, row.id),
+    savedTo: "account",
+  } satisfies SavedReference;
 };
 
-/** The account's ideas, newest first. */
-export const listIdeas = async (owner: Owner) => {
-  const rows = await listOwnIdeas(owner.id);
+/** The account's references, newest first. */
+export const listReferences = async (owner: Owner) => {
+  const rows = await listOwnReferences(owner.id);
 
-  return rows.map((row) => ideaView(row));
+  return rows.map((row) => referenceView(row));
 };
 
-export const getIdea = async (owner: Owner, id: string) => {
-  const row = await findOwnIdea(owner.id, id);
+export const getReference = async (owner: Owner, id: string) => {
+  const row = await findOwnReference(owner.id, id);
 
   if (!row) {
     throw notFound(id);
   }
 
-  return ideaView(row);
+  return referenceView(row);
 };
 
-/** Deletes an idea's row, then its files. */
-export const removeIdea = async (owner: Owner, id: string) => {
-  if (!(await deleteOwnIdea(owner.id, id))) {
+/** Deletes a reference's row, then its files. */
+export const removeReference = async (owner: Owner, id: string) => {
+  if (!(await deleteOwnReference(owner.id, id))) {
     throw notFound(id);
   }
 
-  await deletePrefix(ideaKey(owner.id, id));
+  await deletePrefix(referenceKey(owner.id, id));
 
   return { id };
 };
 
 /**
- * Has the UICapsule agent build one of the account's ideas. A user's builds into their account,
+ * Has the UICapsule agent build one of the account's references. A user's builds into their account,
  * within its monthly quota; an admin's builds into a pull request on the repo, with no quota and
  * no username needed, since nothing is published to the account.
  */
-export const buildIdea = async (owner: Publisher, id: string) => {
+export const buildReference = async (owner: Publisher, id: string) => {
   const admin = isAdmin(owner);
 
   if (!admin) {
     requireHandle(owner.username);
   }
 
-  const row = await findOwnIdea(owner.id, id);
+  const row = await findOwnReference(owner.id, id);
 
   if (!row) {
     throw notFound(id);
   }
 
   if (row.build?.status === "building" || row.build?.status === "built") {
-    throw new ORPCError("CONFLICT", { message: `This idea is already ${row.build.status}` });
+    throw new ORPCError("CONFLICT", { message: `This reference is already ${row.build.status}` });
   }
 
   if (!admin && (await countAgentBuildsSince(owner.id, startOfMonth())) >= AGENT_BUILDS_PER_MONTH) {
     throw new ORPCError("FORBIDDEN", {
-      message: `The UICapsule agent builds ${AGENT_BUILDS_PER_MONTH} ideas per account a month. Build this one with your own agent over MCP.`,
+      message: `The UICapsule agent builds ${AGENT_BUILDS_PER_MONTH} references per account a month. Build this one with your own agent over MCP.`,
     });
   }
 
   await startAgentBuild(id, admin ? "repository" : "account");
 
-  return await getIdea(owner, id);
+  return await getReference(owner, id);
 };

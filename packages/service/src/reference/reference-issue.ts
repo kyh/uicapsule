@@ -1,6 +1,6 @@
 import "server-only";
-import { ideaContentType } from "@repo/contract/idea/idea-schema";
-import type { CreateIdeaInput } from "@repo/contract/idea/idea-schema";
+import { referenceContentType } from "@repo/contract/reference/reference-schema";
+import type { CreateReferenceInput } from "@repo/contract/reference/reference-schema";
 import { ORPCError } from "@orpc/server";
 
 import { githubAccessFromEnv } from "../github/github-access.ts";
@@ -18,7 +18,7 @@ const copyToGitHub = async (prefix: string, name: string, token: string) => {
   const file = await fetch(`${assetsUrl()}/${prefix}/${name}`);
 
   if (!file.ok) {
-    console.error("[idea-issue] upload unreadable", prefix, name, file.status);
+    console.error("[reference-issue] upload unreadable", prefix, name, file.status);
     throw unavailable();
   }
 
@@ -26,11 +26,11 @@ const copyToGitHub = async (prefix: string, name: string, token: string) => {
     body: await file.blob(),
     name,
     token,
-    type: ideaContentType(name) ?? "application/octet-stream",
+    type: referenceContentType(name) ?? "application/octet-stream",
   });
 
   if (posted.kind !== "uploaded") {
-    console.error("[idea-issue] attachment failed", posted.kind, posted.cause);
+    console.error("[reference-issue] attachment failed", posted.kind, posted.cause);
     throw unavailable();
   }
 
@@ -38,13 +38,13 @@ const copyToGitHub = async (prefix: string, name: string, token: string) => {
 };
 
 /**
- * Files a visitor's idea as a `request` issue: copies the files uploaded under
+ * Files a visitor's reference as a `request` issue: copies the files uploaded under
  * `prefix` into GitHub's attachment store, so the issue shows them inline, files the issue, then
  * deletes the uploads, since the issue is now the only record.
  */
-export const fileIdeaIssue = async (
+export const fileReferenceIssue = async (
   prefix: string,
-  { credit, description, files, name, references, source }: CreateIdeaInput,
+  { credit, description, files, name, links, source }: CreateReferenceInput,
   access: GitHubAccess = githubAccessFromEnv,
 ) => {
   const { token } = access;
@@ -60,7 +60,7 @@ export const fileIdeaIssue = async (
   );
 
   const issue = await createRequestIssue(
-    { attachments, credit, description, name, references, source },
+    { attachments, credit, description, name, links, source },
     access,
   );
 

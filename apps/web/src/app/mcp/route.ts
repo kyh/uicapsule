@@ -25,7 +25,7 @@ import {
 import { componentDetail, searchCatalog, serverInstructions } from "#/lib/agent/mcp-catalog.ts";
 import { refuseUnknownArguments } from "#/lib/agent/mcp-arguments.ts";
 import { guideErrors, toolError } from "#/lib/agent/mcp-guidance.ts";
-import { ideaInstructions } from "#/lib/agent/mcp-ideas.ts";
+import { referenceInstructions } from "#/lib/agent/mcp-references.ts";
 import { publishInstructions } from "#/lib/agent/mcp-publish.ts";
 import {
   REPO_SKILLS,
@@ -197,7 +197,7 @@ const registerGallery = (server: McpServer) => {
 const createServer = async (publisher: Publisher | null) => {
   const server = new McpServer(
     { name: "uicapsule", version: "1.0.0" },
-    { instructions: `${serverInstructions} ${publishInstructions} ${ideaInstructions}` },
+    { instructions: `${serverInstructions} ${publishInstructions} ${referenceInstructions}` },
   );
 
   await registrar.register(server);

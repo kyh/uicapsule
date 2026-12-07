@@ -7,10 +7,10 @@ import { uploadCommand } from "../../src/lib/agent/mcp-publish.ts";
 
 export default defineTool({
   description:
-    "For an `account` idea only: one signed upload URL, and the curl command that uses it, per file of the build (dist/index.js, dist/index.css, dist/source/…, optional dist/cover.mp4). Run every command from the dist directory. URLs last 15 minutes.",
-  inputSchema: createUploadSchema.extend({ ideaId: z.string().regex(/^[a-f0-9]{16}$/u) }),
-  async execute({ ideaId, ...input }, ctx) {
-    const { uploads } = await agentUploadUrls(ctx.session.id, ideaId, input);
+    "For an `account` reference only: one signed upload URL, and the curl command that uses it, per file of the build (dist/index.js, dist/index.css, dist/source/…, optional dist/cover.mp4). Run every command from the dist directory. URLs last 15 minutes.",
+  inputSchema: createUploadSchema.extend({ referenceId: z.string().regex(/^[a-f0-9]{16}$/u) }),
+  async execute({ referenceId, ...input }, ctx) {
+    const { uploads } = await agentUploadUrls(ctx.session.id, referenceId, input);
 
     return { uploads: uploads.map((upload) => ({ ...upload, command: uploadCommand(upload) })) };
   },

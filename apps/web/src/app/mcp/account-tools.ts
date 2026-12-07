@@ -2,11 +2,11 @@ import { ORPCError } from "@orpc/server";
 import type { Publisher } from "@repo/service/component/component-publish";
 import { z } from "zod";
 
-import { ideaTools } from "./idea-tools.ts";
+import { referenceTools } from "./reference-tools.ts";
 import { publishTools } from "./publish-tools.ts";
 
 /**
- * Every tool that acts for an account (publishing, ideas), for the signed-in account or for
+ * Every tool that acts for an account (publishing, references), for the signed-in account or for
  * nobody. A call without an account is refused, but the route answers one without a token with a
  * sign-in challenge before it ever reaches a handler.
  */
@@ -19,7 +19,7 @@ export const accountTools = (signedIn: Publisher | null) => {
     return signedIn;
   };
 
-  return { ...publishTools(account), ...ideaTools(account) };
+  return { ...publishTools(account), ...referenceTools(account) };
 };
 
 const names = new Set(Object.keys(accountTools(null)));

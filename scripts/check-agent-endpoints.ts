@@ -490,14 +490,14 @@ const checkMcpGallery = async (listed: ListedTool[]) => {
 
 const checkMcpPublishAuth = async (names: string[]) => {
   expect(
-    "MCP lists the publishing and idea tools to an anonymous client",
+    "MCP lists the publishing and reference tools to an anonymous client",
     names.includes("start_publish") &&
       names.includes("publish_component") &&
       names.includes("unpublish_component") &&
       names.includes("set_component_visibility") &&
-      names.includes("start_idea") &&
-      names.includes("save_idea") &&
-      names.includes("list_ideas"),
+      names.includes("start_reference") &&
+      names.includes("save_reference") &&
+      names.includes("list_references"),
     names.join(", "),
   );
 
@@ -514,20 +514,20 @@ const checkMcpPublishAuth = async (names: string[]) => {
   );
 
   expect(
-    "MCP lists the idea tools to an anonymous client",
-    names.includes("list_ideas") && names.includes("get_idea"),
+    "MCP lists the reference tools to an anonymous client",
+    names.includes("list_references") && names.includes("get_reference"),
     names.join(", "),
   );
 
-  const { response: ideas } = await mcpCall({
+  const { response: references } = await mcpCall({
     method: "tools/call",
-    params: { arguments: {}, name: "list_ideas" },
+    params: { arguments: {}, name: "list_references" },
   });
 
   expect(
-    "MCP answers an anonymous idea read with a 401 sign-in challenge",
-    ideas.status === 401,
-    `status ${ideas.status}`,
+    "MCP answers an anonymous reference read with a 401 sign-in challenge",
+    references.status === 401,
+    `status ${references.status}`,
   );
 
   const metadata = await fetch(`${baseUrl}/.well-known/oauth-protected-resource/mcp`);

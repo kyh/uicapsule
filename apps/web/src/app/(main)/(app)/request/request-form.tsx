@@ -14,15 +14,15 @@ import {
 import { Input } from "@repo/ui/components/input";
 import { Textarea } from "@repo/ui/components/textarea";
 import {
-  IDEA_MAX_FILE_BYTES,
-  IDEA_MAX_FILES,
-  ideaExtension,
-  ideaFieldsSchema,
-  ideaFileKind,
+  REFERENCE_MAX_FILE_BYTES,
+  REFERENCE_MAX_FILES,
+  referenceExtension,
+  referenceFieldsSchema,
+  referenceFileKind,
   MAX_REFERENCE_LINKS,
-} from "@repo/contract/idea/idea-schema";
-import type { IdeaFileKind } from "@repo/contract/idea/idea-schema";
-import { saveIdea } from "@repo/contract/idea/save-idea";
+} from "@repo/contract/reference/reference-schema";
+import type { ReferenceFileKind } from "@repo/contract/reference/reference-schema";
+import { saveReference } from "@repo/contract/reference/save-reference";
 import { cn } from "cn";
 import { UploadIcon, XIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -47,9 +47,9 @@ const splitLines = (value: string) =>
 const formatToday = () =>
   new Date().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
-const formSchema = ideaFieldsSchema.omit({ references: true, source: true }).extend({
+const formSchema = referenceFieldsSchema.omit({ links: true, source: true }).extend({
   website: z.string().max(200),
-  references: z
+  links: z
     .string()
     .refine((value) => splitLines(value).length <= MAX_REFERENCE_LINKS, {
       message: `At most ${MAX_REFERENCE_LINKS} links`,
@@ -65,14 +65,14 @@ interface Attachment {
   error?: string;
   file: File;
   id: string;
-  kind: IdeaFileKind;
+  kind: ReferenceFileKind;
   name: string;
   previewUrl: string;
   storedName: string;
 }
 
 const ACCEPT = "image/gif,image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm";
-const MAX_MB = Math.round(IDEA_MAX_FILE_BYTES / 1024 / 1024);
+const MAX_MB = Math.round(REFERENCE_MAX_FILE_BYTES / 1024 / 1024);
 
 const AttachmentMedia = ({
   attachment,
@@ -142,18 +142,18 @@ const RequestFields = ({ register, errors, isSubmitting, filesRequest }: Request
       <FieldError errors={errors.description ? [errors.description] : undefined} />
     </Field>
     <Field>
-      <FieldLabel htmlFor="request-references">Where you saw it</FieldLabel>
+      <FieldLabel htmlFor="request-links">Where you saw it</FieldLabel>
       <Textarea
-        id="request-references"
+        id="request-links"
         rows={2}
         placeholder={"https://x.com/…/status/…\nhttps://youtu.be/…"}
-        aria-invalid={errors.references ? true : undefined}
-        {...register("references")}
+        aria-invalid={errors.links ? true : undefined}
+        {...register("links")}
       />
       <FieldDescription className="text-muted-foreground/70 text-xs">
         One link per line. Optional if you attached a recording.
       </FieldDescription>
-      <FieldError errors={errors.references ? [errors.references] : undefined} />
+      <FieldError errors={errors.links ? [errors.links] : undefined} />
     </Field>
     <div className={cn("grid grid-cols-2 gap-3", !filesRequest && "hidden")}>
       <Field>
@@ -190,7 +190,7 @@ const RequestFields = ({ register, errors, isSubmitting, filesRequest }: Request
     />
     <FieldError errors={errors.root ? [errors.root] : undefined} />
     <Button type="submit" loading={isSubmitting} className="self-start rounded-full">
-      {filesRequest ? "File request" : "Save to your ideas"}
+      {filesRequest ? "File request" : "Save to your references"}
     </Button>
   </FieldGroup>
 );
@@ -210,7 +210,7 @@ export const RequestForm = ({ className }: { className?: string }) => {
       credit: { name: "", url: "" },
       description: "",
       name: "",
-      references: "",
+      links: "",
       website: "",
     },
     resolver: zodResolver(formSchema),
@@ -232,11 +232,11 @@ export const RequestForm = ({ className }: { className?: string }) => {
   }, []);
 
   const addFiles = (files: FileList | File[]) => {
-    const room = IDEA_MAX_FILES - attachments.length;
+    const room = REFERENCE_MAX_FILES - attachments.length;
 
     const added = [...files].slice(0, Math.max(room, 0)).flatMap((file) => {
-      const kind = ideaFileKind(file.type);
-      const extension = ideaExtension(file.type);
+      const kind = referenceFileKind(file.type);
+      const extension = referenceExtension(file.type);
 
       if (kind === undefined || extension === undefined) {
         return [];
@@ -248,7 +248,7 @@ export const RequestForm = ({ className }: { className?: string }) => {
 
       return [
         {
-          error: file.size > IDEA_MAX_FILE_BYTES ? `Over ${MAX_MB} MB` : undefined,
+          error: file.size > REFERENCE_MAX_FILE_BYTES ? `Over ${MAX_MB} MB` : undefined,
           file,
           id,
           kind,
@@ -284,15 +284,15 @@ export const RequestForm = ({ className }: { className?: string }) => {
   const handleSubmit = form.handleSubmit(async (values) => {
     try {
       const kept = attachments.filter((a) => a.error === undefined);
-      const references = splitLines(values.references);
+      const links = splitLines(values.links);
 
-      const { id, saved } = await saveIdea(
+      const { id, saved } = await saveReference(
         {
           credit: filesRequest ? values.credit : undefined,
           description: values.description,
           files: kept.map((a) => new File([a.file], a.storedName, { type: a.file.type })),
           name: values.name,
-          references,
+          links,
           website: values.website,
         },
         { client },
@@ -303,7 +303,7 @@ export const RequestForm = ({ className }: { className?: string }) => {
         attachments: kept.length,
         filedAt: formatToday(),
         id,
-        links: references.length,
+        links: links.length,
         name: values.name,
         saved:
           saved.savedTo === "account"

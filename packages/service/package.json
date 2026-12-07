@@ -7,7 +7,7 @@
     ".": "./src/index.ts",
     "./auth": "./src/auth/auth.ts",
     "./build/agent-build": "./src/build/agent-build.ts",
-    "./idea/idea-service": "./src/idea/idea-service.ts",
+    "./reference/reference-service": "./src/reference/reference-service.ts",
     "./github/github-upload": "./src/github/github-upload.ts",
     "./storage/upload": "./src/storage/upload.ts",
     "./component/component-publish": "./src/component/component-publish.ts",

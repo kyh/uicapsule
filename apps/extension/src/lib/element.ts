@@ -1,11 +1,14 @@
-import { IDEA_HTML_MAX, IDEA_SELECTOR_MAX } from "@repo/contract/idea/idea-schema";
+import {
+  REFERENCE_HTML_MAX,
+  REFERENCE_SELECTOR_MAX,
+} from "@repo/contract/reference/reference-schema";
 import { selectorFor as uniqueSelector } from "@repo/inspector/element";
 
 const TRUNCATED = "\n<!-- truncated -->";
 
 /** A CSS selector that matches only `element`, cut to the request's limit. */
 export const selectorFor = (element: Element) =>
-  uniqueSelector(element).slice(0, IDEA_SELECTOR_MAX);
+  uniqueSelector(element).slice(0, REFERENCE_SELECTOR_MAX);
 
 /** The element's markup without scripts, whitespace runs collapsed, cut to the request's limit. */
 export const htmlFor = (element: Element) => {
@@ -21,8 +24,8 @@ export const htmlFor = (element: Element) => {
 
   const html = clone.outerHTML.replaceAll(/\s{2,}/gu, " ").trim();
 
-  return html.length > IDEA_HTML_MAX
-    ? html.slice(0, IDEA_HTML_MAX - TRUNCATED.length) + TRUNCATED
+  return html.length > REFERENCE_HTML_MAX
+    ? html.slice(0, REFERENCE_HTML_MAX - TRUNCATED.length) + TRUNCATED
     : html;
 };
 

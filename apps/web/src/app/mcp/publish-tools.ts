@@ -61,7 +61,7 @@ export const publishTools = (account: () => Publisher) => ({
     .meta(
       mcp.tool({
         annotations: { destructiveHint: true, idempotentHint: true, openWorldHint: false },
-        description: `${SIGN_IN_NOTE} Make an uploaded build the live version of the slug, creating the component, private, on its first publish. It replaces the slug's previous build, which stays stored but no longer shows. Pass the idea id when you built it from one of the user's ideas.`,
+        description: `${SIGN_IN_NOTE} Make an uploaded build the live version of the slug, creating the component, private, on its first publish. It replaces the slug's previous build, which stays stored but no longer shows. Pass the reference id when you built it from one of the user's references.`,
         title: "Publish component",
       }),
     )

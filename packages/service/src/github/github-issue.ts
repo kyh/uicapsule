@@ -1,6 +1,6 @@
 import "server-only";
-import type { RequestIssue } from "@repo/contract/idea/idea-contract";
-import type { IdeaFields } from "@repo/contract/idea/idea-schema";
+import type { RequestIssue } from "@repo/contract/reference/reference-contract";
+import type { ReferenceFields } from "@repo/contract/reference/reference-schema";
 import { ORPCError } from "@orpc/server";
 import { z } from "zod";
 
@@ -11,7 +11,7 @@ const REQUESTS_REPO = "kyh/uicapsule";
 const REQUEST_LABEL = "request";
 
 /** What a visitor's request issue holds: what they wrote, and its files already in GitHub's attachment store. */
-export type IssueRequest = IdeaFields & { attachments: string[] };
+export type IssueRequest = ReferenceFields & { attachments: string[] };
 
 const READY_LABEL = "ready";
 const BUILDING_LABEL = "building";
@@ -145,9 +145,9 @@ const formatSource = ({ html, selector, url }: NonNullable<IssueRequest["source"
 };
 
 export const buildIssueBody = (request: IssueRequest) => {
-  const references =
-    request.references.length > 0
-      ? request.references.map((url) => `- ${neutralizeMentions(url)}`).join("\n")
+  const links =
+    request.links.length > 0
+      ? request.links.map((url) => `- ${neutralizeMentions(url)}`).join("\n")
       : "_none_";
 
   const attachments =
@@ -162,9 +162,9 @@ export const buildIssueBody = (request: IssueRequest) => {
     "",
     quote(request.description),
     "",
-    "### References",
+    "### Links",
     "",
-    references,
+    links,
     "",
     "### Attachments",
     "",

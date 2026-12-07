@@ -12,7 +12,7 @@ export const contentComponent = sqliteTable(
   "content_component",
   {
     build: text("build").notNull(),
-    ideaId: text("idea_id"),
+    referenceId: text("reference_id"),
     createdAt: integer("created_at", { mode: "timestamp_ms" })
       .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
       .notNull(),

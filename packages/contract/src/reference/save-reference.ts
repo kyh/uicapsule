@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import type { ContractClient } from "../index.ts";
-import type { CreateIdeaInput } from "./idea-schema.ts";
+import type { CreateReferenceInput } from "./reference-schema.ts";
 
 const uploadErrorSchema = z.object({ error: z.string() });
 
@@ -23,23 +23,23 @@ const upload = async (put: Fetch, url: string, contentType: string, file: File) 
 };
 
 /**
- * Saves an idea the one way every client does: `idea.prepare` for an id and a signed URL per file,
- * a `PUT` of each file to its URL, then `idea.create`. Each file is stored under its own name, so
+ * Saves a reference the one way every client does: `reference.prepare` for an id and a signed URL per file,
+ * a `PUT` of each file to its URL, then `reference.create`. Each file is stored under its own name, so
  * name them apart. Throws the API's error, or the upload route's message when a file is refused.
  */
-export const saveIdea = async (
-  idea: Omit<CreateIdeaInput, "files" | "id"> & { files: File[] },
+export const saveReference = async (
+  reference: Omit<CreateReferenceInput, "files" | "id"> & { files: File[] },
   {
     client,
     fetch: put = fetch,
   }: {
-    client: { idea: Pick<ContractClient["idea"], "create" | "prepare"> };
+    client: { reference: Pick<ContractClient["reference"], "create" | "prepare"> };
     fetch?: Fetch;
   },
 ) => {
-  const { files, ...fields } = idea;
+  const { files, ...fields } = reference;
 
-  const { id, uploads } = await client.idea.prepare({
+  const { id, uploads } = await client.reference.prepare({
     files: files.map((file) => ({ name: file.name, size: file.size })),
   });
 
@@ -53,7 +53,7 @@ export const saveIdea = async (
     }),
   );
 
-  const saved = await client.idea.create({
+  const saved = await client.reference.create({
     ...fields,
     files: files.map((file) => file.name),
     id,

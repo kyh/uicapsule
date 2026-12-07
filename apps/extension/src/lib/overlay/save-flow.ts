@@ -1,4 +1,4 @@
-import { ideaFieldsSchema } from "@repo/contract/idea/idea-schema";
+import { referenceFieldsSchema } from "@repo/contract/reference/reference-schema";
 import type { Rect } from "@repo/inspector/geometry";
 import type { z } from "zod";
 
@@ -66,7 +66,7 @@ export const attachVideo = async (
   const target = element && wanted ? videoFor(element) : undefined;
 
   if (!target) {
-    return { references: [], video: null };
+    return { links: [], video: null };
   }
 
   const source = videoSource(target);
@@ -86,12 +86,12 @@ export const attachVideo = async (
   if (result.ok) {
     onChip({ state: "attached", text: `Video · ${sizeLabel(result.file.base64)}` });
 
-    return { references: [], video: result.file };
+    return { links: [], video: result.file };
   }
 
   onChip({ state: "linked", text: source.kind === "file" ? "Video linked" : "Video not attached" });
 
-  return { references: source.kind === "file" ? [source.src] : [], video: null };
+  return { links: source.kind === "file" ? [source.src] : [], video: null };
 };
 
 export const emptyFields = {
@@ -105,13 +105,13 @@ export const emptyFields = {
 export const checkSession = async () => await ask({ type: "session" }, sessionSchema);
 
 /**
- * The idea as the background saves it, plus the field errors that stop it from saving. Credit
+ * The reference as the background saves it, plus the field errors that stop it from saving. Credit
  * goes only with an anonymous save, since a signed-in save belongs to its account.
  */
 export const draftFor = async (
   fields: Fields,
   picked: Picked,
-  references: string[],
+  links: string[],
   signedIn: boolean,
 ) => {
   const { html } = await preferencesItem.getValue();
@@ -120,7 +120,7 @@ export const draftFor = async (
     credit: signedIn ? undefined : { name: fields.creditName, url: fields.creditUrl },
     description: fields.description,
     name: fields.name,
-    references,
+    links,
     source: {
       html: picked.element && html ? htmlFor(picked.element) : undefined,
       selector: picked.element ? selectorFor(picked.element) : undefined,
@@ -128,7 +128,7 @@ export const draftFor = async (
     },
   } satisfies Draft;
 
-  const parsed = ideaFieldsSchema.safeParse(draft);
+  const parsed = referenceFieldsSchema.safeParse(draft);
   const errors: FieldErrors = {};
 
   for (const issue of parsed.error?.issues ?? []) {
