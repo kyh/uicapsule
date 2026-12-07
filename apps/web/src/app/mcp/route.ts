@@ -25,6 +25,7 @@ import { refuseUnknownArguments } from "#/lib/agent/mcp-arguments.ts";
 import { fixedLists } from "#/lib/agent/mcp-capabilities.ts";
 import { guideErrors } from "#/lib/agent/mcp-guidance.ts";
 import { referenceImageContent } from "#/lib/agent/mcp-reference-images.ts";
+import { withSignInResult } from "#/lib/agent/mcp-sign-in.ts";
 import { referenceInstructions } from "#/lib/agent/mcp-references.ts";
 import { publishInstructions } from "#/lib/agent/mcp-publish.ts";
 import {
@@ -166,7 +167,7 @@ const signedIn = createMcpProtectedRequestHandler(
 const serve = async (request: Request) =>
   originValidationResponse(request, [new URL(request.url).hostname]) ??
   (request.headers.has("authorization") || (await callsAccountTool(request))
-    ? await signedIn(request)
+    ? await withSignInResult(request.clone(), await signedIn(request))
     : await anonymous.fetch(request));
 
 export { serve as GET, serve as POST };

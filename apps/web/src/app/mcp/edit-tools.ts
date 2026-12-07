@@ -10,6 +10,7 @@ import { destroys, openWorld } from "#/lib/agent/mcp-annotations.ts";
 import { parseEntryId } from "#/lib/agent/mcp-catalog.ts";
 import { toolError } from "#/lib/agent/mcp-guidance.ts";
 import { SIGN_IN_NOTE } from "#/lib/agent/mcp-publish.ts";
+import { signInRequired } from "#/lib/agent/mcp-sign-in.ts";
 
 const ID_HELP =
   'The id field of a search_ui result: a reference\'s "ref_" id, or "@<username>/<slug>" for one of the account\'s own published components.';
@@ -51,6 +52,7 @@ export const editTools = (account: () => Publisher) => ({
   delete_ui: os
     .meta(
       mcp.tool({
+        _meta: signInRequired,
         annotations: { ...destroys, idempotentHint: false },
         description: `${SIGN_IN_NOTE} Delete one of the account's own UI for good: a reference with its files, or a published component with every build of it (its preview URL stops working and the slug is free again). Only when the user asks to remove it.`,
         title: "Delete UI",
@@ -71,6 +73,7 @@ export const editTools = (account: () => Publisher) => ({
   update_ui: os
     .meta(
       mcp.tool({
+        _meta: signInRequired,
         annotations: { ...destroys, ...openWorld, idempotentHint: true },
         description: `${SIGN_IN_NOTE} Change one of the account's own UI. A reference's name, note, tags or author: a field left out stays as it is, and tags replace its tags. A published component's visibility: public lists it on the user's profile, private hides it behind its keyed link; publish again to change anything else. Only when the user asks, or to tag references they asked you to organize.`,
         title: "Update UI",

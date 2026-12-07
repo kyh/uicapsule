@@ -4,6 +4,7 @@ import { McpServer, createMcpHandler } from "@modelcontextprotocol/server";
 import { McpRegistrar } from "@orpc/mcp";
 import { z } from "zod";
 
+import { signInRequired } from "#/lib/agent/mcp-sign-in.ts";
 import { MCP_GALLERY_TOOLS, MCP_TOOLS } from "#/lib/agent/mcp-tools.ts";
 
 import { accountTools, callsAccountTool } from "./account-tools.ts";
@@ -71,7 +72,9 @@ test("everything else stays anonymous", async () => {
 });
 
 const listed = z.object({
-  result: z.object({ tools: z.array(z.object({ annotations: z.unknown(), name: z.string() })) }),
+  result: z.object({
+    tools: z.array(z.object({ _meta: z.unknown(), annotations: z.unknown(), name: z.string() })),
+  }),
 });
 
 const statedHints = z.object({
@@ -115,6 +118,12 @@ test("every account tool states whether it reads, destroys and reaches outside",
 
   for (const { annotations, name } of tools) {
     assert.equal(statedHints.safeParse(annotations).success, true, `${name} leaves a hint unset`);
+  }
+});
+
+test("every account tool says it needs sign-in", async () => {
+  for (const { _meta, name } of await listTools()) {
+    assert.deepEqual(_meta, signInRequired, `${name} does not say it needs sign-in`);
   }
 });
 

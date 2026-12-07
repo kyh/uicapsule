@@ -3,7 +3,19 @@
   "mcpServers": {
     "uicapsule": {
       "type": "streamable-http",
-      "url": "https://www.uicapsule.com/mcp"
+      "url": "https://www.uicapsule.com/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "mixed",
+            "authorizationUrl": "https://www.uicapsule.com/api/auth/oauth2/authorize",
+            "tokenUrl": "https://www.uicapsule.com/api/auth/oauth2/token",
+            "client": {
+              "mode": "cimd"
+            }
+          }
+        }
+      }
     }
   }
 }

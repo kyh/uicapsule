@@ -501,7 +501,7 @@ const checkMcpPublishAuth = async (names: string[]) => {
     names.join(", "),
   );
 
-  const { response: publish } = await mcpCall({
+  const { payload: refused, response: publish } = await mcpCall({
     method: "tools/call",
     params: {
       arguments: { for: "component", slug: "check-agent-endpoints" },
@@ -514,6 +514,12 @@ const checkMcpPublishAuth = async (names: string[]) => {
     "MCP answers an anonymous publish with a 401 sign-in challenge",
     publish.status === 401 && challenge.includes("/.well-known/oauth-protected-resource/mcp"),
     `status ${publish.status}, www-authenticate ${challenge.slice(0, 160)}`,
+  );
+
+  expect(
+    "MCP repeats that challenge in the body, where ChatGPT reads it",
+    JSON.stringify(refused).includes("mcp/www_authenticate"),
+    JSON.stringify(refused).slice(0, 160),
   );
 
   const { response: references } = await mcpCall({

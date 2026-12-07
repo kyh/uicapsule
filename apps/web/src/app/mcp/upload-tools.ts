@@ -15,6 +15,7 @@ import { z } from "zod";
 import { writes } from "#/lib/agent/mcp-annotations.ts";
 import { toolError } from "#/lib/agent/mcp-guidance.ts";
 import { SIGN_IN_NOTE, bundleRules, uploadCommand } from "#/lib/agent/mcp-publish.ts";
+import { signInRequired } from "#/lib/agent/mcp-sign-in.ts";
 
 const parsed = <T extends z.ZodType>(schema: T, value: z.input<T>) => {
   const result = schema.safeParse(value);
@@ -148,6 +149,7 @@ export const uploadTools = (account: () => Publisher) => ({
   get_ui_upload_urls: os
     .meta(
       mcp.tool({
+        _meta: signInRequired,
         annotations: { ...writes, idempotentHint: false },
         description: `${SIGN_IN_NOTE} Get signed upload URLs, each with the curl command that uses it, so files go straight to the account's storage. For a reference: pass for "reference" and its files, run the commands, then call save_ui with the id it returns. For a component: first pass for "component" and its slug, which reserves a build and returns its assetBase and the bundling rules; bundle by them, then call again with the build and every file in the bundle, run the commands from the bundle's directory, then call publish_ui. URLs last 15 minutes; a component file already uploaded to the build is left out.`,
         title: "Get UI upload URLs",

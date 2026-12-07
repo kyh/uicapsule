@@ -349,7 +349,10 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   what it does. `writes` is for additive writes only; a tool that overwrites a saved field, deletes
   or revokes access is `destroys`, undoable or not. `openWorld` is spread on top for a tool that
   reads a page on the public web or puts something at an address anyone can open
-  ([OpenAI: correct annotation](https://developers.openai.com/plugins/plugin-guidelines)). Ranking and payload shapes live in
+  ([OpenAI: correct annotation](https://developers.openai.com/plugins/plugin-guidelines)). Every tool also states its sign-in
+  in `_meta.securitySchemes` (`signInRequired` / `signInOptional`, `lib/agent/mcp-sign-in.ts`), and a 401
+  repeats its `WWW-Authenticate` challenge in the body as `_meta["mcp/www_authenticate"]`: ChatGPT opens its
+  sign-in only from those two, every other client from the 401 itself. Ranking and payload shapes live in
   `lib/agent/mcp-catalog.ts`; `catalog-tools.ts` only wires them to `content-data` and the service. The server declares
   `listChanged: false` for tools and resources (`lib/agent/mcp-capabilities.ts`): nothing changes
   within a deploy, and at the SDK's default every `subscriptions/listen` stream is held open

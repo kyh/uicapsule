@@ -9,12 +9,14 @@ import type { Publisher } from "@repo/service/component/component-publish";
 
 import { openWorld, writes } from "#/lib/agent/mcp-annotations.ts";
 import { SIGN_IN_NOTE } from "#/lib/agent/mcp-publish.ts";
+import { signInRequired } from "#/lib/agent/mcp-sign-in.ts";
 
 /** Saving and agent-building references, for the account `account` returns (it throws when nobody is signed in). */
 export const referenceTools = (account: () => Publisher) => ({
   build_ui: os
     .meta(
       mcp.tool({
+        _meta: signInRequired,
         annotations: { ...writes, ...openWorld, idempotentHint: false },
         description: `${SIGN_IN_NOTE} Have the UICapsule agent build one of the account's references and publish it, private, into the account; it counts against the account's monthly agent builds. For an admin it builds the reference into a pull request on the UICapsule repository instead, with no monthly limit. get_ui_details shows its progress, and the pull request once it is open. Only when the user asks the UICapsule agent to build it rather than you.`,
         title: "Build UI",
@@ -26,6 +28,7 @@ export const referenceTools = (account: () => Publisher) => ({
   save_ui: os
     .meta(
       mcp.tool({
+        _meta: signInRequired,
         annotations: { ...writes, ...openWorld, idempotentHint: false },
         description: `${SIGN_IN_NOTE} Save a reference, a UI the user saw and wants built later, once get_ui_upload_urls' uploads are done (or with no files, from its links alone, still with the id get_ui_upload_urls returned): what the user saw, their note, tags, who made the original, links to where they saw it, and the page it came from. Saved with links and no files, the first link's page is read for its image or video and its author. It goes into the account's references. Returns the saved reference.`,
         title: "Save UI reference",

@@ -6,12 +6,14 @@ import type { Publisher } from "@repo/service/component/component-publish";
 
 import { destroys, openWorld } from "#/lib/agent/mcp-annotations.ts";
 import { SIGN_IN_NOTE } from "#/lib/agent/mcp-publish.ts";
+import { signInRequired } from "#/lib/agent/mcp-sign-in.ts";
 
 /** Publishing, for the account `account` returns (it throws when nobody is signed in). */
 export const publishTools = (account: () => Publisher) => ({
   publish_ui: os
     .meta(
       mcp.tool({
+        _meta: signInRequired,
         annotations: { ...destroys, ...openWorld, idempotentHint: true },
         description: `${SIGN_IN_NOTE} Make a build uploaded with get_ui_upload_urls the live version of the slug, creating the component, private, on its first publish. It replaces the slug's previous build, which stays stored but no longer shows. Pass the reference id when you built it from one of the user's references: the reference is marked built.`,
         title: "Publish UI",

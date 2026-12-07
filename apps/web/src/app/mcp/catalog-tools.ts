@@ -21,6 +21,7 @@ import {
 } from "#/lib/agent/mcp-catalog.ts";
 import type { SearchQuery } from "#/lib/agent/mcp-catalog.ts";
 import { toolError } from "#/lib/agent/mcp-guidance.ts";
+import { signInOptional } from "#/lib/agent/mcp-sign-in.ts";
 import { assetUrl } from "#/lib/assets.ts";
 import { contentElements, contentStyles } from "#/lib/content/content-categories.ts";
 import { getAllContent, getShadcnRegistryItem } from "#/lib/content/content-data.ts";
@@ -30,7 +31,11 @@ const slugList = (filters: { slug: string }[]) => filters.map((filter) => filter
 
 const SEARCH_MAX = 100;
 
-const readCatalog = (title: string) => ({ annotations: { ...reads, title }, title });
+const readCatalog = (title: string) => ({
+  _meta: signInOptional,
+  annotations: { ...reads, title },
+  title,
+});
 
 const NOT_FOUND_ADVICE =
   "Call search_ui with what it does or looks like, then call get_ui_details with an id it returns.";
@@ -213,7 +218,7 @@ export const catalogTools = (viewer: Publisher | null) => ({
     .meta(
       mcp.tool({
         ...readCatalog("Search UI"),
-        _meta: galleryToolMeta,
+        _meta: { ...galleryToolMeta, ...signInOptional },
         description: `Search ${siteConfig.name} by what a component does or looks like: gallery components and components accounts published, and, signed in, the user's own references (components they saved and haven't built yet) and private components. Each result is tagged component or reference. Pass mineOnly for only the account's own UI. An empty query lists everything, newest first. Hosts that render MCP Apps show the results as a browsable gallery.`,
       }),
     )
