@@ -1,4 +1,5 @@
 import { mcp } from "@orpc/mcp";
+import { referenceSlug } from "@repo/contract/reference/reference-schema";
 import { os } from "@orpc/server";
 import { getReference, listReferences } from "@repo/service/reference/reference-service";
 import { visibleComponent, visibleComponents } from "@repo/service/component/component-showcase";
@@ -120,6 +121,7 @@ const referenceDetail = async (id: string, viewer: Publisher | null) => {
       reference.build?.status === "built"
         ? "Already built: its component is named in build. Build it again only if the person asks."
         : "Not built yet. To build it: look at every file and the element spec, build it as a component, then publish it with the publishing tools, passing this id to publish_component.",
+    id: referenceSlug(reference.id),
     kind: "reference" as const,
     url: referenceEntry(reference).url,
   };
@@ -144,7 +146,7 @@ export const catalogTools = (viewer: Publisher | null) => ({
           .string()
           .min(1)
           .describe(
-            'The id field of a search result, copied exactly: a gallery component\'s slug ("card-stack"), "@<username>/<slug>" for a published component, or a reference\'s 16 hex characters.',
+            'The id field of a search result, copied exactly: a gallery component\'s slug ("card-stack"), "@<username>/<slug>" for a published component, or a reference\'s "ref_" id.',
           ),
       }),
     )

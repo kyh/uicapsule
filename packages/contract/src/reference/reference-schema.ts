@@ -83,10 +83,20 @@ export const splitTags = (value: string) =>
     .map((tag) => tag.trim())
     .filter(Boolean);
 
-/** A reference's id: 16 random hex characters the server hands out when a save starts. */
-export const referenceIdSchema = z.string().regex(/^[a-f0-9]{16}$/u, {
-  message: "16 lowercase hex characters",
-});
+/** What sets a reference's public id apart from a component's slug, which can never contain `_`. */
+export const REFERENCE_ID_PREFIX = "ref_";
+
+/** A reference's public id, as its URL `/ui/<id>`, `search` and `get` name it: `ref_` and its id. */
+export const referenceSlug = (id: string) => `${REFERENCE_ID_PREFIX}${id}`;
+
+/**
+ * A reference's id: 16 random hex characters the server hands out when a save starts. Taken with or
+ * without its `ref_` prefix, and always stored and returned without it.
+ */
+export const referenceIdSchema = z
+  .string()
+  .regex(/^(?:ref_)?[a-f0-9]{16}$/u, { message: '16 lowercase hex characters, after "ref_"' })
+  .transform((id) => id.slice(-16));
 
 const fileNameSchema = z
   .string()

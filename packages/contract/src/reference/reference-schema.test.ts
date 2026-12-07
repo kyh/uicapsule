@@ -12,6 +12,7 @@ import {
   createReferenceSchema,
   newReferenceId,
   prepareReferenceSchema,
+  referenceSlug,
 } from "./reference-schema.ts";
 
 const prepare = (files: { name: string; size: number }[]) =>
@@ -85,4 +86,12 @@ test("ids are fresh hex and key files under their owner, or under anonymous", ()
     referenceFileKey(null, id, "reference.png"),
     `references/anonymous/${id}/reference.png`,
   );
+});
+
+test("a reference id is taken with or without ref_, and comes out bare", () => {
+  assert.equal(referenceIdSchema.parse("ref_0123456789abcdef"), "0123456789abcdef");
+  assert.equal(referenceIdSchema.parse("0123456789abcdef"), "0123456789abcdef");
+  assert.equal(referenceSlug("0123456789abcdef"), "ref_0123456789abcdef");
+  assert.equal(referenceIdSchema.safeParse("ref_card-stack").success, false);
+  assert.equal(referenceIdSchema.safeParse("card-stack").success, false);
 });

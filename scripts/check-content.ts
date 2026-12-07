@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { consola } from "consola";
 
+import { contentSlugSchema } from "../apps/web/src/lib/content/content-schema.ts";
 import { ignoredDirectories, validateContentDirectory } from "./content-validation.ts";
 
 const contentRoot = fileURLToPath(new URL("../content", import.meta.url));
@@ -26,7 +27,9 @@ const main = async () => {
 
   const results = await Promise.all(
     slugs.map(async (slug) => ({
-      issues: await validateContentDirectory(path.join(contentRoot, slug)),
+      issues: contentSlugSchema.safeParse(slug).success
+        ? await validateContentDirectory(path.join(contentRoot, slug))
+        : ["folder name: lowercase letters and digits in words joined by dashes, never ref_"],
       slug,
     })),
   );

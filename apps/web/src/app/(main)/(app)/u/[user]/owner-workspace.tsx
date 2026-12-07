@@ -6,7 +6,11 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { Reference } from "@repo/contract/reference/reference-contract";
 import type { OwnComponent } from "@repo/contract/component/component-contract";
-import { AGENT_BUILDS_PER_MONTH, splitTags } from "@repo/contract/reference/reference-schema";
+import {
+  AGENT_BUILDS_PER_MONTH,
+  referenceSlug,
+  splitTags,
+} from "@repo/contract/reference/reference-schema";
 import { matchReferences, tagCounts } from "@repo/contract/reference/reference-search";
 import { alertDialog } from "@repo/ui/components/alert-dialog";
 import { Badge } from "@repo/ui/components/badge";
@@ -110,7 +114,7 @@ const ReferenceRow = ({
   const image = reference.files.find((file) => file.contentType.startsWith("image/"));
   const status = reference.build?.status;
   const [editingTags, setEditingTags] = useState(false);
-  const href = `/references/${reference.id}` as const;
+  const href = `/ui/${referenceSlug(reference.id)}` as const;
 
   return (
     <li className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">

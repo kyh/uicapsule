@@ -1,6 +1,6 @@
 import { componentSlugSchema, handleSchema } from "@repo/contract/component/component-schema";
 import type { Reference, ReferenceFile } from "@repo/contract/reference/reference-contract";
-import { referenceIdSchema } from "@repo/contract/reference/reference-schema";
+import { referenceIdSchema, referenceSlug } from "@repo/contract/reference/reference-schema";
 import type {
   ComponentEntry,
   GalleryCover,
@@ -79,8 +79,6 @@ export const publishedEntry = (component: Published) =>
     visibility: component.visibility,
   }) satisfies ComponentEntry;
 
-const referencePath = (id: string) => `/references/${id}`;
-
 const referenceCover = (files: ReferenceFile[]) => {
   const image = files.find((file) => file.contentType.startsWith("image/"));
   const video = files.find((file) => file.contentType.startsWith("video/"));
@@ -101,12 +99,12 @@ export const referenceEntry = (reference: Reference) =>
     build: reference.build?.status ?? "saved",
     cover: referenceCover(reference.files),
     description: reference.description,
-    id: reference.id,
+    id: referenceSlug(reference.id),
     kind: "reference",
     name: reference.name,
     pageUrl: reference.source?.url ?? null,
     tags: reference.tags,
-    url: absoluteUrl(referencePath(reference.id)),
+    url: absoluteUrl(`/ui/${referenceSlug(reference.id)}`),
   }) satisfies ReferenceEntry;
 
 type Entry = GalleryEntry & { addedAt: string };
@@ -211,12 +209,14 @@ export const componentDetail = (
 const publishedIdPattern = /^@(?<handle>[^/]+)\/(?<slug>[^/]+)$/u;
 
 /**
- * What a `get` id names: a reference (16 hex characters, as references are numbered), a component
+ * What a `get` id names: a reference (`ref_` and 16 hex characters), a component
  * an account published (`@<username>/<slug>`), or else a gallery component by its slug.
  */
 export const parseEntryId = (id: string) => {
-  if (referenceIdSchema.safeParse(id).success) {
-    return { id, kind: "reference" } as const;
+  const reference = referenceIdSchema.safeParse(id);
+
+  if (reference.success) {
+    return { id: reference.data, kind: "reference" } as const;
   }
 
   const published = publishedIdPattern.exec(id)?.groups;

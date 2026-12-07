@@ -5,7 +5,7 @@ import type { z } from "zod";
 
 import { siteConfig } from "../site-config.ts";
 
-import { contentMetaSchema, contentPackageSchema } from "./content-schema.ts";
+import { contentMetaSchema, contentPackageSchema, contentSlugSchema } from "./content-schema.ts";
 
 import type { LocalContentComponentSummary, SourceFile } from "./content-schema.ts";
 
@@ -85,7 +85,7 @@ export const readContentIndex = cache(async () => {
   const entries = await readdir(contentRoot, { withFileTypes: true });
 
   const slugs = entries
-    .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
+    .filter((entry) => entry.isDirectory() && contentSlugSchema.safeParse(entry.name).success)
     .map((entry) => entry.name)
     .toSorted();
 

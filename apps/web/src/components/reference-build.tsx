@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { profilePath } from "@repo/contract/component/component-schema";
 import type { Reference, ReferenceBuild } from "@repo/contract/reference/reference-contract";
+import { referenceSlug } from "@repo/contract/reference/reference-schema";
 import { Button } from "@repo/ui/components/button";
 import { CopyButton } from "@repo/ui/components/copy-button";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -38,7 +39,7 @@ export const useInvalidateReferences = () => {
   };
 };
 
-const buildPrompt = (id: string) => `Build my UICapsule reference ${id}`;
+const buildPrompt = (id: string) => `Build my UICapsule reference ${referenceSlug(id)}`;
 
 /**
  * A reference's way to become a component, where a component's install command would be: build it

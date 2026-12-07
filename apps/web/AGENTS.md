@@ -4,23 +4,23 @@ The Next.js app, the request builder agent it serves, and the machine-readable s
 
 ## Routes worth checking
 
-| Route                     | Proves                                                                 |
-| ------------------------- | ---------------------------------------------------------------------- |
-| `/`                       | gallery grid, filters, search (`⌘K`)                                   |
-| `/ui/<slug>`              | detail page, live preview iframe, source-code drawer                   |
-| `/preview-frame/<slug>`   | the bare preview — what the cover-video skill records                  |
-| `/r/<slug>.json`          | shadcn registry item (external CLI contract)                           |
-| `/r/registry.json`        | the full registry index                                                |
-| `/api/content/<slug>`     | source payload behind the docked code panel                            |
-| `/about`, `/request`      | static page; reference form → your references, or a GitHub issue       |
-| `/settings`, `/admin`     | account; every component (admin only)                                  |
-| `/u/<user>[/<slug>]`      | a profile (its owner's references too); a published content component  |
-| `/references/<id>`        | one of your references, in the `/ui/<slug>` workspace, with Build this |
-| `/contact`, `/privacy`    | prose pages (trust anchors)                                            |
-| `/terms`                  | prose page (trust anchor) — the Terms of Use                           |
-| `/llms.txt`               | llmstxt.org index — overview + full component catalog                  |
-| `/sitemap.xml`            | every indexable URL, with `lastmod`                                    |
-| `/index.md`, `/<path>.md` | the Markdown representation of any page                                |
+| Route                     | Proves                                                                |
+| ------------------------- | --------------------------------------------------------------------- |
+| `/`                       | gallery grid, filters, search (`⌘K`)                                  |
+| `/ui/<slug>`              | detail page, live preview iframe, source-code drawer                  |
+| `/preview-frame/<slug>`   | the bare preview — what the cover-video skill records                 |
+| `/r/<slug>.json`          | shadcn registry item (external CLI contract)                          |
+| `/r/registry.json`        | the full registry index                                               |
+| `/api/content/<slug>`     | source payload behind the docked code panel                           |
+| `/about`, `/request`      | static page; reference form → your references, or a GitHub issue      |
+| `/settings`, `/admin`     | account; every component (admin only)                                 |
+| `/u/<user>[/<slug>]`      | a profile (its owner's references too); a published content component |
+| `/ui/ref_<id>`            | one of your references, in the same workspace, with Build this        |
+| `/contact`, `/privacy`    | prose pages (trust anchors)                                           |
+| `/terms`                  | prose page (trust anchor) — the Terms of Use                          |
+| `/llms.txt`               | llmstxt.org index — overview + full component catalog                 |
+| `/sitemap.xml`            | every indexable URL, with `lastmod`                                   |
+| `/index.md`, `/<path>.md` | the Markdown representation of any page                               |
 
 **Previews are not compiled by Next.** `pnpm dev:web` runs `//#dev:previews`, a Vite dev
 server on `:5174`, beside `next dev`; in development `/preview-frame/<slug>` loads the preview
@@ -185,7 +185,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   write tools (`start_reference` / `save_reference` / `update_reference` / `build_reference` / `delete_reference`)
   are thin wrappers; reading one is the shared `search` / `get` (below).
   **A reference is a component not built yet**, so it opens in the same workspace as `/ui/<slug>`:
-  `/references/<id>` (`_components/reference-workspace.tsx`, client-rendered for its owner only,
+  the same URL, `/ui/ref_<id>` (`_components/reference-workspace.tsx`, client-rendered for its owner only,
   `noindex`) shows the capture where the live preview would be, `ReferenceInfo` beside it, and
   Build this (`components/reference-build.tsx`, shared with the References tab) where the install
   command would be. Publishing with the reference id is what turns it into that component.
@@ -323,7 +323,9 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   references and private components (`visibleComponents` / `visibleComponent` in
   `component-showcase.ts`), never anyone else's. Results carry `kind` (`component` | `reference`)
   and an `id` `get` takes: a gallery slug, `@<username>/<slug>` for a published component, or a
-  reference's 16 hex characters. `callsAccountTool` also sends `get` of a reference id and `search`
+  reference's `ref_<id>` (`referenceSlug`; `referenceIdSchema` takes it with or without the prefix and
+  stores it bare). A gallery slug is `contentSlugSchema` (no `_`), enforced by `check:content` and
+  `readContentIndex`, so it can never collide with a reference. `callsAccountTool` also sends `get` of a reference id and `search`
   with `kind: "reference"` through the token check, so a signed-out client gets the sign-in
   challenge instead of an empty answer. Writes stay separate tools. They are oRPC procedures, registered by
   `@orpc/mcp`'s `McpRegistrar` on a fresh `McpServer` per request (`createMcpHandler` from
@@ -389,11 +391,3 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
 - The preview dev server imports `scripts/build-previews.ts` and `scripts/preview-bundle.ts`
   once at startup, so an edit to either (the generated entry and HMR footer included) reaches dev frames only
   after restarting `pnpm dev:web`. HMR covers `src/lib` and content, not those two.
-
-<!-- BEGIN:nextjs-agent-upgrade -->
-
-## Next.js upgrade reminders
-
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
-
-<!-- END:nextjs-agent-upgrade -->

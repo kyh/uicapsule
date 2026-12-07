@@ -138,7 +138,7 @@ describe("searchEntries across components and references", () => {
 
   test("lists every kind together, newest first", () => {
     assert.deepEqual(ids(searchEntries(entries, { limit: 10 })), [
-      "0123456789abcdef",
+      "ref_0123456789abcdef",
       "@maker/dial",
       "volume-knob",
       "ios-volume-slider",
@@ -148,7 +148,7 @@ describe("searchEntries across components and references", () => {
 
   test("keeps to one kind when asked", () => {
     assert.deepEqual(ids(searchEntries(entries, { kind: "reference", limit: 10 })), [
-      "0123456789abcdef",
+      "ref_0123456789abcdef",
     ]);
     assert.equal(
       searchEntries(entries, { kind: "component", limit: 10 }).results.every(
@@ -160,7 +160,7 @@ describe("searchEntries across components and references", () => {
 
   test("ranks a reference against components by the same words", () => {
     assert.deepEqual(ids(searchEntries(entries, { limit: 10, query: "picker" })), [
-      "0123456789abcdef",
+      "ref_0123456789abcdef",
     ]);
   });
 
@@ -212,7 +212,7 @@ describe("publishedEntry", () => {
 });
 
 describe("referenceEntry", () => {
-  test("opens on its own detail page, with its first image as the cover", () => {
+  test("opens at /ui/ref_<id> beside the components, with its first image as the cover", () => {
     const entry = referenceEntry(
       reference("0123456789abcdef", "Picker", "2026-03-01", {
         files: [
@@ -221,7 +221,8 @@ describe("referenceEntry", () => {
       }),
     );
 
-    assert.match(entry.url, /\/references\/0123456789abcdef$/u);
+    assert.equal(entry.id, "ref_0123456789abcdef");
+    assert.match(entry.url, /\/ui\/ref_0123456789abcdef$/u);
     assert.deepEqual(entry.cover, { type: "image", url: "https://assets.example.com/a.png" });
     assert.equal(entry.build, "saved");
   });
@@ -229,7 +230,7 @@ describe("referenceEntry", () => {
 
 describe("parseEntryId", () => {
   test("tells a reference, a published component and a gallery slug apart", () => {
-    assert.deepEqual(parseEntryId("0123456789abcdef"), {
+    assert.deepEqual(parseEntryId("ref_0123456789abcdef"), {
       id: "0123456789abcdef",
       kind: "reference",
     });
@@ -239,5 +240,12 @@ describe("parseEntryId", () => {
       slug: "dial",
     });
     assert.deepEqual(parseEntryId("card-stack"), { kind: "gallery", slug: "card-stack" });
+  });
+
+  test("still takes a reference's bare id, as older build prompts carry it", () => {
+    assert.deepEqual(parseEntryId("0123456789abcdef"), {
+      id: "0123456789abcdef",
+      kind: "reference",
+    });
   });
 });

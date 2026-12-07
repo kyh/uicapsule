@@ -42,6 +42,7 @@ test("a call to an account tool, alone or in a batch, asks for a token", async (
 });
 
 test("a read of the user's own references asks for a token", async () => {
+  assert.equal(await callsAccountTool(post(call("get", { id: "ref_0123456789abcdef" }))), true);
   assert.equal(await callsAccountTool(post(call("get", { id: "0123456789abcdef" }))), true);
   assert.equal(await callsAccountTool(post(call("search", { kind: "reference" }))), true);
 });
