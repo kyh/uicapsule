@@ -1,10 +1,8 @@
 "use client";
 
+import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { Check, ChevronsUpDown } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
-import type { KeyboardEvent } from "react";
-
-import { useDismiss } from "../lib/hooks";
+import { useState } from "react";
 
 /** A pill trigger that opens a ring-lifted list of radio items; choosing one closes it. */
 export const Select = <T extends string>({
@@ -24,118 +22,71 @@ export const Select = <T extends string>({
   disabled?: boolean;
   hideLabel?: boolean;
 }) => {
-  const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  const list = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const id = useId();
-  const current = options.find((option) => option.value === value);
-
-  useDismiss(root, open, () => {
-    setOpen(false);
-  });
-
-  useEffect(() => {
-    if (open) {
-      list.current?.querySelector<HTMLButtonElement>("[aria-checked=true]")?.focus();
-    }
-  }, [open]);
-
-  const choose = (next: T) => {
-    onValueChange(next);
-    setOpen(false);
-    trigger.current?.focus();
-  };
-
-  const move = (event: KeyboardEvent<HTMLDivElement>) => {
-    const entries = [
-      ...(list.current?.querySelectorAll<HTMLButtonElement>("[role=menuitemradio]") ?? []),
-    ];
-
-    const at =
-      document.activeElement instanceof HTMLButtonElement
-        ? entries.indexOf(document.activeElement)
-        : -1;
-
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      entries[(at + 1) % entries.length]?.focus();
-    } else if (event.key === "ArrowUp") {
-      event.preventDefault();
-      entries[at === -1 ? entries.length - 1 : (at - 1 + entries.length) % entries.length]?.focus();
-    } else if (event.key === "Home" || event.key === "End") {
-      event.preventDefault();
-      entries[event.key === "Home" ? 0 : entries.length - 1]?.focus();
-    } else if (event.key === "Escape") {
-      setOpen(false);
-      trigger.current?.focus();
-    } else if (event.key === "Tab") {
-      setOpen(false);
-    }
-  };
+  const [wrap, setWrap] = useState<HTMLDivElement | null>(null);
 
   return (
-    <div
-      className="v-anchor"
-      ref={root}
-      style={hideLabel ? undefined : { display: "grid", gap: 6 }}
+    <SelectPrimitive.Root
+      disabled={disabled}
+      items={options}
+      onValueChange={(next) => {
+        const option = options.find((entry) => entry.value === next);
+
+        if (option) {
+          onValueChange(option.value);
+        }
+      }}
+      value={value}
     >
-      <span className={hideLabel ? "v-sr" : "v-label"} id={`${id}-label`}>
-        {label}
-      </span>
-      <button
-        aria-expanded={open}
-        aria-haspopup="menu"
-        aria-labelledby={`${id}-label ${id}-value`}
-        className="v-select-trigger"
-        data-size={size}
-        disabled={disabled}
-        onClick={() => {
-          setOpen(!open);
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-            event.preventDefault();
-            setOpen(true);
-          }
-        }}
-        ref={trigger}
-        type="button"
-      >
-        <span id={`${id}-value`}>{current?.label}</span>
-        <ChevronsUpDown aria-hidden />
-      </button>
       <div
-        aria-labelledby={`${id}-label`}
-        className="v-pop v-overlay"
-        data-align="end"
-        data-open={open ? "" : undefined}
-        onKeyDown={move}
-        ref={list}
-        role="menu"
-        data-list=""
-        tabIndex={-1}
+        className="v-anchor"
+        data-slot="select"
+        ref={setWrap}
+        style={hideLabel ? undefined : { display: "grid", gap: 6 }}
       >
-        {options.map((option) => (
-          <button
-            aria-checked={option.value === value}
-            className="v-menu-item"
-            key={option.value}
-            onClick={() => {
-              choose(option.value);
-            }}
-            onPointerMove={(event) => {
-              event.currentTarget.focus();
-            }}
-            role="menuitemradio"
-            tabIndex={-1}
-            type="button"
-          >
-            {option.label}
-            {option.value === value ? <Check aria-hidden className="v-menu-check" /> : null}
-          </button>
-        ))}
+        <SelectPrimitive.Label className={hideLabel ? "v-sr" : "v-label"} data-slot="select-label">
+          {label}
+        </SelectPrimitive.Label>
+        <SelectPrimitive.Trigger
+          className="v-select-trigger"
+          data-size={size}
+          data-slot="select-trigger"
+        >
+          <SelectPrimitive.Value data-slot="select-value" />
+          <ChevronsUpDown aria-hidden />
+        </SelectPrimitive.Trigger>
+        {wrap ? (
+          <SelectPrimitive.Portal container={wrap}>
+            <SelectPrimitive.Positioner
+              align="end"
+              alignItemWithTrigger={false}
+              className="v-positioner"
+              positionMethod="fixed"
+              side="bottom"
+              sideOffset={6}
+            >
+              <SelectPrimitive.Popup
+                className="v-pop v-overlay"
+                data-list=""
+                data-slot="select-content"
+              >
+                {options.map((option) => (
+                  <SelectPrimitive.Item
+                    className="v-menu-item"
+                    data-slot="select-item"
+                    key={option.value}
+                    value={option.value}
+                  >
+                    <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
+                    <SelectPrimitive.ItemIndicator
+                      render={<Check aria-hidden className="v-menu-check" />}
+                    />
+                  </SelectPrimitive.Item>
+                ))}
+              </SelectPrimitive.Popup>
+            </SelectPrimitive.Positioner>
+          </SelectPrimitive.Portal>
+        ) : null}
       </div>
-    </div>
+    </SelectPrimitive.Root>
   );
 };

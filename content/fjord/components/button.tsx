@@ -1,8 +1,8 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { StatusArc } from "./status";
 
-interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type"> {
+interface ButtonProps extends Omit<ComponentProps<"button">, "type"> {
   type?: "button" | "submit";
   variant?: "primary" | "secondary" | "ghost" | "destructive";
   size?: "xs" | "sm" | "md" | "icon" | "icon-sm" | "icon-xs";

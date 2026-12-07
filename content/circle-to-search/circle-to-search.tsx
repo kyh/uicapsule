@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useReducer, useRef } from "react";
 import type { ComponentProps } from "react";
 import { Search, Sparkles, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -216,6 +216,44 @@ const SearchToggle = ({ accent, active, light, onToggle }: SearchToggleProps) =>
   </motion.button>
 );
 
+interface SearchState {
+  searchMode: boolean;
+  points: Point[];
+  match: Item | null;
+}
+
+type SearchAction =
+  | { type: "enter" }
+  | { type: "reset" }
+  | { type: "stroke"; points: Point[] }
+  | { type: "match"; item: Item };
+
+const INITIAL_SEARCH: SearchState = { match: null, points: [], searchMode: false };
+
+const searchReducer = (state: SearchState, action: SearchAction) => {
+  switch (action.type) {
+    case "enter": {
+      return { ...state, searchMode: true } satisfies SearchState;
+    }
+
+    case "reset": {
+      return INITIAL_SEARCH;
+    }
+
+    case "stroke": {
+      return { ...state, points: action.points } satisfies SearchState;
+    }
+
+    case "match": {
+      return { ...state, match: action.item } satisfies SearchState;
+    }
+
+    default: {
+      return state;
+    }
+  }
+};
+
 export const CircleToSearch = ({
   accent = "#7c86ff",
   dim = 0.35,
@@ -232,9 +270,7 @@ export const CircleToSearch = ({
   ...props
 }: CircleToSearchProps & Omit<ComponentProps<"div">, keyof CircleToSearchProps>) => {
   const light = tint(accent, 60);
-  const [searchMode, setSearchMode] = useState(false);
-  const [points, setPoints] = useState<Point[]>([]);
-  const [match, setMatch] = useState<Item | null>(null);
+  const [{ searchMode, points, match }, dispatch] = useReducer(searchReducer, INITIAL_SEARCH);
   const drawingRef = useRef(false);
   const pointsRef = useRef<Point[]>([]);
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -263,7 +299,7 @@ export const CircleToSearch = ({
 
     if (drawn.length < 8) {
       pointsRef.current = [];
-      setPoints([]);
+      dispatch({ points: [], type: "stroke" });
 
       return;
     }
@@ -287,17 +323,15 @@ export const CircleToSearch = ({
       }
 
       if (cx >= topLeft.x && cx <= bottomRight.x && cy >= topLeft.y && cy <= bottomRight.y) {
-        setMatch(item);
+        dispatch({ item, type: "match" });
         break;
       }
     }
   };
 
   const reset = () => {
-    setSearchMode(false);
     pointsRef.current = [];
-    setPoints([]);
-    setMatch(null);
+    dispatch({ type: "reset" });
   };
 
   return (
@@ -364,7 +398,7 @@ export const CircleToSearch = ({
 
               if (point) {
                 pointsRef.current = [point];
-                setPoints([point]);
+                dispatch({ points: [point], type: "stroke" });
               }
             }}
             onPointerMove={(event) => {
@@ -376,7 +410,7 @@ export const CircleToSearch = ({
 
               if (point) {
                 pointsRef.current = [...pointsRef.current, point];
-                setPoints(pointsRef.current);
+                dispatch({ points: pointsRef.current, type: "stroke" });
               }
             }}
             onPointerUp={finishDraw}
@@ -408,7 +442,7 @@ export const CircleToSearch = ({
               if (searchMode) {
                 reset();
               } else {
-                setSearchMode(true);
+                dispatch({ type: "enter" });
               }
             }}
           />

@@ -17,12 +17,13 @@
   cursor: pointer;
   text-align: start;
 }
+.ds-halogen .hx-positioner {
+  z-index: var(--hx-z-overlay);
+}
 .ds-halogen .hx-overlay {
-  position: absolute;
-  inset: auto;
+  position: relative;
   margin: 0;
   padding: 0;
-  z-index: var(--hx-z-overlay);
   min-width: 192px;
   max-height: 320px;
   overflow: auto;
@@ -30,18 +31,6 @@
   background: var(--hx-panel);
   color: var(--hx-ink-1);
   animation: hx-overlay-in var(--hx-dur-overlay) var(--hx-ease-out);
-}
-.ds-halogen .hx-overlay[data-side="bottom"] {
-  top: calc(100% + 4px);
-  inset-inline-start: 0;
-}
-.ds-halogen .hx-overlay[data-side="bottom-end"] {
-  top: calc(100% + 4px);
-  inset-inline-end: 0;
-}
-.ds-halogen .hx-overlay[data-side="top"] {
-  bottom: calc(100% + 4px);
-  inset-inline-start: 0;
 }
 @keyframes hx-overlay-in {
   from {
@@ -70,7 +59,8 @@
   cursor: pointer;
   outline: none;
 }
-.ds-halogen .hx-menu-item[data-active="true"] {
+.ds-halogen .hx-menu-item[data-active="true"],
+.ds-halogen .hx-menu-item[data-highlighted] {
   background: var(--hx-hover);
 }
 .ds-halogen .hx-menu-item[aria-selected="true"] {
@@ -108,28 +98,21 @@
 }
 
 /* Tooltip */
-.ds-halogen .hx-tooltip[hidden] {
-  display: none;
-}
 .ds-halogen .hx-tooltip {
-  position: absolute;
-  bottom: calc(100% + var(--hx-2));
-  left: 50%;
-  z-index: var(--hx-z-overlay);
+  position: relative;
   max-width: 256px;
   padding: 4px 8px;
   background: var(--hx-ink-1);
   color: var(--hx-ink-inverse);
   font: 400 12px/16px var(--hx-sans);
   white-space: nowrap;
-  translate: -50% 0;
   pointer-events: none;
   animation: hx-tip-in var(--hx-dur-overlay) var(--hx-ease-out);
 }
 @keyframes hx-tip-in {
   from {
     opacity: 0;
-    translate: -50% 4px;
+    translate: 0 4px;
   }
 }
 

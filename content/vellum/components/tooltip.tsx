@@ -1,7 +1,10 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
+import { useState } from "react";
+import type { ReactElement, ReactNode } from "react";
+
+import type { TriggerProps } from "./popover";
 
 /** A short label for an icon control, after a 400ms rest; never the only way to the info. */
 export const Tooltip = ({
@@ -9,46 +12,24 @@ export const Tooltip = ({
   render,
 }: {
   content: ReactNode;
-  render: (props: { "aria-describedby": string }) => ReactNode;
+  render: (props: TriggerProps) => ReactElement;
 }) => {
-  const [open, setOpen] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
-  const id = useId();
-
-  const show = (delay: number) => {
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => {
-      setOpen(true);
-    }, delay);
-  };
-
-  const hide = () => {
-    window.clearTimeout(timer.current);
-    setOpen(false);
-  };
+  const [wrap, setWrap] = useState<HTMLSpanElement | null>(null);
 
   return (
-    <span
-      className="v-anchor"
-      onBlur={hide}
-      onFocus={() => {
-        show(0);
-      }}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") {
-          hide();
-        }
-      }}
-      onPointerEnter={() => {
-        show(400);
-      }}
-      onPointerLeave={hide}
-      role="presentation"
-    >
-      {render({ "aria-describedby": id })}
-      <span className="v-tooltip" data-open={open ? "" : undefined} id={id} role="tooltip">
-        {content}
+    <TooltipPrimitive.Root>
+      <span className="v-anchor" data-slot="tooltip" ref={setWrap}>
+        <TooltipPrimitive.Trigger closeDelay={0} delay={400} render={render} />
+        {wrap ? (
+          <TooltipPrimitive.Portal container={wrap} keepMounted>
+            <TooltipPrimitive.Positioner className="v-positioner" side="top" sideOffset={6}>
+              <TooltipPrimitive.Popup className="v-tooltip" data-slot="tooltip-content">
+                {content}
+              </TooltipPrimitive.Popup>
+            </TooltipPrimitive.Positioner>
+          </TooltipPrimitive.Portal>
+        ) : null}
       </span>
-    </span>
+    </TooltipPrimitive.Root>
   );
 };

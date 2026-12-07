@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import type { CSSProperties, ComponentProps, KeyboardEvent, ToggleEvent } from "react";
+import { Menu as MenuPrimitive } from "@base-ui/react/menu";
+import { useEffect, useReducer, useRef } from "react";
+import type { CSSProperties, ComponentProps } from "react";
 import { Check, ChevronDown, Copy, Pencil, Save, Upload } from "lucide-react";
 import {
   AnimatePresence,
@@ -45,6 +46,41 @@ interface Confirmation {
   id: ActionId;
   seq: number;
 }
+
+interface SplitState {
+  open: boolean;
+  confirmation: Confirmation | null;
+}
+
+type SplitAction =
+  | { type: "open-change"; open: boolean }
+  | { type: "confirm"; id: ActionId }
+  | { type: "clear" };
+
+const INITIAL_STATE: SplitState = { confirmation: null, open: false };
+
+const splitReducer = (state: SplitState, action: SplitAction) => {
+  switch (action.type) {
+    case "open-change": {
+      return { ...state, open: action.open } satisfies SplitState;
+    }
+
+    case "confirm": {
+      return {
+        ...state,
+        confirmation: { id: action.id, seq: (state.confirmation?.seq ?? 0) + 1 },
+      } satisfies SplitState;
+    }
+
+    case "clear": {
+      return { ...state, confirmation: null } satisfies SplitState;
+    }
+
+    default: {
+      return state;
+    }
+  }
+};
 
 /** Colors, copy and motion of a {@link SplitButton}; every field is optional. */
 export interface SplitButtonProps {
@@ -94,17 +130,8 @@ export const SplitButton = ({
   style,
   ...props
 }: SplitButtonProps & Omit<ComponentProps<"div">, keyof SplitButtonProps>) => {
-  const domId = useId().replaceAll(/[^\w-]/gu, "");
-  const anchorName = `--split-${domId}`;
-  const menuId = `split-menu-${domId}`;
-
-  const menuRef = useRef<HTMLDivElement>(null);
-  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const confirmSeq = useRef(0);
-
-  const [open, setOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [{ open, confirmation }, dispatch] = useReducer(splitReducer, INITIAL_STATE);
 
   const morph = useSpring(0, { bounce, visualDuration: morphDuration });
   const scale = useMotionValue(1);
@@ -127,13 +154,7 @@ export const SplitButton = ({
   };
 
   const confirm = (id: ActionId) => {
-    confirmSeq.current += 1;
-    setConfirmation({ id, seq: confirmSeq.current });
-  };
-
-  const choose = (id: ActionId) => {
-    menuRef.current?.hidePopover();
-    confirm(id);
+    dispatch({ id, type: "confirm" });
   };
 
   useEffect(() => {
@@ -142,7 +163,7 @@ export const SplitButton = ({
     }
 
     const timer = window.setTimeout(() => {
-      setConfirmation(null);
+      dispatch({ type: "clear" });
     }, confirmMs);
 
     return () => {
@@ -155,44 +176,10 @@ export const SplitButton = ({
     await animate(scale, 1, PRESS_RELEASE);
   };
 
-  const onToggle = (event: ToggleEvent<HTMLDivElement>) => {
-    const isOpen = event.newState === "open";
-    setOpen(isOpen);
+  const onOpenChange = (isOpen: boolean) => {
+    dispatch({ open: isOpen, type: "open-change" });
     morph.set(isOpen ? 1 : 0);
     void press();
-
-    if (!isOpen) {
-      setActiveIndex(null);
-    }
-  };
-
-  const focusItem = (index: number) => {
-    const count = MENU_ITEMS.length;
-    const next = (index + count) % count;
-    setActiveIndex(next);
-    itemRefs.current[next]?.focus();
-  };
-
-  const onMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const target = new Map([
-      ["ArrowDown", (activeIndex ?? -1) + 1],
-      ["ArrowUp", (activeIndex ?? MENU_ITEMS.length) - 1],
-      ["End", MENU_ITEMS.length - 1],
-      ["Home", 0],
-    ]).get(event.key);
-
-    if (target !== undefined) {
-      event.preventDefault();
-      focusItem(target);
-    }
-  };
-
-  const onTrailingKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      menuRef.current?.showPopover();
-      focusItem(0);
-    }
   };
 
   const doneLabels = { ...DONE_LABEL, save: doneLabel } satisfies Record<ActionId, string>;
@@ -211,13 +198,14 @@ export const SplitButton = ({
   };
 
   return (
-    <>
+    <MenuPrimitive.Root modal={false} onOpenChange={onOpenChange} open={open}>
       <div
         data-slot="split-button"
         data-open={open || undefined}
         className={cn("group/split inline-flex h-14 gap-0.5 select-none", className)}
-        style={{ ...palette, anchorName, ...style }}
+        style={{ ...palette, ...style }}
         {...props}
+        ref={rootRef}
       >
         <button
           type="button"
@@ -251,70 +239,52 @@ export const SplitButton = ({
             </motion.span>
           </AnimatePresence>
         </button>
-        <motion.button
-          type="button"
-          popoverTarget={menuId}
+        <MenuPrimitive.Trigger
           aria-label="More save options"
-          aria-haspopup="menu"
-          aria-expanded={open}
-          onKeyDown={onTrailingKeyDown}
-          className="relative z-10 grid cursor-pointer place-items-center rounded-r-[28px] bg-(--split-accent) text-(--split-ink) transition-colors duration-300 group-data-open/split:bg-(--split-open) hover:bg-(--split-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--split-open) active:bg-(--split-active)"
-          style={{
-            borderBottomLeftRadius: cornerRadius,
-            borderTopLeftRadius: cornerRadius,
-            height: TRAILING_SIZE,
-            scale,
-            width: TRAILING_SIZE,
-          }}
+          data-slot="split-button-trigger"
+          render={
+            <motion.button
+              type="button"
+              className="relative z-10 grid cursor-pointer place-items-center rounded-r-[28px] bg-(--split-accent) text-(--split-ink) transition-colors duration-300 group-data-open/split:bg-(--split-open) hover:bg-(--split-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--split-open) active:bg-(--split-active)"
+              style={{
+                borderBottomLeftRadius: cornerRadius,
+                borderTopLeftRadius: cornerRadius,
+                height: TRAILING_SIZE,
+                scale,
+                width: TRAILING_SIZE,
+              }}
+            />
+          }
         >
           <motion.span className="grid" style={{ rotate: chevronRotate, x: chevronShift }}>
             <ChevronDown className="size-6" strokeWidth={2.5} />
           </motion.span>
-        </motion.button>
+        </MenuPrimitive.Trigger>
       </div>
-      <div
-        ref={menuRef}
-        id={menuId}
-        popover="auto"
-        role="menu"
-        tabIndex={-1}
-        aria-label="Save options"
-        onToggle={onToggle}
-        onKeyDown={onMenuKeyDown}
-        style={{
-          ...palette,
-          left: "anchor(left)",
-          positionAnchor: anchorName,
-          top: "anchor(bottom)",
-        }}
-        className="m-0 mt-1.5 w-56 origin-top-left -translate-y-1 scale-[0.9] rounded-[6px_6px_24px_24px] border-0 bg-(--split-menu) p-1.5 text-(--split-menu-ink) opacity-0 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.6)] transition-[opacity,scale,translate,display,overlay] transition-discrete duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] [inset:auto] open:translate-y-0 open:scale-100 open:opacity-100 starting:open:-translate-y-1 starting:open:scale-[0.9] starting:open:opacity-0"
-      >
-        {MENU_ITEMS.map((item, index) => (
-          <button
-            key={item.id}
-            ref={(node) => {
-              itemRefs.current[index] = node;
-            }}
-            type="button"
-            role="menuitem"
-            tabIndex={-1}
-            data-active={activeIndex === index}
-            onPointerEnter={() => {
-              focusItem(index);
-            }}
-            onFocus={() => {
-              setActiveIndex(index);
-            }}
-            onClick={() => {
-              choose(item.id);
-            }}
-            className="flex h-12 w-full cursor-pointer items-center gap-3 rounded-[4px] px-3 text-left text-[15px] transition-[background-color,color,border-radius] duration-200 outline-none first:rounded-t-[4px] last:rounded-b-[20px] data-[active=true]:rounded-[16px] data-[active=true]:bg-(--split-highlight) data-[active=true]:text-(--split-highlight-ink)"
+      <MenuPrimitive.Portal>
+        <MenuPrimitive.Positioner align="start" anchor={rootRef} side="bottom" sideOffset={6}>
+          <MenuPrimitive.Popup
+            aria-label="Save options"
+            data-slot="split-button-menu"
+            style={palette}
+            className="w-56 origin-top-left -translate-y-1 scale-[0.9] rounded-[6px_6px_24px_24px] bg-(--split-menu) p-1.5 text-(--split-menu-ink) opacity-0 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.6)] outline-none transition-[opacity,scale,translate] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] data-open:translate-y-0 data-open:scale-100 data-open:opacity-100 data-starting-style:-translate-y-1 data-starting-style:scale-[0.9] data-starting-style:opacity-0"
           >
-            <item.icon className="size-5" strokeWidth={2} />
-            {item.label}
-          </button>
-        ))}
-      </div>
-    </>
+            {MENU_ITEMS.map((item) => (
+              <MenuPrimitive.Item
+                key={item.id}
+                data-slot="split-button-item"
+                onClick={() => {
+                  confirm(item.id);
+                }}
+                className="flex h-12 w-full cursor-pointer items-center gap-3 rounded-[4px] px-3 text-left text-[15px] transition-[background-color,color,border-radius] duration-200 outline-none first:rounded-t-[4px] last:rounded-b-[20px] data-highlighted:rounded-[16px] data-highlighted:bg-(--split-highlight) data-highlighted:text-(--split-highlight-ink)"
+              >
+                <item.icon className="size-5" strokeWidth={2} />
+                {item.label}
+              </MenuPrimitive.Item>
+            ))}
+          </MenuPrimitive.Popup>
+        </MenuPrimitive.Positioner>
+      </MenuPrimitive.Portal>
+    </MenuPrimitive.Root>
   );
 };

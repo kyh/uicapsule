@@ -1,115 +1,53 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import type { KeyboardEvent } from "react";
-
-const noop = () => null;
+import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
+import type { ReactNode } from "react";
 
 /** Switches between views; a pressed-ink pill slides under the chosen tab. */
 export const Tabs = <T extends string>({
-  id,
   label,
   tabs,
   value,
   onValueChange,
+  className,
+  children,
 }: {
-  id: string;
   label: string;
   tabs: readonly { value: T; label: string }[];
   value: T;
   onValueChange: (value: T) => void;
-}) => {
-  const list = useRef<HTMLDivElement>(null);
-  const [boxes, setBoxes] = useState<readonly { left: number; width: number }[]>([]);
-  const index = tabs.findIndex((tab) => tab.value === value);
-  const mark = boxes[index];
+  className?: string;
+  children?: ReactNode;
+}) => (
+  <TabsPrimitive.Root
+    className={className}
+    data-slot="tabs"
+    onValueChange={(next) => {
+      const tab = tabs.find((entry) => entry.value === next);
 
-  useEffect(() => {
-    const element = list.current;
-
-    if (!element) {
-      return noop;
-    }
-
-    const measure = () => {
-      setBoxes(
-        [...element.querySelectorAll<HTMLButtonElement>("[role=tab]")].map((tab) => ({
-          left: tab.offsetLeft,
-          width: tab.offsetWidth,
-        })),
-      );
-    };
-
-    const observer = new ResizeObserver(measure);
-
-    observer.observe(element);
-
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
-
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    let nextIndex = index;
-
-    if (event.key === "ArrowRight") {
-      nextIndex = (index + 1) % tabs.length;
-    } else if (event.key === "ArrowLeft") {
-      nextIndex = (index - 1 + tabs.length) % tabs.length;
-    } else {
-      return;
-    }
-
-    event.preventDefault();
-
-    const nextTab = tabs[nextIndex];
-
-    if (nextTab) {
-      onValueChange(nextTab.value);
-      list.current?.querySelectorAll<HTMLButtonElement>("[role=tab]")[nextIndex]?.focus();
-    }
-  };
-
-  return (
-    <div
-      aria-label={label}
-      className="v-tabs"
-      onKeyDown={onKeyDown}
-      ref={list}
-      role="tablist"
-      tabIndex={-1}
-    >
-      {mark ? (
-        <span
-          aria-hidden
-          className="v-tab-mark"
-          style={{ translate: `${mark.left}px 0`, width: mark.width }}
-        />
-      ) : null}
+      if (tab) {
+        onValueChange(tab.value);
+      }
+    }}
+    value={value}
+  >
+    <TabsPrimitive.List activateOnFocus aria-label={label} className="v-tabs" data-slot="tabs-list">
+      <TabsPrimitive.Indicator className="v-tab-mark" data-slot="tabs-indicator" />
       {tabs.map((tab) => (
-        <button
-          aria-controls={`${id}-${tab.value}`}
-          aria-selected={tab.value === value}
+        <TabsPrimitive.Tab
           className="v-tab"
-          id={`${id}-tab-${tab.value}`}
+          data-slot="tabs-trigger"
           key={tab.value}
-          onClick={() => {
-            onValueChange(tab.value);
-          }}
-          role="tab"
-          tabIndex={tab.value === value ? 0 : -1}
-          type="button"
+          value={tab.value}
         >
           {tab.label}
-        </button>
+        </TabsPrimitive.Tab>
       ))}
-    </div>
-  );
-};
-
-/** Props for the panel a tab controls, matching the ids Tabs gives its tabs. */
-export const tabPanelProps = (id: string, value: string) => ({
-  "aria-labelledby": `${id}-tab-${value}`,
-  id: `${id}-${value}`,
-  role: "tabpanel" as const,
-});
+    </TabsPrimitive.List>
+    {children === undefined ? null : (
+      <TabsPrimitive.Panel data-slot="tabs-content" value={value}>
+        {children}
+      </TabsPrimitive.Panel>
+    )}
+  </TabsPrimitive.Root>
+);

@@ -1,3 +1,4 @@
+import { Collapsible as CollapsiblePrimitive } from "@base-ui/react/collapsible";
 import { Fragment, useState } from "react";
 import type { ReactNode } from "react";
 import { ChevronRight, Check, Pause, X } from "lucide-react";
@@ -127,23 +128,17 @@ interface CollapsibleProps {
 }
 
 /** Opens and closes with a cut. No height ever tweens. */
-export const Collapsible = ({ label, children, defaultOpen = false }: CollapsibleProps) => {
-  const [open, setOpen] = useState(defaultOpen);
-
-  return (
-    <div>
-      <button
-        aria-expanded={open}
-        className="fj-collapsible-trigger"
-        onClick={() => {
-          setOpen((value) => !value);
-        }}
-        type="button"
-      >
-        <Icon icon={ChevronRight} size={12} />
-        {label}
-      </button>
-      {open ? children : null}
-    </div>
-  );
-};
+export const Collapsible = ({ label, children, defaultOpen = false }: CollapsibleProps) => (
+  <CollapsiblePrimitive.Root data-slot="collapsible" defaultOpen={defaultOpen}>
+    <CollapsiblePrimitive.Trigger
+      className="fj-collapsible-trigger"
+      data-slot="collapsible-trigger"
+    >
+      <Icon icon={ChevronRight} size={12} />
+      {label}
+    </CollapsiblePrimitive.Trigger>
+    <CollapsiblePrimitive.Panel data-slot="collapsible-content">
+      {children}
+    </CollapsiblePrimitive.Panel>
+  </CollapsiblePrimitive.Root>
+);
