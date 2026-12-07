@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Logo } from "@repo/ui/components/logo";
+
+import { Footer } from "#/components/footer.tsx";
+import { Header } from "#/components/header.tsx";
+import { SiteFrame } from "#/components/site-frame.tsx";
 
 export const metadata: Metadata = {
   description: "Sign in to UICapsule.",
@@ -8,22 +10,15 @@ export const metadata: Metadata = {
   title: "Authentication",
 };
 
+/** The same frame, header and footer as the rest of the app, with the page centred in what's left. */
 const Layout = (props: LayoutProps<"/">) => (
-  <div className="relative container grid min-h-dvh flex-col items-center justify-center lg:max-w-none lg:grid-cols-2 lg:px-0">
-    <div className="bg-muted relative hidden h-full flex-col px-8 py-4 text-white md:py-10 lg:flex dark:border-r">
-      <div className="absolute inset-0 bg-zinc-900" />
-      <Link className="relative z-20 flex items-center" href="/">
-        <Logo />
-      </Link>
-      <div className="relative z-20 mt-auto">
-        <p className="max-w-md text-lg">
-          A curated collection of UI components. Explore the details, read the source, make them
-          yours.
-        </p>
-      </div>
-    </div>
-    <div className="lg:p-8">{props.children}</div>
-  </div>
+  <SiteFrame>
+    <Header className="bg-background sticky top-0 z-10 border-b" />
+    <main className="flex min-h-[calc(100dvh-(--spacing(32)))] items-center justify-center p-6 select-text sm:p-8 lg:py-16">
+      {props.children}
+    </main>
+    <Footer />
+  </SiteFrame>
 );
 
 export default Layout;

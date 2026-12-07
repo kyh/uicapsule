@@ -149,7 +149,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
     OAuth 2.1 resource for that: better-auth's `@better-auth/mcp` plugin
     is the authorization server (dynamic client registration, CIMD client ids via
     `@better-auth/cimd`, PKCE, JWT access tokens from the `jwt` plugin, `/token` disabled in
-    favour of `/oauth2/token`), with `/auth/login` → `/auth/consent` as its pages. The route
+    favour of `/oauth2/token`), with `/auth/login` → `/auth/consent` as its pages and `/auth/error` for what it can't hand back. The route
     verifies tokens with `createMcpProtectedRequestHandler` against the JWKS (audience
     `MCP_RESOURCE`) and answers a missing token with the `WWW-Authenticate` challenge that
     points at `/.well-known/oauth-protected-resource/mcp`; `app/.well-known/[...path]`
