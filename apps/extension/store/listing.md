@@ -5,10 +5,10 @@ Item ID: `gnmicdmjhhjjpfjmfliegaeondebgick`. Every field the dashboard asks for,
 ## Before you submit
 
 - [x] Vercel production: `EXTENSION_ORIGINS=chrome-extension://gnmicdmjhhjjpfjmfliegaeondebgick,chrome-extension://gndnanbepebpjjifhogmdlabbpddfgml`. Check: a POST to `/api/orpc` with that Origin answers 4xx other than 403, any other extension 403.
-- [x] 0.3.0 (save references) needs the reference schema on production Turso (`pnpm db:push-remote`), `BLOB_READ_WRITE_TOKEN` and `GITHUB_ISSUES_TOKEN` before it ships, and /privacy live with the references copy. Checked 2026-12-02: /privacy has the references copy and `/references` renders; the schema and tokens were not checked directly.
-- [ ] Package tab: upload `apps/extension/.output/repoextension-0.3.0-chrome-store.zip` (`pnpm -F @repo/extension zip`; the version comes from `package.json`).
-- [x] Store listing tab: re-shoot the screenshots for 0.3.0 (the dialog now says Save and shows the account), then upload them in order.
-- [ ] Privacy practices tab: paste the 0.3.0 answers below; Authentication information is newly ticked.
+- [ ] 0.4.0 is the first store build that reaches production: 0.3.0 was built in a custom mode, so it defaults its service to `http://localhost:3000`, and it calls `idea.*`, which production no longer serves. 0.4.0 calls `reference.*`, so it needs the renamed tables and the `author`, `spec` and `tags` columns on production Turso (`pnpm db:push-remote --hints '<json>'`) before it ships. Checked 2026-12-06: /privacy has the full page, styles, tags and author copy; the schema was not pushed yet (`/u/<username>` fails on `content_component.reference_id`).
+- [ ] Package tab: upload `apps/extension/.output/repoextension-0.4.0-chrome.zip` (`pnpm -F @repo/extension zip`; the version comes from `package.json`).
+- [ ] Store listing tab: paste the description below and re-shoot `screenshot-1-snap.png`, `screenshot-2-annotate.png` (the bar gained Full page) and `screenshot-3-describe.png` (the dialog gained Made by, Their link and Tags), then upload them in order.
+- [ ] Privacy practices tab: paste the 0.4.0 answers below; single purpose, activeTab, contextMenus and Website content changed. No new permission.
 - [ ] Account tab: verify the contact email, fill in the trader declaration, and pay the one-time fee if you haven't.
 
 ## Store listing
@@ -38,11 +38,11 @@ See an interaction you want built? UICapsule lets you select it on any web page 
 HOW IT WORKS
 • Optionally sign in on uicapsule.com with a code we email you. The extension saves to that account.
 • Click the toolbar icon (or press Alt+Shift+R, Option+Shift+R on Mac) to open the inspect bar at the bottom of the page.
-• Hover to highlight an element and click to snap to it, or drag a box and move or resize it. Or press V (Alt+Shift+V from anywhere) to take the whole visible area.
+• Hover to highlight an element and click to snap to it, or drag a box and move or resize it. Or press V (Alt+Shift+V from anywhere) to take the whole visible area, or F for the full page, top to bottom.
 • Switch to Annotate to draw arrows, sketch, or pin notes on top. The screenshot grows to include what you draw.
 • Press Save (or Enter) when it's ready.
 • Right-click any image or video and choose "Save this image" or "Save this video".
-• Name it, add notes for your agent if you like, and press Save.
+• Name it, say who made it, add notes for your agent (and tags, signed in) if you like, and press Save.
 
 BUILD IT WITH YOUR AGENT
 Press Build in the References tab of your UICapsule profile, or connect Claude Code, Cursor or any MCP client to https://www.uicapsule.com/mcp and ask it to "build my latest UICapsule reference". It reads the screenshot, the page and your notes, and publishes the component to your account, private until you share it.
@@ -53,7 +53,7 @@ A picked video is attached as its file when it's small enough, as a few seconds'
 ONLY WHAT YOU CAPTURE
 • Nothing on a page is read until you start a capture, and only in the tab you start it in.
 • Nothing is sent until you press Save.
-• A capture includes your screenshot, the page address, the name and notes you write and, for a snapped element, its CSS selector and HTML with scripts removed. You can turn off HTML and video in Settings.
+• A capture includes your screenshot, the page address, the name, notes, tags and maker you write (the maker is prefilled from the page's author tags) and, for a snapped element, its CSS selector, its HTML with scripts removed and its styles: computed styles, the hover, focus and press rules that change them, keyframes, CSS variables and fonts. You can turn off HTML and styles, and video, in Settings.
 • Signed-in references are private to your account; signed-out requests are public GitHub issues. No analytics.
 
 The extension is open source: https://github.com/kyh/uicapsule
@@ -66,13 +66,13 @@ Privacy Policy: https://www.uicapsule.com/privacy
 Single purpose:
 
 ```text
-UICapsule lets the user capture part of the web page they are on (an element, a dragged region, the visible area, or a picked image or video) and save it to their UICapsule account (uicapsule.com), so their coding agent can build it. Every feature serves that one flow: starting a capture, selecting what to capture, naming it, and saving it.
+UICapsule lets the user capture part of the web page they are on (an element, a dragged region, the visible area, the full page, or a picked image or video) and save it to their UICapsule account (uicapsule.com), so their coding agent can build it. Every feature serves that one flow: starting a capture, selecting what to capture, naming it, and saving it.
 ```
 
 activeTab:
 
 ```text
-Grants temporary access to the current tab only when the user starts a capture from the toolbar button, a keyboard shortcut or the right-click menu. It is needed to inject the capture overlay into that tab and to take the screenshot with tabs.captureVisibleTab. The extension has no standing access to any site.
+Grants temporary access to the current tab only when the user starts a capture from the toolbar button, a keyboard shortcut or the right-click menu. It is needed to inject the capture overlay into that tab and to take the screenshot with tabs.captureVisibleTab (once, or once per screenful as a full page capture scrolls). The extension has no standing access to any site.
 ```
 
 scripting:
@@ -84,7 +84,7 @@ Used with activeTab to inject the extension's own bundled capture overlay (overl
 contextMenus:
 
 ```text
-Adds four right-click items: Capture region, Capture visible area, Save this image and Save this video. Each starts a capture in the current tab.
+Adds five right-click items: Capture region, Capture visible area, Capture full page, Save this image and Save this video. Each starts a capture in the current tab.
 ```
 
 storage:
@@ -105,13 +105,13 @@ Remote code: **No, I am not using remote code.**
 
 Data usage, tick only these:
 
-| Data type                           | Tick                                                               |
-| ----------------------------------- | ------------------------------------------------------------------ |
-| Personally identifiable information | Yes (the signed-in account's email, shown in the save dialog)      |
-| Authentication information          | Yes (the uicapsule.com session cookie, sent to uicapsule.com only) |
-| Web history                         | Yes (the address of the page a capture is taken from)              |
-| Website content                     | Yes (screenshot, element selector and HTML, picked image or video) |
-| Everything else                     | No                                                                 |
+| Data type                           | Tick                                                                                               |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Personally identifiable information | Yes (the signed-in account's email, shown in the save dialog)                                      |
+| Authentication information          | Yes (the uicapsule.com session cookie, sent to uicapsule.com only)                                 |
+| Web history                         | Yes (the address of the page a capture is taken from)                                              |
+| Website content                     | Yes (screenshot, element selector, HTML and styles, the page's author tags, picked image or video) |
+| Everything else                     | No                                                                                                 |
 
 Tick all three certifications.
 
@@ -128,5 +128,5 @@ Privacy policy URL: `https://www.uicapsule.com/privacy`
 ## Test instructions (if the dashboard has this tab)
 
 ```text
-No account or sign-in. Open any web page, click the toolbar icon (or press Alt+Shift+R, Option+Shift+R on Mac) to open the inspect bar at the bottom of the page. Click an element, press Enter, fill in a name and description, and press File request. The request is posted as a public issue at https://github.com/kyh/uicapsule/issues?q=label%3Arequest. Please file test requests with "Chrome review" in the name so we can close them.
+No account or sign-in. Open any web page, click the toolbar icon (or press Alt+Shift+R, Option+Shift+R on Mac) to open the inspect bar at the bottom of the page. Click an element, press Enter, fill in a name and description, and press Send. The request is posted as a public issue at https://github.com/kyh/uicapsule/issues?q=label%3Arequest. Please file test requests with "Chrome review" in the name so we can close them.
 ```

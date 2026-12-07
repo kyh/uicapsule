@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "uicapsule",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Skills that help agents build better UI, and interactive React components with unusual motion from the UICapsule gallery.",
   "author": {
     "name": "UICapsule",
@@ -92,7 +92,7 @@
         "commerce": false
       },
       "publication": {
-        "release_notes": "Adds account tools: save references for the UICapsule agent to build, and publish, list, hide or take down your own components. These need sign-in; the gallery stays open to everyone."
+        "release_notes": "Ideas are now references, and the account tools are renamed to match (list_references, save_reference, build_reference). New: search your saved references, edit their name, notes and tags, and see their screenshots inline."
       }
     }
   }
