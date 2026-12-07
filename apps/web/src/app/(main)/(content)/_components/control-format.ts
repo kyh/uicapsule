@@ -280,25 +280,18 @@ export const selectOptions = (control: SelectControl) =>
 const SEGMENT_MAX_OPTIONS = 3;
 const CHARACTER_PX = 7;
 const SEGMENT_PADDING_PX = 16;
-const SEGMENTED_ROW_CHROME_PX = 30;
+const SEGMENTED_CHROME_PX = 4;
 
 /**
  * Whether a select's options sit side by side as a segmented control, not in a dropdown: at
- * most three, and the label plus equal-width segments fit a `rowWidth`px row without the label
+ * most three, and equal-width segments fit a `width`px control column without any option
  * truncating, estimating 7px per character of the panel's 13px text.
  */
-export const fitsSegmented = (
-  label: string,
-  options: readonly { readonly label: string }[],
-  rowWidth: number,
-) => {
+export const fitsSegmented = (options: readonly { readonly label: string }[], width: number) => {
   const widest = Math.max(0, ...options.map((option) => option.label.length));
   const segments = options.length * (widest * CHARACTER_PX + SEGMENT_PADDING_PX);
 
-  return (
-    options.length <= SEGMENT_MAX_OPTIONS &&
-    label.length * CHARACTER_PX + segments + SEGMENTED_ROW_CHROME_PX <= rowWidth
-  );
+  return options.length <= SEGMENT_MAX_OPTIONS && segments + SEGMENTED_CHROME_PX <= width;
 };
 
 const numberValue = z.number();
