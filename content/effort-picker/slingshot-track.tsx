@@ -5,6 +5,7 @@ import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } fr
 import { ChevronRightIcon, CircleHelpIcon, ZapIcon } from "lucide-react";
 
 import type { MotionValue } from "motion/react";
+import { cn } from "cn";
 
 import type { EffortTheme } from "./effort-theme";
 
@@ -278,9 +279,11 @@ export const SlingshotTrack = ({ knobX, theme, onPhaseChange }: SlingshotTrackPr
         aria-valuemax={levelCount(theme) - 1}
         aria-valuenow={ariaLevel}
         aria-valuetext={labelAt(theme, ariaLevel)}
-        className={`absolute outline-none focus-visible:ring-2 ${tokens.ring} ${
-          phase === "pulling" ? "cursor-grabbing" : "cursor-grab"
-        }`}
+        className={cn(
+          "absolute outline-none focus-visible:ring-2",
+          tokens.ring,
+          phase === "pulling" ? "cursor-grabbing" : "cursor-grab",
+        )}
         style={{
           ...knobBoxStyle(theme),
           filter: knobFilter,
@@ -321,16 +324,16 @@ export const SlingshotCard = ({ knobX, theme }: SlingshotCardProps) => {
   const winding = phase !== "idle";
 
   return (
-    <div className={`p-5 ${tokens.card}`}>
+    <div className={cn("p-5", tokens.card)}>
       {theme === "claude" ? (
         <>
           <div className="mb-8 flex h-9 items-center justify-between gap-2">
-            <span className={`text-[26px] ${tokens.muted}`}>
+            <span className={cn("text-[26px]", tokens.muted)}>
               Effort <LevelLabel knobX={knobX} theme={theme} className={tokens.text} />
             </span>
-            <CircleHelpIcon aria-hidden className={`size-8 ${tokens.faint}`} />
+            <CircleHelpIcon aria-hidden className={cn("size-8", tokens.faint)} />
           </div>
-          <div className={`mb-4 flex items-center justify-between text-[24px] ${tokens.muted}`}>
+          <div className={cn("mb-4 flex items-center justify-between text-[24px]", tokens.muted)}>
             <span>Faster</span>
             <span>Smarter</span>
           </div>
@@ -342,16 +345,19 @@ export const SlingshotCard = ({ knobX, theme }: SlingshotCardProps) => {
             animate={{ opacity: winding ? 0 : 1 }}
             transition={HEADER_FADE}
           >
-            <span className={`flex items-center gap-0.5 text-[15px] ${tokens.muted}`}>
+            <span className={cn("flex items-center gap-0.5 text-[15px]", tokens.muted)}>
               Advanced
-              <ChevronRightIcon className={`size-4 ${tokens.faint}`} />
+              <ChevronRightIcon className={cn("size-4", tokens.faint)} />
             </span>
-            <ZapIcon className={`size-5 ${tokens.faint}`} />
+            <ZapIcon className={cn("size-5", tokens.faint)} />
           </motion.div>
 
           <motion.div
             aria-hidden={!winding}
-            className={`absolute inset-0 flex items-center justify-between px-0.5 text-[15px] ${tokens.faint}`}
+            className={cn(
+              "absolute inset-0 flex items-center justify-between px-0.5 text-[15px]",
+              tokens.faint,
+            )}
             animate={{ opacity: winding ? 1 : 0 }}
             transition={HEADER_FADE}
           >

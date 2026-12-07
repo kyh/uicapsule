@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@tanstack/charts": "^1.5.0",
+    "cn": "catalog:",
     "d3-shape": "^3.2.1",
     "lucide-react": "catalog:",
     "motion": "catalog:",

@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@floating-ui/react": "^0.27.20",
+    "cn": "catalog:",
     "motion": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"

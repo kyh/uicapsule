@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, ComponentProps, ReactNode } from "react";
 import {
   BarChart3,
   Bell,
@@ -17,6 +17,7 @@ import {
   Users,
   Workflow,
 } from "lucide-react";
+import { cn } from "cn";
 
 import { useResizableSidebar } from "./use-resizable-sidebar";
 
@@ -177,7 +178,10 @@ export const Sidebar = ({
   searchBackground = "#FFFFFF",
   activeBackground = "#F4F5F6",
   accentColor = "#266DF0",
-}: SidebarProps) => {
+  className,
+  style,
+  ...props
+}: SidebarProps & Omit<ComponentProps<"div">, keyof SidebarProps | "ref">) => {
   const { handleProps, sidebarRef } = useResizableSidebar({ defaultWidth, maxWidth, minWidth });
   const nav = { activeBackground, activeId: activeItem } satisfies NavigationState;
   const surface = { backgroundColor: background } satisfies CSSProperties;
@@ -185,9 +189,11 @@ export const Sidebar = ({
 
   return (
     <div
+      data-slot="sidebar"
+      className={cn("relative min-w-0 border-r border-[#EEEFF1]", className)}
+      style={{ ...surface, color: foreground, width: defaultWidth, ...style }}
+      {...props}
       ref={sidebarRef}
-      className="relative min-w-0 border-r border-[#EEEFF1]"
-      style={{ ...surface, color: foreground, width: defaultWidth }}
     >
       <div
         className="flex items-center justify-between gap-x-6 border-r border-b border-[#EEEFF1] pt-3 pr-[15px] pb-[11px] pl-3"

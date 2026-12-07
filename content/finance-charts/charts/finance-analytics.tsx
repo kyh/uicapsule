@@ -6,6 +6,7 @@ import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { CalendarDays } from "lucide-react";
 import { useMemo } from "react";
+import { cn } from "cn";
 
 import { MONTHS, usd } from "../lib/data";
 import {
@@ -205,7 +206,7 @@ export const FinanceAnalytics = () => {
             left={bandFrac(hi, right ? 1 : 0) * 100}
             top={100 - ((picked?.income ?? 0) / TOP) * 100}
             align={right ? "left" : "right"}
-            className={`${right ? "ml-1.5" : "-ml-1.5"} -mt-4 !rounded-[12px] !p-0 text-[11px]`}
+            className={cn(right ? "ml-1.5" : "-ml-1.5", "-mt-4 !rounded-[12px] !p-0 text-[11px]")}
           >
             <p className="border-b border-black/[0.06] px-2.5 py-1.5 font-medium text-[#3a3a42]">
               {`${FULL[hi] ?? ""} 2026`}

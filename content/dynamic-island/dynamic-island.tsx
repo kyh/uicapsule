@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import type { ComponentProps } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { Transition } from "motion/react";
+import { cn } from "cn";
 
 import { ExpandedWidget } from "./expanded-widgets";
 import type { ExpandedWidgetCopy, ExpandedWidgetView } from "./expanded-widgets";
@@ -91,14 +93,16 @@ export interface DynamicIslandProps extends Partial<ExpandedWidgetCopy> {
   duration?: number;
 }
 
-const DynamicIsland = ({
+export const DynamicIsland = ({
   view = "idle",
   springiness = 1,
   duration = 0.8,
   callerName = "Mike Wheeler",
   songArtist = "The New Abnormal",
   songTitle = "Selfless",
-}: DynamicIslandProps) => {
+  className,
+  ...props
+}: DynamicIslandProps & Omit<ComponentProps<"div">, keyof DynamicIslandProps>) => {
   const [shownView, setShownView] = useState<View>(view);
   const [variantKey, setVariantKey] = useState<VariantKey>(view);
 
@@ -116,7 +120,7 @@ const DynamicIsland = ({
   };
 
   return (
-    <div className="h-[260px]">
+    <div data-slot="dynamic-island" className={cn("h-[260px]", className)} {...props}>
       <div className="relative h-full w-full">
         <motion.div
           layout
@@ -160,5 +164,3 @@ const DynamicIsland = ({
     </div>
   );
 };
-
-export default DynamicIsland;

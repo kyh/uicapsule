@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import type { CSSProperties, KeyboardEvent, ToggleEvent } from "react";
+import type { CSSProperties, ComponentProps, KeyboardEvent, ToggleEvent } from "react";
 import { Check, ChevronDown, Copy, Pencil, Save, Upload } from "lucide-react";
 import {
   AnimatePresence,
@@ -12,6 +12,7 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
+import { cn } from "cn";
 
 const noop = () => null;
 
@@ -89,7 +90,10 @@ export const SplitButton = ({
   morphDuration = 0.3,
   pressScale = 0.9,
   confirmMs = 1600,
-}: SplitButtonProps) => {
+  className,
+  style,
+  ...props
+}: SplitButtonProps & Omit<ComponentProps<"div">, keyof SplitButtonProps>) => {
   const domId = useId().replaceAll(/[^\w-]/gu, "");
   const anchorName = `--split-${domId}`;
   const menuId = `split-menu-${domId}`;
@@ -209,9 +213,11 @@ export const SplitButton = ({
   return (
     <>
       <div
-        className="group/split inline-flex h-14 gap-0.5 select-none"
-        data-open={open}
-        style={{ ...palette, anchorName }}
+        data-slot="split-button"
+        data-open={open || undefined}
+        className={cn("group/split inline-flex h-14 gap-0.5 select-none", className)}
+        style={{ ...palette, anchorName, ...style }}
+        {...props}
       >
         <button
           type="button"
@@ -252,7 +258,7 @@ export const SplitButton = ({
           aria-haspopup="menu"
           aria-expanded={open}
           onKeyDown={onTrailingKeyDown}
-          className="relative z-10 grid cursor-pointer place-items-center rounded-r-[28px] bg-(--split-accent) text-(--split-ink) transition-colors duration-300 group-data-[open=true]/split:bg-(--split-open) hover:bg-(--split-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--split-open) active:bg-(--split-active)"
+          className="relative z-10 grid cursor-pointer place-items-center rounded-r-[28px] bg-(--split-accent) text-(--split-ink) transition-colors duration-300 group-data-open/split:bg-(--split-open) hover:bg-(--split-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--split-open) active:bg-(--split-active)"
           style={{
             borderBottomLeftRadius: cornerRadius,
             borderTopLeftRadius: cornerRadius,

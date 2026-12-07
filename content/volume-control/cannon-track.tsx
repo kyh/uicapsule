@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { animate, AnimatePresence, motion, useMotionValue, useReducedMotion } from "motion/react";
 
 import type { MotionValue } from "motion/react";
+import { cn } from "cn";
 
 import { HUD_INNER_WIDTH } from "./macos-chrome";
 import {
@@ -66,7 +67,7 @@ const FloorScale = () => (
       >
         <span className="h-2 w-px bg-white/25" />
         <span
-          className={`mt-0.5 text-[10px] tabular-nums text-neutral-500 ${endLabelShift(value)}`}
+          className={cn("mt-0.5 text-[10px] tabular-nums text-neutral-500", endLabelShift(value))}
         >
           {value}
         </span>
@@ -314,9 +315,10 @@ export const CannonTrack = ({ volume }: CannonTrackProps) => {
       onPointerCancel={handlePointerUp}
       onKeyDown={handleKeyDown}
       style={{ height: BOARD_HEIGHT, touchAction: "none", width: BOARD_WIDTH }}
-      className={`relative overflow-hidden rounded-2xl bg-neutral-950/80 outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${
-        phase === "aiming" ? "cursor-grabbing" : "cursor-crosshair"
-      }`}
+      className={cn(
+        "relative overflow-hidden rounded-2xl bg-neutral-950/80 outline-none focus-visible:ring-2 focus-visible:ring-white/70",
+        phase === "aiming" ? "cursor-grabbing" : "cursor-crosshair",
+      )}
     >
       <FloorScale />
 

@@ -4,6 +4,7 @@ import { areaY, defineChart, dot, ruleX } from "@tanstack/charts";
 import { Chart } from "@tanstack/charts/react/core";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { useMemo } from "react";
+import { cn } from "cn";
 
 import { Bubble, Card, ChartSlot, PlotOverlay, renderer, useCycle } from "../lib/kit";
 import {
@@ -159,7 +160,7 @@ export const CustomerRate = () => {
             left={left}
             top={100 - (Math.max(first, returning) / MAX) * 100}
             align={left > 60 ? "right" : "left"}
-            className={`-translate-y-[calc(100%+10px)] text-[11px] ${left > 60 ? "" : "-ml-3"}`}
+            className={cn("-translate-y-[calc(100%+10px)] text-[11px]", left > 60 ? "" : "-ml-3")}
           >
             <p className="font-semibold">{clockLabel(h)}</p>
             <p className="mt-0.5 flex items-center gap-1.5">

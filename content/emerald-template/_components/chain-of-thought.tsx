@@ -1,100 +1,67 @@
 "use client";
 
 import type { ComponentProps, ReactNode } from "react";
-import { createContext, memo, use, useMemo } from "react";
-import { useControllableState } from "@radix-ui/react-use-controllable-state";
+import { memo } from "react";
 import { Collapsible as CollapsiblePrimitive } from "@base-ui/react/collapsible";
+import { cva } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import { BrainIcon, DotIcon } from "lucide-react";
 
-const Collapsible = CollapsiblePrimitive.Root;
-const CollapsibleTrigger = CollapsiblePrimitive.Trigger;
-const CollapsibleContent = CollapsiblePrimitive.Panel;
+export type ChainOfThoughtProps = CollapsiblePrimitive.Root.Props & { className?: string };
 
-interface ChainOfThoughtContextValue {
-  isOpen: boolean;
-  setIsOpen: (open: boolean) => void;
-}
-
-const ChainOfThoughtContext = createContext<ChainOfThoughtContextValue | null>(null);
-
-const useChainOfThought = () => {
-  const context = use(ChainOfThoughtContext);
-
-  if (!context) {
-    throw new Error("ChainOfThought components must be used within ChainOfThought");
-  }
-
-  return context;
-};
-
-export type ChainOfThoughtProps = ComponentProps<"div"> & {
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-};
-
-const ChainOfThoughtRoot = ({
-  className,
-  open,
-  defaultOpen = false,
-  onOpenChange,
-  children,
-  ...props
-}: ChainOfThoughtProps) => {
-  const [isOpen, setIsOpen] = useControllableState({
-    defaultProp: defaultOpen,
-    onChange: onOpenChange,
-    prop: open,
-  });
-
-  const contextValue = useMemo(() => ({ isOpen, setIsOpen }), [isOpen, setIsOpen]);
-
-  return (
-    <ChainOfThoughtContext.Provider value={contextValue}>
-      <div className={cn("not-prose max-w-prose space-y-4", className)} {...props}>
-        {children}
-      </div>
-    </ChainOfThoughtContext.Provider>
-  );
-};
+const ChainOfThoughtRoot = ({ className, defaultOpen = false, ...props }: ChainOfThoughtProps) => (
+  <CollapsiblePrimitive.Root
+    data-slot="chain-of-thought"
+    defaultOpen={defaultOpen}
+    className={cn("not-prose max-w-prose space-y-4", className)}
+    {...props}
+  />
+);
 
 export const ChainOfThought = memo(ChainOfThoughtRoot);
 
-export type ChainOfThoughtHeaderProps = ComponentProps<typeof CollapsibleTrigger>;
-
-const ChainOfThoughtHeaderBase = ({ className, children, ...props }: ChainOfThoughtHeaderProps) => {
-  const { isOpen, setIsOpen } = useChainOfThought();
-
-  return (
-    <Collapsible onOpenChange={setIsOpen} open={isOpen}>
-      <CollapsibleTrigger
-        className={cn(
-          "text-(--muted-foreground) flex w-full items-center gap-2 text-sm transition-colors",
-          className,
-        )}
-        {...props}
-      >
-        <BrainIcon className="size-4" />
-        <span className="flex-1 text-left">{children ?? "Chain of Thought"}</span>
-      </CollapsibleTrigger>
-    </Collapsible>
-  );
+export type ChainOfThoughtHeaderProps = CollapsiblePrimitive.Trigger.Props & {
+  className?: string;
 };
+
+const ChainOfThoughtHeaderBase = ({ className, children, ...props }: ChainOfThoughtHeaderProps) => (
+  <CollapsiblePrimitive.Trigger
+    data-slot="chain-of-thought-header"
+    className={cn(
+      "text-(--muted-foreground) flex w-full items-center gap-2 text-sm transition-colors",
+      className,
+    )}
+    {...props}
+  >
+    <BrainIcon className="size-4" />
+    <span className="flex-1 text-left">{children ?? "Chain of Thought"}</span>
+  </CollapsiblePrimitive.Trigger>
+);
 
 export const ChainOfThoughtHeader = memo(ChainOfThoughtHeaderBase);
 
-const stepStatusStyles = {
-  active: "text-emerald-600",
-  complete: "text-(--muted-foreground)",
-  pending: "text-(--muted-foreground)/50",
-};
+const chainOfThoughtStepVariants = cva(
+  "flex gap-2 text-sm fade-in-0 slide-in-from-top-2 animate-in",
+  {
+    defaultVariants: {
+      status: "complete",
+    },
+    variants: {
+      status: {
+        active: "text-emerald-600",
+        complete: "text-(--muted-foreground)",
+        pending: "text-(--muted-foreground)/50",
+      },
+    },
+  },
+);
 
-export type ChainOfThoughtStepProps = ComponentProps<"div"> & {
-  icon?: ReactNode;
-  label: string;
-  status?: keyof typeof stepStatusStyles;
-};
+export type ChainOfThoughtStepProps = ComponentProps<"div"> &
+  VariantProps<typeof chainOfThoughtStepVariants> & {
+    icon?: ReactNode;
+    label: string;
+  };
 
 const ChainOfThoughtStepBase = ({
   className,
@@ -105,12 +72,9 @@ const ChainOfThoughtStepBase = ({
   ...props
 }: ChainOfThoughtStepProps) => (
   <div
-    className={cn(
-      "flex gap-2 text-sm",
-      stepStatusStyles[status],
-      "fade-in-0 slide-in-from-top-2 animate-in",
-      className,
-    )}
+    data-slot="chain-of-thought-step"
+    data-status={status}
+    className={cn(chainOfThoughtStepVariants({ status }), className)}
     {...props}
   >
     <div className="relative mt-0.5">
@@ -126,30 +90,22 @@ const ChainOfThoughtStepBase = ({
 
 export const ChainOfThoughtStep = memo(ChainOfThoughtStepBase);
 
-export type ChainOfThoughtContentProps = ComponentProps<typeof CollapsibleContent>;
+export type ChainOfThoughtContentProps = CollapsiblePrimitive.Panel.Props & {
+  className?: string;
+};
 
 const ChainOfThoughtContentBase = ({
   className,
-  children,
+  keepMounted = true,
   ...props
-}: ChainOfThoughtContentProps) => {
-  const { isOpen } = useChainOfThought();
-
-  return (
-    <Collapsible open={isOpen}>
-      <CollapsibleContent
-        className={cn(
-          "mt-2 space-y-3",
-          "data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-top-2 data-[state=open]:slide-in-from-top-2 text-(--popover-foreground) data-[state=closed]:animate-out data-[state=open]:animate-in outline-none",
-          className,
-        )}
-        {...props}
-      >
-        {children}
-      </CollapsibleContent>
-    </Collapsible>
-  );
-};
+}: ChainOfThoughtContentProps) => (
+  <CollapsiblePrimitive.Panel
+    data-slot="chain-of-thought-content"
+    keepMounted={keepMounted}
+    className={cn("mt-2 space-y-3 text-(--popover-foreground) outline-none", className)}
+    {...props}
+  />
+);
 
 export const ChainOfThoughtContent = memo(ChainOfThoughtContentBase);
 

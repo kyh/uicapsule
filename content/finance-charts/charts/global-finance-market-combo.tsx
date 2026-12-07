@@ -7,6 +7,7 @@ import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { curveBasis } from "d3-shape";
 import { CalendarDays, Download, List, Package } from "lucide-react";
 import { useMemo } from "react";
+import { cn } from "cn";
 
 import { MONTHS, walk } from "../lib/data";
 import {
@@ -217,7 +218,7 @@ export const GlobalFinanceMarketCombo = () => {
         <Chip icon={List} chevron className={TIGHT}>
           All category
         </Chip>
-        <Chip icon={CalendarDays} chevron className={`${TIGHT} ml-auto`}>
+        <Chip icon={CalendarDays} chevron className={cn(TIGHT, "ml-auto")}>
           Monthly
         </Chip>
       </div>

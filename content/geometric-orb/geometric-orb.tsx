@@ -1,12 +1,14 @@
 "use client";
 
 import { useRef, useMemo, useEffect } from "react";
+import type { ComponentProps } from "react";
 import { Canvas, useFrame, useThree, extend } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import { Line2 } from "three/examples/jsm/lines/Line2.js";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
+import { cn } from "cn";
 
 const OrbLine = extend(Line2);
 
@@ -259,15 +261,19 @@ const LatitudeLines = ({ config }: { config: Required<GeometricOrbConfig> }) => 
  */
 export const GeometricOrb = ({
   config: configOverrides,
-  className = "",
-}: {
-  config?: GeometricOrbConfig;
-  className?: string;
-}) => {
+  className,
+  style,
+  ...props
+}: { config?: GeometricOrbConfig } & Omit<ComponentProps<"div">, "config">) => {
   const config = { ...defaults, ...configOverrides };
 
   return (
-    <div className={`w-full h-full ${className}`} style={{ background: config.background }}>
+    <div
+      data-slot="geometric-orb"
+      className={cn("w-full h-full", className)}
+      style={{ background: config.background, ...style }}
+      {...props}
+    >
       <Canvas camera={{ fov: 45, position: [0, 0, 8] }} gl={{ alpha: false, antialias: true }}>
         <color attach="background" args={[config.background]} />
         <LatitudeLines config={config} />

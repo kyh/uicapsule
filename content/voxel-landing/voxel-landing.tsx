@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { ComponentProps } from "react";
+import { cn } from "cn";
 
 const noop = () => null;
 
@@ -668,7 +670,9 @@ export const VoxelLanding = ({
   accents = DEFAULT_ACCENTS,
   brand = "Voxelworks",
   tagline = "A tiny nation of cubes",
-}: VoxelLandingProps) => {
+  className,
+  ...props
+}: VoxelLandingProps & Omit<ComponentProps<"div">, keyof VoxelLandingProps | "ref">) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const htmlRef = useRef<HTMLDivElement | null>(null);
@@ -873,8 +877,13 @@ export const VoxelLanding = ({
 
   return (
     <div
+      data-slot="voxel-landing"
+      className={cn(
+        "relative h-full w-full touch-none select-none overflow-hidden bg-[#0f1114]",
+        className,
+      )}
+      {...props}
       ref={containerRef}
-      className="relative h-full w-full touch-none select-none overflow-hidden bg-[#0f1114]"
     >
       <canvas ref={canvasRef} className="absolute inset-0" />
 
@@ -891,7 +900,7 @@ export const VoxelLanding = ({
               transformOrigin: "0 0",
             }}
           >
-            <div className={`${label.size} font-bold tracking-[0.2em] text-neutral-200`}>
+            <div className={cn(label.size, "font-bold tracking-[0.2em] text-neutral-200")}>
               {label.lines[0]}
             </div>
             <div className="text-[10px] uppercase tracking-[0.3em] text-neutral-500">
@@ -927,7 +936,10 @@ export const VoxelLanding = ({
         </div>
 
         <div
-          className={`absolute bottom-16 left-6 text-[10px] tracking-[0.3em] text-neutral-500 transition-opacity duration-700 ${moved ? "opacity-0" : "opacity-100 motion-safe:animate-pulse"}`}
+          className={cn(
+            "absolute bottom-16 left-6 text-[10px] tracking-[0.3em] text-neutral-500 transition-opacity duration-700",
+            moved ? "opacity-0" : "opacity-100 motion-safe:animate-pulse",
+          )}
         >
           Scroll ▾
         </div>

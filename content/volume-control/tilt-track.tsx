@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 
 import type { MotionValue } from "motion/react";
+import { cn } from "cn";
 
 import { HUD_INNER_WIDTH } from "./macos-chrome";
 import {
@@ -50,9 +51,10 @@ const Detents = () => (
         <span
           key={value}
           aria-hidden
-          className={`absolute top-1/2 w-px -translate-y-1/2 ${
-            major ? "h-4 bg-white/25" : "h-2 bg-white/10"
-          }`}
+          className={cn(
+            "absolute top-1/2 w-px -translate-y-1/2",
+            major ? "h-4 bg-white/25" : "h-2 bg-white/10",
+          )}
           style={{ left: volumeToX(value) + MARBLE_SIZE / 2 + GROOVE_INSET }}
         />
       );
@@ -244,9 +246,10 @@ export const TiltTrack = ({ volume }: TiltTrackProps) => {
           rotate: reduceMotion === true ? 0 : tilt,
           touchAction: "none",
         }}
-        className={`relative my-[62px] rounded-2xl bg-neutral-900/70 outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${
-          tilting ? "cursor-grabbing" : "cursor-grab"
-        }`}
+        className={cn(
+          "relative my-[62px] rounded-2xl bg-neutral-900/70 outline-none focus-visible:ring-2 focus-visible:ring-white/70",
+          tilting ? "cursor-grabbing" : "cursor-grab",
+        )}
       >
         <div
           className="relative overflow-hidden rounded-full bg-neutral-950/80 shadow-[inset_0_2px_6px_rgba(0,0,0,0.7)]"

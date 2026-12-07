@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 
 import type { MotionValue } from "motion/react";
+import { cn } from "cn";
 
 import { HUD_INNER_WIDTH } from "./macos-chrome";
 import { arrowDelta, clamp, clampVolume, snapVolume, VOLUME_MAX, VOLUME_MIN } from "./volume-scale";
@@ -254,9 +255,10 @@ export const CurlingTrack = ({ volume }: CurlingTrackProps) => {
       onPointerCancel={handlePointerUp}
       onKeyDown={handleKeyDown}
       style={{ height: SHEET_HEIGHT, touchAction: "none", width: SHEET_WIDTH }}
-      className={`relative overflow-hidden rounded-2xl bg-gradient-to-b from-sky-100/10 to-sky-50/[0.04] outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${
-        phase === "drawing" ? "cursor-grabbing" : "cursor-grab"
-      }`}
+      className={cn(
+        "relative overflow-hidden rounded-2xl bg-gradient-to-b from-sky-100/10 to-sky-50/[0.04] outline-none focus-visible:ring-2 focus-visible:ring-white/70",
+        phase === "drawing" ? "cursor-grabbing" : "cursor-grab",
+      )}
     >
       <span
         aria-hidden

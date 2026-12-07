@@ -1,8 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import NumberFlow from "@number-flow/react";
 import { motion } from "motion/react";
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
+import { cn } from "cn";
 
 const HEART_PATH =
   "m18.199 2.04c-2.606-.284-4.262.961-6.199 3.008-2.045-2.047-3.593-3.292-6.199-3.008-3.544.388-6.321 4.43-5.718 7.96.966 5.659 5.944 9 11.917 12 5.973-3 10.951-6.341 11.917-12 .603-3.53-2.174-7.572-5.718-7.96z";
@@ -229,7 +232,15 @@ export const LikeButton = ({
   particleColors = DEFAULT_PARTICLE_COLORS,
   burstRadius = 32,
   speed = 1,
-}: LikeButtonProps) => {
+  className,
+  style,
+  onClick,
+  ...props
+}: LikeButtonProps &
+  Omit<ButtonPrimitive.Props, keyof LikeButtonProps | "className" | "style"> & {
+    className?: string;
+    style?: CSSProperties;
+  }) => {
   const [isLiked, setIsLiked] = useState(false);
   const [burst, setBurst] = useState<Burst | null>(null);
   const pending = useRef({ id: 0, remaining: 0 });
@@ -271,11 +282,19 @@ export const LikeButton = ({
   };
 
   return (
-    <button
-      type="button"
-      className="hover:bg-accent relative flex cursor-pointer items-center gap-1.5 rounded-lg p-2 transition"
-      style={{ height: Math.max(32, size + 16) }}
-      onClick={toggleLike}
+    <ButtonPrimitive
+      data-slot="like-button"
+      aria-pressed={isLiked}
+      className={cn(
+        "hover:bg-accent relative flex cursor-pointer items-center gap-1.5 rounded-lg p-2 transition",
+        className,
+      )}
+      style={{ height: Math.max(32, size + 16), ...style }}
+      onClick={(event) => {
+        toggleLike();
+        onClick?.(event);
+      }}
+      {...props}
     >
       <div className="relative">
         {burst && (
@@ -336,6 +355,6 @@ export const LikeButton = ({
         <NumberFlow value={count + (isLiked ? 1 : 0)} />
         <span className="sr-only"> likes, click to {isLiked ? "unlike" : "like"}</span>
       </span>
-    </button>
+    </ButtonPrimitive>
   );
 };

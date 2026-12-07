@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { FC } from "react";
+import type { ComponentProps, FC } from "react";
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/react";
 import type { Transition } from "motion/react";
+import { cn } from "cn";
 
 const noop = () => null;
 
@@ -232,7 +233,10 @@ export const SeekFilmstrip = ({
   panelColor = "#0a1122",
   stiffness = 420,
   damping = 32,
-}: SeekFilmstripProps) => {
+  className,
+  style,
+  ...props
+}: SeekFilmstripProps & Omit<ComponentProps<"div">, keyof SeekFilmstripProps>) => {
   const [playedT, setPlayedT] = useState(() => clamp01(startTime));
   const [playChoice, setPlayChoice] = useState<boolean | null>(null);
   const reduced = useReducedMotion() ?? false;
@@ -297,8 +301,13 @@ export const SeekFilmstrip = ({
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className="w-[620px] overflow-hidden rounded-3xl shadow-2xl shadow-black/60 ring-1 ring-white/10 select-none"
-        style={{ backgroundColor: panelColor }}
+        data-slot="seek-filmstrip"
+        className={cn(
+          "w-[620px] overflow-hidden rounded-3xl shadow-2xl shadow-black/60 ring-1 ring-white/10 select-none",
+          className,
+        )}
+        style={{ backgroundColor: panelColor, ...style }}
+        {...props}
       >
         <div className="relative h-[300px]">
           <Frame t={playedT} />

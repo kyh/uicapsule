@@ -1,7 +1,9 @@
 "use client";
 
 import { useId } from "react";
+import type { ComponentProps } from "react";
 import { motion } from "motion/react";
+import { cn } from "cn";
 
 const CENTER = 9;
 const RAY_ORBIT = 8;
@@ -22,7 +24,10 @@ export const LightDarkToggle = ({
   rayRadius = 1.5,
   rayStagger = 0.05,
   size = 24,
-}: LightDarkToggleProps) => {
+  className,
+  style,
+  ...props
+}: LightDarkToggleProps & Omit<ComponentProps<"svg">, keyof LightDarkToggleProps>) => {
   const maskId = `moon-mask-${useId().replaceAll(/[^a-zA-Z0-9]/gu, "")}`;
 
   const rays = Array.from({ length: rayCount }, (_, index) => {
@@ -38,14 +43,17 @@ export const LightDarkToggle = ({
 
   return (
     <svg
+      data-slot="light-dark-toggle"
       viewBox="0 0 18 18"
       width={size}
       height={size}
       style={{
         transform: isLight ? "rotate(90deg)" : "rotate(40deg)",
         transitionDuration: `${duration}ms`,
+        ...style,
       }}
-      className="overflow-visible transition-transform"
+      className={cn("overflow-visible transition-transform", className)}
+      {...props}
     >
       <mask id={maskId}>
         <rect x="0" y="0" width="18" height="18" fill="#FFF" />

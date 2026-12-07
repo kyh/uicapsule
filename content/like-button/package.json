@@ -10,7 +10,9 @@
     "clean": "git clean -xdf .cache .turbo dist node_modules"
   },
   "dependencies": {
+    "@base-ui/react": "catalog:",
     "@number-flow/react": "^0.6.2",
+    "cn": "catalog:",
     "motion": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"

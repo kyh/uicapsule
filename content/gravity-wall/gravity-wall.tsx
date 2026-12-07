@@ -1,8 +1,9 @@
 "use client";
 
-import type { Dispatch, FC, RefObject, SetStateAction } from "react";
+import type { ComponentProps, Dispatch, RefObject, SetStateAction } from "react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { gsap } from "gsap";
+import { cn } from "cn";
 
 import type { Cell, CellLayout, Dims } from "./build-cells";
 import type { Photo } from "./photos";
@@ -328,14 +329,17 @@ const useSlugToggle = (setSlugs: Dispatch<SetStateAction<Set<string>>>, slug: st
     });
   }, [setSlugs, slug]);
 
-export const GravityWall: FC<GravityWallProps> = ({
+export const GravityWall = ({
   photos,
   layout = NO_OVERRIDES,
   motion = NO_OVERRIDES,
   cornerRadius = CELL_RADIUS,
   background = "#0a0a0a",
   vignette = 0.5,
-}) => {
+  className,
+  style,
+  ...props
+}: GravityWallProps & Omit<ComponentProps<"section">, keyof GravityWallProps | "ref">) => {
   const { cellHeight, gap, tilt } = resolveLayout(layout);
   const { drift, falloff, follow, panEase, wellScale } = resolveMotion(motion);
   const [dims, setDims] = useState<Dims | null>(null);
@@ -812,10 +816,15 @@ export const GravityWall: FC<GravityWallProps> = ({
 
   return (
     <section
-      ref={sectionRef}
+      data-slot="gravity-wall"
       aria-label="Interactive photo wall"
-      className="relative isolate h-full w-full touch-none overflow-hidden text-white select-none"
-      style={{ background }}
+      className={cn(
+        "relative isolate h-full w-full touch-none overflow-hidden text-white select-none",
+        className,
+      )}
+      style={{ background, ...style }}
+      {...props}
+      ref={sectionRef}
     >
       <div aria-hidden className="absolute inset-0">
         {built && (

@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import type {
+  ComponentProps,
   Dispatch,
   MouseEvent as ReactMouseEvent,
   ReactNode,
   SetStateAction,
   TouchEvent as ReactTouchEvent,
 } from "react";
+import { cn } from "cn";
 
 const MIN_VELOCITY = 0.2;
 const UPDATE_INTERVAL = 16;
@@ -373,7 +375,9 @@ export const InfiniteGrid = ({
   renderItem,
   className,
   initialPosition,
-}: InfiniteGridProps) => {
+  style,
+  ...props
+}: InfiniteGridProps & Omit<ComponentProps<"div">, keyof InfiniteGridProps | "ref">) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [offset, setOffset] = useState<Position>(() => ({ ...(initialPosition ?? ORIGIN) }));
   const [isDragging, setIsDragging] = useState(false);
@@ -429,16 +433,19 @@ export const InfiniteGrid = ({
 
   return (
     <div
-      ref={containerRef}
+      data-slot="infinite-grid"
       role="presentation"
-      className={className}
+      className={cn(className)}
       style={{
         cursor: isDragging ? "grabbing" : "grab",
         inset: 0,
         overflow: "hidden",
         position: "absolute",
         touchAction: "none",
+        ...style,
       }}
+      {...props}
+      ref={containerRef}
       onMouseDown={handleMouseDown}
       onMouseMove={handleMouseMove}
       onMouseUp={handleUp}

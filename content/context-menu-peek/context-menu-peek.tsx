@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { ComponentProps } from "react";
 import { ChevronLeft, Copy, Languages, Pin, Reply, Trash2, Video } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { cn } from "cn";
 
 import { PhoneFrame } from "./phone-frame";
 import type { ClayTone } from "./phone-frame";
@@ -108,7 +110,9 @@ export const ContextMenuPeek = ({
   tone = "graphite",
   contactName = "Kai Lambert",
   hint = "Hold a bubble",
-}: ContextMenuPeekProps) => {
+  className,
+  ...props
+}: ContextMenuPeekProps & Omit<ComponentProps<"div">, keyof ContextMenuPeekProps>) => {
   const [active, setActive] = useState<ActiveBubble | null>(null);
   const sentInk = inkOn(sentColor);
   const receivedInk = inkOn(receivedColor);
@@ -153,7 +157,13 @@ export const ContextMenuPeek = ({
 
   return (
     <MotionConfig reducedMotion="user">
-      <PhoneFrame tone={tone} className="bg-[#000000]">
+      <PhoneFrame
+        tone={tone}
+        screenClassName="bg-[#000000]"
+        data-slot="context-menu-peek"
+        className={className}
+        {...props}
+      >
         <div className="relative z-10 flex items-center gap-3 border-b border-white/10 bg-[#0d0d0f]/90 px-4 pt-[54px] pb-3">
           <ChevronLeft className="size-5 text-sky-400" />
           <div className="grid size-9 place-items-center rounded-full bg-gradient-to-b from-[#8b93a3] to-[#5b6472] text-[13px] font-semibold text-white">
@@ -177,9 +187,9 @@ export const ContextMenuPeek = ({
             return (
               <div
                 key={message.id}
-                className={`flex ${message.sent ? "justify-end" : "justify-start"}`}
+                className={cn("flex", message.sent ? "justify-end" : "justify-start")}
               >
-                <div className={`relative ${isActive ? "z-40" : "z-0"}`}>
+                <div className={cn("relative", isActive ? "z-40" : "z-0")}>
                   <motion.div
                     onPointerDown={(event) => {
                       startPress(message.id, event.currentTarget);
@@ -193,9 +203,10 @@ export const ContextMenuPeek = ({
                         ? { backgroundColor: sentColor, color: sentInk }
                         : { backgroundColor: receivedColor, color: receivedInk }
                     }
-                    className={`max-w-[220px] cursor-pointer rounded-[18px] px-3.5 py-2 text-[14px] leading-snug ${
-                      isActive ? "shadow-2xl shadow-black/60" : ""
-                    }`}
+                    className={cn(
+                      "max-w-[220px] cursor-pointer rounded-[18px] px-3.5 py-2 text-[14px] leading-snug",
+                      isActive ? "shadow-2xl shadow-black/60" : "",
+                    )}
                   >
                     {message.text}
                   </motion.div>
@@ -216,20 +227,23 @@ export const ContextMenuPeek = ({
                         style={{
                           transformOrigin: `${menuAbove ? "bottom" : "top"} ${message.sent ? "right" : "left"}`,
                         }}
-                        className={`absolute z-40 w-56 overflow-hidden rounded-2xl bg-[#1c1c20]/95 shadow-2xl shadow-black/60 ring-1 ring-white/10 backdrop-blur-xl ${
-                          message.sent ? "right-0" : "left-0"
-                        } ${menuAbove ? "bottom-full mb-2" : "top-full mt-2"}`}
+                        className={cn(
+                          "absolute z-40 w-56 overflow-hidden rounded-2xl bg-[#1c1c20]/95 shadow-2xl shadow-black/60 ring-1 ring-white/10 backdrop-blur-xl",
+                          message.sent ? "right-0" : "left-0",
+                          menuAbove ? "bottom-full mb-2" : "top-full mt-2",
+                        )}
                       >
                         {MENU_ACTIONS.map((action, index) => (
                           <button
                             type="button"
                             key={action.id}
                             onClick={dismiss}
-                            className={`flex w-full items-center justify-between px-4 py-2.5 text-[14px] transition-colors hover:bg-white/5 ${
-                              action.destructive === true ? "text-red-400" : "text-white"
-                            } ${index > 0 ? "border-t border-white/[0.07]" : ""} ${
-                              action.destructive === true ? "border-t-[6px] border-black/40" : ""
-                            }`}
+                            className={cn(
+                              "flex w-full items-center justify-between px-4 py-2.5 text-[14px] transition-colors hover:bg-white/5",
+                              action.destructive === true ? "text-red-400" : "text-white",
+                              index > 0 ? "border-t border-white/[0.07]" : "",
+                              action.destructive === true ? "border-t-[6px] border-black/40" : "",
+                            )}
                           >
                             {action.label}
                             <action.icon className="size-4 opacity-70" />

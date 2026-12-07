@@ -1,8 +1,9 @@
 "use client";
 
-import type { CSSProperties, FC } from "react";
+import type { CSSProperties, ComponentProps, FC } from "react";
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
+import { cn } from "cn";
 
 import { N, STATS, statAt } from "./stat-reel-data";
 
@@ -136,7 +137,7 @@ const Rows = memo(RowsBase);
 
 Rows.displayName = "StatReelRows";
 
-export const StatReel: FC<StatReelProps> = ({
+export const StatReel = ({
   autoplay = DEFAULTS.autoplay,
   background = DEFAULTS.background,
   centerScale = DEFAULTS.centerScale,
@@ -148,7 +149,10 @@ export const StatReel: FC<StatReelProps> = ({
   restColor = DEFAULTS.restColor,
   resumeAfter = DEFAULTS.resumeAfter,
   stepDuration = DEFAULTS.stepDuration,
-}) => {
+  className,
+  style,
+  ...props
+}: StatReelProps & Omit<ComponentProps<"section">, keyof StatReelProps | "ref">) => {
   const [focusedIndex, setFocusedIndex] = useState(0);
 
   const config = {
@@ -673,8 +677,13 @@ export const StatReel: FC<StatReelProps> = ({
 
   return (
     <section
-      className="relative flex h-full w-full flex-col overflow-hidden text-(color:--sr-focus) [--bm-base-font:19px] [--bm-item-h:46px] min-[900px]:flex-row min-[900px]:[--bm-base-font:26px] min-[900px]:[--bm-item-h:62px]"
-      style={sectionStyle}
+      data-slot="stat-reel"
+      className={cn(
+        "relative flex h-full w-full flex-col overflow-hidden text-(color:--sr-focus) [--bm-base-font:19px] [--bm-item-h:46px] min-[900px]:flex-row min-[900px]:[--bm-base-font:26px] min-[900px]:[--bm-item-h:62px]",
+        className,
+      )}
+      style={{ ...sectionStyle, ...style }}
+      {...props}
       ref={sectionRef}
       aria-label="Ocean depth statistics"
       // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- wheel and touch already seize the reel; the tab stop is what gives a keyboard-only user the same arrow-key access to it

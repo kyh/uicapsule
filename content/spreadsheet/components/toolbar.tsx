@@ -7,11 +7,11 @@ import { cn } from "cn";
 export type ToolbarProps = ComponentProps<"div">;
 
 export const Toolbar = ({ className, ...props }: ToolbarProps) => (
-  <div className={cn("flex items-center gap-2 p-2", className)} {...props} />
+  <div data-slot="toolbar" className={cn("flex items-center gap-2 p-2", className)} {...props} />
 );
 
 export type ToolbarButtonProps = ComponentProps<typeof Button>;
 
 export const ToolbarButton = (props: ToolbarButtonProps) => (
-  <Button size="sm" variant="outline" {...props} />
+  <Button data-slot="toolbar-button" size="sm" variant="outline" {...props} />
 );

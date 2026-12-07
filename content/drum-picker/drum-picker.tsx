@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import type { FC } from "react";
+import type { ComponentProps, FC } from "react";
 import { motion, useMotionValue, useMotionValueEvent, useTransform } from "motion/react";
 import type { MotionValue } from "motion/react";
+import { cn } from "cn";
 
 type Align = "left" | "center" | "right";
 
@@ -72,7 +73,7 @@ const WheelItem: FC<WheelItemProps> = ({
         scale,
         transformPerspective: PERSPECTIVE,
       }}
-      className={`flex items-center tabular-nums ${ALIGN_CLASS[align]}`}
+      className={cn("flex items-center tabular-nums", ALIGN_CLASS[align])}
     >
       {label}
     </motion.div>
@@ -111,7 +112,7 @@ const Wheel: FC<WheelProps> = ({
   });
 
   return (
-    <div className={`relative ${width}`} style={{ height: wheelHeight }}>
+    <div className={cn("relative", width)} style={{ height: wheelHeight }}>
       <div className="absolute inset-0 overflow-hidden" style={{ perspective: PERSPECTIVE }}>
         <motion.div
           drag="y"
@@ -202,7 +203,7 @@ export interface DrumPickerProps extends ClockOptions, WheelOptions {
   textColor?: string;
 }
 
-export const DrumPicker: FC<DrumPickerProps> = ({
+export const DrumPicker = ({
   title = "Alarm",
   hint = "Flick a wheel — it snaps to rest",
   fog = true,
@@ -213,12 +214,25 @@ export const DrumPicker: FC<DrumPickerProps> = ({
   minuteStep,
   initialHour,
   initialMinute,
-  ...wheelOptions
-}) => {
+  itemHeight: itemHeightProp,
+  visibleItems,
+  curvature,
+  glide,
+  momentum,
+  className,
+  style,
+  ...props
+}: DrumPickerProps & Omit<ComponentProps<"div">, keyof DrumPickerProps>) => {
   const { hours, is12h, minutes, startHourIndex, startMinuteIndex, startPeriodIndex } =
     resolveClock({ format, initialHour, initialMinute, minuteStep });
 
-  const wheel = resolveWheel(wheelOptions);
+  const wheel = resolveWheel({
+    curvature,
+    glide,
+    itemHeight: itemHeightProp,
+    momentum,
+    visibleItems,
+  });
 
   const [hourIndex, setHourIndex] = useState(startHourIndex);
   const [minuteIndex, setMinuteIndex] = useState(startMinuteIndex);
@@ -232,8 +246,13 @@ export const DrumPicker: FC<DrumPickerProps> = ({
 
   return (
     <div
-      className="w-[340px] rounded-[32px] p-6 shadow-2xl shadow-black/60 ring-1 ring-white/10 select-none"
-      style={{ backgroundColor: surface }}
+      data-slot="drum-picker"
+      className={cn(
+        "w-[340px] rounded-[32px] p-6 shadow-2xl shadow-black/60 ring-1 ring-white/10 select-none",
+        className,
+      )}
+      style={{ backgroundColor: surface, ...style }}
+      {...props}
     >
       <div className="flex items-baseline justify-between">
         <p className="text-[17px] font-semibold" style={{ color: textColor }}>

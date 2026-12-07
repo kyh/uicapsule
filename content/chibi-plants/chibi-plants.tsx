@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { ComponentProps } from "react";
 import * as THREE from "three/webgpu";
 import {
   Fn,
@@ -26,6 +27,7 @@ import {
   sin,
   sqrt,
 } from "three/tsl";
+import { cn } from "cn";
 
 import type { Mat3, PlantPart, RigFrame, Vec3 } from "./chibi-rig";
 import {
@@ -319,7 +321,8 @@ export const ChibiPlants = ({
   firmness = 0.5,
   raySteps = 96,
   className,
-}: ChibiPlantsProps) => {
+  ...props
+}: ChibiPlantsProps & Omit<ComponentProps<"div">, keyof ChibiPlantsProps | "ref">) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const tuningRef = useRef({
@@ -1221,5 +1224,12 @@ export const ChibiPlants = ({
     };
   }, []);
 
-  return <div ref={containerRef} className={className ?? "h-full w-full"} />;
+  return (
+    <div
+      data-slot="chibi-plants"
+      className={cn("h-full w-full", className)}
+      {...props}
+      ref={containerRef}
+    />
+  );
 };

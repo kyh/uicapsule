@@ -1,8 +1,10 @@
 "use client";
 
 import { useRef, useMemo, useEffect } from "react";
+import type { ComponentProps } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { cn } from "cn";
 
 /**
  * Configuration options for the gradient orb.
@@ -308,18 +310,22 @@ const GradientScene = ({
  */
 export const GradientOrb = ({
   config,
-  className = "",
-}: {
-  config?: GradientOrbConfig;
-  className?: string;
-}) => {
+  className,
+  style,
+  ...props
+}: { config?: GradientOrbConfig } & Omit<ComponentProps<"div">, "config">) => {
   const { background, colors, hue, rotationSpeed, noiseScale, innerRadius, speed } = {
     ...defaults,
     ...config,
   };
 
   return (
-    <div className={`w-full h-full ${className}`} style={{ background }}>
+    <div
+      data-slot="gradient-orb"
+      className={cn("w-full h-full", className)}
+      style={{ background, ...style }}
+      {...props}
+    >
       <Canvas gl={{ alpha: false, antialias: true }}>
         <color attach="background" args={[background]} />
         <GradientScene

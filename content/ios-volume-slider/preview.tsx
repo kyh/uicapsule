@@ -1,6 +1,6 @@
 "use client";
 
-import { Volume } from "./ios-volume-slider";
+import { IosVolumeSlider } from "./ios-volume-slider";
 
 export const controls = {
   overscroll: {
@@ -103,7 +103,7 @@ const Preview = ({
   trackWidth = controls.trackWidth.default,
 }: Partial<PreviewProps>) => (
   <main className="flex h-dvh items-center justify-center" style={{ background }}>
-    <Volume
+    <IosVolumeSlider
       key={`${max}-${startLevel}`}
       bounce={bounce}
       cornerRadius={cornerRadius}

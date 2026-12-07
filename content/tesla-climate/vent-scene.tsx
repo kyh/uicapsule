@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { FC } from "react";
+import { cn } from "cn";
 
 const noop = () => null;
 
@@ -358,9 +359,10 @@ export const VentScene: FC<VentSceneProps> = ({
   return (
     <canvas
       ref={canvasRef}
-      className={`absolute inset-0 h-full w-full touch-none ${
-        dragging ? "cursor-grabbing" : "cursor-grab"
-      }`}
+      className={cn(
+        "absolute inset-0 h-full w-full touch-none",
+        dragging ? "cursor-grabbing" : "cursor-grab",
+      )}
       onPointerDown={(event) => {
         if (!settingsRef.current.powerOn) {
           return;

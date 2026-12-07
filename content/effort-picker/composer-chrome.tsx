@@ -15,6 +15,7 @@ import {
 
 import type { ReactNode } from "react";
 import type { MotionValue } from "motion/react";
+import { cn } from "cn";
 
 import type { EffortTheme } from "./effort-theme";
 
@@ -46,27 +47,27 @@ const CodexComposer = ({ knobX, theme, onToggle, open, popover }: ComposerChrome
     <div className="select-none">
       <div aria-hidden className="flex items-center gap-7 px-4 pb-4 text-[17px] text-neutral-300">
         <span className="flex items-center gap-2.5">
-          <FolderIcon className={`size-5 ${tokens.muted}`} />
+          <FolderIcon className={cn("size-5", tokens.muted)} />
           loremllm
         </span>
         <span className="flex items-center gap-2.5">
-          <LaptopIcon className={`size-5 ${tokens.muted}`} />
+          <LaptopIcon className={cn("size-5", tokens.muted)} />
           Local
         </span>
         <span className="flex items-center gap-2.5">
-          <GitBranchIcon className={`size-5 ${tokens.muted}`} />
+          <GitBranchIcon className={cn("size-5", tokens.muted)} />
           main
         </span>
       </div>
 
       <div className="rounded-[26px] bg-neutral-800 px-5 pt-5 pb-4">
-        <p aria-hidden className={`mb-10 text-[17px] ${tokens.faint}`}>
+        <p aria-hidden className={cn("mb-10 text-[17px]", tokens.faint)}>
           Do anything
         </p>
 
         <div className="flex items-center gap-4">
-          <PlusIcon aria-hidden className={`size-6 shrink-0 ${tokens.muted}`} />
-          <span aria-hidden className={`flex items-center gap-2.5 text-[17px] ${tokens.muted}`}>
+          <PlusIcon aria-hidden className={cn("size-6 shrink-0", tokens.muted)} />
+          <span aria-hidden className={cn("flex items-center gap-2.5 text-[17px]", tokens.muted)}>
             <CircleCheckIcon className="size-5" />
             Approve for me
           </span>
@@ -81,23 +82,27 @@ const CodexComposer = ({ knobX, theme, onToggle, open, popover }: ComposerChrome
                 aria-expanded={open}
                 animate={{ width: open ? CARD_WIDTH : CHIP_CLOSED_WIDTH }}
                 transition={CHIP_MORPH}
-                className={`flex h-12 cursor-pointer items-center rounded-full px-5 text-[17px] outline-none focus-visible:ring-2 ${
-                  tokens.ring
-                } ${open ? "bg-neutral-700/60" : "hover:bg-white/5"}`}
+                className={cn(
+                  "flex h-12 cursor-pointer items-center rounded-full px-5 text-[17px] outline-none focus-visible:ring-2",
+                  tokens.ring,
+                  open ? "bg-neutral-700/60" : "hover:bg-white/5",
+                )}
               >
                 <span className="flex flex-1 items-center justify-center gap-1.5 truncate">
                   <span className={tokens.text}>{STATIC_SOL}</span>
                   <LevelLabel knobX={knobX} theme={theme} className={tokens.muted} />
                 </span>
                 <ChevronDownIcon
-                  className={`size-5 shrink-0 transition-transform duration-200 ${tokens.muted} ${
-                    open ? "rotate-180" : ""
-                  }`}
+                  className={cn(
+                    "size-5 shrink-0 transition-transform duration-200",
+                    tokens.muted,
+                    open ? "rotate-180" : "",
+                  )}
                 />
               </motion.button>
             </div>
 
-            <MicIcon aria-hidden className={`size-6 shrink-0 ${tokens.muted}`} />
+            <MicIcon aria-hidden className={cn("size-6 shrink-0", tokens.muted)} />
             <span
               aria-hidden
               className="flex size-12 shrink-0 items-center justify-center rounded-full bg-neutral-700"
@@ -117,16 +122,16 @@ const ClaudeComposer = ({ knobX, theme, onToggle, open, popover }: ComposerChrom
 
   return (
     <div className="select-none">
-      <div aria-hidden className={`mb-2.5 flex items-center gap-2.5 ${tokens.text}`}>
-        <span className={`${pill} bg-white/8`}>
+      <div aria-hidden className={cn("mb-2.5 flex items-center gap-2.5", tokens.text)}>
+        <span className={cn(pill, "bg-white/8")}>
           <FolderIcon className="size-6" />
           loremllm
         </span>
-        <span className={`${pill} bg-white/8`}>
+        <span className={cn(pill, "bg-white/8")}>
           <GitBranchIcon className="size-6" />
           main
         </span>
-        <span className={`${pill} bg-white/8`}>
+        <span className={cn(pill, "bg-white/8")}>
           <PlusIcon className="size-6" />
         </span>
       </div>
@@ -135,18 +140,18 @@ const ClaudeComposer = ({ knobX, theme, onToggle, open, popover }: ComposerChrom
         aria-hidden
         className="flex items-center gap-4 rounded-[20px] bg-[#2c2c2a] px-5 py-6 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.08)]"
       >
-        <p className={`flex-1 text-[28px] ${tokens.muted}`}>Describe a task or ask a question</p>
-        <CornerDownLeftIcon className={`size-7 shrink-0 ${tokens.faint}`} />
+        <p className={cn("flex-1 text-[28px]", tokens.muted)}>Describe a task or ask a question</p>
+        <CornerDownLeftIcon className={cn("size-7 shrink-0", tokens.faint)} />
       </div>
 
       <div className="mt-2.5 flex h-14 items-center gap-2.5">
-        <span aria-hidden className={`flex items-center gap-5 px-3 text-[24px] ${tokens.text}`}>
+        <span aria-hidden className={cn("flex items-center gap-5 px-3 text-[24px]", tokens.text)}>
           Accept edits
           <PlusIcon className="size-6" />
           <MicIcon className="size-6" />
         </span>
 
-        <span aria-hidden className={`ml-auto px-3 text-[24px] ${tokens.text}`}>
+        <span aria-hidden className={cn("ml-auto px-3 text-[24px]", tokens.text)}>
           {MODEL_NAME}
         </span>
 
@@ -157,9 +162,11 @@ const ClaudeComposer = ({ knobX, theme, onToggle, open, popover }: ComposerChrom
             type="button"
             onClick={onToggle}
             aria-expanded={open}
-            className={`flex h-10 cursor-pointer items-center rounded-[10px] px-3 text-[24px] text-white outline-none focus-visible:ring-2 ${
-              tokens.ring
-            } ${open ? "bg-white/12" : "hover:bg-white/8"}`}
+            className={cn(
+              "flex h-10 cursor-pointer items-center rounded-[10px] px-3 text-[24px] text-white outline-none focus-visible:ring-2",
+              tokens.ring,
+              open ? "bg-white/12" : "hover:bg-white/8",
+            )}
           >
             <LevelLabel knobX={knobX} theme={theme} />
           </button>
