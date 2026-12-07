@@ -17,7 +17,7 @@ const SHAKE_TRANSITION = {
 
 const DROP_S = 0.24;
 const STAGGER_S = 0.045;
-const FILL_S = 0.055;
+const FILL_S = 0.07;
 const VERIFY_DELAY_MS = 320;
 const GLOW_STAGGER_MS = 90;
 const CHAR_IN_S = 0.14;
@@ -128,15 +128,21 @@ const rowMotion = (state: VerifyState) => {
     return { animate: { ...SHAKE_KEYFRAMES, y: 0 }, transition: SHAKE_TRANSITION };
   }
 
-  if (state === "success") {
-    return {
-      animate: { x: 0, y: [0, -10, 3, -4, 0] },
-      transition: { duration: BOUNCE_S, ease: EASE_OUT, times: [0, 0.25, 0.5, 0.72, 1] },
-    };
-  }
-
   return { animate: { x: 0, y: 0 }, transition: SHAKE_TRANSITION };
 };
+
+const cellMotion = (state: VerifyState, index: number) =>
+  state === "success"
+    ? {
+        animate: { y: [0, -10, 3, -4, 0] },
+        transition: {
+          delay: index * FILL_S,
+          duration: BOUNCE_S,
+          ease: EASE_OUT,
+          times: [0, 0.25, 0.5, 0.72, 1],
+        },
+      }
+    : { animate: { y: 0 }, transition: { duration: 0 } };
 
 const OTPInput = ({
   length,
@@ -255,7 +261,9 @@ const OTPInput = ({
         }
       }, clearDelay);
     } else {
-      const successDelay = reducedMotion === true ? 0 : length * FILL_S * 1000 + 500;
+      const successDelay =
+        reducedMotion === true ? 0 : ((length - 1) * FILL_S + BOUNCE_S) * 1000 + 150;
+
       settleTimerRef.current = window.setTimeout(
         () => onSuccess?.(result === true ? candidate : result),
         successDelay,
@@ -323,7 +331,7 @@ const OTPInput = ({
             const tone = state === "idle" ? idleTone(selected, active) : state;
 
             return (
-              <div
+              <motion.div
                 key={index}
                 className={cn(
                   "flex h-[var(--otp-cell-h)] w-[var(--otp-cell-w)] items-center justify-center overflow-hidden rounded-lg border font-mono text-lg font-medium tabular-nums backdrop-blur-sm",
@@ -332,6 +340,7 @@ const OTPInput = ({
                   CELL_TONE[tone],
                 )}
                 style={cellStyle(state, index)}
+                {...cellMotion(state, index)}
                 aria-hidden="true"
               >
                 {char !== undefined && char !== "" && (
@@ -342,7 +351,7 @@ const OTPInput = ({
                 {active && (char === undefined || char === "") && (
                   <span className="h-5 w-[1.5px] animate-[otp-caret-blink_1.1s_linear_infinite] rounded-[1px] bg-foreground motion-reduce:animate-none" />
                 )}
-              </div>
+              </motion.div>
             );
           })}
 
