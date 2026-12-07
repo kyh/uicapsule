@@ -1,8 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUpRightIcon, CheckIcon, CopyIcon } from "lucide-react";
+import { ArrowUpRightIcon, CheckIcon, ChevronDownIcon, CopyIcon } from "lucide-react";
 import { Button, buttonVariants } from "@repo/ui/components/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLinkItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@repo/ui/components/dropdown-menu";
 import { toast } from "@repo/ui/components/toast";
 
 import type { GuideInstall } from "#/lib/agent/site-pages.ts";
@@ -84,6 +92,105 @@ export const InstallButton = ({ install }: { install: GuideInstall }) => {
   }
 
   return <CopyActionButton label={install.copyLabel} value={install.code.text} />;
+};
+
+const MenuText = ({ install }: { install: GuideInstall }) => (
+  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+    <span className="font-medium">{install.title}</span>
+    <span className="text-muted-foreground text-xs leading-snug text-pretty">{install.blurb}</span>
+  </span>
+);
+
+const menuItemClassName = "items-center gap-4 px-3 py-2";
+
+const copyToClipboard = async (title: string, label: string, value: string) => {
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch (error) {
+    console.error(`Failed to copy "${label}":`, error);
+    toast.error("Couldn't copy to the clipboard.");
+
+    return;
+  }
+
+  toast.success(`${title}: copied.`);
+};
+
+const CopyMenuItem = ({
+  install,
+  label,
+  value,
+}: {
+  install: GuideInstall;
+  label: string;
+  value: string;
+}) => (
+  <DropdownMenuItem
+    className={menuItemClassName}
+    aria-label={label}
+    onClick={() => {
+      void copyToClipboard(install.title, label, value);
+    }}
+  >
+    <MenuText install={install} />
+    <CopyIcon aria-hidden="true" className="text-muted-foreground" />
+  </DropdownMenuItem>
+);
+
+/**
+ * Every install behind one button: hover opens it with a pointer, a tap opens it on touch. Store
+ * listings come first, then the commands, configs and prompts to copy.
+ */
+export const InstallMenu = ({ installs, label }: { installs: GuideInstall[]; label: string }) => {
+  const listings = installs.filter((install) => install.link !== undefined);
+
+  const copies = installs.filter(
+    (install) => install.link === undefined && install.code !== undefined,
+  );
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        openOnHover
+        delay={80}
+        className={buttonVariants({ className: "px-4", size: "lg" })}
+      >
+        {label}
+        <ChevronDownIcon
+          aria-hidden="true"
+          className="transition-transform duration-200 ease-out group-data-popup-open/button:rotate-180"
+        />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" sideOffset={8} className="w-80 p-1.5">
+        {listings.map((install) =>
+          install.link === undefined ? null : (
+            <DropdownMenuLinkItem
+              key={install.title}
+              href={install.link.href}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={install.link.label}
+              className={menuItemClassName}
+            >
+              <MenuText install={install} />
+              <ArrowUpRightIcon aria-hidden="true" className="text-muted-foreground" />
+            </DropdownMenuLinkItem>
+          ),
+        )}
+        {listings.length > 0 && copies.length > 0 && <DropdownMenuSeparator />}
+        {copies.map((install) =>
+          install.code === undefined ? null : (
+            <CopyMenuItem
+              key={install.title}
+              install={install}
+              label={install.copyLabel ?? `Copy ${install.code.label ?? "it"}`}
+              value={install.code.text}
+            />
+          ),
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
 };
 
 const rowClassName =

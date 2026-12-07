@@ -1001,17 +1001,15 @@ interface GuideRow {
 export interface GuideInstall extends GuideStep {
   /** One line for the aside's list of installs. */
   blurb: string;
-  /** A store listing: a button beside the text, and in the header when featured. */
+  /** A store listing: a button beside the text in the Install tab. */
   link?: { label: string; href: string };
-  /** What copying `code` does, on the aside's row and the header's button. */
+  /** What copying `code` does, on the aside's row and in the header's menu. */
   copyLabel?: string;
-  /** Also a button in the page's header. */
-  featured?: boolean;
 }
 
 /**
- * An `/install/<thing>` page laid out like a directory listing: a header with the featured
- * installs, the feature showcase, then Overview, Install, Permissions and FAQ tabs beside an aside
+ * An `/install/<thing>` page laid out like a directory listing: a header with the installs (one
+ * button, or a menu when there are several), the feature showcase, then Overview, Install, Permissions and FAQ tabs beside an aside
  * that keeps every install in reach. Its JSX lays these fields out by hand; `installPage` derives
  * the Markdown blocks from the same fields.
  */
@@ -1021,7 +1019,7 @@ export interface InstallGuide extends PageCopy {
   icon: "plug" | "puzzle";
   /** The first step of the Install tab, above the picker. */
   installHeading: string;
-  /** Every way to install: the aside's list and the Install tab's picker. Featured ones are header buttons too. */
+  /** Every way to install: the aside's list and the Install tab's picker. The header offers them too. */
   installs: GuideInstall[];
   /** The line under the aside's installs: what it costs and when it asks you to sign in. */
   installsNote: string;
@@ -1246,7 +1244,7 @@ export const mcpGuide: InstallGuide = {
   heading: "UICapsule MCP",
   icon: "plug",
   address: mcpServerUrl,
-  installHeading: "Add it to your agent",
+  installHeading: "Add to your agent",
   installs: [
     siteConfig.listings.claude === undefined
       ? {
@@ -1256,7 +1254,6 @@ export const mcpGuide: InstallGuide = {
         }
       : {
           blurb: "From Claude's directory, on the web, desktop and mobile.",
-          featured: true,
           link: { href: siteConfig.listings.claude, label: "Add to Claude" },
           text: `Add the [UICapsule plugin](${siteConfig.listings.claude}) from Claude's directory, on the web, desktop or mobile. If your plan can't install it, add a [custom connector](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) under **Settings → Connectors** and paste \`${mcpServerUrl}\`.`,
           title: "Claude",
@@ -1266,7 +1263,6 @@ export const mcpGuide: InstallGuide = {
       : [
           {
             blurb: "A plugin that bundles the same skills.",
-            featured: true,
             link: { href: siteConfig.listings.chatgpt, label: "Add to ChatGPT" },
             text: `Add the [UICapsule plugin](${siteConfig.listings.chatgpt}) in ChatGPT. It bundles the same skills, since ChatGPT doesn't load skills over MCP.`,
             title: "ChatGPT and Codex",
@@ -1290,7 +1286,6 @@ export const mcpGuide: InstallGuide = {
       blurb: "Paste it in and the agent sets itself up.",
       code: { label: "Prompt", language: "text", text: mcpInstallPrompt },
       copyLabel: "Copy install prompt",
-      featured: true,
       text: "Paste this into any coding agent and it sets itself up.",
       title: "Any agent",
     },
@@ -1407,7 +1402,6 @@ export const extensionGuide: InstallGuide = {
   installs: [
     {
       blurb: "Free on the Chrome Web Store, for Edge and Brave too.",
-      featured: true,
       link: { href: siteConfig.listings.chromeWebStore, label: "Add to Chrome" },
       text: `Open [UICapsule on the Chrome Web Store](${siteConfig.listings.chromeWebStore}) and choose **Add to Chrome**. It updates itself from there. Edge, Brave and other Chromium browsers install it from there too.`,
       title: "Chrome",

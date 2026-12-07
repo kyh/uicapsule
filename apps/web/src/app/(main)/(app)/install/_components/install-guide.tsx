@@ -17,7 +17,7 @@ import { buildProsePageGraph } from "#/lib/agent/structured-data.ts";
 import { siteConfig } from "#/lib/site-config.ts";
 
 import { Inline } from "../../_components/prose-page.tsx";
-import { InstallButton, InstallRow } from "./hero-action.tsx";
+import { InstallButton, InstallMenu, InstallRow } from "./hero-action.tsx";
 
 import type { InstallGuide, PageCopy, ProsePage } from "#/lib/agent/site-pages.ts";
 import type { LucideIcon } from "lucide-react";
@@ -67,12 +67,12 @@ const Listing = ({ guide }: { guide: InstallGuide }) => {
           <p className="text-muted-foreground max-w-2xl text-pretty">{guide.description}</p>
         </div>
       </div>
-      <div className="flex shrink-0 flex-wrap items-center gap-2">
-        {guide.installs
-          .filter((install) => install.featured === true)
-          .map((install) => (
-            <InstallButton key={install.title} install={install} />
-          ))}
+      <div className="flex shrink-0 items-center">
+        {guide.installs.length > 1 ? (
+          <InstallMenu installs={guide.installs} label={guide.installHeading} />
+        ) : (
+          guide.installs.map((install) => <InstallButton key={install.title} install={install} />)
+        )}
       </div>
     </header>
   );
