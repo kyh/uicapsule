@@ -4,7 +4,14 @@ import { X } from "lucide-react";
 
 import type { Session } from "../messages.ts";
 
-export type FieldKey = "creditName" | "creditUrl" | "description" | "name";
+export type FieldKey =
+  | "authorName"
+  | "authorUrl"
+  | "creditName"
+  | "creditUrl"
+  | "description"
+  | "name"
+  | "tags";
 
 export type Fields = Record<FieldKey, string>;
 
@@ -156,6 +163,28 @@ export const SaveDialog = ({
             {...bind("description")}
           />
         </Field>
+        <div className="field-row">
+          <Field error={errors.authorName}>
+            <input autoComplete="off" placeholder="Made by (optional)" {...bind("authorName")} />
+          </Field>
+          <Field error={errors.authorUrl}>
+            <input
+              autoComplete="off"
+              inputMode="url"
+              placeholder="Their link (optional)"
+              {...bind("authorUrl")}
+            />
+          </Field>
+        </div>
+        {session?.state === "signed-in" ? (
+          <Field error={errors.tags}>
+            <input
+              autoComplete="off"
+              placeholder="Tags, comma separated: hover, onboarding"
+              {...bind("tags")}
+            />
+          </Field>
+        ) : null}
         {session?.state === "signed-out" ? (
           <div className="field-row">
             <Field error={errors.creditName}>

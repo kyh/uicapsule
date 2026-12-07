@@ -15,6 +15,7 @@ test("letters pick tools and digits switch groups", () => {
   assert.deepEqual(press("1"), { kind: "tool", tool: "inspect" });
   assert.deepEqual(press("2"), { kind: "tool", tool: "last-annotate" });
   assert.deepEqual(press("v"), { kind: "visible" });
+  assert.deepEqual(press("f"), { kind: "page" });
 });
 
 test("a modified key is left to the page", () => {

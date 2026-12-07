@@ -19,9 +19,12 @@ import {
   referenceExtension,
   referenceFieldsSchema,
   referenceFileKind,
+  referenceTagsSchema,
+  splitTags,
   MAX_REFERENCE_LINKS,
 } from "@repo/contract/reference/reference-schema";
 import type { ReferenceFileKind } from "@repo/contract/reference/reference-schema";
+import type { LinkPreview } from "@repo/contract/reference/reference-contract";
 import { saveReference } from "@repo/contract/reference/save-reference";
 import { cn } from "cn";
 import { UploadIcon, XIcon } from "lucide-react";
@@ -47,17 +50,30 @@ const splitLines = (value: string) =>
 const formatToday = () =>
   new Date().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
-const formSchema = referenceFieldsSchema.omit({ links: true, source: true }).extend({
-  website: z.string().max(200),
-  links: z
-    .string()
-    .refine((value) => splitLines(value).length <= MAX_REFERENCE_LINKS, {
-      message: `At most ${MAX_REFERENCE_LINKS} links`,
-    })
-    .refine((value) => splitLines(value).every((line) => z.url().safeParse(line).success), {
-      message: "One full URL per line",
+const formSchema = referenceFieldsSchema
+  .omit({ author: true, links: true, source: true, tags: true })
+  .extend({
+    author: z.object({
+      name: z.string().trim().max(80),
+      url: z
+        .string()
+        .trim()
+        .max(500)
+        .refine((url) => !url || z.url().safeParse(url).success, { message: "A full URL" }),
     }),
-});
+    tags: z.string().refine((value) => referenceTagsSchema.safeParse(splitTags(value)).success, {
+      message: "Up to 10 tags, each with a letter or digit, under 32 characters",
+    }),
+    website: z.string().max(200),
+    links: z
+      .string()
+      .refine((value) => splitLines(value).length <= MAX_REFERENCE_LINKS, {
+        message: `At most ${MAX_REFERENCE_LINKS} links`,
+      })
+      .refine((value) => splitLines(value).every((line) => z.url().safeParse(line).success), {
+        message: "One full URL per line",
+      }),
+  });
 
 type FormValues = z.infer<typeof formSchema>;
 
@@ -70,6 +86,46 @@ interface Attachment {
   previewUrl: string;
   storedName: string;
 }
+
+const nextEvent = async (video: HTMLVideoElement, name: "loadeddata" | "seeked") =>
+  // oxlint-disable-next-line promise/avoid-new -- a media element reports loading only through events
+  await new Promise((resolve, reject) => {
+    video.addEventListener(name, resolve, { once: true });
+    video.addEventListener("error", reject, { once: true });
+  });
+
+const posterFrom = async (file: File) => {
+  const url = URL.createObjectURL(file);
+  const video = document.createElement("video");
+
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = "auto";
+  video.src = url;
+
+  try {
+    await nextEvent(video, "loadeddata");
+
+    const seeked = nextEvent(video, "seeked");
+
+    video.currentTime = Math.min(0.5, video.duration / 2 || 0);
+    await seeked;
+
+    const canvas = new OffscreenCanvas(video.videoWidth, video.videoHeight);
+
+    canvas.getContext("2d")?.drawImage(video, 0, 0);
+
+    const blob = await canvas.convertToBlob({ quality: 0.85, type: "image/jpeg" });
+
+    return blob.size <= REFERENCE_MAX_FILE_BYTES
+      ? new File([blob], "poster.jpg", { type: "image/jpeg" })
+      : null;
+  } catch {
+    return null;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+};
 
 const ACCEPT = "image/gif,image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm";
 const MAX_MB = Math.round(REFERENCE_MAX_FILE_BYTES / 1024 / 1024);
@@ -106,14 +162,76 @@ const AttachmentMedia = ({
   );
 };
 
+const linksHelp = (filesRequest: boolean) =>
+  filesRequest
+    ? "One link per line. Optional if you attached a recording."
+    : "One link per line. Paste a post with nothing attached and its image or video, and who made it, come with it.";
+
 interface RequestFieldsProps {
   register: UseFormRegister<FormValues>;
   errors: FieldErrors<FormValues>;
   isSubmitting: boolean;
   filesRequest: boolean;
+  linkHint: string | null;
+  onLinksBlur: () => void;
 }
 
-const RequestFields = ({ register, errors, isSubmitting, filesRequest }: RequestFieldsProps) => (
+const AuthorAndTags = ({
+  register,
+  errors,
+  filesRequest,
+}: Pick<RequestFieldsProps, "errors" | "filesRequest" | "register">) => (
+  <>
+    <div className="grid grid-cols-2 gap-3">
+      <Field>
+        <FieldLabel htmlFor="request-author-name">Made by</FieldLabel>
+        <Input
+          id="request-author-name"
+          placeholder="Optional"
+          autoComplete="off"
+          aria-invalid={errors.author?.name ? true : undefined}
+          {...register("author.name")}
+        />
+        <FieldError errors={errors.author?.name ? [errors.author.name] : undefined} />
+      </Field>
+      <Field>
+        <FieldLabel htmlFor="request-author-url">Their link</FieldLabel>
+        <Input
+          id="request-author-url"
+          placeholder="https://x.com/them"
+          autoComplete="off"
+          inputMode="url"
+          aria-invalid={errors.author?.url ? true : undefined}
+          {...register("author.url")}
+        />
+        <FieldError errors={errors.author?.url ? [errors.author.url] : undefined} />
+      </Field>
+    </div>
+    <Field className={cn(filesRequest && "hidden")}>
+      <FieldLabel htmlFor="request-tags">Tags</FieldLabel>
+      <Input
+        id="request-tags"
+        placeholder="hover, onboarding, picker"
+        autoComplete="off"
+        aria-invalid={errors.tags ? true : undefined}
+        {...register("tags")}
+      />
+      <FieldDescription className="text-muted-foreground/70 text-xs">
+        Comma separated. Your agent can search your references by tag.
+      </FieldDescription>
+      <FieldError errors={errors.tags ? [errors.tags] : undefined} />
+    </Field>
+  </>
+);
+
+const RequestFields = ({
+  register,
+  errors,
+  isSubmitting,
+  filesRequest,
+  linkHint,
+  onLinksBlur,
+}: RequestFieldsProps) => (
   <FieldGroup className="gap-5">
     <Field>
       <FieldLabel htmlFor="request-name">Name</FieldLabel>
@@ -148,13 +266,14 @@ const RequestFields = ({ register, errors, isSubmitting, filesRequest }: Request
         rows={2}
         placeholder={"https://x.com/…/status/…\nhttps://youtu.be/…"}
         aria-invalid={errors.links ? true : undefined}
-        {...register("links")}
+        {...register("links", { onBlur: onLinksBlur })}
       />
       <FieldDescription className="text-muted-foreground/70 text-xs">
-        One link per line. Optional if you attached a recording.
+        {linkHint ?? linksHelp(filesRequest)}
       </FieldDescription>
       <FieldError errors={errors.links ? [errors.links] : undefined} />
     </Field>
+    <AuthorAndTags register={register} errors={errors} filesRequest={filesRequest} />
     <div className={cn("grid grid-cols-2 gap-3", !filesRequest && "hidden")}>
       <Field>
         <FieldLabel htmlFor="request-credit-name">Your name</FieldLabel>
@@ -195,6 +314,79 @@ const RequestFields = ({ register, errors, isSubmitting, filesRequest }: Request
   </FieldGroup>
 );
 
+const mediaHint = (preview: LinkPreview) => {
+  if (preview.video !== null) {
+    return "Read the link. With nothing attached, its video is saved with it.";
+  }
+
+  if (preview.image !== null) {
+    return "Read the link. With nothing attached, its image is saved with it.";
+  }
+
+  return "Read the link. It has no image or video to bring along.";
+};
+
+type FillKey = "author.name" | "author.url" | "description" | "name";
+
+const useLinkPreview = (
+  getLinks: () => string,
+  getValue: (key: FillKey) => string,
+  setValue: (key: FillKey, value: string) => void,
+  enabled: boolean,
+) => {
+  const [hint, setHint] = useState<string | null>(null);
+  const previewed = useRef("");
+
+  const read = async () => {
+    const [link] = splitLines(getLinks());
+
+    if (!enabled || link === undefined || link === previewed.current) {
+      return;
+    }
+
+    if (!z.url().safeParse(link).success) {
+      return;
+    }
+
+    previewed.current = link;
+    setHint("Reading the link…");
+
+    try {
+      const preview = await client.reference.preview({ url: link });
+
+      const fill = (key: FillKey, value: string) => {
+        if (value !== "" && getValue(key) === "") {
+          setValue(key, value);
+        }
+      };
+
+      fill("name", preview.title);
+      fill("description", preview.description);
+      fill("author.name", preview.author?.name ?? "");
+      fill("author.url", preview.author?.url ?? "");
+      setHint(mediaHint(preview));
+    } catch {
+      setHint("Couldn't read that link. It's saved as a link.");
+    }
+  };
+
+  return { hint, read };
+};
+
+const filesToSave = async (kept: Attachment[]) => {
+  const files = kept.map((a) => new File([a.file], a.storedName, { type: a.file.type }));
+  const firstVideo = kept.find((a) => a.kind === "video");
+  const onlyVideos = kept.every((a) => a.kind === "video");
+
+  if (!firstVideo || !onlyVideos || files.length >= REFERENCE_MAX_FILES) {
+    return files;
+  }
+
+  const poster = await posterFrom(firstVideo.file);
+
+  return poster ? [poster, ...files] : files;
+};
+
 export const RequestForm = ({ className }: { className?: string }) => {
   const reducedMotion = useReducedMotion();
   const [filed, setFiled] = useState<Filed | null>(null);
@@ -207,10 +399,12 @@ export const RequestForm = ({ className }: { className?: string }) => {
 
   const form = useForm({
     defaultValues: {
+      author: { name: "", url: "" },
       credit: { name: "", url: "" },
       description: "",
       name: "",
       links: "",
+      tags: "",
       website: "",
     },
     resolver: zodResolver(formSchema),
@@ -220,6 +414,15 @@ export const RequestForm = ({ className }: { className?: string }) => {
     register,
     formState: { errors, isSubmitting },
   } = form;
+
+  const link = useLinkPreview(
+    () => form.getValues("links"),
+    (key) => form.getValues(key),
+    (key, value) => {
+      form.setValue(key, value, { shouldValidate: true });
+    },
+    !filesRequest,
+  );
 
   useEffect(() => {
     const urls = previewUrls.current;
@@ -285,14 +488,17 @@ export const RequestForm = ({ className }: { className?: string }) => {
     try {
       const kept = attachments.filter((a) => a.error === undefined);
       const links = splitLines(values.links);
+      const files = await filesToSave(kept);
 
       const { id, saved } = await saveReference(
         {
+          author: values.author,
           credit: filesRequest ? values.credit : undefined,
           description: values.description,
-          files: kept.map((a) => new File([a.file], a.storedName, { type: a.file.type })),
+          files,
           name: values.name,
           links,
+          tags: filesRequest ? [] : splitTags(values.tags),
           website: values.website,
         },
         { client },
@@ -423,6 +629,10 @@ export const RequestForm = ({ className }: { className?: string }) => {
             errors={errors}
             isSubmitting={isSubmitting}
             filesRequest={filesRequest}
+            linkHint={link.hint}
+            onLinksBlur={() => {
+              void link.read();
+            }}
           />
         </motion.form>
       )}

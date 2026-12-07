@@ -5,13 +5,14 @@ import { user } from "./drizzle-schema-auth.ts";
 import { contentComponent } from "./drizzle-schema-component.ts";
 
 /**
- * Something seen on a page and saved to be built: a screenshot, what the user wrote, and where it
- * came from. Every signed-in account's reference, the admin's included, is kept here; only a visitor's
+ * Something seen on a page and saved to be built: a screenshot, what the user wrote, its tags, who
+ * made the original (`author`), and where it came from, with the picked element's computed `spec`. Every signed-in account's reference, the admin's included, is kept here; only a visitor's
  * is filed as a GitHub issue instead. Its files live in Blob under `references/<userId>/<id>/`.
  */
 export const reference = sqliteTable(
   "reference",
   {
+    author: text("author", { mode: "json" }).$type<{ name: string; url: string }>(),
     createdAt: integer("created_at", { mode: "timestamp_ms" })
       .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
       .notNull(),
@@ -23,6 +24,8 @@ export const reference = sqliteTable(
     pageUrl: text("page_url"),
     links: text("links", { mode: "json" }).$type<string[]>().notNull(),
     selector: text("selector"),
+    spec: text("spec", { mode: "json" }).$type<object>(),
+    tags: text("tags", { mode: "json" }).$type<string[]>().default([]).notNull(),
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),

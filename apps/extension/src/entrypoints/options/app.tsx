@@ -126,9 +126,10 @@ export const App = () => {
             }}
           />
           <div className="flex flex-col gap-1">
-            <FieldLabel htmlFor="html">Include HTML</FieldLabel>
+            <FieldLabel htmlFor="html">Include HTML and styles</FieldLabel>
             <FieldDescription>
-              When you snap to an element, send its markup (scripts and inline handlers stripped).
+              When you snap to an element, send its markup (scripts and inline handlers stripped)
+              and its computed styles, hover rules and keyframes, so an agent can rebuild it.
             </FieldDescription>
           </div>
         </Field>

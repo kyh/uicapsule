@@ -83,3 +83,10 @@ test("a pick keeps the tool in hand", () => {
   assert.equal(state.selection, area);
   assert.equal(state.tool, "inspect");
 });
+
+test("Full page selects the whole page, and Inspect leaves it", () => {
+  const page = run(initialCapture(area), { type: "page" });
+
+  assert.deepEqual(page.selection, { kind: "page" });
+  assert.equal(run(page, { type: "inspect" }).selection, null);
+});

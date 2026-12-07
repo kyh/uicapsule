@@ -15,6 +15,8 @@ interface CaptureBarOptions {
   initialSelection?: () => Selection | null;
   /** Whether the bar's keys are live. */
   keys: boolean;
+  /** Whether the host can capture the whole page: shows Full page and lets F select it. */
+  fullPage?: boolean;
   /** Key events to leave alone, such as typing in a field. Defaults to any text field. */
   ignoreKey?: (event: KeyboardEvent) => boolean;
   /** Escape with nothing selected. */
@@ -30,6 +32,7 @@ interface CaptureBarOptions {
  */
 export const useCaptureBar = ({
   annotations,
+  fullPage = false,
   ignoreKey = isTyping,
   initialSelection,
   keys,
@@ -62,6 +65,14 @@ export const useCaptureBar = ({
       case "inspect":
       case "visible": {
         dispatch({ type: command.kind });
+        break;
+      }
+
+      case "page": {
+        if (fullPage) {
+          dispatch({ type: "page" });
+        }
+
         break;
       }
 
@@ -109,9 +120,15 @@ export const useCaptureBar = ({
       onTool: (tool: BarTool) => {
         dispatch({ tool, type: "tool" });
       },
+      onPage: fullPage
+        ? () => {
+            dispatch({ type: "page" });
+          }
+        : undefined,
       onVisible: () => {
         dispatch({ type: "visible" });
       },
+      page: state.selection?.kind === "page",
       tool: state.tool,
       visible: state.selection?.kind === "visible",
     },

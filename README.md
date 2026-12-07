@@ -14,17 +14,21 @@ way: each one ships its tokens, foundations and components in one package
 
 ## MCP
 
-One server, two jobs for your agent:
+One server, three jobs for your agent:
 
 - **Build better UI.** Skills for motion, gestures, accessibility, typography, color, layout,
   copy and interface review, served over MCP's skills extension (`skills/list`).
 - **Start from a component.** `search_components` and `get_component` find UICapsule components
   by what they do and return their source and shadcn install command. In clients that render MCP
   Apps, search results open as a browsable gallery.
+- **Build in your taste.** Signed in, `search_references` and `get_reference` give any agent the
+  interfaces and motion you saved (from the extension, the site, or a pasted link): screenshots as
+  images, your notes and tags, who made it, and for a picked element its computed styles, state
+  rules and keyframes.
 
 Signed in, it also runs your account: `start_publish` → `get_upload_urls` → `publish_component`
-puts your own component on your profile at `/u/<username>`, and `list_references`, `get_reference` and
-`build_reference` turn references you saved into components. The first account tool call asks you to sign
+puts your own component on your profile at `/u/<username>`, and `build_reference` turns references
+you saved into components. The first account tool call asks you to sign
 in; nothing else needs an account.
 
 Add it:

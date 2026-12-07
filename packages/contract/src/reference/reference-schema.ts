@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { elementSpecSchema } from "./element-spec.ts";
+
 export const MAX_REFERENCE_LINKS = 5;
 export const REFERENCE_HTML_MAX = 8000;
 export const REFERENCE_SELECTOR_MAX = 500;
@@ -13,6 +15,11 @@ export const REFERENCE_MAX_COUNT = 500;
 
 /** References the UICapsule agent builds for one account in a calendar month. */
 export const AGENT_BUILDS_PER_MONTH = 3;
+
+const REFERENCE_MAX_TAGS = 10;
+
+/** Most references one search returns. */
+export const REFERENCE_SEARCH_MAX = 100;
 
 /** Anonymous references one client may start in an hour. */
 export const ANONYMOUS_REFERENCES_PER_HOUR = 5;
@@ -49,8 +56,35 @@ export const referenceContentType = (name: string) => {
 export const referenceSourceSchema = z.object({
   html: z.string().max(REFERENCE_HTML_MAX).optional(),
   selector: z.string().trim().max(REFERENCE_SELECTOR_MAX).optional(),
+  spec: elementSpecSchema.optional(),
   url: z.url(),
 });
+
+/** One tag as stored: lowercase words joined by dashes, so "Onboarding Flow" and "onboarding-flow" are one tag. */
+export const normalizeTag = (tag: string) =>
+  tag
+    .trim()
+    .toLowerCase()
+    .replaceAll(/[^\p{L}\p{N}]+/gu, "-")
+    .replaceAll(/^-+|-+$/gu, "");
+
+const tagSchema = z
+  .string()
+  .transform(normalizeTag)
+  .pipe(z.string().min(1, "Tags need a letter or digit").max(32, "Keep tags under 32 characters"));
+
+/** A reference's tags, normalized and de-duplicated. */
+export const referenceTagsSchema = z
+  .array(tagSchema)
+  .transform((tags) => [...new Set(tags)])
+  .pipe(z.array(z.string()).max(REFERENCE_MAX_TAGS, `At most ${REFERENCE_MAX_TAGS} tags`));
+
+/** Splits what someone typed into a tags field, commas or new lines between tags. */
+export const splitTags = (value: string) =>
+  value
+    .split(/[,\n]/u)
+    .map((tag) => tag.trim())
+    .filter(Boolean);
 
 /** A reference's id: 16 random hex characters the server hands out when a save starts. */
 export const referenceIdSchema = z.string().regex(/^[a-f0-9]{16}$/u, {
@@ -90,8 +124,23 @@ const creditSchema = z
     path: ["name"],
   });
 
-/** What a visitor writes about a reference, and where it came from when it came from a page. */
+const authorSchema = z
+  .object({ name: z.string().trim().max(80), url: z.string().trim().max(500) })
+  .refine((author) => !author.url || z.url().safeParse(author.url).success, {
+    message: "Author link must be a full URL",
+    path: ["url"],
+  });
+
+const optionalAuthorSchema = authorSchema
+  .optional()
+  .transform((author) => (author && (author.name || author.url) ? author : undefined));
+
+/**
+ * What someone writes about a reference, and where it came from when it came from a page. `credit`
+ * is the visitor filing a request (signed out only); `author` is who made the original.
+ */
 export const referenceFieldsSchema = z.object({
+  author: optionalAuthorSchema,
   credit: creditSchema.optional(),
   description: z.string().trim().max(2000),
   name: z.string().trim().min(1, "Give it a name").max(80),
@@ -99,6 +148,7 @@ export const referenceFieldsSchema = z.object({
     .array(z.url("Each link must be a full URL"))
     .max(MAX_REFERENCE_LINKS, `At most ${MAX_REFERENCE_LINKS} links`),
   source: referenceSourceSchema.optional(),
+  tags: referenceTagsSchema.default([]),
 });
 
 export type ReferenceFields = z.infer<typeof referenceFieldsSchema>;
@@ -116,7 +166,33 @@ export const createReferenceSchema = referenceFieldsSchema
 
 export type CreateReferenceInput = z.infer<typeof createReferenceSchema>;
 
+/** What a client sends to save a reference, before defaults fill in. */
+export type CreateReferenceRequest = z.input<typeof createReferenceSchema>;
+
 export const referenceRefSchema = z.object({ id: referenceIdSchema });
+
+/** What the owner can change on a saved reference; a field left out stays as it is. */
+export const updateReferenceSchema = z.object({
+  author: authorSchema.nullable().optional(),
+  description: z.string().trim().max(2000).optional(),
+  id: referenceIdSchema,
+  name: z.string().trim().min(1, "Give it a name").max(80).optional(),
+  tags: referenceTagsSchema.optional(),
+});
+
+export type UpdateReferenceInput = z.infer<typeof updateReferenceSchema>;
+
+/** A search of the account's references: words to match, tags every result carries, and how many. */
+export const searchReferencesSchema = z.object({
+  limit: z.int().min(1).max(REFERENCE_SEARCH_MAX).default(20),
+  query: z.string().trim().max(200).optional(),
+  tags: z.array(tagSchema).max(REFERENCE_MAX_TAGS).optional(),
+});
+
+export type SearchReferencesInput = z.infer<typeof searchReferencesSchema>;
+
+/** A link to read a page's title, author and media from, before saving it. */
+export const previewLinkSchema = z.object({ url: z.url() });
 
 /** A fresh reference id. */
 export const newReferenceId = () =>

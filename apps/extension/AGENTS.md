@@ -16,7 +16,7 @@ open shadow root so no page CSS leaks either way; open because a closed root hid
 field from window key listeners). The bar's UI lives in `packages/inspector` (`@repo/inspector`,
 plain CSS scoped under `.uic-inspector` so it works in a shadow root or the web app; subpath
 exports, no barrel), shared with the web app: Capture (Inspect: hover highlights, click snaps, drag
-draws a box, handles move or resize it; Visible area) and Annotate (Select, Arrow, Pen, Text, with
+draws a box, handles move or resize it; Visible area; Full page, F, which the host opts into with `fullPage`) and Annotate (Select, Arrow, Pen, Text, with
 undo), then the host's action: Save here, Copy prompt in the web app's preview frames. There is
 no close button; Escape steps back, then closes. Both hosts get the bar's state and keys from
 `useCaptureBar` (`@repo/inspector/use-capture-bar`): the selection, the tool and the last annotate
@@ -24,8 +24,14 @@ tool are one reducer (`capture-state.ts`, with tests), so a change to how the ba
 once, there, and each host supplies only its action and when its keys are live. Save hides the bar's chrome, screenshots the selection grown to fit the annotations, then
 a save dialog over the page, then a toast. The background crops `captureVisibleTab` to the box; files cross to it as base64
 (`lib/encoding.ts`) and it saves a reference with `saveReference` (`reference.prepare` → `PUT` → `reference.create`) with
-`source` (page URL, element selector, scrubbed HTML). Selector and HTML exist only for a snapped,
-unadjusted box. The extension has no auth of its own: its oRPC calls send `credentials: "include"`,
+`source` (page URL, element selector, scrubbed HTML, and the element spec `lib/spec.ts` reads:
+computed styles, matching state rules, keyframes, custom properties, fonts). Selector, HTML and spec
+exist only for a snapped, unadjusted box; "Include HTML" in Settings turns HTML and spec off together.
+Full page (`lib/page.ts`) scrolls the page a viewport at a time, asks the background for each
+`captureVisibleTab` (`tile`, spaced 550ms apart for Chrome's two-a-second limit), hides fixed and
+sticky elements after the first tile, stitches them (`stitchPage`, at most 16,000px tall) and scrolls
+back. The dialog takes "Made by" (prefilled from the page's author meta tags) for everyone and tags
+when signed in. The extension has no auth of its own: its oRPC calls send `credentials: "include"`,
 so the session cookie from signing in on the site rides along (Chrome treats a request to a host the
 extension holds permission for as same-site, so `SameSite=Lax` doesn't stop it). The dialog asks the
 background for `user.me` when it opens and asks again on window focus. Signed out, it files a request

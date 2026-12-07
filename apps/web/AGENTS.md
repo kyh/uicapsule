@@ -181,8 +181,20 @@ Content is filesystem-driven; the web app never depends on content packages by n
   and returns its URL. A reference needs a file or a link. Blob is public, so a file URL is unguessable rather than protected.
   `reference_build` (1:1, `building` | `built` | `failed`, builder `agent` | `owner`, target `account` |
   `repository`, `pull_request_url`) is where a reference stands. Logic lives once in `@repo/service/reference/reference-service`; the oRPC router and the MCP
-  tools (`start_reference` / `save_reference` / `list_references` / `get_reference` / `build_reference` / `delete_reference`)
+  tools (`start_reference` / `save_reference` / `list_references` / `search_references` / `get_reference` / `update_reference` / `build_reference` / `delete_reference`)
   are thin wrappers.
+  A reference also carries `tags` (normalized: lowercase, dashed, at most 10), `author` (who made the
+  original, distinct from a visitor's `credit`) and, for a picked element, `source.spec`
+  (`@repo/contract/reference/element-spec`: computed styles of it and its first 40 descendants, the
+  readable stylesheet rules that change them on hover/focus/press, their keyframes, custom properties
+  and fonts, under 48KB), read in the page by the extension's `lib/spec.ts`. `search_references` and
+  the References tab both rank with `matchReferences` (`reference-search.ts`, pure) over the account's
+  references (at most 500, so in memory). Saved with links and no files, `createReference` reads the
+  first link (`link-preview.ts`: every hop resolved and refused unless public, 1MB page cap, OpenGraph
+  and X's `Name (@handle) on X` title) and stores its video or image (not an avatar) as `link.<ext>`;
+  `reference.preview` gives the form the same read to prefill. `get_reference` over MCP appends the
+  screenshots as image blocks (`lib/agent/mcp-reference-images.ts`, sharp: WebP, 1200px wide, a tall
+  capture in 1.5:1 tiles, six at most) by wrapping the registered tool's executor in the route.
 - **The request builder builds both** (`@repo/service/build/agent-build`). Build on a reference POSTs
   `/eve/v1/session` (`agent-session.ts`, Vercel OIDC on Vercel) and binds the session id to the
   `reference_build` row, whose `target` says where it goes. A user's (3 a month,
@@ -292,11 +304,12 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   an empty page without JavaScript, and only unsuspended cached data lands in the static
   shell. Anything added to it costs roughly 2.5× its size in HTML, because a server
   component's markup is duplicated in the RSC flight payload.
-- **`/mcp` has two jobs**, and copy that describes it (server instructions, `server.json`,
-  README, install prompt, `/install/mcp`, `/llms.txt`, about page) names both: **skills** help an agent build
-  better UI in any project, and **tools** serve this gallery's components as templates. A new
-  skill belongs only if it serves the first job; a new tool only if it serves the second.
-  Publishing your own component and building your references are neither: their tools are the one
+- **`/mcp` has three jobs**, and copy that describes it (server instructions, `server.json`,
+  README, install prompt, `/install/mcp`, `/llms.txt`, about page) names them: **skills** help an agent build
+  better UI in any project, **tools** serve this gallery's components as templates, and, signed in,
+  the **reference tools** give any agent the user's saved references (their taste) to search and build
+  from. A new skill belongs only if it serves the first job; a new tool only if it serves the second
+  or third. Publishing your own component is the one extra: its tools and the reference tools are the
   part that needs sign-in (see Content architecture), and copy says so wherever it says "no account".
   It is a stateless Streamable HTTP MCP server with two read-only gallery tools,
   `search_components` and `get_component`: oRPC procedures in the route, registered by

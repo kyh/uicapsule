@@ -33,6 +33,9 @@ const reasonFor = (error: Error | null) => {
   return error?.message ?? FALLBACK;
 };
 
+const CAPTURE_GAP_MS = 550;
+let lastCapture = 0;
+
 const capture = async (
   request: Extract<WorkerRequest, { type: "capture" }>,
   windowId: number | undefined,
@@ -43,10 +46,35 @@ const capture = async (
     return { ok: false, reason: "Nothing visible to capture." } satisfies FileResult;
   }
 
+  lastCapture = Date.now();
   const shot = await browser.tabs.captureVisibleTab(windowId, { format: "png" });
   const image = await cropScreenshot(shot, visible, request.viewport.width);
 
   return { file: await encodeBlob(image, image.name), ok: true } satisfies FileResult;
+};
+
+const tile = async (windowId: number | undefined) => {
+  if (windowId === undefined) {
+    return { ok: false, reason: "Nothing visible to capture." } as const;
+  }
+
+  const wait = lastCapture + CAPTURE_GAP_MS - Date.now();
+
+  if (wait > 0) {
+    const waited = Promise.withResolvers<null>();
+
+    setTimeout(() => {
+      waited.resolve(null);
+    }, wait);
+    await waited.promise;
+  }
+
+  lastCapture = Date.now();
+
+  return {
+    dataUrl: await browser.tabs.captureVisibleTab(windowId, { format: "png" }),
+    ok: true,
+  } as const;
 };
 
 const video = async (src: string) => {
@@ -146,6 +174,10 @@ const handle = async (request: WorkerRequest, windowId: number | undefined) => {
       return await video(request.src);
     }
 
+    case "tile": {
+      return await tile(windowId);
+    }
+
     case "save": {
       return await save(request);
     }
@@ -177,6 +209,7 @@ const TITLE = "Save a component";
 
 const MENUS = {
   "uicapsule-image": { contexts: ["image"], title: "Save this image", tool: "media" },
+  "uicapsule-page": { contexts: ["all"], title: "Capture full page", tool: "page" },
   "uicapsule-region": { contexts: ["all"], title: "Capture region", tool: "region" },
   "uicapsule-video": { contexts: ["video"], title: "Save this video", tool: "media" },
   "uicapsule-visible": { contexts: ["all"], title: "Capture visible area", tool: "visible" },

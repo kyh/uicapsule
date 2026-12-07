@@ -44,7 +44,7 @@ const copyToGitHub = async (prefix: string, name: string, token: string) => {
  */
 export const fileReferenceIssue = async (
   prefix: string,
-  { credit, description, files, name, links, source }: CreateReferenceInput,
+  { author, credit, description, files, name, links, source, tags }: CreateReferenceInput,
   access: GitHubAccess = githubAccessFromEnv,
 ) => {
   const { token } = access;
@@ -60,7 +60,7 @@ export const fileReferenceIssue = async (
   );
 
   const issue = await createRequestIssue(
-    { attachments, credit, description, name, links, source },
+    { attachments, author, credit, description, name, links, source, tags },
     access,
   );
 

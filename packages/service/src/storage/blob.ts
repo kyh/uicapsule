@@ -1,6 +1,6 @@
 import "server-only";
 import { ORPCError } from "@orpc/server";
-import { del, list } from "@vercel/blob";
+import { del, list, put } from "@vercel/blob";
 
 import { env } from "../env.ts";
 
@@ -54,4 +54,16 @@ export const deletePrefix = async (prefix: string) => {
   if (pathnames.length > 0) {
     await del(pathnames, { token: blobToken() });
   }
+};
+
+/** Writes one file the server fetched itself, never replacing one already there. */
+export const putFile = async (pathname: string, body: Buffer, contentType: string) => {
+  await put(pathname, body, {
+    access: "public",
+    addRandomSuffix: false,
+    allowOverwrite: false,
+    cacheControlMaxAge: 31_536_000,
+    contentType,
+    token: blobToken(),
+  });
 };

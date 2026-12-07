@@ -1,4 +1,4 @@
-import { referenceFieldsSchema } from "@repo/contract/reference/reference-schema";
+import { referenceFieldsSchema, splitTags } from "@repo/contract/reference/reference-schema";
 import type { Rect } from "@repo/inspector/geometry";
 import type { z } from "zod";
 
@@ -6,14 +6,18 @@ import { htmlFor, selectorFor, videoFor, videoSource } from "../element.ts";
 import { fileResultSchema, saveResultSchema, sessionSchema } from "../messages.ts";
 import type { Draft, Encoded, FileResult, WorkerRequest } from "../messages.ts";
 import { recordVideo } from "../record.ts";
+import { specFor } from "../spec.ts";
 import { preferencesItem } from "../storage.ts";
 import type { FieldErrors, FieldKey, Fields, VideoChip } from "./save-dialog.tsx";
 
 const FIELD_PATHS = new Map<string, FieldKey>([
+  ["author.name", "authorName"],
+  ["author.url", "authorUrl"],
   ["credit.name", "creditName"],
   ["credit.url", "creditUrl"],
   ["description", "description"],
   ["name", "name"],
+  ["tags", "tags"],
 ]);
 
 /** What a capture is taken from: the selected element (when there is one) and its box. */
@@ -94,12 +98,36 @@ export const attachVideo = async (
   return { links: source.kind === "file" ? [source.src] : [], video: null };
 };
 
-export const emptyFields = {
+const emptyFields = {
+  authorName: "",
+  authorUrl: "",
   creditName: "",
   creditUrl: "",
   description: "",
   name: "",
+  tags: "",
 } satisfies Fields;
+
+const metaContent = (selector: string) =>
+  document.querySelector(selector)?.getAttribute("content")?.trim() ?? "";
+
+const pageAuthor = () => {
+  const handle = metaContent('meta[name="twitter:creator"]').replace(/^@/u, "");
+  const name = metaContent('meta[name="author"]') || (handle ? `@${handle}` : "");
+  const articleAuthor = metaContent('meta[property="article:author"]');
+
+  const handleUrl = handle ? `https://x.com/${handle}` : "";
+  const url = /^https?:\/\//u.test(articleAuthor) ? articleAuthor : handleUrl;
+
+  return { name: name.slice(0, 80), url: name ? url : "" };
+};
+
+/** The dialog's fields as it opens: empty, but for who made the page when it says. */
+export const initialFields = () => {
+  const author = pageAuthor();
+
+  return { ...emptyFields, authorName: author.name, authorUrl: author.url } satisfies Fields;
+};
 
 /** The account saves go to, asked of the background, which holds the service's cookie. */
 export const checkSession = async () => await ask({ type: "session" }, sessionSchema);
@@ -117,6 +145,7 @@ export const draftFor = async (
   const { html } = await preferencesItem.getValue();
 
   const draft = {
+    author: { name: fields.authorName, url: fields.authorUrl },
     credit: signedIn ? undefined : { name: fields.creditName, url: fields.creditUrl },
     description: fields.description,
     name: fields.name,
@@ -124,8 +153,10 @@ export const draftFor = async (
     source: {
       html: picked.element && html ? htmlFor(picked.element) : undefined,
       selector: picked.element ? selectorFor(picked.element) : undefined,
+      spec: picked.element && html ? specFor(picked.element) : undefined,
       url: location.href,
     },
+    tags: signedIn ? splitTags(fields.tags) : [],
   } satisfies Draft;
 
   const parsed = referenceFieldsSchema.safeParse(draft);

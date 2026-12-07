@@ -4,7 +4,14 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from
 import { HANDLES, moveRect, rectFromPoints, resizeRect } from "./geometry.ts";
 import type { Handle, Point, Rect } from "./geometry.ts";
 import { useIsOwnElement, useViewportTick } from "./inspector-root.tsx";
-import { boxOf, selectionBox, toDocument, viewportSize, visiblePart } from "./selection.ts";
+import {
+  boxOf,
+  isWhole,
+  selectionBox,
+  toDocument,
+  viewportSize,
+  visiblePart,
+} from "./selection.ts";
 import type { Selection } from "./selection.ts";
 
 const DRAG_THRESHOLD = 4;
@@ -207,7 +214,7 @@ export const ElementPicker = ({
   };
 
   const box = draft ?? (selection ? visiblePart(selectionBox(selection)) : null);
-  const whole = draft === null && selection?.kind === "visible";
+  const whole = draft === null && isWhole(selection);
   const drawing = isDrawing(gesture);
   const highlighted = picking && !drawing ? hovered : null;
   const showHint = picking && gesture === null && hint !== undefined;

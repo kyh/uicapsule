@@ -1,5 +1,6 @@
 import "server-only";
 import type { Reference, ReferenceBuild } from "@repo/contract/reference/reference-contract";
+import { elementSpecSchema } from "@repo/contract/reference/element-spec";
 import { referenceContentType, referenceFileKey } from "@repo/contract/reference/reference-schema";
 
 import { assetsUrl } from "../storage/blob.ts";
@@ -34,7 +35,10 @@ export const referenceView = (record: ReferenceRecord) => {
   const { reference } = record;
   const base = assetsUrl();
 
+  const spec = elementSpecSchema.safeParse(reference.spec);
+
   return {
+    author: reference.author ?? null,
     build: buildOf(record),
     createdAt: reference.createdAt,
     description: reference.description,
@@ -49,6 +53,12 @@ export const referenceView = (record: ReferenceRecord) => {
     source:
       reference.pageUrl === null
         ? null
-        : { html: reference.html, selector: reference.selector, url: reference.pageUrl },
+        : {
+            html: reference.html,
+            selector: reference.selector,
+            spec: spec.success ? spec.data : null,
+            url: reference.pageUrl,
+          },
+    tags: reference.tags,
   } satisfies Reference;
 };

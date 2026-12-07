@@ -1,4 +1,5 @@
 import {
+  ArrowDownToLine,
   Fullscreen,
   MousePointer2,
   MoveUpRight,
@@ -52,15 +53,20 @@ export const CaptureBar = ({
   action,
   onGroup,
   onInspect,
+  onPage,
   onTool,
   onVisible,
+  page = false,
   tool,
   visible,
 }: {
   action: BarAction;
   onGroup: (group: "annotate" | "capture") => void;
-  /** The Inspect button: back to picking, leaving Visible area if it is selected. */
+  /** The Inspect button: back to picking, leaving Visible area or Full page if selected. */
   onInspect: () => void;
+  /** The Full page button, shown only when the host can capture the whole page. */
+  onPage?: (() => void) | undefined;
+  page?: boolean;
   onTool: (tool: BarTool) => void;
   onVisible: () => void;
   tool: BarTool;
@@ -86,7 +92,7 @@ export const CaptureBar = ({
                 <ToolButton
                   icon={<SquareDashedMousePointer />}
                   label="Inspect"
-                  pressed={capturing && !visible}
+                  pressed={capturing && !visible && !page}
                   shortcut="I"
                   onPress={onInspect}
                 />
@@ -97,6 +103,15 @@ export const CaptureBar = ({
                   shortcut="V"
                   onPress={onVisible}
                 />
+                {onPage ? (
+                  <ToolButton
+                    icon={<ArrowDownToLine />}
+                    label="Full page"
+                    pressed={capturing && page}
+                    shortcut="F"
+                    onPress={onPage}
+                  />
+                ) : null}
               </ToolGroup>
             ),
             value: "capture",

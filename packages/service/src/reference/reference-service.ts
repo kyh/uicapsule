@@ -11,16 +11,20 @@ import {
 import type {
   CreateReferenceInput,
   PrepareReferenceInput,
+  SearchReferencesInput,
+  UpdateReferenceInput,
 } from "@repo/contract/reference/reference-schema";
+import { matchReferences, tagCounts } from "@repo/contract/reference/reference-search";
 import type { SavedReference } from "@repo/contract/reference/reference-contract";
 import { ORPCError } from "@orpc/server";
 
 import { startAgentBuild } from "../build/agent-build.ts";
 import { requireHandle } from "../component/component-publish.ts";
 import type { Publisher } from "../component/component-publish.ts";
-import { deletePrefix, listPathnames } from "../storage/blob.ts";
+import { deletePrefix, listPathnames, putFile } from "../storage/blob.ts";
 import { signedUploadUrl } from "../storage/upload.ts";
 import { spendAnonymousWrite } from "./anonymous-limit.ts";
+import { linkMedia, previewLink } from "./link-preview.ts";
 import { fileReferenceIssue } from "./reference-issue.ts";
 import {
   countAgentBuildsSince,
@@ -29,6 +33,7 @@ import {
   findOwnReference,
   insertReference,
   listOwnReferences,
+  updateOwnReference,
 } from "./reference-store.ts";
 import { referenceView } from "./reference-view.ts";
 
@@ -85,6 +90,52 @@ export const prepareReference = async (
   return { id, uploads };
 };
 
+const rowFor = (
+  userId: string,
+  input: CreateReferenceInput,
+  imported: Awaited<ReturnType<typeof importFromLink>>,
+) => {
+  const { source } = input;
+
+  return {
+    author: input.author ?? imported?.author ?? null,
+    description: input.description,
+    files: imported?.files ?? input.files,
+    html: source?.html ?? null,
+    id: input.id,
+    links: input.links,
+    name: input.name,
+    pageUrl: source?.url ?? null,
+    selector: source?.selector ?? null,
+    spec: source?.spec ?? null,
+    tags: input.tags,
+    userId,
+  };
+};
+
+const importFromLink = async (userId: string, input: CreateReferenceInput) => {
+  const [link] = input.links;
+
+  if (link === undefined) {
+    return null;
+  }
+
+  try {
+    const preview = await previewLink(link);
+    const media = await linkMedia(preview);
+
+    if (media) {
+      await putFile(referenceFileKey(userId, input.id, media.name), media.body, media.contentType);
+    }
+
+    return { author: preview.author, files: media ? [media.name] : [] };
+  } catch (error) {
+    console.error("[reference] link import failed", error instanceof Error ? error.message : error);
+
+    return null;
+  }
+};
+
 /**
  * Saves a reference once every file it names is uploaded under its id: into the owner's account
  * (every signed-in account, the admin's too), or, for a visitor, into a GitHub issue. A filled
@@ -111,17 +162,8 @@ export const createReference = async (owner: Owner | null, input: CreateReferenc
     return { issueUrl: issue.html_url, savedTo: "github" } satisfies SavedReference;
   }
 
-  const row = await insertReference({
-    description: input.description,
-    files: input.files,
-    html: input.source?.html ?? null,
-    id: input.id,
-    name: input.name,
-    pageUrl: input.source?.url ?? null,
-    links: input.links,
-    selector: input.source?.selector ?? null,
-    userId: owner.id,
-  });
+  const imported = input.files.length === 0 ? await importFromLink(owner.id, input) : null;
+  const row = await insertReference(rowFor(owner.id, input, imported));
 
   if (!row) {
     throw new ORPCError("CONFLICT", { message: "This reference is already saved" });
@@ -131,6 +173,62 @@ export const createReference = async (owner: Owner | null, input: CreateReferenc
     reference: await getReference(owner, row.id),
     savedTo: "account",
   } satisfies SavedReference;
+};
+
+/** Reads a link's page for the save form: its title, note, author and media. */
+export const previewReferenceLink = async (url: string) => {
+  try {
+    return await previewLink(url);
+  } catch (error) {
+    throw new ORPCError("BAD_REQUEST", {
+      message:
+        error instanceof Error
+          ? `Couldn't read that link: ${error.message}`
+          : "Couldn't read that link",
+    });
+  }
+};
+
+/** The account's references that match a search, with every tag it uses. */
+export const searchReferences = async (owner: Owner, input: SearchReferencesInput) => {
+  const rows = await listOwnReferences(owner.id);
+  const references = rows.map((row) => referenceView(row));
+  const { references: found, total } = matchReferences(references, input);
+
+  return { references: found, tags: tagCounts(references), total };
+};
+
+/** Changes a reference's name, note, author or tags; a field left out stays as it is. */
+export const updateReference = async (owner: Owner, input: UpdateReferenceInput) => {
+  const { author, description, id, name, tags } = input;
+
+  const values: Parameters<typeof updateOwnReference>[2] = {};
+
+  if (author !== undefined) {
+    values.author = author !== null && (author.name !== "" || author.url !== "") ? author : null;
+  }
+
+  if (description !== undefined) {
+    values.description = description;
+  }
+
+  if (name !== undefined) {
+    values.name = name;
+  }
+
+  if (tags !== undefined) {
+    values.tags = tags;
+  }
+
+  if (Object.keys(values).length === 0) {
+    return await getReference(owner, id);
+  }
+
+  if (!(await updateOwnReference(owner.id, id, values))) {
+    throw notFound(id);
+  }
+
+  return await getReference(owner, id);
 };
 
 /** The account's references, newest first. */
