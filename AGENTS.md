@@ -63,7 +63,9 @@ pnpm check:agent-endpoints                  # defaults to http://localhost:3000;
 pnpm smoke:mcp                              # MCPJam conformance against /mcp on 2026-07-28 and 2025-11-25
 ```
 
-`smoke` drives `/`, the first content slug's `/ui/<slug>`, `/preview-frame/<slug>` (its sandbox policy) and `/r/<slug>.json`, a code's sign-in from another site refused, then `smoke@uicapsule.local` signed in by a code it mints, `user.me`, and sign-out; it needs the database the server uses. `check:agent-endpoints` covers status codes, the security headers, `Content-Type`/`Vary`, JSON-LD, Markdown negotiation, `/sitemap.xml`, `/llms.txt`, `/robots.txt`, `/mcp` and the trust pages: run it after touching `apps/web/src/lib/agent`, `src/proxy.ts`, `next.config.ts` or page metadata.
+`smoke` drives `/`, the first content slug's `/ui/<slug>`, `/preview-frame/<slug>` (its sandbox policy) and `/r/<slug>.json`, a code's sign-in from another site refused, then `smoke@uicapsule.local` signed in by a code it mints, `user.me`, the `/mcp` sign-in (below), and sign-out; it needs the database the server uses. `check:agent-endpoints` covers status codes, the security headers, `Content-Type`/`Vary`, JSON-LD, Markdown negotiation, `/sitemap.xml`, `/llms.txt`, `/robots.txt`, `/mcp` and the trust pages: run it after touching `apps/web/src/lib/agent`, `src/proxy.ts`, `next.config.ts` or page metadata.
+
+The `/mcp` sign-in (`scripts/mcp-sign-in.ts`) is what ChatGPT and Claude do: search anonymously, follow an account call's 401 to the OAuth server, register, consent, trade the code for a token, and make the account call with it. It also fails when the endpoints in `apps/openai-plugin/mcp.json` are not the server's. What the hosts themselves do with it is the release skill's "Sign-in in the real hosts".
 
 `smoke:mcp` runs MCPJam's conformance suites (protocol, MCP Apps, Tasks) against `/mcp` on both protocol eras, since hosts speak both, and fails on any failed check or a run MCPJam calls incomplete. The CLI is fetched with `pnpm dlx` at the version `scripts/mcp-conformance.ts` pins. Run it after touching `/mcp`.
 
@@ -175,7 +177,7 @@ pnpm bootstrap --yes  # First run: .env, schema pushed to packages/db/local.db; 
 pnpm dev:web          # Next.js app on :3000, with the preview dev server on :5174
 pnpm dev:extension    # WXT dev build of the extension (load-unpacked: apps/extension/.output/chrome-mv3-dev)
 pnpm verify           # typecheck · lint · format · knip · test · build (the static gate)
-pnpm smoke            # Drive a running server: pages, a code's sign-in, user.me, sign-out (CI runs it)
+pnpm smoke            # Drive a running server: pages, a code's sign-in, user.me, the /mcp OAuth sign-in, sign-out (CI runs it)
 pnpm check:agent-endpoints  # Runtime check of headers and the agent surfaces (needs a running server)
 pnpm smoke:mcp        # MCPJam conformance against /mcp, both protocol eras (CI runs it)
 pnpm build            # Build all

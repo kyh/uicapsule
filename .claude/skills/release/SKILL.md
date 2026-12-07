@@ -35,6 +35,22 @@ Aliases: `directories` = openai + claude; `all` = every target.
 4. `pnpm verify` on a clean tree first. A red gate stops the release.
 5. Every target ends with the person uploading or submitting. Do everything automatable first, then hand over one checklist.
 
+## Sign-in in the real hosts
+
+Before handing over `openai` or `claude`, once the commit being released is live on www.uicapsule.com. CI's `smoke` proves the server's half of the sign-in; only the hosts show theirs. Every prompt here only reads. The person signs in and approves consent, never the agent. If the browser is unavailable, hand them these steps.
+
+1. **ChatGPT** (`openai`): on chatgpt.com/plugins open the app "UICapsule OAuth test". If it is missing, ask the person, then Add → Add custom MCP server: that name, `https://www.uicapsule.com/mcp`, authentication "OAuth or no authentication" (what `apps/openai-plugin/mcp.json` declares), client registration CIMD. If it is already signed in, ask the person to disconnect it, or the sign-in goes untested. In its Settings, refresh the tools, then Try in chat.
+2. **Claude** (`claude`): a new claude.ai chat with the UICapsule connector on, disconnected first in the same way. A chat or Claude Code session opened before a tool rename keeps the old names, so never test in one.
+3. In each, send these in order. Anything else stops the release.
+
+   | Prompt                                                                        | Pass                                                                     |
+   | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+   | Call search_ui with query "dial" and limit 2. Report signedIn.                | The gallery renders, `signedIn: false`                                   |
+   | Call search_ui with mineOnly true and limit 2. Report signedIn and the total. | A Connect or Reconnect card that opens UICapsule's login or consent page |
+   | The same again, after the person signs in (ChatGPT continues by itself)       | `signedIn: true`; a total of 0 is fine                                   |
+
+A Connect button that does nothing means the app is registered without OAuth: check its authentication setting before the server.
+
 ## `extension`: Chrome Web Store
 
 Item ID `gnmicdmjhhjjpfjmfliegaeondebgick`. `apps/extension/store/listing.md` holds every dashboard field and the pre-submit checklist; it is the source of truth, keep it current.
@@ -56,7 +72,7 @@ The directory takes a zip of `apps/openai-plugin/` (manifest + assets) with ever
 3. Every `review.test_cases[].tools_triggered` must still be a live tool name in `apps/web/src/app/mcp/`. A renamed tool fails review.
 4. `pnpm plugin:openai` → `uicapsule-<version>.zip` at the repo root (gitignored). `unzip -l` shows `plugin.json` at the root, `skills/*/SKILL.md`, and only Markdown, text, JSON, YAML and raster images.
 5. Commit (`release: openai-plugin@<version>`), tag `openai-plugin@<version>`.
-6. Hand off: platform.openai.com → Plugins → UICapsule → **Create draft from ZIP**, then wait for the draft's checks. **Submit for review** asks for six statements (terms, law, no money transfers, content rights, under-18 suitable, not aimed at under-13s) and an optional reviewer note: say what changed, which tools need sign-in, and that a reviewer login is available. The account tools need a login: set `REVIEWER_EMAIL`/`REVIEWER_CODE` on Vercel production (an unguessable address, six digits), redeploy, and give both to the reviewer; unset them once review closes. Domain verification is `/.well-known/openai-apps-challenge` (`OPENAI_APPS_CHALLENGE` on Vercel).
+6. Hand off, after "Sign-in in the real hosts": platform.openai.com → Plugins → UICapsule → **Create draft from ZIP**, then wait for the draft's checks and confirm the MCPs tab shows mixed authentication. A version in review blocks a new draft: it has to be decided or cancelled first (**Cancel review**, the person's call). **Submit for review** asks for six statements (terms, law, no money transfers, content rights, under-18 suitable, not aimed at under-13s) and an optional reviewer note: say what changed, which tools need sign-in, and that a reviewer login is available. The account tools need a login: set `REVIEWER_EMAIL`/`REVIEWER_CODE` on Vercel production (an unguessable address, six digits), redeploy, and give both to the reviewer; unset them once review closes. Domain verification is `/.well-known/openai-apps-challenge` (`OPENAI_APPS_CHALLENGE` on Vercel).
 7. An approved version sits at **Ready to publish** until someone clicks **Publish <version>** and confirms; until then the previous version stays live. Publishing is public: confirm with the person first.
 
 ## `claude`: Claude directory connector
@@ -79,7 +95,7 @@ uicapsule is listed as an MCP connector (`https://www.uicapsule.com/mcp`). It sh
 2. Diff it against the last `claude-connector@` tag's annotation: `git for-each-ref --format='%(contents)' refs/tags/<tag> | git diff --no-index --word-diff - <scratchpad>/claude-tools.txt`. Every tool added, removed, renamed or moved between lines goes in the changes the reviewer reads. An annotation in the per-line layout (`<tool> W DESTR`) is compared tool by tool instead.
 3. Draft the form fields into the session scratchpad, never the repo: description, tools changed, `claude-tools.txt` verbatim, auth, and the reviewer login (`REVIEWER_EMAIL`/`REVIEWER_CODE`, set on Vercel production for the review).
 4. Tag `claude-connector@<YYYY-MM-DD>` annotated with that file (`git tag -a <tag> -F <scratchpad>/claude-tools.txt`).
-5. Hand off: update the listing at claude.ai/directory/manage and resubmit.
+5. Hand off, after "Sign-in in the real hosts": update the listing at claude.ai/directory/manage and resubmit.
 
 ## `registry`: MCP Registry
 

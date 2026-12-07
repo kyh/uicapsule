@@ -7,6 +7,7 @@ import { createORPCClient, ORPCError } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import type { ContractClient } from "@repo/contract";
 import { z } from "zod";
+import { authorizeClient, discoverSignIn, searchSignedIn } from "./mcp-sign-in.ts";
 
 const BASE_URL = (
   process.env.SMOKE_URL ?? `http://localhost:${process.env.PORT ?? "3000"}`
@@ -209,6 +210,28 @@ const main = async () => {
 
     if (me.email !== EMAIL) {
       fail(`user.me answered ${me.email}, not ${EMAIL}`);
+    }
+  });
+
+  await step("/mcp searches without an account", async () => {
+    if (await searchSignedIn(BASE_URL, { limit: 1 })) {
+      fail("an anonymous search_ui answered signedIn: true");
+    }
+  });
+
+  const oauthServer = await step(
+    "/mcp answers an anonymous account call with a sign-in",
+    async () => await discoverSignIn(BASE_URL),
+  );
+
+  const token = await step(
+    "an MCP client signs in through OAuth",
+    async () => await authorizeClient(BASE_URL, cookie, oauthServer),
+  );
+
+  await step("/mcp answers the signed-in account call", async () => {
+    if (!(await searchSignedIn(BASE_URL, { limit: 1, mineOnly: true }, token))) {
+      fail("search_ui with a token answered signedIn: false");
     }
   });
 
