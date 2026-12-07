@@ -76,6 +76,13 @@
     "uploadDate": "2026-11-26",
     "width": 1600
   },
+  "dither-upload": {
+    "cover": "dither-upload/dither-upload.20261205.mp4",
+    "duration": 12.47,
+    "height": 900,
+    "uploadDate": "2026-12-07",
+    "width": 1600
+  },
   "drum-picker": {
     "cover": "drum-picker/drum-picker.20260926.mp4",
     "duration": 12.97,

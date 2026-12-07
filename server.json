@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.uicapsule/components",
   "title": "UICapsule",
-  "description": "A curated collection of components that spark joy, plus skills to help agents build better UI.",
-  "version": "1.0.2",
+  "description": "Curated components that spark joy, skills for better UI, and your saved references, for any agent.",
+  "version": "1.0.3",
   "websiteUrl": "https://www.uicapsule.com",
   "icons": [
     {
