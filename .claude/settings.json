@@ -26,7 +26,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || (cd \"$CLAUDE_PROJECT_DIR\" && pnpm install) || true",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/cloud-session.sh",
             "timeout": 600
           }
         ]

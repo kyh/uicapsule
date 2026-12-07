@@ -52,6 +52,10 @@ curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/preview-frame/<slug
 - Read the component source and script a choreography: 3–5 beats covering the component's
   states, ~10–13s total, ending near idle.
 
+- In a Claude Code cloud session, install the tools first: `sudo apt-get update -q && sudo apt-get
+  install -y -q ffmpeg && npm i -g agent-browser@0.43.0 vercel@65.15.0`. Chrome is already there
+  (`AGENT_BROWSER_EXECUTABLE_PATH`).
+
 ## 2. Stage the recording tab
 
 Requires agent-browser ≥ 0.37 (`agent-browser --version`; upgrade with
@@ -187,7 +191,9 @@ redo) plus a `meta.json` update.
 
 Upload with the Vercel CLI from the repo root. Pass the store token explicitly: the CLI
 otherwise tries `VERCEL_OIDC_TOKEN`, which needs a store id `.env.local` doesn't carry. The
-token comes from the environment first (remote sessions have no `.env.local`), then the file. Omit
+token comes from the environment first (remote sessions have no `.env.local`), then the file. In
+a Claude Code cloud session that value is a placeholder: the "kyh" environment's network secret
+for `blob.vercel-storage.com` supplies the real one, so a 403 there means the secret is missing. Omit
 `--add-random-suffix` entirely — `--add-random-suffix false` still appends a suffix, and the
 default is off. Check the public URL against `.env`'s `NEXT_PUBLIC_ASSETS_URL`; `.env.local`
 carries a stale host.
