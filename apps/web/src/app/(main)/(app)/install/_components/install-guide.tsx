@@ -58,7 +58,7 @@ const Listing = ({ guide }: { guide: InstallGuide }) => {
 
   return (
     <header className="flex flex-col gap-5 lg:flex-row lg:items-center">
-      <div className="flex min-w-0 flex-1 items-center gap-4">
+      <div className="flex min-w-0 flex-1 items-start gap-4">
         <span className="bg-muted/50 flex size-14 shrink-0 items-center justify-center rounded-xl border">
           <Icon aria-hidden="true" className="size-6" strokeWidth={1.5} />
         </span>

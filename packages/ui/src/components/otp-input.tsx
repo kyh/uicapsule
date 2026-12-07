@@ -19,6 +19,7 @@ const DROP_S = 0.24;
 const STAGGER_S = 0.045;
 const FILL_S = 0.055;
 const VERIFY_DELAY_MS = 320;
+const GLOW_STAGGER_MS = 90;
 const CHAR_IN_S = 0.14;
 const CHAR_IN_Y = 16;
 const BOUNCE_S = 0.65;
@@ -34,7 +35,7 @@ const SANITIZE = {
   numeric: /[^0-9]/gu,
 } satisfies Record<"numeric" | "alphanumeric", RegExp>;
 
-type VerifyState = "idle" | "success" | "error";
+type VerifyState = "idle" | "verifying" | "success" | "error";
 
 interface Entry {
   readonly state: VerifyState;
@@ -43,6 +44,7 @@ interface Entry {
 
 type EntryEvent =
   | { readonly type: "input"; readonly value: string }
+  | { readonly type: "verify" }
   | { readonly type: "settle"; readonly ok: boolean }
   | { readonly type: "clear" };
 
@@ -52,8 +54,12 @@ const reduceEntry = (entry: Entry, event: EntryEvent) => {
       return entry.state === "idle" ? { ...entry, value: event.value } : entry;
     }
 
+    case "verify": {
+      return entry.state === "idle" ? ({ ...entry, state: "verifying" } satisfies Entry) : entry;
+    }
+
     case "settle": {
-      return entry.state === "idle"
+      return entry.state === "idle" || entry.state === "verifying"
         ? ({ ...entry, state: event.ok ? "success" : "error" } satisfies Entry)
         : entry;
     }
@@ -72,6 +78,7 @@ const LIVE_MESSAGE: Record<VerifyState, string> = {
   error: "Wrong code, the field will clear. Try again.",
   idle: "",
   success: "Code verified.",
+  verifying: "Checking the code.",
 };
 
 const idleTone = (selected: boolean, active: boolean) => {
@@ -88,6 +95,8 @@ const CELL_TONE = {
   idle: "border-input bg-input/40 text-foreground",
   selected: "border-input bg-primary/25 text-foreground",
   success: "border-emerald-500/60 bg-emerald-500/10 text-emerald-500",
+  verifying:
+    "border-primary/60 bg-input/40 text-foreground animate-[otp-glow_1.2s_ease-in-out_infinite] motion-reduce:animate-none motion-reduce:shadow-[0_0_12px_1px_color-mix(in_oklab,var(--primary)_35%,transparent)]",
 } satisfies Record<"idle" | "active" | "selected" | VerifyState, string>;
 
 const glyphMotion = (state: VerifyState, index: number) =>
@@ -105,6 +114,14 @@ const glyphMotion = (state: VerifyState, index: number) =>
         initial: { opacity: 0.2, y: CHAR_IN_Y },
         transition: { duration: CHAR_IN_S, ease: EASE_OUT },
       };
+
+const cellStyle = (state: VerifyState, index: number) => {
+  if (state === "success") {
+    return { transitionDelay: `${index * FILL_S * 1000}ms` };
+  }
+
+  return state === "verifying" ? { animationDelay: `${index * GLOW_STAGGER_MS}ms` } : undefined;
+};
 
 const rowMotion = (state: VerifyState) => {
   if (state === "error") {
@@ -247,24 +264,37 @@ const OTPInput = ({
   });
 
   useEffect(() => {
-    let cancelled = false;
-
     const timer =
       state === "idle" && value.length === length
-        ? window.setTimeout(async () => {
-            const result = await runVerify(value);
-
-            if (!cancelled) {
-              settle(result, value);
-            }
+        ? window.setTimeout(() => {
+            dispatch({ type: "verify" });
           }, VERIFY_DELAY_MS)
         : undefined;
 
     return () => {
-      cancelled = true;
       clearTimeout(timer);
     };
   }, [value, state, length]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const check = async () => {
+      const result = await runVerify(value);
+
+      if (!cancelled) {
+        settle(result, value);
+      }
+    };
+
+    if (state === "verifying") {
+      void check();
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [value, state]);
 
   useEffect(
     () => () => {
@@ -301,11 +331,7 @@ const OTPInput = ({
                   group && index === groupAt && "ml-3",
                   CELL_TONE[tone],
                 )}
-                style={
-                  state === "success"
-                    ? { transitionDelay: `${index * FILL_S * 1000}ms` }
-                    : undefined
-                }
+                style={cellStyle(state, index)}
                 aria-hidden="true"
               >
                 {char !== undefined && char !== "" && (

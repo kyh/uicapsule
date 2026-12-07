@@ -80,7 +80,12 @@ export const ConsentForm = () => {
   return (
     <AuthPanel
       title={`Allow ${clientName ?? "this app"} to use your account?`}
-      description={`${clientName ?? "It"} is asking to act for ${handle ?? "you"} over MCP.`}
+      lead={
+        <>
+          <span className="text-foreground font-medium">{clientName ?? "An app"}</span> is asking to
+          act for {handle ?? "you"} over MCP.
+        </>
+      }
       footer={
         <>
           {session === null || session === undefined ? null : (

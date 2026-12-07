@@ -9,7 +9,6 @@ export const metadata: Metadata = {
 const Page = () => (
   <AuthFlow
     title="Create an account"
-    description="Save references, publish your own components and let your agent build from them."
     switchPrompt="Already have an account?"
     switchHref="/auth/login"
     switchLabel="Login"

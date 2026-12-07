@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { TriangleAlertIcon } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 
 import { AuthPanel, authLinkClassName } from "#/app/(main)/(auth)/_components/auth-panel.tsx";
@@ -20,7 +19,7 @@ const messages = new Map([
   ["unsupported_response_type", "The app asked to sign in in a way UICapsule doesn't support."],
 ]);
 
-const fallback = "Something went wrong while signing in.";
+const fallback = "Something went wrong along the way.";
 
 const codeOf = (value: string | string[] | undefined) => {
   const code = Array.isArray(value) ? value[0] : value;
@@ -30,9 +29,13 @@ const codeOf = (value: string | string[] | undefined) => {
 
 const ErrorPanel = ({ code }: { code: string | undefined }) => (
   <AuthPanel
-    icon={<TriangleAlertIcon className="text-muted-foreground size-6" strokeWidth={1.5} />}
     title="Sign-in didn't go through"
-    description={(code === undefined ? undefined : messages.get(code.toLowerCase())) ?? fallback}
+    lead={
+      <>
+        <span className="text-foreground font-medium">Sign-in didn&apos;t go through.</span>{" "}
+        {(code === undefined ? undefined : messages.get(code.toLowerCase())) ?? fallback}
+      </>
+    }
     footer={
       <>
         If you came from an agent or app, start the sign-in again from there. Still stuck?{" "}

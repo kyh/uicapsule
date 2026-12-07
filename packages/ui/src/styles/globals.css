@@ -4,6 +4,16 @@
    root, and each content preview compiles its own stylesheet from theme.css. */
 @source "../**/*.{ts,tsx}";
 
+@keyframes otp-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  50% {
+    box-shadow: 0 0 14px 2px color-mix(in oklab, var(--primary) 45%, transparent);
+  }
+}
+
 @keyframes otp-caret-blink {
   0%,
   50% {

@@ -245,13 +245,11 @@ const footerButtonClassName = "text-foreground h-auto p-0 font-normal";
  * same code signs a new address up, so both pages render this.
  */
 export const AuthFlow = ({
-  description,
   switchHref,
   switchLabel,
   switchPrompt,
   title,
 }: {
-  description: string;
   switchHref: string;
   switchLabel: string;
   switchPrompt: string;
@@ -263,7 +261,6 @@ export const AuthFlow = ({
     return (
       <AuthPanel
         title={title}
-        description={description}
         footer={
           <>
             {switchPrompt}{" "}
@@ -301,7 +298,7 @@ export const AuthFlow = ({
   return (
     <AuthPanel
       title="Check your email"
-      description={
+      lead={
         <>
           We sent a {CODE_LENGTH}-digit code to{" "}
           <span className="text-foreground wrap-anywhere">{state.email}</span>. It works for five
