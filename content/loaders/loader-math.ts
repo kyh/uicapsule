@@ -20,6 +20,22 @@ export const easeInOut = (value: number) => {
 
 export const easeOut = (value: number) => 1 - (1 - clamp(value)) ** 3;
 
+const springRaw = (x: number, damping: number) => {
+  const omega = 4.6 / damping;
+  const damped = omega * Math.sqrt(1 - damping * damping);
+  const envelope = Math.exp(-damping * omega * x);
+
+  return (
+    1 - envelope * (Math.cos(damped * x) + ((damping * omega) / damped) * Math.sin(damped * x))
+  );
+};
+
+export const spring = (value: number, damping = 0.5) => {
+  const x = clamp(value);
+
+  return springRaw(x, damping) + (1 - springRaw(1, damping)) * x * x * x;
+};
+
 export const bump = (distance: number, width: number) => Math.exp(-((distance / width) ** 2));
 
 export const wrapDistance = (value: number) => {

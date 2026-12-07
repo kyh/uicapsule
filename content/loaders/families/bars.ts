@@ -3,11 +3,11 @@ import { pickSampler } from "../loader-core";
 import {
   bump,
   clamp,
-  easeOut,
   frac,
   hash,
   pulse,
   recentTokens,
+  spring,
   trail,
   wrapDistance,
 } from "../loader-math";
@@ -29,7 +29,7 @@ const typedSpan = (t: number) => {
   if (q < 0.75) {
     const bursts = (q / 0.75) * 9;
 
-    return { from: 0, to: (Math.floor(bursts) + easeOut(frac(bursts) * 3)) / 9 };
+    return { from: 0, to: (Math.floor(bursts) + spring(frac(bursts) * 2)) / 9 };
   }
 
   return { from: clamp((q - 0.78) / 0.2), to: 1 };

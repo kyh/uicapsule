@@ -1,6 +1,6 @@
 import type { LoaderPaint, LoaderRenderer, Sampler } from "../loader-core";
 import { pickSampler } from "../loader-core";
-import { bump, clamp, easeInOut, frac, hash, stepTimeline } from "../loader-math";
+import { clamp, frac, hash, spring, stepTimeline } from "../loader-math";
 
 const STRIDE = 6;
 const QUARTER = Math.PI / 2;
@@ -142,7 +142,7 @@ const runSequence = (t: number, moves: readonly Move[], step: number) => {
     moves.map(() => step),
   );
 
-  return applyMoves(moves.slice(0, index), moves[index] ?? null, easeInOut(clamp(progress * 1.5)));
+  return applyMoves(moves.slice(0, index), moves[index] ?? null, spring(progress * 1.25));
 };
 
 const write = (out: Float32Array, i: number, q: Quat, explode: number, light: number) => {
@@ -189,7 +189,7 @@ type CubeAnimation = (typeof cubeAnimations)[number];
 const samplers: Record<CubeAnimation, Sampler> = {
   assemble: ({ t }, out) => {
     const q = frac(t / 2.6);
-    const apart = bump(q - 0.45, 0.16);
+    const apart = spring((q - 0.18) / 0.32, 0.55) - spring((q - 0.58) / 0.36, 0.45);
     const tumble = spin(t, 0.5);
 
     for (const [i] of CUBIES.entries()) {
@@ -202,7 +202,7 @@ const samplers: Record<CubeAnimation, Sampler> = {
       (layer) => {
         const phase = t / 1.3 - (1 - layer) * 0.22;
 
-        return QUARTER * (Math.floor(phase) + easeInOut(clamp(frac(phase) * 1.8)));
+        return QUARTER * (Math.floor(phase) + spring(frac(phase) * 1.4));
       },
       () => 0.6,
     );
@@ -217,7 +217,7 @@ const samplers: Record<CubeAnimation, Sampler> = {
   plan: ({ t }, out) => {
     const step = Math.floor(t / 0.9);
     const active = step % 3;
-    const partial = easeInOut(clamp(frac(t / 0.9) * 1.6));
+    const partial = spring(frac(t / 0.9) * 1.25);
     layerSpin(
       out,
       (layer) => {

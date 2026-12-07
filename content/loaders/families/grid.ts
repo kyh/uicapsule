@@ -9,6 +9,7 @@ import {
   hash,
   pulse,
   smoothstep,
+  spring,
   stepTimeline,
   trail,
 } from "../loader-math";
@@ -73,7 +74,7 @@ const planCursor = (t: number) => {
 
   return {
     blink: moving ? 0 : pulse(progress * 2),
-    cursor: moving ? from + (to - from) * easeInOut(progress) : to,
+    cursor: moving ? from + (to - from) * spring(progress) : to,
     fade: 1,
   };
 };

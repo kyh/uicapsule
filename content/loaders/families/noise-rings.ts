@@ -4,13 +4,13 @@ import {
   TAU,
   bump,
   clamp,
-  easeInOut,
   frac,
   lerp,
   noise3,
   pulse,
   recentTokens,
   smoothstep,
+  spring,
 } from "../loader-math";
 
 const RINGS = 6;
@@ -75,9 +75,9 @@ const samplers: Record<NoiseAnimation, Sampler> = {
     let close = 1;
 
     if (q < 0.35) {
-      close = easeInOut(q / 0.35);
+      close = spring(q / 0.35);
     } else if (q >= 0.6) {
-      close = 1 - easeInOut((q - 0.6) / 0.4);
+      close = 1 - spring((q - 0.6) / 0.4);
     }
 
     each((f, i) => {

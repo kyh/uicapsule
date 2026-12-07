@@ -4,10 +4,10 @@ import {
   TAU,
   bump,
   clamp,
-  easeInOut,
   frac,
   hash,
   smoothstep,
+  spring,
   stepTimeline,
   trail,
   wrapDistance,
@@ -62,7 +62,7 @@ const reasonBandYaw = (t: number) => {
 
   for (let k = 0; k <= index; k += 1) {
     const move = reasonMove(k);
-    const amount = k === index ? easeInOut(clamp(progress * 1.4)) : 1;
+    const amount = k === index ? spring(progress * 1.2) : 1;
     yaw[move.band] = (yaw[move.band] ?? 0) + (move.dir * amount * Math.PI) / 2;
   }
 
@@ -140,7 +140,7 @@ export const createGlobe = () => {
     ponder: ({ t }, out) => {
       each(out, (pt, i) => {
         const phase = clamp((frac(t / 3.2) - pt.u * 0.45) * 2.2);
-        write(out, i, easeInOut(phase) * TAU, 1, REST_LIGHT, 1);
+        write(out, i, spring(phase) * TAU, 1, REST_LIGHT, 1);
       });
     },
     process: ({ t }, out) => {

@@ -5,10 +5,10 @@ import {
   bump,
   clamp,
   easeInOut,
-  easeOut,
   frac,
   hash,
   smoothstep,
+  spring,
   wrapDistance,
 } from "../loader-math";
 
@@ -100,7 +100,7 @@ const samplers: Record<ArcAnimation, Sampler> = {
   plan: ({ t }, out) => {
     const step = Math.floor(t / 0.9);
     const active = step % RINGS;
-    const partial = easeInOut(clamp(frac(t / 0.9) * 1.6));
+    const partial = spring(frac(t / 0.9) * 1.25);
     each((i, dir) => {
       const started = step >= i ? Math.floor((step - i) / RINGS) + 1 : 0;
       const done = i === active ? started - 1 : started;
@@ -125,7 +125,7 @@ const samplers: Record<ArcAnimation, Sampler> = {
   },
   search: ({ t }, out) => {
     const step = Math.floor(t / 0.32);
-    const q = easeOut(frac(t / 0.32) * 2.5);
+    const q = spring(frac(t / 0.32) * 1.6);
     const aligned = step % 10 >= 8;
     each((i, dir) => {
       const from = lockPosition(step - 1, i);
@@ -157,7 +157,7 @@ const samplers: Record<ArcAnimation, Sampler> = {
       const cycles = t / 1.5 + i * 0.17;
       const p = frac(cycles);
       write(out, i, {
-        head: 0.3 + 0.7 * easeInOut(clamp(p * 2)),
+        head: 0.3 + 0.7 * spring(p * 2),
         rot: dir * (t * 1.6 + Math.floor(cycles) * 0.7 * ARC),
         tail: 0.7 * easeInOut(clamp(p * 2 - 1)),
       });
@@ -167,7 +167,7 @@ const samplers: Record<ArcAnimation, Sampler> = {
     each((i, dir) => {
       const ph = frac(t / 2.4 - i * 0.18);
       write(out, i, {
-        head: easeInOut(clamp(ph * 2.2)),
+        head: spring(ph * 2.2),
         rot: dir * t * 0.5,
         tail: easeInOut(clamp(ph * 2.2 - 1.1)),
       });
@@ -193,7 +193,8 @@ const draw = ({ compact, ctx, size }: LoaderPaint, attrs: Float32Array) => {
     const cut = clamp(attrs[o + 1] ?? 1, 0, 1.6);
     const head = clamp(attrs[o + 2] ?? 1);
     const tail = clamp(attrs[o + 3] ?? 0);
-    const radius = size * (compact ? 0.4 - i * 0.12 : 0.34 - i * 0.07) * (attrs[o + 4] ?? 1);
+    const scale = Math.max(0, attrs[o + 4] ?? 1);
+    const radius = size * (compact ? 0.4 - i * 0.12 : 0.34 - i * 0.07) * scale;
     const alpha = clamp(attrs[o + 5] ?? 1);
     const fade = clamp(attrs[o + 6] ?? 0);
     const lit = clamp(attrs[o + 7] ?? 0);

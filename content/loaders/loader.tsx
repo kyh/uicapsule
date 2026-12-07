@@ -15,9 +15,9 @@ import { createPixel } from "./families/pixel";
 import type { LoaderRenderer, RendererOptions } from "./loader-core";
 import { loaderFamilies } from "./loader-catalog";
 import type { LoaderFamilyId } from "./loader-catalog";
-import { easeInOut, lerp, lerpAngle, simulatedLevel, simulatedProgress } from "./loader-math";
+import { lerp, lerpAngle, simulatedLevel, simulatedProgress, spring } from "./loader-math";
 
-const BLEND_MS = 520;
+const BLEND_MS = 680;
 
 const noop = () => null;
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
@@ -285,7 +285,7 @@ export const Loader = ({
       renderer.sample(opts.state, frame, target);
 
       const blend = blendRef.current;
-      const weight = blend.from === null ? 1 : easeInOut((now - blend.start) / BLEND_MS);
+      const weight = blend.from === null ? 1 : spring((now - blend.start) / BLEND_MS, 0.6);
 
       if (blend.from !== null && weight < 1) {
         if (blend.from === "snapshot") {
