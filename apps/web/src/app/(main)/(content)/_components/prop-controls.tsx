@@ -342,13 +342,11 @@ export const PropControls = ({ controls, values, onChange, onReset }: PropContro
     {groupEntries(controlEntries(controls, values)).map((group) => (
       <ControlGroupSection key={group.name ?? ""} group={group} onChange={onChange} />
     ))}
-    <div className="px-4 py-3">
+    <div className="flex px-4 py-2">
       <Button
         variant="ghost"
-        className={cn(
-          ROW_SURFACE,
-          "text-foreground/70 hover:bg-foreground/10 hover:text-foreground active:bg-foreground/15 data-disabled:text-foreground/35 focus-visible:ring-ring/50 w-full gap-1.5 text-[13px] font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-inset active:not-aria-[haspopup]:scale-100 data-disabled:pointer-events-none [&_svg:not([class*='size-'])]:size-3.5",
-        )}
+        size="sm"
+        className="text-muted-foreground hover:bg-foreground/5 hover:text-foreground active:bg-foreground/10 data-disabled:text-foreground/30 focus-visible:ring-ring/50 -ml-2 h-7 gap-1.5 rounded-md px-2 text-[12px] font-medium transition-colors duration-150 focus-visible:ring-2 active:not-aria-[haspopup]:scale-100 data-disabled:pointer-events-none [&_svg:not([class*='size-'])]:size-3"
         disabled={atDefaults(controls, values)}
         focusableWhenDisabled
         onClick={onReset}
