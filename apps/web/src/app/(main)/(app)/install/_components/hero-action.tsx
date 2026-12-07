@@ -55,17 +55,30 @@ const CopyActionButton = ({ label, value }: { label: string; value: string }) =>
   );
 };
 
+/** A link out to a store listing, drawn as the page's header button. */
+export const HeroLink = ({
+  href,
+  label,
+  variant = "default",
+}: {
+  href: string;
+  label: string;
+  variant?: "default" | "outline";
+}) => (
+  <a
+    href={href}
+    target="_blank"
+    rel="noreferrer"
+    className={buttonVariants({ className: "px-4", size: "lg", variant })}
+  >
+    {label}
+    <ArrowUpRightIcon aria-hidden="true" />
+  </a>
+);
+
 export const HeroAction = ({ action }: { action: InstallGuide["action"] }) =>
   action.kind === "copy" ? (
     <CopyActionButton label={action.label} value={action.value} />
   ) : (
-    <a
-      href={action.href}
-      target="_blank"
-      rel="noreferrer"
-      className={buttonVariants({ className: "px-4", size: "lg" })}
-    >
-      {action.label}
-      <ArrowUpRightIcon aria-hidden="true" />
-    </a>
+    <HeroLink href={action.href} label={action.label} />
   );

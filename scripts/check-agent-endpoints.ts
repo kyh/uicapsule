@@ -1,6 +1,7 @@
 import { consola } from "consola";
 import { z } from "zod";
 
+import { MCP_TOOLS } from "../apps/web/src/lib/agent/mcp-tools.ts";
 import {
   GALLERY_RESOURCE_URI,
   galleryResultSchema,
@@ -566,6 +567,13 @@ const checkMcp = async () => {
     "MCP lists search_components and get_component",
     names.includes("search_components") && names.includes("get_component"),
     names.length > 0 ? names.join(", ") : JSON.stringify(tools).slice(0, 120),
+  );
+
+  const indexed = Object.values(MCP_TOOLS).flat().toSorted();
+  expect(
+    "MCP lists exactly the tools the install page names",
+    names.toSorted().join(",") === indexed.join(","),
+    `listed ${names.toSorted().join(", ")}; lib/agent/mcp-tools.ts names ${indexed.join(", ")}`,
   );
 
   await checkMcpPublishAuth(names);
