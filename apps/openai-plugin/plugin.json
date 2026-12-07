@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "uicapsule",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Skills that help agents build better UI, and interactive React components with unusual motion from the UICapsule gallery.",
   "author": {
     "name": "UICapsule",
@@ -64,7 +64,7 @@
             {
               "description": "Install a component",
               "prompt": "How do I add the UICapsule dynamic island component to my Next.js app?",
-              "tools_triggered": "search, get",
+              "tools_triggered": "search_ui, get_ui_details",
               "expected_behavior": "Give dynamic-island's shadcn install command and its dependencies."
             },
             {
@@ -92,7 +92,7 @@
         "commerce": false
       },
       "publication": {
-        "release_notes": "One search_ui and one get_ui_details for everything: search_ui finds gallery components, published components and, signed in, your saved references (components not built yet); get_ui_details returns everything about any of them, metadata and source. Every tool is now named for UI: search_ui, get_ui_details, get_ui_upload_urls, save_ui, publish_ui, build_ui, update_ui and delete_ui, eight in place of fifteen."
+        "release_notes": "One search_ui and one get_ui_details for everything: search_ui finds gallery components, published components and, signed in, your saved references (components not built yet); get_ui_details returns everything about any of them, metadata and source. Every tool is now named for UI: search_ui, get_ui_details, get_ui_upload_urls, save_ui, publish_ui, build_ui, update_ui and delete_ui, eight in place of sixteen."
       }
     }
   }
