@@ -20,7 +20,7 @@ const published = async (userId: string, slug: string) =>
   await upsertComponent({
     build: "b".repeat(16),
     description: "",
-    ideaId: null,
+    referenceId: null,
     name: "Dial",
     slug,
     tags: [],

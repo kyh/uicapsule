@@ -35,7 +35,7 @@ interface Filing {
   initial: Fields;
   picked: Picked;
   problem: string | null;
-  references: string[];
+  links: string[];
   session: Session | null;
   shot: Encoded;
   url: string;
@@ -165,7 +165,7 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
       kind: "dialog",
       picked,
       problem: null,
-      references: [],
+      links: [],
       session: null,
       shot: result.file,
       url: URL.createObjectURL(decodeFile(result.file)),
@@ -185,7 +185,7 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
     });
 
     if (run === generation.current) {
-      updateFiling({ busy: null, references: video.references, video: video.video });
+      updateFiling({ busy: null, links: video.links, video: video.video });
     }
   };
 
@@ -239,7 +239,7 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
     const { draft, errors, ok } = await draftFor(
       fields,
       phase.picked,
-      phase.references,
+      phase.links,
       phase.session?.state === "signed-in",
     );
 
@@ -270,8 +270,8 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
     setToast(
       saved.savedTo === "account"
         ? {
-            text: "Build it from your ideas, or ask your agent: “build my latest UICapsule idea”.",
-            title: "Saved to your ideas",
+            text: "Build it from your references, or ask your agent: “build my latest UICapsule reference”.",
+            title: "Saved to your references",
           }
         : {
             text: "If it's picked up, it's built into the gallery.",

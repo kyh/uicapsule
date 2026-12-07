@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { OwnComponent } from "@repo/contract/component/component-contract";
-import type { RequestIssue } from "@repo/contract/idea/idea-contract";
+import type { RequestIssue } from "@repo/contract/reference/reference-contract";
 import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";

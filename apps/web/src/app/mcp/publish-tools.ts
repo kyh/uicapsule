@@ -36,8 +36,13 @@ export const publishTools = (account: () => Publisher) => ({
     .input(createUploadSchema)
     .handler(async ({ input }) => {
       const { uploads } = await createUploads(account(), input);
+      const publish = `call publish_component with build "${input.build}", its slug and a name`;
 
       return {
+        guidance:
+          uploads.length === 0
+            ? `Every file is already uploaded: ${publish}.`
+            : `Run every command from the bundle's directory within 15 minutes, then ${publish}.`,
         uploads: uploads.map((upload) => ({ ...upload, command: uploadCommand(upload) })),
       };
     }),
@@ -56,12 +61,22 @@ export const publishTools = (account: () => Publisher) => ({
     .meta(
       mcp.tool({
         annotations: { destructiveHint: true, idempotentHint: true, openWorldHint: false },
-        description: `${SIGN_IN_NOTE} Make an uploaded build the live version of the slug, creating the component, private, on its first publish. It replaces the slug's previous build, which stays stored but no longer shows. Pass the idea id when you built it from one of the user's ideas.`,
+        description: `${SIGN_IN_NOTE} Make an uploaded build the live version of the slug, creating the component, private, on its first publish. It replaces the slug's previous build, which stays stored but no longer shows. Pass the reference id when you built it from one of the user's references.`,
         title: "Publish component",
       }),
     )
     .input(publishSchema)
-    .handler(async ({ input }) => await publishBuild(account(), input)),
+    .handler(async ({ input }) => {
+      const published = await publishBuild(account(), input);
+
+      return {
+        ...published,
+        guidance:
+          published.visibility === "private"
+            ? `Live at ${published.previewUrl}, private: give the person this keyed link. Make it public with set_component_visibility only if they ask.`
+            : `Live at ${published.previewUrl}: give the person this link.`,
+      };
+    }),
 
   start_publish: os
     .meta(
@@ -86,7 +101,13 @@ export const publishTools = (account: () => Publisher) => ({
     .handler(async ({ input }) => {
       const { assetBase, build } = await startBuild(account(), input.slug, input.username);
 
-      return { assetBase, build, slug: input.slug, ...bundleRules(assetBase) };
+      return {
+        assetBase,
+        build,
+        guidance: `Bundle the component by these rules into one directory, then call get_upload_urls with build "${build}" and every file in it.`,
+        slug: input.slug,
+        ...bundleRules(assetBase),
+      };
     }),
 
   unpublish_component: os

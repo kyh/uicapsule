@@ -1,21 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { CreateIdeaInput, PrepareIdeaInput } from "./idea-schema.ts";
-import { saveIdea } from "./save-idea.ts";
+import type { CreateReferenceInput, PrepareReferenceInput } from "./reference-schema.ts";
+import { saveReference } from "./save-reference.ts";
 
 const ID = "0123456789abcdef";
 
 const fakeApi = () => {
   const calls = {
-    created: new Array<CreateIdeaInput>(),
-    prepared: new Array<PrepareIdeaInput>(),
+    created: new Array<CreateReferenceInput>(),
+    prepared: new Array<PrepareReferenceInput>(),
     puts: new Array<string>(),
   };
 
   const client = {
-    idea: {
-      create: async (input: CreateIdeaInput) => {
+    reference: {
+      create: async (input: CreateReferenceInput) => {
         calls.created.push(input);
 
         return await Promise.resolve({
@@ -23,7 +23,7 @@ const fakeApi = () => {
           savedTo: "github" as const,
         });
       },
-      prepare: async (input: PrepareIdeaInput) => {
+      prepare: async (input: PrepareReferenceInput) => {
         calls.prepared.push(input);
 
         return await Promise.resolve({
@@ -41,7 +41,7 @@ const fakeApi = () => {
   return { calls, client };
 };
 
-const fields = { description: "", name: "Dial", references: [] };
+const fields = { description: "", name: "Dial", links: [] };
 
 test("a save asks for upload URLs, uploads every file to its URL, then saves under the id", async () => {
   const { calls, client } = fakeApi();
@@ -51,7 +51,7 @@ test("a save asks for upload URLs, uploads every file to its URL, then saves und
     new File(["bb"], "video-1.webm"),
   ];
 
-  const result = await saveIdea(
+  const result = await saveReference(
     { ...fields, files },
     {
       client,
@@ -87,7 +87,7 @@ test("a save asks for upload URLs, uploads every file to its URL, then saves und
 test("a save with no files uploads nothing", async () => {
   const { calls, client } = fakeApi();
 
-  await saveIdea(
+  await saveReference(
     { ...fields, files: [] },
     {
       client,
@@ -105,7 +105,7 @@ test("a refused upload stops the save with the upload route's message, or a gene
     const { calls, client } = fakeApi();
 
     await assert.rejects(
-      saveIdea(
+      saveReference(
         { ...fields, files: [file] },
         { client, fetch: async () => await Promise.resolve(response) },
       ),

@@ -38,7 +38,7 @@ export const findOwnComponent = async (userId: string, slug: string) => {
 /** Creates the slug's component, private, or points it at a new build and new details. */
 export const upsertComponent = async (values: {
   build: string;
-  ideaId: string | null;
+  referenceId: string | null;
   description: string;
   name: string;
   slug: string;
@@ -51,7 +51,7 @@ export const upsertComponent = async (values: {
     .onConflictDoUpdate({
       set: {
         build: values.build,
-        ideaId: sql`coalesce(excluded.idea_id, ${contentComponent.ideaId})`,
+        referenceId: sql`coalesce(excluded.reference_id, ${contentComponent.referenceId})`,
         description: values.description,
         name: values.name,
         tags: values.tags,

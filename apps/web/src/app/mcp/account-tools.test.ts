@@ -10,26 +10,29 @@ const post = (body: JsonRpc) =>
 
 const call = (name: string) => ({ id: 1, jsonrpc: "2.0", method: "tools/call", params: { name } });
 
-test("every publishing and idea tool is an account tool", () => {
+test("every publishing and reference tool is an account tool", () => {
   assert.deepEqual(Object.keys(accountTools(null)).toSorted(), [
-    "build_idea",
-    "delete_idea",
-    "get_idea",
+    "build_reference",
+    "delete_reference",
+    "get_reference",
     "get_upload_urls",
-    "list_ideas",
     "list_my_components",
+    "list_references",
     "publish_component",
-    "save_idea",
+    "save_reference",
     "set_component_visibility",
-    "start_idea",
     "start_publish",
+    "start_reference",
     "unpublish_component",
   ]);
 });
 
 test("a call to an account tool, alone or in a batch, asks for a token", async () => {
   assert.equal(await callsAccountTool(post(call("start_publish"))), true);
-  assert.equal(await callsAccountTool(post([call("search_components"), call("save_idea")])), true);
+  assert.equal(
+    await callsAccountTool(post([call("search_components"), call("save_reference")])),
+    true,
+  );
 });
 
 test("everything else stays anonymous", async () => {

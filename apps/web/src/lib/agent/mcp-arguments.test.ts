@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { McpRegistrar, mcp } from "@orpc/mcp";
 import { os } from "@orpc/server";
 import { z } from "zod";
+
+import { mcpClient } from "#/test-support/mcp.test-utils.ts";
 
 import { refuseUnknownArguments } from "./mcp-arguments.ts";
 
@@ -25,54 +26,9 @@ const router = {
   ping: os.meta(mcp.tool({ description: "Takes nothing." })).handler(() => "pong"),
 };
 
-const registrar = new McpRegistrar(router, { clientInterceptors: [refuseUnknownArguments] });
-
-const handler = createMcpHandler(async () => {
-  const server = new McpServer({ name: "test", version: "1.0.0" });
-  await registrar.register(server);
-
-  return server;
-});
-
-const callResult = z.object({
-  result: z.object({
-    content: z.array(z.object({ text: z.string() })),
-    isError: z.boolean().optional(),
-  }),
-});
-
-const callTool = async (name: string, args: Record<string, boolean | number | string>) => {
-  const response = await handler.fetch(
-    new Request("https://uicapsule.test/mcp", {
-      body: JSON.stringify({
-        id: 1,
-        jsonrpc: "2.0",
-        method: "tools/call",
-        params: { arguments: args, name },
-      }),
-      headers: {
-        accept: "application/json, text/event-stream",
-        "content-type": "application/json",
-        "mcp-protocol-version": "2025-06-18",
-      },
-      method: "POST",
-    }),
-  );
-
-  const text = await response.text();
-
-  const json = text.startsWith("{")
-    ? text
-    : text
-        .split("\n")
-        .filter((line) => line.startsWith("data:"))
-        .map((line) => line.slice("data:".length))
-        .join("");
-
-  const { result } = callResult.parse(JSON.parse(json));
-
-  return { isError: result.isError === true, text: result.content[0]?.text ?? "" };
-};
+const { callTool } = mcpClient(
+  new McpRegistrar(router, { clientInterceptors: [refuseUnknownArguments] }),
+);
 
 test("runs a call whose arguments the tool takes", async () => {
   const called = await callTool("echo", { slug: "card-stack" });
@@ -84,12 +40,12 @@ test("runs a call whose arguments the tool takes", async () => {
 test("refuses an unknown argument beside valid ones, before the handler runs", async () => {
   ran.length = 0;
 
-  const called = await callTool("echo", { idea_id: "abc", slug: "card-stack" });
+  const called = await callTool("echo", { reference_id: "abc", slug: "card-stack" });
 
   assert.equal(called.isError, true);
   assert.match(
     called.text,
-    /Unknown argument \\"idea_id\\": this tool takes limit, slug\. Nothing ran\./u,
+    /Unknown argument \\"reference_id\\": this tool takes limit, slug\. Nothing ran\./u,
   );
   assert.deepEqual(ran, []);
 });

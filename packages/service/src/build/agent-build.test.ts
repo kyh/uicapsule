@@ -3,10 +3,10 @@ import { describe, test } from "node:test";
 import { user } from "@repo/db/drizzle-schema-auth";
 import { getDb } from "@repo/db/drizzle-client";
 
-import { findIdea, insertIdea, saveBuild } from "../idea/idea-store.ts";
+import { findReference, insertReference, saveBuild } from "../reference/reference-store.ts";
 import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
 import {
-  agentIdea,
+  agentReference,
   agentRecordPullRequest,
   agentStartPublish,
   sessionMayUseGitHub,
@@ -16,7 +16,7 @@ const PULL = "https://github.com/kyh/uicapsule/pull/301";
 
 const building = async (target: "account" | "repository", sessionId: string) => {
   const userId = `user-${target}`;
-  const ideaId = target === "account" ? "a".repeat(16) : "b".repeat(16);
+  const referenceId = target === "account" ? "a".repeat(16) : "b".repeat(16);
 
   await getDb()
     .insert(user)
@@ -27,59 +27,65 @@ const building = async (target: "account" | "repository", sessionId: string) => 
       role: target === "repository" ? "admin" : null,
       username: target,
     });
-  await insertIdea({
+  await insertReference({
     description: "A dock that swells toward the cursor.",
     files: [],
-    id: ideaId,
+    id: referenceId,
     name: "Dock",
-    references: ["https://example.com/dock"],
+    links: ["https://example.com/dock"],
     userId,
   });
-  await saveBuild({ builder: "agent", ideaId, sessionId, status: "building", target });
+  await saveBuild({ builder: "agent", referenceId, sessionId, status: "building", target });
 
-  return ideaId;
+  return referenceId;
 };
 
 describe("agent builds by target", () => {
   resetDatabaseBeforeEach();
 
   test("a repository build reads as one, refuses the account tools, and ends with its pull request", async () => {
-    const ideaId = await building("repository", "session-repo");
+    const referenceId = await building("repository", "session-repo");
 
-    const read = await agentIdea("session-repo", ideaId);
+    const read = await agentReference("session-repo", referenceId);
     assert.equal(read.target, "repository");
     assert.equal(read.owner, null);
 
     await assert.rejects(
-      agentStartPublish("session-repo", ideaId, "dock"),
+      agentStartPublish("session-repo", referenceId, "dock"),
       /builds into the repository/u,
     );
     await assert.rejects(
-      agentRecordPullRequest("session-repo", ideaId, "https://github.com/someone/else/pull/1"),
+      agentRecordPullRequest("session-repo", referenceId, "https://github.com/someone/else/pull/1"),
       /pull request's URL/u,
     );
-    await assert.rejects(agentRecordPullRequest("other-session", ideaId, PULL), /not building/u);
+    await assert.rejects(
+      agentRecordPullRequest("other-session", referenceId, PULL),
+      /not building/u,
+    );
 
-    assert.deepEqual(await agentRecordPullRequest("session-repo", ideaId, PULL), {
-      ideaId,
+    assert.deepEqual(await agentRecordPullRequest("session-repo", referenceId, PULL), {
+      referenceId,
       pullRequestUrl: PULL,
       status: "built",
     });
 
-    const stored = await findIdea(ideaId);
+    const stored = await findReference(referenceId);
     assert.equal(stored?.build?.status, "built");
     assert.equal(stored?.build?.target, "repository");
     assert.equal(stored?.build?.pullRequestUrl, PULL);
   });
 
   test("an account build keeps its owner and can't record a pull request", async () => {
-    const ideaId = await building("account", "session-account");
+    const referenceId = await building("account", "session-account");
 
-    const read = await agentIdea("session-account", ideaId);
+    const read = await agentReference("session-account", referenceId);
     assert.equal(read.target, "account");
     assert.deepEqual(read.owner, { username: "account" });
 
-    await assert.rejects(agentRecordPullRequest("session-account", ideaId, PULL), /publish-build/u);
+    await assert.rejects(
+      agentRecordPullRequest("session-account", referenceId, PULL),
+      /publish-build/u,
+    );
   });
 
   test("only a session building into an account is kept off GitHub", async () => {

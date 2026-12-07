@@ -2,7 +2,7 @@ import { type } from "@orpc/contract";
 
 import { protectedBase } from "../base.ts";
 import type { OwnComponent } from "../component/component-contract.ts";
-import type { RequestIssue } from "../idea/idea-contract.ts";
+import type { RequestIssue } from "../reference/reference-contract.ts";
 import { requestIssueRefSchema } from "./admin-schema.ts";
 
 /** Admin only. */

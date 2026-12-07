@@ -15,7 +15,7 @@ body:
       required: true
   - type: textarea
     attributes:
-      label: References
+      label: Links
       description: Where you saw it. Links, or drag a screen recording in here.
     validations:
       required: true

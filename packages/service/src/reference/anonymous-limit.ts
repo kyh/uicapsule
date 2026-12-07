@@ -1,6 +1,6 @@
 import "server-only";
 import { getDb } from "@repo/db/drizzle-client";
-import { anonymousWrite } from "@repo/db/drizzle-schema-idea";
+import { anonymousWrite } from "@repo/db/drizzle-schema-reference";
 import { ORPCError } from "@orpc/server";
 import { createHmac } from "node:crypto";
 import { lt, sql } from "drizzle-orm";
@@ -40,7 +40,7 @@ export const spendAnonymousWrite = async (headers: Headers, perHour: number) => 
 
   if ((row?.count ?? 0) > perHour) {
     throw new ORPCError("TOO_MANY_REQUESTS", {
-      message: "Too many requests from here this hour. Sign in to save ideas to your account.",
+      message: "Too many requests from here this hour. Sign in to save references to your account.",
     });
   }
 };

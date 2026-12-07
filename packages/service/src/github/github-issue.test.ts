@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { z } from "zod";
 
-import { ideaFieldsSchema } from "@repo/contract/idea/idea-schema";
+import { referenceFieldsSchema } from "@repo/contract/reference/reference-schema";
 
 import {
   buildIssueBody,
@@ -13,8 +13,8 @@ import {
   parseIssueBody,
 } from "./github-issue.ts";
 
-const requestOf = (input: z.input<typeof ideaFieldsSchema>, attachments: string[] = []) => ({
-  ...ideaFieldsSchema.parse(input),
+const requestOf = (input: z.input<typeof referenceFieldsSchema>, attachments: string[] = []) => ({
+  ...referenceFieldsSchema.parse(input),
   attachments,
 });
 
@@ -23,7 +23,7 @@ const request = requestOf(
     credit: { name: "Ada", url: "https://github.com/ada" },
     description: "A camera shutter that ripples on press.\nSecond line @claude",
     name: "Shutter button @claude",
-    references: ["https://x.com/someone/status/1"],
+    links: ["https://x.com/someone/status/1"],
   },
   [
     "https://github.com/user-attachments/assets/aaa-111",
@@ -65,13 +65,13 @@ test("files a labelled issue with mentions neutralized", async () => {
   );
 });
 
-test("credit falls back to anonymous and references to none", () => {
+test("credit falls back to anonymous and links to none", () => {
   const body = buildIssueBody(
     requestOf({
       credit: { name: "", url: "" },
       description: "A latch that snaps shut with a visible overshoot.",
       name: "Latch",
-      references: [],
+      links: [],
     }),
   );
 
@@ -116,7 +116,7 @@ test("an extension capture adds the page, the element, and its HTML in a fence i
       },
       description: "A hero that folds open like a pop-up book page.",
       name: "Pop-up hero",
-      references: [],
+      links: [],
     }),
   );
 
@@ -140,7 +140,7 @@ test("reads back the note, page, and first file a body was built with", () => {
       {
         description: "Icons swell toward the cursor.\nThen settle.",
         name: "Dock",
-        references: [],
+        links: [],
         source: { url: "https://example.com/dock" },
       },
       ["https://github.com/user-attachments/assets/aaa-111"],
