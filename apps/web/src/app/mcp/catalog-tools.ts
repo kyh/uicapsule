@@ -33,7 +33,7 @@ const SEARCH_MAX = 100;
 const readCatalog = (title: string) => ({ annotations: { ...reads, title }, title });
 
 const NOT_FOUND_ADVICE =
-  "Call search with what it does or looks like, then call get with an id it returns.";
+  "Call search_ui with what it does or looks like, then call get_ui_details with an id it returns.";
 
 const publishedFor = async (viewer: Publisher | null) => {
   try {
@@ -84,6 +84,32 @@ const galleryDetail = async (slug: string) => {
   return componentDetail(component, await getShadcnRegistryItem(slug));
 };
 
+const SOURCE_MAX_BYTES = 400_000;
+
+const fileText = async (url: string) => {
+  try {
+    const response = await fetch(url);
+
+    return response.ok ? await response.text() : null;
+  } catch {
+    return null;
+  }
+};
+
+const sourceFiles = async (source: { key: string; path: string }[]) => {
+  const files = await Promise.all(
+    source.map(async (file) => {
+      const url = assetUrl(file.key);
+
+      return { content: await fileText(url), path: file.path, url };
+    }),
+  );
+
+  const total = files.reduce((sum, file) => sum + (file.content?.length ?? 0), 0);
+
+  return total > SOURCE_MAX_BYTES ? files.map((file) => ({ ...file, content: null })) : files;
+};
+
 const publishedDetail = async (handle: string, slug: string, viewer: Publisher | null) => {
   const component = await visibleComponent(handle, slug, viewer?.id ?? null);
 
@@ -95,11 +121,14 @@ const publishedDetail = async (handle: string, slug: string, viewer: Publisher |
     );
   }
 
+  const files = await sourceFiles(component.source);
+
   return {
     ...publishedEntry(component),
-    files: component.source.map((file) => ({ path: file.path, url: assetUrl(file.key) })),
-    guidance:
-      "Read each file from its url and write it at the same path; it has no install command.",
+    files,
+    guidance: files.every((file) => file.content !== null)
+      ? "Write each file at its path; it has no install command. Its package.json names its dependencies."
+      : "Write each file at its path; read a file whose content is null from its url. It has no install command; its package.json names its dependencies.",
     previewUrl: component.previewUrl,
   };
 };
@@ -109,7 +138,7 @@ const referenceDetail = async (id: string, viewer: Publisher | null) => {
     throw toolError(
       "UNAUTHORIZED",
       "References are private: sign in to read this one.",
-      "Ask the person to sign in or reconnect this server, then call get again.",
+      "Ask the person to sign in or reconnect this server, then call get_ui_details again.",
     );
   }
 
@@ -128,16 +157,16 @@ const referenceDetail = async (id: string, viewer: Publisher | null) => {
 };
 
 /**
- * The read side, one tool per action across components and references: `search` and `get`. Both
+ * The read side, one tool per action across components and references: `search_ui` and `get_ui_details`. Both
  * answer anyone; signed in (`viewer`), they also reach the viewer's own references and private
  * components, and nobody else's.
  */
 export const catalogTools = (viewer: Publisher | null) => ({
-  get: os
+  get_ui_details: os
     .meta(
       mcp.tool({
-        ...readCatalog("Get"),
-        description: `Get one result of search by its id. A gallery component comes with its install command, npm dependencies and the full source of every file it ships; a component an account published with the URL of each source file. A reference (signed in, the user's own) comes with its note, tags, who made the original, links, the page it came from with the element's selector, HTML and spec when an element was picked, its build status and its files: screenshots come back as images to look at, a video as a URL with the screenshot as its still.`,
+        ...readCatalog("Get UI details"),
+        description: `Everything about one result of search_ui, by its id: all its metadata and its source. A gallery component comes with its install command, npm dependencies and the full source of every file it ships; a component an account published with the full source of every file too (a URL instead past 400KB) and its live preview. A reference (signed in, the user's own) comes with its note, tags, who made the original, links, the page it came from with the element's selector, HTML and spec when an element was picked, its build status and its files: screenshots come back as images to look at, a video as a URL with the screenshot as its still.`,
       }),
     )
     .input(
@@ -146,7 +175,7 @@ export const catalogTools = (viewer: Publisher | null) => ({
           .string()
           .min(1)
           .describe(
-            'The id field of a search result, copied exactly: a gallery component\'s slug ("card-stack"), "@<username>/<slug>" for a published component, or a reference\'s "ref_" id.',
+            'The id field of a search_ui result, copied exactly: a gallery component\'s slug ("card-stack"), "@<username>/<slug>" for a published component, or a reference\'s "ref_" id.',
           ),
       }),
     )
@@ -164,10 +193,10 @@ export const catalogTools = (viewer: Publisher | null) => ({
       return await galleryDetail(target.slug);
     }),
 
-  search: os
+  search_ui: os
     .meta(
       mcp.tool({
-        ...readCatalog("Search"),
+        ...readCatalog("Search UI"),
         _meta: galleryToolMeta,
         description: `Search ${siteConfig.name} by what a component does or looks like: gallery components and components accounts published, and, signed in, the user's own references (components they saved and haven't built yet) and private components. Each result is tagged component or reference. An empty query lists everything, newest first. Hosts that render MCP Apps show the results as a browsable gallery.`,
       }),

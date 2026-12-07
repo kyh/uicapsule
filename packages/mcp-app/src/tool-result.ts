@@ -16,7 +16,7 @@ interface ToolResult {
 const firstText = (result: ToolResult) =>
   result.content?.find((block) => block.type === "text")?.text ?? "";
 
-/** Reads a `search` result into what the gallery renders. */
+/** Reads a `search_ui` result into what the gallery renders. */
 export const toResults = (result: ToolResult) => {
   if (result.isError === true) {
     return {

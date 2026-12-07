@@ -27,13 +27,13 @@ In Claude Code, run: ${mcpClaudeCodeCommand}
 Otherwise, add this to your MCP config file:
 { "mcpServers": { "uicapsule": { "type": "http", "url": "${mcpServerUrl}" } } }
 
-It does three things: skills that help you build better UI (motion, accessibility, typography, color, layout, copy), listed through MCP's skills extension; two read-only tools, search and get, that serve ${siteConfig.name} components as templates and, signed in, also reach the user's references: components they saved as their taste and haven't built yet, to build from. Its account tools also publish the user's own components to their ${siteConfig.name} profile; the first call to one asks the user to sign in, and nothing else needs an account. Once it is installed, confirm search and get are available.`;
+It does three things: skills that help you build better UI (motion, accessibility, typography, color, layout, copy), listed through MCP's skills extension; two read-only tools, search_ui and get_ui_details, that serve ${siteConfig.name} components as templates and, signed in, also reach the user's references: components they saved as their taste and haven't built yet, to build from. Its account tools also publish the user's own components to their ${siteConfig.name} profile; the first call to one asks the user to sign in, and nothing else needs an account. Once it is installed, confirm search_ui and get_ui_details are available.`;
 
 /** Pasted into a coding agent from a component's page, so it carries its own fallback for an agent without the server. */
 export const mcpComponentPrompt = (
   slug: string,
 ) => `Add the ${slug} component from ${siteConfig.name} to this project.
 
-${getComponentStep(slug)} Install it, then adapt it to this codebase's conventions. To find related components, use search.
+${getComponentStep(slug)} Install it, then adapt it to this codebase's conventions. To find related components, use search_ui.
 
 ${mcpFallbackFor(siteConfig.url)}`;

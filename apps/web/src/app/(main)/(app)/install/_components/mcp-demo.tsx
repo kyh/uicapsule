@@ -213,7 +213,7 @@ const Transcript = ({ instant, scene }: { instant: boolean; scene: McpScene }) =
           {scene.search === "off" ? null : (
             <Row key="search">
               <div className="flex flex-col gap-2">
-                <Call args='"volume slider"' mcp name="search" result="" step={scene.search} />
+                <Call args='"volume slider"' mcp name="search_ui" result="" step={scene.search} />
                 <AnimatePresence initial={false}>
                   {scene.search === "done" ? (
                     <motion.div
@@ -234,7 +234,7 @@ const Transcript = ({ instant, scene }: { instant: boolean; scene: McpScene }) =
               <Call
                 args='"ios-volume-slider"'
                 mcp
-                name="get"
+                name="get_ui_details"
                 result="2 files, depends on motion"
                 step={scene.get}
               />
@@ -286,7 +286,7 @@ export const McpDemo = () => {
   return (
     <DemoStage
       height={HEIGHT}
-      label="A coding agent in a terminal. Asked for a volume slider, it searches UICapsule and shows three components as a gallery. The iOS Volume Slider is picked, the agent fetches it with get, installs it with the shadcn command, and checks its motion with the better-motion skill."
+      label="A coding agent in a terminal. Asked for a volume slider, it searches UICapsule and shows three components as a gallery. The iOS Volume Slider is picked, the agent fetches it with get_ui_details, installs it with the shadcn command, and checks its motion with the better-motion skill."
       outerRef={outerRef}
       width={WIDTH}
     >

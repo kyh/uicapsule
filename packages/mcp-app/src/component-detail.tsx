@@ -50,7 +50,7 @@ const InstallCommand = ({ entry }: { entry: ComponentEntry }) => {
 
   return (
     <p className="text-muted-foreground text-sm">
-      Published by @{entry.by}. Your agent reads its source files with get.
+      Published by @{entry.by}. Your agent reads its source with get_ui_details.
     </p>
   );
 };

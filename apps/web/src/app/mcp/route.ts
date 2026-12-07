@@ -132,7 +132,7 @@ const createServer = async (publisher: Publisher | null) => {
 
   await new McpRegistrar(accountTools(publisher), interceptors).register(server);
 
-  withImages(catalog.tools.get);
+  withImages(catalog.tools.get_ui_details);
   await registerSkills(server);
   registerGallery(server);
 

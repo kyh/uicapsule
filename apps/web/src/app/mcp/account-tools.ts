@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { referenceTools } from "./reference-tools.ts";
 import { publishTools } from "./publish-tools.ts";
+import { uploadTools } from "./upload-tools.ts";
 
 /**
  * Every tool that acts for an account (publishing, references), for the signed-in account or for
@@ -20,7 +21,7 @@ export const accountTools = (signedIn: Publisher | null) => {
     return signedIn;
   };
 
-  return { ...publishTools(account), ...referenceTools(account) };
+  return { ...uploadTools(account), ...publishTools(account), ...referenceTools(account) };
 };
 
 const names = new Set(Object.keys(accountTools(null)));
@@ -37,8 +38,8 @@ const needsAccount = ({ arguments: input = {}, name }: z.infer<typeof toolCall>[
 
   return (
     names.has(name) ||
-    (name === "get" && referenceIdSchema.safeParse(asked.id).success) ||
-    (name === "search" && asked.kind === "reference")
+    (name === "get_ui_details" && referenceIdSchema.safeParse(asked.id).success) ||
+    (name === "search_ui" && asked.kind === "reference")
   );
 };
 

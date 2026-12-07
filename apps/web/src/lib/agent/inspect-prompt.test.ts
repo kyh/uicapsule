@@ -27,7 +27,7 @@ test("an inspect prompt names the component, the pick and each mark", () => {
     slug: "popup-book",
   });
 
-  assert.match(prompt, /get on the uicapsule MCP server with id "popup-book"/u);
+  assert.match(prompt, /get_ui_details on the uicapsule MCP server with id "popup-book"/u);
   assert.match(
     prompt,
     /- The element `button\.trigger` \(`#root > div > button`\), 120×40, text "Open"/u,

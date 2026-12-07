@@ -27,7 +27,7 @@ const galleryCover = (key: string) => {
     : ({ type: "image", url } satisfies GalleryCover);
 };
 
-/** A gallery component as `search` lists it: its id is its slug, `addedAt` when it joined. */
+/** A gallery component as `search_ui` lists it: its id is its slug, `addedAt` when it joined. */
 export const galleryEntry = (component: ContentComponentSummary) =>
   ({
     addedAt: component.addedAt,
@@ -57,11 +57,11 @@ interface Published {
   visibility: "private" | "public";
 }
 
-/** The id `get` takes for a component an account published. */
+/** The id `get_ui_details` takes for a component an account published. */
 export const publishedId = (handle: string, slug: string) => `@${handle}/${slug}`;
 
 /**
- * A published component as `search` lists it: a public one's url is its page, a private one's (only
+ * A published component as `search_ui` lists it: a public one's url is its page, a private one's (only
  * its owner finds it) its keyed preview link, the one way to open it.
  */
 export const publishedEntry = (component: Published) =>
@@ -90,7 +90,7 @@ const referenceCover = (files: ReferenceFile[]) => {
   return image ? ({ type: "image", url: image.url } satisfies GalleryCover) : undefined;
 };
 
-/** A reference, a component the user saved and has not built yet, as `search` lists it. */
+/** A reference, a component the user saved and has not built yet, as `search_ui` lists it. */
 export const referenceEntry = (reference: Reference) =>
   ({
     addedAt: reference.createdAt.toISOString(),
@@ -180,9 +180,9 @@ export const searchEntries = (
 
 export const serverInstructions = [
   `${siteConfig.name} is ${siteConfig.description.charAt(0).toLowerCase()}${siteConfig.description.slice(1)}. This server does three things. Its skills help you build better UI in any project: motion, gestures, accessibility, typography, color, layout, copy and interface review; list them with skills/list and load the one that fits the task. Its tools serve ${siteConfig.name}'s components: interactive React components with unusual motion (hardware gestures, OS animations, physical mechanisms) that install into a project as starting points. It is not a general UI kit. And, signed in, it gives you the user's own references: the interfaces and motion they saved as their taste, to search and build from.`,
-  "One search covers everything: search finds gallery components, components accounts published, and, signed in, the user's own references and private components, each result tagged component or reference. A reference is a component that isn't built yet. Pass kind to keep to one. Open a component's url to watch it move before choosing; then get with its id for its full source and dependencies.",
-  "Where the client renders MCP Apps, search also shows its results as a gallery the user can browse; when they pick one there, you receive a message asking you to install the component, or build the reference, with get.",
-  "Installable components come with a shadcn command that writes the files into the project; prefer running it over copying source by hand. Without a components.json, write get's files at the same paths and install its dependencies. A component an account published comes with the URL of each source file instead.",
+  "One tool, search_ui, covers everything: it finds gallery components, components accounts published, and, signed in, the user's own references and private components, each result tagged component or reference. A reference is a component that isn't built yet. Pass kind to keep to one. Open a component's url to watch it move before choosing; then get_ui_details with its id for all its metadata, its full source and its dependencies.",
+  "Where the client renders MCP Apps, search_ui also shows its results as a gallery the user can browse; when they pick one there, you receive a message asking you to install the component, or build the reference, with get_ui_details.",
+  "Installable components come with a shadcn command that writes the files into the project; prefer running it over copying source by hand. Without a components.json, write get_ui_details's files at the same paths and install its dependencies. A component an account published comes with its source files and no install command: write them at the same paths.",
   "Components need React 19 and Tailwind CSS v4; if one renders unstyled, add an @source line for its folder to the stylesheet that imports Tailwind.",
   "Adapt a component's props, content and colours, not its timing, springs or gestures: the motion is what was curated.",
 ].join(" ");
@@ -193,23 +193,39 @@ export interface RegistryFiles {
   files: { content: string; path: string; target: string }[];
 }
 
+const galleryMetadata = (component: ContentComponentSummary) => ({
+  authors: component.authors ?? [],
+  category: component.category ?? null,
+  featured: component.featured ?? false,
+  inspiredBy: component.inspiredBy ?? [],
+  previewUrl:
+    component.type === "remote"
+      ? component.iframeUrl
+      : absoluteUrl(`/preview-frame/${component.slug}`),
+  requestedBy: component.requestedBy ?? null,
+});
+
+/** Everything about one gallery component: its search entry, every metadata field and its source. */
 export const componentDetail = (
   component: ContentComponentSummary,
   registry: RegistryFiles | null,
-) =>
-  registry
+) => {
+  const detail = { ...galleryEntry(component), ...galleryMetadata(component) };
+
+  return registry
     ? {
-        ...galleryEntry(component),
+        ...detail,
         dependencies: registry.dependencies,
         devDependencies: registry.devDependencies,
         files: registry.files.map(({ content, path, target }) => ({ content, path, target })),
       }
-    : galleryEntry(component);
+    : detail;
+};
 
 const publishedIdPattern = /^@(?<handle>[^/]+)\/(?<slug>[^/]+)$/u;
 
 /**
- * What a `get` id names: a reference (`ref_` and 16 hex characters), a component
+ * What a `get_ui_details` id names: a reference (`ref_` and 16 hex characters), a component
  * an account published (`@<username>/<slug>`), or else a gallery component by its slug.
  */
 export const parseEntryId = (id: string) => {

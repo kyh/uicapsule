@@ -421,12 +421,12 @@ const mcpCall = async (request: McpRequest) => {
   return { payload: payload === "" ? null : mcpPayload.parse(JSON.parse(payload)), response };
 };
 
-const GALLERY_TOOLS = new Set(["get", "search"]);
+const GALLERY_TOOLS = new Set(["get_ui_details", "search_ui"]);
 
 type ListedTool = NonNullable<NonNullable<z.infer<typeof mcpPayload>["result"]>["tools"]>[number];
 
 const checkGalleryTools = (listed: ListedTool[]) => {
-  const searchTool = listed.find((tool) => tool.name === "search");
+  const searchTool = listed.find((tool) => tool.name === "search_ui");
   expect(
     "MCP search opens the gallery view",
     searchTool?._meta?.ui?.resourceUri === GALLERY_RESOURCE_URI,
@@ -469,7 +469,7 @@ const checkGalleryView = async () => {
 const checkGallerySearch = async () => {
   const { payload } = await mcpCall({
     method: "tools/call",
-    params: { arguments: { limit: 3, query: "slider" }, name: "search" },
+    params: { arguments: { limit: 3, query: "slider" }, name: "search_ui" },
   });
 
   const structured = galleryResultSchema.safeParse(payload?.result?.structuredContent);
@@ -491,11 +491,10 @@ const checkMcpGallery = async (listed: ListedTool[]) => {
 const checkMcpPublishAuth = async (names: string[]) => {
   expect(
     "MCP lists the publishing and reference tools to an anonymous client",
-    names.includes("start_publish") &&
+    names.includes("get_upload_urls") &&
       names.includes("publish_component") &&
       names.includes("unpublish_component") &&
       names.includes("set_component_visibility") &&
-      names.includes("start_reference") &&
       names.includes("save_reference") &&
       names.includes("build_reference"),
     names.join(", "),
@@ -503,7 +502,10 @@ const checkMcpPublishAuth = async (names: string[]) => {
 
   const { response: publish } = await mcpCall({
     method: "tools/call",
-    params: { arguments: { slug: "check-agent-endpoints" }, name: "start_publish" },
+    params: {
+      arguments: { for: "component", slug: "check-agent-endpoints" },
+      name: "get_upload_urls",
+    },
   });
 
   const challenge = publish.headers.get("www-authenticate") ?? "";
@@ -515,22 +517,22 @@ const checkMcpPublishAuth = async (names: string[]) => {
 
   const { response: references } = await mcpCall({
     method: "tools/call",
-    params: { arguments: { kind: "reference" }, name: "search" },
+    params: { arguments: { kind: "reference" }, name: "search_ui" },
   });
 
   expect(
-    "MCP answers an anonymous search of references with a 401 sign-in challenge",
+    "MCP answers an anonymous search_ui of references with a 401 sign-in challenge",
     references.status === 401,
     `status ${references.status}`,
   );
 
   const { response: reference } = await mcpCall({
     method: "tools/call",
-    params: { arguments: { id: "0123456789abcdef" }, name: "get" },
+    params: { arguments: { id: "0123456789abcdef" }, name: "get_ui_details" },
   });
 
   expect(
-    "MCP answers an anonymous get of a reference with a 401 sign-in challenge",
+    "MCP answers an anonymous get_ui_details of a reference with a 401 sign-in challenge",
     reference.status === 401,
     `status ${reference.status}`,
   );
@@ -568,8 +570,8 @@ const checkMcp = async () => {
   const { payload: tools } = await mcpCall({ method: "tools/list", params: {} });
   const names = (tools?.result?.tools ?? []).map((tool) => tool.name);
   expect(
-    "MCP lists search and get",
-    names.includes("search") && names.includes("get"),
+    "MCP lists search_ui and get_ui_details",
+    names.includes("search_ui") && names.includes("get_ui_details"),
     names.length > 0 ? names.join(", ") : JSON.stringify(tools).slice(0, 120),
   );
 
@@ -578,12 +580,12 @@ const checkMcp = async () => {
 
   const { payload: search } = await mcpCall({
     method: "tools/call",
-    params: { arguments: { kind: "component", limit: 3, query: "slider" }, name: "search" },
+    params: { arguments: { kind: "component", limit: 3, query: "slider" }, name: "search_ui" },
   });
 
   const text = search?.result?.content?.[0]?.text ?? "";
   expect(
-    "MCP search returns installable components",
+    "MCP search_ui returns installable components",
     text.includes("npx shadcn@latest add"),
     text === "" ? JSON.stringify(search).slice(0, 120) : text.slice(0, 120),
   );

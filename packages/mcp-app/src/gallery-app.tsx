@@ -28,8 +28,8 @@ const useDarkClass = () => {
 
 const handoffPrompt = (entry: GalleryEntry) =>
   entry.kind === "reference"
-    ? `Build my UICapsule reference ${entry.name}: call get with id "${entry.id}" for everything I saved, look at every file and the element spec, build it as a component, then publish it with the publishing tools, passing the reference id to publish_component.`
-    : `Add the ${entry.name} component from UICapsule to this project: call get with id "${entry.id}" for its files and dependencies, then install it.`;
+    ? `Build my UICapsule reference ${entry.name}: call get_ui_details with id "${entry.id}" for everything I saved, look at every file and the element spec, build it as a component, then publish it with the publishing tools, passing the reference id to publish_component.`
+    : `Add the ${entry.name} component from UICapsule to this project: call get_ui_details with id "${entry.id}" for its files and dependencies, then install it.`;
 
 const ResultsBody = ({
   onOpen,
@@ -77,7 +77,7 @@ const Gallery = ({ app, context, initialQuery, kind, results, setResults }: Gall
     try {
       const result = await app.callServerTool({
         arguments: { kind, limit: SEARCH_LIMIT, query: text },
-        name: "search",
+        name: "search_ui",
       });
 
       setResults(toResults(result));
@@ -174,7 +174,7 @@ const Gallery = ({ app, context, initialQuery, kind, results, setResults }: Gall
   );
 };
 
-/** The `search` view: connects to the host, then renders the gallery it was handed. */
+/** The `search_ui` view: connects to the host, then renders the gallery it was handed. */
 export const GalleryApp = () => {
   const [results, setResults] = useState<Results>({ status: "loading" });
   const [initial, setInitial] = useState<SearchArguments>({});

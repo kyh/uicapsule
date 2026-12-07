@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** Versioned: a breaking change to the view or its data ships under a new URI. */
-export const GALLERY_RESOURCE_URI = "ui://uicapsule/gallery-v2.html";
+export const GALLERY_RESOURCE_URI = "ui://uicapsule/gallery-v3.html";
 
 const coverSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("image"), url: z.url() }),
@@ -39,10 +39,10 @@ const galleryEntrySchema = z.discriminatedUnion("kind", [
   referenceEntrySchema,
 ]);
 
-/** `search`'s structured result: what the model reads and the gallery view renders. */
+/** `search_ui`'s structured result: what the model reads and the gallery view renders. */
 export const galleryResultSchema = z.looseObject({ results: z.array(galleryEntrySchema) });
 
-/** The arguments `search` was called with, as far as the view needs them. */
+/** The arguments `search_ui` was called with, as far as the view needs them. */
 export const searchArgumentsSchema = z.looseObject({
   kind: z.enum(["component", "reference"]).optional(),
   query: z.string().optional(),

@@ -1101,17 +1101,17 @@ export const mcpGuide: InstallGuide = {
       title: "Build better UI",
     },
     {
-      names: ["search", "get"],
-      text: "Find a component by what it does or looks like, then get its source, dependencies and the shadcn command that installs it.",
+      names: ["search_ui", "get_ui_details"],
+      text: "Find a component by what it does or looks like, then get all its details: metadata, full source, dependencies and the shadcn command that installs it.",
       title: "Start from a component",
     },
     {
-      names: ["start_publish", "publish_component", "set_component_visibility"],
+      names: ["get_upload_urls", "publish_component", "set_component_visibility"],
       text: "Publish your own component to your account, private until you make it public. Your agent bundles and uploads it after you sign in.",
       title: "Publish your own",
     },
     {
-      names: ["search", "get", "save_reference", "build_reference"],
+      names: ["search_ui", "get_ui_details", "save_reference", "build_reference"],
       text: "Signed in, the same search covers the references you saved, the components you haven't built yet. Your agent sees their screenshots, the element's computed styles and your notes, builds one and publishes it to your account, or hands it to the UICapsule agent.",
       title: "Build from your references",
     },
@@ -1187,7 +1187,7 @@ export const mcpGuide: InstallGuide = {
       title: "Any other client",
     },
     {
-      text: "Ask your agent to list its uicapsule tools. It should name `search` and `get`.",
+      text: "Ask your agent to list its uicapsule tools. It should name `search_ui` and `get_ui_details`.",
       title: "Check it worked",
     },
   ],

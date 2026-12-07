@@ -86,7 +86,7 @@ export const splitTags = (value: string) =>
 /** What sets a reference's public id apart from a component's slug, which can never contain `_`. */
 export const REFERENCE_ID_PREFIX = "ref_";
 
-/** A reference's public id, as its URL `/ui/<id>`, `search` and `get` name it: `ref_` and its id. */
+/** A reference's public id, as its URL `/ui/<id>`, `search_ui` and `get_ui_details` name it: `ref_` and its id. */
 export const referenceSlug = (id: string) => `${REFERENCE_ID_PREFIX}${id}`;
 
 /**

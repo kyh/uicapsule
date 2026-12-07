@@ -29,29 +29,36 @@ test("every publishing and reference tool is an account tool", () => {
     "publish_component",
     "save_reference",
     "set_component_visibility",
-    "start_publish",
-    "start_reference",
     "unpublish_component",
     "update_reference",
   ]);
 });
 
 test("a call to an account tool, alone or in a batch, asks for a token", async () => {
-  assert.equal(await callsAccountTool(post(call("start_publish"))), true);
-  assert.equal(await callsAccountTool(post([call("search"), call("save_reference")])), true);
+  assert.equal(
+    await callsAccountTool(post(call("get_upload_urls", { for: "component", slug: "dial" }))),
+    true,
+  );
+  assert.equal(await callsAccountTool(post([call("search_ui"), call("save_reference")])), true);
 });
 
 test("a read of the user's own references asks for a token", async () => {
-  assert.equal(await callsAccountTool(post(call("get", { id: "ref_0123456789abcdef" }))), true);
-  assert.equal(await callsAccountTool(post(call("get", { id: "0123456789abcdef" }))), true);
-  assert.equal(await callsAccountTool(post(call("search", { kind: "reference" }))), true);
+  assert.equal(
+    await callsAccountTool(post(call("get_ui_details", { id: "ref_0123456789abcdef" }))),
+    true,
+  );
+  assert.equal(
+    await callsAccountTool(post(call("get_ui_details", { id: "0123456789abcdef" }))),
+    true,
+  );
+  assert.equal(await callsAccountTool(post(call("search_ui", { kind: "reference" }))), true);
 });
 
 test("everything else stays anonymous", async () => {
-  assert.equal(await callsAccountTool(post(call("search"))), false);
-  assert.equal(await callsAccountTool(post(call("search", { kind: "component" }))), false);
-  assert.equal(await callsAccountTool(post(call("get", { id: "card-stack" }))), false);
-  assert.equal(await callsAccountTool(post(call("get", { id: "@maker/dial" }))), false);
+  assert.equal(await callsAccountTool(post(call("search_ui"))), false);
+  assert.equal(await callsAccountTool(post(call("search_ui", { kind: "component" }))), false);
+  assert.equal(await callsAccountTool(post(call("get_ui_details", { id: "card-stack" }))), false);
+  assert.equal(await callsAccountTool(post(call("get_ui_details", { id: "@maker/dial" }))), false);
   assert.equal(await callsAccountTool(post({ method: "tools/list" })), false);
   assert.equal(await callsAccountTool(new Request("https://uicapsule.test/mcp")), false);
   assert.equal(

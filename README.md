@@ -18,15 +18,15 @@ One server, three jobs for your agent:
 
 - **Build better UI.** Skills for motion, gestures, accessibility, typography, color, layout,
   copy and interface review, served over MCP's skills extension (`skills/list`).
-- **Start from a component.** `search` finds UICapsule components by what they do, and `get`
-  returns one's source and shadcn install command. In clients that render MCP Apps, search results
+- **Start from a component.** `search_ui` finds UICapsule components by what they do, and
+  `get_ui_details` returns all of one's metadata, its source and its shadcn install command. In clients that render MCP Apps, search results
   open as a browsable gallery.
-- **Build in your taste.** Signed in, the same `search` and `get` also reach your references: the
+- **Build in your taste.** Signed in, the same `search_ui` and `get_ui_details` also reach your references: the
   components you saved and haven't built yet (from the extension, the site, or a pasted link).
-  `get` gives any agent their screenshots as images, your notes and tags, who made it, and for a
-  picked element its computed styles, state rules and keyframes.
+  `get_ui_details` gives any agent their screenshots as images, your notes and tags, who made it,
+  and for a picked element its computed styles, state rules and keyframes.
 
-Signed in, it also runs your account: `start_publish` → `get_upload_urls` → `publish_component`
+Signed in, it also runs your account: `get_upload_urls` → `publish_component`
 puts your own component on your profile at `/u/<username>`, and `build_reference` turns references
 you saved into components. The first account tool call asks you to sign
 in; nothing else needs an account.
