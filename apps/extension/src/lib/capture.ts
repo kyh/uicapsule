@@ -19,11 +19,10 @@ const loadImage = async (dataUrl: string) => {
   return await createImageBitmap(await response.blob());
 };
 
-/** Crops a screenshot of the visible tab to the selection, shrinking it until it fits the upload cap. */
-export const cropScreenshot = async (dataUrl: string, rect: Rect, viewportWidth: number) => {
-  const image = await loadImage(dataUrl);
-  const crop = toImagePixels(rect, viewportWidth, image.width);
-
+const fitToUpload = async (
+  source: CanvasImageSource,
+  crop: { height: number; width: number; x: number; y: number },
+) => {
   const fit: (scale: number) => Promise<File> = async (scale) => {
     const canvas = new OffscreenCanvas(
       Math.max(1, Math.round(crop.width * scale)),
@@ -37,7 +36,7 @@ export const cropScreenshot = async (dataUrl: string, rect: Rect, viewportWidth:
     }
 
     context.drawImage(
-      image,
+      source,
       crop.x,
       crop.y,
       crop.width,
@@ -64,6 +63,50 @@ export const cropScreenshot = async (dataUrl: string, rect: Rect, viewportWidth:
   };
 
   return await fit(1);
+};
+
+/** Crops a screenshot of the visible tab to the selection, shrinking it until it fits the upload cap. */
+export const cropScreenshot = async (dataUrl: string, rect: Rect, viewportWidth: number) => {
+  const image = await loadImage(dataUrl);
+
+  return await fitToUpload(image, toImagePixels(rect, viewportWidth, image.width));
+};
+
+/** One viewport screenshot of a full-page capture, and where the page was scrolled when it was taken. */
+export interface PageTile {
+  dataUrl: string;
+  scrollY: number;
+}
+
+/**
+ * Stitches viewport screenshots taken top to bottom into one image of the page, `height` CSS pixels
+ * tall, then shrinks it to fit the upload cap.
+ */
+export const stitchPage = async (tiles: PageTile[], height: number, viewportWidth: number) => {
+  const images = await Promise.all(tiles.map(async (tile) => await loadImage(tile.dataUrl)));
+  const [first] = images;
+
+  if (!first) {
+    throw new Error("Nothing was captured.");
+  }
+
+  const ratio = first.width / viewportWidth;
+  const canvas = new OffscreenCanvas(first.width, Math.max(1, Math.round(height * ratio)));
+  const context = canvas.getContext("2d");
+
+  if (!context) {
+    throw new Error("Couldn't draw the page.");
+  }
+
+  for (const [index, image] of images.entries()) {
+    const tile = tiles[index];
+
+    if (tile) {
+      context.drawImage(image, 0, Math.round(tile.scrollY * ratio));
+    }
+  }
+
+  return await fitToUpload(canvas, { height: canvas.height, width: canvas.width, x: 0, y: 0 });
 };
 
 const fileName = (src: string, type: string) => {

@@ -1,16 +1,19 @@
 "use client";
 
+import { useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { profilePath } from "@repo/contract/component/component-schema";
 import type { Reference, ReferenceBuild } from "@repo/contract/reference/reference-contract";
 import type { OwnComponent } from "@repo/contract/component/component-contract";
-import { AGENT_BUILDS_PER_MONTH } from "@repo/contract/reference/reference-schema";
+import { AGENT_BUILDS_PER_MONTH, splitTags } from "@repo/contract/reference/reference-schema";
+import { matchReferences, tagCounts } from "@repo/contract/reference/reference-search";
 import { alertDialog } from "@repo/ui/components/alert-dialog";
 import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
 import { CopyButton } from "@repo/ui/components/copy-button";
+import { Input } from "@repo/ui/components/input";
 import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@repo/ui/components/tabs";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
@@ -67,6 +70,56 @@ const useInvalidate = () => {
   };
 };
 
+const TagEditor = ({ onDone, reference }: { onDone: () => void; reference: Reference }) => {
+  const invalidate = useInvalidate();
+  const [value, setValue] = useState(reference.tags.join(", "));
+
+  const update = useMutation(
+    orpc.reference.update.mutationOptions({
+      onSettled: invalidate,
+      onSuccess: onDone,
+    }),
+  );
+
+  const save = () => {
+    update.mutate({ id: reference.id, tags: splitTags(value) });
+  };
+
+  return (
+    <form
+      className="flex flex-col gap-1"
+      onSubmit={(event) => {
+        event.preventDefault();
+        save();
+      }}
+    >
+      <div className="flex gap-2">
+        <Input
+          aria-label={`Tags for ${reference.name}`}
+          autoFocus
+          className="h-7 text-xs"
+          placeholder="hover, onboarding, picker"
+          value={value}
+          onChange={(event) => {
+            setValue(event.currentTarget.value);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              onDone();
+            }
+          }}
+        />
+        <Button size="sm" type="submit" loading={update.isPending}>
+          Save
+        </Button>
+      </div>
+      {update.error ? (
+        <span className="text-destructive text-xs">{update.error.message}</span>
+      ) : null}
+    </form>
+  );
+};
+
 const ReferenceRow = ({
   admin,
   handle,
@@ -82,6 +135,7 @@ const ReferenceRow = ({
   const image = reference.files.find((file) => file.contentType.startsWith("image/"));
   const status = reference.build?.status;
   const buildable = status === undefined || status === "failed";
+  const [editingTags, setEditingTags] = useState(false);
 
   return (
     <li className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
@@ -102,7 +156,35 @@ const ReferenceRow = ({
         <span className="text-muted-foreground truncate text-xs">
           {buildLabel(reference.build)}
           {reference.source ? ` · ${new URL(reference.source.url).hostname}` : ""}
+          {reference.author === null || reference.author.name === ""
+            ? ""
+            : ` · by ${reference.author.name}`}
         </span>
+        {editingTags ? (
+          <TagEditor
+            reference={reference}
+            onDone={() => {
+              setEditingTags(false);
+            }}
+          />
+        ) : (
+          <span className="flex flex-wrap items-center gap-1">
+            {reference.tags.map((tag) => (
+              <Badge key={tag} variant="secondary">
+                {tag}
+              </Badge>
+            ))}
+            <button
+              className="text-muted-foreground hover:text-foreground text-xs underline-offset-2 hover:underline"
+              type="button"
+              onClick={() => {
+                setEditingTags(true);
+              }}
+            >
+              {reference.tags.length === 0 ? "Add tags" : "Edit tags"}
+            </button>
+          </span>
+        )}
         {build.error ? (
           <span className="text-destructive text-xs">{build.error.message}</span>
         ) : null}
@@ -259,6 +341,16 @@ const ReferencesPanel = ({ handle }: { handle: string }) => {
   const references = useQuery(orpc.reference.list.queryOptions());
   const { data: session } = authClient.useSession();
   const admin = session?.user.role === "admin";
+  const [query, setQuery] = useState("");
+  const [tag, setTag] = useState<string | null>(null);
+  const all = references.data ?? [];
+  const tags = tagCounts(all);
+
+  const shown = matchReferences(all, {
+    limit: all.length,
+    query,
+    tags: tag === null ? [] : [tag],
+  }).references;
 
   return (
     <Section
@@ -284,6 +376,36 @@ const ReferencesPanel = ({ handle }: { handle: string }) => {
           . Only you see them.
         </p>
       )}
+      {all.length > 0 ? (
+        <div className="flex flex-col gap-2">
+          <Input
+            aria-label="Search your references"
+            placeholder="Search by name, tag, note, author or site"
+            type="search"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.currentTarget.value);
+            }}
+          />
+          {tags.length > 0 ? (
+            <div className="flex flex-wrap gap-1">
+              {tags.map((entry) => (
+                <Button
+                  key={entry.tag}
+                  aria-pressed={tag === entry.tag}
+                  size="xs"
+                  variant={tag === entry.tag ? "default" : "outline"}
+                  onClick={() => {
+                    setTag((current) => (current === entry.tag ? null : entry.tag));
+                  }}
+                >
+                  {entry.tag} <span className="opacity-60">{entry.count}</span>
+                </Button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
       {references.data?.length === 0 ? (
         <Empty>
           No references yet. Use the{" "}
@@ -292,13 +414,17 @@ const ReferencesPanel = ({ handle }: { handle: string }) => {
           </Link>{" "}
           on any page, or add one here.
         </Empty>
-      ) : (
+      ) : null}
+      {shown.length === 0 && all.length > 0 ? (
+        <Empty>Nothing matches. Try other words or another tag.</Empty>
+      ) : null}
+      {shown.length > 0 ? (
         <ul className={listClassName}>
-          {references.data?.map((reference) => (
+          {shown.map((reference) => (
             <ReferenceRow key={reference.id} admin={admin} handle={handle} reference={reference} />
           ))}
         </ul>
-      )}
+      ) : null}
     </Section>
   );
 };

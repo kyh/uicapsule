@@ -5,7 +5,10 @@ import {
   getReference,
   listReferences,
   prepareReference,
+  previewReferenceLink,
   removeReference,
+  searchReferences,
+  updateReference,
 } from "./reference-service.ts";
 
 const authed = os.reference.use(requireSession);
@@ -29,6 +32,16 @@ export const referenceRouter = {
   prepare: anyone.prepare.handler(
     async ({ context, input }) =>
       await prepareReference(context.session?.user ?? null, input, context.headers),
+  ),
+
+  preview: authed.preview.handler(async ({ input }) => await previewReferenceLink(input.url)),
+
+  search: authed.search.handler(
+    async ({ context, input }) => await searchReferences(context.session.user, input),
+  ),
+
+  update: authed.update.handler(
+    async ({ context, input }) => await updateReference(context.session.user, input),
   ),
 
   remove: authed.remove.handler(

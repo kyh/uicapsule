@@ -20,10 +20,12 @@ test("every publishing and reference tool is an account tool", () => {
     "list_references",
     "publish_component",
     "save_reference",
+    "search_references",
     "set_component_visibility",
     "start_publish",
     "start_reference",
     "unpublish_component",
+    "update_reference",
   ]);
 });
 

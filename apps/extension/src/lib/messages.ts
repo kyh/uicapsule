@@ -21,11 +21,13 @@ const encodedSchema = z.object({
 export type Encoded = z.infer<typeof encodedSchema>;
 
 const draftSchema = z.object({
+  author: z.object({ name: z.string(), url: z.string() }).optional(),
   credit: z.object({ name: z.string(), url: z.string() }).optional(),
   description: z.string(),
   name: z.string(),
   links: z.array(z.string()),
   source: referenceSourceSchema,
+  tags: z.array(z.string()),
 });
 
 export type Draft = z.infer<typeof draftSchema>;
@@ -34,6 +36,7 @@ export type Draft = z.infer<typeof draftSchema>;
 export const workerRequestSchema = z.discriminatedUnion("type", [
   z.object({ rect: rectSchema, type: z.literal("capture"), viewport: viewportSchema }),
   z.object({ src: z.string(), type: z.literal("video") }),
+  z.object({ type: z.literal("tile") }),
   z.object({ draft: draftSchema, files: z.array(encodedSchema), type: z.literal("save") }),
   z.object({ type: z.literal("session") }),
 ]);
@@ -46,6 +49,11 @@ export const fileResultSchema = z.discriminatedUnion("ok", [
 ]);
 
 export type FileResult = z.infer<typeof fileResultSchema>;
+
+export const tileResultSchema = z.discriminatedUnion("ok", [
+  z.object({ dataUrl: z.string(), ok: z.literal(true) }),
+  z.object({ ok: z.literal(false), reason: z.string() }),
+]);
 
 /** Who the extension saves for: the account signed in to the service, or where to sign in. */
 export const sessionSchema = z.discriminatedUnion("state", [
@@ -71,7 +79,7 @@ export type SaveResult = z.infer<typeof saveResultSchema>;
 export const overlayMessageSchema = z.discriminatedUnion("type", [
   z.object({
     src: z.string().optional(),
-    tool: z.enum(["media", "region", "visible"]),
+    tool: z.enum(["media", "page", "region", "visible"]),
     type: z.literal("overlay:start"),
   }),
   z.object({ type: z.literal("overlay:toggle") }),

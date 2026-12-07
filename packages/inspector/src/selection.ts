@@ -3,13 +3,18 @@ import type { Rect, Size } from "./geometry.ts";
 
 /**
  * What the picker has selected: an element (its box follows it as the page moves), an area drawn
- * by hand (in document coordinates, so it stays on its content while scrolling), or the whole
- * visible viewport.
+ * by hand (in document coordinates, so it stays on its content while scrolling), the whole visible
+ * viewport, or the whole page top to bottom (hosts that can capture it).
  */
 export type Selection =
   | { element: Element; kind: "element" }
   | { kind: "area"; rect: Rect }
+  | { kind: "page" }
   | { kind: "visible" };
+
+/** Whether a selection covers the whole viewport or more, so it has no handles. */
+export const isWhole = (selection: Selection | null) =>
+  selection?.kind === "visible" || selection?.kind === "page";
 
 const MIN_SIZE = 8;
 

@@ -1,21 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { CreateReferenceInput, PrepareReferenceInput } from "./reference-schema.ts";
+import type { CreateReferenceRequest, PrepareReferenceInput } from "./reference-schema.ts";
 import { saveReference } from "./save-reference.ts";
 
 const ID = "0123456789abcdef";
 
 const fakeApi = () => {
   const calls = {
-    created: new Array<CreateReferenceInput>(),
+    created: new Array<CreateReferenceRequest>(),
     prepared: new Array<PrepareReferenceInput>(),
     puts: new Array<string>(),
   };
 
   const client = {
     reference: {
-      create: async (input: CreateReferenceInput) => {
+      create: async (input: CreateReferenceRequest) => {
         calls.created.push(input);
 
         return await Promise.resolve({

@@ -4,8 +4,10 @@ import {
   McpServer,
   ProtocolError,
   createMcpHandler,
+  isCallToolResult,
   originValidationResponse,
 } from "@modelcontextprotocol/server";
+import type { RegisteredTool } from "@modelcontextprotocol/server";
 import { McpRegistrar, mcp } from "@orpc/mcp";
 import { os } from "@orpc/server";
 import { galleryHtml } from "@repo/mcp-app";
@@ -25,6 +27,7 @@ import {
 import { componentDetail, searchCatalog, serverInstructions } from "#/lib/agent/mcp-catalog.ts";
 import { refuseUnknownArguments } from "#/lib/agent/mcp-arguments.ts";
 import { guideErrors, toolError } from "#/lib/agent/mcp-guidance.ts";
+import { referenceImageContent } from "#/lib/agent/mcp-reference-images.ts";
 import { referenceInstructions } from "#/lib/agent/mcp-references.ts";
 import { publishInstructions } from "#/lib/agent/mcp-publish.ts";
 import {
@@ -194,6 +197,29 @@ const registerGallery = (server: McpServer) => {
   );
 };
 
+const withImages = (tool: RegisteredTool | undefined) => {
+  if (!tool) {
+    return;
+  }
+
+  const run = tool.executor;
+
+  tool.update({
+    callback: async (args, ctx) => {
+      const result = await run(args, ctx);
+
+      if (!isCallToolResult(result) || result.isError === true) {
+        return result;
+      }
+
+      return {
+        ...result,
+        content: [...result.content, ...(await referenceImageContent(result))],
+      };
+    },
+  });
+};
+
 const createServer = async (publisher: Publisher | null) => {
   const server = new McpServer(
     { name: "uicapsule", version: "1.0.0" },
@@ -201,9 +227,12 @@ const createServer = async (publisher: Publisher | null) => {
   );
 
   await registrar.register(server);
-  await new McpRegistrar(accountTools(publisher), {
+
+  const account = await new McpRegistrar(accountTools(publisher), {
     clientInterceptors: [guideErrors, refuseUnknownArguments],
   }).register(server);
+
+  withImages(account.tools.get_reference);
   await registerSkills(server);
   registerGallery(server);
 

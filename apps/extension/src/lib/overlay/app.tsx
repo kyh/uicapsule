@@ -13,6 +13,7 @@ import { useAnnotations } from "@repo/inspector/use-annotations";
 import { useCaptureBar } from "@repo/inspector/use-capture-bar";
 
 import { decodeFile } from "../encoding.ts";
+import { capturePage } from "../page.ts";
 import type { Encoded, OverlayStart, Session } from "../messages.ts";
 import { SaveDialog } from "./save-dialog.tsx";
 import type { FieldErrors, Fields, VideoChip } from "./save-dialog.tsx";
@@ -21,7 +22,7 @@ import {
   captureRect,
   checkSession,
   draftFor,
-  emptyFields,
+  initialFields,
   mediaFor,
   saveDraft,
 } from "./save-flow.ts";
@@ -44,7 +45,7 @@ interface Filing {
 }
 
 type Phase =
-  | { kind: "capturing" }
+  | { kind: "capturing"; page: boolean }
   | { kind: "done" }
   | { kind: "editing" }
   | ({ kind: "dialog" } & Filing);
@@ -62,6 +63,10 @@ const nextFrame = async () => {
 const initialSelection = (start: OverlayStart) => {
   if (start.tool === "visible") {
     return { kind: "visible" } satisfies Selection;
+  }
+
+  if (start.tool === "page") {
+    return { kind: "page" } satisfies Selection;
   }
 
   const element =
@@ -85,14 +90,39 @@ const pickedFrom = (selection: Selection, rect: Picked["rect"]) => {
     } satisfies Picked;
   }
 
-  return { label: selection.kind === "visible" ? "Visible area" : "Area", rect } satisfies Picked;
+  const labels = { area: "Area", page: "Full page", visible: "Visible area" } as const;
+
+  return { label: labels[selection.kind], rect } satisfies Picked;
 };
 
 const shotRect = (selection: Selection, marks: Element | null) => {
+  if (selection.kind === "page") {
+    return { height: document.documentElement.scrollHeight, width: window.innerWidth, x: 0, y: 0 };
+  }
+
   const box = selectionBox(selection);
   const drawn = marks ? marksBox(marks) : null;
 
   return visiblePart(drawn ? unionRect(box, drawn) : box);
+};
+
+const shootRect = async (rect: Picked["rect"]) => {
+  const result = await captureRect(rect);
+
+  return result.ok ? ({ file: result.file, ok: true, rect } as const) : result;
+};
+
+const shootPage = async () => {
+  try {
+    const page = await capturePage(document.querySelector("uicapsule-capture"));
+
+    return { file: page.file, ok: true, rect: page.rect } as const;
+  } catch (error) {
+    return {
+      ok: false,
+      reason: error instanceof Error ? error.message : "Couldn't capture the page.",
+    } as const;
+  }
 };
 
 /**
@@ -109,6 +139,7 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
 
   const capture = useCaptureBar({
     annotations,
+    fullPage: true,
     initialSelection: () => initialSelection(start),
     keys: editing,
     onClose,
@@ -142,12 +173,12 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
     generation.current += 1;
     const run = generation.current;
     flushSync(() => {
-      setPhase({ kind: "capturing" });
+      setPhase({ kind: "capturing", page: target.kind === "page" });
     });
     await nextFrame();
     await nextFrame();
 
-    const result = await captureRect(rect);
+    const result = target.kind === "page" ? await shootPage() : await shootRect(rect);
 
     if (!result.ok) {
       setPhase({ kind: "editing" });
@@ -156,12 +187,12 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
       return;
     }
 
-    const picked = pickedFrom(target, rect);
+    const picked = pickedFrom(target, result.rect);
 
     setPhase({
       busy: null,
       errors: {},
-      initial: emptyFields,
+      initial: initialFields(),
       kind: "dialog",
       picked,
       problem: null,
@@ -294,11 +325,13 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
             labelFor={labelFor}
             {...capture.picker}
           />
-          <AnnotationLayer
-            ref={marks}
-            state={annotations}
-            tool={editing && capture.tool !== "inspect" ? capture.tool : null}
-          />
+          {phase.kind === "capturing" && phase.page ? null : (
+            <AnnotationLayer
+              ref={marks}
+              state={annotations}
+              tool={editing && capture.tool !== "inspect" ? capture.tool : null}
+            />
+          )}
         </>
       )}
       {editing || phase.kind === "capturing" ? (

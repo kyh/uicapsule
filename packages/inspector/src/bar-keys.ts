@@ -4,6 +4,7 @@ import type { AnnotationTool } from "./annotation-layer.tsx";
 export type BarCommand =
   | { kind: "back" }
   | { kind: "inspect" }
+  | { kind: "page" }
   | { kind: "submit" }
   | { kind: "visible" }
   | { kind: "tool"; tool: AnnotationTool | "inspect" | "last-annotate" };
@@ -48,6 +49,10 @@ export const barCommand = (event: {
 
   if (key === "v") {
     return { kind: "visible" } satisfies BarCommand;
+  }
+
+  if (key === "f") {
+    return { kind: "page" } satisfies BarCommand;
   }
 
   if (key === "i") {

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import type { ContractClient } from "../index.ts";
-import type { CreateReferenceInput } from "./reference-schema.ts";
+import type { CreateReferenceRequest } from "./reference-schema.ts";
 
 const uploadErrorSchema = z.object({ error: z.string() });
 
@@ -28,7 +28,7 @@ const upload = async (put: Fetch, url: string, contentType: string, file: File) 
  * name them apart. Throws the API's error, or the upload route's message when a file is refused.
  */
 export const saveReference = async (
-  reference: Omit<CreateReferenceInput, "files" | "id"> & { files: File[] },
+  reference: Omit<CreateReferenceRequest, "files" | "id"> & { files: File[] },
   {
     client,
     fetch: put = fetch,

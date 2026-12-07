@@ -17,8 +17,11 @@ A request comes from one of two places, and the opening message says which:
 - **An issue** labelled `ready` by the owner: a visitor's request from `/request` or the
   extension (filed by the site), or one filed by hand with the template. Always built into a PR
   that closes the issue.
-- **A reference** from an account's References tab: screenshots or recordings, their note, links, and,
-  when it came from a page, its address and the element's selector and HTML. `get-reference` returns
+- **A reference** from an account's References tab: screenshots or recordings, their note, tags, who
+  made the original, links, and, when it came from a page, its address and the element's selector,
+  HTML and `spec` (computed styles of the element and its children, the rules that change it on
+  hover, focus or press, its keyframes, custom properties and fonts): match those values, they are
+  what the page actually rendered. `get-reference` returns
   its `target`:
   - `account`, a user's reference: built into their account, never the repo.
   - `repository`, an admin's reference: built into a PR against the repo, like an issue, but with no

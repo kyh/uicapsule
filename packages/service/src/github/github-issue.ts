@@ -119,7 +119,18 @@ const backticksAround = (text: string, minimum: number) => {
   return "`".repeat(Math.max(minimum, longestRun + 1));
 };
 
-const formatSource = ({ html, selector, url }: NonNullable<IssueRequest["source"]>) => {
+const formatAuthor = (author: IssueRequest["author"]) => {
+  if (!author) {
+    return [];
+  }
+
+  const name = neutralizeMentions(author.name || author.url);
+  const line = author.url ? `[${name}](${neutralizeMentions(author.url)})` : name;
+
+  return ["### Made by", "", line, ""];
+};
+
+const formatSource = ({ html, selector, spec, url }: NonNullable<IssueRequest["source"]>) => {
   const lines = [`- Page: ${neutralizeMentions(url)}`];
 
   if (selector !== undefined && selector !== "") {
@@ -135,6 +146,21 @@ const formatSource = ({ html, selector, url }: NonNullable<IssueRequest["source"
       "",
       `${ticks}html`,
       neutralizeMentions(html),
+      ticks,
+      "",
+      "</details>",
+    );
+  }
+
+  if (spec !== undefined) {
+    const json = JSON.stringify(spec);
+    const ticks = backticksAround(json, 3);
+    lines.push(
+      "",
+      "<details><summary>Element spec (computed styles, state rules, keyframes)</summary>",
+      "",
+      `${ticks}json`,
+      neutralizeMentions(json),
       ticks,
       "",
       "</details>",
@@ -170,6 +196,10 @@ export const buildIssueBody = (request: IssueRequest) => {
     "",
     attachments,
     "",
+    ...formatAuthor(request.author),
+    ...(request.tags.length > 0
+      ? ["### Tags", "", request.tags.map((tag) => `\`${tag}\``).join(" "), ""]
+      : []),
     "### Credit",
     "",
     credit,

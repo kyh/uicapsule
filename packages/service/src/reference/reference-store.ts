@@ -43,6 +43,20 @@ export const findOwnReference = async (userId: string, id: string) => {
 export const listOwnReferences = async (userId: string) =>
   await withBuild().where(eq(reference.userId, userId)).orderBy(desc(reference.createdAt));
 
+export const updateOwnReference = async (
+  userId: string,
+  id: string,
+  values: Partial<Pick<typeof reference.$inferInsert, "author" | "description" | "name" | "tags">>,
+) => {
+  const [row] = await getDb()
+    .update(reference)
+    .set(values)
+    .where(and(eq(reference.userId, userId), eq(reference.id, id)))
+    .returning({ id: reference.id });
+
+  return row;
+};
+
 export const deleteOwnReference = async (userId: string, id: string) => {
   const [row] = await getDb()
     .delete(reference)
