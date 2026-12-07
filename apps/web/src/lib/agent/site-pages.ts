@@ -999,32 +999,33 @@ interface GuideRow {
 
 /** One way to install: where it goes, how, and a listing to open or something to copy. */
 export interface GuideInstall extends GuideStep {
+  /** One line for the aside's list of installs. */
+  blurb: string;
   /** A store listing: a button beside the text, and in the header when featured. */
   link?: { label: string; href: string };
-  /** The header button that copies `code`, when featured without a link. */
+  /** What copying `code` does, on the aside's row and the header's button. */
   copyLabel?: string;
   /** Also a button in the page's header. */
   featured?: boolean;
 }
 
 /**
- * An `/install/<thing>` page: a centered header with a tagline and the featured installs, the
- * feature showcase, then Install, Overview, Permissions and FAQ tabs. Its JSX lays these fields
- * out by hand; `installPage` derives the Markdown blocks from the same fields.
+ * An `/install/<thing>` page laid out like a directory listing: a header with the featured
+ * installs, the feature showcase, then Overview, Install, Permissions and FAQ tabs beside an aside
+ * that keeps every install in reach. Its JSX lays these fields out by hand; `installPage` derives
+ * the Markdown blocks from the same fields.
  */
 export interface InstallGuide extends PageCopy {
   /** The listing's name: the page's `<h1>`. */
   heading: string;
-  /** The header's display line, under the name. */
-  tagline: string;
   icon: "plug" | "puzzle";
   /** The first step of the Install tab, above the picker. */
   installHeading: string;
-  /** Every way to install, as a picker; the featured ones are the header's buttons too. */
+  /** Every way to install: the aside's list and the Install tab's picker. Featured ones are header buttons too. */
   installs: GuideInstall[];
-  /** The line under the header's buttons: what it costs and when it asks you to sign in. */
+  /** The line under the aside's installs: what it costs and when it asks you to sign in. */
   installsNote: string;
-  /** An address to copy, under the header's buttons. */
+  /** An address to copy, in the aside. */
   address?: string;
   /** What comes after any of the installs, numbered on from them. */
   steps: GuideStep[];
@@ -1044,12 +1045,13 @@ export interface InstallGuide extends PageCopy {
 }
 
 export const installSectionHeadings = {
+  aside: "Add it to",
   faq: "FAQ",
   install: "Install",
   links: "More info",
   overview: "Overview",
   permissions: "Permissions",
-  prompts: "Then try it",
+  prompts: "Try it",
   shortcuts: "Shortcuts",
 } as const;
 
@@ -1105,7 +1107,6 @@ const installPage = (guide: InstallGuide) => {
 
   return {
     blocks: [
-      p(guide.tagline),
       ...lead,
       p(guide.installsNote),
       ...guide.overview.map(p),
@@ -1249,10 +1250,12 @@ export const mcpGuide: InstallGuide = {
   installs: [
     siteConfig.listings.claude === undefined
       ? {
+          blurb: "A custom connector, on the web, desktop and mobile.",
           text: `Add a [custom connector](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) under **Settings → Connectors** and paste \`${mcpServerUrl}\`. It works on claude.ai, the desktop app and mobile.`,
           title: "Claude",
         }
       : {
+          blurb: "From Claude's directory, on the web, desktop and mobile.",
           featured: true,
           link: { href: siteConfig.listings.claude, label: "Add to Claude" },
           text: `Add the [UICapsule plugin](${siteConfig.listings.claude}) from Claude's directory, on the web, desktop or mobile. If your plan can't install it, add a [custom connector](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) under **Settings → Connectors** and paste \`${mcpServerUrl}\`.`,
@@ -1262,6 +1265,7 @@ export const mcpGuide: InstallGuide = {
       ? []
       : [
           {
+            blurb: "A plugin that bundles the same skills.",
             featured: true,
             link: { href: siteConfig.listings.chatgpt, label: "Add to ChatGPT" },
             text: `Add the [UICapsule plugin](${siteConfig.listings.chatgpt}) in ChatGPT. It bundles the same skills, since ChatGPT doesn't load skills over MCP.`,
@@ -1269,16 +1273,21 @@ export const mcpGuide: InstallGuide = {
           },
         ]),
     {
+      blurb: "One command, for every project.",
       code: { label: "Terminal", language: "sh", text: mcpClaudeCodeCommand },
+      copyLabel: "Copy command",
       text: "Run this once. It adds the server to Claude Code for every project.",
       title: "Claude Code",
     },
     {
+      blurb: "Cursor, VS Code, Windsurf: a remote server in their config.",
       code: { label: "mcp.json", language: "json", text: mcpConfigJson },
+      copyLabel: "Copy config",
       text: "Cursor, VS Code, Windsurf and other clients take a remote server in their MCP config. The shape varies a little by client; the URL is the part that matters.",
       title: "Cursor and others",
     },
     {
+      blurb: "Paste it in and the agent sets itself up.",
       code: { label: "Prompt", language: "text", text: mcpInstallPrompt },
       copyLabel: "Copy install prompt",
       featured: true,
@@ -1336,7 +1345,6 @@ export const mcpGuide: InstallGuide = {
       title: "Check it worked",
     },
   ],
-  tagline: "Better UI, from the agent you already use.",
   title: "MCP server",
 };
 
@@ -1398,6 +1406,7 @@ export const extensionGuide: InstallGuide = {
   installHeading: "Add it to Chrome",
   installs: [
     {
+      blurb: "Free on the Chrome Web Store, for Edge and Brave too.",
       featured: true,
       link: { href: siteConfig.listings.chromeWebStore, label: "Add to Chrome" },
       text: `Open [UICapsule on the Chrome Web Store](${siteConfig.listings.chromeWebStore}) and choose **Add to Chrome**. It updates itself from there. Edge, Brave and other Chromium browsers install it from there too.`,
@@ -1462,7 +1471,6 @@ export const extensionGuide: InstallGuide = {
       title: "Have it built",
     },
   ],
-  tagline: "See it, save it, have it built.",
   title: "Browser extension",
 };
 

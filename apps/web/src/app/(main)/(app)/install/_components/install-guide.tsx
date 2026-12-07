@@ -17,7 +17,7 @@ import { buildProsePageGraph } from "#/lib/agent/structured-data.ts";
 import { siteConfig } from "#/lib/site-config.ts";
 
 import { Inline } from "../../_components/prose-page.tsx";
-import { InstallButton } from "./hero-action.tsx";
+import { InstallButton, InstallRow } from "./hero-action.tsx";
 
 import type { InstallGuide, PageCopy, ProsePage } from "#/lib/agent/site-pages.ts";
 import type { LucideIcon } from "lucide-react";
@@ -53,45 +53,26 @@ const Section = ({ title, children }: { title: string; children: ReactNode }) =>
   </section>
 );
 
-const Buttons = ({ guide }: { guide: InstallGuide }) => (
-  <div className="flex flex-wrap items-center justify-center gap-2">
-    {guide.installs
-      .filter((install) => install.featured === true)
-      .map((install) => (
-        <InstallButton key={install.title} install={install} />
-      ))}
-  </div>
-);
-
-const Hero = ({ guide }: { guide: InstallGuide }) => {
+const Listing = ({ guide }: { guide: InstallGuide }) => {
   const Icon = icons[guide.icon];
 
   return (
-    <header className="mx-auto flex max-w-3xl flex-col items-center gap-6 text-center lg:pt-6">
-      <div className="bg-muted/40 flex items-center gap-2.5 rounded-full border py-1 pr-4 pl-1">
-        <span className="bg-background flex size-7 items-center justify-center rounded-full border">
-          <Icon aria-hidden="true" className="size-3.5" />
+    <header className="flex flex-col gap-5 lg:flex-row lg:items-center">
+      <div className="flex min-w-0 flex-1 items-center gap-4">
+        <span className="bg-muted/50 flex size-14 shrink-0 items-center justify-center rounded-xl border">
+          <Icon aria-hidden="true" className="size-6" strokeWidth={1.5} />
         </span>
-        <h1 className="text-sm font-medium">{guide.heading}</h1>
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="text-2xl leading-tight font-medium">{guide.heading}</h1>
+          <p className="text-muted-foreground max-w-2xl text-pretty">{guide.description}</p>
+        </div>
       </div>
-      <p className="text-4xl leading-[1.05] font-medium tracking-tight text-balance sm:text-5xl">
-        {guide.tagline}
-      </p>
-      <p className="text-muted-foreground max-w-2xl text-lg text-pretty">{guide.description}</p>
-      <div className="flex flex-col items-center gap-3 pt-2">
-        <Buttons guide={guide} />
-        {guide.address !== undefined && (
-          <div className="bg-muted flex items-center gap-1 rounded-full py-0.5 pr-0.5 pl-4">
-            <code className="text-[0.8125rem]">{guide.address.replace(/^https?:\/\//u, "")}</code>
-            <CopyButton
-              value={guide.address}
-              label="Copy the server URL"
-              size="icon-sm"
-              className="rounded-full"
-            />
-          </div>
-        )}
-        <p className="text-muted-foreground text-sm text-pretty">{guide.installsNote}</p>
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
+        {guide.installs
+          .filter((install) => install.featured === true)
+          .map((install) => (
+            <InstallButton key={install.title} install={install} />
+          ))}
       </div>
     </header>
   );
@@ -256,7 +237,7 @@ const Entries = ({ items }: { items: InstallGuide["permissions"] }) => (
   </dl>
 );
 
-const FootLink = ({ href, children }: { href: string; children: ReactNode }) => {
+const AsideLink = ({ href, children }: { href: string; children: ReactNode }) => {
   const className = "hover:text-foreground underline-offset-4 transition-colors hover:underline";
 
   return href.startsWith("http") ? (
@@ -312,6 +293,42 @@ const Questions = ({ faq }: { faq: InstallGuide["faq"] }) => (
   </div>
 );
 
+const Aside = ({ guide }: { guide: InstallGuide }) => (
+  <aside className="flex flex-col gap-6 text-sm lg:sticky lg:top-24 lg:self-start">
+    <section className="overflow-hidden rounded-xl border">
+      <h2 className="text-muted-foreground border-b px-4 py-2.5">{installSectionHeadings.aside}</h2>
+      <ul className="divide-y">
+        {guide.installs.map((install) => (
+          <li key={install.title}>
+            <InstallRow install={install} />
+          </li>
+        ))}
+      </ul>
+      {guide.address !== undefined && (
+        <div className="bg-muted/30 flex items-center gap-1 border-t py-1.5 pr-1.5 pl-4">
+          <code className="text-foreground min-w-0 flex-1 truncate text-[0.8125rem]">
+            {guide.address}
+          </code>
+          <CopyButton value={guide.address} label="Copy the server URL" size="icon-sm" />
+        </div>
+      )}
+      <p className="text-muted-foreground bg-muted/30 border-t px-4 py-2.5 text-xs text-pretty">
+        {guide.installsNote}
+      </p>
+    </section>
+    <section className="flex flex-col gap-1.5 px-1">
+      <h2 className="text-muted-foreground">{installSectionHeadings.links}</h2>
+      <ul className="flex flex-col gap-1.5">
+        {guide.links.map((link) => (
+          <li key={link.href} className="text-foreground">
+            <AsideLink href={link.href}>{link.label}</AsideLink>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </aside>
+);
+
 export const InstallGuideView = ({
   guide,
   page,
@@ -323,25 +340,22 @@ export const InstallGuideView = ({
 }) => (
   <>
     <JsonLd node={buildProsePageGraph(page)} />
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-16 p-6 select-text sm:p-8 lg:px-12 lg:py-16">
-      <Hero guide={guide} />
-      <section className="flex flex-col gap-6">
-        <h2
-          id={slugifyHeading(guide.featuresHeading)}
-          className="scroll-mt-20 text-center text-2xl font-medium tracking-tight"
-        >
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-10 p-6 select-text sm:p-8 lg:px-12 lg:py-16">
+      <Listing guide={guide} />
+      <section>
+        <h2 id={slugifyHeading(guide.featuresHeading)} className="sr-only">
           {guide.featuresHeading}
         </h2>
         {showcase}
       </section>
-      <Tabs defaultValue="install" className="mx-auto w-full max-w-3xl gap-10">
-        <TabsList className="h-auto w-full justify-start gap-6 rounded-none border-b bg-transparent p-0">
+      <Tabs defaultValue="overview" className="gap-10">
+        <TabsList className="h-auto w-full justify-start gap-4 rounded-none border-b bg-transparent p-0 sm:gap-6">
           <TabsIndicator className="bg-foreground top-auto -bottom-px h-0.5 rounded-none shadow-none" />
-          <TabsTrigger value="install" className={tabClassName}>
-            {installSectionHeadings.install}
-          </TabsTrigger>
           <TabsTrigger value="overview" className={tabClassName}>
             {installSectionHeadings.overview}
+          </TabsTrigger>
+          <TabsTrigger value="install" className={tabClassName}>
+            {installSectionHeadings.install}
           </TabsTrigger>
           <TabsTrigger value="permissions" className={tabClassName}>
             {installSectionHeadings.permissions}
@@ -350,64 +364,56 @@ export const InstallGuideView = ({
             {installSectionHeadings.faq}
           </TabsTrigger>
         </TabsList>
-        <TabsContent value="install" keepMounted className="flex flex-col gap-12">
-          <h2 id={slugifyHeading(installSectionHeadings.install)} className="sr-only">
-            {installSectionHeadings.install}
-          </h2>
-          <Install guide={guide} />
-          {guide.prompts && (
-            <Section title={installSectionHeadings.prompts}>
-              <Prompts prompts={guide.prompts} />
-            </Section>
-          )}
-        </TabsContent>
-        <TabsContent value="overview" keepMounted className="flex flex-col gap-12">
-          <div className="text-foreground flex flex-col gap-4 leading-relaxed text-pretty">
-            {guide.overview.map((paragraph) => (
-              <p key={paragraph}>
-                <Inline text={paragraph} />
-              </p>
-            ))}
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-12">
+          <div className="min-w-0">
+            <TabsContent value="overview" keepMounted className="flex flex-col gap-12">
+              <div className="text-foreground flex flex-col gap-4 leading-relaxed text-pretty">
+                {guide.overview.map((paragraph) => (
+                  <p key={paragraph}>
+                    <Inline text={paragraph} />
+                  </p>
+                ))}
+              </div>
+              {guide.prompts && (
+                <Section title={installSectionHeadings.prompts}>
+                  <Prompts prompts={guide.prompts} />
+                </Section>
+              )}
+              {guide.shortcuts && (
+                <Section title={installSectionHeadings.shortcuts}>
+                  <Shortcuts rows={guide.shortcuts} />
+                </Section>
+              )}
+              {guide.card && (
+                <Section title={guide.card.title}>
+                  <Card card={guide.card} />
+                </Section>
+              )}
+            </TabsContent>
+            <TabsContent value="install" keepMounted>
+              <h2 id={slugifyHeading(installSectionHeadings.install)} className="sr-only">
+                {installSectionHeadings.install}
+              </h2>
+              <Install guide={guide} />
+            </TabsContent>
+            <TabsContent value="permissions" keepMounted className="flex flex-col gap-12">
+              <Section title={installSectionHeadings.permissions}>
+                <Entries items={guide.permissions} />
+              </Section>
+              <Section title={guide.guaranteesHeading}>
+                <Entries items={guide.guarantees} />
+              </Section>
+            </TabsContent>
+            <TabsContent value="faq" keepMounted>
+              <h2 id={slugifyHeading(installSectionHeadings.faq)} className="sr-only">
+                {installSectionHeadings.faq}
+              </h2>
+              <Questions faq={guide.faq} />
+            </TabsContent>
           </div>
-          {guide.shortcuts && (
-            <Section title={installSectionHeadings.shortcuts}>
-              <Shortcuts rows={guide.shortcuts} />
-            </Section>
-          )}
-          {guide.card && (
-            <Section title={guide.card.title}>
-              <Card card={guide.card} />
-            </Section>
-          )}
-        </TabsContent>
-        <TabsContent value="permissions" keepMounted className="flex flex-col gap-12">
-          <Section title={installSectionHeadings.permissions}>
-            <Entries items={guide.permissions} />
-          </Section>
-          <Section title={guide.guaranteesHeading}>
-            <Entries items={guide.guarantees} />
-          </Section>
-        </TabsContent>
-        <TabsContent value="faq" keepMounted>
-          <h2 id={slugifyHeading(installSectionHeadings.faq)} className="sr-only">
-            {installSectionHeadings.faq}
-          </h2>
-          <Questions faq={guide.faq} />
-        </TabsContent>
+          <Aside guide={guide} />
+        </div>
       </Tabs>
-      <footer className="flex flex-col items-center gap-6 border-t pt-16 pb-4 text-center">
-        <p className="max-w-xl text-3xl leading-tight font-medium tracking-tight text-balance">
-          {guide.tagline}
-        </p>
-        <Buttons guide={guide} />
-        <ul className="text-muted-foreground flex flex-wrap justify-center gap-x-5 gap-y-1.5 pt-4 text-sm">
-          {guide.links.map((link) => (
-            <li key={link.href}>
-              <FootLink href={link.href}>{link.label}</FootLink>
-            </li>
-          ))}
-        </ul>
-      </footer>
     </main>
   </>
 );

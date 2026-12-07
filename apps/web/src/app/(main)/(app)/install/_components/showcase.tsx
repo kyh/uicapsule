@@ -41,41 +41,8 @@ export const Showcase = ({ features }: { features: GuideFeature[] }) => {
   const { Scene, length } = scenes[active.demo];
 
   return (
-    <div className="flex flex-col items-center gap-6">
-      <div className="flex flex-wrap justify-center gap-2">
-        {features.map((feature, index) => {
-          const current = index === state.active;
-
-          return (
-            <button
-              key={feature.title}
-              type="button"
-              aria-pressed={current}
-              className={cn(
-                "focus-visible:ring-ring/50 relative overflow-hidden rounded-full px-4 py-2 text-sm font-medium transition-colors outline-none focus-visible:ring-3",
-                current
-                  ? "bg-foreground text-background"
-                  : "bg-muted text-muted-foreground hover:text-foreground",
-              )}
-              onClick={() => {
-                dispatch({ index, type: "picked" });
-              }}
-            >
-              {current && playing ? (
-                <motion.span
-                  key={`${state.run}-${state.lap}`}
-                  className="bg-background/20 absolute inset-0 origin-left"
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{ duration: length / 1000, ease: "linear" }}
-                />
-              ) : null}
-              <span className="relative">{feature.title}</span>
-            </button>
-          );
-        })}
-      </div>
-      <div ref={outerRef} className="w-full max-w-4xl">
+    <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-12">
+      <div ref={outerRef}>
         <Scene
           key={state.run}
           playing={playing}
@@ -84,35 +51,65 @@ export const Showcase = ({ features }: { features: GuideFeature[] }) => {
           }}
         />
       </div>
-      <div className="grid w-full max-w-2xl">
+      <div className="flex flex-col">
         {features.map((feature, index) => {
           const current = index === state.active;
 
           return (
-            <div
+            <button
               key={feature.title}
-              aria-hidden={!current}
-              className={cn(
-                "col-start-1 row-start-1 flex flex-col items-center gap-3 text-center transition-opacity duration-300",
-                current ? "opacity-100" : "invisible opacity-0",
-              )}
+              type="button"
+              aria-pressed={current}
+              className="group focus-visible:ring-ring/50 relative flex flex-col border-l py-3 pl-5 text-left outline-none focus-visible:ring-3"
+              onClick={() => {
+                dispatch({ index, type: "picked" });
+              }}
             >
-              <p className="text-muted-foreground leading-relaxed text-pretty">{feature.text}</p>
-              <div className="flex flex-wrap justify-center gap-1.5">
-                {feature.names.map((name) => {
-                  const Chip = IDENTIFIER.test(name) ? "code" : "span";
+              {current ? (
+                <motion.span
+                  key={playing ? `${state.run}-${state.lap}` : "still"}
+                  className="bg-foreground absolute inset-y-0 -left-px w-px origin-top"
+                  initial={{ scaleY: playing ? 0 : 1 }}
+                  animate={{ scaleY: 1 }}
+                  transition={{ duration: playing ? length / 1000 : 0, ease: "linear" }}
+                />
+              ) : null}
+              <span
+                className={cn(
+                  "font-medium transition-colors",
+                  current ? "text-foreground" : "text-muted-foreground group-hover:text-foreground",
+                )}
+              >
+                {feature.title}
+              </span>
+              <span
+                aria-hidden={!current}
+                className={cn(
+                  "grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]",
+                  current ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+                )}
+              >
+                <span className="flex min-h-0 flex-col gap-3 overflow-hidden">
+                  <span className="text-muted-foreground pt-2 text-sm leading-relaxed text-pretty">
+                    {feature.text}
+                  </span>
+                  <span className="flex flex-wrap gap-1.5 pb-1">
+                    {feature.names.map((name) => {
+                      const Chip = IDENTIFIER.test(name) ? "code" : "span";
 
-                  return (
-                    <Chip
-                      key={name}
-                      className="bg-muted text-foreground rounded px-1.5 py-0.5 text-xs"
-                    >
-                      {name}
-                    </Chip>
-                  );
-                })}
-              </div>
-            </div>
+                      return (
+                        <Chip
+                          key={name}
+                          className="bg-muted text-foreground rounded px-1.5 py-0.5 text-xs"
+                        >
+                          {name}
+                        </Chip>
+                      );
+                    })}
+                  </span>
+                </span>
+              </span>
+            </button>
           );
         })}
       </div>
