@@ -38,7 +38,7 @@ interface ProfileScene extends Pointer {
 }
 
 const LENGTH = 17_400;
-const PAGE_WIDTH = 960;
+const PAGE_WIDTH = 800;
 const PAGE_SCALE = STAGE_WIDTH / PAGE_WIDTH;
 const NAME = "Springy mini player";
 const PATH = "/u/kai/springy-mini-player";
@@ -89,7 +89,7 @@ const buildLabels = {
 } satisfies Record<ProfileScene["build"], string>;
 
 const SiteHeader = () => (
-  <div className="bg-background grid h-16 w-full grid-cols-[1fr_auto_1fr] items-center gap-2 border-b px-4">
+  <div className="bg-background relative z-10 grid h-16 w-full grid-cols-[1fr_auto_1fr] items-center gap-2 border-b px-4">
     <div className="flex items-center justify-start">
       <Logo />
     </div>
@@ -289,14 +289,14 @@ const ComponentPage = ({ live }: { live: boolean }) => (
       </ul>
     </div>
     <div className="bg-background aspect-video w-full overflow-hidden rounded-lg border">
-      <div className="relative size-full">
+      <div className="relative size-full bg-white">
         <PlayerCard
           live={live}
           style={{
             height: CARD.height,
             left: "50%",
-            scale: 1.3,
-            top: 84,
+            scale: 1.15,
+            top: 30,
             translate: "-50% 0",
             width: CARD.width,
           }}
@@ -331,7 +331,9 @@ const ProfileBuildScene = ({ onLoop, playing }: SceneProps) => {
               transition={{ duration: 0.18, ease: EASE_OUT }}
             >
               {scene.page === "profile" ? (
-                <Profile scene={scene} />
+                <div className="-mt-20">
+                  <Profile scene={scene} />
+                </div>
               ) : (
                 <ComponentPage live={playing} />
               )}

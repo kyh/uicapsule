@@ -110,6 +110,9 @@ const Transcript = ({
     <div
       ref={setViewport}
       className="absolute inset-x-6 top-[54px] bottom-2 overflow-hidden font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[13px] leading-[21px] text-zinc-300"
+      style={{
+        maskImage: offset < 0 ? "linear-gradient(to bottom, transparent, black 28px)" : undefined,
+      }}
     >
       <div
         ref={setContent}
@@ -224,7 +227,7 @@ const buildLines: Line[] = [
     runMs: 1100,
   },
   {
-    args: '"springy-mini-player"',
+    args: 'slug: "springy-mini-player"',
     kind: "call",
     mcp: true,
     name: mcpTool.startPublish,
@@ -239,7 +242,7 @@ const buildLines: Line[] = [
     runMs: 900,
   },
   {
-    args: "3 files",
+    args: "files: 3",
     kind: "call",
     mcp: true,
     name: mcpTool.uploads,
@@ -254,16 +257,16 @@ const buildLines: Line[] = [
     runMs: 900,
   },
   {
-    args: '"springy-mini-player"',
+    args: 'slug: "springy-mini-player", referenceId: "8c1f…", …',
     kind: "call",
     mcp: true,
     name: mcpTool.publish,
-    result: "Live at a keyed preview link, private",
+    result: "Live at /preview-frame/u/kai/springy-mini-player?key=…, private",
     runMs: 700,
   },
   {
     kind: "answer",
-    text: "Published, and the reference is marked built. It's private until you make it public.",
+    text: "Published, and the reference is marked built. It's private: the keyed link above opens it.",
   },
 ];
 
@@ -289,9 +292,9 @@ const skillLines: Line[] = [
       <Diff
         lines={[
           { sign: "-", text: "transition: all 400ms ease-in-out;" },
-          { sign: "+", text: "transition: translate 250ms cubic-bezier(0.32, 0.72, 0, 1);" },
+          { sign: "+", text: "transition: translate 300ms cubic-bezier(0.2, 0, 0, 1);" },
           { sign: "-", text: "initial={{ opacity: 0, scale: 0 }}" },
-          { sign: "+", text: "initial={{ opacity: 0, scale: 0.96 }}" },
+          { sign: "+", text: "initial={{ opacity: 0, scale: 0.98 }}" },
         ]}
       />
     ),
@@ -302,7 +305,7 @@ const skillLines: Line[] = [
   },
   {
     kind: "answer",
-    text: "Fixed 2 issues: the sheet eased in both directions, and its content scaled up from nothing.",
+    text: "Fixed 2 issues: the sheet transitioned every property, and its content scaled up from nothing.",
   },
 ];
 

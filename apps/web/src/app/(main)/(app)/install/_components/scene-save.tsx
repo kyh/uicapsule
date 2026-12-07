@@ -219,7 +219,7 @@ const Arrow = ({ instant, state }: { instant: boolean; state: SaveState["arrow"]
 };
 
 const fieldClassName =
-  "flex items-center rounded-[10px] border border-transparent bg-(--uic-bg-2) px-3 py-[9px] text-sm leading-5";
+  "flex min-h-10 items-center rounded-[10px] border border-transparent bg-(--uic-bg-2) px-3 py-[9px] text-sm leading-5";
 
 const Field = ({
   children,
@@ -382,7 +382,7 @@ const Note = ({ instant, state }: { instant: boolean; state: SaveState["note"] }
     return null;
   }
 
-  const at = { left: NOTE.x, top: NOTE.y };
+  const at = { left: NOTE.x, minHeight: 24, top: NOTE.y };
 
   if (state === "empty") {
     return (
@@ -411,7 +411,7 @@ const Overlay = ({ instant, scene }: { instant: boolean; scene: SaveState }) => 
     >
       {scene.bar ? (
         <div
-          className="uic-surface"
+          className="uic-surface uic-chrome"
           data-active={capturing ? "" : undefined}
           data-dim={capturing && !scene.picked ? "" : undefined}
           data-hovering={scene.hover === "none" ? undefined : ""}
