@@ -82,8 +82,7 @@ export const ConsentForm = () => {
       title={`Allow ${clientName ?? "this app"} to use your account?`}
       lead={
         <>
-          <span className="text-foreground font-medium">{clientName ?? "An app"}</span> is asking to
-          act for {handle ?? "you"} over MCP.
+          {clientName ?? "It"} will act for {handle ?? "you"} over MCP.
         </>
       }
       footer={

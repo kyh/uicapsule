@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 
-import { Footer } from "#/components/footer.tsx";
-import { Header } from "#/components/header.tsx";
-import { SiteFrame } from "#/components/site-frame.tsx";
+import { AuthShowcase } from "./_components/auth-showcase.tsx";
 
 export const metadata: Metadata = {
   description: "Sign in to UICapsule.",
@@ -10,15 +8,14 @@ export const metadata: Metadata = {
   title: "Authentication",
 };
 
-/** The same frame, header and footer as the rest of the app, with the page centred in what's left. */
+/** A split screen: the form on one half, wireframes of gallery components on the other. */
 const Layout = (props: LayoutProps<"/">) => (
-  <SiteFrame>
-    <Header className="bg-background sticky top-0 z-10 border-b" />
-    <main className="flex min-h-[calc(100dvh-(--spacing(32)))] items-center justify-center p-6 select-text sm:p-8 lg:py-16">
+  <div className="grid min-h-dvh lg:grid-cols-2">
+    <main className="flex justify-center px-6 pt-16 pb-10 select-text sm:items-center sm:py-10">
       {props.children}
     </main>
-    <Footer />
-  </SiteFrame>
+    <AuthShowcase />
+  </div>
 );
 
 export default Layout;

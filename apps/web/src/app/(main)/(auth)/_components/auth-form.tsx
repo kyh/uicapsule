@@ -301,7 +301,7 @@ export const AuthFlow = ({
 
   return (
     <AuthPanel
-      title="Check your email"
+      title={title}
       lead={
         <>
           We sent a {CODE_LENGTH}-digit code to{" "}

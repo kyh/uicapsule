@@ -30,12 +30,7 @@ const codeOf = (value: string | string[] | undefined) => {
 const ErrorPanel = ({ code }: { code: string | undefined }) => (
   <AuthPanel
     title="Sign-in didn't go through"
-    lead={
-      <>
-        <span className="text-foreground font-medium">Sign-in didn&apos;t go through.</span>{" "}
-        {(code === undefined ? undefined : messages.get(code.toLowerCase())) ?? fallback}
-      </>
-    }
+    lead={(code === undefined ? undefined : messages.get(code.toLowerCase())) ?? fallback}
     footer={
       <>
         If you came from an agent or app, start the sign-in again from there. Still stuck?{" "}
