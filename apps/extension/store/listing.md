@@ -7,7 +7,7 @@ Item ID: `gnmicdmjhhjjpfjmfliegaeondebgick`. Every field the dashboard asks for,
 - [x] Vercel production: `EXTENSION_ORIGINS=chrome-extension://gnmicdmjhhjjpfjmfliegaeondebgick,chrome-extension://gndnanbepebpjjifhogmdlabbpddfgml`. Check: a POST to `/api/orpc` with that Origin answers 4xx other than 403, any other extension 403.
 - [ ] 0.4.0 is the first store build that reaches production: 0.3.0 was built in a custom mode, so it defaults its service to `http://localhost:3000`, and it calls `idea.*`, which production no longer serves. 0.4.0 calls `reference.*`, so it needs the renamed tables and the `author`, `spec` and `tags` columns on production Turso (`pnpm db:push-remote --hints '<json>'`) before it ships. Checked 2026-12-06: /privacy has the full page, styles, tags and author copy; the schema was not pushed yet (`/u/<username>` fails on `content_component.reference_id`).
 - [ ] Package tab: upload `apps/extension/.output/repoextension-0.4.0-chrome.zip` (`pnpm -F @repo/extension zip`; the version comes from `package.json`).
-- [ ] Store listing tab: paste the description below and re-shoot `screenshot-1-snap.png`, `screenshot-2-annotate.png` (the bar gained Full page) and `screenshot-3-describe.png` (the dialog gained Made by, Their link and Tags), then upload them in order.
+- [ ] Store listing tab: paste the description below. The screenshots can wait for a later release: 1 and 2 predate the bar's Full page button and 3 the dialog's Made by, Their link and Tags fields.
 - [ ] Privacy practices tab: paste the 0.4.0 answers below; single purpose, activeTab, contextMenus and Website content changed. No new permission.
 - [ ] Account tab: verify the contact email, fill in the trader declaration, and pay the one-time fee if you haven't.
 
