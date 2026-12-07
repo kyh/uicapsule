@@ -62,7 +62,7 @@ export const DemoStage = ({
   className?: string;
   height: number;
   label: string;
-  outerRef: (element: HTMLDivElement | null) => void;
+  outerRef?: (element: HTMLDivElement | null) => void;
   width: number;
 }) => {
   const [outer, setOuter] = useState<HTMLDivElement | null>(null);
@@ -93,9 +93,9 @@ export const DemoStage = ({
       <div
         ref={(element) => {
           setOuter(element);
-          outerRef(element);
+          outerRef?.(element);
         }}
-        className="relative w-full"
+        className="relative w-full overflow-clip"
         style={{ aspectRatio: `${width} / ${height}` }}
       >
         <div

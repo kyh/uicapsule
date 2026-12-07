@@ -47,10 +47,7 @@ export const Inline = ({ text }: { text: string }) =>
 
     if (token.kind === "code") {
       return (
-        <code
-          key={index}
-          className="bg-muted text-foreground rounded px-1 py-0.5 font-mono text-xs"
-        >
+        <code key={index} className="bg-muted text-foreground rounded px-1 py-0.5 text-xs">
           {token.text}
         </code>
       );

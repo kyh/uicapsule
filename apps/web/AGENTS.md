@@ -278,7 +278,19 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   `/install/extension`, `/contact`, `/privacy` and `/terms`; the JSX page and the Markdown
   representation both render from it. The `/install/*` pages are `InstallGuide`s
   (`mcpGuide`, `extensionGuide`): `install/_components/install-guide.tsx` lays the fields out by
-  hand and `installPage` derives the Markdown blocks from the same fields.
+  hand as a directory listing: a header with the installs (one button, or a menu that opens on
+  hover or tap when there are several), the showcase,
+  then Overview, Install, Permissions and FAQ tabs beside an aside listing every install. An
+  install is one `GuideInstall` (a client, how, and a listing or something to copy); the header,
+  the aside and the Install tab's picker all read `installs`. `installPage` derives the Markdown
+  blocks from the same fields.
+- **MCP tool names come from `lib/agent/mcp-tools.ts`.** Page copy and the install demos read
+  `MCP_TOOLS` and `mcpTool`; `account-tools.test.ts` and `check:agent-endpoints` fail when the
+  server lists a tool the index doesn't name. Rename a tool there, not in the copy.
+- **Install showcases imitate the real UI.** Each `GuideFeature` names a `demo`, and
+  `install/_components/showcase.tsx` plays the matching `scene-*.tsx`. A scene uses the real
+  `@repo/ui` and `@repo/inspector` parts and the classes of the screen it shows, with copy and
+  steps that exist in the product: change the product screen, change its scene.
   Never edit the copy in only one of the two. Copy carries `**bold**`, `` `code` `` and
   `[label](href)` inline markup, read by the one tokenizer in `inline-markup.ts`.
 - **The Privacy Policy and Terms of Use follow General Legal's templates**, adapted so every

@@ -4,6 +4,8 @@ import { McpServer, createMcpHandler } from "@modelcontextprotocol/server";
 import { McpRegistrar } from "@orpc/mcp";
 import { z } from "zod";
 
+import { MCP_GALLERY_TOOLS, MCP_TOOLS } from "#/lib/agent/mcp-tools.ts";
+
 import { accountTools, callsAccountTool } from "./account-tools.ts";
 
 type JsonRpc = { method: string; params?: { name: string } } | JsonRpc[];
@@ -13,23 +15,16 @@ const post = (body: JsonRpc) =>
 
 const call = (name: string) => ({ id: 1, jsonrpc: "2.0", method: "tools/call", params: { name } });
 
-test("every publishing and reference tool is an account tool", () => {
-  assert.deepEqual(Object.keys(accountTools(null)).toSorted(), [
-    "build_reference",
-    "delete_reference",
-    "get_reference",
-    "get_upload_urls",
-    "list_my_components",
-    "list_references",
-    "publish_component",
-    "save_reference",
-    "search_references",
-    "set_component_visibility",
-    "start_publish",
-    "start_reference",
-    "unpublish_component",
-    "update_reference",
-  ]);
+const gallery = new Set<string>(MCP_GALLERY_TOOLS);
+
+const accountOnly = (names: readonly string[]) =>
+  names.filter((name) => !gallery.has(name)).toSorted();
+
+test("the account tools are the ones the tool index names beyond the gallery's two", () => {
+  assert.deepEqual(
+    Object.keys(accountTools(null)).toSorted(),
+    accountOnly(Object.values(MCP_TOOLS).flat()),
+  );
 });
 
 test("a call to an account tool, alone or in a batch, asks for a token", async () => {
@@ -98,6 +93,19 @@ test("every account tool states whether it reads, destroys and reaches outside",
   for (const { annotations, name } of tools) {
     assert.equal(statedHints.safeParse(annotations).success, true, `${name} leaves a hint unset`);
   }
+});
+
+test("the tool index groups the account tools by whether they only read", async () => {
+  const tools = await listTools();
+
+  const reading = (readOnly: boolean) =>
+    tools
+      .filter(({ annotations }) => statedHints.parse(annotations).readOnlyHint === readOnly)
+      .map(({ name }) => name)
+      .toSorted();
+
+  assert.deepEqual(reading(true), accountOnly([...MCP_TOOLS.interactive, ...MCP_TOOLS.readOnly]));
+  assert.deepEqual(reading(false), accountOnly(MCP_TOOLS.write));
 });
 
 test("the tools that overwrite, delete or revoke say so, and so do the ones that reach the public web", async () => {
