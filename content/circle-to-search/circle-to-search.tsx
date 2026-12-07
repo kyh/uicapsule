@@ -1,8 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useReducer, useRef } from "react";
+import type { ComponentProps } from "react";
 import { Search, Sparkles, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { cn } from "cn";
 
 import type { ClayTone } from "./phone-frame";
 import { PhoneFrame } from "./phone-frame";
@@ -195,9 +197,10 @@ const SearchToggle = ({ accent, active, light, onToggle }: SearchToggleProps) =>
     aria-pressed={active}
     onClick={onToggle}
     whileTap={{ scale: 0.9 }}
-    className={`flex items-center gap-2 rounded-full px-4 py-2 text-[12px] font-medium backdrop-blur-md transition-colors ${
-      active ? "" : "bg-white/10 text-white/70 ring-1 ring-white/15"
-    }`}
+    className={cn(
+      "flex items-center gap-2 rounded-full px-4 py-2 text-[12px] font-medium backdrop-blur-md transition-colors",
+      active ? "" : "bg-white/10 text-white/70 ring-1 ring-white/15",
+    )}
     style={
       active
         ? {
@@ -213,6 +216,44 @@ const SearchToggle = ({ accent, active, light, onToggle }: SearchToggleProps) =>
   </motion.button>
 );
 
+interface SearchState {
+  searchMode: boolean;
+  points: Point[];
+  match: Item | null;
+}
+
+type SearchAction =
+  | { type: "enter" }
+  | { type: "reset" }
+  | { type: "stroke"; points: Point[] }
+  | { type: "match"; item: Item };
+
+const INITIAL_SEARCH: SearchState = { match: null, points: [], searchMode: false };
+
+const searchReducer = (state: SearchState, action: SearchAction) => {
+  switch (action.type) {
+    case "enter": {
+      return { ...state, searchMode: true } satisfies SearchState;
+    }
+
+    case "reset": {
+      return INITIAL_SEARCH;
+    }
+
+    case "stroke": {
+      return { ...state, points: action.points } satisfies SearchState;
+    }
+
+    case "match": {
+      return { ...state, match: action.item } satisfies SearchState;
+    }
+
+    default: {
+      return state;
+    }
+  }
+};
+
 export const CircleToSearch = ({
   accent = "#7c86ff",
   dim = 0.35,
@@ -225,11 +266,11 @@ export const CircleToSearch = ({
   title = "Autumn lookbook",
   subtitle = "Editorial · 12 pieces",
   hint = "Circle anything",
-}: CircleToSearchProps) => {
+  className,
+  ...props
+}: CircleToSearchProps & Omit<ComponentProps<"div">, keyof CircleToSearchProps>) => {
   const light = tint(accent, 60);
-  const [searchMode, setSearchMode] = useState(false);
-  const [points, setPoints] = useState<Point[]>([]);
-  const [match, setMatch] = useState<Item | null>(null);
+  const [{ searchMode, points, match }, dispatch] = useReducer(searchReducer, INITIAL_SEARCH);
   const drawingRef = useRef(false);
   const pointsRef = useRef<Point[]>([]);
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -258,7 +299,7 @@ export const CircleToSearch = ({
 
     if (drawn.length < 8) {
       pointsRef.current = [];
-      setPoints([]);
+      dispatch({ points: [], type: "stroke" });
 
       return;
     }
@@ -282,21 +323,25 @@ export const CircleToSearch = ({
       }
 
       if (cx >= topLeft.x && cx <= bottomRight.x && cy >= topLeft.y && cy <= bottomRight.y) {
-        setMatch(item);
+        dispatch({ item, type: "match" });
         break;
       }
     }
   };
 
   const reset = () => {
-    setSearchMode(false);
     pointsRef.current = [];
-    setPoints([]);
-    setMatch(null);
+    dispatch({ type: "reset" });
   };
 
   return (
-    <PhoneFrame tone={tone} className="bg-[#130f19]">
+    <PhoneFrame
+      tone={tone}
+      screenClassName="bg-[#130f19]"
+      data-slot="circle-to-search"
+      className={className}
+      {...props}
+    >
       <div ref={stageRef} className="absolute inset-0">
         <div className="px-5 pt-[60px]">
           <p className="min-h-[30px] text-[20px] font-bold text-white">{title}</p>
@@ -353,7 +398,7 @@ export const CircleToSearch = ({
 
               if (point) {
                 pointsRef.current = [point];
-                setPoints([point]);
+                dispatch({ points: [point], type: "stroke" });
               }
             }}
             onPointerMove={(event) => {
@@ -365,7 +410,7 @@ export const CircleToSearch = ({
 
               if (point) {
                 pointsRef.current = [...pointsRef.current, point];
-                setPoints(pointsRef.current);
+                dispatch({ points: pointsRef.current, type: "stroke" });
               }
             }}
             onPointerUp={finishDraw}
@@ -397,7 +442,7 @@ export const CircleToSearch = ({
               if (searchMode) {
                 reset();
               } else {
-                setSearchMode(true);
+                dispatch({ type: "enter" });
               }
             }}
           />

@@ -4,6 +4,7 @@ import type { ComponentProps, FC, ReactNode, Ref } from "react";
 import { useEffect, useRef } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Bookmark, ChevronLeft, ChevronRight, Heart, X } from "lucide-react";
+import { cn } from "cn";
 
 import type { Photo } from "./photos";
 
@@ -32,7 +33,7 @@ const IconButton: FC<IconButtonProps> = ({ onClick, label, size, pressed, ref, c
       e.stopPropagation();
       onClick();
     }}
-    className={`${ICON_BTN} ${size === "sm" ? "size-8" : "size-9"}`}
+    className={cn(ICON_BTN, size === "sm" ? "size-8" : "size-9")}
     aria-label={label}
     aria-pressed={pressed}
   >
@@ -208,7 +209,7 @@ export const FeaturedCard: FC<FeaturedCardProps> = ({
   return (
     <div
       ref={cardRef}
-      className={`pointer-events-auto absolute${expanded ? "" : " cursor-pointer"}`}
+      className={cn("pointer-events-auto absolute", expanded ? "" : " cursor-pointer")}
       style={{
         height: frameH,
         transform: "translate(-50%, -50%)",

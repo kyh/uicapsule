@@ -1,0 +1,13 @@
+{
+  "name": "Rubber Hose UI",
+  "description": "Ordinary controls as a 1930s rubber-hose cartoon: every control is a character with noodle limbs, white gloves and painted sound effects",
+  "addedAt": "2026-12-07",
+  "tags": ["controls", "silly"],
+  "defaultSize": "full",
+  "inspiredBy": [
+    {
+      "label": "Rubber Hose UI by Justin Finkelman",
+      "url": "https://github.com/finktheartist/rubber-hose-ui"
+    }
+  ]
+}

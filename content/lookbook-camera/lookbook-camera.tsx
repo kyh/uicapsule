@@ -3,6 +3,8 @@
 import { gsap } from "gsap";
 import { X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { ComponentProps } from "react";
+import { cn } from "cn";
 
 import type { Pos } from "./lookbook-data";
 import { DetailPanel, NARROW_BREAKPOINT, usesSideLayout } from "./detail-panel";
@@ -253,8 +255,39 @@ const resolveProps = ({
   } satisfies Tuning,
 });
 
-export const LookbookCamera = (props: LookbookCameraProps) => {
-  const { background, foreground, hint, mutedForeground, tuning } = resolveProps(props);
+export const LookbookCamera = ({
+  background: backgroundProp,
+  foreground: foregroundProp,
+  mutedForeground: mutedForegroundProp,
+  driftSpeed: driftSpeedProp,
+  parallaxStrength: parallaxStrengthProp,
+  parallaxRange: parallaxRangeProp,
+  inertiaFriction: inertiaFrictionProp,
+  wheelSensitivity: wheelSensitivityProp,
+  maxZoom: maxZoomProp,
+  dimOpacity: dimOpacityProp,
+  maxTilt: maxTiltProp,
+  entranceStagger: entranceStaggerProp,
+  hint: hintProp,
+  className,
+  style,
+  ...props
+}: LookbookCameraProps & Omit<ComponentProps<"section">, keyof LookbookCameraProps | "ref">) => {
+  const { background, foreground, hint, mutedForeground, tuning } = resolveProps({
+    background: backgroundProp,
+    foreground: foregroundProp,
+    mutedForeground: mutedForegroundProp,
+    driftSpeed: driftSpeedProp,
+    parallaxStrength: parallaxStrengthProp,
+    parallaxRange: parallaxRangeProp,
+    inertiaFriction: inertiaFrictionProp,
+    wheelSensitivity: wheelSensitivityProp,
+    maxZoom: maxZoomProp,
+    dimOpacity: dimOpacityProp,
+    maxTilt: maxTiltProp,
+    entranceStagger: entranceStaggerProp,
+    hint: hintProp,
+  });
 
   const { dimOpacity, maxTilt } = tuning;
   const tuningRef = useRef<Tuning>(tuning);
@@ -1230,11 +1263,16 @@ export const LookbookCamera = (props: LookbookCameraProps) => {
 
   return (
     <section
-      ref={containerRef}
+      data-slot="lookbook-camera"
       data-lookbook-root
       aria-label="Interactive lookbook canvas"
-      className="bg-background text-foreground relative size-full overflow-hidden select-none"
-      style={{ cursor: "grab", touchAction: "none" }}
+      className={cn(
+        "bg-background text-foreground relative size-full overflow-hidden select-none",
+        className,
+      )}
+      style={{ cursor: "grab", touchAction: "none", ...style }}
+      {...props}
+      ref={containerRef}
     >
       <style>{`
         [data-lookbook-root]{

@@ -15,6 +15,7 @@
     "@loremllm/transport": "^0.7.1",
     "@tanstack/react-table": "^9.3.1",
     "@tanstack/react-virtual": "^3.14.31",
+    "class-variance-authority": "^0.7.1",
     "cn": "catalog:",
     "lucide-react": "catalog:",
     "react": "catalog:",

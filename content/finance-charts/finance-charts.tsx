@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { ComponentProps } from "react";
+import { cn } from "cn";
 
 import { CHARTS } from "./charts";
 import { ChartCell } from "./lib/kit";
@@ -14,13 +16,7 @@ const YIELD_MS = 3000;
  * its chart only once it scrolls into view, so the wall reads as a stream of
  * entrances; the wall drifts on its own and yields to any hover or scroll.
  */
-export const FinanceCharts = ({
-  autoScroll = true,
-  background = "#f3f4f7",
-  columnWidth = 340,
-  gap = 16,
-  speed = 42,
-}: {
+interface FinanceChartsProps {
   autoScroll?: boolean;
   /** Wall backdrop behind the cards. */
   background?: string;
@@ -30,7 +26,18 @@ export const FinanceCharts = ({
   gap?: number;
   /** Auto-scroll drift in px per second. */
   speed?: number;
-}) => {
+}
+
+export const FinanceCharts = ({
+  autoScroll = true,
+  background = "#f3f4f7",
+  columnWidth = 340,
+  gap = 16,
+  speed = 42,
+  className,
+  style,
+  ...props
+}: FinanceChartsProps & Omit<ComponentProps<"div">, keyof FinanceChartsProps | "ref">) => {
   const scroller = useRef<HTMLDivElement>(null);
   const hovered = useRef(false);
   const holdUntil = useRef(0);
@@ -82,6 +89,13 @@ export const FinanceCharts = ({
 
   return (
     <div
+      data-slot="finance-charts"
+      className={cn(
+        "size-full overflow-y-auto [font-family:Inter,ui-sans-serif,system-ui,sans-serif] [scrollbar-width:none]",
+        className,
+      )}
+      style={{ background, ...style }}
+      {...props}
       ref={scroller}
       onPointerMove={(e) => {
         if (e.pointerType === "mouse") {
@@ -97,8 +111,6 @@ export const FinanceCharts = ({
       }}
       onPointerUp={release}
       onPointerCancel={release}
-      style={{ background }}
-      className="size-full overflow-y-auto [font-family:Inter,ui-sans-serif,system-ui,sans-serif] [scrollbar-width:none]"
     >
       <div className="mx-auto max-w-[1680px] px-4 py-6" style={{ columnGap: gap, columnWidth }}>
         {CHARTS.map(({ id, Chart }) => (

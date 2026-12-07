@@ -15,6 +15,7 @@ import {
   Video,
 } from "lucide-react";
 import { motion } from "motion/react";
+import { cn } from "cn";
 
 export type ExpandedWidgetView = "music" | "call" | "memo" | "recording" | "incoming" | "flight";
 
@@ -43,7 +44,7 @@ const SUBTITLE_CLASS = "truncate text-xs leading-4 tracking-[-0.12px]";
 const WIDGET_SHELL_CLASS = "flex w-[376px] max-w-[calc(100vw-40px)] p-6 text-white";
 
 const WidgetShell = ({ children, layout }: { children: ReactNode; layout: string }) => (
-  <div className={`${WIDGET_SHELL_CLASS} ${layout}`} style={{ backgroundColor: ISLAND_BG }}>
+  <div className={cn(WIDGET_SHELL_CLASS, layout)} style={{ backgroundColor: ISLAND_BG }}>
     {children}
   </div>
 );
@@ -228,7 +229,7 @@ const VoiceMemoExpanded = () => (
 
 const ScreenRecordingExpanded = () => (
   <WidgetShell layout="items-center gap-3 rounded-full">
-    <span className={`flex-1 ${TITLE_CLASS}`}>Screen Recording</span>
+    <span className={cn("flex-1", TITLE_CLASS)}>Screen Recording</span>
     <div className="flex shrink-0 items-center gap-1">
       <motion.span
         aria-hidden
@@ -249,7 +250,7 @@ const IncomingCallExpanded = ({ copy }: WidgetProps) => (
   <WidgetShell layout="items-center gap-2 rounded-full">
     <Avatar />
     <div className="min-w-0 flex-1">
-      <p className={`${TITLE_CLASS} font-semibold`}>{copy.callerName}</p>
+      <p className={cn(TITLE_CLASS, "font-semibold")}>{copy.callerName}</p>
       <p className={SUBTITLE_CLASS} style={{ color: TEXT_MUTED }}>
         Mobile
       </p>

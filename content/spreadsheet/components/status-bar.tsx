@@ -9,6 +9,7 @@ export type StatusBarProps = ComponentProps<"div">;
 
 export const StatusBar = ({ className, ...props }: StatusBarProps) => (
   <div
+    data-slot="status-bar"
     className={cn(
       "text-(--muted-foreground) bg-(--background) dark:bg-(--background)/95 sticky bottom-0 flex items-center justify-between border-t p-2 text-xs",
       className,
@@ -20,7 +21,11 @@ export const StatusBar = ({ className, ...props }: StatusBarProps) => (
 export type StatusBarSectionProps = ComponentProps<"div">;
 
 export const StatusBarSection = ({ className, ...props }: StatusBarSectionProps) => (
-  <div className={cn("flex flex-1 items-center gap-2", className)} {...props} />
+  <div
+    data-slot="status-bar-section"
+    className={cn("flex flex-1 items-center gap-2", className)}
+    {...props}
+  />
 );
 
 export const StatusBarMessage = () => {
@@ -34,7 +39,7 @@ export const StatusBarMessage = () => {
     const displayRowNumber = rowIndex === -1 ? "?" : rowIndex + 1;
 
     return (
-      <span>
+      <span data-slot="status-bar-message">
         Editing row {displayRowNumber}, column {editingCell.columnId}
       </span>
     );
@@ -42,14 +47,14 @@ export const StatusBarMessage = () => {
 
   if (selectedCellsCount > 0) {
     return (
-      <span>
+      <span data-slot="status-bar-message">
         Selected: {selectedCellsCount} cell
         {selectedCellsCount > 1 ? "s" : ""}
       </span>
     );
   }
 
-  return <span>Click a cell to select</span>;
+  return <span data-slot="status-bar-message">Click a cell to select</span>;
 };
 
 export const StatusBarSummary = () => {
@@ -57,7 +62,7 @@ export const StatusBarSummary = () => {
   const columnCount = Object.keys(data[0] ?? {}).filter((key) => key !== "id").length;
 
   return (
-    <span>
+    <span data-slot="status-bar-summary">
       {data.length} {data.length === 1 ? "row" : "rows"} × {columnCount} columns
     </span>
   );

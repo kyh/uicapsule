@@ -6,6 +6,7 @@ import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { curveMonotoneX } from "d3-shape";
 import { ArrowUpRight } from "lucide-react";
 import { useMemo } from "react";
+import { cn } from "cn";
 
 import { MONTHS, rng, usd } from "../lib/data";
 import { Bubble, Card, ChartSlot, Num, PlotOverlay, renderer, useCycle } from "../lib/kit";
@@ -229,7 +230,7 @@ export const SpendingOverviewScatter = () => {
             top={6}
             align={right ? "left" : "right"}
             dark
-            className={`${right ? "ml-1" : "-ml-1"} !rounded-[12px] !p-0 text-[11px]`}
+            className={cn(right ? "ml-1" : "-ml-1", "!rounded-[12px] !p-0 text-[11px]")}
           >
             <p className="border-b border-white/10 px-2.5 py-1.5 text-white/80">
               {`${FULL[month] ?? ""}, 2026`}

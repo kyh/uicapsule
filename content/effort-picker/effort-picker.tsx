@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import type { ComponentProps } from "react";
 import { AnimatePresence, motion, useMotionValue } from "motion/react";
+import { cn } from "cn";
 
 import type { EffortTheme } from "./effort-theme";
 
@@ -45,7 +47,9 @@ export const EffortPicker = ({
   variant = "slingshot",
   theme = "chatgpt",
   defaultLevel = DEFAULT_LEVEL,
-}: EffortPickerProps) => {
+  className,
+  ...props
+}: EffortPickerProps & Omit<ComponentProps<"div">, keyof EffortPickerProps>) => {
   const knobX = useMotionValue(notchX(theme, defaultLevel));
   const [open, setOpen] = useState(!isPerformance(variant));
 
@@ -102,8 +106,14 @@ export const EffortPicker = ({
 
   return (
     <div
+      data-slot="effort-picker"
+      className={cn(
+        "relative flex h-full w-full items-end justify-end overflow-hidden",
+        EFFORT_THEMES[theme].frame,
+        className,
+      )}
+      {...props}
       onPointerDown={handleFramePointerDown}
-      className={`relative flex h-full w-full items-end justify-end overflow-hidden ${EFFORT_THEMES[theme].frame}`}
     >
       <div className="w-[calc(100%+180px)] shrink-0 pr-6 pb-8">
         <ComposerChrome

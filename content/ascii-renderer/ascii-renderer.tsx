@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { ReactElement } from "react";
+import type { ComponentProps, ReactElement } from "react";
 import { OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Vector2 } from "three";
 import type { Mesh } from "three";
 import { AsciiEffect } from "three/examples/jsm/effects/AsciiEffect.js";
+import { cn } from "cn";
 
 export type AsciiModel = "torusKnot" | "torus" | "box" | "icosahedron";
 
@@ -114,8 +115,17 @@ export const AsciiRenderer = ({
   rotationSpeed = 0.5,
   scale = 1.25,
   model = "torusKnot",
-}: AsciiRendererProps) => (
-  <Canvas style={{ background, color }}>
+  className,
+  style,
+  ...props
+}: AsciiRendererProps &
+  Omit<ComponentProps<typeof Canvas>, keyof AsciiRendererProps | "children">) => (
+  <Canvas
+    data-slot="ascii-renderer"
+    className={cn(className)}
+    style={{ background, color, ...style }}
+    {...props}
+  >
     <ambientLight intensity={0.5} />
     <pointLight position={[10, 10, 10]} intensity={1} />
     <directionalLight position={[-10, -10, -5]} intensity={1} />

@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { EraserIcon, ScanLineIcon } from "lucide-react";
 
 import type { MotionValue } from "motion/react";
+import { cn } from "cn";
 
 import { clampVolume } from "./volume-scale";
 
@@ -115,11 +116,12 @@ const DotCell = ({ label, cells, onDown, onEnter }: DotCellProps) => (
             onEnter(label, dot.index);
           }}
           style={{ height: DOT, margin: 0, width: DOT }}
-          className={`rounded-full outline-none transition-colors duration-75 focus-visible:ring-2 focus-visible:ring-white/70 ${
+          className={cn(
+            "rounded-full outline-none transition-colors duration-75 focus-visible:ring-2 focus-visible:ring-white/70",
             lit
               ? "bg-emerald-300 shadow-[0_0_8px_rgba(110,231,183,0.65)]"
-              : "bg-neutral-800 hover:bg-neutral-700"
-          }`}
+              : "bg-neutral-800 hover:bg-neutral-700",
+          )}
         />
       );
     })}

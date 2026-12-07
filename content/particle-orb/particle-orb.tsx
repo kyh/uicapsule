@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { ComponentProps } from "react";
 import * as THREE from "three";
+import { cn } from "cn";
 
 const noop = () => null;
 
@@ -221,7 +223,10 @@ export const ParticleOrb = ({
   particleSizeMin = defaults.particleSizeMin,
   radius = defaults.radius,
   rotationSpeed = defaults.rotationSpeed,
-}: ParticleOrbProps) => {
+  className,
+  style,
+  ...props
+}: ParticleOrbProps & Omit<ComponentProps<"div">, keyof ParticleOrbProps | "ref" | "children">) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const pointsRef = useRef<THREE.Points | null>(null);
 
@@ -368,11 +373,14 @@ export const ParticleOrb = ({
 
   return (
     <div
-      ref={rootRef}
-      className="h-full w-full"
+      data-slot="particle-orb"
+      className={cn("h-full w-full", className)}
       style={{
         background: `radial-gradient(circle farthest-corner, ${backgroundInner}, ${backgroundOuter})`,
+        ...style,
       }}
+      {...props}
+      ref={rootRef}
     />
   );
 };

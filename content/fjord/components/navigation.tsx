@@ -1,5 +1,5 @@
-import { useId, useRef } from "react";
-import type { KeyboardEvent, ReactNode } from "react";
+import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
+import type { ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Icon } from "./icon";
@@ -25,73 +25,43 @@ export const Tabs = <T extends string>({
   value,
   onValueChange,
   children,
-}: TabsProps<T>) => {
-  const id = useId();
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+}: TabsProps<T>) => (
+  <TabsPrimitive.Root
+    className="fj-vstack"
+    data-gap="16"
+    data-slot="tabs"
+    onValueChange={(next) => {
+      const tab = tabs.find((entry) => entry.value === next);
 
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const index = tabs.findIndex((tab) => tab.value === value);
-    let next = index;
-
-    if (event.key === "ArrowRight") {
-      next = (index + 1) % tabs.length;
-    } else if (event.key === "ArrowLeft") {
-      next = (index - 1 + tabs.length) % tabs.length;
-    } else if (event.key === "Home") {
-      next = 0;
-    } else if (event.key === "End") {
-      next = tabs.length - 1;
-    } else {
-      return;
-    }
-
-    event.preventDefault();
-
-    const tab = tabs[next];
-
-    if (tab) {
-      onValueChange(tab.value);
-      refs.current[next]?.focus();
-    }
-  };
-
-  return (
-    <div className="fj-vstack" data-gap="16">
-      <div
-        aria-label={label}
-        className="fj-tabs-list"
-        onKeyDown={onKeyDown}
-        role="tablist"
-        tabIndex={-1}
-      >
-        {tabs.map((tab, index) => (
-          <button
-            aria-controls={`${id}-panel`}
-            aria-selected={tab.value === value}
-            className="fj-tab"
-            id={`${id}-${tab.value}`}
-            key={tab.value}
-            onClick={() => {
-              onValueChange(tab.value);
-            }}
-            ref={(node) => {
-              refs.current[index] = node;
-            }}
-            role="tab"
-            tabIndex={tab.value === value ? 0 : -1}
-            type="button"
-          >
-            {tab.label}
-            {tab.count === undefined ? null : <span>{tab.count}</span>}
-          </button>
-        ))}
-      </div>
-      <div aria-labelledby={`${id}-${value}`} id={`${id}-panel`} role="tabpanel">
-        {children}
-      </div>
-    </div>
-  );
-};
+      if (tab) {
+        onValueChange(tab.value);
+      }
+    }}
+    value={value}
+  >
+    <TabsPrimitive.List
+      activateOnFocus
+      aria-label={label}
+      className="fj-tabs-list"
+      data-slot="tabs-list"
+    >
+      {tabs.map((tab) => (
+        <TabsPrimitive.Tab
+          className="fj-tab"
+          data-slot="tabs-trigger"
+          key={tab.value}
+          value={tab.value}
+        >
+          {tab.label}
+          {tab.count === undefined ? null : <span>{tab.count}</span>}
+        </TabsPrimitive.Tab>
+      ))}
+    </TabsPrimitive.List>
+    <TabsPrimitive.Panel data-slot="tabs-content" value={value}>
+      {children}
+    </TabsPrimitive.Panel>
+  </TabsPrimitive.Root>
+);
 
 export interface Crumb {
   label: string;

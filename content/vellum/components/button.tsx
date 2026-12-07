@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 
 import { Arc } from "./arc";
 
@@ -22,7 +22,7 @@ export type ButtonVariant = keyof typeof VARIANT_CLASS;
 
 export type ButtonSize = "sm" | "md" | "lg" | "icon-sm" | "icon" | "icon-lg";
 
-export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type"> {
+export interface ButtonProps extends Omit<ComponentProps<"button">, "type"> {
   type?: "button" | "submit";
   /** Glass for the one lead (ink, coral or green); flat secondary; plain ghost. */
   variant?: ButtonVariant;

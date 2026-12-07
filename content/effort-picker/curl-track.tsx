@@ -5,6 +5,7 @@ import { animate, AnimatePresence, motion, useMotionValue, useReducedMotion } fr
 import { DumbbellIcon, RotateCcwIcon, VideoOffIcon } from "lucide-react";
 
 import type { MotionValue } from "motion/react";
+import { cn } from "cn";
 
 import type { EffortTheme } from "./effort-theme";
 
@@ -397,7 +398,10 @@ export const CurlCard = ({ knobX, theme }: CurlCardProps) => {
   const live = take.status === "lifting";
 
   return (
-    <motion.div style={{ scale: cardPop }} className={`relative p-5 ${EFFORT_THEMES[theme].card}`}>
+    <motion.div
+      style={{ scale: cardPop }}
+      className={cn("relative p-5", EFFORT_THEMES[theme].card)}
+    >
       <div className="mb-4 flex h-8 items-center justify-between gap-3">
         <p className="text-[15px] font-medium text-neutral-100">Reasoning effort</p>
 

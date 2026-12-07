@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { ComponentProps } from "react";
 import * as THREE from "three";
+import { cn } from "cn";
 
 const noop = () => null;
 
@@ -68,7 +70,10 @@ export const PaperRoll = ({
   distance = 1,
   trailLength = 760,
   paperWidth = 1.5,
-}: PaperRollProps) => {
+  className,
+  style,
+  ...props
+}: PaperRollProps & Omit<ComponentProps<"div">, keyof PaperRollProps | "ref" | "children">) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const latest = { accent, background, brand, cool, distance, floor, speed, warm, wander };
@@ -1140,9 +1145,14 @@ export const PaperRoll = ({
 
   return (
     <div
+      data-slot="paper-roll"
+      className={cn(
+        "relative size-full cursor-grab touch-none overflow-hidden select-none active:cursor-grabbing",
+        className,
+      )}
+      style={{ backgroundColor: background, ...style }}
+      {...props}
       ref={rootRef}
-      className="relative size-full cursor-grab touch-none overflow-hidden select-none active:cursor-grabbing"
-      style={{ backgroundColor: background }}
     >
       <canvas ref={canvasRef} className="absolute inset-0 block" />
     </div>

@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { MinusIcon, PlusIcon } from "lucide-react";
 
 import type { MotionValue } from "motion/react";
+import { cn } from "cn";
 
 import { HUD_INNER_WIDTH } from "./macos-chrome";
 import { clampVolume, DETENT_STEP, snapVolume, VOLUME_MAX, VOLUME_MIN } from "./volume-scale";
@@ -234,11 +235,12 @@ export const PlusMinusTrack = ({ volume }: PlusMinusTrackProps) => {
                   exit={{ opacity: 0, scale: 0.5, y: 8 }}
                   transition={POP}
                   style={{ height: size, width: size }}
-                  className={`absolute flex cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${
+                  className={cn(
+                    "absolute flex cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white/70",
                     mole.kind === "plus"
                       ? "bg-emerald-400/90 shadow-[0_0_18px_rgba(52,211,153,0.45)]"
-                      : "bg-rose-400/90 shadow-[0_0_18px_rgba(251,113,133,0.45)]"
-                  }`}
+                      : "bg-rose-400/90 shadow-[0_0_18px_rgba(251,113,133,0.45)]",
+                  )}
                 >
                   {mole.kind === "plus" ? (
                     <PlusIcon className="size-5 text-neutral-950" />

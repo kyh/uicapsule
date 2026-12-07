@@ -215,13 +215,10 @@ const KeyRow = ({
             },
           ]}
           label={`Actions for ${apiKey.name}`}
-          renderTrigger={({ open, toggle, id }) => (
+          renderTrigger={(props) => (
             <Button
-              aria-controls={open ? id : undefined}
-              aria-expanded={open}
-              aria-haspopup="menu"
+              {...props}
               aria-label={`Actions for ${apiKey.name}`}
-              onClick={toggle}
               size="icon-sm"
               variant="ghost"
             >

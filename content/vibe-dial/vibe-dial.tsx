@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { ComponentProps } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { cn } from "cn";
 
 const noop = () => null;
 
@@ -47,7 +49,9 @@ export const VibeDial = ({
   sensitivity = 1,
   size = BASE_SIZE,
   ticks = 41,
-}: VibeDialProps) => {
+  className,
+  ...props
+}: VibeDialProps & Omit<ComponentProps<"div">, keyof VibeDialProps>) => {
   const clampTemp = (value: number) => Math.min(max, Math.max(0, value));
   const [temp, setTemp] = useState(() => clampTemp(defaultValue));
   const [dragging, setDragging] = useState(false);
@@ -87,7 +91,11 @@ export const VibeDial = ({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex flex-col items-center select-none">
+      <div
+        data-slot="vibe-dial"
+        className={cn("flex flex-col items-center select-none", className)}
+        {...props}
+      >
         <div
           ref={dialRef}
           className="relative cursor-ns-resize touch-none rounded-full"

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { FC } from "react";
+import type { ComponentProps, FC } from "react";
 import {
   Activity,
   BookOpen,
@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { cn } from "cn";
 
 import { PhoneFrame } from "./phone-frame";
 import type { ClayTone } from "./phone-frame";
@@ -259,9 +260,12 @@ const wobbleSeed = (id: string) => {
 
 const AppIcon: FC<{ app: AppItem }> = ({ app }) => (
   <div
-    className={`grid size-14 place-items-center rounded-[15px] shadow-lg shadow-black/25 ${app.background}`}
+    className={cn(
+      "grid size-14 place-items-center rounded-[15px] shadow-lg shadow-black/25",
+      app.background,
+    )}
   >
-    <app.icon className={`size-7 ${app.iconClass}`} strokeWidth={2.2} />
+    <app.icon className={cn("size-7", app.iconClass)} strokeWidth={2.2} />
   </div>
 );
 
@@ -277,7 +281,9 @@ export const JiggleMode = ({
   showLabels = true,
   showDock = true,
   hint = "Hold an icon to edit",
-}: JiggleModeProps) => {
+  className,
+  ...props
+}: JiggleModeProps & Omit<ComponentProps<"div">, keyof JiggleModeProps>) => {
   const [order, setOrder] = useState<string[]>(() => APPS.slice(0, appCount).map((app) => app.id));
   const [editing, setEditing] = useState(false);
   const [draggingId, setDraggingId] = useState<string | null>(null);
@@ -358,12 +364,12 @@ export const JiggleMode = ({
     .filter((app): app is AppItem => app !== undefined);
 
   return (
-    <PhoneFrame tone={tone}>
+    <PhoneFrame tone={tone} data-slot="jiggle-mode" className={className} {...props}>
       <div aria-hidden className="absolute inset-0" style={{ backgroundColor: wallpaper }}>
         {GLOWS.map((glow, index) => (
           <div
             key={glow.className}
-            className={`absolute rounded-full blur-3xl ${glow.className}`}
+            className={cn("absolute rounded-full blur-3xl", glow.className)}
             style={{
               backgroundColor: `color-mix(in srgb, ${glowColors[index]} ${glow.strength}%, transparent)`,
             }}
@@ -429,9 +435,10 @@ export const JiggleMode = ({
                 layout={draggingId !== app.id}
                 exit={{ opacity: 0, scale: 0.4 }}
                 transition={{ bounce: 0.25, duration: 0.45, type: "spring" }}
-                className={`relative flex flex-col items-center ${
-                  draggingId === app.id ? "z-30" : "z-10"
-                }`}
+                className={cn(
+                  "relative flex flex-col items-center",
+                  draggingId === app.id ? "z-30" : "z-10",
+                )}
               >
                 <motion.div
                   layout

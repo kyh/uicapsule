@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useReducer, useRef, useState } from "react";
-import type { DragEvent, ReactNode } from "react";
+import type { ComponentProps, DragEvent, ReactNode } from "react";
 import { ArrowUpFromLine, Check, X } from "lucide-react";
 import { useReducedMotion } from "motion/react";
+import { cn } from "cn";
 
 import { buildStagesInSteps, clamp01, hexToRgb, mix, rgbString } from "./dither-render";
 import { createScene, DANGER, LEAVE_MS, paletteFor, SUCCESS } from "./dither-scene";
@@ -181,14 +182,18 @@ const DropPrompt = ({
   return (
     <div
       aria-hidden={!visible || undefined}
-      className={`pointer-events-none absolute inset-0 flex flex-col items-center justify-center transition-[opacity,filter,transform] ${EASE} ${
-        visible ? "duration-300" : "scale-[0.96] opacity-0 blur-[4px] duration-200"
-      }`}
+      className={cn(
+        "pointer-events-none absolute inset-0 flex flex-col items-center justify-center transition-[opacity,filter,transform]",
+        EASE,
+        visible ? "duration-300" : "scale-[0.96] opacity-0 blur-[4px] duration-200",
+      )}
     >
       <span
-        className={`mb-3.5 grid size-12 place-items-center rounded-[12px] shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_6px_-2px_rgb(0_0_0/0.18)] transition-transform duration-300 ${EASE} ${
-          over ? "-translate-y-1" : ""
-        }`}
+        className={cn(
+          "mb-3.5 grid size-12 place-items-center rounded-[12px] shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_6px_-2px_rgb(0_0_0/0.18)] transition-transform duration-300",
+          EASE,
+          over ? "-translate-y-1" : "",
+        )}
         style={{ backgroundColor: rgbString(palette.paper) }}
       >
         <ArrowUpFromLine aria-hidden size={20} strokeWidth={1.8} />
@@ -416,7 +421,8 @@ type ZoneProps = Required<
     | "spotlightRadius"
   >
 > &
-  Pick<DitherUploadProps, "hint" | "maxSize" | "onFiles" | "onReject" | "onRemove" | "onRetry">;
+  Pick<DitherUploadProps, "hint" | "maxSize" | "onFiles" | "onReject" | "onRemove" | "onRetry"> &
+  Omit<ComponentProps<"div">, keyof DitherUploadProps>;
 
 const sortFiles = (files: File[], accept: string, maxSize: number | undefined) => {
   const wrongType = files.filter((candidate) => !matchesAccept(candidate, accept));
@@ -456,6 +462,8 @@ const DitherUploadZone = ({
   progress,
   rate,
   spotlightRadius,
+  style,
+  ...props
 }: ZoneProps) => {
   const reduced = useReducedMotion() === true;
   const [zone, dispatch] = useReducer(zoneReducer, initialZone);
@@ -636,10 +644,14 @@ const DitherUploadZone = ({
 
   return (
     <div
-      className={`w-full max-w-[440px] rounded-[22px] p-3 shadow-[0_1px_0_rgb(255_255_255/0.5)_inset,0_0_0_1px_rgb(0_0_0/0.06),0_18px_40px_-12px_rgb(0_0_0/0.45),0_4px_12px_-4px_rgb(0_0_0/0.2)] ${className}`}
       data-slot="dither-upload"
       data-state={phase}
-      style={{ backgroundColor: rgbString(palette.paper), color: ink }}
+      className={cn(
+        "w-full max-w-[440px] rounded-[22px] p-3 shadow-[0_1px_0_rgb(255_255_255/0.5)_inset,0_0_0_1px_rgb(0_0_0/0.06),0_18px_40px_-12px_rgb(0_0_0/0.45),0_4px_12px_-4px_rgb(0_0_0/0.2)]",
+        className,
+      )}
+      style={{ backgroundColor: rgbString(palette.paper), color: ink, ...style }}
+      {...props}
     >
       <div
         className="relative aspect-[16/10] w-full overflow-hidden rounded-[14px] has-[button:focus-visible]:outline-2 has-[button:focus-visible]:outline-offset-2"
@@ -718,7 +730,7 @@ const DitherUploadZone = ({
         type="file"
       />
       <div
-        className={`grid transition-[grid-template-rows,opacity] duration-300 ${EASE}`}
+        className={cn("grid transition-[grid-template-rows,opacity] duration-300", EASE)}
         style={{ gridTemplateRows: busy ? "1fr" : "0fr", opacity: busy ? 1 : 0 }}
       >
         <div className="min-h-0 overflow-hidden">
@@ -773,8 +785,8 @@ export const DitherUpload = ({
   progress = 0,
   rate = 0,
   spotlightRadius = 120,
-  ...handlers
-}: DitherUploadProps) => (
+  ...props
+}: DitherUploadProps & Omit<ComponentProps<"div">, keyof DitherUploadProps>) => (
   <DitherUploadZone
     accept={accept}
     className={className}
@@ -787,6 +799,6 @@ export const DitherUpload = ({
     progress={progress}
     rate={rate}
     spotlightRadius={spotlightRadius}
-    {...handlers}
+    {...props}
   />
 );

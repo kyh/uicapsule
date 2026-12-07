@@ -13,6 +13,7 @@
     "@ai-sdk/react": "^4.0.192",
     "@base-ui/react": "catalog:",
     "@loremllm/transport": "^0.7.1",
+    "class-variance-authority": "^0.7.1",
     "cmdk": "^1.1.1",
     "cn": "catalog:",
     "date-fns": "^4.4.0",

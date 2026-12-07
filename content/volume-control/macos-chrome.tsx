@@ -14,6 +14,7 @@ import {
 
 import type { MotionValue } from "motion/react";
 import type { ReactNode } from "react";
+import { cn } from "cn";
 
 import { clampVolume, speakerTier, VOLUME_MAX } from "./volume-scale";
 
@@ -91,9 +92,10 @@ export const MacosChrome = ({ volume, open, onToggle, hud }: MacosChromeProps) =
           onClick={onToggle}
           aria-expanded={open}
           aria-label="Sound"
-          className={`flex size-9 cursor-pointer items-center justify-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${
-            open ? "bg-white/15" : "hover:bg-white/10"
-          }`}
+          className={cn(
+            "flex size-9 cursor-pointer items-center justify-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-white/70",
+            open ? "bg-white/15" : "hover:bg-white/10",
+          )}
         >
           <SpeakerGlyph volume={volume} />
         </button>

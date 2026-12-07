@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import type { KeyboardEvent, ReactNode } from "react";
+import { Menu as MenuPrimitive } from "@base-ui/react/menu";
+import { useState } from "react";
+import type { ReactElement, ReactNode } from "react";
 
-import { useDismiss } from "../lib/hooks";
+import type { TriggerProps } from "./popover";
 
 export interface MenuAction {
   label: string;
@@ -20,99 +21,57 @@ export const Menu = ({
   align = "end",
 }: {
   label: string;
-  renderTrigger: (props: {
-    "aria-expanded": boolean;
-    "aria-haspopup": "menu";
-    onClick: () => void;
-  }) => ReactNode;
+  renderTrigger: (props: TriggerProps) => ReactElement;
   items: readonly (MenuAction | "separator")[];
   align?: "start" | "end";
 }) => {
-  const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  const list = useRef<HTMLDivElement>(null);
-
-  useDismiss(root, open, () => {
-    setOpen(false);
-  });
-
-  useEffect(() => {
-    if (open) {
-      list.current?.querySelector<HTMLButtonElement>("[role=menuitem]")?.focus();
-    }
-  }, [open]);
-
-  const move = (event: KeyboardEvent<HTMLDivElement>) => {
-    const entries = [
-      ...(list.current?.querySelectorAll<HTMLButtonElement>("[role=menuitem]") ?? []),
-    ];
-
-    const at =
-      document.activeElement instanceof HTMLButtonElement
-        ? entries.indexOf(document.activeElement)
-        : -1;
-
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      entries[(at + 1) % entries.length]?.focus();
-    } else if (event.key === "ArrowUp") {
-      event.preventDefault();
-      entries[at === -1 ? entries.length - 1 : (at - 1 + entries.length) % entries.length]?.focus();
-    } else if (event.key === "Home" || event.key === "End") {
-      event.preventDefault();
-      entries[event.key === "Home" ? 0 : entries.length - 1]?.focus();
-    } else if (event.key === "Escape") {
-      setOpen(false);
-      root.current?.querySelector<HTMLButtonElement>("[aria-haspopup]")?.focus();
-    } else if (event.key === "Tab") {
-      setOpen(false);
-    }
-  };
+  const [wrap, setWrap] = useState<HTMLDivElement | null>(null);
 
   return (
-    <div className="v-anchor" ref={root}>
-      {renderTrigger({
-        "aria-expanded": open,
-        "aria-haspopup": "menu",
-        onClick: () => {
-          setOpen((value) => !value);
-        },
-      })}
-      <div
-        aria-label={label}
-        className="v-pop v-overlay"
-        data-align={align}
-        data-open={open ? "" : undefined}
-        onKeyDown={move}
-        ref={list}
-        role="menu"
-        tabIndex={-1}
-      >
-        {items.map((item, index) =>
-          item === "separator" ? (
-            <hr className="v-menu-sep" key={`separator-${index}`} />
-          ) : (
-            <button
-              className="v-menu-item"
-              data-tone={item.tone}
-              key={item.label}
-              onClick={() => {
-                setOpen(false);
-                item.onSelect();
-              }}
-              onPointerMove={(event) => {
-                event.currentTarget.focus();
-              }}
-              role="menuitem"
-              tabIndex={-1}
-              type="button"
+    <MenuPrimitive.Root>
+      <div className="v-anchor" data-slot="dropdown-menu" ref={setWrap}>
+        <MenuPrimitive.Trigger render={renderTrigger} />
+        {wrap ? (
+          <MenuPrimitive.Portal container={wrap} keepMounted>
+            <MenuPrimitive.Positioner
+              align={align}
+              className="v-positioner"
+              positionMethod="fixed"
+              side="bottom"
+              sideOffset={6}
             >
-              {item.icon}
-              {item.label}
-            </button>
-          ),
-        )}
+              <MenuPrimitive.Popup
+                aria-label={label}
+                className="v-pop v-overlay"
+                data-slot="dropdown-menu-content"
+              >
+                {items.map((item, index) =>
+                  item === "separator" ? (
+                    <MenuPrimitive.Separator
+                      className="v-menu-sep"
+                      data-slot="dropdown-menu-separator"
+                      key={`separator-${index}`}
+                    />
+                  ) : (
+                    <MenuPrimitive.Item
+                      className="v-menu-item"
+                      data-slot="dropdown-menu-item"
+                      data-tone={item.tone}
+                      key={item.label}
+                      onClick={() => {
+                        item.onSelect();
+                      }}
+                    >
+                      {item.icon}
+                      {item.label}
+                    </MenuPrimitive.Item>
+                  ),
+                )}
+              </MenuPrimitive.Popup>
+            </MenuPrimitive.Positioner>
+          </MenuPrimitive.Portal>
+        ) : null}
       </div>
-    </div>
+    </MenuPrimitive.Root>
   );
 };

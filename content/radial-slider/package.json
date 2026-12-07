@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@number-flow/react": "^0.6.2",
+    "cn": "catalog:",
     "motion": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"

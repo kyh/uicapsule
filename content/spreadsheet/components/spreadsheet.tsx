@@ -113,6 +113,7 @@ export const Spreadsheet = ({
   return (
     <div
       ref={ref}
+      data-slot="spreadsheet"
       role="grid"
       className={cn("relative flex flex-col", isDragging && "select-none", className)}
       style={{ ...columnSizeVars, ...style }}

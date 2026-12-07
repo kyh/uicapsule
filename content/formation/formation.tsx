@@ -1,8 +1,9 @@
 "use client";
 
-import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
+import type { CSSProperties, ComponentProps, PointerEvent as ReactPointerEvent } from "react";
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
+import { cn } from "cn";
 
 import type { FmLayout, FormationMode, Pose, Work } from "./formation-poses";
 import {
@@ -272,7 +273,10 @@ export const Formation = ({
   morphDuration = MORPH_DUR,
   morphStagger = MORPH_STAGGER,
   showCounter = true,
-}: FormationProps) => {
+  className,
+  style,
+  ...props
+}: FormationProps & Omit<ComponentProps<"section">, keyof FormationProps | "ref">) => {
   const rootRef = useRef<HTMLElement | null>(null);
   const parallaxRef = useRef<HTMLDivElement | null>(null);
   const counterRef = useRef<HTMLSpanElement | null>(null);
@@ -782,9 +786,11 @@ export const Formation = ({
 
   return (
     <section
+      data-slot="formation"
+      className={cn("relative h-full w-full select-none overflow-hidden", className)}
+      style={{ ...stageStyle, ...style }}
+      {...props}
       ref={rootRef}
-      className="relative h-full w-full select-none overflow-hidden"
-      style={stageStyle}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={endPress}

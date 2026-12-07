@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import type { ComponentProps } from "react";
 import NumberFlow from "@number-flow/react";
 import { ChevronLeft, ChevronRight, Fan, Power } from "lucide-react";
+import { cn } from "cn";
 
 import { VentScene } from "./vent-scene";
 
@@ -51,7 +53,9 @@ export const TeslaClimate = ({
   strandCount = 38,
   glow = 7,
   reach = 1,
-}: TeslaClimateProps) => {
+  className,
+  ...props
+}: TeslaClimateProps & Omit<ComponentProps<"div">, keyof TeslaClimateProps>) => {
   const [powerOn, setPowerOn] = useState(true);
   const [acOn, setAcOn] = useState(true);
   const [tempF, setTempF] = useState(() => clamp(Math.round(defaultTemp), MIN_TEMP, MAX_TEMP));
@@ -71,7 +75,14 @@ export const TeslaClimate = ({
   const label = tempLabel(tempF);
 
   return (
-    <div className="w-[min(620px,94vw)] overflow-hidden rounded-[24px] shadow-2xl shadow-black/50 ring-1 ring-black/15 select-none">
+    <div
+      data-slot="tesla-climate"
+      className={cn(
+        "w-[min(620px,94vw)] overflow-hidden rounded-[24px] shadow-2xl shadow-black/50 ring-1 ring-black/15 select-none",
+        className,
+      )}
+      {...props}
+    >
       <div className="relative h-[380px]">
         <VentScene
           tempF={tempF}
@@ -93,11 +104,12 @@ export const TeslaClimate = ({
             onClick={() => {
               setPowerOn((previous) => !previous);
             }}
-            className={`grid h-10 w-11 place-items-center rounded-lg shadow-sm ring-1 transition-colors ${
+            className={cn(
+              "grid h-10 w-11 place-items-center rounded-lg shadow-sm ring-1 transition-colors",
               powerOn
                 ? "bg-[#3d63f5] text-white ring-[#3d63f5]"
-                : "bg-white/70 text-[#5b6472] ring-black/5 hover:bg-white/90"
-            }`}
+                : "bg-white/70 text-[#5b6472] ring-black/5 hover:bg-white/90",
+            )}
           >
             <Power className="size-4" />
           </button>
@@ -108,11 +120,12 @@ export const TeslaClimate = ({
             onClick={() => {
               setAcOn((previous) => !previous);
             }}
-            className={`h-10 rounded-lg px-3.5 text-[13px] font-medium shadow-sm ring-1 transition-colors disabled:opacity-60 ${
+            className={cn(
+              "h-10 rounded-lg px-3.5 text-[13px] font-medium shadow-sm ring-1 transition-colors disabled:opacity-60",
               acOn && powerOn
                 ? "bg-[#96a3f4]/50 text-[#2c3ea8] ring-[#8291ea]/40"
-                : "bg-white/70 text-[#5b6472] ring-black/5 hover:bg-white/90"
-            }`}
+                : "bg-white/70 text-[#5b6472] ring-black/5 hover:bg-white/90",
+            )}
             disabled={!powerOn}
           >
             A/C
@@ -164,7 +177,7 @@ export const TeslaClimate = ({
             </button>
             <span className="flex items-center gap-1.5 px-1 text-[13px] font-medium text-[#5b6472]">
               <Fan
-                className={`size-4 ${powerOn ? "animate-spin" : ""}`}
+                className={cn("size-4", powerOn ? "animate-spin" : "")}
                 style={
                   powerOn
                     ? { animationDuration: `${(4.4 - fanSpeed * 0.36).toFixed(2)}s` }

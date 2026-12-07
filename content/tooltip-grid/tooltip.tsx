@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, use, useCallback, useMemo, useState } from "react";
-import type { CSSProperties, HTMLProps, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, HTMLProps, ReactNode } from "react";
 
 import {
   autoUpdate,
@@ -20,6 +20,7 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 
 import type { Placement } from "@floating-ui/react";
+import { cn } from "cn";
 
 import "./tooltip.css";
 
@@ -180,7 +181,12 @@ export const Tooltip = ({ children, ...options }: { children: ReactNode } & Tool
   return <TooltipContext.Provider value={tooltip}>{children}</TooltipContext.Provider>;
 };
 
-export const TooltipTrigger = ({ children, ref: propRef, ...props }: HTMLProps<HTMLElement>) => {
+export const TooltipTrigger = ({
+  children,
+  className,
+  ref: propRef,
+  ...props
+}: ComponentProps<"button">) => {
   const context = useTooltipContext();
   const ref = useMergeRefs([context.refs.setReference, propRef]);
 
@@ -188,8 +194,10 @@ export const TooltipTrigger = ({ children, ref: propRef, ...props }: HTMLProps<H
     <button
       type="button"
       ref={ref}
+      data-slot="tooltip-trigger"
       data-side={context.placement.split("-")[0]}
-      data-state={context.open ? "open" : "closed"}
+      data-popup-open={context.open || undefined}
+      className={cn(className)}
       {...context.getReferenceProps(props)}
     >
       {children}
@@ -404,7 +412,8 @@ export const TooltipContent = ({
       <AnimatePresence>
         {context.open && (
           <motion.div
-            className={`tooltip ${blockType ? "block" : ""} ${className ?? ""}`}
+            data-slot="tooltip-content"
+            className={cn("tooltip", blockType && "block", className)}
             ref={ref}
             style={tooltipStyle}
             {...tooltipMotionProps}

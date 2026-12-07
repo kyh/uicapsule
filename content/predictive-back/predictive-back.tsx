@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import type { CSSProperties, PointerEvent } from "react";
+import type { CSSProperties, ComponentProps, PointerEvent } from "react";
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   animate,
@@ -11,6 +11,7 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
+import { cn } from "cn";
 import { PhoneFrame, SCREEN_HEIGHT, SCREEN_WIDTH } from "./phone-frame";
 import type { ClayTone } from "./phone-frame";
 
@@ -83,7 +84,9 @@ export const PredictiveBack = ({
   settleDuration = 0.36,
   title = "Edge peeks: predictive back and the end of mystery navigation",
   tone = "terracotta",
-}: PredictiveBackProps) => {
+  className,
+  ...props
+}: PredictiveBackProps & Omit<ComponentProps<"div">, keyof PredictiveBackProps>) => {
   const [screen, setScreen] = useState<"detail" | "home">("detail");
   const reduced = useReducedMotion() ?? false;
   const grabRef = useRef<Grab | null>(null);
@@ -215,7 +218,13 @@ export const PredictiveBack = ({
   };
 
   return (
-    <PhoneFrame className="bg-black" tone={tone}>
+    <PhoneFrame
+      screenClassName="bg-black"
+      tone={tone}
+      data-slot="predictive-back"
+      className={className}
+      {...props}
+    >
       <div
         style={palette}
         className="absolute inset-0 touch-none"
@@ -242,11 +251,12 @@ export const PredictiveBack = ({
                 key={story.title}
                 tabIndex={screen === "home" ? 0 : -1}
                 onClick={index === TARGET ? openDetail : undefined}
-                className={`flex w-full items-center gap-3.5 rounded-[20px] p-2.5 text-left ring-1 transition-colors ${
+                className={cn(
+                  "flex w-full items-center gap-3.5 rounded-[20px] p-2.5 text-left ring-1 transition-colors",
                   index === TARGET
                     ? "bg-(--accent-card) ring-(--accent-ring) hover:bg-(--accent-card-hover)"
-                    : "bg-white/[0.04] ring-white/[0.05]"
-                }`}
+                    : "bg-white/[0.04] ring-white/[0.05]",
+                )}
               >
                 <span
                   aria-hidden="true"

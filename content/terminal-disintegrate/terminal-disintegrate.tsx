@@ -3,6 +3,8 @@
 import type { Particle } from "./terminal-particles";
 
 import { useEffect, useRef } from "react";
+import type { ComponentProps } from "react";
+import { cn } from "cn";
 
 import { buildBtcFrame, buildGoldFrame, buildStatsFrame } from "./terminal-frames";
 import {
@@ -189,7 +191,11 @@ export const TerminalDisintegrate = ({
   showChrome = true,
   hint = "drag · disintegrate · resolve",
   vignette = true,
-}: TerminalDisintegrateProps) => {
+  className,
+  style,
+  ...props
+}: TerminalDisintegrateProps &
+  Omit<ComponentProps<"div">, keyof TerminalDisintegrateProps | "ref">) => {
   const settingsRef = useRef<Settings>({
     autoPlay,
     curlAmp: turbulence,
@@ -806,6 +812,9 @@ export const TerminalDisintegrate = ({
 
   return (
     <div
+      data-slot="terminal-disintegrate"
+      className={cn(className)}
+      {...props}
       ref={rootRef}
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a range input cannot host the canvas; the keyboard and aria-value contract is the same
       role="slider"
@@ -824,6 +833,7 @@ export const TerminalDisintegrate = ({
         touchAction: "pan-y",
         userSelect: "none",
         width: "100%",
+        ...style,
       }}
     >
       <div

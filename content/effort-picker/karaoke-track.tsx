@@ -5,6 +5,7 @@ import { animate, AnimatePresence, motion, useReducedMotion } from "motion/react
 import { RotateCcwIcon, ZapIcon } from "lucide-react";
 
 import type { MotionValue } from "motion/react";
+import { cn } from "cn";
 
 import type { EffortTheme } from "./effort-theme";
 
@@ -426,7 +427,7 @@ export const KaraokeCard = ({ knobX, theme }: KaraokeCardProps) => {
   }, [run, clearTimers]);
 
   return (
-    <div className={`relative p-5 ${EFFORT_THEMES[theme].card}`}>
+    <div className={cn("relative p-5", EFFORT_THEMES[theme].card)}>
       <div className="relative mb-4 flex h-8 items-center justify-between gap-3">
         <p className="text-[15px] font-medium text-neutral-100">Reasoning effort</p>
 

@@ -21,7 +21,8 @@
       color: var(--fg-3);
     }
 
-    &:focus {
+    &:focus,
+    &[data-highlighted] {
       background: var(--surface-2);
       outline: none;
     }

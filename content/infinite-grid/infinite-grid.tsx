@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useReducer, useRef } from "react";
 import type {
+  ComponentProps,
   Dispatch,
   MouseEvent as ReactMouseEvent,
   ReactNode,
-  SetStateAction,
   TouchEvent as ReactTouchEvent,
 } from "react";
+import { cn } from "cn";
 
 const MIN_VELOCITY = 0.2;
 const UPDATE_INTERVAL = 16;
@@ -149,13 +150,58 @@ const calculateVisiblePositions = (rect: Size, gridSize: number, offset: Positio
   return positions;
 };
 
-interface View {
-  setContainerSize: Dispatch<SetStateAction<Size>>;
-  setGridItems: Dispatch<SetStateAction<GridItem[]>>;
-  setIsDragging: Dispatch<SetStateAction<boolean>>;
-  setIsMoving: Dispatch<SetStateAction<boolean>>;
-  setOffset: Dispatch<SetStateAction<Position>>;
+interface GridState {
+  offset: Position;
+  isDragging: boolean;
+  isMoving: boolean;
+  gridItems: GridItem[];
+  containerSize: Size;
 }
+
+type GridAction =
+  | { type: "offset"; offset: Position }
+  | { type: "dragging"; isDragging: boolean }
+  | { type: "moving"; isMoving: boolean }
+  | { type: "layout"; containerSize: Size; gridItems: GridItem[] };
+
+const gridReducer = (state: GridState, action: GridAction) => {
+  switch (action.type) {
+    case "offset": {
+      return { ...state, offset: action.offset } satisfies GridState;
+    }
+
+    case "dragging": {
+      return { ...state, isDragging: action.isDragging } satisfies GridState;
+    }
+
+    case "moving": {
+      return { ...state, isMoving: action.isMoving } satisfies GridState;
+    }
+
+    case "layout": {
+      return {
+        ...state,
+        containerSize: action.containerSize,
+        gridItems: action.gridItems,
+      } satisfies GridState;
+    }
+
+    default: {
+      return state;
+    }
+  }
+};
+
+const initialGridState = (initialPosition: Position | undefined) =>
+  ({
+    containerSize: NO_SIZE,
+    gridItems: [],
+    isDragging: false,
+    isMoving: false,
+    offset: { ...(initialPosition ?? ORIGIN) },
+  }) satisfies GridState;
+
+type View = Dispatch<GridAction>;
 
 const createEngine = (
   initialOffset: Position,
@@ -180,7 +226,7 @@ const createEngine = (
 
   const stopMoving = debounce(() => {
     restPos = { ...offset };
-    view.setIsMoving(false);
+    view({ isMoving: false, type: "moving" });
   }, REST_DELAY);
 
   const updateGridItems = () => {
@@ -197,9 +243,8 @@ const createEngine = (
       position,
     }));
 
-    view.setContainerSize(size);
-    view.setGridItems(newItems);
-    view.setIsMoving(getDistance(offset, restPos) > MOVING_DISTANCE);
+    view({ containerSize: size, gridItems: newItems, type: "layout" });
+    view({ isMoving: getDistance(offset, restPos) > MOVING_DISTANCE, type: "moving" });
 
     stopMoving();
   };
@@ -232,7 +277,7 @@ const createEngine = (
 
       offset = { x: offset.x + velocity.x, y: offset.y + velocity.y };
       velocity = { x: velocity.x * deceleration, y: velocity.y * deceleration };
-      view.setOffset(offset);
+      view({ offset, type: "offset" });
       throttledUpdateGridItems();
 
       lastUpdateTime = currentTime;
@@ -250,7 +295,7 @@ const createEngine = (
     isDragging = true;
     startPos = { x: p.x - offset.x, y: p.y - offset.y };
     velocity = { x: 0, y: 0 };
-    view.setIsDragging(true);
+    view({ isDragging: true, type: "dragging" });
 
     lastPos = { x: p.x, y: p.y };
   };
@@ -283,7 +328,7 @@ const createEngine = (
 
     offset = { x: p.x - startPos.x, y: p.y - startPos.y };
     velocity = smoothedVelocity;
-    view.setOffset(offset);
+    view({ offset, type: "offset" });
     updateGridItems();
 
     lastMoveTime = currentTime;
@@ -296,7 +341,7 @@ const createEngine = (
     }
 
     isDragging = false;
-    view.setIsDragging(false);
+    view({ isDragging: false, type: "dragging" });
 
     if (animationFrame !== null && animationFrame !== 0) {
       cancelAnimationFrame(animationFrame);
@@ -321,7 +366,7 @@ const createEngine = (
 
     offset = { x: offset.x - e.deltaX, y: offset.y - e.deltaY };
     velocity = { x: 0, y: 0 };
-    view.setOffset(offset);
+    view({ offset, type: "offset" });
     throttledUpdateGridItems();
   };
 
@@ -373,25 +418,22 @@ export const InfiniteGrid = ({
   renderItem,
   className,
   initialPosition,
-}: InfiniteGridProps) => {
+  style,
+  ...props
+}: InfiniteGridProps & Omit<ComponentProps<"div">, keyof InfiniteGridProps | "ref">) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [offset, setOffset] = useState<Position>(() => ({ ...(initialPosition ?? ORIGIN) }));
-  const [isDragging, setIsDragging] = useState(false);
-  const [isMoving, setIsMoving] = useState(false);
-  const [gridItems, setGridItems] = useState<GridItem[]>([]);
-  const [containerSize, setContainerSize] = useState<Size>(NO_SIZE);
+
+  const [{ offset, isDragging, isMoving, gridItems, containerSize }, dispatch] = useReducer(
+    gridReducer,
+    initialPosition,
+    initialGridState,
+  );
 
   const engineRef = useRef<Engine | null>(null);
 
   // oxlint-disable-next-line typescript/prefer-nullish-coalescing -- React allows a ref read during render only as lazy initialisation spelled `=== null`; `??=` fails react/refs
   if (engineRef.current === null) {
-    engineRef.current = createEngine(initialPosition ?? ORIGIN, gridSize, momentum, {
-      setContainerSize,
-      setGridItems,
-      setIsDragging,
-      setIsMoving,
-      setOffset,
-    });
+    engineRef.current = createEngine(initialPosition ?? ORIGIN, gridSize, momentum, dispatch);
   }
 
   useEffect(() => {
@@ -429,16 +471,19 @@ export const InfiniteGrid = ({
 
   return (
     <div
-      ref={containerRef}
+      data-slot="infinite-grid"
       role="presentation"
-      className={className}
+      className={cn(className)}
       style={{
         cursor: isDragging ? "grabbing" : "grab",
         inset: 0,
         overflow: "hidden",
         position: "absolute",
         touchAction: "none",
+        ...style,
       }}
+      {...props}
+      ref={containerRef}
       onMouseDown={handleMouseDown}
       onMouseMove={handleMouseMove}
       onMouseUp={handleUp}

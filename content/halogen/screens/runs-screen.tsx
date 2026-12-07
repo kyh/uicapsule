@@ -196,7 +196,7 @@ export const RunsScreen = ({ onSearch }: { onSearch: () => void }) => {
               aria-label={`Actions for ${run.id}`}
               onClick={(event) => {
                 event.stopPropagation();
-                props.onClick();
+                props.onClick?.(event);
               }}
               size="icon-sm"
               variant="ghost"

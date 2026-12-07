@@ -7,6 +7,7 @@ import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { curveMonotoneX } from "d3-shape";
 import { ChartPie, Clock } from "lucide-react";
 import { useMemo } from "react";
+import { cn } from "cn";
 
 import { compact, MONTHS, walk } from "../lib/data";
 import { Bubble, Card, ChartSlot, IconTile, PlotOverlay, renderer, useCycle } from "../lib/kit";
@@ -227,7 +228,11 @@ export const CumulativeAssetsAndLiabilities = () => {
               top={top}
               align={left > 55 ? "right" : "left"}
               dark
-              className={`text-[11px] ${top < 40 ? "translate-y-3" : "-translate-y-[calc(100%+12px)]"} ${left > 55 ? "ml-2" : "-ml-2"}`}
+              className={cn(
+                "text-[11px]",
+                top < 40 ? "translate-y-3" : "-translate-y-[calc(100%+12px)]",
+                left > 55 ? "ml-2" : "-ml-2",
+              )}
             >
               <p className="flex items-center gap-1.5">
                 <span className="size-2 rounded-[3px]" style={{ backgroundColor: ASSET }} />

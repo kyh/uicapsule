@@ -3,11 +3,11 @@
     position: relative;
     display: inline-flex;
   }
-  & .cl-popover {
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 0;
+  & .cl-positioner {
     z-index: var(--z-popover);
+  }
+  & .cl-popover {
+    position: relative;
     width: min(var(--popover), calc(100vw - 32px));
     padding: 16px;
     color: var(--fg);
@@ -25,8 +25,6 @@
       visibility 0s linear var(--dur-fast);
 
     &[data-align="end"] {
-      right: 0;
-      left: auto;
       transform-origin: top right;
     }
 
@@ -38,18 +36,6 @@
         opacity var(--dur-base) var(--ease-out),
         scale var(--dur-base) var(--ease-out),
         visibility 0s;
-    }
-  }
-  & dialog.cl-popover {
-    right: auto;
-    bottom: auto;
-    height: auto;
-    margin: 0;
-    border: 0;
-
-    &[data-align="end"] {
-      right: 0;
-      left: auto;
     }
   }
 }

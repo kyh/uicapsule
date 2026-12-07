@@ -7,6 +7,7 @@
     "clean": "git clean -xdf .cache .turbo dist node_modules"
   },
   "dependencies": {
+    "cn": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "three": "^0.187.0"

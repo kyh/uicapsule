@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",
+    "cn": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "three": "^0.187.0"

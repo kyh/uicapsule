@@ -6,6 +6,7 @@ import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { useMemo } from "react";
 import type { ReactNode } from "react";
+import { cn } from "cn";
 
 import { walk } from "../lib/data";
 import {
@@ -100,7 +101,7 @@ const Corners = () => (
 );
 
 const Panel = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <div className={`relative bg-white p-4 ${className ?? ""}`}>
+  <div className={cn("relative bg-white p-4", className ?? "")}>
     <Corners />
     {children}
   </div>

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { ComponentProps } from "react";
+import { cn } from "cn";
 
 const noop = () => null;
 
@@ -947,7 +949,9 @@ export const LiquidOrb = ({
   glass = true,
   glow = 0.55,
   onPresetChange,
-}: LiquidOrbConfig = {}) => {
+  className,
+  ...props
+}: LiquidOrbConfig & Omit<ComponentProps<"div">, keyof LiquidOrbConfig | "ref"> = {}) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const latest = { cycle, glass, glow, holdDuration, morphDuration, onPresetChange, speed };
   const liveRef = useRef(latest);
@@ -1229,5 +1233,12 @@ export const LiquidOrb = ({
     };
   }, [preset]);
 
-  return <div ref={rootRef} className="h-full w-full" />;
+  return (
+    <div
+      data-slot="liquid-orb"
+      className={cn("h-full w-full", className)}
+      {...props}
+      ref={rootRef}
+    />
+  );
 };
