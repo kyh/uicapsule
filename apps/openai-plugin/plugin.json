@@ -92,7 +92,7 @@
         "commerce": false
       },
       "publication": {
-        "release_notes": "One search_ui and one get_ui_details for everything: search_ui finds gallery components, published components and, signed in, your saved references (components not built yet); get_ui_details returns everything about any of them, metadata and source. They replace search_components, get_component, search_references, list_references and get_reference."
+        "release_notes": "One search_ui and one get_ui_details for everything: search_ui finds gallery components, published components and, signed in, your saved references (components not built yet); get_ui_details returns everything about any of them, metadata and source. Every tool is now named for UI: search_ui, get_ui_details, get_upload_urls, save_ui, publish_ui, build_ui, update_ui and delete_ui, eight in place of fifteen."
       }
     }
   }

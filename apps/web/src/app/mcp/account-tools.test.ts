@@ -7,13 +7,13 @@ import { z } from "zod";
 import { accountTools, callsAccountTool } from "./account-tools.ts";
 
 type JsonRpc =
-  | { method: string; params?: { arguments?: Record<string, string>; name: string } }
+  | { method: string; params?: { arguments?: Record<string, boolean | string>; name: string } }
   | JsonRpc[];
 
 const post = (body: JsonRpc) =>
   new Request("https://uicapsule.test/mcp", { body: JSON.stringify(body), method: "POST" });
 
-const call = (name: string, input?: Record<string, string>) => ({
+const call = (name: string, input?: Record<string, boolean | string>) => ({
   id: 1,
   jsonrpc: "2.0",
   method: "tools/call",
@@ -22,15 +22,12 @@ const call = (name: string, input?: Record<string, string>) => ({
 
 test("every publishing and reference tool is an account tool", () => {
   assert.deepEqual(Object.keys(accountTools(null)).toSorted(), [
-    "build_reference",
-    "delete_reference",
+    "build_ui",
+    "delete_ui",
     "get_upload_urls",
-    "list_my_components",
-    "publish_component",
-    "save_reference",
-    "set_component_visibility",
-    "unpublish_component",
-    "update_reference",
+    "publish_ui",
+    "save_ui",
+    "update_ui",
   ]);
 });
 
@@ -39,7 +36,7 @@ test("a call to an account tool, alone or in a batch, asks for a token", async (
     await callsAccountTool(post(call("get_upload_urls", { for: "component", slug: "dial" }))),
     true,
   );
-  assert.equal(await callsAccountTool(post([call("search_ui"), call("save_reference")])), true);
+  assert.equal(await callsAccountTool(post([call("search_ui"), call("save_ui")])), true);
 });
 
 test("a read of the user's own references asks for a token", async () => {
@@ -52,6 +49,7 @@ test("a read of the user's own references asks for a token", async () => {
     true,
   );
   assert.equal(await callsAccountTool(post(call("search_ui", { kind: "reference" }))), true);
+  assert.equal(await callsAccountTool(post(call("search_ui", { mine: true }))), true);
 });
 
 test("everything else stays anonymous", async () => {
@@ -126,17 +124,6 @@ test("the tools that overwrite, delete or revoke say so, and so do the ones that
       .map(({ name }) => name)
       .toSorted();
 
-  assert.deepEqual(stating("destructiveHint"), [
-    "delete_reference",
-    "publish_component",
-    "set_component_visibility",
-    "unpublish_component",
-    "update_reference",
-  ]);
-  assert.deepEqual(stating("openWorldHint"), [
-    "build_reference",
-    "publish_component",
-    "save_reference",
-    "set_component_visibility",
-  ]);
+  assert.deepEqual(stating("destructiveHint"), ["delete_ui", "publish_ui", "update_ui"]);
+  assert.deepEqual(stating("openWorldHint"), ["build_ui", "publish_ui", "save_ui", "update_ui"]);
 });

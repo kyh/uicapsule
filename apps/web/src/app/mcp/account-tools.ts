@@ -3,6 +3,7 @@ import type { Publisher } from "@repo/service/component/component-publish";
 import { referenceIdSchema } from "@repo/contract/reference/reference-schema";
 import { z } from "zod";
 
+import { editTools } from "./edit-tools.ts";
 import { referenceTools } from "./reference-tools.ts";
 import { publishTools } from "./publish-tools.ts";
 import { uploadTools } from "./upload-tools.ts";
@@ -21,7 +22,12 @@ export const accountTools = (signedIn: Publisher | null) => {
     return signedIn;
   };
 
-  return { ...uploadTools(account), ...publishTools(account), ...referenceTools(account) };
+  return {
+    ...uploadTools(account),
+    ...publishTools(account),
+    ...referenceTools(account),
+    ...editTools(account),
+  };
 };
 
 const names = new Set(Object.keys(accountTools(null)));
@@ -31,7 +37,11 @@ const toolCall = z.object({
   params: z.object({ arguments: z.looseObject({}).optional(), name: z.string() }),
 });
 
-const askedArguments = z.looseObject({ id: z.unknown().optional(), kind: z.unknown().optional() });
+const askedArguments = z.looseObject({
+  id: z.unknown().optional(),
+  kind: z.unknown().optional(),
+  mine: z.unknown().optional(),
+});
 
 const needsAccount = ({ arguments: input = {}, name }: z.infer<typeof toolCall>["params"]) => {
   const asked = askedArguments.parse(input);
@@ -39,7 +49,7 @@ const needsAccount = ({ arguments: input = {}, name }: z.infer<typeof toolCall>[
   return (
     names.has(name) ||
     (name === "get_ui_details" && referenceIdSchema.safeParse(asked.id).success) ||
-    (name === "search_ui" && asked.kind === "reference")
+    (name === "search_ui" && (asked.kind === "reference" || asked.mine === true))
   );
 };
 

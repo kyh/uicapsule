@@ -47,7 +47,7 @@ const publishedFor = async (viewer: Publisher | null) => {
   }
 };
 
-const searchable = async (viewer: Publisher | null, kind: SearchQuery["kind"]) => {
+const allSearchable = async (viewer: Publisher | null, kind: SearchQuery["kind"]) => {
   const [gallery, published, references] = await Promise.all([
     kind === "reference" ? [] : getAllContent().then((all) => all.map(galleryEntry)),
     kind === "reference" ? [] : publishedFor(viewer),
@@ -57,6 +57,22 @@ const searchable = async (viewer: Publisher | null, kind: SearchQuery["kind"]) =
   ]);
 
   return [...gallery, ...published, ...references];
+};
+
+const ownSearchable = async (viewer: Publisher | null, kind: SearchQuery["kind"]) => {
+  if (viewer === null) {
+    throw toolError(
+      "UNAUTHORIZED",
+      "Sign in to list the account's own UI.",
+      "Ask the person to sign in or reconnect this server, then call search_ui again.",
+    );
+  }
+
+  const entries = await allSearchable(viewer, kind);
+
+  return entries.filter(
+    (entry) => entry.kind === "reference" || (entry.by !== null && entry.by === viewer.username),
+  );
 };
 
 const searchGuidance = (found: number, viewer: Publisher | null, kind: SearchQuery["kind"]) => {
@@ -149,7 +165,7 @@ const referenceDetail = async (id: string, viewer: Publisher | null) => {
     guidance:
       reference.build?.status === "built"
         ? "Already built: its component is named in build. Build it again only if the person asks."
-        : "Not built yet. To build it: look at every file and the element spec, build it as a component, then publish it with the publishing tools, passing this id to publish_component.",
+        : "Not built yet. To build it: look at every file and the element spec, build it as a component, then publish it with the publishing tools, passing this id to publish_ui.",
     id: referenceSlug(reference.id),
     kind: "reference" as const,
     url: referenceEntry(reference).url,
@@ -198,7 +214,7 @@ export const catalogTools = (viewer: Publisher | null) => ({
       mcp.tool({
         ...readCatalog("Search UI"),
         _meta: galleryToolMeta,
-        description: `Search ${siteConfig.name} by what a component does or looks like: gallery components and components accounts published, and, signed in, the user's own references (components they saved and haven't built yet) and private components. Each result is tagged component or reference. An empty query lists everything, newest first. Hosts that render MCP Apps show the results as a browsable gallery.`,
+        description: `Search ${siteConfig.name} by what a component does or looks like: gallery components and components accounts published, and, signed in, the user's own references (components they saved and haven't built yet) and private components. Each result is tagged component or reference. Pass mine for only the account's own UI. An empty query lists everything, newest first. Hosts that render MCP Apps show the results as a browsable gallery.`,
       }),
     )
     .input(
@@ -216,6 +232,12 @@ export const catalogTools = (viewer: Publisher | null) => ({
           .max(SEARCH_MAX)
           .default(20)
           .describe(`Most results to return, from 1 to ${SEARCH_MAX}. Defaults to 20.`),
+        mine: z
+          .boolean()
+          .optional()
+          .describe(
+            "Only the account's own UI: its references and the components it published, private ones included, each with its visibility. Asks the user to sign in.",
+          ),
         query: z
           .string()
           .trim()
@@ -234,7 +256,12 @@ export const catalogTools = (viewer: Publisher | null) => ({
       }),
     )
     .handler(async ({ input }) => {
-      const found = searchEntries(await searchable(viewer, input.kind), input);
+      const entries =
+        input.mine === true
+          ? await ownSearchable(viewer, input.kind)
+          : await allSearchable(viewer, input.kind);
+
+      const found = searchEntries(entries, input);
 
       after(async () => {
         await track("mcp_search", {

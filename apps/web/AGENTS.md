@@ -116,8 +116,8 @@ Content is filesystem-driven; the web app never depends on content packages by n
     (theme + preflight). So a user bundle carries no React and every published frame shares one copy.
   - **Flow**: `component.prepare` / `get_upload_urls` with a slug (quota, server-generated build id, `assetBase`) →
     `component.createUpload` / `get_upload_urls` with the build and files (one signed URL per file not already stored) → `PUT`
-    each file → `component.publish` / `publish_component` (checks every file is in Blob, upserts the
-    row, marks its reference built). `setVisibility` / `set_component_visibility` flips it public or
+    each file → `component.publish` / `publish_ui` (checks every file is in Blob, upserts the
+    row, marks its reference built). `setVisibility` / `update_ui` with `visibility` flips it public or
     private. Logic lives once in `@repo/service/component/component-publish`; the oRPC router and the MCP route
     are thin wrappers. A signed URL is `/api/upload?token=<grant>.<HMAC>` (`service/src/storage/`,
     shared with references: `signedUploadUrl`, `upload-token.ts` keyed off the auth secret), pinning pathname, content type and size for 15 minutes; the route
@@ -125,7 +125,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
     immutable (409 on a second write). Uploads pass through our function rather than Blob client
     tokens so a plain `curl` can do it, which caps a file at 4MB (Vercel's body limit). Blob keys
     use the user id, never the username: `components/<userId>/<slug>/<build>/<file>`.
-    `component.unpublish` / `unpublish_component` deletes the row, then the slug's whole prefix.
+    `component.unpublish` / `delete_ui` deletes the row, then the slug's whole prefix.
   - **`/settings`** (`user.account`, `user.revokeApp`; `service/src/user/`) shows the username
     (claimable there, never changed once set), agent builds left this month, the
     connected apps and Delete account. **Deletion** is better-auth's `deleteUser`
@@ -142,7 +142,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
     immediate.
   - **MCP account tools (publishing, references) are on the one `/mcp` server, and only they need
     sign-in.** `/mcp` serves everyone anonymously and lists them to everyone (`app/mcp/account-tools.ts`
-    composes `upload-tools.ts`, `publish-tools.ts` and `reference-tools.ts`, and `callsAccountTool` knows their names from
+    composes `upload-tools.ts`, `publish-tools.ts`, `reference-tools.ts` and `edit-tools.ts`, and `callsAccountTool` knows their names from
     it). A request with an `Authorization` header, or a `tools/call` naming one of them, goes through the token check instead; so an anonymous client's first publish call
     gets a 401 challenge, which MCP clients answer by running OAuth and retrying (the TS SDK does on
     any request, not only `initialize`), and nothing else ever asks for an account. `/mcp` is an
@@ -182,7 +182,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   and returns its URL. A reference needs a file or a link. Blob is public, so a file URL is unguessable rather than protected.
   `reference_build` (1:1, `building` | `built` | `failed`, builder `agent` | `owner`, target `account` |
   `repository`, `pull_request_url`) is where a reference stands. Logic lives once in `@repo/service/reference/reference-service`; the oRPC router and the MCP
-  write tools (`save_reference` / `update_reference` / `build_reference` / `delete_reference`, with uploads
+  write tools (`save_ui` / `build_ui`, and `update_ui` / `delete_ui`, which take any of the account's own ids, with uploads
   through the shared `get_upload_urls`) are thin wrappers; reading one is the shared `search_ui` / `get_ui_details` (below).
   **A reference is a component not built yet**, so it opens in the same workspace as `/ui/<slug>`:
   the same URL, `/ui/ref_<id>` (`_components/reference-workspace.tsx`, client-rendered for its owner only,
@@ -233,7 +233,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
 
 `/request` is the reference form: signed out it files a `request` issue, with credit fields; signed in
 (the admin too), it saves to the account's references (`reference.prepare` → `PUT` →
-`reference.create`, the same calls the extension and `save_reference` make).
+`reference.create`, the same calls the extension and `save_ui` make).
 
 Triage is manual: `kyh` labelling a `request` issue `ready` starts the **request builder** (issues
 filed by the site, with `.github/ISSUE_TEMPLATE/component-request.yml`, or by hand). `/admin`
@@ -327,7 +327,7 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   stores it bare). A gallery slug is `contentSlugSchema` (no `_`), enforced by `check:content` and
   `readContentIndex`, so it can never collide with a reference. `callsAccountTool` also sends `get_ui_details` of a reference id and `search_ui`
   with `kind: "reference"` through the token check, so a signed-out client gets the sign-in
-  challenge instead of an empty answer. `get_ui_details` returns everything: every metadata field, the full source (a published component's fetched from Blob, URLs past 400KB) and the preview URL. Writes stay separate tools; every file upload, a build's or a reference's, goes through the one `get_upload_urls` (`upload-tools.ts`, `for: component | reference`). They are oRPC procedures, registered by
+  challenge instead of an empty answer. `get_ui_details` returns everything: every metadata field, the full source (a published component's fetched from Blob, URLs past 400KB) and the preview URL. Every tool is named `<verb>_ui` (Kai): `search_ui` takes `mine: true` for the account's own UI, and `update_ui` / `delete_ui` act on a reference or an own published component by the same id. Writes stay separate tools; every file upload, a build's or a reference's, goes through the one `get_upload_urls` (`upload-tools.ts`, `for: component | reference`). They are oRPC procedures, registered by
   `@orpc/mcp`'s `McpRegistrar` on a fresh `McpServer` per request (`createMcpHandler` from
   `@modelcontextprotocol/server`). They stay out of `@repo/contract`: no client calls them
   over RPC. A tool's name is its router key, its title and hints are `mcp.tool` meta, a

@@ -492,11 +492,11 @@ const checkMcpPublishAuth = async (names: string[]) => {
   expect(
     "MCP lists the publishing and reference tools to an anonymous client",
     names.includes("get_upload_urls") &&
-      names.includes("publish_component") &&
-      names.includes("unpublish_component") &&
-      names.includes("set_component_visibility") &&
-      names.includes("save_reference") &&
-      names.includes("build_reference"),
+      names.includes("publish_ui") &&
+      names.includes("update_ui") &&
+      names.includes("delete_ui") &&
+      names.includes("save_ui") &&
+      names.includes("build_ui"),
     names.join(", "),
   );
 

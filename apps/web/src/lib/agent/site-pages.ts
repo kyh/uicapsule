@@ -1106,12 +1106,12 @@ export const mcpGuide: InstallGuide = {
       title: "Start from a component",
     },
     {
-      names: ["get_upload_urls", "publish_component", "set_component_visibility"],
+      names: ["get_upload_urls", "publish_ui", "update_ui"],
       text: "Publish your own component to your account, private until you make it public. Your agent bundles and uploads it after you sign in.",
       title: "Publish your own",
     },
     {
-      names: ["search_ui", "get_ui_details", "save_reference", "build_reference"],
+      names: ["search_ui", "get_ui_details", "save_ui", "build_ui"],
       text: "Signed in, the same search covers the references you saved, the components you haven't built yet. Your agent sees their screenshots, the element's computed styles and your notes, builds one and publishes it to your account, or hands it to the UICapsule agent.",
       title: "Build from your references",
     },

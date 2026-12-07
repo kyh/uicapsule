@@ -28,7 +28,7 @@ const useDarkClass = () => {
 
 const handoffPrompt = (entry: GalleryEntry) =>
   entry.kind === "reference"
-    ? `Build my UICapsule reference ${entry.name}: call get_ui_details with id "${entry.id}" for everything I saved, look at every file and the element spec, build it as a component, then publish it with the publishing tools, passing the reference id to publish_component.`
+    ? `Build my UICapsule reference ${entry.name}: call get_ui_details with id "${entry.id}" for everything I saved, look at every file and the element spec, build it as a component, then publish it with the publishing tools, passing the reference id to publish_ui.`
     : `Add the ${entry.name} component from UICapsule to this project: call get_ui_details with id "${entry.id}" for its files and dependencies, then install it.`;
 
 const ResultsBody = ({

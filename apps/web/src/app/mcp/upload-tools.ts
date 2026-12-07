@@ -106,7 +106,7 @@ const componentUploads = async (publisher: Publisher, build: string, input: Uplo
 
   const { uploads } = await createUploads(publisher, upload);
 
-  const publish = `call publish_component with build "${upload.build}", slug "${upload.slug}" and a name`;
+  const publish = `call publish_ui with build "${upload.build}", slug "${upload.slug}" and a name`;
 
   return {
     build: upload.build,
@@ -133,8 +133,8 @@ const referenceUploads = async (publisher: Publisher, input: UploadInput) => {
   return {
     guidance:
       uploads.length === 0
-        ? `Call save_reference with id "${id}".`
-        : `Run every command within 15 minutes, then call save_reference with id "${id}".`,
+        ? `Call save_ui with id "${id}".`
+        : `Run every command within 15 minutes, then call save_ui with id "${id}".`,
     id,
     uploads: withCommands(uploads.map((upload) => ({ ...upload, path: upload.name }))),
   };
@@ -149,7 +149,7 @@ export const uploadTools = (account: () => Publisher) => ({
     .meta(
       mcp.tool({
         annotations: { ...writes, idempotentHint: false },
-        description: `${SIGN_IN_NOTE} Get signed upload URLs, each with the curl command that uses it, so files go straight to the account's storage. For a reference: pass for "reference" and its files, run the commands, then call save_reference with the id it returns. For a component: first pass for "component" and its slug, which reserves a build and returns its assetBase and the bundling rules; bundle by them, then call again with the build and every file in the bundle, run the commands from the bundle's directory, then call publish_component. URLs last 15 minutes; a component file already uploaded to the build is left out.`,
+        description: `${SIGN_IN_NOTE} Get signed upload URLs, each with the curl command that uses it, so files go straight to the account's storage. For a reference: pass for "reference" and its files, run the commands, then call save_ui with the id it returns. For a component: first pass for "component" and its slug, which reserves a build and returns its assetBase and the bundling rules; bundle by them, then call again with the build and every file in the bundle, run the commands from the bundle's directory, then call publish_ui. URLs last 15 minutes; a component file already uploaded to the build is left out.`,
         title: "Get upload URLs",
       }),
     )
