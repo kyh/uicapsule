@@ -1,0 +1,17 @@
+{
+  "name": "Loaders",
+  "description": "Ninety-six loaders in one shadcn-style component \u2014 globe, Rubik's cube, square, circle, noise, arc, bar, wave and pixel families, each state its own motion for what an agent is doing (reading, searching, calling a tool, uploading), and switching states blends one motion into the next.",
+  "addedAt": "2026-12-07",
+  "cover": "spinner-pixel-grid/spinner-pixel-grid.mp4",
+  "tags": ["effects", "minimal", "pixel-art"],
+  "inspiredBy": [
+    {
+      "label": "oxyn",
+      "url": "https://oxyn.space/"
+    },
+    {
+      "label": "Dot Matrix loaders",
+      "url": "https://dotmatrix.zzzzshawn.cloud/"
+    }
+  ]
+}

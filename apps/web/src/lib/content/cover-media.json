@@ -328,7 +328,7 @@
     "uploadDate": "2026-09-25",
     "width": 1600
   },
-  "spinner-pixel-grid": {
+  "loaders": {
     "cover": "spinner-pixel-grid/spinner-pixel-grid.mp4",
     "duration": 7.55,
     "height": 1080,
