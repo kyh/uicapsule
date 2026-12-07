@@ -3,7 +3,6 @@ import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { parseEnv } from "node:util";
 import { BlobNotFoundError, head, put } from "@vercel/blob";
 import { defineCommand, runMain } from "citty";
 import { consola } from "consola";
@@ -17,6 +16,7 @@ import {
   homeMediaSchema,
 } from "../apps/web/src/lib/content/content-schema.ts";
 import type { CoverMedia, HomeMedia } from "../apps/web/src/lib/content/content-schema.ts";
+import { assetsUrl, blobToken } from "./blob-env.ts";
 import { inOrder } from "./in-order.ts";
 import { unreferencedKeys } from "./unreferenced-keys.ts";
 
@@ -32,21 +32,6 @@ const POSTER_AT = 8.3;
 
 const run = (command: string, args: string[]) =>
   execFileSync(command, args, { encoding: "utf-8", maxBuffer: 64 * 1024 * 1024 });
-
-const blobToken = async () => {
-  if (process.env.BLOB_READ_WRITE_TOKEN !== undefined && process.env.BLOB_READ_WRITE_TOKEN !== "") {
-    return process.env.BLOB_READ_WRITE_TOKEN;
-  }
-
-  const local = await readFile(path.join(repoRoot, ".env.local"), "utf-8").catch(() => "");
-  const token = parseEnv(local).BLOB_READ_WRITE_TOKEN;
-
-  if (token === undefined || token === "") {
-    throw new Error("BLOB_READ_WRITE_TOKEN is unset and missing from .env.local");
-  }
-
-  return token;
-};
 
 const exists = async (key: string, token: string) => {
   try {
@@ -194,7 +179,7 @@ const renderScene = async () => {
     poster,
   ]);
 
-  const token = await blobToken();
+  const token = await blobToken(process.env);
   const stem = await freeStem("og/og", "mp4", token);
   const previous = await readHomeMedia();
 
@@ -218,29 +203,6 @@ const renderScene = async () => {
       label: "home og:video",
     },
   ]);
-};
-
-const assetsUrl = async () => {
-  if (
-    process.env.NEXT_PUBLIC_ASSETS_URL !== undefined &&
-    process.env.NEXT_PUBLIC_ASSETS_URL !== ""
-  ) {
-    return process.env.NEXT_PUBLIC_ASSETS_URL;
-  }
-
-  const example = await readFile(path.join(repoRoot, ".env.example"), "utf-8");
-  const match = /^NEXT_PUBLIC_ASSETS_URL="?(?<url>[^"\n]+)"?/mu.exec(example);
-
-  if (
-    match === null ||
-    match.groups === undefined ||
-    match.groups.url === undefined ||
-    match.groups.url === ""
-  ) {
-    throw new Error("NEXT_PUBLIC_ASSETS_URL is unset and missing from .env.example");
-  }
-
-  return match.groups.url;
 };
 
 const probe = (url: string) => {
@@ -297,11 +259,7 @@ const reportSuperseded = (groups: readonly { keys: readonly string[]; label: str
     [
       "Superseded in Blob. Delete each once production serves its replacement:",
       "",
-      `RW=\${BLOB_READ_WRITE_TOKEN:-$(grep '^BLOB_READ_WRITE_TOKEN=' .env.local | cut -d= -f2- | tr -d '"')}`,
-      ...stale.flatMap((group) => [
-        `# ${group.label}`,
-        `vercel blob del ${group.keys.join(" ")} --rw-token "$RW"`,
-      ]),
+      ...stale.flatMap((group) => [`# ${group.label}`, `pnpm blob del ${group.keys.join(" ")}`]),
     ].join("\n"),
   );
 };
@@ -330,7 +288,7 @@ const withStills = (covers: readonly string[]) =>
   covers.flatMap((cover) => [cover, coverStillKey(cover)]);
 
 const probeCovers = async (force: boolean) => {
-  const base = await assetsUrl();
+  const base = await assetsUrl(process.env);
   const contentRoot = path.join(repoRoot, "content");
   const entries = await readdir(contentRoot, { withFileTypes: true });
 
@@ -339,7 +297,7 @@ const probeCovers = async (force: boolean) => {
     .map((entry) => entry.name)
     .toSorted();
 
-  const token = await blobToken();
+  const token = await blobToken(process.env);
   const work = await mkdtemp(path.join(tmpdir(), "og-stills-"));
   const recorded = await readCoverMedia();
   const previous = new Map(force ? [] : recorded.map(([, entry]) => [entry.cover, entry]));

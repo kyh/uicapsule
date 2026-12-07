@@ -204,6 +204,7 @@ pnpm dev:previews     # Vite dev server for previews on :5174 with hot reload (d
 pnpm skills:update    # Bump the skills-lock.json skills (emilkowalski, jakubkrehel) to upstream HEAD; review the diff
 pnpm skills:sync      # Restore skills/ to exactly what skills-lock.json pins
 pnpm plugin:openai    # Zip apps/openai-plugin/ + the served skills for the ChatGPT/Codex portal (uicapsule-<version>.zip)
+pnpm blob put <file> --key <key>  # Upload to the assets Blob store (new keys only; `del <key>…` deletes); works locally and in cloud sessions
 pnpm og:video         # By hand, never in verify: records the home loop and share stills to Blob (apps/web/AGENTS.md)
 cd packages/ui && pnpm dlx shadcn@latest add <component>
 ```
