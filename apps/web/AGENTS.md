@@ -317,7 +317,10 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   `@modelcontextprotocol/server`). They stay out of `@repo/contract`: no client calls them
   over RPC. A tool's name is its router key, its title and hints are `mcp.tool` meta, a
   thrown `ORPCError` is a tool error. Ranking and payload shapes live in
-  `lib/agent/mcp-catalog.ts`; the route only wires them to `content-data`. `search_components` is also an MCP App
+  `lib/agent/mcp-catalog.ts`; the route only wires them to `content-data`. The server declares
+  `listChanged: false` for tools and resources (`lib/agent/mcp-capabilities.ts`): nothing changes
+  within a deploy, and at the SDK's default every `subscriptions/listen` stream is held open
+  until the function times out (300s). `search_components` is also an MCP App
   (`io.modelcontextprotocol/ui`): its `_meta.ui` points at `ui://uicapsule/gallery-v1.html`, a
   single-file React view built by `@repo/mcp-app` (Vite + `vite-plugin-singlefile`, imported by the
   route as a string) that renders the result's `structuredContent` (`gallery-schema.ts`, the one

@@ -26,6 +26,7 @@ import {
 } from "#/lib/agent/mcp-app.ts";
 import { componentDetail, searchCatalog, serverInstructions } from "#/lib/agent/mcp-catalog.ts";
 import { refuseUnknownArguments } from "#/lib/agent/mcp-arguments.ts";
+import { fixedLists } from "#/lib/agent/mcp-capabilities.ts";
 import { guideErrors, toolError } from "#/lib/agent/mcp-guidance.ts";
 import { referenceImageContent } from "#/lib/agent/mcp-reference-images.ts";
 import { referenceInstructions } from "#/lib/agent/mcp-references.ts";
@@ -223,7 +224,10 @@ const withImages = (tool: RegisteredTool | undefined) => {
 const createServer = async (publisher: Publisher | null) => {
   const server = new McpServer(
     { name: "uicapsule", version: "1.0.0" },
-    { instructions: `${serverInstructions} ${publishInstructions} ${referenceInstructions}` },
+    {
+      capabilities: fixedLists,
+      instructions: `${serverInstructions} ${publishInstructions} ${referenceInstructions}`,
+    },
   );
 
   await registrar.register(server);
