@@ -278,8 +278,11 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   `/install/extension`, `/contact`, `/privacy` and `/terms`; the JSX page and the Markdown
   representation both render from it. The `/install/*` pages are `InstallGuide`s
   (`mcpGuide`, `extensionGuide`): `install/_components/install-guide.tsx` lays the fields out by
-  hand as a directory listing (header, Overview and Permissions tabs, a details aside) and
-  `installPage` derives the Markdown blocks from the same fields.
+  hand: a centered header (name, tagline, the featured installs as buttons), the showcase, then
+  Install, Overview, Permissions and FAQ tabs and a closing call to action. An install is one
+  `GuideInstall` (a client, how, and a listing or something to copy); the Install tab's picker
+  and the header's buttons both read `installs`. `installPage` derives the Markdown blocks from
+  the same fields.
 - **MCP tool names come from `lib/agent/mcp-tools.ts`.** Page copy and the install demos read
   `MCP_TOOLS` and `mcpTool`; `account-tools.test.ts` and `check:agent-endpoints` fail when the
   server lists a tool the index doesn't name. Rename a tool there, not in the copy.

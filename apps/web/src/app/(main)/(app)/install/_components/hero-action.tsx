@@ -5,10 +5,20 @@ import { ArrowUpRightIcon, CheckIcon, CopyIcon } from "lucide-react";
 import { Button, buttonVariants } from "@repo/ui/components/button";
 import { toast } from "@repo/ui/components/toast";
 
-import type { InstallGuide } from "#/lib/agent/site-pages.ts";
+import type { GuideInstall } from "#/lib/agent/site-pages.ts";
 import { noop } from "@tanstack/react-query";
 
-const CopyActionButton = ({ label, value }: { label: string; value: string }) => {
+type Variant = "default" | "outline";
+
+const CopyActionButton = ({
+  label,
+  value,
+  variant,
+}: {
+  label: string;
+  value: string;
+  variant: Variant;
+}) => {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -41,6 +51,7 @@ const CopyActionButton = ({ label, value }: { label: string; value: string }) =>
   return (
     <Button
       size="lg"
+      variant={variant}
       className="px-4"
       onClick={() => {
         void copy();
@@ -55,30 +66,28 @@ const CopyActionButton = ({ label, value }: { label: string; value: string }) =>
   );
 };
 
-/** A link out to a store listing, drawn as the page's header button. */
-export const HeroLink = ({
-  href,
-  label,
-  variant = "default",
-}: {
-  href: string;
-  label: string;
-  variant?: "default" | "outline";
-}) => (
-  <a
-    href={href}
-    target="_blank"
-    rel="noreferrer"
-    className={buttonVariants({ className: "px-4", size: "lg", variant })}
-  >
-    {label}
-    <ArrowUpRightIcon aria-hidden="true" />
-  </a>
-);
+/**
+ * An install as a button: its store listing, or a copy of its command or prompt. Listings are
+ * the filled buttons, so the ones that install in a click lead.
+ */
+export const InstallButton = ({ install }: { install: GuideInstall }) => {
+  if (install.link !== undefined) {
+    return (
+      <a
+        href={install.link.href}
+        target="_blank"
+        rel="noreferrer"
+        className={buttonVariants({ className: "px-4", size: "lg" })}
+      >
+        {install.link.label}
+        <ArrowUpRightIcon aria-hidden="true" />
+      </a>
+    );
+  }
 
-export const HeroAction = ({ action }: { action: InstallGuide["action"] }) =>
-  action.kind === "copy" ? (
-    <CopyActionButton label={action.label} value={action.value} />
-  ) : (
-    <HeroLink href={action.href} label={action.label} />
-  );
+  if (install.code === undefined || install.copyLabel === undefined) {
+    return null;
+  }
+
+  return <CopyActionButton label={install.copyLabel} value={install.code.text} variant="outline" />;
+};

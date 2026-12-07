@@ -95,7 +95,7 @@ export const DemoStage = ({
           setOuter(element);
           outerRef?.(element);
         }}
-        className="relative w-full"
+        className="relative w-full overflow-clip"
         style={{ aspectRatio: `${width} / ${height}` }}
       >
         <div

@@ -25,8 +25,6 @@ const scenes = {
 
 const IDENTIFIER = /^[a-z][a-z0-9_-]*$/u;
 
-const columns = ["sm:grid-cols-1", "sm:grid-cols-1", "sm:grid-cols-2", "sm:grid-cols-3"];
-
 /**
  * The features of an install page, each with its demo: they play in turn while on screen, and
  * picking one keeps it playing.
@@ -43,17 +41,8 @@ export const Showcase = ({ features }: { features: GuideFeature[] }) => {
   const { Scene, length } = scenes[active.demo];
 
   return (
-    <div className="flex flex-col gap-4">
-      <div ref={outerRef}>
-        <Scene
-          key={state.run}
-          playing={playing}
-          onLoop={() => {
-            dispatch({ count: features.length, type: "finished" });
-          }}
-        />
-      </div>
-      <div className={cn("grid gap-x-6 gap-y-4", columns[features.length] ?? "sm:grid-cols-3")}>
+    <div className="flex flex-col items-center gap-6">
+      <div className="flex flex-wrap justify-center gap-2">
         {features.map((feature, index) => {
           const current = index === state.active;
 
@@ -62,34 +51,54 @@ export const Showcase = ({ features }: { features: GuideFeature[] }) => {
               key={feature.title}
               type="button"
               aria-pressed={current}
-              className="group focus-visible:ring-ring/50 flex flex-col gap-2 rounded-sm pb-1 text-left outline-none focus-visible:ring-3"
+              className={cn(
+                "focus-visible:ring-ring/50 relative overflow-hidden rounded-full px-4 py-2 text-sm font-medium transition-colors outline-none focus-visible:ring-3",
+                current
+                  ? "bg-foreground text-background"
+                  : "bg-muted text-muted-foreground hover:text-foreground",
+              )}
               onClick={() => {
                 dispatch({ index, type: "picked" });
               }}
             >
-              <span className="bg-border relative block h-px w-full overflow-hidden">
-                {current ? (
-                  <motion.span
-                    key={playing ? `${state.run}-${state.lap}` : "still"}
-                    className="bg-foreground absolute inset-0 origin-left"
-                    initial={{ scaleX: playing ? 0 : 1 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: playing ? length / 1000 : 0, ease: "linear" }}
-                  />
-                ) : null}
-              </span>
-              <span
-                className={cn(
-                  "pt-1 font-medium transition-colors",
-                  current ? "text-foreground" : "text-muted-foreground group-hover:text-foreground",
-                )}
-              >
-                {feature.title}
-              </span>
-              <span className="text-muted-foreground text-sm leading-relaxed text-pretty">
-                {feature.text}
-              </span>
-              <span className="flex flex-wrap gap-1.5 pt-1">
+              {current && playing ? (
+                <motion.span
+                  key={`${state.run}-${state.lap}`}
+                  className="bg-background/20 absolute inset-0 origin-left"
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: length / 1000, ease: "linear" }}
+                />
+              ) : null}
+              <span className="relative">{feature.title}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div ref={outerRef} className="w-full max-w-4xl">
+        <Scene
+          key={state.run}
+          playing={playing}
+          onLoop={() => {
+            dispatch({ count: features.length, type: "finished" });
+          }}
+        />
+      </div>
+      <div className="grid w-full max-w-2xl">
+        {features.map((feature, index) => {
+          const current = index === state.active;
+
+          return (
+            <div
+              key={feature.title}
+              aria-hidden={!current}
+              className={cn(
+                "col-start-1 row-start-1 flex flex-col items-center gap-3 text-center transition-opacity duration-300",
+                current ? "opacity-100" : "invisible opacity-0",
+              )}
+            >
+              <p className="text-muted-foreground leading-relaxed text-pretty">{feature.text}</p>
+              <div className="flex flex-wrap justify-center gap-1.5">
                 {feature.names.map((name) => {
                   const Chip = IDENTIFIER.test(name) ? "code" : "span";
 
@@ -102,8 +111,8 @@ export const Showcase = ({ features }: { features: GuideFeature[] }) => {
                     </Chip>
                   );
                 })}
-              </span>
-            </button>
+              </div>
+            </div>
           );
         })}
       </div>

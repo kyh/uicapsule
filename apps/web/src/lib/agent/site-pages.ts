@@ -59,7 +59,7 @@ export type ProseBlock =
   | { kind: "list"; items: ProseListItem[] }
   | { kind: "bullets"; items: string[] }
   | { kind: "table"; columns: string[]; rows: string[][] }
-  | { kind: "code"; text: string; language: "json" | "sh"; label?: string }
+  | { kind: "code"; text: string; language: "json" | "sh" | "text"; label?: string }
   | { kind: "divider" };
 
 /** What a page says about itself: its metadata and its share card read this. */
@@ -997,51 +997,60 @@ interface GuideRow {
   copy?: string;
 }
 
-/** A block of the sidebar: who makes it, what it reaches, how it signs in. */
-interface GuideFact {
-  title: string;
-  lines: string[];
+/** One way to install: where it goes, how, and a listing to open or something to copy. */
+export interface GuideInstall extends GuideStep {
+  /** A store listing: a button beside the text, and in the header when featured. */
+  link?: { label: string; href: string };
+  /** The header button that copies `code`, when featured without a link. */
+  copyLabel?: string;
+  /** Also a button in the page's header. */
+  featured?: boolean;
 }
 
 /**
- * An `/install/<thing>` page, laid out like a directory listing: a header, an Overview and a
- * Permissions tab, and a sidebar of facts. Its JSX lays these fields out by hand; `installPage`
- * derives the Markdown blocks from the same fields.
+ * An `/install/<thing>` page: a centered header with a tagline and the featured installs, the
+ * feature showcase, then Install, Overview, Permissions and FAQ tabs. Its JSX lays these fields
+ * out by hand; `installPage` derives the Markdown blocks from the same fields.
  */
 export interface InstallGuide extends PageCopy {
   /** The listing's name: the page's `<h1>`. */
   heading: string;
+  /** The header's display line, under the name. */
+  tagline: string;
   icon: "plug" | "puzzle";
-  /** The header's action: copy a prompt, or follow a link. */
-  action:
-    | { kind: "copy"; label: string; value: string }
-    | { kind: "link"; label: string; href: string };
-  actionNote: string;
-  /** A second, quieter header link, such as a store listing. */
-  secondary?: { label: string; href: string };
+  /** The first step of the Install tab, above the picker. */
+  installHeading: string;
+  /** Every way to install, as a picker; the featured ones are the header's buttons too. */
+  installs: GuideInstall[];
+  /** The line under the header's buttons: what it costs and when it asks you to sign in. */
+  installsNote: string;
+  /** An address to copy, under the header's buttons. */
+  address?: string;
+  /** What comes after any of the installs, numbered on from them. */
+  steps: GuideStep[];
+  prompts?: GuideItem[];
   overview: string[];
   featuresHeading: string;
   features: GuideFeature[];
-  prompts?: GuideItem[];
-  steps: GuideStep[];
+  /** Keyboard shortcuts and menu entries, in the Overview tab. */
+  shortcuts?: GuideRow[];
   /** The connector card: `note` sits in its header, across from the name. */
-  card: { title: string; note: string; rows: GuideRow[] };
+  card?: { title: string; note: string; rows: GuideRow[] };
   permissions: GuideItem[];
   guaranteesHeading: string;
   guarantees: GuideItem[];
-  facts: GuideFact[];
   links: { label: string; href: string }[];
   faq: GuideItem[];
 }
 
 export const installSectionHeadings = {
-  facts: "Details",
-  faq: "Questions",
+  faq: "FAQ",
   install: "Install",
   links: "More info",
   overview: "Overview",
   permissions: "Permissions",
-  prompts: "Try it",
+  prompts: "Then try it",
+  shortcuts: "Shortcuts",
 } as const;
 
 const rowText = (row: GuideRow) =>
@@ -1049,16 +1058,34 @@ const rowText = (row: GuideRow) =>
     ? (row.text ?? (row.names ?? []).map((name) => `\`${name}\``).join(", "))
     : `\`${row.copy}\``;
 
+const guideRows = (title: string | undefined, list: GuideRow[] | undefined) => {
+  const blocks: ProseBlock[] =
+    title === undefined || list === undefined
+      ? []
+      : [
+          { kind: "heading", text: title },
+          { items: list.map((row) => ({ label: row.label, text: rowText(row) })), kind: "list" },
+        ];
+
+  return blocks;
+};
+
+const guideStep = (item: GuideStep) => {
+  const blocks: ProseBlock[] = [
+    { kind: "heading", level: 3, text: item.title },
+    { kind: "paragraph", text: item.text },
+    ...(item.code ? [{ kind: "code" as const, ...item.code }] : []),
+  ];
+
+  return blocks;
+};
+
 const installPage = (guide: InstallGuide) => {
-  const lead: ProseBlock[] =
-    guide.action.kind === "link"
-      ? [
-          {
-            items: [{ href: guide.action.href, label: guide.action.label, text: guide.actionNote }],
-            kind: "list",
-          },
-        ]
-      : [];
+  const listings = guide.installs.flatMap((install) =>
+    install.link === undefined ? [] : [{ ...install.link, text: install.title }],
+  );
+
+  const lead: ProseBlock[] = listings.length === 0 ? [] : [{ items: listings, kind: "list" }];
 
   const prompts: ProseBlock[] = guide.prompts
     ? [
@@ -1078,31 +1105,22 @@ const installPage = (guide: InstallGuide) => {
 
   return {
     blocks: [
+      p(guide.tagline),
       ...lead,
+      p(guide.installsNote),
       ...guide.overview.map(p),
       { kind: "heading", text: guide.featuresHeading },
       titled(guide.features),
-      ...prompts,
       { kind: "heading", text: installSectionHeadings.install },
-      ...guide.steps.flatMap<ProseBlock>((step) => [
-        { kind: "heading", level: 3, text: step.title },
-        { kind: "paragraph", text: step.text },
-        ...(step.code ? [{ kind: "code" as const, ...step.code }] : []),
-      ]),
-      { kind: "heading", text: guide.card.title },
-      {
-        items: guide.card.rows.map((row) => ({ label: row.label, text: rowText(row) })),
-        kind: "list",
-      },
+      ...guide.installs.flatMap(guideStep),
+      ...guide.steps.flatMap(guideStep),
+      ...prompts,
+      ...guideRows(guide.card?.title, guide.card?.rows),
+      ...guideRows(installSectionHeadings.shortcuts, guide.shortcuts),
       { kind: "heading", text: installSectionHeadings.permissions },
       titled(guide.permissions),
       { kind: "heading", text: guide.guaranteesHeading },
       titled(guide.guarantees),
-      { kind: "heading", text: installSectionHeadings.facts },
-      {
-        items: guide.facts.map((fact) => ({ label: fact.title, text: fact.lines.join(" ") })),
-        kind: "list",
-      },
       { kind: "heading", text: installSectionHeadings.links },
       { items: guide.links, kind: "list" },
       { kind: "heading", text: installSectionHeadings.faq },
@@ -1117,11 +1135,6 @@ const installPage = (guide: InstallGuide) => {
     sitemapPriority: 0.7,
     title: guide.title,
   } satisfies ProsePage;
-};
-
-const developer: GuideFact = {
-  lines: [`[${siteConfig.author.name}](${siteConfig.author.url})`],
-  title: "Developer",
 };
 
 const siteHost = "www.uicapsule.com";
@@ -1143,8 +1156,6 @@ const listedOn = [
 ];
 
 export const mcpGuide: InstallGuide = {
-  action: { kind: "copy", label: "Copy install prompt", value: mcpInstallPrompt },
-  actionNote: "Paste it into your agent and it sets itself up.",
   card: {
     rows: [
       { copy: mcpServerUrl, label: "Connector URL" },
@@ -1165,29 +1176,6 @@ export const mcpGuide: InstallGuide = {
   },
   description:
     "Skills for building better UI, a gallery of components to start from and your saved references, for any coding agent. One URL, no API key.",
-  facts: [
-    developer,
-    {
-      lines: [
-        `Open source, MIT licensed`,
-        `Can send data to ${siteHost}`,
-        "Records searches as anonymous analytics",
-      ],
-      title: "Safety and access",
-    },
-    {
-      lines: [
-        "No sign-in to search, install or use skills",
-        "A code we email you, the first time your agent publishes or opens your references",
-      ],
-      title: "Authorization",
-    },
-    ...(listedOn.length === 0 ? [] : [{ lines: listedOn, title: "Listed on" }]),
-    {
-      lines: ["Ships with every deploy of the site, so there is no package to update"],
-      title: "Updates",
-    },
-  ],
   faq: [
     {
       text: `A remote MCP server at \`${mcpServerUrl}\`. It gives a coding agent skills that make its UI work better, and tools that search this gallery and return a component's source to build from. With an account, your agent can also publish your own components to it and build what you saved with the browser extension.`,
@@ -1256,6 +1244,49 @@ export const mcpGuide: InstallGuide = {
   guaranteesHeading: "No key to start",
   heading: "UICapsule MCP",
   icon: "plug",
+  address: mcpServerUrl,
+  installHeading: "Add it to your agent",
+  installs: [
+    siteConfig.listings.claude === undefined
+      ? {
+          text: `Add a [custom connector](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) under **Settings → Connectors** and paste \`${mcpServerUrl}\`. It works on claude.ai, the desktop app and mobile.`,
+          title: "Claude",
+        }
+      : {
+          featured: true,
+          link: { href: siteConfig.listings.claude, label: "Add to Claude" },
+          text: `Add the [UICapsule plugin](${siteConfig.listings.claude}) from Claude's directory, on the web, desktop or mobile. If your plan can't install it, add a [custom connector](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) under **Settings → Connectors** and paste \`${mcpServerUrl}\`.`,
+          title: "Claude",
+        },
+    ...(siteConfig.listings.chatgpt === undefined
+      ? []
+      : [
+          {
+            featured: true,
+            link: { href: siteConfig.listings.chatgpt, label: "Add to ChatGPT" },
+            text: `Add the [UICapsule plugin](${siteConfig.listings.chatgpt}) in ChatGPT. It bundles the same skills, since ChatGPT doesn't load skills over MCP.`,
+            title: "ChatGPT and Codex",
+          },
+        ]),
+    {
+      code: { label: "Terminal", language: "sh", text: mcpClaudeCodeCommand },
+      text: "Run this once. It adds the server to Claude Code for every project.",
+      title: "Claude Code",
+    },
+    {
+      code: { label: "mcp.json", language: "json", text: mcpConfigJson },
+      text: "Cursor, VS Code, Windsurf and other clients take a remote server in their MCP config. The shape varies a little by client; the URL is the part that matters.",
+      title: "Cursor and others",
+    },
+    {
+      code: { label: "Prompt", language: "text", text: mcpInstallPrompt },
+      copyLabel: "Copy install prompt",
+      featured: true,
+      text: "Paste this into any coding agent and it sets itself up.",
+      title: "Any agent",
+    },
+  ],
+  installsNote: "No API key. You sign in only to publish or to use your references.",
   links: trustLinks,
   overview: [
     "UICapsule is a curated collection of interactive React components: sliders, dials, card stacks, menus, loaders and more, each built with care for motion and detail. Its MCP server brings that to your coding agent.",
@@ -1299,89 +1330,21 @@ export const mcpGuide: InstallGuide = {
       title: "Stress-test",
     },
   ],
-  secondary:
-    siteConfig.listings.claude === undefined
-      ? undefined
-      : { href: siteConfig.listings.claude, label: "Add to Claude" },
   steps: [
-    {
-      code: { label: "Terminal", language: "sh", text: mcpClaudeCodeCommand },
-      text: "Run this once. It adds the server to Claude Code for every project.",
-      title: "Claude Code",
-    },
-    {
-      text:
-        siteConfig.listings.claude === undefined
-          ? `Add a [custom connector](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) under **Settings → Connectors** and paste \`${mcpServerUrl}\`. It works on claude.ai, the desktop app and mobile.`
-          : `Add the [UICapsule plugin](${siteConfig.listings.claude}) from Claude's directory. If your plan can't install it, add a [custom connector](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) under **Settings → Connectors** and paste \`${mcpServerUrl}\`.`,
-      title: "Claude",
-    },
-    ...(siteConfig.listings.chatgpt === undefined
-      ? []
-      : [
-          {
-            text: `Add the [UICapsule plugin](${siteConfig.listings.chatgpt}) in ChatGPT. It bundles the same skills, since ChatGPT doesn't load skills over MCP.`,
-            title: "ChatGPT and Codex",
-          },
-        ]),
-    {
-      code: { label: "mcp.json", language: "json", text: mcpConfigJson },
-      text: "Cursor, VS Code, Windsurf and other clients take a remote server in their MCP config. The shape varies a little by client; the URL is the part that matters.",
-      title: "Any other client",
-    },
     {
       text: `Ask your agent to list its uicapsule tools. It should name ${MCP_GALLERY_TOOLS.map((name) => `\`${name}\``).join(" and ")}.`,
       title: "Check it worked",
     },
   ],
+  tagline: "Better UI, from the agent you already use.",
   title: "MCP server",
 };
 
 const extensionSource = `${siteConfig.repository}/tree/main/apps/extension`;
 
 export const extensionGuide: InstallGuide = {
-  action: { href: siteConfig.listings.chromeWebStore, kind: "link", label: "Add to Chrome" },
-  actionNote: "Free on the Chrome Web Store.",
-  card: {
-    rows: [
-      { label: "Capture a region", names: ["⌥⇧R", "Alt+Shift+R"] },
-      { label: "Capture the visible area", names: ["⌥⇧V", "Alt+Shift+V"] },
-      { label: "Open the bar", names: ["⌥⇧U", "Alt+Shift+U"] },
-      { label: "Right-click menu", text: "Save this image, Save this video" },
-      { label: "Saves to", text: "Your references when signed in, a public request when not" },
-      { label: "Sign-in", text: "Optional, on uicapsule.com" },
-    ],
-    note: "Free",
-    title: "Extension",
-  },
   description:
     "See an interaction you want built? Select it on any page and save it as a reference, with a screenshot, the element's styles and a link back.",
-  facts: [
-    developer,
-    {
-      lines: [
-        "Reads only the tab you start a capture in",
-        `Sends a capture to ${siteHost} when you press Save`,
-        "No analytics",
-      ],
-      title: "Safety and access",
-    },
-    {
-      lines: [
-        "Optional. Signed in, it saves to your references",
-        "Signed out, it files a public request",
-      ],
-      title: "Authorization",
-    },
-    {
-      lines: ["Chrome, Edge, Brave and other Chromium browsers"],
-      title: "Browsers",
-    },
-    {
-      lines: [`[Chrome Web Store](${siteConfig.listings.chromeWebStore})`],
-      title: "Listed on",
-    },
-  ],
   faq: [
     {
       text: "Signed in, to your references, on your profile at `/u/<username>`, where only you and the agents you allow can see it. Build it there with the UICapsule agent, or connect yours to the [MCP server](/install/mcp) and ask it, like “build my latest UICapsule reference”. Signed out, it's filed as a public request on our GitHub, with the credit you give: if we pick it up, we build it into the gallery.",
@@ -1432,6 +1395,16 @@ export const extensionGuide: InstallGuide = {
   guaranteesHeading: "Only what you capture",
   heading: "UICapsule for Chrome",
   icon: "puzzle",
+  installHeading: "Add it to Chrome",
+  installs: [
+    {
+      featured: true,
+      link: { href: siteConfig.listings.chromeWebStore, label: "Add to Chrome" },
+      text: `Open [UICapsule on the Chrome Web Store](${siteConfig.listings.chromeWebStore}) and choose **Add to Chrome**. It updates itself from there. Edge, Brave and other Chromium browsers install it from there too.`,
+      title: "Chrome",
+    },
+  ],
+  installsNote: "Free. Sign in on uicapsule.com to save to your own references.",
   links: [
     { href: siteConfig.listings.chromeWebStore, label: "Chrome Web Store" },
     { href: extensionSource, label: "Source code" },
@@ -1443,6 +1416,12 @@ export const extensionGuide: InstallGuide = {
     "Signed in, it lands in your own references, for the UICapsule agent or yours to build. Signed out, it's filed as a public request on our GitHub.",
   ],
   path: "/install/extension",
+  shortcuts: [
+    { label: "Capture a region", names: ["⌥⇧R", "Alt+Shift+R"] },
+    { label: "Capture the visible area", names: ["⌥⇧V", "Alt+Shift+V"] },
+    { label: "Open the bar", names: ["⌥⇧U", "Alt+Shift+U"] },
+    { label: "Right-click", text: "Save this image, Save this video" },
+  ],
   permissions: [
     {
       text: "Reads the tab you start a capture in, from the toolbar, a shortcut or the right-click menu, and no other.",
@@ -1471,10 +1450,6 @@ export const extensionGuide: InstallGuide = {
   ],
   steps: [
     {
-      text: `Open [UICapsule on the Chrome Web Store](${siteConfig.listings.chromeWebStore}) and choose **Add to Chrome**. It updates itself from there.`,
-      title: "Add it to Chrome",
-    },
-    {
       text: "Click the puzzle-piece icon in the toolbar and pin UICapsule, so it's one click away.",
       title: "Pin it",
     },
@@ -1482,7 +1457,12 @@ export const extensionGuide: InstallGuide = {
       text: "On any page, press `⌥⇧R` (`Alt+Shift+R` on Windows and Linux), select what you want built and press **Save**.",
       title: "Save a reference",
     },
+    {
+      text: "It lands in the References tab of your profile. Build it there with the UICapsule agent, or connect your own agent to the [MCP server](/install/mcp) and ask it to.",
+      title: "Have it built",
+    },
   ],
+  tagline: "See it, save it, have it built.",
   title: "Browser extension",
 };
 
