@@ -198,13 +198,13 @@ test("the handle trails the fill edge and gives way to the label and value", () 
 
 const options = (...labels: string[]) => labels.map((label) => ({ label }));
 
-test("a few short options sit side by side when they fit beside the label", () => {
-  assert.ok(fitsSegmented("Type", options("Time", "Physics"), 208));
-  assert.ok(fitsSegmented("Grab & toss", options("Off", "On"), 208));
-  assert.ok(!fitsSegmented("Dot shape", options("Square", "Circle"), 208));
-  assert.ok(fitsSegmented("Dot shape", options("Square", "Circle"), 248));
-  assert.ok(!fitsSegmented("Cell entrance", options("Pop", "Fade", "None"), 208));
-  assert.ok(!fitsSegmented("Placement", options("top", "right", "bottom", "left"), 448));
+test("a few short options sit side by side when they fit the control column", () => {
+  assert.ok(fitsSegmented(options("Off", "On"), 118));
+  assert.ok(fitsSegmented(options("Pop", "Fade", "None"), 136));
+  assert.ok(!fitsSegmented(options("Pop", "Fade", "None"), 118));
+  assert.ok(!fitsSegmented(options("Time", "Physics"), 118));
+  assert.ok(fitsSegmented(options("Time", "Physics"), 140));
+  assert.ok(!fitsSegmented(options("top", "right", "bottom", "left"), 448));
 });
 
 test("hex input accepts 3 or 6 digits with or without #, and nothing else", () => {

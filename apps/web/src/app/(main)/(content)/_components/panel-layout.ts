@@ -16,7 +16,7 @@ interface PanelBounds {
 export const PANEL_BOUNDS = {
   code: { cssVar: "--code-h", initial: 280, max: 720, min: 140, sizeVar: "--code-size" },
   info: { cssVar: "--info-w", initial: 340, max: 560, min: 280, sizeVar: "--info-size" },
-  props: { cssVar: "--props-w", initial: 280, max: 480, min: 240, sizeVar: "--props-size" },
+  props: { cssVar: "--props-w", initial: 300, max: 480, min: 240, sizeVar: "--props-size" },
 } satisfies Record<PanelId, PanelBounds>;
 
 const PANEL_IDS = ["info", "props", "code"] as const satisfies readonly PanelId[];
