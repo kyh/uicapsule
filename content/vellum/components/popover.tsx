@@ -1,9 +1,10 @@
 "use client";
 
-import { useId, useRef } from "react";
-import type { ReactNode } from "react";
+import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
+import { useState } from "react";
+import type { ComponentProps, ReactElement, ReactNode } from "react";
 
-import { useDismiss } from "../lib/hooks";
+export type TriggerProps = Omit<ComponentProps<"button">, "type">;
 
 /** A small anchored panel, opened and closed through open and onOpenChange. */
 export const Popover = ({
@@ -18,46 +19,41 @@ export const Popover = ({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  renderTrigger: (props: {
-    "aria-expanded": boolean;
-    "aria-controls": string;
-    onClick: () => void;
-  }) => ReactNode;
+  renderTrigger: (props: TriggerProps) => ReactElement;
   title: string;
   children: ReactNode;
   align?: "start" | "end";
   side?: "top" | "bottom";
   width?: number;
 }) => {
-  const root = useRef<HTMLDivElement>(null);
-  const id = useId();
-
-  useDismiss(root, open, () => {
-    onOpenChange(false);
-  });
+  const [wrap, setWrap] = useState<HTMLDivElement | null>(null);
 
   return (
-    <div className="v-anchor" ref={root}>
-      {renderTrigger({
-        "aria-controls": id,
-        "aria-expanded": open,
-        onClick: () => {
-          onOpenChange(!open);
-        },
-      })}
-      <dialog
-        aria-label={title}
-        className="v-pop v-overlay"
-        data-align={align}
-        data-open={open ? "" : undefined}
-        data-side={side}
-        id={id}
-        open
-        data-padded=""
-        style={{ width: `min(${width}px, calc(100vw - 32px))` }}
-      >
-        {children}
-      </dialog>
-    </div>
+    <PopoverPrimitive.Root onOpenChange={onOpenChange} open={open}>
+      <div className="v-anchor" data-slot="popover" ref={setWrap}>
+        <PopoverPrimitive.Trigger render={renderTrigger} />
+        {wrap ? (
+          <PopoverPrimitive.Portal container={wrap} keepMounted>
+            <PopoverPrimitive.Positioner
+              align={align}
+              className="v-positioner"
+              side={side}
+              sideOffset={6}
+            >
+              <PopoverPrimitive.Popup
+                aria-label={title}
+                className="v-pop v-overlay"
+                data-padded=""
+                data-slot="popover-content"
+                initialFocus={false}
+                style={{ width: `min(${width}px, calc(100vw - 32px))` }}
+              >
+                {children}
+              </PopoverPrimitive.Popup>
+            </PopoverPrimitive.Positioner>
+          </PopoverPrimitive.Portal>
+        ) : null}
+      </div>
+    </PopoverPrimitive.Root>
   );
 };

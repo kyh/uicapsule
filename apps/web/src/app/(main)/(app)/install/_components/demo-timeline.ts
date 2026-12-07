@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 
 /** One moment in a demo: at `at` milliseconds into the loop, these fields of the scene change. */
 export interface Beat<S> {
@@ -21,21 +21,28 @@ const sceneAt = <S extends object>(initial: S, beats: Beat<S>[], time: number) =
 /**
  * Plays `beats` on a loop of `length` milliseconds while `playing`, from the start each time it
  * begins. Stopped, it shows the scene at `poster`, the one frame that tells the story alone.
+ * `onLoop` hears each time the loop wraps.
  */
 export const useTimeline = <S extends object>({
   beats,
   initial,
   length,
+  onLoop,
   playing,
   poster,
 }: {
   beats: Beat<S>[];
   initial: S;
   length: number;
+  onLoop?: () => void;
   playing: boolean;
   poster: number;
 }) => {
   const [time, setTime] = useState(0);
+
+  const looped = useEffectEvent(() => {
+    onLoop?.();
+  });
 
   useEffect(() => {
     if (!playing) {
@@ -51,6 +58,7 @@ export const useTimeline = <S extends object>({
       const stop = stops[index];
 
       if (stop === undefined) {
+        looped();
         setTime(0);
         schedule(0, performance.now());
 

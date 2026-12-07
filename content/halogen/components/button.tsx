@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { cx } from "../lib/cx";
 import { Pending } from "./pending";
@@ -7,7 +7,7 @@ export type ButtonVariant = "lamp" | "plain" | "ghost" | "danger";
 
 export type ButtonSize = "sm" | "md" | "lg" | "icon" | "icon-sm";
 
-interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type"> {
+interface ButtonProps extends Omit<ComponentProps<"button">, "type"> {
   type?: "button" | "submit";
   variant?: ButtonVariant;
   size?: ButtonSize;

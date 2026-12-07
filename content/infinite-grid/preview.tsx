@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import { cn } from "cn";
 
 import type { GridItemConfig } from "./infinite-grid";
 import { InfiniteGrid } from "./infinite-grid";
@@ -58,7 +59,10 @@ const entranceFrom = {
 const Cell = ({ bounce, duration, entrance, gridIndex, iconSize, outlines }: CellProps) => (
   <motion.div
     key={`${entrance}:${bounce}:${duration}`}
-    className={`absolute inset-1 flex items-center justify-center ${outlines ? "rounded-lg border border-blue-300/60" : ""}`}
+    className={cn(
+      "absolute inset-1 flex items-center justify-center",
+      outlines ? "rounded-lg border border-blue-300/60" : "",
+    )}
     initial={entranceFrom[entrance]}
     animate={{ opacity: 1, scale: 1 }}
     transition={{

@@ -11,24 +11,15 @@
   display: inline-flex;
 }
 
-.ds-fjord .fj-popover {
-  position: absolute;
-  top: calc(100% + 6px);
-  inset-inline-start: 0;
+.ds-fjord .fj-positioner {
   z-index: 30;
+}
+
+.ds-fjord .fj-popover {
+  position: relative;
   min-width: 220px;
   max-width: min(320px, calc(100vw - 32px));
   padding: 4px;
-}
-
-.ds-fjord .fj-popover[data-align="end"] {
-  inset-inline-start: auto;
-  inset-inline-end: 0;
-}
-
-.ds-fjord .fj-popover[data-side="top"] {
-  top: auto;
-  bottom: calc(100% + 6px);
 }
 
 .ds-fjord .fj-popover-body {
@@ -62,7 +53,8 @@
 }
 
 .ds-fjord .fj-menu-item:focus,
-.ds-fjord .fj-menu-item[data-active] {
+.ds-fjord .fj-menu-item[data-active],
+.ds-fjord .fj-menu-item[data-highlighted] {
   background: var(--fj-surface-hover);
 }
 
@@ -101,10 +93,7 @@
 }
 
 .ds-fjord .fj-tooltip {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 50%;
-  z-index: 40;
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -117,13 +106,7 @@
   font: var(--fj-type-label-sm);
   color: var(--fj-text-1);
   pointer-events: none;
-  translate: -50% 0;
   animation: fj-appear var(--fj-dur-base) var(--fj-ease);
-}
-
-.ds-fjord .fj-tooltip[data-align="start"] {
-  left: 0;
-  translate: none;
 }
 
 .ds-fjord .fj-dialog {
@@ -347,12 +330,6 @@
 
 .ds-fjord .fj-popover[data-block] {
   width: 100%;
-}
-
-.ds-fjord dialog.fj-popover {
-  margin: 0;
-  border: 0;
-  color: var(--fj-text-1);
 }
 
 .ds-fjord .fj-select-wrap {

@@ -5,6 +5,7 @@ import type { PointerEvent as ReactPointerEvent, ReactNode, RefObject } from "re
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { XIcon } from "lucide-react";
+import { cn } from "cn";
 
 import type { OpenWindow } from "./window-types";
 
@@ -223,9 +224,10 @@ export const WindowFrame = ({
         onPointerUp={onHeaderPointerUp}
         onPointerCancel={onHeaderPointerCancel}
         onLostPointerCapture={onHeaderPointerCancel}
-        className={`flex shrink-0 select-none items-center gap-3 border-b border-black/[0.07] bg-[#ecebe6] px-3 py-2 ${
-          isMobile ? "cursor-default" : "cursor-grab active:cursor-grabbing"
-        }`}
+        className={cn(
+          "flex shrink-0 select-none items-center gap-3 border-b border-black/[0.07] bg-[#ecebe6] px-3 py-2",
+          isMobile ? "cursor-default" : "cursor-grab active:cursor-grabbing",
+        )}
         style={{ touchAction: "none" }}
       >
         <div data-traffic-light className="flex items-center gap-1.5">

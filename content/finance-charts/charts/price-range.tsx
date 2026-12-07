@@ -8,6 +8,7 @@ import { curveMonotoneX } from "d3-shape";
 import { CircleHelp, EllipsisVertical, Info, Maximize, Minus, Plus, RefreshCw } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useMemo, useState } from "react";
+import { cn } from "cn";
 
 import { compact, rng, walk } from "../lib/data";
 import { Card, ChartSlot, Num, Segmented, renderer, useCycle } from "../lib/kit";
@@ -92,7 +93,10 @@ const Coin = ({
   className?: string;
 }) => (
   <span
-    className={`inline-flex size-7 items-center justify-center rounded-full text-[14px] font-bold text-white ring-2 ring-white ${className ?? ""}`}
+    className={cn(
+      "inline-flex size-7 items-center justify-center rounded-full text-[14px] font-bold text-white ring-2 ring-white",
+      className ?? "",
+    )}
     style={{ background: color }}
   >
     {glyph}

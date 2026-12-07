@@ -1,8 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef } from "react";
+import type { ComponentProps } from "react";
 import { LockOpen } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion, useAnimate, useReducedMotion } from "motion/react";
+import { cn } from "cn";
 
 const CARD_GUTTER = 64;
 
@@ -133,6 +135,58 @@ interface Point {
   y: number;
 }
 
+interface UnlockState {
+  cursor: Point | null;
+  path: number[];
+  phase: Phase;
+}
+
+type UnlockAction =
+  | { type: "start" }
+  | { point: Point; pick: (path: number[]) => number | null; type: "move" }
+  | { target: string; type: "release" }
+  | { type: "clear" };
+
+const initialUnlock: UnlockState = { cursor: null, path: [], phase: "idle" };
+
+const unlockReducer = (state: UnlockState, action: UnlockAction) => {
+  switch (action.type) {
+    case "start": {
+      return { cursor: null, path: [], phase: "drawing" } satisfies UnlockState;
+    }
+
+    case "move": {
+      const index = action.pick(state.path);
+
+      return {
+        ...state,
+        cursor: action.point,
+        path: index === null ? state.path : [...state.path, index],
+      } satisfies UnlockState;
+    }
+
+    case "release": {
+      if (state.path.length === 0) {
+        return { ...state, cursor: null, phase: "idle" } satisfies UnlockState;
+      }
+
+      return {
+        ...state,
+        cursor: null,
+        phase: state.path.join(",") === action.target ? "success" : "error",
+      } satisfies UnlockState;
+    }
+
+    case "clear": {
+      return { ...state, path: [], phase: "idle" } satisfies UnlockState;
+    }
+
+    default: {
+      return state;
+    }
+  }
+};
+
 interface TrailProps {
   board: number;
   glow: number;
@@ -208,7 +262,10 @@ export const PatternUnlock = ({
   errorText,
   successText,
   hint = "The pattern is an L — start top-left",
-}: PatternUnlockProps) => {
+  className,
+  style,
+  ...props
+}: PatternUnlockProps & Omit<ComponentProps<"div">, keyof PatternUnlockProps>) => {
   const pad = spacing / 2;
   const board = spacing * (grid - 1) + pad * 2;
   const hitRadius = spacing / 3;
@@ -219,9 +276,7 @@ export const PatternUnlock = ({
     y: pad + Math.floor(index / grid) * spacing,
   });
 
-  const [path, setPath] = useState<number[]>([]);
-  const [phase, setPhase] = useState<Phase>("idle");
-  const [cursor, setCursor] = useState<Point | null>(null);
+  const [{ cursor, path, phase }, dispatch] = useReducer(unlockReducer, initialUnlock);
   const [scope, animate] = useAnimate();
   const boardRef = useRef<HTMLDivElement | null>(null);
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -253,59 +308,47 @@ export const PatternUnlock = ({
     return { x: (clientX - rect.left) / scale, y: (clientY - rect.top) / scale };
   };
 
-  const capture = (point: Point) => {
-    setPath((previous) => {
-      for (let index = 0; index < grid * grid; index += 1) {
-        if (previous.includes(index)) {
-          continue;
-        }
-
-        const dot = dotPosition(index);
-
-        if (Math.hypot(dot.x - point.x, dot.y - point.y) < hitRadius) {
-          return [...previous, index];
-        }
+  const pickDot = (point: Point) => (previous: number[]) => {
+    for (let index = 0; index < grid * grid; index += 1) {
+      if (previous.includes(index)) {
+        continue;
       }
 
-      return previous;
-    });
+      const dot = dotPosition(index);
+
+      if (Math.hypot(dot.x - point.x, dot.y - point.y) < hitRadius) {
+        return index;
+      }
+    }
+
+    return null;
   };
 
   const finish = useCallback(() => {
-    setCursor(null);
-    setPath((current) => {
-      if (current.length === 0) {
-        setPhase("idle");
+    dispatch({ target, type: "release" });
+  }, [target]);
 
-        return current;
+  useEffect(() => {
+    if (phase === "success") {
+      queue(() => {
+        dispatch({ type: "clear" });
+      }, successHold * 1000);
+    }
+
+    if (phase === "error") {
+      if (scope.current instanceof HTMLElement && !reduceMotion && shake > 0) {
+        void animate(
+          scope.current,
+          { x: [0, -shake, shake, -shake * (2 / 3), shake * (2 / 3), 0] },
+          { duration: 0.4, ease: "easeInOut" },
+        );
       }
 
-      if (current.join(",") === target) {
-        setPhase("success");
-        queue(() => {
-          setPhase("idle");
-          setPath([]);
-        }, successHold * 1000);
-      } else {
-        setPhase("error");
-
-        if (scope.current instanceof HTMLElement && !reduceMotion && shake > 0) {
-          void animate(
-            scope.current,
-            { x: [0, -shake, shake, -shake * (2 / 3), shake * (2 / 3), 0] },
-            { duration: 0.4, ease: "easeInOut" },
-          );
-        }
-
-        queue(() => {
-          setPhase("idle");
-          setPath([]);
-        }, errorHold * 1000);
-      }
-
-      return current;
-    });
-  }, [animate, errorHold, queue, reduceMotion, scope, shake, successHold, target]);
+      queue(() => {
+        dispatch({ type: "clear" });
+      }, errorHold * 1000);
+    }
+  }, [animate, errorHold, phase, queue, reduceMotion, scope, shake, successHold]);
 
   const points = path.map(dotPosition);
   const stroke = { drawing: color, error: errorColor, idle: color, success: successColor }[phase];
@@ -313,8 +356,13 @@ export const PatternUnlock = ({
   return (
     <MotionConfig reducedMotion="user">
       <div
-        style={{ width: board + CARD_GUTTER }}
-        className="flex flex-col items-center rounded-[36px] bg-[#08110b] py-9 shadow-2xl shadow-black/60 ring-1 ring-emerald-200/10 select-none"
+        data-slot="pattern-unlock"
+        className={cn(
+          "flex flex-col items-center rounded-[36px] bg-[#08110b] py-9 shadow-2xl shadow-black/60 ring-1 ring-emerald-200/10 select-none",
+          className,
+        )}
+        style={{ width: board + CARD_GUTTER, ...style }}
+        {...props}
       >
         <StatusLine
           phase={phase}
@@ -332,13 +380,11 @@ export const PatternUnlock = ({
             className="relative cursor-pointer touch-none"
             onPointerDown={(event) => {
               event.currentTarget.setPointerCapture(event.pointerId);
-              setPath([]);
-              setPhase("drawing");
+              dispatch({ type: "start" });
               const point = localPoint(event.clientX, event.clientY);
 
               if (point) {
-                capture(point);
-                setCursor(point);
+                dispatch({ pick: pickDot(point), point, type: "move" });
               }
             }}
             onPointerMove={(event) => {
@@ -349,8 +395,7 @@ export const PatternUnlock = ({
               const point = localPoint(event.clientX, event.clientY);
 
               if (point) {
-                capture(point);
-                setCursor(point);
+                dispatch({ pick: pickDot(point), point, type: "move" });
               }
             }}
             onPointerUp={finish}

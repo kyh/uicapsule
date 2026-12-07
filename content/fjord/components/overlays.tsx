@@ -1,13 +1,13 @@
+import { Menu as MenuPrimitive } from "@base-ui/react/menu";
+import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
+import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import { useEffect, useId, useRef, useState } from "react";
-import type { KeyboardEvent, ReactNode } from "react";
+import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { ChevronDown, X } from "lucide-react";
 
-import { useDismiss } from "../lib/hooks";
 import { Kbd } from "./badge";
 import { Button } from "./button";
 import { Icon } from "./icon";
-
-const noop = () => null;
 
 interface DialogProps {
   open: boolean;
@@ -101,14 +101,10 @@ export const Dialog = ({
   );
 };
 
-interface TriggerProps {
-  open: boolean;
-  toggle: () => void;
-  id: string;
-}
+export type TriggerProps = Omit<ComponentProps<"button">, "type">;
 
 interface PopoverProps {
-  renderTrigger: (props: TriggerProps) => ReactNode;
+  renderTrigger: (props: TriggerProps) => ReactElement;
   children: ReactNode;
   label: string;
   align?: "end";
@@ -117,107 +113,66 @@ interface PopoverProps {
 
 /** A non-modal panel on paper with the overlay shadow. Escape or a click outside closes it. */
 export const Popover = ({ renderTrigger, children, label, align, side }: PopoverProps) => {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  const id = useId();
-
-  useDismiss(open, () => {
-    setOpen(false);
-  }, [ref]);
+  const [wrap, setWrap] = useState<HTMLDivElement | null>(null);
 
   return (
-    <div className="fj-anchor" ref={ref}>
-      {renderTrigger({
-        id,
-        open,
-        toggle: () => {
-          setOpen((value) => !value);
-        },
-      })}
-      {open ? (
-        <dialog
-          aria-label={label}
-          className="fj-overlay fj-popover"
-          data-align={align}
-          data-side={side}
-          id={id}
-          open
-        >
-          {children}
-        </dialog>
-      ) : null}
-    </div>
+    <PopoverPrimitive.Root>
+      <div className="fj-anchor" data-slot="popover" ref={setWrap}>
+        <PopoverPrimitive.Trigger render={renderTrigger} />
+        {wrap ? (
+          <PopoverPrimitive.Portal container={wrap}>
+            <PopoverPrimitive.Positioner
+              align={align ?? "start"}
+              className="fj-positioner"
+              side={side ?? "bottom"}
+              sideOffset={6}
+            >
+              <PopoverPrimitive.Popup
+                aria-label={label}
+                className="fj-overlay fj-popover"
+                data-slot="popover-content"
+                initialFocus={false}
+              >
+                {children}
+              </PopoverPrimitive.Popup>
+            </PopoverPrimitive.Positioner>
+          </PopoverPrimitive.Portal>
+        ) : null}
+      </div>
+    </PopoverPrimitive.Root>
   );
 };
-
-interface TooltipTriggerProps {
-  "aria-describedby": string | undefined;
-  onBlur: () => void;
-  onFocus: () => void;
-  onKeyDown: (event: KeyboardEvent) => void;
-  onPointerEnter: () => void;
-  onPointerLeave: () => void;
-}
 
 interface TooltipProps {
   content: ReactNode;
   align?: "center" | "start";
-  children: (props: TooltipTriggerProps) => ReactNode;
+  children: (props: TriggerProps) => ReactElement;
 }
 
 /** Names an icon-only control after 400ms of hover, or at once on keyboard focus. */
 export const Tooltip = ({ content, align = "center", children }: TooltipProps) => {
-  const [open, setOpen] = useState(false);
-  const [delay, setDelay] = useState<number | null>(null);
-  const id = useId();
-
-  useEffect(() => {
-    if (delay === null) {
-      return noop;
-    }
-
-    const timer = window.setTimeout(() => {
-      setOpen(true);
-    }, delay);
-
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [delay]);
-
-  const show = (wait: number) => {
-    setDelay(wait);
-  };
-
-  const hide = () => {
-    setDelay(null);
-    setOpen(false);
-  };
+  const [wrap, setWrap] = useState<HTMLSpanElement | null>(null);
 
   return (
-    <span className="fj-anchor">
-      {children({
-        "aria-describedby": open ? id : undefined,
-        onBlur: hide,
-        onFocus: () => {
-          show(0);
-        },
-        onKeyDown: (event) => {
-          if (event.key === "Escape") {
-            hide();
-          }
-        },
-        onPointerEnter: () => {
-          show(400);
-        },
-        onPointerLeave: hide,
-      })}
-      {open ? (
-        <span className="fj-tooltip" data-align={align} id={id} role="tooltip">
-          {content}
-        </span>
-      ) : null}
-    </span>
+    <TooltipPrimitive.Root>
+      <span className="fj-anchor" data-slot="tooltip" ref={setWrap}>
+        <TooltipPrimitive.Trigger closeDelay={0} delay={400} render={children} />
+        {wrap ? (
+          <TooltipPrimitive.Portal container={wrap}>
+            <TooltipPrimitive.Positioner
+              align={align}
+              className="fj-positioner"
+              side="top"
+              sideOffset={6}
+            >
+              <TooltipPrimitive.Popup className="fj-tooltip" data-slot="tooltip-content">
+                {content}
+              </TooltipPrimitive.Popup>
+            </TooltipPrimitive.Positioner>
+          </TooltipPrimitive.Portal>
+        ) : null}
+      </span>
+    </TooltipPrimitive.Root>
   );
 };
 
@@ -231,113 +186,73 @@ export interface MenuEntry {
 interface MenuProps {
   label: string;
   items: MenuEntry[];
-  renderTrigger: (props: TriggerProps) => ReactNode;
+  renderTrigger: (props: TriggerProps) => ReactElement;
   align?: "end";
 }
 
 /** Actions on one object, in words. Arrows move, a listed letter picks its item, and Escape hands focus back to the trigger. */
 export const Menu = ({ label, items, renderTrigger, align }: MenuProps) => {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const id = useId();
-
-  const close = () => {
-    setOpen(false);
-    ref.current?.querySelector<HTMLButtonElement>("[aria-haspopup]")?.focus();
-  };
-
-  useDismiss(open, () => {
-    setOpen(false);
-  }, [ref]);
-
-  useEffect(() => {
-    if (open) {
-      itemRefs.current[0]?.focus();
-    }
-  }, [open]);
-
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const current = itemRefs.current.indexOf(
-      document.activeElement instanceof HTMLButtonElement ? document.activeElement : null,
-    );
-
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-
-      const delta = event.key === "ArrowDown" ? 1 : -1;
-      const from = current === -1 && delta === -1 ? 0 : current;
-      const next = (from + delta + items.length) % items.length;
-
-      itemRefs.current[next]?.focus();
-    } else if (event.key === "Escape") {
-      event.stopPropagation();
-      close();
-    } else if (event.key === "Tab") {
-      setOpen(false);
-    } else if (event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey) {
-      const match = items.find((item) => item.shortcut?.toLowerCase() === event.key.toLowerCase());
-
-      if (match) {
-        event.preventDefault();
-        close();
-        match.onSelect();
-      }
-    }
-  };
+  const [wrap, setWrap] = useState<HTMLDivElement | null>(null);
 
   return (
-    <div className="fj-anchor" ref={ref}>
-      {renderTrigger({
-        id,
-        open,
-        toggle: () => {
-          setOpen((value) => !value);
-        },
-      })}
-      {open ? (
-        <div
-          aria-label={label}
-          className="fj-overlay fj-popover fj-menu"
-          data-align={align}
-          id={id}
-          onKeyDown={onKeyDown}
-          onPointerLeave={(event) => {
-            event.currentTarget.focus();
-          }}
-          role="menu"
-          tabIndex={-1}
-        >
-          {items.map((item, index) => (
-            <button
-              className="fj-menu-item"
-              data-variant={item.destructive === true ? "destructive" : undefined}
-              key={item.label}
-              onClick={() => {
-                close();
-                item.onSelect();
-              }}
-              onPointerMove={(event) => {
-                event.currentTarget.focus();
-              }}
-              ref={(node) => {
-                itemRefs.current[index] = node;
-              }}
-              role="menuitem"
-              tabIndex={-1}
-              type="button"
+    <MenuPrimitive.Root onOpenChange={setOpen} open={open}>
+      <div className="fj-anchor" data-slot="dropdown-menu" ref={setWrap}>
+        <MenuPrimitive.Trigger render={renderTrigger} />
+        {wrap ? (
+          <MenuPrimitive.Portal container={wrap}>
+            <MenuPrimitive.Positioner
+              align={align ?? "start"}
+              className="fj-positioner"
+              positionMethod="fixed"
+              side="bottom"
+              sideOffset={6}
             >
-              {item.label}
-              {item.shortcut !== undefined && item.shortcut !== "" ? (
-                <span className="fj-menu-meta">
-                  <Kbd>{item.shortcut}</Kbd>
-                </span>
-              ) : null}
-            </button>
-          ))}
-        </div>
-      ) : null}
-    </div>
+              <MenuPrimitive.Popup
+                aria-label={label}
+                className="fj-overlay fj-popover fj-menu"
+                data-slot="dropdown-menu-content"
+                onKeyDown={(event) => {
+                  if (event.key.length !== 1 || event.metaKey || event.ctrlKey || event.altKey) {
+                    return;
+                  }
+
+                  const match = items.find(
+                    (item) => item.shortcut?.toLowerCase() === event.key.toLowerCase(),
+                  );
+
+                  if (match) {
+                    event.preventDefault();
+                    event.preventBaseUIHandler();
+                    setOpen(false);
+                    match.onSelect();
+                  }
+                }}
+              >
+                {items.map((item) => (
+                  <MenuPrimitive.Item
+                    className="fj-menu-item"
+                    data-slot="dropdown-menu-item"
+                    data-variant={item.destructive === true ? "destructive" : undefined}
+                    key={item.label}
+                    onClick={() => {
+                      item.onSelect();
+                    }}
+                  >
+                    {item.label}
+                    {item.shortcut !== undefined && item.shortcut !== "" ? (
+                      <span className="fj-menu-meta">
+                        <Kbd>{item.shortcut}</Kbd>
+                      </span>
+                    ) : null}
+                  </MenuPrimitive.Item>
+                ))}
+              </MenuPrimitive.Popup>
+            </MenuPrimitive.Positioner>
+          </MenuPrimitive.Portal>
+        ) : null}
+      </div>
+    </MenuPrimitive.Root>
   );
 };
 

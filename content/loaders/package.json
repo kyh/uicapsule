@@ -1,5 +1,5 @@
 {
-  "name": "@uicapsule/spinner-pixel-grid",
+  "name": "@uicapsule/loaders",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "cn": "^0.5.2",
+    "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

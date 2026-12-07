@@ -1,21 +1,15 @@
-import { useCallback, useId, useMemo, useRef } from "react";
-import type { ReactNode } from "react";
-
-import { useDismiss } from "../lib/use-dismiss";
-import type { DismissReason } from "../lib/use-dismiss";
+import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
+import { useState } from "react";
+import type { ComponentProps, ReactElement, ReactNode } from "react";
 
 import "./popover.css";
 
-export interface TriggerProps {
-  "aria-expanded": boolean;
-  "aria-controls": string;
-  onClick: () => void;
-}
+export type TriggerProps = Omit<ComponentProps<"button">, "type">;
 
 interface PopoverProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  trigger: (props: TriggerProps) => ReactNode;
+  trigger: (props: TriggerProps) => ReactElement;
   title: string;
   children: ReactNode;
   align?: "start" | "end";
@@ -29,44 +23,33 @@ export const Popover = ({
   children,
   align = "start",
 }: PopoverProps) => {
-  const wrap = useRef<HTMLDivElement>(null);
-  const id = useId();
-
-  const close = useCallback(
-    (reason: DismissReason) => {
-      onOpenChange(false);
-
-      if (reason === "escape") {
-        wrap.current?.querySelector<HTMLElement>("[aria-controls]")?.focus();
-      }
-    },
-    [onOpenChange],
-  );
-
-  const refs = useMemo(() => [wrap], []);
-
-  useDismiss(open, close, refs);
+  const [wrap, setWrap] = useState<HTMLDivElement | null>(null);
 
   return (
-    <div className="cl-anchor" ref={wrap}>
-      {trigger({
-        "aria-controls": id,
-        "aria-expanded": open,
-        onClick: () => {
-          onOpenChange(!open);
-        },
-      })}
-      <dialog
-        aria-label={title}
-        className="cl-popover"
-        data-align={align}
-        data-open={open || undefined}
-        id={id}
-        inert={!open}
-        open
-      >
-        {children}
-      </dialog>
-    </div>
+    <PopoverPrimitive.Root open={open} onOpenChange={onOpenChange}>
+      <div className="cl-anchor" data-slot="popover" ref={setWrap}>
+        <PopoverPrimitive.Trigger render={trigger} />
+        {wrap ? (
+          <PopoverPrimitive.Portal container={wrap} keepMounted>
+            <PopoverPrimitive.Positioner
+              align={align}
+              className="cl-positioner"
+              side="bottom"
+              sideOffset={8}
+            >
+              <PopoverPrimitive.Popup
+                aria-label={title}
+                className="cl-popover"
+                data-align={align}
+                data-slot="popover-content"
+                initialFocus={false}
+              >
+                {children}
+              </PopoverPrimitive.Popup>
+            </PopoverPrimitive.Positioner>
+          </PopoverPrimitive.Portal>
+        ) : null}
+      </div>
+    </PopoverPrimitive.Root>
   );
 };

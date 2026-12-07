@@ -8,6 +8,7 @@ import { curveMonotoneX } from "d3-shape";
 import { ArrowUp, Sparkles } from "lucide-react";
 import { motion } from "motion/react";
 import { useId, useMemo } from "react";
+import { cn } from "cn";
 
 import { usd } from "../lib/data";
 import {
@@ -293,7 +294,7 @@ export const FinanceOverviewFlow = () => {
             ) : null}
             <span className="relative truncate pr-1">{r.name}</span>
             {r.values.map((v) => (
-              <span key={v} className={`relative ${i === active ? "font-semibold" : ""}`}>
+              <span key={v} className={cn("relative", i === active ? "font-semibold" : "")}>
                 {usd(v)}
               </span>
             ))}

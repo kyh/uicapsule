@@ -128,6 +128,10 @@ const ProfileAction = ({ onClick, children }: { onClick: () => void; children: R
   );
 };
 
+const ProfileGroupLabel = ({ children }: { children: ReactNode }) => (
+  <p className="text-muted-foreground px-2 pt-1.5 pb-0.5 text-xs">{children}</p>
+);
+
 type SessionUser = NonNullable<ReturnType<typeof authClient.useSession>["data"]>["user"];
 
 const ProfileMenuItems = ({ user, onSignOut }: { user?: SessionUser; onSignOut: () => void }) => {
@@ -156,36 +160,40 @@ const ProfileMenuItems = ({ user, onSignOut }: { user?: SessionUser; onSignOut: 
           <DropdownMenuSeparator />
         </>
       )}
+      {user ? (
+        <>
+          {user.username === undefined || user.username === null || user.username === "" ? null : (
+            <ProfileLink href={profilePath(user.username)}>
+              <InboxIcon aria-hidden="true" className={menuItemIconClassName} />
+              Your profile
+            </ProfileLink>
+          )}
+          <ProfileLink href="/settings">
+            <SettingsIcon aria-hidden="true" className={menuItemIconClassName} />
+            Settings
+          </ProfileLink>
+          {user.role === "admin" ? (
+            <ProfileLink href="/admin">
+              <ShieldIcon aria-hidden="true" className={menuItemIconClassName} />
+              Admin
+            </ProfileLink>
+          ) : null}
+          <DropdownMenuSeparator />
+        </>
+      ) : null}
       <ProfileLink href="/about">
         <BookCheckIcon aria-hidden="true" className={menuItemIconClassName} />
         About
       </ProfileLink>
-      {user?.username === undefined || user.username === null || user.username === "" ? null : (
-        <ProfileLink href={profilePath(user.username)}>
-          <InboxIcon aria-hidden="true" className={menuItemIconClassName} />
-          Your profile
-        </ProfileLink>
-      )}
-      {user ? (
-        <ProfileLink href="/settings">
-          <SettingsIcon aria-hidden="true" className={menuItemIconClassName} />
-          Settings
-        </ProfileLink>
-      ) : (
-        <ProfileLink href="/request">
-          <LightbulbIcon aria-hidden="true" className={menuItemIconClassName} />
-          Request
-        </ProfileLink>
-      )}
-      {user?.role === "admin" ? (
-        <ProfileLink href="/admin">
-          <ShieldIcon aria-hidden="true" className={menuItemIconClassName} />
-          Admin
-        </ProfileLink>
-      ) : null}
+      <ProfileLink href="/request">
+        <LightbulbIcon aria-hidden="true" className={menuItemIconClassName} />
+        Request
+      </ProfileLink>
+      <DropdownMenuSeparator />
+      <ProfileGroupLabel>Install</ProfileGroupLabel>
       <ProfileLink href="/install/mcp">
         <PlugIcon aria-hidden="true" className={menuItemIconClassName} />
-        Install MCP
+        MCP server
       </ProfileLink>
       <ProfileLink href="/install/extension">
         <PuzzleIcon aria-hidden="true" className={menuItemIconClassName} />

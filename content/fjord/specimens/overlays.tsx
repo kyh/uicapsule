@@ -245,13 +245,8 @@ export const Overlays = () => {
       >
         <Popover
           label="Model details"
-          renderTrigger={({ open: isOpen, toggle, id }) => (
-            <Button
-              aria-controls={isOpen ? id : undefined}
-              aria-expanded={isOpen}
-              onClick={toggle}
-              size="sm"
-            >
+          renderTrigger={(props) => (
+            <Button {...props} size="sm">
               tern-3
             </Button>
           )}
@@ -306,14 +301,8 @@ export const Overlays = () => {
             },
           ]}
           label="Run actions"
-          renderTrigger={({ open: isOpen, toggle, id }) => (
-            <Button
-              aria-controls={isOpen ? id : undefined}
-              aria-expanded={isOpen}
-              aria-haspopup="menu"
-              onClick={toggle}
-              size="sm"
-            >
+          renderTrigger={(props) => (
+            <Button {...props} size="sm">
               <Icon icon={Ellipsis} />
               Run actions
             </Button>

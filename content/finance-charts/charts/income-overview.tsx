@@ -6,6 +6,7 @@ import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { useMemo } from "react";
+import { cn } from "cn";
 
 import { compact, usd } from "../lib/data";
 import {
@@ -178,7 +179,10 @@ export const IncomeOverview = () => {
             top={bandCenter(hi) * 100}
             align={inside ? "right" : "left"}
             dark={!inside}
-            className={`${inside ? "-ml-1.5" : "ml-2"} -translate-y-1/2 !rounded-full !px-2 !py-0.5 text-[11px] font-semibold`}
+            className={cn(
+              inside ? "-ml-1.5" : "ml-2",
+              "-translate-y-1/2 !rounded-full !px-2 !py-0.5 text-[11px] font-semibold",
+            )}
           >
             {`${compact(picked?.value ?? 0)} · ${Math.round(share * 100)}%`}
           </Bubble>

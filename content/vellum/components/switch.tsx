@@ -1,3 +1,5 @@
+import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
+
 /** Flips a single setting, applied the moment it moves. */
 export const Switch = ({
   checked,
@@ -10,19 +12,20 @@ export const Switch = ({
   label: string;
   disabled?: boolean;
 }) => (
-  <button
-    aria-checked={checked}
+  <SwitchPrimitive.Root
+    checked={checked}
     className="v-switch"
     disabled={disabled}
-    onClick={() => {
-      onCheckedChange(!checked);
+    data-slot="switch"
+    nativeButton
+    onCheckedChange={(next) => {
+      onCheckedChange(next);
     }}
-    role="switch"
-    type="button"
+    render={(props) => <button {...props} type="button" />}
   >
     <span className="v-switch-track">
-      <span className="v-switch-thumb" />
+      <SwitchPrimitive.Thumb className="v-switch-thumb" data-slot="switch-thumb" />
     </span>
     <span>{label}</span>
-  </button>
+  </SwitchPrimitive.Root>
 );

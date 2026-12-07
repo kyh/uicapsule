@@ -16,8 +16,8 @@ export interface ScaffoldOptions {
 
 const dependencies = (kind: ScaffoldKind) =>
   Object.fromEntries(
-    ["lucide-react", "motion", "react", "react-dom"].flatMap((name) =>
-      kind === "component" || name !== "motion" ? [[name, "catalog:"]] : [],
+    ["cn", "lucide-react", "motion", "react", "react-dom"].flatMap((name) =>
+      kind === "component" || (name !== "motion" && name !== "cn") ? [[name, "catalog:"]] : [],
     ),
   );
 
@@ -82,9 +82,14 @@ const componentFiles = (slug: string, name: string) => {
   return {
     [`${slug}.tsx`]: `"use client";
 
-export const ${componentName} = () => {
-  return <div>{${JSON.stringify(name)}}</div>;
-};
+import type { ComponentProps } from "react";
+import { cn } from "cn";
+
+export const ${componentName} = ({ className, ...props }: ComponentProps<"div">) => (
+  <div data-slot=${JSON.stringify(slug)} className={cn(className)} {...props}>
+    {${JSON.stringify(name)}}
+  </div>
+);
 `,
     "preview.tsx": `"use client";
 

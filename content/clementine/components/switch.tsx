@@ -1,3 +1,4 @@
+import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 import "./switch.css";
 
 interface SwitchProps {
@@ -15,16 +16,17 @@ export const Switch = ({
   hideLabel = false,
   description,
 }: SwitchProps) => (
-  <button
-    aria-checked={checked}
+  <SwitchPrimitive.Root
+    checked={checked}
     aria-label={hideLabel ? label : undefined}
     className="cl-switch"
     data-bare={hideLabel || undefined}
-    onClick={() => {
-      onCheckedChange(!checked);
+    data-slot="switch"
+    nativeButton
+    onCheckedChange={(next) => {
+      onCheckedChange(next);
     }}
-    role="switch"
-    type="button"
+    render={(props) => <button {...props} type="button" />}
   >
     {hideLabel ? null : (
       <span className="cl-check__text">
@@ -35,7 +37,7 @@ export const Switch = ({
       </span>
     )}
     <span aria-hidden className="cl-switch__track">
-      <span className="cl-switch__thumb" />
+      <SwitchPrimitive.Thumb className="cl-switch__thumb" data-slot="switch-thumb" />
     </span>
-  </button>
+  </SwitchPrimitive.Root>
 );

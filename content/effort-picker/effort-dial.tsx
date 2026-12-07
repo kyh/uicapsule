@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { motion, useMotionValueEvent, useTransform } from "motion/react";
 
 import type { MotionValue } from "motion/react";
+import { cn } from "cn";
 
 import type { EffortTheme } from "./effort-theme";
 
@@ -45,7 +46,7 @@ export const DialTrough = ({ knobX, theme }: DialTroughProps) => {
   return (
     <>
       <motion.div
-        className={`absolute ${tokens.trough}`}
+        className={cn("absolute", tokens.trough)}
         style={{
           borderRadius: tokens.troughRadius,
           height: tokens.troughHeight,
@@ -71,9 +72,10 @@ export const DialTrough = ({ knobX, theme }: DialTroughProps) => {
         <span
           key={effortLabel}
           aria-hidden
-          className={`absolute size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full ${
-            index === tokens.levels.length - 1 ? tokens.dotTop : tokens.dot
-          }`}
+          className={cn(
+            "absolute size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full",
+            index === tokens.levels.length - 1 ? tokens.dotTop : tokens.dot,
+          )}
           style={{ left: KNOB_SIZE / 2 + notchX(theme, index), top: "50%" }}
         />
       ))}
@@ -92,7 +94,7 @@ export const KnobSkin = ({ theme }: { theme: EffortTheme }) => {
   return (
     <span
       aria-hidden
-      className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 ${knob.className}`}
+      className={cn("absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2", knob.className)}
       style={{ borderRadius: knob.radius, height: knob.height, width: knob.width }}
     />
   );

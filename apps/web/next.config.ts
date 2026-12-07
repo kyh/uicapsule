@@ -29,6 +29,14 @@ const previewHostRedirects = () => {
   ];
 };
 
+const renamedContent = [{ from: "spinner-pixel-grid", to: "loaders" }] as const;
+
+const renamedContentRedirects = () =>
+  renamedContent.flatMap(({ from, to }) => [
+    { destination: `/ui/${to}`, permanent: true, source: `/ui/${from}` },
+    { destination: `/r/${to}.json`, permanent: true, source: `/r/${from}.json` },
+  ]);
+
 const getRemotePatterns = () => {
   const remotePatterns: RemotePatterns = [];
 
@@ -102,7 +110,8 @@ export const nextConfig: NextConfig = {
   },
   /** a default <Link> prefetches only the route's shared App Shell; gallery cards opt into more on intent */
   partialPrefetching: true,
-  redirects: async () => await Promise.resolve(previewHostRedirects()),
+  redirects: async () =>
+    await Promise.resolve([...previewHostRedirects(), ...renamedContentRedirects()]),
   transpilePackages,
 };
 

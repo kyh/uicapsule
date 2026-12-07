@@ -1,7 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
-import type { RefObject } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const noop = () => null;
 
@@ -65,41 +64,6 @@ export const useCopy = (resetAfter = 1600) => {
   );
 
   return { copied, copy };
-};
-
-/** Shuts an anchored overlay when Escape is pressed or a pointer lands outside `ref`. */
-export const useDismiss = (
-  ref: RefObject<HTMLElement | null>,
-  open: boolean,
-  onDismiss: () => void,
-) => {
-  const dismiss = useEffectEvent(onDismiss);
-
-  useEffect(() => {
-    if (!open) {
-      return noop;
-    }
-
-    const onPointer = (event: PointerEvent) => {
-      if (ref.current && event.target instanceof Node && !ref.current.contains(event.target)) {
-        dismiss();
-      }
-    };
-
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        dismiss();
-      }
-    };
-
-    document.addEventListener("pointerdown", onPointer);
-    document.addEventListener("keydown", onKey);
-
-    return () => {
-      document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open, ref]);
 };
 
 /** Schedules `step` after `delay` ms; anything still pending is cancelled on unmount. */

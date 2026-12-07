@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { ComponentProps } from "react";
 import { ChevronLeft, ChevronRight, Mic, Video } from "lucide-react";
 import { motion, useAnimation, useReducedMotion } from "motion/react";
+import { cn } from "cn";
 
 import type { ClayTone } from "./phone-frame";
 import { PhoneFrame, SCREEN_HEIGHT, SCREEN_WIDTH } from "./phone-frame";
@@ -193,9 +195,10 @@ const CallTile = ({ accent, avatar, initials, name, reduced }: CallTileProps) =>
 
 const TuckTab = ({ side }: { side: Side }) => (
   <div
-    className={`absolute inset-y-0 flex items-center bg-black/30 ${
-      side === "left" ? "right-0 pr-1" : "left-0 pl-1"
-    }`}
+    className={cn(
+      "absolute inset-y-0 flex items-center bg-black/30",
+      side === "left" ? "right-0 pr-1" : "left-0 pl-1",
+    )}
   >
     {side === "left" ? (
       <ChevronRight className="size-4 text-white/80" />
@@ -248,7 +251,9 @@ export const PipWindow = ({
   tone = "teal",
   tuck = true,
   width = 150,
-}: PipWindowProps) => {
+  className,
+  ...props
+}: PipWindowProps & Omit<ComponentProps<"div">, keyof PipWindowProps>) => {
   const controls = useAnimation();
 
   const [placement, setPlacement] = useState<Placement>({
@@ -280,7 +285,13 @@ export const PipWindow = ({
   };
 
   return (
-    <PhoneFrame className="bg-[#0b1516]" tone={tone}>
+    <PhoneFrame
+      screenClassName="bg-[#0b1516]"
+      tone={tone}
+      data-slot="pip-window"
+      className={className}
+      {...props}
+    >
       <div className="px-5 pt-[60px]">
         <p className="text-[24px] font-bold text-white">Notes</p>
         <div className="mt-4 space-y-2.5">

@@ -1,5 +1,9 @@
+"use client";
+
 import { useMemo, useRef } from "react";
+import type { ComponentProps } from "react";
 import { animate, motion, useMotionValue } from "motion/react";
+import { cn } from "cn";
 
 const nearestTickAngle = (rotation: number, snapAngle: number) => {
   const normalized = ((rotation % 360) + 360) % 360;
@@ -28,7 +32,19 @@ export const RadialSlider = ({
   gradientTo = "#f0b100",
   snapStiffness = 300,
   snapDamping = 30,
-}: RadialSliderProps) => {
+  className,
+  ...props
+}: RadialSliderProps &
+  Omit<
+    ComponentProps<"div">,
+    | keyof RadialSliderProps
+    | "onDrag"
+    | "onDragEnd"
+    | "onDragStart"
+    | "onAnimationStart"
+    | "style"
+    | "ref"
+  >) => {
   const rotate = useMotionValue(0);
   const accumulatedRotation = useRef(0);
 
@@ -51,6 +67,8 @@ export const RadialSlider = ({
   return (
     <>
       <motion.div
+        data-slot="radial-slider"
+        {...props}
         drag="x"
         dragConstraints={{ left: 0, right: 0 }}
         dragElastic={0}
@@ -81,11 +99,15 @@ export const RadialSlider = ({
           });
         }}
         style={{ rotate }}
-        className="relative aspect-square w-full cursor-grab rounded-full bg-transparent active:cursor-grabbing"
+        className={cn(
+          "relative aspect-square w-full cursor-grab rounded-full bg-transparent active:cursor-grabbing",
+          className,
+        )}
       >
         {ticks}
       </motion.div>
       <div
+        data-slot="radial-slider-gradient"
         className="pointer-events-none absolute right-0 bottom-0 left-0 z-10 h-[calc(50%+1rem)] mix-blend-multiply"
         style={{ backgroundImage: `linear-gradient(to right, ${gradientFrom}, ${gradientTo})` }}
       />

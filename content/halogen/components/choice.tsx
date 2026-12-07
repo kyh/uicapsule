@@ -1,3 +1,4 @@
+import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 import { Check, Minus } from "lucide-react";
 import { useId } from "react";
 import type { ReactNode } from "react";
@@ -103,14 +104,15 @@ interface SwitchProps {
 
 /** A two-state setting that applies the moment it flips. */
 export const Switch = ({ label, checked, onCheckedChange, description }: SwitchProps) => (
-  <button
-    aria-checked={checked}
+  <SwitchPrimitive.Root
+    checked={checked}
     className="hx-switch"
-    onClick={() => {
-      onCheckedChange(!checked);
+    data-slot="switch"
+    nativeButton
+    onCheckedChange={(next) => {
+      onCheckedChange(next);
     }}
-    role="switch"
-    type="button"
+    render={(props) => <button {...props} type="button" />}
   >
     <span className="hx-switch-track" />
     <span className="hx-stack hx-gap-half">
@@ -119,7 +121,7 @@ export const Switch = ({ label, checked, onCheckedChange, description }: SwitchP
         <span className="hx-caption hx-ink-3">{description}</span>
       ) : null}
     </span>
-  </button>
+  </SwitchPrimitive.Root>
 );
 
 interface SegmentedProps<T extends string> {

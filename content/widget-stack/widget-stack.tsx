@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { FC, ReactNode } from "react";
+import type { ComponentProps, FC, ReactNode } from "react";
 import { BatteryCharging, CalendarDays, CloudSun, Image as ImageIcon } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/react";
+import { cn } from "cn";
 
 const noop = () => null;
 
@@ -127,7 +128,7 @@ interface PageDotsProps {
 }
 
 const PageDots = ({ index, visible, onSelect }: PageDotsProps) => (
-  <div className={`flex flex-col gap-1.5 ${visible ? "" : "invisible"}`}>
+  <div className={cn("flex flex-col gap-1.5", visible ? "" : "invisible")}>
     {WIDGETS.map((entry, dotIndex) => (
       <button
         type="button"
@@ -136,9 +137,10 @@ const PageDots = ({ index, visible, onSelect }: PageDotsProps) => (
         onClick={() => {
           onSelect(dotIndex);
         }}
-        className={`size-1.5 rounded-full transition-colors ${
-          dotIndex === index ? "bg-white" : "bg-white/25"
-        }`}
+        className={cn(
+          "size-1.5 rounded-full transition-colors",
+          dotIndex === index ? "bg-white" : "bg-white/25",
+        )}
       />
     ))}
   </div>
@@ -179,7 +181,9 @@ export const WidgetStack = ({
   cornerRadius = 24,
   showDots = true,
   showHint = true,
-}: WidgetStackProps) => {
+  className,
+  ...props
+}: WidgetStackProps & Omit<ComponentProps<"div">, keyof WidgetStackProps>) => {
   const [page, setPage] = useState<Page>({ direction: 1, index: 0 });
   const { index, direction } = page;
   const reduced = useReducedMotion() ?? false;
@@ -210,7 +214,11 @@ export const WidgetStack = ({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex flex-col items-center gap-5 select-none">
+      <div
+        data-slot="widget-stack"
+        className={cn("flex flex-col items-center gap-5 select-none", className)}
+        {...props}
+      >
         <div className="flex items-center gap-4">
           <div className="relative h-[170px] w-[300px]" style={{ perspective }}>
             <AnimatePresence initial={false} custom={direction} mode="popLayout">
@@ -249,7 +257,7 @@ export const WidgetStack = ({
           />
         </div>
 
-        <p className={`text-[11px] text-white/30 ${showHint ? "" : "invisible"}`}>
+        <p className={cn("text-[11px] text-white/30", showHint ? "" : "invisible")}>
           {autoRolls ? "Swipe the widget vertically — or wait" : "Swipe the widget vertically"}
         </p>
       </div>

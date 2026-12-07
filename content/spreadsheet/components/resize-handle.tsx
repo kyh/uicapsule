@@ -87,6 +87,7 @@ export const ResizeHandle = ({
   return (
     <div
       ref={ref}
+      data-slot="spreadsheet-resize-handle"
       role="presentation"
       className={cn(
         "hover:bg-(--primary)/50 dark:hover:bg-(--primary)/60 absolute top-0 right-0 h-full w-1 cursor-col-resize transition-colors",

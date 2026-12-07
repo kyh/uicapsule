@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
+import type { ComponentProps } from "react";
+import { cn } from "cn";
 
 import type {
   Column,
@@ -41,7 +43,10 @@ export const DataTableFilter = ({
   placeholder,
   ai = true,
   aiChunkDelayMs = DEFAULT_AI_CHUNK_DELAY_MS,
-}: DataTableFilterProps) => {
+  className,
+  style: styleProp,
+  ...props
+}: DataTableFilterProps & Omit<ComponentProps<"div">, keyof DataTableFilterProps>) => {
   const { aiGenerating, handleAiFilterSubmit } = useAiFilterSimulation({
     actions,
     chunkDelayMs: aiChunkDelayMs,
@@ -65,7 +70,12 @@ export const DataTableFilter = ({
 
   return (
     <FilterBarStyleContext value={style}>
-      <div className="filter-bar flex w-full items-start gap-2" style={style}>
+      <div
+        data-slot="filter-bar"
+        className={cn("filter-bar flex w-full items-start gap-2", className)}
+        style={{ ...style, ...styleProp }}
+        {...props}
+      >
         <FilterSelector {...selectorProps} />
         <ActiveFiltersContainer>
           <ActiveFilters

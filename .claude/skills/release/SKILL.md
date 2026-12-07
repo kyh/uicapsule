@@ -63,10 +63,22 @@ The directory takes a zip of `apps/openai-plugin/` (manifest + assets) with ever
 
 uicapsule is listed as an MCP connector (`https://www.uicapsule.com/mcp`). It ships with every deploy, so a resubmission is the listing form only.
 
-1. `curl -s https://www.uicapsule.com/mcp -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`: list the live tool names and their annotations.
-2. Diff against the last `claude-connector@` tag's annotation (`git tag -n99 <tag>`): new, renamed and removed tools, and any tool that now writes (`readOnlyHint: false`), are what the description and reviewer need to hear.
-3. Draft the form fields into the session scratchpad, never the repo: description, tools changed, auth, and the reviewer login (`REVIEWER_EMAIL`/`REVIEWER_CODE`, set on Vercel production for the review).
-4. Tag `claude-connector@<YYYY-MM-DD>` annotated with the tool list (`git tag -a … -F <file>`).
+1. Generate the tools list from the live server into the session scratchpad. Never write or edit it by hand: the directory reads the same hints.
+   ```sh
+   curl -sf https://www.uicapsule.com/mcp -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' \
+     | sed -n 's/^data: //; /^{/p' \
+     | jq -er '.result.tools | sort_by(.name)
+         | def named(f): map(select(.annotations | f) | .name) | join(", ");
+         "Tools (\(length))",
+         "Read-only: \(named(.readOnlyHint))",
+         "Write: \(named((.readOnlyHint or .destructiveHint) | not))",
+         "Destructive: \(named(.destructiveHint))",
+         "Open-world: \(named(.openWorldHint))"' > <scratchpad>/claude-tools.txt
+   ```
+   An empty file or a jq error stops the release. A wrong hint is fixed in `apps/web/src/app/mcp`, deployed, then generated again.
+2. Diff it against the last `claude-connector@` tag's annotation: `git for-each-ref --format='%(contents)' refs/tags/<tag> | git diff --no-index --word-diff - <scratchpad>/claude-tools.txt`. Every tool added, removed, renamed or moved between lines goes in the changes the reviewer reads. An annotation in the per-line layout (`<tool> W DESTR`) is compared tool by tool instead.
+3. Draft the form fields into the session scratchpad, never the repo: description, tools changed, `claude-tools.txt` verbatim, auth, and the reviewer login (`REVIEWER_EMAIL`/`REVIEWER_CODE`, set on Vercel production for the review).
+4. Tag `claude-connector@<YYYY-MM-DD>` annotated with that file (`git tag -a <tag> -F <scratchpad>/claude-tools.txt`).
 5. Hand off: update the listing at claude.ai/directory/manage and resubmit.
 
 ## `registry`: MCP Registry

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import DynamicIsland, { DYNAMIC_ISLAND_VIEWS } from "./dynamic-island";
+import { DYNAMIC_ISLAND_VIEWS, DynamicIsland } from "./dynamic-island";
 import type { DynamicIslandView } from "./dynamic-island";
 
 export const controls = {

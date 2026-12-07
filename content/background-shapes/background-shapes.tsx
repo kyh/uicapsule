@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { ReactElement, ReactNode } from "react";
+import type { ComponentProps, ReactElement, ReactNode } from "react";
+import { cn } from "cn";
 
 interface CellProps {
   colors: string[];
@@ -155,11 +156,12 @@ export const BackgroundGlyphs = ({
   cellSize = 20,
   strokeWidth = 10,
   colors = DEFAULT_COLORS,
-  className = "",
+  className,
   minInterval = 1000,
   maxInterval = 5000,
   blankWeight = 5,
-}: BackgroundGlyphsProps) => {
+  ...props
+}: BackgroundGlyphsProps & Omit<ComponentProps<"svg">, keyof BackgroundGlyphsProps>) => {
   const borderSize = cellSize * 2;
 
   const cells = useMemo<ReactNode[]>(() => {
@@ -212,7 +214,14 @@ export const BackgroundGlyphs = ({
   ]);
 
   return (
-    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className={className}>
+    <svg
+      data-slot="background-glyphs"
+      width={width}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
+      className={cn(className)}
+      {...props}
+    >
       {cells}
     </svg>
   );

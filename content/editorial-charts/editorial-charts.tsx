@@ -2,6 +2,8 @@
 
 import type { ChartMotionSpringTransition } from "@tanstack/charts/motion";
 import { useEffect, useRef, useState } from "react";
+import type { ComponentProps } from "react";
+import { cn } from "cn";
 
 import { DotWaffle } from "./charts/dot-waffle";
 import { HairlineLine } from "./charts/hairline-line";
@@ -143,7 +145,10 @@ export const EditorialCharts = ({
   spring = SPRING,
   title = "The quarter, drawn in ink",
   subtitle = "four marks, one grammar, one spring",
-}: EditorialChartsProps) => {
+  className,
+  style,
+  ...props
+}: EditorialChartsProps & Omit<ComponentProps<"div">, keyof EditorialChartsProps>) => {
   const [scene, setScene] = useState(() =>
     Math.min(SCENES.length - 1, Math.max(0, Math.round(initialScene))),
   );
@@ -185,8 +190,13 @@ export const EditorialCharts = ({
 
   return (
     <div
-      className="w-[1080px] rounded-[28px] px-9 pt-7 pb-5 shadow-[0_40px_90px_-30px_rgba(0,0,0,0.55)] [font-family:Inter,ui-sans-serif,system-ui,sans-serif]"
-      style={{ backgroundColor: paper, color: ink }}
+      data-slot="editorial-charts"
+      className={cn(
+        "w-[1080px] rounded-[28px] px-9 pt-7 pb-5 shadow-[0_40px_90px_-30px_rgba(0,0,0,0.55)] [font-family:Inter,ui-sans-serif,system-ui,sans-serif]",
+        className,
+      )}
+      style={{ backgroundColor: paper, color: ink, ...style }}
+      {...props}
     >
       <div className="flex items-baseline justify-between pb-4">
         <div className="flex items-baseline gap-3">
@@ -282,7 +292,10 @@ export const EditorialCharts = ({
               return (
                 <div
                   key={c.channel}
-                  className={`absolute w-24 text-[9px] font-semibold tracking-[0.1em] ${spots[i % 4]}`}
+                  className={cn(
+                    "absolute w-24 text-[9px] font-semibold tracking-[0.1em]",
+                    spots[i % 4],
+                  )}
                   style={{ color: dark.ladder[i % dark.ladder.length] }}
                 >
                   {c.channel}

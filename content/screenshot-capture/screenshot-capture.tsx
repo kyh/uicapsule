@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { FC } from "react";
+import type { ComponentProps, FC } from "react";
 import { Camera } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 
@@ -79,7 +79,9 @@ export const ScreenshotCapture = ({
   title = "Dolomites, Italy",
   thumbScale = 0.2,
   tone = "espresso",
-}: ScreenshotCaptureProps) => {
+  className,
+  ...props
+}: ScreenshotCaptureProps & Omit<ComponentProps<"div">, keyof ScreenshotCaptureProps>) => {
   const [flashKey, setFlashKey] = useState(0);
   const [shot, setShot] = useState<Shot | null>(null);
   const nextIdRef = useRef(1);
@@ -115,7 +117,13 @@ export const ScreenshotCapture = ({
 
   return (
     <MotionConfig reducedMotion="user">
-      <PhoneFrame className="bg-[#1a0e1c]" tone={tone}>
+      <PhoneFrame
+        screenClassName="bg-[#1a0e1c]"
+        tone={tone}
+        data-slot="screenshot-capture"
+        className={className}
+        {...props}
+      >
         <Scene eyebrow={eyebrow} title={title} />
 
         <AnimatePresence>

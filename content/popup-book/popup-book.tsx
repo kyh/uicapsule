@@ -10,7 +10,8 @@ import {
   useReducedMotion,
 } from "motion/react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import type { PointerEvent } from "react";
+import type { ComponentProps, PointerEvent } from "react";
+import { cn } from "cn";
 import { CITIES, INK } from "./popup-cities";
 import { PopupScene } from "./popup-scene";
 
@@ -68,7 +69,9 @@ export const PopupBook = ({
   interval = 2800,
   startIndex = 0,
   turnSpeed = 1,
-}: PopupBookProps) => {
+  className,
+  ...props
+}: PopupBookProps & Omit<ComponentProps<"section">, keyof PopupBookProps>) => {
   const uid = useId().replaceAll(":", "");
   const start = clamp(Math.round(startIndex), 0, LAST);
 
@@ -189,9 +192,11 @@ export const PopupBook = ({
 
   return (
     <section
+      data-slot="popup-book"
       aria-roledescription="carousel"
       aria-label="Pop-up travel book"
-      className="flex w-full max-w-[720px] flex-col items-center gap-1 select-none"
+      className={cn("flex w-full max-w-[720px] flex-col items-center gap-1 select-none", className)}
+      {...props}
     >
       <div className="flex w-full items-center justify-center gap-1 sm:gap-4">
         <Arrow

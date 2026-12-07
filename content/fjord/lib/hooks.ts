@@ -51,54 +51,6 @@ export const useInView = (ref: RefObject<Element | null>) => {
   return visible;
 };
 
-export const useDismiss = (
-  open: boolean,
-  onDismiss: () => void,
-  refs: RefObject<HTMLElement | null>[],
-) => {
-  const saved = useRef(onDismiss);
-  const savedRefs = useRef(refs);
-
-  useEffect(() => {
-    saved.current = onDismiss;
-    savedRefs.current = refs;
-  });
-
-  useEffect(() => {
-    if (!open) {
-      return noop;
-    }
-
-    const onPointer = (event: PointerEvent) => {
-      const { target } = event;
-
-      if (!(target instanceof Node)) {
-        return;
-      }
-
-      const inside = savedRefs.current.some((ref) => ref.current?.contains(target) === true);
-
-      if (!inside) {
-        saved.current();
-      }
-    };
-
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        saved.current();
-      }
-    };
-
-    document.addEventListener("pointerdown", onPointer);
-    document.addEventListener("keydown", onKey);
-
-    return () => {
-      document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-};
-
 export const useReducedMotion = () => {
   const { reducedMotion } = useAppearance();
   const [reduced, setReduced] = useState(false);

@@ -1,5 +1,9 @@
+"use client";
+
 import { useRef, useState } from "react";
-import * as Slider from "@radix-ui/react-slider";
+import type { ComponentProps } from "react";
+import { Slider } from "@base-ui/react/slider";
+import { cn } from "cn";
 import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } from "motion/react";
 
 const decay = (value: number, max: number) => {
@@ -10,7 +14,7 @@ const decay = (value: number, max: number) => {
   return exit;
 };
 
-export interface VolumeProps {
+export interface IosVolumeSliderProps {
   /** Spring bounce when the stretched bar snaps back, 0 (none) to 1. */
   bounce?: number;
   /** Track corner radius in px, capped at half the width. */
@@ -35,7 +39,7 @@ export interface VolumeProps {
   trackWidth?: number;
 }
 
-export const Volume = ({
+export const IosVolumeSlider = ({
   bounce = 0.5,
   cornerRadius = 12,
   defaultValue = 0,
@@ -47,8 +51,10 @@ export const Volume = ({
   trackColor = "#262626",
   trackHeight = 200,
   trackWidth = 60,
-}: VolumeProps) => {
-  const [value, setValue] = useState([Math.min(defaultValue, max)]);
+  className,
+  ...props
+}: IosVolumeSliderProps & Omit<ComponentProps<"div">, keyof IosVolumeSliderProps>) => {
+  const [value, setValue] = useState(Math.min(defaultValue, max));
   const [position, setPosition] = useState<"top" | "middle" | "bottom">("middle");
 
   const clientY = useMotionValue(0);
@@ -79,24 +85,34 @@ export const Volume = ({
   const yReadout = useTransform(() => Math.floor(y.get()));
 
   return (
-    <div className="flex min-h-96 flex-col items-center justify-center gap-12">
+    <div
+      data-slot="ios-volume-slider"
+      className={cn("flex min-h-96 flex-col items-center justify-center gap-12", className)}
+      {...props}
+    >
       <Slider.Root
-        ref={ref}
+        data-slot="ios-volume-slider-root"
         className="relative flex touch-none flex-col items-center select-none"
         value={value}
         onValueChange={setValue}
         max={max}
         step={1}
         orientation="vertical"
-        asChild
       >
-        <motion.div
-          style={{
-            height: trackHeight,
-            scaleY,
-            transformOrigin: position === "middle" ? "center" : "bottom",
-            width: trackWidth,
-          }}
+        <Slider.Control
+          ref={ref}
+          data-slot="ios-volume-slider-control"
+          render={
+            <motion.div
+              style={{
+                height: trackHeight,
+                scaleY,
+                transformOrigin: position === "middle" ? "center" : "bottom",
+                width: trackWidth,
+              }}
+            />
+          }
+          className="relative flex w-full flex-col"
           onPointerMove={(events) => {
             if (events.buttons > 0) {
               clientY.set(events.clientY);
@@ -107,20 +123,34 @@ export const Volume = ({
           }}
         >
           <Slider.Track
-            className="relative w-full grow overflow-hidden"
+            data-slot="ios-volume-slider-track"
+            className="relative w-full grow overflow-hidden has-focus-visible:ring-2 has-focus-visible:ring-white/60"
             style={{
               backgroundColor: trackColor,
               borderRadius: Math.min(cornerRadius, trackWidth / 2),
             }}
           >
-            <Slider.Range className="absolute w-full" style={{ backgroundColor: fillColor }} />
+            <Slider.Indicator
+              data-slot="ios-volume-slider-indicator"
+              className="absolute w-full"
+              style={{ backgroundColor: fillColor }}
+            />
+            <Slider.Thumb
+              data-slot="ios-volume-slider-thumb"
+              aria-label="Volume"
+              className="h-0 w-full outline-none"
+            />
           </Slider.Track>
-        </motion.div>
+        </Slider.Control>
       </Slider.Root>
 
       {showReadout ? (
-        <div className="flex w-96 flex-col items-center gap-1" style={{ color: textColor }}>
-          <span>value: {value[0]}</span>
+        <div
+          data-slot="ios-volume-slider-readout"
+          className="flex w-96 flex-col items-center gap-1"
+          style={{ color: textColor }}
+        >
+          <span>value: {value}</span>
           <span>
             y: <motion.span>{yReadout}</motion.span>
           </span>

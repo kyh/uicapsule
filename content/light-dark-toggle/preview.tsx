@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { cn } from "cn";
 
 import { LightDarkToggle } from "./light-dark-toggle";
 
@@ -65,7 +66,12 @@ const Stage = ({
       <button
         type="button"
         aria-label={isLight ? "Switch to dark mode" : "Switch to light mode"}
-        className={`grid place-items-center bg-gradient-to-t shadow-lg ${isLight ? "from-[#f8fafc] to-[#f1f5f9] text-stone-950" : "from-[#020617] to-[#0F172A] text-stone-50"}`}
+        className={cn(
+          "grid place-items-center bg-gradient-to-t shadow-lg",
+          isLight
+            ? "from-[#f8fafc] to-[#f1f5f9] text-stone-950"
+            : "from-[#020617] to-[#0F172A] text-stone-50",
+        )}
         style={{ borderRadius: size / 2, height: size * 2, width: size * 2 }}
         onClick={() => {
           setIsLight(!isLight);
