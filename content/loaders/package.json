@@ -1,5 +1,5 @@
 {
-  "name": "@uicapsule/spinner-pixel-grid",
+  "name": "@uicapsule/loaders",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,6 @@
     "clean": "git clean -xdf .cache .turbo dist node_modules"
   },
   "dependencies": {
-    "cn": "^0.5.2",
     "react": "catalog:",
     "react-dom": "catalog:"
   },
