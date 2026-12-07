@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { referenceIdSchema } from "../reference/reference-schema.ts";
+
 /** A username as it appears in `/u/<handle>/<slug>`: lowercase letters, digits and inner dashes. */
 export const handleSchema = z.string().regex(/^[a-z0-9](?:[a-z0-9-]{1,37}[a-z0-9])$/u, {
   message: "3 to 39 lowercase letters, digits or dashes, not starting or ending with a dash",
@@ -127,9 +129,7 @@ const MAX_COMPONENT_TAGS = 5;
 
 export const publishSchema = z.object({
   build: componentBuildSchema,
-  referenceId: z
-    .string()
-    .regex(/^[a-f0-9]{16}$/u)
+  referenceId: referenceIdSchema
     .optional()
     .describe("The reference this component was built from, when it was built from one"),
   description: z.string().trim().max(500).default(""),

@@ -15,6 +15,7 @@ The Next.js app, the request builder agent it serves, and the machine-readable s
 | `/about`, `/request`      | static page; reference form → your references, or a GitHub issue      |
 | `/settings`, `/admin`     | account; every component (admin only)                                 |
 | `/u/<user>[/<slug>]`      | a profile (its owner's references too); a published content component |
+| `/ui/ref_<id>`            | one of your references, in the same workspace, with Build this        |
 | `/contact`, `/privacy`    | prose pages (trust anchors)                                           |
 | `/terms`                  | prose page (trust anchor) — the Terms of Use                          |
 | `/llms.txt`               | llmstxt.org index — overview + full component catalog                 |
@@ -76,7 +77,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   values in; ready with its controls, inspect copied, close and failed out; all zod-parsed), never `contentDocument`.
   Inspect runs inside the frame: the runtime lazy-loads `lib/content/preview-inspector.tsx`, the
   extension's bar (`@repo/inspector`, in a shadow root) whose action is Copy prompt. The frame
-  builds the prompt (`lib/agent/inspect-prompt.ts`: `get_component` plus the pick and each
+  builds the prompt (`lib/agent/inspect-prompt.ts`: `get_ui_details` plus the pick and each
   annotation with the element it lands on) from the name, slug and site origin the inspect message
   carries, and writes the clipboard itself, inside the click or Enter, since a copy relayed to the
   site would have lost the gesture; the site only shows the toast. The site focuses the
@@ -95,7 +96,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   enters the repo. **Visibility is the author's** (`private` by default, `public` = its page and a
   listing on `/u/<username>`). **The profile is owner-aware**: the server renders the public
   list, and `OwnerWorkspace` swaps in Components | References tabs (`?tab=references`) client-side when the
-  session's username is the handle, so the page stays prerenderable. There is no `/references`: an
+  session's username is the handle, so the page stays prerenderable. There is no `/references` list: an
   account without a username has no profile, and `/settings` is where it claims one. They never enter the gallery: the gallery is `content/` only, and
   `/admin` lists every account's components (`admin.components`). Slug is unique per user.
   Accounts carry a `username` (better-auth `username` plugin, validated by `handleSchema`),
@@ -113,10 +114,10 @@ Content is filesystem-driven; the web app never depends on content packages by n
     (`buildComponentRuntime`), with `_runtime/boot.js` (`lib/content/component-boot.ts`) importing the entry
     named in `<meta name="uicapsule-entry">` and handing it to `startPreview`, and `_runtime/base.css`
     (theme + preflight). So a user bundle carries no React and every published frame shares one copy.
-  - **Flow**: `component.prepare` / `start_publish` (quota, server-generated build id, `assetBase`) →
-    `component.createUpload` / `get_upload_urls` (one signed URL per file not already stored) → `PUT`
-    each file → `component.publish` / `publish_component` (checks every file is in Blob, upserts the
-    row, marks its reference built). `setVisibility` / `set_component_visibility` flips it public or
+  - **Flow**: `component.prepare` / `get_ui_upload_urls` with a slug (quota, server-generated build id, `assetBase`) →
+    `component.createUpload` / `get_ui_upload_urls` with the build and files (one signed URL per file not already stored) → `PUT`
+    each file → `component.publish` / `publish_ui` (checks every file is in Blob, upserts the
+    row, marks its reference built). `setVisibility` / `update_ui` with `visibility` flips it public or
     private. Logic lives once in `@repo/service/component/component-publish`; the oRPC router and the MCP route
     are thin wrappers. A signed URL is `/api/upload?token=<grant>.<HMAC>` (`service/src/storage/`,
     shared with references: `signedUploadUrl`, `upload-token.ts` keyed off the auth secret), pinning pathname, content type and size for 15 minutes; the route
@@ -124,7 +125,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
     immutable (409 on a second write). Uploads pass through our function rather than Blob client
     tokens so a plain `curl` can do it, which caps a file at 4MB (Vercel's body limit). Blob keys
     use the user id, never the username: `components/<userId>/<slug>/<build>/<file>`.
-    `component.unpublish` / `unpublish_component` deletes the row, then the slug's whole prefix.
+    `component.unpublish` / `delete_ui` deletes the row, then the slug's whole prefix.
   - **`/settings`** (`user.account`, `user.revokeApp`; `service/src/user/`) shows the username
     (claimable there, never changed once set), agent builds left this month, the
     connected apps and Delete account. **Deletion** is better-auth's `deleteUser`
@@ -141,7 +142,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
     immediate.
   - **MCP account tools (publishing, references) are on the one `/mcp` server, and only they need
     sign-in.** `/mcp` serves everyone anonymously and lists them to everyone (`app/mcp/account-tools.ts`
-    composes `publish-tools.ts` and `reference-tools.ts`, and `callsAccountTool` knows their names from
+    composes `upload-tools.ts`, `publish-tools.ts`, `reference-tools.ts` and `edit-tools.ts`, and `callsAccountTool` knows their names from
     it). A request with an `Authorization` header, or a `tools/call` naming one of them, goes through the token check instead; so an anonymous client's first publish call
     gets a 401 challenge, which MCP clients answer by running OAuth and retrying (the TS SDK does on
     any request, not only `initialize`), and nothing else ever asks for an account. `/mcp` is an
@@ -181,18 +182,23 @@ Content is filesystem-driven; the web app never depends on content packages by n
   and returns its URL. A reference needs a file or a link. Blob is public, so a file URL is unguessable rather than protected.
   `reference_build` (1:1, `building` | `built` | `failed`, builder `agent` | `owner`, target `account` |
   `repository`, `pull_request_url`) is where a reference stands. Logic lives once in `@repo/service/reference/reference-service`; the oRPC router and the MCP
-  tools (`start_reference` / `save_reference` / `list_references` / `search_references` / `get_reference` / `update_reference` / `build_reference` / `delete_reference`)
-  are thin wrappers.
+  write tools (`save_ui` / `build_ui`, and `update_ui` / `delete_ui`, which take any of the account's own ids, with uploads
+  through the shared `get_ui_upload_urls`) are thin wrappers; reading one is the shared `search_ui` / `get_ui_details` (below).
+  **A reference is a component not built yet**, so it opens in the same workspace as `/ui/<slug>`:
+  the same URL, `/ui/ref_<id>` (`_components/reference-workspace.tsx`, client-rendered for its owner only,
+  `noindex`) shows the capture where the live preview would be, `ReferenceInfo` beside it, and
+  Build this (`components/reference-build.tsx`, shared with the References tab) where the install
+  command would be. Publishing with the reference id is what turns it into that component.
   A reference also carries `tags` (normalized: lowercase, dashed, at most 10), `author` (who made the
   original, distinct from a visitor's `credit`) and, for a picked element, `source.spec`
   (`@repo/contract/reference/element-spec`: computed styles of it and its first 40 descendants, the
   readable stylesheet rules that change them on hover/focus/press, their keyframes, custom properties
-  and fonts, under 48KB), read in the page by the extension's `lib/spec.ts`. `search_references` and
-  the References tab both rank with `matchReferences` (`reference-search.ts`, pure) over the account's
-  references (at most 500, so in memory). Saved with links and no files, `createReference` reads the
+  and fonts, under 48KB), read in the page by the extension's `lib/spec.ts`. The References tab ranks
+  with `matchReferences` (`reference-search.ts`, pure) over the account's references (at most 500, so
+  in memory). Saved with links and no files, `createReference` reads the
   first link (`link-preview.ts`: every hop resolved and refused unless public, 1MB page cap, OpenGraph
   and X's `Name (@handle) on X` title) and stores its video or image (not an avatar) as `link.<ext>`;
-  `reference.preview` gives the form the same read to prefill. `get_reference` over MCP appends the
+  `reference.preview` gives the form the same read to prefill. `get_ui_details` of a reference over MCP appends the
   screenshots as image blocks (`lib/agent/mcp-reference-images.ts`, sharp: WebP, 1200px wide, a tall
   capture in 1.5:1 tiles, six at most) by wrapping the registered tool's executor in the route.
 - **The request builder builds both** (`@repo/service/build/agent-build`). Build on a reference POSTs
@@ -227,7 +233,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
 
 `/request` is the reference form: signed out it files a `request` issue, with credit fields; signed in
 (the admin too), it saves to the account's references (`reference.prepare` → `PUT` →
-`reference.create`, the same calls the extension and `save_reference` make).
+`reference.create`, the same calls the extension and `save_ui` make).
 
 Triage is manual: `kyh` labelling a `request` issue `ready` starts the **request builder** (issues
 filed by the site, with `.github/ISSUE_TEMPLATE/component-request.yml`, or by hand). `/admin`
@@ -319,12 +325,21 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
 - **`/mcp` has three jobs**, and copy that describes it (server instructions, `server.json`,
   README, install prompt, `/install/mcp`, `/llms.txt`, about page) names them: **skills** help an agent build
   better UI in any project, **tools** serve this gallery's components as templates, and, signed in,
-  the **reference tools** give any agent the user's saved references (their taste) to search and build
-  from. A new skill belongs only if it serves the first job; a new tool only if it serves the second
+  the same `search_ui` and `get_ui_details` give any agent the user's saved **references** (their taste: components
+  not built yet) to build from. A new skill belongs only if it serves the first job; a new tool only if it serves the second
   or third. Publishing your own component is the one extra: its tools and the reference tools are the
   part that needs sign-in (see Content architecture), and copy says so wherever it says "no account".
-  It is a stateless Streamable HTTP MCP server with two read-only gallery tools,
-  `search_components` and `get_component`: oRPC procedures in the route, registered by
+  It is a stateless Streamable HTTP MCP server with two read-only tools, `search_ui` and `get_ui_details`
+  (`app/mcp/catalog-tools.ts`), one per action across components and references: a reference is a
+  component not built yet. Both answer anyone; with a token they also reach the caller's own
+  references and private components (`visibleComponents` / `visibleComponent` in
+  `component-showcase.ts`), never anyone else's. Results carry `kind` (`component` | `reference`)
+  and an `id` `get_ui_details` takes: a gallery slug, `@<username>/<slug>` for a published component, or a
+  reference's `ref_<id>` (`referenceSlug`; `referenceIdSchema` takes it with or without the prefix and
+  stores it bare). A gallery slug is `contentSlugSchema` (no `_`), enforced by `check:content` and
+  `readContentIndex`, so it can never collide with a reference. `callsAccountTool` also sends `get_ui_details` of a reference id and `search_ui`
+  with `kind: "reference"` through the token check, so a signed-out client gets the sign-in
+  challenge instead of an empty answer. `get_ui_details` returns everything: every metadata field, the full source (a published component's fetched from Blob, URLs past 400KB) and the preview URL. Every tool is named `<verb>_ui` (Kai): `search_ui` takes `mineOnly: true` for the account's own UI, and `update_ui` / `delete_ui` act on a reference or an own published component by the same id. Writes stay separate tools; every file upload, a build's or a reference's, goes through the one `get_ui_upload_urls` (`upload-tools.ts`, `for: component | reference`). They are oRPC procedures, registered by
   `@orpc/mcp`'s `McpRegistrar` on a fresh `McpServer` per request (`createMcpHandler` from
   `@modelcontextprotocol/server`). They stay out of `@repo/contract`: no client calls them
   over RPC. A tool's name is its router key, its title and hints are `mcp.tool` meta, a
@@ -335,11 +350,11 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   or revokes access is `destroys`, undoable or not. `openWorld` is spread on top for a tool that
   reads a page on the public web or puts something at an address anyone can open
   ([OpenAI: correct annotation](https://developers.openai.com/plugins/plugin-guidelines)). Ranking and payload shapes live in
-  `lib/agent/mcp-catalog.ts`; the route only wires them to `content-data`. The server declares
+  `lib/agent/mcp-catalog.ts`; `catalog-tools.ts` only wires them to `content-data` and the service. The server declares
   `listChanged: false` for tools and resources (`lib/agent/mcp-capabilities.ts`): nothing changes
   within a deploy, and at the SDK's default every `subscriptions/listen` stream is held open
-  until the function times out (300s). `search_components` is also an MCP App
-  (`io.modelcontextprotocol/ui`): its `_meta.ui` points at `ui://uicapsule/gallery-v1.html`, a
+  until the function times out (300s). `search_ui` is also an MCP App
+  (`io.modelcontextprotocol/ui`): its `_meta.ui` points at `ui://uicapsule/gallery-v3.html`, a
   single-file React view built by `@repo/mcp-app` (Vite + `vite-plugin-singlefile`, imported by the
   route as a string) that renders the result's `structuredContent` (`gallery-schema.ts`, the one
   shape server and view share) as the site's gallery, with CSP allowing only the asset origin; bump

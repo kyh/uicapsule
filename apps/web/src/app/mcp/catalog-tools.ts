@@ -1,0 +1,282 @@
+import { mcp } from "@orpc/mcp";
+import { referenceSlug } from "@repo/contract/reference/reference-schema";
+import { os } from "@orpc/server";
+import { getReference, listReferences } from "@repo/service/reference/reference-service";
+import { visibleComponent, visibleComponents } from "@repo/service/component/component-showcase";
+import type { Publisher } from "@repo/service/component/component-publish";
+import { track } from "@vercel/analytics/server";
+import { after } from "next/server";
+import { z } from "zod";
+
+import { reads } from "#/lib/agent/mcp-annotations.ts";
+import { galleryToolMeta } from "#/lib/agent/mcp-app.ts";
+import {
+  componentDetail,
+  galleryEntry,
+  parseEntryId,
+  publishedEntry,
+  publishedId,
+  referenceEntry,
+  searchEntries,
+} from "#/lib/agent/mcp-catalog.ts";
+import type { SearchQuery } from "#/lib/agent/mcp-catalog.ts";
+import { toolError } from "#/lib/agent/mcp-guidance.ts";
+import { assetUrl } from "#/lib/assets.ts";
+import { contentElements, contentStyles } from "#/lib/content/content-categories.ts";
+import { getAllContent, getShadcnRegistryItem } from "#/lib/content/content-data.ts";
+import { siteConfig } from "#/lib/site-config.ts";
+
+const slugList = (filters: { slug: string }[]) => filters.map((filter) => filter.slug).join(", ");
+
+const SEARCH_MAX = 100;
+
+const readCatalog = (title: string) => ({ annotations: { ...reads, title }, title });
+
+const NOT_FOUND_ADVICE =
+  "Call search_ui with what it does or looks like, then call get_ui_details with an id it returns.";
+
+const publishedFor = async (viewer: Publisher | null) => {
+  try {
+    const components = await visibleComponents(viewer?.id ?? null);
+
+    return components.map(publishedEntry);
+  } catch (error) {
+    console.error("[mcp] published components unavailable", error);
+
+    return [];
+  }
+};
+
+const allSearchable = async (viewer: Publisher | null, kind: SearchQuery["kind"]) => {
+  const [gallery, published, references] = await Promise.all([
+    kind === "reference" ? [] : getAllContent().then((all) => all.map(galleryEntry)),
+    kind === "reference" ? [] : publishedFor(viewer),
+    kind === "component" || viewer === null
+      ? []
+      : listReferences(viewer).then((all) => all.map(referenceEntry)),
+  ]);
+
+  return [...gallery, ...published, ...references];
+};
+
+const ownSearchable = async (viewer: Publisher | null, kind: SearchQuery["kind"]) => {
+  if (viewer === null) {
+    throw toolError(
+      "UNAUTHORIZED",
+      "Sign in to list the account's own UI.",
+      "Ask the person to sign in or reconnect this server, then call search_ui again.",
+    );
+  }
+
+  const entries = await allSearchable(viewer, kind);
+
+  return entries.filter(
+    (entry) => entry.kind === "reference" || (entry.by !== null && entry.by === viewer.username),
+  );
+};
+
+const searchGuidance = (found: number, viewer: Publisher | null, kind: SearchQuery["kind"]) => {
+  if (found > 0) {
+    return viewer === null && kind === undefined
+      ? "Signed out, so the user's own references and private components were not searched."
+      : undefined;
+  }
+
+  return "Nothing matched. Try fewer or other words, drop tags or kind, or omit the query to list everything.";
+};
+
+const galleryDetail = async (slug: string) => {
+  const all = await getAllContent();
+  const component = all.find((c) => c.slug === slug);
+
+  after(async () => {
+    await track("mcp_get", { found: Boolean(component), slug: slug.slice(0, 100) });
+  });
+
+  if (!component) {
+    throw toolError("NOT_FOUND", `Nothing found for ${slug}`, NOT_FOUND_ADVICE);
+  }
+
+  return componentDetail(component, await getShadcnRegistryItem(slug));
+};
+
+const SOURCE_MAX_BYTES = 400_000;
+
+const fileText = async (url: string) => {
+  try {
+    const response = await fetch(url);
+
+    return response.ok ? await response.text() : null;
+  } catch {
+    return null;
+  }
+};
+
+const sourceFiles = async (source: { key: string; path: string }[]) => {
+  const files = await Promise.all(
+    source.map(async (file) => {
+      const url = assetUrl(file.key);
+
+      return { content: await fileText(url), path: file.path, url };
+    }),
+  );
+
+  const total = files.reduce((sum, file) => sum + (file.content?.length ?? 0), 0);
+
+  return total > SOURCE_MAX_BYTES ? files.map((file) => ({ ...file, content: null })) : files;
+};
+
+const publishedDetail = async (handle: string, slug: string, viewer: Publisher | null) => {
+  const component = await visibleComponent(handle, slug, viewer?.id ?? null);
+
+  if (!component) {
+    throw toolError(
+      "NOT_FOUND",
+      `Nothing found for ${publishedId(handle, slug)}`,
+      NOT_FOUND_ADVICE,
+    );
+  }
+
+  const files = await sourceFiles(component.source);
+
+  return {
+    ...publishedEntry(component),
+    files,
+    guidance: files.every((file) => file.content !== null)
+      ? "Write each file at its path; it has no install command. Its package.json names its dependencies."
+      : "Write each file at its path; read a file whose content is null from its url. It has no install command; its package.json names its dependencies.",
+    previewUrl: component.previewUrl,
+  };
+};
+
+const referenceDetail = async (id: string, viewer: Publisher | null) => {
+  if (viewer === null) {
+    throw toolError(
+      "UNAUTHORIZED",
+      "References are private: sign in to read this one.",
+      "Ask the person to sign in or reconnect this server, then call get_ui_details again.",
+    );
+  }
+
+  const reference = await getReference(viewer, id);
+
+  return {
+    ...reference,
+    guidance:
+      reference.build?.status === "built"
+        ? "Already built: its component is named in build. Build it again only if the person asks."
+        : "Not built yet. To build it: look at every file and the element spec, build it as a component, then publish it with the publishing tools, passing this id to publish_ui.",
+    id: referenceSlug(reference.id),
+    kind: "reference" as const,
+    url: referenceEntry(reference).url,
+  };
+};
+
+/**
+ * The read side, one tool per action across components and references: `search_ui` and `get_ui_details`. Both
+ * answer anyone; signed in (`viewer`), they also reach the viewer's own references and private
+ * components, and nobody else's.
+ */
+export const catalogTools = (viewer: Publisher | null) => ({
+  get_ui_details: os
+    .meta(
+      mcp.tool({
+        ...readCatalog("Get UI details"),
+        description: `Everything about one result of search_ui, by its id: all its metadata and its source. A gallery component comes with its install command, npm dependencies and the full source of every file it ships; a component an account published with the full source of every file too (a URL instead past 400KB) and its live preview. A reference (signed in, the user's own) comes with its note, tags, who made the original, links, the page it came from with the element's selector, HTML and spec when an element was picked, its build status and its files: screenshots come back as images to look at, a video as a URL with the screenshot as its still.`,
+      }),
+    )
+    .input(
+      z.object({
+        id: z
+          .string()
+          .min(1)
+          .describe(
+            'The id field of a search_ui result, copied exactly: a gallery component\'s slug ("card-stack"), "@<username>/<slug>" for a published component, or a reference\'s "ref_" id.',
+          ),
+      }),
+    )
+    .handler(async ({ input: { id } }) => {
+      const target = parseEntryId(id);
+
+      if (target.kind === "reference") {
+        return await referenceDetail(target.id, viewer);
+      }
+
+      if (target.kind === "published") {
+        return await publishedDetail(target.handle, target.slug, viewer);
+      }
+
+      return await galleryDetail(target.slug);
+    }),
+
+  search_ui: os
+    .meta(
+      mcp.tool({
+        ...readCatalog("Search UI"),
+        _meta: galleryToolMeta,
+        description: `Search ${siteConfig.name} by what a component does or looks like: gallery components and components accounts published, and, signed in, the user's own references (components they saved and haven't built yet) and private components. Each result is tagged component or reference. Pass mineOnly for only the account's own UI. An empty query lists everything, newest first. Hosts that render MCP Apps show the results as a browsable gallery.`,
+      }),
+    )
+    .input(
+      z.object({
+        kind: z
+          .enum(["component", "reference"])
+          .optional()
+          .describe(
+            "Only components (built, installable or published) or only references (the user's saved ones; asks them to sign in). Omit it for both.",
+          ),
+        limit: z
+          .number()
+          .int()
+          .min(1)
+          .max(SEARCH_MAX)
+          .default(20)
+          .describe(`Most results to return, from 1 to ${SEARCH_MAX}. Defaults to 20.`),
+        mineOnly: z
+          .boolean()
+          .optional()
+          .describe(
+            "Only the account's own UI: its references and the components it published, private ones included, each with its visibility. Asks the user to sign in.",
+          ),
+        query: z
+          .string()
+          .trim()
+          .max(200)
+          .optional()
+          .describe(
+            'Free text describing what it does or looks like, e.g. "rotary dial" or "ios volume slider". Each word is matched against names, ids, tags, authors, sites and descriptions, and results rank by how many words match; one matching none is left out. Omit it to list newest first.',
+          ),
+        tags: z
+          .array(z.string().trim().toLowerCase().min(1).max(40))
+          .max(10)
+          .optional()
+          .describe(
+            `Only results that carry every one of these tags. Gallery kind tags: ${slugList(contentElements)}. Gallery style tags: ${slugList(contentStyles)}. References carry the user's own tags.`,
+          ),
+      }),
+    )
+    .handler(async ({ input }) => {
+      const entries =
+        input.mineOnly === true
+          ? await ownSearchable(viewer, input.kind)
+          : await allSearchable(viewer, input.kind);
+
+      const found = searchEntries(entries, input);
+
+      after(async () => {
+        await track("mcp_search", {
+          kind: input.kind ?? "",
+          query: input.query?.slice(0, 100) ?? "",
+          results: found.results.length,
+          signedIn: viewer !== null,
+          tags: input.tags?.join(",") ?? "",
+        });
+      });
+
+      return {
+        ...found,
+        guidance: searchGuidance(found.total, viewer, input.kind),
+        signedIn: viewer !== null,
+      };
+    }),
+});

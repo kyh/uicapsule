@@ -1216,7 +1216,7 @@ export const mcpGuide: InstallGuide = {
     },
     {
       demo: "agent-build",
-      names: [mcpTool.readReference, mcpTool.uploads, mcpTool.publish],
+      names: [mcpTool.details, mcpTool.uploads, mcpTool.publish],
       text: "Signed in, your agent reads the references you saved: the screenshots, the element's computed styles and your notes. It builds one and publishes it to your account, private until you make it public.",
       title: "Build from your references",
     },
@@ -1300,11 +1300,11 @@ export const mcpGuide: InstallGuide = {
   path: mcpInstallPath,
   permissions: [
     {
-      text: `${MCP_TOOLS.interactive.map((name) => `\`${name}\``).join(", ")} searches the public gallery. Where the host renders MCP Apps, it opens the results as a gallery view you can browse.`,
+      text: `${MCP_TOOLS.interactive.map((name) => `\`${name}\``).join(", ")} searches the public gallery and, signed in, your own references and components. Where the host renders MCP Apps, it opens the results as a gallery view you can browse.`,
       title: `Interactive (${MCP_TOOLS.interactive.length})`,
     },
     {
-      text: `${MCP_TOOLS.readOnly.map((name) => `\`${name}\``).join(", ")}. They change nothing. The gallery ones are open to anyone; the ones that read your components and references ask you to sign in.`,
+      text: `${MCP_TOOLS.readOnly.map((name) => `\`${name}\``).join(", ")}. It changes nothing. Gallery components are open to anyone; reading your own references asks you to sign in.`,
       title: `Read-only (${MCP_TOOLS.readOnly.length})`,
     },
     {

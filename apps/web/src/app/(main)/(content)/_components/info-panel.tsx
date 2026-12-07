@@ -11,12 +11,15 @@ import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
 import { InstallTabs } from "./install-tabs.tsx";
 import { PersonAvatar } from "./person-avatar.tsx";
 
-const LINK_CLASS =
+/** A quiet inline link, as the detail panels set them. */
+export const LINK_CLASS =
   "text-muted-foreground hover:text-foreground underline decoration-dotted underline-offset-4 transition-colors";
 
-const SECTION_CLASS = "flex flex-col gap-2 border-b px-4 py-4";
+/** One titled block of a detail panel. */
+export const SECTION_CLASS = "flex flex-col gap-2 border-b px-4 py-4";
 
-const Section = ({ title, children }: { title: string; children: ReactNode }) => (
+/** A titled section of a detail panel, a component's or a reference's. */
+export const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className={SECTION_CLASS}>
     <h2 className="text-muted-foreground text-xs font-medium">{title}</h2>
     {children}

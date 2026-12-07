@@ -204,18 +204,18 @@ const Diff = ({ lines }: { lines: { sign: "-" | "+"; text: string }[] }) => (
 const buildLines: Line[] = [
   { kind: "prompt", text: "Build my latest UICapsule reference" },
   {
-    args: "limit: 1",
+    args: 'kind: "reference", mineOnly: true, limit: 1',
     kind: "call",
     mcp: true,
-    name: mcpTool.findReference,
+    name: mcpTool.search,
     result: "Springy mini player, saved from radio.example",
     runMs: 700,
   },
   {
-    args: 'id: "8c1f04b27d5ae936"',
+    args: 'id: "ref_8c1f04b27d5ae936"',
     kind: "call",
     mcp: true,
-    name: mcpTool.readReference,
+    name: mcpTool.details,
     result: "1 screenshot, 2 tags, styles of 14 elements",
     runMs: 800,
   },
@@ -227,10 +227,10 @@ const buildLines: Line[] = [
     runMs: 1100,
   },
   {
-    args: 'slug: "springy-mini-player"',
+    args: 'for: "component", slug: "springy-mini-player"',
     kind: "call",
     mcp: true,
-    name: mcpTool.startPublish,
+    name: mcpTool.uploads,
     result: "Build reserved, with the bundling rules",
     runMs: 600,
   },
@@ -242,7 +242,7 @@ const buildLines: Line[] = [
     runMs: 900,
   },
   {
-    args: "files: 3",
+    args: 'for: "component", build: "…", files: 3',
     kind: "call",
     mcp: true,
     name: mcpTool.uploads,
@@ -257,7 +257,7 @@ const buildLines: Line[] = [
     runMs: 900,
   },
   {
-    args: 'slug: "springy-mini-player", referenceId: "8c1f…", …',
+    args: 'slug: "springy-mini-player", referenceId: "ref_8c1f…", …',
     kind: "call",
     mcp: true,
     name: mcpTool.publish,

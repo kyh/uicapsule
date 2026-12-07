@@ -43,6 +43,14 @@ const metadataFields = {
   tags: tagsSchema,
 };
 
+/**
+ * A gallery component's slug, its folder under `content/`: lowercase words joined by dashes. It never
+ * holds `_`, so it can't be mistaken for a reference's `ref_` id, which shares `/ui/<slug>`.
+ */
+export const contentSlugSchema = z.string().regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u, {
+  message: "lowercase letters and digits in words joined by dashes",
+});
+
 export const contentMetaSchema = z.discriminatedUnion("type", [
   z.object({ ...metadataFields, type: z.literal("local").default("local") }),
   z.object({

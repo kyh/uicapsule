@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { REFERENCE_ID_PREFIX, referenceIdSchema } from "@repo/contract/reference/reference-schema";
 
 import { ComponentWorkspace } from "#/app/(main)/(content)/_components/component-workspace.tsx";
+import { ReferenceWorkspace } from "#/app/(main)/(content)/_components/reference-workspace.tsx";
 import { JsonLd } from "#/components/json-ld.tsx";
 import { MediaReveal } from "#/components/media-reveal.tsx";
 import {
@@ -25,8 +27,18 @@ export const generateStaticParams = async () => {
   return all.map((c) => ({ slug: c.slug }));
 };
 
+const referenceMetadata = {
+  robots: { follow: false, index: false },
+  title: "Reference",
+} satisfies Metadata;
+
 export const generateMetadata = async ({ params }: Props) => {
   const { slug } = await params;
+
+  if (slug.startsWith(REFERENCE_ID_PREFIX)) {
+    return referenceMetadata;
+  }
+
   const all = await getAllContent();
   const component = all.find((c) => c.slug === slug);
 
@@ -54,6 +66,17 @@ export const generateMetadata = async ({ params }: Props) => {
 
 const Content = async ({ params }: Props) => {
   const { slug } = await params;
+
+  if (slug.startsWith(REFERENCE_ID_PREFIX)) {
+    const reference = referenceIdSchema.safeParse(slug);
+
+    if (!reference.success) {
+      notFound();
+    }
+
+    return <ReferenceWorkspace id={reference.data} />;
+  }
+
   const feed = await getAllContent();
   const component = feed.find((c) => c.slug === slug);
 

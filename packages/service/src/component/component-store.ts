@@ -6,7 +6,7 @@ import {
 import { getDb } from "@repo/db/drizzle-client";
 import { user } from "@repo/db/drizzle-schema-auth";
 import { contentComponent } from "@repo/db/drizzle-schema-component";
-import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { listPathnames } from "../storage/blob.ts";
@@ -97,6 +97,22 @@ export const listPublicComponents = async (handle: string) =>
     .from(contentComponent)
     .innerJoin(user, eq(user.id, contentComponent.userId))
     .where(and(eq(user.username, handle), eq(contentComponent.visibility, "public")))
+    .orderBy(desc(contentComponent.updatedAt));
+
+/**
+ * What one viewer may find, newest first, with each owner's username: every account's public
+ * components, and the viewer's own private ones. Nobody signed in (`viewerId` null) finds only public.
+ */
+export const listVisibleComponents = async (viewerId: string | null) =>
+  await getDb()
+    .select({ component: contentComponent, handle: user.username })
+    .from(contentComponent)
+    .innerJoin(user, eq(user.id, contentComponent.userId))
+    .where(
+      viewerId === null
+        ? eq(contentComponent.visibility, "public")
+        : or(eq(contentComponent.visibility, "public"), eq(contentComponent.userId, viewerId)),
+    )
     .orderBy(desc(contentComponent.updatedAt));
 
 /** Every account's components with their owner's username, newest first, for the admin. */

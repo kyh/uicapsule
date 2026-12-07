@@ -18,9 +18,6 @@ export const AGENT_BUILDS_PER_MONTH = 3;
 
 const REFERENCE_MAX_TAGS = 10;
 
-/** Most references one search returns. */
-export const REFERENCE_SEARCH_MAX = 100;
-
 /** Anonymous references one client may start in an hour. */
 export const ANONYMOUS_REFERENCES_PER_HOUR = 5;
 
@@ -86,10 +83,20 @@ export const splitTags = (value: string) =>
     .map((tag) => tag.trim())
     .filter(Boolean);
 
-/** A reference's id: 16 random hex characters the server hands out when a save starts. */
-export const referenceIdSchema = z.string().regex(/^[a-f0-9]{16}$/u, {
-  message: "16 lowercase hex characters",
-});
+/** What sets a reference's public id apart from a component's slug, which can never contain `_`. */
+export const REFERENCE_ID_PREFIX = "ref_";
+
+/** A reference's public id, as its URL `/ui/<id>`, `search_ui` and `get_ui_details` name it: `ref_` and its id. */
+export const referenceSlug = (id: string) => `${REFERENCE_ID_PREFIX}${id}`;
+
+/**
+ * A reference's id: 16 random hex characters the server hands out when a save starts. Taken with or
+ * without its `ref_` prefix, and always stored and returned without it.
+ */
+export const referenceIdSchema = z
+  .string()
+  .regex(/^(?:ref_)?[a-f0-9]{16}$/u, { message: '16 lowercase hex characters, after "ref_"' })
+  .transform((id) => id.slice(-16));
 
 const fileNameSchema = z
   .string()
@@ -181,15 +188,6 @@ export const updateReferenceSchema = z.object({
 });
 
 export type UpdateReferenceInput = z.infer<typeof updateReferenceSchema>;
-
-/** A search of the account's references: words to match, tags every result carries, and how many. */
-export const searchReferencesSchema = z.object({
-  limit: z.int().min(1).max(REFERENCE_SEARCH_MAX).default(20),
-  query: z.string().trim().max(200).optional(),
-  tags: z.array(tagSchema).max(REFERENCE_MAX_TAGS).optional(),
-});
-
-export type SearchReferencesInput = z.infer<typeof searchReferencesSchema>;
 
 /** A link to read a page's title, author and media from, before saving it. */
 export const previewLinkSchema = z.object({ url: z.url() });

@@ -84,7 +84,7 @@ export const agentEndpoints: ProseListItem[] = [
   },
   {
     label: "/mcp",
-    text: `an MCP server (Streamable HTTP) with three jobs: skills that help an agent build better UI, the \`search_components\` and \`get_component\` tools that serve these components as templates, and, signed in, the user's saved references for any agent to search and build from. Its account tools also publish the user's components; add it with \`claude mcp add --transport http uicapsule ${siteConfig.url}/mcp\``,
+    text: `an MCP server (Streamable HTTP) with three jobs: skills that help an agent build better UI, the \`search_ui\` and \`get_ui_details\` tools that serve these components as templates and, signed in, also reach the user's saved references, components not built yet, for any agent to build from. Its account tools also publish the user's components; add it with \`claude mcp add --transport http uicapsule ${siteConfig.url}/mcp\``,
   },
   {
     label: "/u/<username>",

@@ -11,6 +11,7 @@ const TILE_RATIO = 1.5;
 const resultSchema = z.object({
   structuredContent: z.object({
     files: z.array(z.object({ contentType: z.string(), url: z.url() })),
+    kind: z.literal("reference"),
   }),
 });
 
@@ -43,7 +44,7 @@ const imageTiles = async (bytes: Buffer, room: number) => {
 };
 
 /**
- * The image blocks to add to a get_reference answer: each screenshot, fetched and sent inline so
+ * The image blocks to add to `get_ui_details`'s answer for a reference: each screenshot, fetched and sent inline so
  * the agent sees it without opening a URL. A tall one comes in tiles. A file that can't be read is
  * skipped; its URL is still in the answer.
  */

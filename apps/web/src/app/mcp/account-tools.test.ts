@@ -8,12 +8,19 @@ import { MCP_GALLERY_TOOLS, MCP_TOOLS } from "#/lib/agent/mcp-tools.ts";
 
 import { accountTools, callsAccountTool } from "./account-tools.ts";
 
-type JsonRpc = { method: string; params?: { name: string } } | JsonRpc[];
+type JsonRpc =
+  | { method: string; params?: { arguments?: Record<string, boolean | string>; name: string } }
+  | JsonRpc[];
 
 const post = (body: JsonRpc) =>
   new Request("https://uicapsule.test/mcp", { body: JSON.stringify(body), method: "POST" });
 
-const call = (name: string) => ({ id: 1, jsonrpc: "2.0", method: "tools/call", params: { name } });
+const call = (name: string, input?: Record<string, boolean | string>) => ({
+  id: 1,
+  jsonrpc: "2.0",
+  method: "tools/call",
+  params: { arguments: input, name },
+});
 
 const gallery = new Set<string>(MCP_GALLERY_TOOLS);
 
@@ -28,15 +35,31 @@ test("the account tools are the ones the tool index names beyond the gallery's t
 });
 
 test("a call to an account tool, alone or in a batch, asks for a token", async () => {
-  assert.equal(await callsAccountTool(post(call("start_publish"))), true);
   assert.equal(
-    await callsAccountTool(post([call("search_components"), call("save_reference")])),
+    await callsAccountTool(post(call("get_ui_upload_urls", { for: "component", slug: "dial" }))),
     true,
   );
+  assert.equal(await callsAccountTool(post([call("search_ui"), call("save_ui")])), true);
+});
+
+test("a read of the user's own references asks for a token", async () => {
+  assert.equal(
+    await callsAccountTool(post(call("get_ui_details", { id: "ref_0123456789abcdef" }))),
+    true,
+  );
+  assert.equal(
+    await callsAccountTool(post(call("get_ui_details", { id: "0123456789abcdef" }))),
+    true,
+  );
+  assert.equal(await callsAccountTool(post(call("search_ui", { kind: "reference" }))), true);
+  assert.equal(await callsAccountTool(post(call("search_ui", { mineOnly: true }))), true);
 });
 
 test("everything else stays anonymous", async () => {
-  assert.equal(await callsAccountTool(post(call("search_components"))), false);
+  assert.equal(await callsAccountTool(post(call("search_ui"))), false);
+  assert.equal(await callsAccountTool(post(call("search_ui", { kind: "component" }))), false);
+  assert.equal(await callsAccountTool(post(call("get_ui_details", { id: "card-stack" }))), false);
+  assert.equal(await callsAccountTool(post(call("get_ui_details", { id: "@maker/dial" }))), false);
   assert.equal(await callsAccountTool(post({ method: "tools/list" })), false);
   assert.equal(await callsAccountTool(new Request("https://uicapsule.test/mcp")), false);
   assert.equal(
@@ -117,17 +140,6 @@ test("the tools that overwrite, delete or revoke say so, and so do the ones that
       .map(({ name }) => name)
       .toSorted();
 
-  assert.deepEqual(stating("destructiveHint"), [
-    "delete_reference",
-    "publish_component",
-    "set_component_visibility",
-    "unpublish_component",
-    "update_reference",
-  ]);
-  assert.deepEqual(stating("openWorldHint"), [
-    "build_reference",
-    "publish_component",
-    "save_reference",
-    "set_component_visibility",
-  ]);
+  assert.deepEqual(stating("destructiveHint"), ["delete_ui", "publish_ui", "update_ui"]);
+  assert.deepEqual(stating("openWorldHint"), ["build_ui", "publish_ui", "save_ui", "update_ui"]);
 });

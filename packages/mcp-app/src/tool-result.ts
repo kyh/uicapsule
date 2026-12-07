@@ -4,7 +4,7 @@ import type { GalleryEntry } from "./gallery-schema.ts";
 
 export type Results =
   | { status: "loading" }
-  | { status: "ready"; components: GalleryEntry[] }
+  | { status: "ready"; results: GalleryEntry[] }
   | { status: "error"; message: string };
 
 interface ToolResult {
@@ -16,7 +16,7 @@ interface ToolResult {
 const firstText = (result: ToolResult) =>
   result.content?.find((block) => block.type === "text")?.text ?? "";
 
-/** Reads a `search_components` result into what the gallery renders. */
+/** Reads a `search_ui` result into what the gallery renders. */
 export const toResults = (result: ToolResult) => {
   if (result.isError === true) {
     return {
@@ -28,7 +28,7 @@ export const toResults = (result: ToolResult) => {
   const parsed = galleryResultSchema.safeParse(result.structuredContent);
 
   return parsed.success
-    ? ({ components: parsed.data.components, status: "ready" } satisfies Results)
+    ? ({ results: parsed.data.results, status: "ready" } satisfies Results)
     : ({
         message: "The search returned a result this view can't read.",
         status: "error",

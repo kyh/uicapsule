@@ -321,7 +321,7 @@ const Thread = ({ live, scene }: { live: boolean; scene: SearchState }) => {
               <Row key="follow-up">
                 <Bubble>
                   Add the iOS Volume Slider component from UICapsule to this project: call{" "}
-                  {mcpTool.details} with slug &quot;ios-volume-slider&quot; for its files and
+                  {mcpTool.details} with id &quot;ios-volume-slider&quot; for its files and
                   dependencies, then install it.
                 </Bubble>
               </Row>

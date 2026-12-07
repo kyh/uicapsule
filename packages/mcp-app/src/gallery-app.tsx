@@ -11,7 +11,7 @@ import { GalleryGrid } from "./gallery-grid.tsx";
 import { searchArgumentsSchema } from "./gallery-schema.ts";
 import { toResults } from "./tool-result.ts";
 
-import type { GalleryEntry } from "./gallery-schema.ts";
+import type { GalleryEntry, SearchArguments } from "./gallery-schema.ts";
 import type { Results } from "./tool-result.ts";
 
 const SEARCH_LIMIT = 24;
@@ -27,7 +27,9 @@ const useDarkClass = () => {
 };
 
 const handoffPrompt = (entry: GalleryEntry) =>
-  `Add the ${entry.name} component from UICapsule to this project: call get_component with slug "${entry.slug}" for its files and dependencies, then install it.`;
+  entry.kind === "reference"
+    ? `Build my UICapsule reference ${entry.name}: call get_ui_details with id "${entry.id}" for everything I saved, look at every file and the element spec, build it as a component, then publish it with the publishing tools, passing the reference id to publish_ui.`
+    : `Add the ${entry.name} component from UICapsule to this project: call get_ui_details with id "${entry.id}" for its files and dependencies, then install it.`;
 
 const ResultsBody = ({
   onOpen,
@@ -48,22 +50,23 @@ const ResultsBody = ({
     return <p className="text-destructive p-4 text-sm">{results.message}</p>;
   }
 
-  if (results.components.length === 0) {
-    return <p className="text-muted-foreground p-4 text-sm">No components match that search.</p>;
+  if (results.results.length === 0) {
+    return <p className="text-muted-foreground p-4 text-sm">Nothing matches that search.</p>;
   }
 
-  return <GalleryGrid components={results.components} onOpen={onOpen} />;
+  return <GalleryGrid entries={results.results} onOpen={onOpen} />;
 };
 
 interface GalleryProps {
   app: App;
   context: McpUiHostContext | undefined;
   initialQuery: string;
+  kind: SearchArguments["kind"];
   results: Results;
   setResults: (results: Results) => void;
 }
 
-const Gallery = ({ app, context, initialQuery, results, setResults }: GalleryProps) => {
+const Gallery = ({ app, context, initialQuery, kind, results, setResults }: GalleryProps) => {
   const [query, setQuery] = useState(initialQuery);
   const [view, setView] = useState<View>({ kind: "grid" });
 
@@ -73,8 +76,8 @@ const Gallery = ({ app, context, initialQuery, results, setResults }: GalleryPro
 
     try {
       const result = await app.callServerTool({
-        arguments: { limit: SEARCH_LIMIT, query: text },
-        name: "search_components",
+        arguments: { kind, limit: SEARCH_LIMIT, query: text },
+        name: "search_ui",
       });
 
       setResults(toResults(result));
@@ -137,7 +140,7 @@ const Gallery = ({ app, context, initialQuery, results, setResults }: GalleryPro
             }}
           >
             <Input
-              aria-label="Search components"
+              aria-label="Search components and references"
               className="bg-background dark:bg-background h-8 flex-1"
               onChange={(event) => {
                 setQuery(event.target.value);
@@ -171,10 +174,10 @@ const Gallery = ({ app, context, initialQuery, results, setResults }: GalleryPro
   );
 };
 
-/** The `search_components` view: connects to the host, then renders the gallery it was handed. */
+/** The `search_ui` view: connects to the host, then renders the gallery it was handed. */
 export const GalleryApp = () => {
   const [results, setResults] = useState<Results>({ status: "loading" });
-  const [initialQuery, setInitialQuery] = useState("");
+  const [initial, setInitial] = useState<SearchArguments>({});
   const [context, setContext] = useState<McpUiHostContext | undefined>();
 
   const { app, error } = useApp({
@@ -182,7 +185,7 @@ export const GalleryApp = () => {
     capabilities: {},
     onAppCreated: (created) => {
       created.addEventListener("toolinput", ({ arguments: input }) => {
-        setInitialQuery(searchArgumentsSchema.safeParse(input).data?.query ?? "");
+        setInitial(searchArgumentsSchema.safeParse(input).data ?? {});
       });
       created.addEventListener("toolresult", (result) => {
         setResults(toResults(result));
@@ -214,10 +217,11 @@ export const GalleryApp = () => {
 
   return (
     <Gallery
-      key={initialQuery}
+      key={`${initial.kind ?? ""}:${initial.query ?? ""}`}
       app={app}
       context={hostContext}
-      initialQuery={initialQuery}
+      initialQuery={initial.query ?? ""}
+      kind={initial.kind}
       results={results}
       setResults={setResults}
     />

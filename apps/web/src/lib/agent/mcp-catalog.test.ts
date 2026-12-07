@@ -3,7 +3,15 @@ import { describe, test } from "node:test";
 
 import { galleryResultSchema } from "@repo/mcp-app/gallery-schema";
 
-import { catalogEntry, searchCatalog } from "./mcp-catalog.ts";
+import {
+  galleryEntry,
+  parseEntryId,
+  publishedEntry,
+  referenceEntry,
+  searchEntries,
+} from "./mcp-catalog.ts";
+
+import type { Reference } from "@repo/contract/reference/reference-contract";
 
 import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
 
@@ -32,12 +40,43 @@ const catalog: ContentComponentSummary[] = [
   ]),
 ];
 
-const slugs = ({ components }: { components: { slug: string }[] }) =>
-  components.map((entry) => entry.slug);
+const ids = ({ results }: { results: { id: string }[] }) => results.map((entry) => entry.id);
 
-describe("searchCatalog", () => {
+const searchCatalog = (
+  components: ContentComponentSummary[],
+  query: Parameters<typeof searchEntries>[1],
+) => searchEntries(components.map(galleryEntry), query);
+
+const reference = (id: string, name: string, createdAt: string, extra: Partial<Reference> = {}) =>
+  ({
+    author: null,
+    build: null,
+    createdAt: new Date(createdAt),
+    description: "",
+    files: [],
+    id,
+    links: [],
+    name,
+    source: null,
+    tags: [],
+    ...extra,
+  }) satisfies Reference;
+
+const published = (slug: string, visibility: "private" | "public") => ({
+  description: "A dial someone published.",
+  handle: "maker",
+  name: `Maker ${slug}`,
+  path: `/u/maker/${slug}`,
+  previewUrl: `https://preview.example.com/preview-frame/u/maker/${slug}?key=secret`,
+  slug,
+  tags: ["controls"],
+  updatedAt: new Date("2026-02-01"),
+  visibility,
+});
+
+describe("searchEntries over the gallery", () => {
   test("lists everything in catalog order for an empty query", () => {
-    assert.deepEqual(slugs(searchCatalog(catalog, { limit: 10 })), [
+    assert.deepEqual(ids(searchCatalog(catalog, { limit: 10 })), [
       "volume-knob",
       "ios-volume-slider",
       "card-stack",
@@ -45,37 +84,40 @@ describe("searchCatalog", () => {
   });
 
   test("ranks name hits above description hits", () => {
-    assert.deepEqual(slugs(searchCatalog(catalog, { limit: 10, query: "slider" })), [
+    assert.deepEqual(ids(searchCatalog(catalog, { limit: 10, query: "slider" })), [
       "ios-volume-slider",
       "card-stack",
     ]);
   });
 
   test("ORs tokens so one missing synonym lowers rank instead of dropping", () => {
-    assert.deepEqual(slugs(searchCatalog(catalog, { limit: 10, query: "rotary knob wheel" })), [
+    assert.deepEqual(ids(searchCatalog(catalog, { limit: 10, query: "rotary knob wheel" })), [
       "volume-knob",
     ]);
   });
 
   test("requires every requested tag", () => {
-    assert.deepEqual(slugs(searchCatalog(catalog, { limit: 10, tags: ["controls", "minimal"] })), [
+    assert.deepEqual(ids(searchCatalog(catalog, { limit: 10, tags: ["controls", "minimal"] })), [
       "ios-volume-slider",
     ]);
   });
 
-  test("honours the limit", () => {
-    assert.equal(searchCatalog(catalog, { limit: 1 }).components.length, 1);
+  test("honours the limit, and counts every match", () => {
+    const found = searchCatalog(catalog, { limit: 1 });
+
+    assert.equal(found.results.length, 1);
+    assert.equal(found.total, catalog.length);
   });
 
   test("returns what the gallery view parses", () => {
     const result = galleryResultSchema.parse(searchCatalog(catalog, { limit: 10 }));
-    assert.equal(result.components.length, catalog.length);
+    assert.equal(result.results.length, catalog.length);
   });
 
   test("gives a video cover its still as the poster", () => {
     const [knob] = searchCatalog([{ ...(catalog[0] ?? assert.fail()), cover: "knob/knob.mp4" }], {
       limit: 1,
-    }).components;
+    }).results;
 
     assert.equal(knob?.cover?.type, "video");
     assert.ok(knob?.cover?.type === "video" && knob.cover.poster.endsWith("/knob/knob.jpg"));
@@ -83,19 +125,63 @@ describe("searchCatalog", () => {
   });
 
   test("leaves the cover out for a component without one", () => {
-    assert.equal(searchCatalog(catalog, { limit: 1 }).components[0]?.cover, undefined);
+    assert.equal(searchCatalog(catalog, { limit: 1 }).results[0]?.cover, undefined);
   });
 });
 
-describe("catalogEntry", () => {
+describe("searchEntries across components and references", () => {
+  const entries = [
+    ...catalog.map(galleryEntry),
+    publishedEntry(published("dial", "public")),
+    referenceEntry(reference("0123456789abcdef", "Stripe date picker", "2026-03-01")),
+  ];
+
+  test("lists every kind together, newest first", () => {
+    assert.deepEqual(ids(searchEntries(entries, { limit: 10 })), [
+      "ref_0123456789abcdef",
+      "@maker/dial",
+      "volume-knob",
+      "ios-volume-slider",
+      "card-stack",
+    ]);
+  });
+
+  test("keeps to one kind when asked", () => {
+    assert.deepEqual(ids(searchEntries(entries, { kind: "reference", limit: 10 })), [
+      "ref_0123456789abcdef",
+    ]);
+    assert.equal(
+      searchEntries(entries, { kind: "component", limit: 10 }).results.every(
+        (entry) => entry.kind === "component",
+      ),
+      true,
+    );
+  });
+
+  test("ranks a reference against components by the same words", () => {
+    assert.deepEqual(ids(searchEntries(entries, { limit: 10, query: "picker" })), [
+      "ref_0123456789abcdef",
+    ]);
+  });
+
+  test("returns what the gallery view parses", () => {
+    const result = galleryResultSchema.parse(searchEntries(entries, { limit: 10 }));
+    assert.deepEqual(
+      result.results.map((entry) => entry.kind),
+      ["reference", "component", "component", "component", "component"],
+    );
+  });
+});
+
+describe("galleryEntry", () => {
   test("gives a local component its shadcn install command", () => {
-    const entry = catalogEntry(catalog[0] ?? assert.fail());
-    assert.ok(entry.installable);
-    assert.match(entry.install, /^npx shadcn@latest add .+\/r\/volume-knob\.json$/u);
+    const entry = galleryEntry(catalog[0] ?? assert.fail());
+    assert.match(entry.install ?? "", /^npx shadcn@latest add .+\/r\/volume-knob\.json$/u);
+    assert.equal(entry.sourceUrl, null);
   });
 
   test("points a remote component at its source instead", () => {
-    const entry = catalogEntry({
+    const entry = galleryEntry({
       addedAt: "2026-01-01",
       description: "Hosted elsewhere.",
       iframeUrl: "https://example.com/embed",
@@ -107,8 +193,59 @@ describe("catalogEntry", () => {
     });
 
     assert.deepEqual(
-      { installable: entry.installable, sourceUrl: "sourceUrl" in entry && entry.sourceUrl },
-      { installable: false, sourceUrl: "https://example.com/source" },
+      { install: entry.install, sourceUrl: entry.sourceUrl },
+      { install: null, sourceUrl: "https://example.com/source" },
     );
+  });
+});
+
+describe("publishedEntry", () => {
+  test("links a public component to its page", () => {
+    const entry = publishedEntry(published("dial", "public"));
+    assert.equal(entry.id, "@maker/dial");
+    assert.match(entry.url, /\/u\/maker\/dial$/u);
+  });
+
+  test("links a private one, which only its owner finds, to its keyed preview", () => {
+    assert.match(publishedEntry(published("dial", "private")).url, /key=secret$/u);
+  });
+});
+
+describe("referenceEntry", () => {
+  test("opens at /ui/ref_<id> beside the components, with its first image as the cover", () => {
+    const entry = referenceEntry(
+      reference("0123456789abcdef", "Picker", "2026-03-01", {
+        files: [
+          { contentType: "image/png", name: "a.png", url: "https://assets.example.com/a.png" },
+        ],
+      }),
+    );
+
+    assert.equal(entry.id, "ref_0123456789abcdef");
+    assert.match(entry.url, /\/ui\/ref_0123456789abcdef$/u);
+    assert.deepEqual(entry.cover, { type: "image", url: "https://assets.example.com/a.png" });
+    assert.equal(entry.build, "saved");
+  });
+});
+
+describe("parseEntryId", () => {
+  test("tells a reference, a published component and a gallery slug apart", () => {
+    assert.deepEqual(parseEntryId("ref_0123456789abcdef"), {
+      id: "0123456789abcdef",
+      kind: "reference",
+    });
+    assert.deepEqual(parseEntryId("@maker/dial"), {
+      handle: "maker",
+      kind: "published",
+      slug: "dial",
+    });
+    assert.deepEqual(parseEntryId("card-stack"), { kind: "gallery", slug: "card-stack" });
+  });
+
+  test("still takes a reference's bare id, as older build prompts carry it", () => {
+    assert.deepEqual(parseEntryId("0123456789abcdef"), {
+      id: "0123456789abcdef",
+      kind: "reference",
+    });
   });
 });
