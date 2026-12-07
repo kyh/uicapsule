@@ -214,7 +214,7 @@ export const catalogTools = (viewer: Publisher | null) => ({
       mcp.tool({
         ...readCatalog("Search UI"),
         _meta: galleryToolMeta,
-        description: `Search ${siteConfig.name} by what a component does or looks like: gallery components and components accounts published, and, signed in, the user's own references (components they saved and haven't built yet) and private components. Each result is tagged component or reference. Pass mine for only the account's own UI. An empty query lists everything, newest first. Hosts that render MCP Apps show the results as a browsable gallery.`,
+        description: `Search ${siteConfig.name} by what a component does or looks like: gallery components and components accounts published, and, signed in, the user's own references (components they saved and haven't built yet) and private components. Each result is tagged component or reference. Pass mineOnly for only the account's own UI. An empty query lists everything, newest first. Hosts that render MCP Apps show the results as a browsable gallery.`,
       }),
     )
     .input(
@@ -232,7 +232,7 @@ export const catalogTools = (viewer: Publisher | null) => ({
           .max(SEARCH_MAX)
           .default(20)
           .describe(`Most results to return, from 1 to ${SEARCH_MAX}. Defaults to 20.`),
-        mine: z
+        mineOnly: z
           .boolean()
           .optional()
           .describe(
@@ -257,7 +257,7 @@ export const catalogTools = (viewer: Publisher | null) => ({
     )
     .handler(async ({ input }) => {
       const entries =
-        input.mine === true
+        input.mineOnly === true
           ? await ownSearchable(viewer, input.kind)
           : await allSearchable(viewer, input.kind);
 

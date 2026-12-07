@@ -49,7 +49,7 @@ test("a read of the user's own references asks for a token", async () => {
     true,
   );
   assert.equal(await callsAccountTool(post(call("search_ui", { kind: "reference" }))), true);
-  assert.equal(await callsAccountTool(post(call("search_ui", { mine: true }))), true);
+  assert.equal(await callsAccountTool(post(call("search_ui", { mineOnly: true }))), true);
 });
 
 test("everything else stays anonymous", async () => {

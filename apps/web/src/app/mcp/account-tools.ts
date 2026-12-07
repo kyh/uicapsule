@@ -40,7 +40,7 @@ const toolCall = z.object({
 const askedArguments = z.looseObject({
   id: z.unknown().optional(),
   kind: z.unknown().optional(),
-  mine: z.unknown().optional(),
+  mineOnly: z.unknown().optional(),
 });
 
 const needsAccount = ({ arguments: input = {}, name }: z.infer<typeof toolCall>["params"]) => {
@@ -49,7 +49,7 @@ const needsAccount = ({ arguments: input = {}, name }: z.infer<typeof toolCall>[
   return (
     names.has(name) ||
     (name === "get_ui_details" && referenceIdSchema.safeParse(asked.id).success) ||
-    (name === "search_ui" && (asked.kind === "reference" || asked.mine === true))
+    (name === "search_ui" && (asked.kind === "reference" || asked.mineOnly === true))
   );
 };
 

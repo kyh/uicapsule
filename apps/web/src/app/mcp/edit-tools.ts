@@ -29,7 +29,7 @@ const ownTarget = (publisher: Publisher, id: string) => {
     throw toolError(
       "NOT_FOUND",
       `No component of this account is named ${id}`,
-      "Use search_ui with mine: true to find the account's own ids, then call again with one.",
+      "Use search_ui with mineOnly: true to find the account's own ids, then call again with one.",
     );
   }
 
