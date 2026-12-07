@@ -491,7 +491,7 @@ const checkMcpGallery = async (listed: ListedTool[]) => {
 const checkMcpPublishAuth = async (names: string[]) => {
   expect(
     "MCP lists the publishing and reference tools to an anonymous client",
-    names.includes("get_upload_urls") &&
+    names.includes("get_ui_upload_urls") &&
       names.includes("publish_ui") &&
       names.includes("update_ui") &&
       names.includes("delete_ui") &&
@@ -504,7 +504,7 @@ const checkMcpPublishAuth = async (names: string[]) => {
     method: "tools/call",
     params: {
       arguments: { for: "component", slug: "check-agent-endpoints" },
-      name: "get_upload_urls",
+      name: "get_ui_upload_urls",
     },
   });
 

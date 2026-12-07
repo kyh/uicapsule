@@ -1106,7 +1106,7 @@ export const mcpGuide: InstallGuide = {
       title: "Start from a component",
     },
     {
-      names: ["get_upload_urls", "publish_ui", "update_ui"],
+      names: ["get_ui_upload_urls", "publish_ui", "update_ui"],
       text: "Publish your own component to your account, private until you make it public. Your agent bundles and uploads it after you sign in.",
       title: "Publish your own",
     },

@@ -26,7 +26,7 @@ One server, three jobs for your agent:
   `get_ui_details` gives any agent their screenshots as images, your notes and tags, who made it,
   and for a picked element its computed styles, state rules and keyframes.
 
-Signed in, it also runs your account: `get_upload_urls` → `publish_ui`
+Signed in, it also runs your account: `get_ui_upload_urls` → `publish_ui`
 puts your own component on your profile at `/u/<username>`, and `build_ui` turns references
 you saved into components. The first account tool call asks you to sign
 in; nothing else needs an account.

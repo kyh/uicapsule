@@ -24,7 +24,7 @@ test("every publishing and reference tool is an account tool", () => {
   assert.deepEqual(Object.keys(accountTools(null)).toSorted(), [
     "build_ui",
     "delete_ui",
-    "get_upload_urls",
+    "get_ui_upload_urls",
     "publish_ui",
     "save_ui",
     "update_ui",
@@ -33,7 +33,7 @@ test("every publishing and reference tool is an account tool", () => {
 
 test("a call to an account tool, alone or in a batch, asks for a token", async () => {
   assert.equal(
-    await callsAccountTool(post(call("get_upload_urls", { for: "component", slug: "dial" }))),
+    await callsAccountTool(post(call("get_ui_upload_urls", { for: "component", slug: "dial" }))),
     true,
   );
   assert.equal(await callsAccountTool(post([call("search_ui"), call("save_ui")])), true);

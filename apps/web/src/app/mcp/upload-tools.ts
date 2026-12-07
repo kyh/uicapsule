@@ -77,7 +77,7 @@ const requireSlug = (slug: string | undefined) => {
     throw toolError(
       "BAD_REQUEST",
       "A component's uploads need its slug.",
-      'Call get_upload_urls again with for "component" and the slug to publish under.',
+      'Call get_ui_upload_urls again with for "component" and the slug to publish under.',
     );
   }
 
@@ -91,7 +91,7 @@ const reserveBuild = async (publisher: Publisher, input: UploadInput) => {
   return {
     assetBase,
     build,
-    guidance: `Bundle the component by these rules into one directory, then call get_upload_urls again with for "component", slug "${slug}", build "${build}" and every file in it.`,
+    guidance: `Bundle the component by these rules into one directory, then call get_ui_upload_urls again with for "component", slug "${slug}", build "${build}" and every file in it.`,
     slug,
     ...bundleRules(assetBase),
   };
@@ -145,12 +145,12 @@ const referenceUploads = async (publisher: Publisher, input: UploadInput) => {
  * URLs, so file bytes never pass through a tool call.
  */
 export const uploadTools = (account: () => Publisher) => ({
-  get_upload_urls: os
+  get_ui_upload_urls: os
     .meta(
       mcp.tool({
         annotations: { ...writes, idempotentHint: false },
         description: `${SIGN_IN_NOTE} Get signed upload URLs, each with the curl command that uses it, so files go straight to the account's storage. For a reference: pass for "reference" and its files, run the commands, then call save_ui with the id it returns. For a component: first pass for "component" and its slug, which reserves a build and returns its assetBase and the bundling rules; bundle by them, then call again with the build and every file in the bundle, run the commands from the bundle's directory, then call publish_ui. URLs last 15 minutes; a component file already uploaded to the build is left out.`,
-        title: "Get upload URLs",
+        title: "Get UI upload URLs",
       }),
     )
     .input(uploadInput)
