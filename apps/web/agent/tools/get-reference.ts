@@ -1,0 +1,12 @@
+import { agentReference } from "@repo/service/build/agent-build";
+import { defineTool } from "eve/tools";
+import { z } from "zod";
+
+export default defineTool({
+  description:
+    "Read the reference this session is building: its name, note, links, the page and element it came from, the URL of every file (screenshots and videos), and its `target`. An `account` reference comes with the owner's username: publish it into their account with start-publish, get-upload-urls and publish-build. A `repository` reference (an admin's) is built into the repository: open a pull request and record it with report-pull-request.",
+  inputSchema: z.object({ referenceId: z.string().regex(/^[a-f0-9]{16}$/u) }),
+  async execute(input, ctx) {
+    return await agentReference(ctx.session.id, input.referenceId);
+  },
+});

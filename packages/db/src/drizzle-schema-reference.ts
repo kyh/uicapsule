@@ -6,11 +6,11 @@ import { contentComponent } from "./drizzle-schema-component.ts";
 
 /**
  * Something seen on a page and saved to be built: a screenshot, what the user wrote, and where it
- * came from. Every signed-in account's idea, the admin's included, is kept here; only a visitor's
- * is filed as a GitHub issue instead. Its files live in Blob under `ideas/<userId>/<id>/`.
+ * came from. Every signed-in account's reference, the admin's included, is kept here; only a visitor's
+ * is filed as a GitHub issue instead. Its files live in Blob under `references/<userId>/<id>/`.
  */
-export const idea = sqliteTable(
-  "idea",
+export const reference = sqliteTable(
+  "reference",
   {
     createdAt: integer("created_at", { mode: "timestamp_ms" })
       .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
@@ -21,27 +21,27 @@ export const idea = sqliteTable(
     id: text("id").primaryKey(),
     name: text("name").notNull(),
     pageUrl: text("page_url"),
-    references: text("references", { mode: "json" }).$type<string[]>().notNull(),
+    links: text("links", { mode: "json" }).$type<string[]>().notNull(),
     selector: text("selector"),
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
   },
-  (table) => [index("idea_user_created_idx").on(table.userId, table.createdAt)],
+  (table) => [index("reference_user_created_idx").on(table.userId, table.createdAt)],
 );
 
 /**
- * Where an idea is in its build; an idea with no row has not been built. `builder` is who builds
+ * Where a reference is in its build; a reference with no row has not been built. `builder` is who builds
  * it: the UICapsule agent or the owner's own agent. `target` is where the build goes: the owner's
- * account, or, for an admin's idea the agent builds, a pull request on the repo (`pullRequestUrl`).
+ * account, or, for an admin's reference the agent builds, a pull request on the repo (`pullRequestUrl`).
  */
-export const ideaBuild = sqliteTable(
-  "idea_build",
+export const referenceBuild = sqliteTable(
+  "reference_build",
   {
     builder: text("builder", { enum: ["agent", "owner"] }).notNull(),
-    ideaId: text("idea_id")
+    referenceId: text("reference_id")
       .primaryKey()
-      .references(() => idea.id, { onDelete: "cascade" }),
+      .references(() => reference.id, { onDelete: "cascade" }),
     componentId: text("component_id").references(() => contentComponent.id, {
       onDelete: "set null",
     }),
@@ -62,7 +62,7 @@ export const ideaBuild = sqliteTable(
       .$onUpdate(() => new Date())
       .notNull(),
   },
-  (table) => [index("idea_build_session_idx").on(table.sessionId)],
+  (table) => [index("reference_build_session_idx").on(table.sessionId)],
 );
 
 /** Anonymous writes per client per window, so visitors can't flood the request issues. */

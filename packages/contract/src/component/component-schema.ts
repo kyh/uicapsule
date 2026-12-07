@@ -127,11 +127,11 @@ const MAX_COMPONENT_TAGS = 5;
 
 export const publishSchema = z.object({
   build: componentBuildSchema,
-  ideaId: z
+  referenceId: z
     .string()
     .regex(/^[a-f0-9]{16}$/u)
     .optional()
-    .describe("The idea this component was built from, when it was built from one"),
+    .describe("The reference this component was built from, when it was built from one"),
   description: z.string().trim().max(500).default(""),
   name: z.string().trim().min(1).max(120),
   slug: componentSlugSchema,
@@ -175,8 +175,8 @@ export const componentBuildKey = (userId: string, slug: string, build: string) =
 export const componentFileKey = (userId: string, slug: string, build: string, file: string) =>
   `${componentBuildKey(userId, slug, build)}/${file}`;
 
-/** Path of an account's profile, where its public components live and its owner keeps ideas. */
-export const profilePath = (handle: string, tab?: "ideas") =>
+/** Path of an account's profile, where its public components live and its owner keeps references. */
+export const profilePath = (handle: string, tab?: "references") =>
   tab === undefined ? `/u/${handle}` : `/u/${handle}?tab=${tab}`;
 
 /** Path of a published component's page. */

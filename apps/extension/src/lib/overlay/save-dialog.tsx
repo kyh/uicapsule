@@ -32,7 +32,7 @@ const Account = ({ session }: { session: Session | null }) => {
   }
 
   if (session.state === "signed-in") {
-    return <span title={session.email}>Saves to your ideas</span>;
+    return <span title={session.email}>Saves to your references</span>;
   }
 
   if (session.state === "signed-out") {

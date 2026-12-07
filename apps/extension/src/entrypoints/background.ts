@@ -1,6 +1,9 @@
 import { ORPCError } from "@orpc/client";
-import { ideaExtension, ideaFieldsSchema } from "@repo/contract/idea/idea-schema";
-import { saveIdea } from "@repo/contract/idea/save-idea";
+import {
+  referenceExtension,
+  referenceFieldsSchema,
+} from "@repo/contract/reference/reference-schema";
+import { saveReference } from "@repo/contract/reference/save-reference";
 
 import { clientFor } from "#/lib/api.ts";
 import { cropScreenshot, downloadVideo } from "#/lib/capture.ts";
@@ -91,7 +94,7 @@ const session = async () => {
 
 const namedFile = (file: Encoded, index: number) => {
   const decoded = decodeFile(file);
-  const extension = ideaExtension(decoded.type);
+  const extension = referenceExtension(decoded.type);
 
   if (extension === undefined) {
     throw new Error(`Can't save a ${decoded.type || "file"} of that type.`);
@@ -103,7 +106,7 @@ const namedFile = (file: Encoded, index: number) => {
 };
 
 const save = async (request: Extract<WorkerRequest, { type: "save" }>) => {
-  const parsed = ideaFieldsSchema.safeParse(request.draft);
+  const parsed = referenceFieldsSchema.safeParse(request.draft);
 
   if (!parsed.success) {
     return {
@@ -117,7 +120,7 @@ const save = async (request: Extract<WorkerRequest, { type: "save" }>) => {
   const files = request.files.map((file, index) => namedFile(file, index));
 
   try {
-    const { id, saved } = await saveIdea({ ...parsed.data, files }, { client });
+    const { id, saved } = await saveReference({ ...parsed.data, files }, { client });
 
     return { id, ok: true, savedTo: saved.savedTo } satisfies SaveResult;
   } catch (error) {

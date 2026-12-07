@@ -4,9 +4,9 @@ import type { ReactElement, ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { profilePath } from "@repo/contract/component/component-schema";
-import type { Idea, IdeaBuild } from "@repo/contract/idea/idea-contract";
+import type { Reference, ReferenceBuild } from "@repo/contract/reference/reference-contract";
 import type { OwnComponent } from "@repo/contract/component/component-contract";
-import { AGENT_BUILDS_PER_MONTH } from "@repo/contract/idea/idea-schema";
+import { AGENT_BUILDS_PER_MONTH } from "@repo/contract/reference/reference-schema";
 import { alertDialog } from "@repo/ui/components/alert-dialog";
 import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
@@ -40,7 +40,7 @@ const Empty = ({ children }: { children: ReactNode }) => (
   <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-sm">{children}</p>
 );
 
-const buildLabel = (build: IdeaBuild | null) => {
+const buildLabel = (build: ReferenceBuild | null) => {
   if (build === null) {
     return "Not built";
   }
@@ -61,18 +61,26 @@ const useInvalidate = () => {
 
   return async () => {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: orpc.idea.key() }),
+      queryClient.invalidateQueries({ queryKey: orpc.reference.key() }),
       queryClient.invalidateQueries({ queryKey: orpc.component.key() }),
     ]);
   };
 };
 
-const IdeaRow = ({ admin, handle, idea }: { admin: boolean; handle: string; idea: Idea }) => {
+const ReferenceRow = ({
+  admin,
+  handle,
+  reference,
+}: {
+  admin: boolean;
+  handle: string;
+  reference: Reference;
+}) => {
   const invalidate = useInvalidate();
-  const build = useMutation(orpc.idea.build.mutationOptions({ onSettled: invalidate }));
-  const remove = useMutation(orpc.idea.remove.mutationOptions({ onSettled: invalidate }));
-  const image = idea.files.find((file) => file.contentType.startsWith("image/"));
-  const status = idea.build?.status;
+  const build = useMutation(orpc.reference.build.mutationOptions({ onSettled: invalidate }));
+  const remove = useMutation(orpc.reference.remove.mutationOptions({ onSettled: invalidate }));
+  const image = reference.files.find((file) => file.contentType.startsWith("image/"));
+  const status = reference.build?.status;
   const buildable = status === undefined || status === "failed";
 
   return (
@@ -90,27 +98,27 @@ const IdeaRow = ({ admin, handle, idea }: { admin: boolean; handle: string; idea
         ) : null}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="truncate font-medium">{idea.name}</span>
+        <span className="truncate font-medium">{reference.name}</span>
         <span className="text-muted-foreground truncate text-xs">
-          {buildLabel(idea.build)}
-          {idea.source ? ` · ${new URL(idea.source.url).hostname}` : ""}
+          {buildLabel(reference.build)}
+          {reference.source ? ` · ${new URL(reference.source.url).hostname}` : ""}
         </span>
         {build.error ? (
           <span className="text-destructive text-xs">{build.error.message}</span>
         ) : null}
       </div>
       <div className="flex flex-wrap gap-2">
-        {idea.build?.status === "built" && idea.build.pullRequestUrl !== null ? (
+        {reference.build?.status === "built" && reference.build.pullRequestUrl !== null ? (
           <Button
             size="sm"
             variant="outline"
             nativeButton={false}
-            render={<Link href={idea.build.pullRequestUrl} rel="noreferrer" target="_blank" />}
+            render={<Link href={reference.build.pullRequestUrl} rel="noreferrer" target="_blank" />}
           >
             View pull request
           </Button>
         ) : null}
-        {idea.build?.status === "built" && idea.build.component ? (
+        {reference.build?.status === "built" && reference.build.component ? (
           <Button
             size="sm"
             variant="outline"
@@ -126,7 +134,7 @@ const IdeaRow = ({ admin, handle, idea }: { admin: boolean; handle: string; idea
               size="sm"
               loading={build.isPending}
               onClick={() => {
-                build.mutate({ id: idea.id });
+                build.mutate({ id: reference.id });
               }}
             >
               {admin ? "Build into a pull request" : "Build with UICapsule"}
@@ -135,7 +143,7 @@ const IdeaRow = ({ admin, handle, idea }: { admin: boolean; handle: string; idea
               size="sm"
               variant="outline"
               label="Copy prompt for your agent"
-              value={`Build my UICapsule idea ${idea.id}`}
+              value={`Build my UICapsule reference ${reference.id}`}
             >
               Your agent
             </CopyButton>
@@ -147,11 +155,11 @@ const IdeaRow = ({ admin, handle, idea }: { admin: boolean; handle: string; idea
           loading={remove.isPending}
           disabled={status === "building"}
           onClick={() => {
-            alertDialog.open(`Delete ${idea.name}?`, {
+            alertDialog.open(`Delete ${reference.name}?`, {
               action: {
                 label: "Delete",
                 onClick: () => {
-                  remove.mutate({ id: idea.id });
+                  remove.mutate({ id: reference.id });
                 },
               },
               description: "Its files go too. This can't be undone.",
@@ -247,38 +255,38 @@ const ComponentRow = ({ component }: { component: OwnComponent }) => {
 
 const listClassName = "divide-y rounded-lg border";
 
-const IdeasPanel = ({ handle }: { handle: string }) => {
-  const ideas = useQuery(orpc.idea.list.queryOptions());
+const ReferencesPanel = ({ handle }: { handle: string }) => {
+  const references = useQuery(orpc.reference.list.queryOptions());
   const { data: session } = authClient.useSession();
   const admin = session?.user.role === "admin";
 
   return (
     <Section
-      title="Ideas"
+      title="References"
       action={
         <Button size="sm" variant="outline" nativeButton={false} render={<Link href="/request" />}>
-          New idea
+          New reference
         </Button>
       }
     >
       {admin ? (
         <p className="text-muted-foreground text-xs">
-          As the admin, the UICapsule agent builds your ideas into pull requests on the repo, with
-          no monthly limit. Only you see them.
+          As the admin, the UICapsule agent builds your references into pull requests on the repo,
+          with no monthly limit. Only you see them.
         </p>
       ) : (
         <p className="text-muted-foreground text-xs">
-          The UICapsule agent builds {AGENT_BUILDS_PER_MONTH} ideas a month into your account. Build
-          the rest with your own agent over{" "}
+          The UICapsule agent builds {AGENT_BUILDS_PER_MONTH} references a month into your account.
+          Build the rest with your own agent over{" "}
           <Link className="underline" href="/install/mcp">
             MCP
           </Link>
           . Only you see them.
         </p>
       )}
-      {ideas.data?.length === 0 ? (
+      {references.data?.length === 0 ? (
         <Empty>
-          No ideas yet. Use the{" "}
+          No references yet. Use the{" "}
           <Link className="underline" href="/install/extension">
             extension
           </Link>{" "}
@@ -286,8 +294,8 @@ const IdeasPanel = ({ handle }: { handle: string }) => {
         </Empty>
       ) : (
         <ul className={listClassName}>
-          {ideas.data?.map((idea) => (
-            <IdeaRow key={idea.id} admin={admin} handle={handle} idea={idea} />
+          {references.data?.map((reference) => (
+            <ReferenceRow key={reference.id} admin={admin} handle={handle} reference={reference} />
           ))}
         </ul>
       )}
@@ -302,7 +310,7 @@ const ComponentsPanel = () => {
     <Section title="Components">
       {components.data?.length === 0 ? (
         <Empty>
-          No components yet. Build an idea and it lands here, private until you share it.
+          No components yet. Build a reference and it lands here, private until you share it.
         </Empty>
       ) : (
         <ul className={listClassName}>
@@ -318,33 +326,35 @@ const ComponentsPanel = () => {
 const OwnerTabs = ({ handle }: { handle: string }) => {
   const router = useRouter();
   const pathname = usePathname();
-  const tab = useSearchParams().get("tab") === "ideas" ? "ideas" : "components";
+  const tab = useSearchParams().get("tab") === "references" ? "references" : "components";
 
   return (
     <Tabs
       value={tab}
       onValueChange={(value) => {
-        router.replace(value === "ideas" ? `${pathname}?tab=ideas` : pathname, { scroll: false });
+        router.replace(value === "references" ? `${pathname}?tab=references` : pathname, {
+          scroll: false,
+        });
       }}
       className="flex flex-col gap-6"
     >
       <TabsList aria-label="Show" className="w-fit">
         <TabsIndicator />
         <TabsTrigger value="components">Components</TabsTrigger>
-        <TabsTrigger value="ideas">Ideas</TabsTrigger>
+        <TabsTrigger value="references">References</TabsTrigger>
       </TabsList>
       <TabsContent value="components">
         <ComponentsPanel />
       </TabsContent>
-      <TabsContent value="ideas">
-        <IdeasPanel handle={handle} />
+      <TabsContent value="references">
+        <ReferencesPanel handle={handle} />
       </TabsContent>
     </Tabs>
   );
 };
 
 /**
- * The profile as its owner sees it: every component, private ones included, and their ideas.
+ * The profile as its owner sees it: every component, private ones included, and their references.
  * Anyone else gets `children`, the public list the server rendered.
  */
 export const OwnerWorkspace = ({

@@ -111,8 +111,8 @@ const main = defineCommand({
       required: true,
       type: "positional",
     },
-    idea: {
-      description: "Id of the idea this component was built from; marks it built",
+    reference: {
+      description: "Id of the reference this component was built from; marks it built",
       type: "string",
     },
     name: { description: "Display name of the component", type: "string" },
@@ -220,7 +220,8 @@ const main = defineCommand({
 
     const published = await client.component.publish({
       build,
-      ideaId: args.idea === undefined || args.idea === "" ? undefined : args.idea,
+      referenceId:
+        args.reference === undefined || args.reference === "" ? undefined : args.reference,
       description: args.description ?? "",
       name: args.name,
       slug,

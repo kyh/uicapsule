@@ -23,8 +23,8 @@ One server, two jobs for your agent:
   Apps, search results open as a browsable gallery.
 
 Signed in, it also runs your account: `start_publish` → `get_upload_urls` → `publish_component`
-puts your own component on your profile at `/u/<username>`, and `list_ideas`, `get_idea` and
-`build_idea` turn ideas you saved into components. The first account tool call asks you to sign
+puts your own component on your profile at `/u/<username>`, and `list_references`, `get_reference` and
+`build_reference` turn references you saved into components. The first account tool call asks you to sign
 in; nothing else needs an account.
 
 Add it:
@@ -44,7 +44,7 @@ which bundles the same skills. Also listed in the
 
 See an interaction you want built? [UICapsule for Chrome](https://chromewebstore.google.com/detail/uicapsule/gnmicdmjhhjjpfjmfliegaeondebgick)
 saves it from any page with a screenshot, the element and a link back. Signed in, it lands in your
-ideas for your agent or ours to build; signed out, it's filed as a public request.
+references for your agent or ours to build; signed out, it's filed as a public request.
 
 ## Develop
 

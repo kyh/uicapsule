@@ -3,7 +3,7 @@ import type { Account } from "@repo/contract/user/user-contract";
 import { ORPCError } from "@orpc/server";
 
 import { findPublisher } from "../component/component-store.ts";
-import { agentBuildsLeft } from "../idea/idea-service.ts";
+import { agentBuildsLeft } from "../reference/reference-service.ts";
 import { allowsApp, deleteAppGrant, listConnectedApps } from "./account-store.ts";
 
 interface AccountUser {

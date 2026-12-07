@@ -12,7 +12,7 @@ import { ORPCError } from "@orpc/server";
 
 import type { OwnComponent } from "@repo/contract/component/component-contract";
 
-import { findOwnIdea, saveBuild } from "../idea/idea-store.ts";
+import { findOwnReference, saveBuild } from "../reference/reference-store.ts";
 import { assetsUrl, deletePrefix } from "../storage/blob.ts";
 import { signedUploadUrl } from "../storage/upload.ts";
 import {
@@ -144,7 +144,7 @@ export const createUploads = async (publisher: Publisher, input: CreateUploadInp
 
 /**
  * Points the slug at a fully uploaded build, creating the component, private, on first publish.
- * Naming the idea it was built from marks that idea built, by `builder`.
+ * Naming the reference it was built from marks that reference built, by `builder`.
  */
 export const publishBuild = async (
   publisher: Publisher,
@@ -154,8 +154,13 @@ export const publishBuild = async (
   const handle = requireHandle(publisher.username);
   await assertQuota(publisher.id, input.slug);
 
-  if (input.ideaId !== undefined && !(await findOwnIdea(publisher.id, input.ideaId))) {
-    throw new ORPCError("NOT_FOUND", { message: `No idea ${input.ideaId} on this account` });
+  if (
+    input.referenceId !== undefined &&
+    !(await findOwnReference(publisher.id, input.referenceId))
+  ) {
+    throw new ORPCError("NOT_FOUND", {
+      message: `No reference ${input.referenceId} on this account`,
+    });
   }
 
   const files = await uploadedFiles(componentBuildKey(publisher.id, input.slug, input.build));
@@ -169,7 +174,7 @@ export const publishBuild = async (
 
   const row = await upsertComponent({
     build: input.build,
-    ideaId: input.ideaId ?? null,
+    referenceId: input.referenceId ?? null,
     description: input.description,
     name: input.name,
     slug: input.slug,
@@ -177,11 +182,11 @@ export const publishBuild = async (
     userId: publisher.id,
   });
 
-  if (input.ideaId !== undefined) {
+  if (input.referenceId !== undefined) {
     await saveBuild({
       builder,
       componentId: row.id,
-      ideaId: input.ideaId,
+      referenceId: input.referenceId,
       status: "built",
       target: "account",
     });

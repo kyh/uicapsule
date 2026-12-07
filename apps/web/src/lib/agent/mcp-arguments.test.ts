@@ -40,12 +40,12 @@ test("runs a call whose arguments the tool takes", async () => {
 test("refuses an unknown argument beside valid ones, before the handler runs", async () => {
   ran.length = 0;
 
-  const called = await callTool("echo", { idea_id: "abc", slug: "card-stack" });
+  const called = await callTool("echo", { reference_id: "abc", slug: "card-stack" });
 
   assert.equal(called.isError, true);
   assert.match(
     called.text,
-    /Unknown argument \\"idea_id\\": this tool takes limit, slug\. Nothing ran\./u,
+    /Unknown argument \\"reference_id\\": this tool takes limit, slug\. Nothing ran\./u,
   );
   assert.deepEqual(ran, []);
 });
