@@ -53,7 +53,7 @@ const ErrorPanel = ({ code }: { code: string | undefined }) => (
       </>
     }
   >
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap justify-center gap-2">
       <Button nativeButton={false} render={<Link href="/auth/login" />}>
         Sign in again
       </Button>

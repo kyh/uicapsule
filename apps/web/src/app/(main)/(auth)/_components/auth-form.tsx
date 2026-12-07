@@ -132,7 +132,9 @@ const EmailStep = ({ onSent }: { onSent: (email: string) => void }) => {
       }}
     >
       <Field>
-        <FieldLabel htmlFor="email">Email</FieldLabel>
+        <FieldLabel className="sr-only" htmlFor="email">
+          Email
+        </FieldLabel>
         <Input
           id="email"
           data-test="email-input"
@@ -145,13 +147,13 @@ const EmailStep = ({ onSent }: { onSent: (email: string) => void }) => {
           aria-invalid={errors.email ? true : undefined}
           {...register("email")}
         />
-        <FieldError errors={errors.email ? [errors.email] : undefined} />
+        <FieldError className="text-center" errors={errors.email ? [errors.email] : undefined} />
       </Field>
-      <FieldError errors={errors.root ? [errors.root] : undefined} />
+      <FieldError className="text-center" errors={errors.root ? [errors.root] : undefined} />
       <Button type="submit" loading={isSubmitting}>
         Continue with email
       </Button>
-      <p className="text-muted-foreground text-xs text-pretty">
+      <p className="text-muted-foreground text-center text-xs text-balance">
         No password: we email you a {CODE_LENGTH}-digit code. By continuing you agree to the{" "}
         <Link className={legalLinkClassName} href="/terms">
           Terms of Use
@@ -186,7 +188,6 @@ const CodeStep = ({
       <OTPInput
         id="code"
         data-test="code-input"
-        className="items-start"
         length={CODE_LENGTH}
         group
         autoFocus
@@ -223,7 +224,10 @@ const CodeStep = ({
           router.refresh();
         }}
       />
-      <FieldError errors={failure === undefined ? undefined : [{ message: failure }]} />
+      <FieldError
+        className="text-center"
+        errors={failure === undefined ? undefined : [{ message: failure }]}
+      />
     </Field>
   );
 };
@@ -306,7 +310,7 @@ export const AuthFlow = ({
         </>
       }
       footer={
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
           <Button
             variant="link"
             size="sm"
