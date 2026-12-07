@@ -27,6 +27,8 @@
     "smoke": "node scripts/smoke.ts",
     "delete-account": "pnpm --silent -F @repo/service delete-account",
     "delete-account:remote": "pnpm --silent -F @repo/service delete-account:remote",
+    "move-reference-files": "pnpm --silent -F @repo/service move-reference-files",
+    "move-reference-files:remote": "pnpm --silent -F @repo/service move-reference-files:remote",
     "set-role": "pnpm --silent -F @repo/service set-role",
     "set-role:remote": "pnpm --silent -F @repo/service set-role:remote",
     "smoke:mcp": "node scripts/mcp-conformance.ts",
