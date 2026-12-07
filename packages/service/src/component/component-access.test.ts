@@ -6,6 +6,7 @@ import { getDb } from "@repo/db/drizzle-client";
 import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
 import { startBuild } from "./component-publish.ts";
 import { setVisibility, upsertComponent } from "./component-store.ts";
+import { visibleComponent, visibleComponents } from "./component-showcase.ts";
 import { framedComponent, previewUrl } from "./preview-key.ts";
 
 const account = async (id: string, username: string | null) => {
@@ -83,5 +84,38 @@ describe("who can open a preview frame", () => {
 
     assert.equal(await framedComponent("maker", "missing", null), null);
     assert.equal(await framedComponent("Not A Handle", "dial", null), null);
+  });
+});
+
+const visibleSlugs = async (viewerId: string | null) => {
+  const found = await visibleComponents(viewerId);
+
+  return found.map((component) => component.slug).toSorted();
+};
+
+describe("who can find a component in search", () => {
+  test("anyone finds public components; only the owner finds their private ones", async () => {
+    const owner = await account("owner", "maker");
+    const other = await account("other", "someone");
+    const shown = await published(owner.id, "dial");
+    await setVisibility(shown.id, "public");
+    await published(owner.id, "secret");
+
+    assert.deepEqual(await visibleSlugs(null), ["dial"]);
+    assert.deepEqual(await visibleSlugs(other.id), ["dial"]);
+    assert.deepEqual(await visibleSlugs(owner.id), ["dial", "secret"]);
+  });
+
+  test("a private component reads as missing to everyone but its owner", async () => {
+    const owner = await account("owner", "maker");
+    const other = await account("other", "someone");
+    await published(owner.id, "secret");
+
+    assert.equal(await visibleComponent("maker", "secret", null), null);
+    assert.equal(await visibleComponent("maker", "secret", other.id), null);
+
+    const own = await visibleComponent("maker", "secret", owner.id);
+    assert.equal(own?.visibility, "private");
+    assert.match(own?.previewUrl ?? "", /key=/u);
   });
 });

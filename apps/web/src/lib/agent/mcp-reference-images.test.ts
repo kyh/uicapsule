@@ -14,7 +14,7 @@ const png = async (width: number, height: number) =>
 
 const answer = (files: { contentType: string; url: string }[]) => ({
   content: [{ text: "{}", type: "text" }],
-  structuredContent: { files, id: "0123456789abcdef" },
+  structuredContent: { files, id: "0123456789abcdef", kind: "reference" },
 });
 
 test("a reference's screenshots come back as image blocks, a tall one in tiles", async () => {
@@ -64,4 +64,18 @@ test("a reference's screenshots come back as image blocks, a tall one in tiles",
 
 test("an answer without files adds nothing", async () => {
   assert.deepEqual(await referenceImageContent({}), []);
+});
+
+test("a component's answer adds nothing, even with image files", async () => {
+  const component = {
+    structuredContent: {
+      files: [{ contentType: "image/png", url: "https://assets.example.com/a.png" }],
+      kind: "component",
+    },
+  };
+
+  assert.deepEqual(
+    await referenceImageContent(component, async () => await Promise.reject(new Error("fetched"))),
+    [],
+  );
 });

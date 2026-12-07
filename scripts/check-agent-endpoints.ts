@@ -421,14 +421,14 @@ const mcpCall = async (request: McpRequest) => {
   return { payload: payload === "" ? null : mcpPayload.parse(JSON.parse(payload)), response };
 };
 
-const GALLERY_TOOLS = new Set(["get_component", "search_components"]);
+const GALLERY_TOOLS = new Set(["get", "search"]);
 
 type ListedTool = NonNullable<NonNullable<z.infer<typeof mcpPayload>["result"]>["tools"]>[number];
 
 const checkGalleryTools = (listed: ListedTool[]) => {
-  const searchTool = listed.find((tool) => tool.name === "search_components");
+  const searchTool = listed.find((tool) => tool.name === "search");
   expect(
-    "MCP search_components opens the gallery view",
+    "MCP search opens the gallery view",
     searchTool?._meta?.ui?.resourceUri === GALLERY_RESOURCE_URI,
     JSON.stringify(searchTool?._meta ?? null).slice(0, 120),
   );
@@ -469,15 +469,15 @@ const checkGalleryView = async () => {
 const checkGallerySearch = async () => {
   const { payload } = await mcpCall({
     method: "tools/call",
-    params: { arguments: { limit: 3, query: "slider" }, name: "search_components" },
+    params: { arguments: { limit: 3, query: "slider" }, name: "search" },
   });
 
   const structured = galleryResultSchema.safeParse(payload?.result?.structuredContent);
   expect(
     "MCP search structuredContent is what the gallery view parses",
-    structured.success && structured.data.components.length > 0,
+    structured.success && structured.data.results.length > 0,
     structured.success
-      ? `${String(structured.data.components.length)} components`
+      ? `${String(structured.data.results.length)} results`
       : structured.error.message.slice(0, 120),
   );
 };
@@ -497,7 +497,7 @@ const checkMcpPublishAuth = async (names: string[]) => {
       names.includes("set_component_visibility") &&
       names.includes("start_reference") &&
       names.includes("save_reference") &&
-      names.includes("list_references"),
+      names.includes("build_reference"),
     names.join(", "),
   );
 
@@ -513,21 +513,26 @@ const checkMcpPublishAuth = async (names: string[]) => {
     `status ${publish.status}, www-authenticate ${challenge.slice(0, 160)}`,
   );
 
-  expect(
-    "MCP lists the reference tools to an anonymous client",
-    names.includes("list_references") && names.includes("get_reference"),
-    names.join(", "),
-  );
-
   const { response: references } = await mcpCall({
     method: "tools/call",
-    params: { arguments: {}, name: "list_references" },
+    params: { arguments: { kind: "reference" }, name: "search" },
   });
 
   expect(
-    "MCP answers an anonymous reference read with a 401 sign-in challenge",
+    "MCP answers an anonymous search of references with a 401 sign-in challenge",
     references.status === 401,
     `status ${references.status}`,
+  );
+
+  const { response: reference } = await mcpCall({
+    method: "tools/call",
+    params: { arguments: { id: "0123456789abcdef" }, name: "get" },
+  });
+
+  expect(
+    "MCP answers an anonymous get of a reference with a 401 sign-in challenge",
+    reference.status === 401,
+    `status ${reference.status}`,
   );
 
   const metadata = await fetch(`${baseUrl}/.well-known/oauth-protected-resource/mcp`);
@@ -563,8 +568,8 @@ const checkMcp = async () => {
   const { payload: tools } = await mcpCall({ method: "tools/list", params: {} });
   const names = (tools?.result?.tools ?? []).map((tool) => tool.name);
   expect(
-    "MCP lists search_components and get_component",
-    names.includes("search_components") && names.includes("get_component"),
+    "MCP lists search and get",
+    names.includes("search") && names.includes("get"),
     names.length > 0 ? names.join(", ") : JSON.stringify(tools).slice(0, 120),
   );
 
@@ -573,7 +578,7 @@ const checkMcp = async () => {
 
   const { payload: search } = await mcpCall({
     method: "tools/call",
-    params: { arguments: { limit: 3, query: "slider" }, name: "search_components" },
+    params: { arguments: { kind: "component", limit: 3, query: "slider" }, name: "search" },
   });
 
   const text = search?.result?.content?.[0]?.text ?? "";

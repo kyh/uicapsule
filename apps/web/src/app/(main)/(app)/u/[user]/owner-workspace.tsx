@@ -4,20 +4,23 @@ import { useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { profilePath } from "@repo/contract/component/component-schema";
-import type { Reference, ReferenceBuild } from "@repo/contract/reference/reference-contract";
+import type { Reference } from "@repo/contract/reference/reference-contract";
 import type { OwnComponent } from "@repo/contract/component/component-contract";
 import { AGENT_BUILDS_PER_MONTH, splitTags } from "@repo/contract/reference/reference-schema";
 import { matchReferences, tagCounts } from "@repo/contract/reference/reference-search";
 import { alertDialog } from "@repo/ui/components/alert-dialog";
 import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
-import { CopyButton } from "@repo/ui/components/copy-button";
 import { Input } from "@repo/ui/components/input";
 import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@repo/ui/components/tabs";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import Image from "next/image";
 
+import {
+  ReferenceBuildActions,
+  buildLabel,
+  useInvalidateReferences,
+} from "#/components/reference-build.tsx";
 import { authClient } from "#/lib/auth-client.ts";
 import { orpc } from "#/orpc/react.tsx";
 
@@ -43,35 +46,8 @@ const Empty = ({ children }: { children: ReactNode }) => (
   <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-sm">{children}</p>
 );
 
-const buildLabel = (build: ReferenceBuild | null) => {
-  if (build === null) {
-    return "Not built";
-  }
-
-  if (build.status === "building") {
-    return build.builder === "agent" ? "UICapsule agent is building" : "Your agent is building";
-  }
-
-  if (build.status === "failed") {
-    return `Failed: ${build.error}`;
-  }
-
-  return build.target === "repository" ? "Pull request open" : "Built";
-};
-
-const useInvalidate = () => {
-  const queryClient = useQueryClient();
-
-  return async () => {
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: orpc.reference.key() }),
-      queryClient.invalidateQueries({ queryKey: orpc.component.key() }),
-    ]);
-  };
-};
-
 const TagEditor = ({ onDone, reference }: { onDone: () => void; reference: Reference }) => {
-  const invalidate = useInvalidate();
+  const invalidate = useInvalidateReferences();
   const [value, setValue] = useState(reference.tags.join(", "));
 
   const update = useMutation(
@@ -129,17 +105,21 @@ const ReferenceRow = ({
   handle: string;
   reference: Reference;
 }) => {
-  const invalidate = useInvalidate();
-  const build = useMutation(orpc.reference.build.mutationOptions({ onSettled: invalidate }));
+  const invalidate = useInvalidateReferences();
   const remove = useMutation(orpc.reference.remove.mutationOptions({ onSettled: invalidate }));
   const image = reference.files.find((file) => file.contentType.startsWith("image/"));
   const status = reference.build?.status;
-  const buildable = status === undefined || status === "failed";
   const [editingTags, setEditingTags] = useState(false);
+  const href = `/references/${reference.id}` as const;
 
   return (
     <li className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
-      <div className="bg-muted aspect-video w-full shrink-0 overflow-hidden rounded-md sm:w-32">
+      <Link
+        aria-hidden
+        tabIndex={-1}
+        href={href}
+        className="bg-muted aspect-video w-full shrink-0 overflow-hidden rounded-md sm:w-32"
+      >
         {image ? (
           <Image
             alt=""
@@ -150,9 +130,11 @@ const ReferenceRow = ({
             width={320}
           />
         ) : null}
-      </div>
+      </Link>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="truncate font-medium">{reference.name}</span>
+        <Link href={href} className="truncate font-medium underline-offset-2 hover:underline">
+          {reference.name}
+        </Link>
         <span className="text-muted-foreground truncate text-xs">
           {buildLabel(reference.build)}
           {reference.source ? ` · ${new URL(reference.source.url).hostname}` : ""}
@@ -185,52 +167,9 @@ const ReferenceRow = ({
             </button>
           </span>
         )}
-        {build.error ? (
-          <span className="text-destructive text-xs">{build.error.message}</span>
-        ) : null}
       </div>
-      <div className="flex flex-wrap gap-2">
-        {reference.build?.status === "built" && reference.build.pullRequestUrl !== null ? (
-          <Button
-            size="sm"
-            variant="outline"
-            nativeButton={false}
-            render={<Link href={reference.build.pullRequestUrl} rel="noreferrer" target="_blank" />}
-          >
-            View pull request
-          </Button>
-        ) : null}
-        {reference.build?.status === "built" && reference.build.component ? (
-          <Button
-            size="sm"
-            variant="outline"
-            nativeButton={false}
-            render={<Link href={profilePath(handle)} scroll={false} />}
-          >
-            View component
-          </Button>
-        ) : null}
-        {buildable ? (
-          <>
-            <Button
-              size="sm"
-              loading={build.isPending}
-              onClick={() => {
-                build.mutate({ id: reference.id });
-              }}
-            >
-              {admin ? "Build into a pull request" : "Build with UICapsule"}
-            </Button>
-            <CopyButton
-              size="sm"
-              variant="outline"
-              label="Copy prompt for your agent"
-              value={`Build my UICapsule reference ${reference.id}`}
-            >
-              Your agent
-            </CopyButton>
-          </>
-        ) : null}
+      <div className="flex flex-wrap items-start gap-2">
+        <ReferenceBuildActions admin={admin} handle={handle} reference={reference} />
         <Button
           size="sm"
           variant="ghost"
@@ -256,7 +195,7 @@ const ReferenceRow = ({
 };
 
 const ComponentRow = ({ component }: { component: OwnComponent }) => {
-  const invalidate = useInvalidate();
+  const invalidate = useInvalidateReferences();
 
   const visibility = useMutation(
     orpc.component.setVisibility.mutationOptions({ onSettled: invalidate }),

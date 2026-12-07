@@ -11,10 +11,8 @@ import {
 import type {
   CreateReferenceInput,
   PrepareReferenceInput,
-  SearchReferencesInput,
   UpdateReferenceInput,
 } from "@repo/contract/reference/reference-schema";
-import { matchReferences, tagCounts } from "@repo/contract/reference/reference-search";
 import type { SavedReference } from "@repo/contract/reference/reference-contract";
 import { ORPCError } from "@orpc/server";
 
@@ -187,15 +185,6 @@ export const previewReferenceLink = async (url: string) => {
           : "Couldn't read that link",
     });
   }
-};
-
-/** The account's references that match a search, with every tag it uses. */
-export const searchReferences = async (owner: Owner, input: SearchReferencesInput) => {
-  const rows = await listOwnReferences(owner.id);
-  const references = rows.map((row) => referenceView(row));
-  const { references: found, total } = matchReferences(references, input);
-
-  return { references: found, tags: tagCounts(references), total };
 };
 
 /** Changes a reference's name, note, author or tags; a field left out stays as it is. */

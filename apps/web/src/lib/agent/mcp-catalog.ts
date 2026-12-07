@@ -1,4 +1,13 @@
-import type { GalleryCover, GalleryResult } from "@repo/mcp-app/gallery-schema";
+import { componentSlugSchema, handleSchema } from "@repo/contract/component/component-schema";
+import type { Reference, ReferenceFile } from "@repo/contract/reference/reference-contract";
+import { referenceIdSchema } from "@repo/contract/reference/reference-schema";
+import type {
+  ComponentEntry,
+  GalleryCover,
+  GalleryEntry,
+  GalleryResult,
+  ReferenceEntry,
+} from "@repo/mcp-app/gallery-schema";
 
 import { assetUrl, resolveCover } from "#/lib/assets.ts";
 import { coverStillKey } from "#/lib/content/content-schema.ts";
@@ -10,31 +19,6 @@ import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
 
 const installCommand = (slug: string) => `npx shadcn@latest add ${siteConfig.url}/r/${slug}.json`;
 
-type CatalogEntry = Pick<
-  ContentComponentSummary,
-  "addedAt" | "description" | "name" | "slug" | "tags"
-> & { url: string } & (
-    | { installable: true; install: string }
-    | { installable: false; sourceUrl: string }
-  );
-
-export const catalogEntry = (component: ContentComponentSummary) => {
-  const base = {
-    addedAt: component.addedAt,
-    description: component.description,
-    name: component.name,
-    slug: component.slug,
-    tags: component.tags,
-    url: absoluteUrl(`/ui/${component.slug}`),
-  };
-
-  return (
-    component.type === "local"
-      ? { ...base, install: installCommand(component.slug), installable: true }
-      : { ...base, installable: false, sourceUrl: component.sourceUrl }
-  ) satisfies CatalogEntry;
-};
-
 const galleryCover = (key: string) => {
   const url = assetUrl(key);
 
@@ -43,68 +27,164 @@ const galleryCover = (key: string) => {
     : ({ type: "image", url } satisfies GalleryCover);
 };
 
-const galleryEntry = (component: ContentComponentSummary) => ({
-  ...catalogEntry(component),
-  cover: component.cover === undefined ? undefined : galleryCover(component.cover),
-});
+/** A gallery component as `search` lists it: its id is its slug, `addedAt` when it joined. */
+export const galleryEntry = (component: ContentComponentSummary) =>
+  ({
+    addedAt: component.addedAt,
+    by: null,
+    cover: component.cover === undefined ? undefined : galleryCover(component.cover),
+    description: component.description,
+    id: component.slug,
+    install: component.type === "local" ? installCommand(component.slug) : null,
+    kind: "component",
+    name: component.name,
+    sourceUrl: component.type === "remote" ? component.sourceUrl : null,
+    tags: component.tags,
+    url: absoluteUrl(`/ui/${component.slug}`),
+    visibility: "public",
+  }) satisfies ComponentEntry;
 
-export interface CatalogQuery {
-  query?: string;
-  tags?: string[];
-  limit: number;
+/** A component an account published, as its owner or anyone, when it is public, may find it. */
+interface Published {
+  description: string;
+  handle: string;
+  name: string;
+  path: string;
+  previewUrl: string;
+  slug: string;
+  tags: string[];
+  updatedAt: Date;
+  visibility: "private" | "public";
 }
 
-const tokenScore = (component: ContentComponentSummary, token: string) => {
-  if (component.name.toLowerCase().includes(token) || component.slug.includes(token)) {
+/** The id `get` takes for a component an account published. */
+export const publishedId = (handle: string, slug: string) => `@${handle}/${slug}`;
+
+/**
+ * A published component as `search` lists it: a public one's url is its page, a private one's (only
+ * its owner finds it) its keyed preview link, the one way to open it.
+ */
+export const publishedEntry = (component: Published) =>
+  ({
+    addedAt: component.updatedAt.toISOString(),
+    by: component.handle,
+    description: component.description,
+    id: publishedId(component.handle, component.slug),
+    install: null,
+    kind: "component",
+    name: component.name,
+    sourceUrl: null,
+    tags: component.tags,
+    url: component.visibility === "public" ? absoluteUrl(component.path) : component.previewUrl,
+    visibility: component.visibility,
+  }) satisfies ComponentEntry;
+
+const referencePath = (id: string) => `/references/${id}`;
+
+const referenceCover = (files: ReferenceFile[]) => {
+  const image = files.find((file) => file.contentType.startsWith("image/"));
+  const video = files.find((file) => file.contentType.startsWith("video/"));
+
+  if (video && image) {
+    return { poster: image.url, type: "video", url: video.url } satisfies GalleryCover;
+  }
+
+  return image ? ({ type: "image", url: image.url } satisfies GalleryCover) : undefined;
+};
+
+/** A reference, a component the user saved and has not built yet, as `search` lists it. */
+export const referenceEntry = (reference: Reference) =>
+  ({
+    addedAt: reference.createdAt.toISOString(),
+    author:
+      reference.author === null || reference.author.name === "" ? null : reference.author.name,
+    build: reference.build?.status ?? "saved",
+    cover: referenceCover(reference.files),
+    description: reference.description,
+    id: reference.id,
+    kind: "reference",
+    name: reference.name,
+    pageUrl: reference.source?.url ?? null,
+    tags: reference.tags,
+    url: absoluteUrl(referencePath(reference.id)),
+  }) satisfies ReferenceEntry;
+
+type Entry = GalleryEntry & { addedAt: string };
+
+export interface SearchQuery {
+  kind?: GalleryEntry["kind"];
+  limit: number;
+  query?: string;
+  tags?: string[];
+}
+
+const hostOf = (url: string | null) => {
+  if (url === null) {
+    return "";
+  }
+
+  try {
+    return new URL(url).hostname.replace(/^www\./u, "");
+  } catch {
+    return "";
+  }
+};
+
+const fieldsOf = (entry: GalleryEntry) =>
+  entry.kind === "reference"
+    ? { by: `${entry.author ?? ""} ${hostOf(entry.pageUrl)}`, more: entry.pageUrl ?? "" }
+    : { by: entry.by ?? "", more: "" };
+
+const tokenScore = (entry: GalleryEntry, token: string) => {
+  const { by, more } = fieldsOf(entry);
+
+  if (entry.name.toLowerCase().includes(token) || entry.id.includes(token)) {
     return 3;
   }
 
-  if (component.tags.includes(token)) {
+  if (entry.tags.includes(token) || by.toLowerCase().includes(token)) {
     return 2;
   }
 
-  return component.description.toLowerCase().includes(token) ? 1 : 0;
-};
-
-const rankCatalog = (
-  components: ContentComponentSummary[],
-  { query = "", tags = [], limit }: CatalogQuery,
-) => {
-  const tokens = query.toLowerCase().split(/\s+/u).filter(Boolean);
-
-  const tagged = components.filter((component) =>
-    tags.every((tag) => component.tags.includes(tag)),
-  );
-
-  if (tokens.length === 0) {
-    return tagged.slice(0, limit);
-  }
-
-  return tagged
-    .flatMap((component) => {
-      const score = tokens.reduce((sum, token) => sum + tokenScore(component, token), 0);
-
-      return score > 0 ? [{ component, score }] : [];
-    })
-    .toSorted((a, b) => b.score - a.score)
-    .slice(0, limit)
-    .map(({ component }) => component);
+  return `${entry.description} ${more}`.toLowerCase().includes(token) ? 1 : 0;
 };
 
 /**
- * Tokens are OR'd and summed rather than AND'd: an agent's query is a
- * description of intent ("rotary dial knob"), and one missing synonym should
- * rank a component lower, not drop it. Ties keep catalog order, newest first.
- * Wrapped in an object because a tool's structured content must be one.
+ * Tokens are OR'd and summed rather than AND'd: an agent's query is a description of intent
+ * ("rotary dial knob"), and one missing synonym should rank a result lower, not drop it. With no
+ * query, or between equal scores, results are newest first across every kind.
  */
-export const searchCatalog = (components: ContentComponentSummary[], query: CatalogQuery) =>
-  ({ components: rankCatalog(components, query).map(galleryEntry) }) satisfies GalleryResult;
+export const searchEntries = (
+  entries: Entry[],
+  { kind, limit, query = "", tags = [] }: SearchQuery,
+) => {
+  const tokens = query.toLowerCase().split(/\s+/u).filter(Boolean);
+
+  const kept = entries
+    .filter((entry) => kind === undefined || entry.kind === kind)
+    .filter((entry) => tags.every((tag) => entry.tags.includes(tag)))
+    .toSorted((a, b) => Date.parse(b.addedAt) - Date.parse(a.addedAt));
+
+  const ranked =
+    tokens.length === 0
+      ? kept
+      : kept
+          .flatMap((entry) => {
+            const score = tokens.reduce((sum, token) => sum + tokenScore(entry, token), 0);
+
+            return score > 0 ? [{ entry, score }] : [];
+          })
+          .toSorted((a, b) => b.score - a.score)
+          .map(({ entry }) => entry);
+
+  return { results: ranked.slice(0, limit), total: ranked.length } satisfies GalleryResult;
+};
 
 export const serverInstructions = [
   `${siteConfig.name} is ${siteConfig.description.charAt(0).toLowerCase()}${siteConfig.description.slice(1)}. This server does three things. Its skills help you build better UI in any project: motion, gestures, accessibility, typography, color, layout, copy and interface review; list them with skills/list and load the one that fits the task. Its tools serve ${siteConfig.name}'s components: interactive React components with unusual motion (hardware gestures, OS animations, physical mechanisms) that install into a project as starting points. It is not a general UI kit. And, signed in, it gives you the user's own references: the interfaces and motion they saved as their taste, to search and build from.`,
-  "Use search_components to find a component by what it does or looks like, and open a result's url to watch it move before choosing; then get_component for its full source and dependencies.",
-  "Where the client renders MCP Apps, search_components also shows its results as a gallery the user can browse; when they pick a component there, you receive a message asking you to install it with get_component.",
-  "Installable components come with a shadcn command that writes the files into the project; prefer running it over copying source by hand. Without a components.json, write get_component's files at the same paths and install its dependencies.",
+  "One search covers everything: search finds gallery components, components accounts published, and, signed in, the user's own references and private components, each result tagged component or reference. A reference is a component that isn't built yet. Pass kind to keep to one. Open a component's url to watch it move before choosing; then get with its id for its full source and dependencies.",
+  "Where the client renders MCP Apps, search also shows its results as a gallery the user can browse; when they pick one there, you receive a message asking you to install the component, or build the reference, with get.",
+  "Installable components come with a shadcn command that writes the files into the project; prefer running it over copying source by hand. Without a components.json, write get's files at the same paths and install its dependencies. A component an account published comes with the URL of each source file instead.",
   "Components need React 19 and Tailwind CSS v4; if one renders unstyled, add an @source line for its folder to the stylesheet that imports Tailwind.",
   "Adapt a component's props, content and colours, not its timing, springs or gestures: the motion is what was curated.",
 ].join(" ");
@@ -121,9 +201,31 @@ export const componentDetail = (
 ) =>
   registry
     ? {
-        ...catalogEntry(component),
+        ...galleryEntry(component),
         dependencies: registry.dependencies,
         devDependencies: registry.devDependencies,
         files: registry.files.map(({ content, path, target }) => ({ content, path, target })),
       }
-    : catalogEntry(component);
+    : galleryEntry(component);
+
+const publishedIdPattern = /^@(?<handle>[^/]+)\/(?<slug>[^/]+)$/u;
+
+/**
+ * What a `get` id names: a reference (16 hex characters, as references are numbered), a component
+ * an account published (`@<username>/<slug>`), or else a gallery component by its slug.
+ */
+export const parseEntryId = (id: string) => {
+  if (referenceIdSchema.safeParse(id).success) {
+    return { id, kind: "reference" } as const;
+  }
+
+  const published = publishedIdPattern.exec(id)?.groups;
+  const handle = handleSchema.safeParse(published?.handle);
+  const slug = componentSlugSchema.safeParse(published?.slug);
+
+  if (handle.success && slug.success) {
+    return { handle: handle.data, kind: "published", slug: slug.data } as const;
+  }
+
+  return { kind: "gallery", slug: id } as const;
+};

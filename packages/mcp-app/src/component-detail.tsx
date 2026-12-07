@@ -2,35 +2,71 @@ import { useState } from "react";
 import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
 import { CopyButton } from "@repo/ui/components/copy-button";
-import { ArrowLeftIcon, ArrowUpRightIcon, CheckIcon, SparklesIcon } from "lucide-react";
+import { ArrowLeftIcon, ArrowUpRightIcon, CheckIcon, HammerIcon, SparklesIcon } from "lucide-react";
 
 import { CoverMedia } from "./cover-media.tsx";
 
-import type { GalleryEntry } from "./gallery-schema.ts";
+import type { ComponentEntry, GalleryEntry, ReferenceEntry } from "./gallery-schema.ts";
 
 type Handoff = "idle" | "sending" | "sent" | "failed";
 
-const handoffLabel = {
-  failed: "Couldn't send, try again",
-  idle: "Use this component",
-  sending: "Use this component",
-  sent: "Sent to the chat",
-} satisfies Record<Handoff, string>;
+const handoffLabel = (entry: GalleryEntry, handoff: Handoff) => {
+  if (handoff === "failed") {
+    return "Couldn't send, try again";
+  }
 
-const InstallCommand = ({ entry }: { entry: GalleryEntry }) =>
-  entry.installable ? (
-    <div className="bg-muted flex items-center gap-2 rounded-md py-1 pr-1 pl-3">
-      <code className="min-w-0 flex-1 truncate text-xs select-all">{entry.install}</code>
-      <CopyButton label="Copy install command" size="icon-sm" value={entry.install} />
-    </div>
-  ) : (
+  if (handoff === "sent") {
+    return "Sent to the chat";
+  }
+
+  return entry.kind === "reference" ? "Build this" : "Use this component";
+};
+
+const BUILD_STATUS = {
+  building: "Being built",
+  built: "Built",
+  failed: "Last build failed",
+  saved: "Not built yet",
+} satisfies Record<ReferenceEntry["build"], string>;
+
+const InstallCommand = ({ entry }: { entry: ComponentEntry }) => {
+  if (entry.install !== null) {
+    return (
+      <div className="bg-muted flex items-center gap-2 rounded-md py-1 pr-1 pl-3">
+        <code className="min-w-0 flex-1 truncate text-xs select-all">{entry.install}</code>
+        <CopyButton label="Copy install command" size="icon-sm" value={entry.install} />
+      </div>
+    );
+  }
+
+  if (entry.sourceUrl !== null) {
+    return (
+      <p className="text-muted-foreground text-sm">
+        Hosted elsewhere, so there is no install command: the source lives at{" "}
+        <code className="text-xs">{entry.sourceUrl}</code>.
+      </p>
+    );
+  }
+
+  return (
     <p className="text-muted-foreground text-sm">
-      Hosted elsewhere, so there is no install command: the source lives at{" "}
-      <code className="text-xs">{entry.sourceUrl}</code>.
+      Published by @{entry.by}. Your agent reads its source files with get.
     </p>
   );
+};
 
-/** One component, as `/ui/<slug>`'s info panel shows it, with the two ways out of the view. */
+const ReferenceStatus = ({ entry }: { entry: ReferenceEntry }) => (
+  <p className="text-muted-foreground text-sm">
+    Your reference, not a component yet: {BUILD_STATUS[entry.build].toLowerCase()}
+    {entry.author === null ? "" : `, made by ${entry.author}`}.
+  </p>
+);
+
+/**
+ * One result, as the site's detail page shows it, with the two ways out of the view. A component
+ * carries its install command and hands off to install it; a reference, a component not built yet,
+ * hands off to build it.
+ */
 export const ComponentDetail = ({
   entry,
   onBack,
@@ -49,6 +85,8 @@ export const ComponentDetail = ({
     setHandoff((await onUse(entry)) ? "sent" : "failed");
   };
 
+  const idleIcon = entry.kind === "reference" ? <HammerIcon /> : <SparklesIcon />;
+
   return (
     <article className="flex flex-col">
       <div className="flex h-12 items-center gap-2 border-b px-2">
@@ -62,15 +100,23 @@ export const ComponentDetail = ({
           <CoverMedia cover={entry.cover} />
         </div>
         <div className="flex flex-col gap-4 px-4 pt-1 pb-4 md:py-3 md:pl-1">
-          <p className="text-sm text-pretty">{entry.description}</p>
-          <ul className="flex flex-wrap gap-1">
-            {entry.tags.map((tag) => (
-              <li key={tag}>
-                <Badge variant="secondary">{tag}</Badge>
-              </li>
-            ))}
-          </ul>
-          <InstallCommand entry={entry} />
+          {entry.description === "" ? null : (
+            <p className="text-sm text-pretty">{entry.description}</p>
+          )}
+          {entry.tags.length === 0 ? null : (
+            <ul className="flex flex-wrap gap-1">
+              {entry.tags.map((tag) => (
+                <li key={tag}>
+                  <Badge variant="secondary">{tag}</Badge>
+                </li>
+              ))}
+            </ul>
+          )}
+          {entry.kind === "reference" ? (
+            <ReferenceStatus entry={entry} />
+          ) : (
+            <InstallCommand entry={entry} />
+          )}
           <div className="flex flex-wrap gap-2">
             <Button
               disabled={handoff === "sending" || handoff === "sent"}
@@ -79,8 +125,8 @@ export const ComponentDetail = ({
                 void handOff();
               }}
             >
-              {handoff === "sent" ? <CheckIcon /> : <SparklesIcon />}
-              {handoffLabel[handoff]}
+              {handoff === "sent" ? <CheckIcon /> : idleIcon}
+              {handoffLabel(entry, handoff)}
             </Button>
             <Button
               onClick={() => {

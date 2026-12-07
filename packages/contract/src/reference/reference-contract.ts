@@ -7,7 +7,6 @@ import {
   createReferenceSchema,
   prepareReferenceSchema,
   previewLinkSchema,
-  searchReferencesSchema,
   updateReferenceSchema,
 } from "./reference-schema.ts";
 
@@ -54,13 +53,6 @@ export interface Reference {
   tags: string[];
 }
 
-/** A search of the account's references: the best matches, how many matched, and every tag the account uses. */
-export interface ReferenceSearch {
-  references: Reference[];
-  tags: { count: number; tag: string }[];
-  total: number;
-}
-
 /** What a page says about itself, read before saving a link: to prefill the form. */
 export interface LinkPreview {
   author: { name: string; url: string } | null;
@@ -102,8 +94,6 @@ export const referenceContract = {
   list: protectedBase.output(type<Reference[]>()),
   /** Reads a page's title, note, author and media, to prefill a reference saved from a link. */
   preview: protectedBase.input(previewLinkSchema).output(type<LinkPreview>()),
-  /** Searches the signed-in user's references by words and tags. */
-  search: protectedBase.input(searchReferencesSchema).output(type<ReferenceSearch>()),
   /** Changes a saved reference's name, note, author or tags. */
   update: protectedBase.input(updateReferenceSchema).output(type<Reference>()),
   /** Starts a save: a new reference id and one signed upload URL per file. */

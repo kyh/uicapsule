@@ -18,9 +18,6 @@ export const AGENT_BUILDS_PER_MONTH = 3;
 
 const REFERENCE_MAX_TAGS = 10;
 
-/** Most references one search returns. */
-export const REFERENCE_SEARCH_MAX = 100;
-
 /** Anonymous references one client may start in an hour. */
 export const ANONYMOUS_REFERENCES_PER_HOUR = 5;
 
@@ -181,15 +178,6 @@ export const updateReferenceSchema = z.object({
 });
 
 export type UpdateReferenceInput = z.infer<typeof updateReferenceSchema>;
-
-/** A search of the account's references: words to match, tags every result carries, and how many. */
-export const searchReferencesSchema = z.object({
-  limit: z.int().min(1).max(REFERENCE_SEARCH_MAX).default(20),
-  query: z.string().trim().max(200).optional(),
-  tags: z.array(tagSchema).max(REFERENCE_MAX_TAGS).optional(),
-});
-
-export type SearchReferencesInput = z.infer<typeof searchReferencesSchema>;
 
 /** A link to read a page's title, author and media from, before saving it. */
 export const previewLinkSchema = z.object({ url: z.url() });

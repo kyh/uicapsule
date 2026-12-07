@@ -8,7 +8,7 @@ export const mcpFallbackFor = (siteUrl: string) =>
 Setup for other agents: ${siteUrl}/install/mcp`;
 
 export const getComponentStep = (slug: string) =>
-  `Call get_component on the uicapsule MCP server with slug "${slug}". It returns the component's source, npm dependencies and the shadcn command that installs it.`;
+  `Call get on the uicapsule MCP server with id "${slug}". It returns the component's source, npm dependencies and the shadcn command that installs it.`;
 
 /** What the inspect bar in a preview frame picked, and each annotation with the element it lands on. */
 export interface InspectPick {

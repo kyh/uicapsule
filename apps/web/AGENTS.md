@@ -4,22 +4,23 @@ The Next.js app, the request builder agent it serves, and the machine-readable s
 
 ## Routes worth checking
 
-| Route                     | Proves                                                                |
-| ------------------------- | --------------------------------------------------------------------- |
-| `/`                       | gallery grid, filters, search (`⌘K`)                                  |
-| `/ui/<slug>`              | detail page, live preview iframe, source-code drawer                  |
-| `/preview-frame/<slug>`   | the bare preview — what the cover-video skill records                 |
-| `/r/<slug>.json`          | shadcn registry item (external CLI contract)                          |
-| `/r/registry.json`        | the full registry index                                               |
-| `/api/content/<slug>`     | source payload behind the docked code panel                           |
-| `/about`, `/request`      | static page; reference form → your references, or a GitHub issue      |
-| `/settings`, `/admin`     | account; every component (admin only)                                 |
-| `/u/<user>[/<slug>]`      | a profile (its owner's references too); a published content component |
-| `/contact`, `/privacy`    | prose pages (trust anchors)                                           |
-| `/terms`                  | prose page (trust anchor) — the Terms of Use                          |
-| `/llms.txt`               | llmstxt.org index — overview + full component catalog                 |
-| `/sitemap.xml`            | every indexable URL, with `lastmod`                                   |
-| `/index.md`, `/<path>.md` | the Markdown representation of any page                               |
+| Route                     | Proves                                                                 |
+| ------------------------- | ---------------------------------------------------------------------- |
+| `/`                       | gallery grid, filters, search (`⌘K`)                                   |
+| `/ui/<slug>`              | detail page, live preview iframe, source-code drawer                   |
+| `/preview-frame/<slug>`   | the bare preview — what the cover-video skill records                  |
+| `/r/<slug>.json`          | shadcn registry item (external CLI contract)                           |
+| `/r/registry.json`        | the full registry index                                                |
+| `/api/content/<slug>`     | source payload behind the docked code panel                            |
+| `/about`, `/request`      | static page; reference form → your references, or a GitHub issue       |
+| `/settings`, `/admin`     | account; every component (admin only)                                  |
+| `/u/<user>[/<slug>]`      | a profile (its owner's references too); a published content component  |
+| `/references/<id>`        | one of your references, in the `/ui/<slug>` workspace, with Build this |
+| `/contact`, `/privacy`    | prose pages (trust anchors)                                            |
+| `/terms`                  | prose page (trust anchor) — the Terms of Use                           |
+| `/llms.txt`               | llmstxt.org index — overview + full component catalog                  |
+| `/sitemap.xml`            | every indexable URL, with `lastmod`                                    |
+| `/index.md`, `/<path>.md` | the Markdown representation of any page                                |
 
 **Previews are not compiled by Next.** `pnpm dev:web` runs `//#dev:previews`, a Vite dev
 server on `:5174`, beside `next dev`; in development `/preview-frame/<slug>` loads the preview
@@ -76,7 +77,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   values in; ready with its controls, inspect copied, close and failed out; all zod-parsed), never `contentDocument`.
   Inspect runs inside the frame: the runtime lazy-loads `lib/content/preview-inspector.tsx`, the
   extension's bar (`@repo/inspector`, in a shadow root) whose action is Copy prompt. The frame
-  builds the prompt (`lib/agent/inspect-prompt.ts`: `get_component` plus the pick and each
+  builds the prompt (`lib/agent/inspect-prompt.ts`: `get` plus the pick and each
   annotation with the element it lands on) from the name, slug and site origin the inspect message
   carries, and writes the clipboard itself, inside the click or Enter, since a copy relayed to the
   site would have lost the gesture; the site only shows the toast. The site focuses the
@@ -95,7 +96,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   enters the repo. **Visibility is the author's** (`private` by default, `public` = its page and a
   listing on `/u/<username>`). **The profile is owner-aware**: the server renders the public
   list, and `OwnerWorkspace` swaps in Components | References tabs (`?tab=references`) client-side when the
-  session's username is the handle, so the page stays prerenderable. There is no `/references`: an
+  session's username is the handle, so the page stays prerenderable. There is no `/references` list: an
   account without a username has no profile, and `/settings` is where it claims one. They never enter the gallery: the gallery is `content/` only, and
   `/admin` lists every account's components (`admin.components`). Slug is unique per user.
   Accounts carry a `username` (better-auth `username` plugin, validated by `handleSchema`),
@@ -181,18 +182,23 @@ Content is filesystem-driven; the web app never depends on content packages by n
   and returns its URL. A reference needs a file or a link. Blob is public, so a file URL is unguessable rather than protected.
   `reference_build` (1:1, `building` | `built` | `failed`, builder `agent` | `owner`, target `account` |
   `repository`, `pull_request_url`) is where a reference stands. Logic lives once in `@repo/service/reference/reference-service`; the oRPC router and the MCP
-  tools (`start_reference` / `save_reference` / `list_references` / `search_references` / `get_reference` / `update_reference` / `build_reference` / `delete_reference`)
-  are thin wrappers.
+  write tools (`start_reference` / `save_reference` / `update_reference` / `build_reference` / `delete_reference`)
+  are thin wrappers; reading one is the shared `search` / `get` (below).
+  **A reference is a component not built yet**, so it opens in the same workspace as `/ui/<slug>`:
+  `/references/<id>` (`_components/reference-workspace.tsx`, client-rendered for its owner only,
+  `noindex`) shows the capture where the live preview would be, `ReferenceInfo` beside it, and
+  Build this (`components/reference-build.tsx`, shared with the References tab) where the install
+  command would be. Publishing with the reference id is what turns it into that component.
   A reference also carries `tags` (normalized: lowercase, dashed, at most 10), `author` (who made the
   original, distinct from a visitor's `credit`) and, for a picked element, `source.spec`
   (`@repo/contract/reference/element-spec`: computed styles of it and its first 40 descendants, the
   readable stylesheet rules that change them on hover/focus/press, their keyframes, custom properties
-  and fonts, under 48KB), read in the page by the extension's `lib/spec.ts`. `search_references` and
-  the References tab both rank with `matchReferences` (`reference-search.ts`, pure) over the account's
-  references (at most 500, so in memory). Saved with links and no files, `createReference` reads the
+  and fonts, under 48KB), read in the page by the extension's `lib/spec.ts`. The References tab ranks
+  with `matchReferences` (`reference-search.ts`, pure) over the account's references (at most 500, so
+  in memory). Saved with links and no files, `createReference` reads the
   first link (`link-preview.ts`: every hop resolved and refused unless public, 1MB page cap, OpenGraph
   and X's `Name (@handle) on X` title) and stores its video or image (not an avatar) as `link.<ext>`;
-  `reference.preview` gives the form the same read to prefill. `get_reference` over MCP appends the
+  `reference.preview` gives the form the same read to prefill. `get` of a reference over MCP appends the
   screenshots as image blocks (`lib/agent/mcp-reference-images.ts`, sharp: WebP, 1200px wide, a tall
   capture in 1.5:1 tiles, six at most) by wrapping the registered tool's executor in the route.
 - **The request builder builds both** (`@repo/service/build/agent-build`). Build on a reference POSTs
@@ -307,12 +313,19 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
 - **`/mcp` has three jobs**, and copy that describes it (server instructions, `server.json`,
   README, install prompt, `/install/mcp`, `/llms.txt`, about page) names them: **skills** help an agent build
   better UI in any project, **tools** serve this gallery's components as templates, and, signed in,
-  the **reference tools** give any agent the user's saved references (their taste) to search and build
-  from. A new skill belongs only if it serves the first job; a new tool only if it serves the second
+  the same `search` and `get` give any agent the user's saved **references** (their taste: components
+  not built yet) to build from. A new skill belongs only if it serves the first job; a new tool only if it serves the second
   or third. Publishing your own component is the one extra: its tools and the reference tools are the
   part that needs sign-in (see Content architecture), and copy says so wherever it says "no account".
-  It is a stateless Streamable HTTP MCP server with two read-only gallery tools,
-  `search_components` and `get_component`: oRPC procedures in the route, registered by
+  It is a stateless Streamable HTTP MCP server with two read-only tools, `search` and `get`
+  (`app/mcp/catalog-tools.ts`), one per action across components and references: a reference is a
+  component not built yet. Both answer anyone; with a token they also reach the caller's own
+  references and private components (`visibleComponents` / `visibleComponent` in
+  `component-showcase.ts`), never anyone else's. Results carry `kind` (`component` | `reference`)
+  and an `id` `get` takes: a gallery slug, `@<username>/<slug>` for a published component, or a
+  reference's 16 hex characters. `callsAccountTool` also sends `get` of a reference id and `search`
+  with `kind: "reference"` through the token check, so a signed-out client gets the sign-in
+  challenge instead of an empty answer. Writes stay separate tools. They are oRPC procedures, registered by
   `@orpc/mcp`'s `McpRegistrar` on a fresh `McpServer` per request (`createMcpHandler` from
   `@modelcontextprotocol/server`). They stay out of `@repo/contract`: no client calls them
   over RPC. A tool's name is its router key, its title and hints are `mcp.tool` meta, a
@@ -323,11 +336,11 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   or revokes access is `destroys`, undoable or not. `openWorld` is spread on top for a tool that
   reads a page on the public web or puts something at an address anyone can open
   ([OpenAI: correct annotation](https://developers.openai.com/plugins/plugin-guidelines)). Ranking and payload shapes live in
-  `lib/agent/mcp-catalog.ts`; the route only wires them to `content-data`. The server declares
+  `lib/agent/mcp-catalog.ts`; `catalog-tools.ts` only wires them to `content-data` and the service. The server declares
   `listChanged: false` for tools and resources (`lib/agent/mcp-capabilities.ts`): nothing changes
   within a deploy, and at the SDK's default every `subscriptions/listen` stream is held open
-  until the function times out (300s). `search_components` is also an MCP App
-  (`io.modelcontextprotocol/ui`): its `_meta.ui` points at `ui://uicapsule/gallery-v1.html`, a
+  until the function times out (300s). `search` is also an MCP App
+  (`io.modelcontextprotocol/ui`): its `_meta.ui` points at `ui://uicapsule/gallery-v2.html`, a
   single-file React view built by `@repo/mcp-app` (Vite + `vite-plugin-singlefile`, imported by the
   route as a string) that renders the result's `structuredContent` (`gallery-schema.ts`, the one
   shape server and view share) as the site's gallery, with CSP allowing only the asset origin; bump
@@ -376,3 +389,11 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
 - The preview dev server imports `scripts/build-previews.ts` and `scripts/preview-bundle.ts`
   once at startup, so an edit to either (the generated entry and HMR footer included) reaches dev frames only
   after restarting `pnpm dev:web`. HMR covers `src/lib` and content, not those two.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

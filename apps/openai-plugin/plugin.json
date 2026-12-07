@@ -40,37 +40,37 @@
             {
               "description": "Browse the gallery",
               "prompt": "Show me the newest UICapsule components.",
-              "tools_triggered": "search_components",
+              "tools_triggered": "search",
               "expected_behavior": "List recent components with their names, descriptions and links."
             },
             {
               "description": "Search by what a component does",
               "prompt": "Find a UICapsule component that works like an iOS volume slider.",
-              "tools_triggered": "search_components",
+              "tools_triggered": "search",
               "expected_behavior": "Return the ios-volume-slider component among the results."
             },
             {
               "description": "Filter by tag",
               "prompt": "Which UICapsule components are tagged pixel art?",
-              "tools_triggered": "search_components",
+              "tools_triggered": "search",
               "expected_behavior": "Return only components tagged pixel-art."
             },
             {
               "description": "Get a component's source",
               "prompt": "Get the source code for the UICapsule card stack component.",
-              "tools_triggered": "get_component",
+              "tools_triggered": "get",
               "expected_behavior": "Return card-stack's install command, dependencies and file contents."
             },
             {
               "description": "Install a component",
               "prompt": "How do I add the UICapsule dynamic island component to my Next.js app?",
-              "tools_triggered": "search_components, get_component",
+              "tools_triggered": "search, get",
               "expected_behavior": "Give dynamic-island's shadcn install command and its dependencies."
             },
             {
               "description": "List saved references",
               "prompt": "What references have I saved to UICapsule?",
-              "tools_triggered": "list_references",
+              "tools_triggered": "search",
               "expected_behavior": "After sign-in, list the account's references by name and build status, or say there are none."
             }
           ],
@@ -92,7 +92,7 @@
         "commerce": false
       },
       "publication": {
-        "release_notes": "Ideas are now references, and the account tools are renamed to match (list_references, save_reference, build_reference). New: search your saved references, edit their name, notes and tags, and see their screenshots inline."
+        "release_notes": "One search and one get for everything: search finds gallery components, published components and, signed in, your saved references (components not built yet); get returns any of them. They replace search_components, get_component, search_references, list_references and get_reference."
       }
     }
   }
