@@ -14,7 +14,7 @@
     "postinstall": "wxt prepare",
     "test": "node --test 'src/**/*.test.ts'",
     "typecheck": "tsc --noEmit",
-    "zip": "wxt zip --mode store"
+    "zip": "wxt zip"
   },
   "dependencies": {
     "@orpc/client": "catalog:",

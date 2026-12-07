@@ -9,7 +9,7 @@ const DEV_KEY =
 export default defineConfig({
   dev: { server: { port: 3001 } },
   manifest: ({ mode }) => {
-    const store = mode === "store";
+    const store = mode === "production";
 
     const manifest: UserManifest = {
       action: { default_title: "Save a component" },

@@ -173,7 +173,7 @@ Clients type against `ContractClient` / `RouterInputs` / `RouterOutputs` and imp
 ```bash
 pnpm bootstrap --yes  # First run: .env, schema pushed to packages/db/local.db; idempotent
 pnpm dev:web          # Next.js app on :3000, with the preview dev server on :5174
-pnpm dev:extension    # WXT dev build of the extension (load-unpacked: apps/extension/.output/chrome-mv3)
+pnpm dev:extension    # WXT dev build of the extension (load-unpacked: apps/extension/.output/chrome-mv3-dev)
 pnpm verify           # typecheck · lint · format · knip · test · build (the static gate)
 pnpm smoke            # Drive a running server: pages, a code's sign-in, user.me, sign-out (CI runs it)
 pnpm check:agent-endpoints  # Runtime check of headers and the agent surfaces (needs a running server)

@@ -42,7 +42,7 @@ Item ID `gnmicdmjhhjjpfjmfliegaeondebgick`. `apps/extension/store/listing.md` ho
 1. **Live version.** `curl -sL https://chromewebstore.google.com/detail/gnmicdmjhhjjpfjmfliegaeondebgick | grep -oE '>[0-9]+\.[0-9]+\.[0-9]+<' | head -1`. The new version must be above it. If `package.json` is already above the live one and that version was never uploaded, keep it; otherwise bump (minor for new capability or permission, patch for fixes).
 2. **Permissions diff.** Compare the manifest `wxt.config.ts` builds in store mode against the last tag's (`git diff <LAST> -- apps/extension/wxt.config.ts`). A new permission or host means the Privacy practices tab needs a new justification and review takes longer: say so.
 3. **Production prerequisites.** Read listing.md's "Before you submit". Anything that needs production (env vars on Vercel, `pnpm db:push-remote`, live /privacy copy) is the person's: agents are denied `db:push-remote`. Check what you can without credentials: `curl -s -o /dev/null -w '%{http_code}' -X POST https://www.uicapsule.com/api/orpc/user/me -H 'Origin: chrome-extension://gnmicdmjhhjjpfjmfliegaeondebgick'` answers anything but 403 when `EXTENSION_ORIGINS` has the store ID; grep https://www.uicapsule.com/privacy for what the release adds.
-4. **Build.** `pnpm -F @repo/extension zip` → `apps/extension/.output/repoextension-<version>-chrome-store.zip`. `unzip -p <zip> manifest.json` must have no `key` and no `localhost` host permission.
+4. **Build.** `pnpm -F @repo/extension zip` → `apps/extension/.output/repoextension-<version>-chrome.zip`. `unzip -p <zip> manifest.json` must have no `key` and no `localhost` host permission, and `unzip -p <zip> background.js | grep -c www.uicapsule.com` must not be 0: a bundle without it defaults to localhost.
 5. **Listing.** Update listing.md: version numbers, the checklist, privacy answers, and the description if behaviour changed. Screenshots go stale when the UI they show changed since the last tag: list which ones and say they need a re-shoot (driving it headlessly is in `apps/extension/AGENTS.md`).
 6. Commit (`release: extension@<version>`), tag `extension@<version>`.
 7. Hand off (the person's: Chrome refuses extension automation on Web Store pages, so no browser agent can do it): Chrome Web Store dashboard → UICapsule → Package → upload the zip; paste any changed listing/privacy fields; Submit for review.
@@ -84,7 +84,7 @@ One commit for every version bump in the run (`release: extension@0.3.0, openai-
 ## Report
 
 ```
-Built:     repoextension-0.3.0-chrome-store.zip (tag extension@0.3.0) — upload pending
+Built:     repoextension-0.3.0-chrome.zip (tag extension@0.3.0) — upload pending
 Built:     uicapsule-1.2.0.zip (tag openai-plugin@1.2.0) — upload pending
 Drafted:   Claude connector form → <scratchpad path> — submit pending
 Skipped:   registry (server.json unchanged)

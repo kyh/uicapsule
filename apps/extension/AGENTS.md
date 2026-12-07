@@ -2,7 +2,7 @@
 
 The Chrome MV3 extension (WXT): capture part of any page as a reference, or a request when signed out. Root `AGENTS.md` holds everything shared; this file is what only matters here.
 
-- `pnpm dev:extension` builds to `.output/chrome-mv3` (load-unpacked). `verify` gives it typecheck, tests and `wxt build`.
+- `pnpm dev:extension` builds to `.output/chrome-mv3-dev` (load-unpacked). `verify` gives it typecheck, tests and `wxt build`, the production build the store gets (`.output/chrome-mv3`).
 - It imports `@repo/contract`, `@repo/inspector` and `@repo/ui`, never `@repo/service` or `@repo/db` (lint enforces it).
 - `wxt prepare` is the turbo `generate` task `typecheck` depends on; it writes `.wxt/`.
 
@@ -42,15 +42,19 @@ live on the options page. A picked `<video>` (or the only video inside the picke
 element) is attached as its file when it is ≤4MB and an allowed type; otherwise the page records a
 6s clip via `captureStream` + `MediaRecorder`; if that is refused (cross-origin without CORS, DRM)
 the video URL goes under links. `/api/orpc`'s Origin guard (`lib/request-origin.ts`) admits
-only the extension origins in `EXTENSION_ORIGINS`; signed upload URLs need no Origin check. The dev build pins its ID
-(`gndnanbepebpjjifhogmdlabbpddfgml`) with the public `key` in `wxt.config.ts`; `pnpm -F
-@repo/extension zip` (`--mode store`) drops it, so the Web Store ID must be added to
-`EXTENSION_ORIGINS` too.
+only the extension origins in `EXTENSION_ORIGINS`; signed upload URLs need no Origin check. Any build but a production one pins its ID
+(`gndnanbepebpjjifhogmdlabbpddfgml`) with the public `key` in `wxt.config.ts`, may call
+`http://localhost` and defaults its service URL to it; the production build (`wxt build`, `pnpm -F
+@repo/extension zip`) drops the key and the permission and defaults to www.uicapsule.com, so the
+Web Store ID must be added to `EXTENSION_ORIGINS` too. The store build is production mode, never a
+custom `--mode`: WXT sets `NODE_ENV` to a custom mode's name, which turns `import.meta.env.DEV` on
+and ships React's development build.
 
 ## Driving it headlessly
 
 Launch Playwright's Chromium with
-`launchPersistentContext("", { channel: "chromium", args: ["--load-extension=<.output/chrome-mv3>"] })`.
+`launchPersistentContext("", { channel: "chromium", args: ["--load-extension=<.output/chrome-mv3-dev>"] })`
+(`pnpm -F @repo/extension build --mode development` builds it without a dev server).
 The toolbar icon and right-click menu can't be clicked headlessly, so do what they do from the service
 worker: `chrome.scripting.executeScript({ files: ["/overlay.js"], target })` then
 `chrome.tabs.sendMessage(tabId, { type: "overlay:toggle" })` (the icon), or `{ type: "overlay:start", tool }`
