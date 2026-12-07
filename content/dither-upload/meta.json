@@ -2,6 +2,7 @@
   "name": "Dither Upload",
   "description": "An image upload where the picture is the progress — a dithered spotlight follows the dragged file, then the photo arrives like a progressive scan, from one-bit dither to full colour.",
   "addedAt": "2026-12-04",
+  "cover": "dither-upload/dither-upload.20261205.mp4",
   "tags": ["controls", "pixel-art"],
   "inspiredBy": [
     {
