@@ -1,3 +1,4 @@
+import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 import { useId } from "react";
 import type { ReactNode } from "react";
 import { Check } from "lucide-react";
@@ -47,20 +48,21 @@ interface SwitchProps {
 
 /** On or off at once. The track keeps the control corner; only people are round. */
 export const Switch = ({ checked, onCheckedChange, label }: SwitchProps) => (
-  <button
-    aria-checked={checked}
+  <SwitchPrimitive.Root
+    checked={checked}
     className="fj-switch"
-    onClick={() => {
-      onCheckedChange(!checked);
+    data-slot="switch"
+    nativeButton
+    onCheckedChange={(next) => {
+      onCheckedChange(next);
     }}
-    role="switch"
-    type="button"
+    render={(props) => <button {...props} type="button" />}
   >
     <span className="fj-switch-track">
-      <span className="fj-switch-thumb" />
+      <SwitchPrimitive.Thumb className="fj-switch-thumb" data-slot="switch-thumb" />
     </span>
     {label}
-  </button>
+  </SwitchPrimitive.Root>
 );
 
 export const SwitchRow = ({
@@ -74,20 +76,21 @@ export const SwitchRow = ({
       <span className="fj-t-label">{label}</span>
       <span className="fj-item-desc">{description}</span>
     </div>
-    <button
-      aria-checked={checked}
+    <SwitchPrimitive.Root
+      checked={checked}
       aria-label={label}
       className="fj-switch"
-      onClick={() => {
-        onCheckedChange(!checked);
+      data-slot="switch"
+      nativeButton
+      onCheckedChange={(next) => {
+        onCheckedChange(next);
       }}
-      role="switch"
-      type="button"
+      render={(props) => <button {...props} type="button" />}
     >
       <span className="fj-switch-track">
-        <span className="fj-switch-thumb" />
+        <SwitchPrimitive.Thumb className="fj-switch-thumb" data-slot="switch-thumb" />
       </span>
-    </button>
+    </SwitchPrimitive.Root>
   </div>
 );
 

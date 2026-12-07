@@ -10,7 +10,8 @@
     "clean": "git clean -xdf .cache .turbo dist node_modules"
   },
   "dependencies": {
-    "@radix-ui/react-slider": "^1.6.1",
+    "@base-ui/react": "catalog:",
+    "cn": "catalog:",
     "motion": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"

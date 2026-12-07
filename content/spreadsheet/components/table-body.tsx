@@ -48,6 +48,7 @@ export const TableBody = ({
       return (
         <div
           key={row.id}
+          data-slot="spreadsheet-row"
           className={cn(
             "hover:bg-(--muted)/30 dark:hover:bg-(--muted)/20 absolute top-0 left-0 w-full transition-colors",
             isRowSelected && "bg-(--muted)/50 dark:bg-(--muted)/40",
@@ -83,6 +84,7 @@ export const TableBody = ({
               return (
                 <div
                   key={cell.id}
+                  data-slot="spreadsheet-cell"
                   role="presentation"
                   className={cn(
                     "border-(--border) relative flex h-9 shrink-0 cursor-default items-center border-r border-b transition-colors",

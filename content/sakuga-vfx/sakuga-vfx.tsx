@@ -1,8 +1,9 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { flushSync } from "react-dom";
+import { cn } from "cn";
 
 import { SakugaButton } from "./sakuga-button";
 import { clamp, clock, later, onFrame } from "./sakuga-core";
@@ -57,7 +58,10 @@ const Card = ({
 }) => (
   <section
     data-sk={id}
-    className={`flex min-w-0 flex-col rounded-[18px] border-[1.5px] border-(--sk-rule) ${wide ? "sm:col-span-2" : ""}`}
+    className={cn(
+      "flex min-w-0 flex-col rounded-[18px] border-[1.5px] border-(--sk-rule)",
+      wide ? "sm:col-span-2" : "",
+    )}
   >
     <h2 className="px-4 pt-3.5 text-[15px] font-bold">{name}</h2>
     {hints ? <p className="px-4 pt-0.5 text-[13px] text-(--sk-dim)">{how}</p> : null}
@@ -213,12 +217,20 @@ export const SakugaVfx = ({
   confirmLabel = "Confirm",
   toastMessage = "Saved successfully!",
   tooltipText = "Helpful hint!",
-}: SakugaVfxProps) => {
+  className,
+  ...props
+}: SakugaVfxProps & Omit<ComponentProps<"div">, keyof SakugaVfxProps>) => {
   useClockSpeed(speed);
 
   return (
     <div
-      className={`w-full max-w-[1080px] text-[15px] leading-[1.45] font-medium text-(--sk-ink) ${FONT_BODY}`}
+      data-slot="sakuga-vfx"
+      className={cn(
+        "w-full max-w-[1080px] text-[15px] leading-[1.45] font-medium text-(--sk-ink)",
+        FONT_BODY,
+        className,
+      )}
+      {...props}
     >
       <SakugaStyle />
       <SakugaTheme {...theme} />

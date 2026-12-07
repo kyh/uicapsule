@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import type { ReactNode, RefObject } from "react";
+import type { ComponentProps, ReactNode, RefObject } from "react";
 import type { BufferGeometry, Group, Mesh as MeshType, Texture } from "three";
 
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
@@ -23,6 +23,7 @@ import {
   vec4,
 } from "three/tsl";
 import { NodeMaterial, WebGPURenderer } from "three/webgpu";
+import { cn } from "cn";
 
 const IMAGE_ASPECT = 9 / 16;
 const FULL_SIZE_VIEWPORT_WIDTH = 10;
@@ -107,28 +108,35 @@ class RoundedCardMaterial extends NodeMaterial {
   }
 }
 
+interface ImageCarouselCanvasProps {
+  backgroundColor?: string;
+  children: ReactNode;
+}
+
 export const ImageCarouselCanvas = ({
   backgroundColor = "#6F6D66",
   children,
-}: {
-  backgroundColor?: string;
-  children: ReactNode;
-}) => (
+  className,
+  ...props
+}: ImageCarouselCanvasProps &
+  Omit<ComponentProps<typeof Canvas>, keyof ImageCarouselCanvasProps | "gl">) => (
   <Canvas
+    data-slot="carousel-3d"
     shadows
     camera={{ fov: 45, position: [0, 0, 12] }}
-    className="cursor-grab active:cursor-grabbing"
-    gl={async (props) => {
-      if (!(props.canvas instanceof HTMLCanvasElement)) {
+    className={cn("cursor-grab active:cursor-grabbing", className)}
+    {...props}
+    gl={async (glProps) => {
+      if (!(glProps.canvas instanceof HTMLCanvasElement)) {
         throw new TypeError("ImageCarouselCanvas requires an HTML canvas");
       }
 
       const renderer = new WebGPURenderer({
-        alpha: props.alpha,
-        antialias: props.antialias,
-        canvas: props.canvas,
-        depth: props.depth,
-        stencil: props.stencil,
+        alpha: glProps.alpha,
+        antialias: glProps.antialias,
+        canvas: glProps.canvas,
+        depth: glProps.depth,
+        stencil: glProps.stencil,
       });
 
       await renderer.init();

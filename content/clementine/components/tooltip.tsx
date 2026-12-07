@@ -1,18 +1,10 @@
-import { useEffect, useId, useState } from "react";
-import type { KeyboardEvent, ReactElement, ReactNode } from "react";
+import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
+import { useState } from "react";
+import type { ComponentProps, ReactElement, ReactNode } from "react";
 
 import "./tooltip.css";
 
-const noop = () => null;
-
-export interface TooltipTriggerProps {
-  "aria-describedby": string;
-  onBlur: () => void;
-  onFocus: () => void;
-  onKeyDown: (event: KeyboardEvent) => void;
-  onPointerEnter: () => void;
-  onPointerLeave: () => void;
-}
+export type TooltipTriggerProps = Omit<ComponentProps<"button">, "type">;
 
 export const Tooltip = ({
   content,
@@ -21,50 +13,22 @@ export const Tooltip = ({
   content: ReactNode;
   children: (props: TooltipTriggerProps) => ReactElement;
 }) => {
-  const [open, setOpen] = useState(false);
-  const [delay, setDelay] = useState<number | null>(null);
-  const id = useId();
-
-  useEffect(() => {
-    if (delay === null) {
-      return noop;
-    }
-
-    const timer = window.setTimeout(() => {
-      setOpen(true);
-    }, delay);
-
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [delay]);
-
-  const hide = () => {
-    setDelay(null);
-    setOpen(false);
-  };
+  const [wrap, setWrap] = useState<HTMLSpanElement | null>(null);
 
   return (
-    <span className="cl-anchor">
-      {children({
-        "aria-describedby": id,
-        onBlur: hide,
-        onFocus: () => {
-          setDelay(0);
-        },
-        onKeyDown: (event) => {
-          if (event.key === "Escape") {
-            hide();
-          }
-        },
-        onPointerEnter: () => {
-          setDelay(400);
-        },
-        onPointerLeave: hide,
-      })}
-      <span className="cl-tooltip" data-open={open || undefined} id={id} role="tooltip">
-        {content}
+    <TooltipPrimitive.Root>
+      <span className="cl-anchor" data-slot="tooltip" ref={setWrap}>
+        <TooltipPrimitive.Trigger delay={400} render={children} />
+        {wrap ? (
+          <TooltipPrimitive.Portal container={wrap} keepMounted>
+            <TooltipPrimitive.Positioner className="cl-positioner" side="top" sideOffset={8}>
+              <TooltipPrimitive.Popup className="cl-tooltip" data-slot="tooltip-content">
+                {content}
+              </TooltipPrimitive.Popup>
+            </TooltipPrimitive.Positioner>
+          </TooltipPrimitive.Portal>
+        ) : null}
       </span>
-    </span>
+    </TooltipPrimitive.Root>
   );
 };

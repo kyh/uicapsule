@@ -4,7 +4,8 @@ import { useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useTransform } from "motion/react";
 
 import type { MotionValue } from "motion/react";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
+import { cn } from "cn";
 
 import { CannonTrack } from "./cannon-track";
 import { CurlingTrack } from "./curling-track";
@@ -116,7 +117,9 @@ export const VolumeControl = ({
   variant = "tilt",
   defaultVolume = DEFAULT_VOLUME,
   title = "Output level",
-}: VolumeControlProps) => {
+  className,
+  ...props
+}: VolumeControlProps & Omit<ComponentProps<"div">, keyof VolumeControlProps>) => {
   const startVolume = snapVolume(defaultVolume);
   const volume = useMotionValue(startVolume);
   const [open, setOpen] = useState(true);
@@ -151,7 +154,14 @@ export const VolumeControl = ({
   );
 
   return (
-    <div className="relative flex h-full w-full items-start justify-end overflow-hidden bg-neutral-950 text-neutral-100">
+    <div
+      data-slot="volume-control"
+      className={cn(
+        "relative flex h-full w-full items-start justify-end overflow-hidden bg-neutral-950 text-neutral-100",
+        className,
+      )}
+      {...props}
+    >
       <div
         aria-hidden
         className="absolute inset-0 bg-gradient-to-br from-indigo-950/50 via-neutral-950 to-neutral-950"

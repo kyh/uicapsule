@@ -1,9 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef } from "react";
+import type { ComponentProps } from "react";
 import { ArrowUp, Check, Mic, Plus, Sparkles, X } from "lucide-react";
 import { AnimatePresence, motion, useAnimate } from "motion/react";
 import type { Transition } from "motion/react";
+import { cn } from "cn";
 
 const noop = () => null;
 
@@ -13,6 +15,82 @@ interface Exchange {
   prompt: string;
   words: { id: string; text: string }[];
 }
+
+interface ComposerState {
+  mode: Mode;
+  draft: string;
+  exchange: Exchange | null;
+  streamedCount: number;
+  elapsed: number;
+}
+
+type ComposerAction =
+  | { type: "open" }
+  | { type: "edit"; draft: string }
+  | { type: "cancel" }
+  | { type: "listen" }
+  | { type: "tick" }
+  | { type: "submit"; exchange: Exchange }
+  | { type: "respond" }
+  | { type: "stream"; count: number }
+  | { type: "reset" };
+
+const initialComposer: ComposerState = {
+  draft: "",
+  elapsed: 0,
+  exchange: null,
+  mode: "idle",
+  streamedCount: 0,
+};
+
+const composerReducer = (state: ComposerState, action: ComposerAction) => {
+  switch (action.type) {
+    case "open": {
+      return { ...state, mode: "input" } satisfies ComposerState;
+    }
+
+    case "edit": {
+      return { ...state, draft: action.draft } satisfies ComposerState;
+    }
+
+    case "cancel": {
+      return { ...state, mode: "idle" } satisfies ComposerState;
+    }
+
+    case "listen": {
+      return { ...state, elapsed: 0, mode: "listening" } satisfies ComposerState;
+    }
+
+    case "tick": {
+      return { ...state, elapsed: state.elapsed + 1 } satisfies ComposerState;
+    }
+
+    case "submit": {
+      return {
+        ...state,
+        exchange: action.exchange,
+        mode: "thinking",
+        streamedCount: 0,
+      } satisfies ComposerState;
+    }
+
+    case "respond": {
+      return { ...state, mode: "responding" } satisfies ComposerState;
+    }
+
+    case "stream": {
+      return { ...state, streamedCount: action.count } satisfies ComposerState;
+    }
+
+    case "reset": {
+      return { ...state, exchange: null, mode: "idle", streamedCount: 0 } satisfies ComposerState;
+    }
+
+    default: {
+      return state;
+    }
+  }
+};
 
 const VOICE_PROMPTS = [
   "What makes a voice interface feel alive?",
@@ -124,13 +202,16 @@ export const DynamicAiComposer = ({
   sweepTo = "#67e8f9",
   thinkingMs = 1500,
   wordDelayMs = 60,
-}: DynamicAiComposerProps) => {
+  className,
+  ...props
+}: DynamicAiComposerProps & Omit<ComponentProps<"div">, keyof DynamicAiComposerProps | "ref">) => {
   const spring: Transition = { bounce, duration, type: "spring" };
-  const [mode, setMode] = useState<Mode>("idle");
-  const [draft, setDraft] = useState("");
-  const [exchange, setExchange] = useState<Exchange | null>(null);
-  const [streamedCount, setStreamedCount] = useState(0);
-  const [elapsed, setElapsed] = useState(0);
+
+  const [{ draft, elapsed, exchange, mode, streamedCount }, dispatch] = useReducer(
+    composerReducer,
+    initialComposer,
+  );
+
   const [scope, animateShake] = useAnimate();
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -167,7 +248,7 @@ export const DynamicAiComposer = ({
     }
 
     const interval = setInterval(() => {
-      setElapsed((previous) => previous + 1);
+      dispatch({ type: "tick" });
     }, 1000);
 
     return () => {
@@ -184,15 +265,13 @@ export const DynamicAiComposer = ({
       }
 
       const words = response.split(" ").map((text) => ({ id: crypto.randomUUID(), text }));
-      setExchange({ prompt, words });
-      setStreamedCount(0);
-      setMode("thinking");
+      dispatch({ exchange: { prompt, words }, type: "submit" });
 
       queue(() => {
-        setMode("responding");
+        dispatch({ type: "respond" });
 
         const step = (index: number) => {
-          setStreamedCount(index + 1);
+          dispatch({ count: index + 1, type: "stream" });
 
           if (index + 1 < words.length) {
             queue(
@@ -221,7 +300,7 @@ export const DynamicAiComposer = ({
       return;
     }
 
-    setDraft("");
+    dispatch({ draft: "", type: "edit" });
     submit(prompt);
   }, [animateShake, draft, scope, submit]);
 
@@ -236,9 +315,7 @@ export const DynamicAiComposer = ({
   }, [submit]);
 
   const reset = useCallback(() => {
-    setExchange(null);
-    setStreamedCount(0);
-    setMode("idle");
+    dispatch({ type: "reset" });
   }, []);
 
   const isStreamDone = exchange !== null && streamedCount >= exchange.words.length;
@@ -254,7 +331,7 @@ export const DynamicAiComposer = ({
             <button
               type="button"
               onClick={() => {
-                setMode("input");
+                dispatch({ type: "open" });
               }}
               className="flex h-full flex-1 items-center gap-2.5 text-left"
             >
@@ -265,8 +342,7 @@ export const DynamicAiComposer = ({
               type="button"
               aria-label="Start voice input"
               onClick={() => {
-                setElapsed(0);
-                setMode("listening");
+                dispatch({ type: "listen" });
               }}
               className="grid size-8 place-items-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white"
             >
@@ -284,7 +360,7 @@ export const DynamicAiComposer = ({
               rows={2}
               value={draft}
               onChange={(event) => {
-                setDraft(event.target.value);
+                dispatch({ draft: event.target.value, type: "edit" });
               }}
               onKeyDown={(event) => {
                 if (event.key === "Enter" && !event.shiftKey) {
@@ -293,7 +369,7 @@ export const DynamicAiComposer = ({
                 }
 
                 if (event.key === "Escape") {
-                  setMode("idle");
+                  dispatch({ type: "cancel" });
                 }
               }}
               placeholder={`${placeholder}…`}
@@ -312,8 +388,7 @@ export const DynamicAiComposer = ({
                 type="button"
                 aria-label="Start voice input"
                 onClick={() => {
-                  setElapsed(0);
-                  setMode("listening");
+                  dispatch({ type: "listen" });
                 }}
                 className="grid size-8 place-items-center rounded-full text-white/50 transition-colors hover:bg-white/10 hover:text-white"
               >
@@ -339,7 +414,7 @@ export const DynamicAiComposer = ({
               type="button"
               aria-label="Cancel voice input"
               onClick={() => {
-                setMode("idle");
+                dispatch({ type: "cancel" });
               }}
               className="grid size-8 shrink-0 place-items-center rounded-full text-white/50 transition-colors hover:bg-white/10 hover:text-white"
             >
@@ -423,7 +498,12 @@ export const DynamicAiComposer = ({
   })();
 
   return (
-    <div ref={scope} className="relative">
+    <div
+      data-slot="dynamic-ai-composer"
+      className={cn("relative", className)}
+      {...props}
+      ref={scope}
+    >
       <AnimatePresence>
         <motion.div
           key={glowKey}
@@ -441,7 +521,10 @@ export const DynamicAiComposer = ({
         layout
         style={{ backgroundColor: surface, borderRadius: radius }}
         transition={spring}
-        className={`relative overflow-hidden shadow-2xl shadow-black/50 ring-1 ring-white/10 ${WIDTHS[mode]}`}
+        className={cn(
+          "relative overflow-hidden shadow-2xl shadow-black/50 ring-1 ring-white/10",
+          WIDTHS[mode],
+        )}
       >
         {mode === "thinking" && (
           <ThinkingSweep

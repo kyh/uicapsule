@@ -13,6 +13,7 @@ import {
   ListIcon,
   SearchIcon,
 } from "lucide-react";
+import { cn } from "cn";
 
 import type { DesktopFile } from "./desktop-data";
 import type { FrameProps } from "./window-frame";
@@ -121,9 +122,11 @@ const PhotosBody = ({ ctx }: { ctx: WindowCtx }) => (
           onClick={() => {
             ctx.openLightbox(photo.full);
           }}
-          className={`group relative overflow-hidden rounded-[8px] bg-black/5 ${
-            photo.ratio === "tall" ? "row-span-2" : ""
-          } ${photo.ratio === "wide" ? "col-span-2" : ""}`}
+          className={cn(
+            "group relative overflow-hidden rounded-[8px] bg-black/5",
+            photo.ratio === "tall" ? "row-span-2" : "",
+            photo.ratio === "wide" ? "col-span-2" : "",
+          )}
         >
           <img
             src={photo.src}
@@ -153,9 +156,10 @@ const NotesBody = ({ ctx }: { ctx: WindowCtx }) => {
     <div className="flex h-full">
       {showList && (
         <div
-          className={`flex flex-col bg-[#f7f5ee] md:border-r md:border-black/[0.08] ${
-            ctx.isMobile ? "w-full" : "w-60"
-          }`}
+          className={cn(
+            "flex flex-col bg-[#f7f5ee] md:border-r md:border-black/[0.08]",
+            ctx.isMobile ? "w-full" : "w-60",
+          )}
         >
           <p className="border-b border-black/[0.06] px-4 py-2.5 text-[10px] font-semibold tracking-[0.16em] text-black/45 uppercase">
             Notes — {NOTES.length}
@@ -172,11 +176,12 @@ const NotesBody = ({ ctx }: { ctx: WindowCtx }) => {
                     setMobileView("detail");
                   }
                 }}
-                className={`block w-full border-b border-black/[0.05] px-4 py-3 text-left transition-colors ${
+                className={cn(
+                  "block w-full border-b border-black/[0.05] px-4 py-3 text-left transition-colors",
                   note.id === activeId && !ctx.isMobile
                     ? "bg-[#f4d34c]/60"
-                    : "hover:bg-black/[0.03]"
-                }`}
+                    : "hover:bg-black/[0.03]",
+                )}
               >
                 <p className="truncate text-[13px] font-semibold text-[#1a1612]">{note.title}</p>
                 <div className="mt-0.5 flex items-baseline gap-2">
@@ -247,9 +252,10 @@ const ViewModeButton = ({
   <button
     type="button"
     aria-label={label}
-    className={`rounded p-1 text-black/45 ${
-      active === true ? "bg-white text-black/70 shadow-[0_1px_0_rgba(0,0,0,0.08)]" : ""
-    }`}
+    className={cn(
+      "rounded p-1 text-black/45",
+      active === true ? "bg-white text-black/70 shadow-[0_1px_0_rgba(0,0,0,0.08)]" : "",
+    )}
   >
     {children}
   </button>

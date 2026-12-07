@@ -1,9 +1,14 @@
 "use client";
 
-import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
+import type {
+  ComponentProps,
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
+} from "react";
 
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
+import { cn } from "cn";
 
 import { useReducedMotion } from "./use-reduced-motion";
 
@@ -206,7 +211,26 @@ const resolveConfig = ({
   wallpaper: wallpaperGradient({ glowLeft, glowRight, rays }),
 });
 
-export const DesktopOS = (props: DesktopOSProps) => {
+export const DesktopOS = ({
+  accent: accentProp,
+  appName: appNameProp,
+  boot: bootProp,
+  bootSpeed: bootSpeedProp,
+  dockIconSize: dockIconSizeProp,
+  dockMagnification: dockMagnificationProp,
+  dockReach: dockReachProp,
+  glowLeft: glowLeftProp,
+  glowRight: glowRightProp,
+  iconSize: iconSizeProp,
+  openOnBoot: openOnBootProp,
+  rays: raysProp,
+  time: timeProp,
+  vignette: vignetteProp,
+  weekday: weekdayProp,
+  className,
+  style,
+  ...props
+}: DesktopOSProps & Omit<ComponentProps<"main">, keyof DesktopOSProps | "ref">) => {
   const {
     accent,
     appName,
@@ -223,9 +247,24 @@ export const DesktopOS = (props: DesktopOSProps) => {
     time,
     veil,
     wallpaper,
-  } = resolveConfig(props);
+  } = resolveConfig({
+    accent: accentProp,
+    appName: appNameProp,
+    boot: bootProp,
+    dockIconSize: dockIconSizeProp,
+    dockMagnification: dockMagnificationProp,
+    dockReach: dockReachProp,
+    glowLeft: glowLeftProp,
+    glowRight: glowRightProp,
+    iconSize: iconSizeProp,
+    openOnBoot: openOnBootProp,
+    rays: raysProp,
+    time: timeProp,
+    vignette: vignetteProp,
+    weekday: weekdayProp,
+  });
 
-  const timeScale = bootTimeScale(props.bootSpeed);
+  const timeScale = bootTimeScale(bootSpeedProp);
   const [mounted, setMounted] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [seeded, setSeeded] = useState(false);
@@ -1074,18 +1113,22 @@ export const DesktopOS = (props: DesktopOSProps) => {
       <>
         {tile.kind === "folder" ? (
           <div
-            className={`relative ${selected ? "drop-shadow-[0_0_8px_rgba(255,255,255,0.55)]" : ""}`}
+            className={cn(
+              "relative",
+              selected ? "drop-shadow-[0_0_8px_rgba(255,255,255,0.55)]" : "",
+            )}
             style={{ height: size, width: size }}
           >
             <AppGlyph id="folder" />
           </div>
         ) : (
           <div
-            className={`relative overflow-hidden rounded-[14px] border bg-[rgba(255,255,255,0.04)] transition-[box-shadow,transform] duration-150 ease-out ${
+            className={cn(
+              "relative overflow-hidden rounded-[14px] border bg-[rgba(255,255,255,0.04)] transition-[box-shadow,transform] duration-150 ease-out",
               selected
                 ? "border-white/70 shadow-[0_20px_40px_-12px_rgba(0,0,0,0.6),0_0_0_2px_rgba(255,255,255,0.15)]"
-                : "border-white/15 shadow-[0_12px_24px_-10px_rgba(0,0,0,0.6)]"
-            }`}
+                : "border-white/15 shadow-[0_12px_24px_-10px_rgba(0,0,0,0.6)]",
+            )}
             style={{ height: size, width: size }}
           >
             <img
@@ -1139,7 +1182,10 @@ export const DesktopOS = (props: DesktopOSProps) => {
         onKeyDown={(e) => {
           onTileKeyDown(e, tile);
         }}
-        className={`absolute z-[4] flex cursor-grab flex-col items-center outline-none select-none active:cursor-grabbing ${entranceDone ? "" : "opacity-0"}`}
+        className={cn(
+          "absolute z-[4] flex cursor-grab flex-col items-center outline-none select-none active:cursor-grabbing",
+          entranceDone ? "" : "opacity-0",
+        )}
         style={{
           touchAction: "none",
           transform: pos ? `translate3d(${pos.x}px, ${pos.y}px, 0)` : "translate3d(0px, 0px, 0)",
@@ -1174,7 +1220,10 @@ export const DesktopOS = (props: DesktopOSProps) => {
         onKeyDown={(e) => {
           onTileKeyDown(e, tile);
         }}
-        className={`flex flex-col items-center outline-none select-none ${entranceDone ? "" : "opacity-0"}`}
+        className={cn(
+          "flex flex-col items-center outline-none select-none",
+          entranceDone ? "" : "opacity-0",
+        )}
         style={{ touchAction: "manipulation" }}
       >
         {renderTileInner(tile, mobileTileSize)}
@@ -1263,9 +1312,10 @@ export const DesktopOS = (props: DesktopOSProps) => {
           onClick={() => {
             setGroupPanelOpen(true);
           }}
-          className={`rounded-[14px] border border-white/30 bg-white/15 p-[6px] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_4px_10px_rgba(0,0,0,0.35)] backdrop-blur-md ${
-            groupPanelOpen ? "ring-2 ring-white/40" : ""
-          }`}
+          className={cn(
+            "rounded-[14px] border border-white/30 bg-white/15 p-[6px] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_4px_10px_rgba(0,0,0,0.35)] backdrop-blur-md",
+            groupPanelOpen ? "ring-2 ring-white/40" : "",
+          )}
           style={{ height: MOBILE_ICON_BASE, width: MOBILE_ICON_BASE }}
         >
           <div className="grid h-full grid-cols-3 grid-rows-3 gap-[3px]">
@@ -1282,9 +1332,11 @@ export const DesktopOS = (props: DesktopOSProps) => {
 
   return (
     <main
+      data-slot="desktop-os"
+      className={cn("relative isolate h-full w-full overflow-hidden bg-[#1a1612]", className)}
+      style={{ fontFamily: "ui-sans-serif, system-ui, sans-serif", ...style }}
+      {...props}
       ref={sectionRef}
-      className="relative isolate h-full w-full overflow-hidden bg-[#1a1612]"
-      style={{ fontFamily: "ui-sans-serif, system-ui, sans-serif" }}
     >
       <style>{SCOPED_CSS}</style>
 

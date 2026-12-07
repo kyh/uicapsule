@@ -1,5 +1,5 @@
-import { useId, useRef } from "react";
-import type { KeyboardEvent, ReactNode } from "react";
+import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
+import type { ReactNode } from "react";
 
 export interface TabItem<T extends string> {
   value: T;
@@ -24,66 +24,44 @@ export const Tabs = <T extends string>({
   onValueChange,
   numbered,
   children,
-}: TabsProps<T>) => {
-  const id = useId();
-  const list = useRef<HTMLDivElement>(null);
+}: TabsProps<T>) => (
+  <TabsPrimitive.Root
+    data-slot="tabs"
+    onValueChange={(next) => {
+      const item = items.find((entry) => entry.value === next);
 
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const index = items.findIndex((item) => item.value === value);
-    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-
-    if (step === undefined) {
-      return;
-    }
-
-    event.preventDefault();
-    const next = items[(index + step + items.length) % items.length];
-
-    if (next) {
-      onValueChange(next.value);
-      list.current?.querySelector<HTMLElement>(`[data-value="${next.value}"]`)?.focus();
-    }
-  };
-
-  return (
-    <div>
-      <div
-        aria-label={label}
-        className={numbered === true ? "hx-ntabs" : "hx-tabs"}
-        onKeyDown={onKeyDown}
-        ref={list}
-        role="tablist"
-        tabIndex={-1}
-      >
-        {items.map((item, index) => (
-          <button
-            aria-controls={`${id}-panel`}
-            aria-selected={item.value === value}
-            className={numbered === true ? "hx-ntab" : "hx-tab"}
-            data-value={item.value}
-            id={`${id}-${item.value}`}
-            key={item.value}
-            onClick={() => {
-              onValueChange(item.value);
-            }}
-            role="tab"
-            tabIndex={item.value === value ? 0 : -1}
-            type="button"
-          >
-            {numbered === true ? (
-              <span className="hx-ntab-index">{String(index + 1).padStart(2, "0")}</span>
-            ) : null}
-            {item.label}
-            {item.count === undefined ? null : <span className="hx-tab-count">{item.count}</span>}
-          </button>
-        ))}
-      </div>
-      <div aria-labelledby={`${id}-${value}`} id={`${id}-panel`} role="tabpanel">
-        {children}
-      </div>
-    </div>
-  );
-};
+      if (item) {
+        onValueChange(item.value);
+      }
+    }}
+    value={value}
+  >
+    <TabsPrimitive.List
+      activateOnFocus
+      aria-label={label}
+      className={numbered === true ? "hx-ntabs" : "hx-tabs"}
+      data-slot="tabs-list"
+    >
+      {items.map((item, index) => (
+        <TabsPrimitive.Tab
+          className={numbered === true ? "hx-ntab" : "hx-tab"}
+          data-slot="tabs-trigger"
+          key={item.value}
+          value={item.value}
+        >
+          {numbered === true ? (
+            <span className="hx-ntab-index">{String(index + 1).padStart(2, "0")}</span>
+          ) : null}
+          {item.label}
+          {item.count === undefined ? null : <span className="hx-tab-count">{item.count}</span>}
+        </TabsPrimitive.Tab>
+      ))}
+    </TabsPrimitive.List>
+    <TabsPrimitive.Panel data-slot="tabs-content" value={value}>
+      {children}
+    </TabsPrimitive.Panel>
+  </TabsPrimitive.Root>
+);
 
 interface CrumbsProps {
   path: string[];

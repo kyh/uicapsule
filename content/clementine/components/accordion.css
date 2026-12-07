@@ -32,16 +32,16 @@
     rotate: 180deg;
   }
   & .cl-acc__panel {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows var(--dur-base) var(--ease-out);
-  }
-  & .cl-acc[data-open] .cl-acc__panel {
-    grid-template-rows: 1fr;
+    height: var(--collapsible-panel-height);
+    overflow: hidden;
+    transition: height var(--dur-base) var(--ease-out);
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      height: 0;
+    }
   }
   & .cl-acc__inner {
-    min-height: 0;
-    overflow: hidden;
     color: var(--fg-2);
     font-size: var(--text-sm);
     line-height: var(--leading-normal);

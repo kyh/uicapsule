@@ -1,6 +1,8 @@
 import { useRef } from "react";
+import type { ComponentProps } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
+import { cn } from "cn";
 
 const noop = () => null;
 
@@ -53,7 +55,10 @@ export const CardStack = ({
   smoothing = 0.8,
   autoplayInterval = 0,
   background = "#121212",
-}: CardStackProps) => {
+  className,
+  style,
+  ...props
+}: CardStackProps & Omit<ComponentProps<"section">, keyof CardStackProps>) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const cardKey = cards.map((card) => card.src).join("|");
 
@@ -209,8 +214,10 @@ export const CardStack = ({
 
   return (
     <section
-      className="effect h-screen overflow-hidden text-[#f1f1f1]"
-      style={{ backgroundColor: background, perspective: `${perspective}vw` }}
+      data-slot="card-stack"
+      className={cn("effect h-screen overflow-hidden text-[#f1f1f1]", className)}
+      style={{ backgroundColor: background, perspective: `${perspective}vw`, ...style }}
+      {...props}
     >
       <div className="root h-full [transform-style:preserve-3d]" ref={rootRef}>
         {cards.map((card) => (

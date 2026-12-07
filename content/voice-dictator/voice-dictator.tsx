@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { FC } from "react";
+import type { ComponentProps } from "react";
 import { motion } from "motion/react";
+import { cn } from "cn";
 
 const noop = () => null;
 
@@ -75,7 +76,7 @@ export interface VoiceDictatorProps {
   speechRate?: number;
 }
 
-export const VoiceDictator: FC<VoiceDictatorProps> = ({
+export const VoiceDictator = ({
   autoDictate = false,
   background = "#000000",
   ditherSize = 1,
@@ -89,7 +90,10 @@ export const VoiceDictator: FC<VoiceDictatorProps> = ({
   script = "",
   smoothing = 0.95,
   speechRate = 1,
-}) => {
+  className,
+  style,
+  ...props
+}: VoiceDictatorProps & Omit<ComponentProps<"div">, keyof VoiceDictatorProps>) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const animationFrameRef = useRef<number | null>(null);
@@ -507,8 +511,13 @@ export const VoiceDictator: FC<VoiceDictatorProps> = ({
 
   return (
     <div
-      className="relative flex h-dvh w-dvw flex-col items-center justify-center overflow-hidden text-white"
-      style={{ backgroundColor: background }}
+      data-slot="voice-dictator"
+      className={cn(
+        "relative flex h-dvh w-dvw flex-col items-center justify-center overflow-hidden text-white",
+        className,
+      )}
+      style={{ backgroundColor: background, ...style }}
+      {...props}
     >
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
 

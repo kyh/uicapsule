@@ -1,6 +1,8 @@
 "use client";
 
 import { memo, useEffect, useRef } from "react";
+import type { ComponentProps } from "react";
+import { cn } from "cn";
 
 const noop = () => null;
 
@@ -134,7 +136,10 @@ const BackgroundPixelStarsCanvas = ({
   shootingStarSpeed = 8,
   trailColor = "#b4f2ff",
   twinkleProbability = 0.7,
-}: BackgroundPixelStarsProps) => {
+  className,
+  ...props
+}: BackgroundPixelStarsProps &
+  Omit<ComponentProps<"canvas">, keyof BackgroundPixelStarsProps | "ref">) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -375,7 +380,14 @@ const BackgroundPixelStarsCanvas = ({
     twinkleProbability,
   ]);
 
-  return <canvas ref={canvasRef} className="pointer-events-none fixed inset-0" />;
+  return (
+    <canvas
+      data-slot="background-pixel-stars"
+      className={cn("pointer-events-none fixed inset-0", className)}
+      {...props}
+      ref={canvasRef}
+    />
+  );
 };
 
 export const BackgroundPixelStars = memo(BackgroundPixelStarsCanvas);

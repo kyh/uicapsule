@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ComponentProps } from "react";
+import { cn } from "cn";
 
 import "./snail-timer.css";
 
-interface Props {
+interface SnailTimerProps {
   started?: boolean;
   initialSeconds?: number;
   onTimeout?: () => void;
@@ -125,7 +126,10 @@ export const SnailTimer = ({
   fillColor = "#9A70EA",
   gaitDuration = 1,
   label = "seconds remaining",
-}: Props) => {
+  className,
+  style,
+  ...props
+}: SnailTimerProps & Omit<ComponentProps<"div">, keyof SnailTimerProps>) => {
   const [seconds, setSeconds] = useState(initialSeconds);
   const rootStyle: CSSVarProperties = { "--snail-gait-duration": `${gaitDuration}s` };
   const trackStyle: CSSVarProperties = { "--snail-move-duration": `${initialSeconds}s` };
@@ -151,10 +155,14 @@ export const SnailTimer = ({
 
   return (
     <div
-      className={`snail-timer pointer-events-none absolute right-0 bottom-5 left-0 overflow-hidden ${
-        started ? "" : "is-paused"
-      }`}
-      style={rootStyle}
+      data-slot="snail-timer"
+      className={cn(
+        "snail-timer pointer-events-none absolute right-0 bottom-5 left-0 overflow-hidden",
+        !started && "is-paused",
+        className,
+      )}
+      style={{ ...rootStyle, ...style }}
+      {...props}
     >
       <div className="snail-timer__track" style={trackStyle}>
         <div className="flex items-end">

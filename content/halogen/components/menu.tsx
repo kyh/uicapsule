@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
-import type { KeyboardEvent, ReactElement } from "react";
+import { Menu as MenuPrimitive } from "@base-ui/react/menu";
+import { Fragment, useState } from "react";
+import type { ReactElement } from "react";
 import type { LucideIcon } from "lucide-react";
 
 import { Icon } from "./icon";
 import { Kbd } from "./tag";
-import { Popover } from "./popover";
+import { placement } from "./popover";
+import type { TriggerProps } from "./popover";
 
 export interface MenuItem {
   id: string;
@@ -21,11 +23,7 @@ interface MenuProps {
   label: string;
   items: MenuItem[];
   onSelect: (id: string) => void;
-  renderTrigger: (props: {
-    "aria-expanded": boolean;
-    "aria-controls": string;
-    onClick: () => void;
-  }) => ReactElement;
+  renderTrigger: (props: TriggerProps) => ReactElement;
 }
 
 /** A menu button with arrow-key focus, Escape to close, and a ruled danger section. */
@@ -37,81 +35,54 @@ export const DropdownMenu = ({
   onSelect,
   renderTrigger,
 }: MenuProps) => {
-  const [active, setActive] = useState(0);
-  const [seen, setSeen] = useState(open);
-  const list = useRef<HTMLDivElement>(null);
-
-  if (seen !== open) {
-    setSeen(open);
-
-    if (open) {
-      setActive(0);
-    }
-  }
-
-  useEffect(() => {
-    if (open) {
-      list.current?.querySelectorAll<HTMLElement>("[role=menuitem]")[active]?.focus();
-    }
-  }, [active, open]);
-
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      setActive((index) => (index + 1) % items.length);
-    } else if (event.key === "ArrowUp") {
-      event.preventDefault();
-      setActive((index) => (index - 1 + items.length) % items.length);
-    } else if (event.key === "Tab") {
-      onOpenChange(false);
-    }
-  };
+  const [wrap, setWrap] = useState<HTMLDivElement | null>(null);
 
   return (
-    <Popover
-      bare
-      className="hx-menu"
-      label={label}
-      onOpenChange={onOpenChange}
-      open={open}
-      side="bottom-end"
-      renderTrigger={renderTrigger}
-    >
-      <div
-        aria-label={label}
-        className="hx-menu"
-        onKeyDown={onKeyDown}
-        ref={list}
-        role="menu"
-        tabIndex={-1}
-      >
-        {items.map((item, index) => (
-          <div key={item.id} role="none">
-            {item.separatorBefore === true ? <hr className="hx-menu-sep" /> : null}
-            <button
-              className="hx-menu-item"
-              data-active={index === active}
-              data-tone={item.tone}
-              onClick={() => {
-                onSelect(item.id);
-                onOpenChange(false);
-              }}
-              onPointerEnter={() => {
-                setActive(index);
-              }}
-              role="menuitem"
-              tabIndex={index === active ? 0 : -1}
-              type="button"
+    <MenuPrimitive.Root onOpenChange={onOpenChange} open={open}>
+      <div className="hx-anchor" data-slot="dropdown-menu" ref={setWrap}>
+        <MenuPrimitive.Trigger render={renderTrigger} />
+        {wrap ? (
+          <MenuPrimitive.Portal container={wrap}>
+            <MenuPrimitive.Positioner
+              {...placement("bottom-end")}
+              className="hx-positioner"
+              positionMethod="fixed"
+              sideOffset={4}
             >
-              {item.icon ? <Icon icon={item.icon} /> : null}
-              <span className="hx-grow">{item.label}</span>
-              {item.shortcut !== undefined && item.shortcut !== "" ? (
-                <Kbd>{item.shortcut}</Kbd>
-              ) : null}
-            </button>
-          </div>
-        ))}
+              <MenuPrimitive.Popup
+                aria-label={label}
+                className="hx-overlay hx-menu"
+                data-slot="dropdown-menu-content"
+              >
+                {items.map((item) => (
+                  <Fragment key={item.id}>
+                    {item.separatorBefore === true ? (
+                      <MenuPrimitive.Separator
+                        className="hx-menu-sep"
+                        data-slot="dropdown-menu-separator"
+                      />
+                    ) : null}
+                    <MenuPrimitive.Item
+                      className="hx-menu-item"
+                      data-slot="dropdown-menu-item"
+                      data-tone={item.tone}
+                      onClick={() => {
+                        onSelect(item.id);
+                      }}
+                    >
+                      {item.icon ? <Icon icon={item.icon} /> : null}
+                      <span className="hx-grow">{item.label}</span>
+                      {item.shortcut !== undefined && item.shortcut !== "" ? (
+                        <Kbd>{item.shortcut}</Kbd>
+                      ) : null}
+                    </MenuPrimitive.Item>
+                  </Fragment>
+                ))}
+              </MenuPrimitive.Popup>
+            </MenuPrimitive.Positioner>
+          </MenuPrimitive.Portal>
+        ) : null}
       </div>
-    </Popover>
+    </MenuPrimitive.Root>
   );
 };

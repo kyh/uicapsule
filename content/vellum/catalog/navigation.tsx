@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { Button } from "../components/button";
 import { Steps } from "../components/steps";
-import { Tabs, tabPanelProps } from "../components/tabs";
+import { Tabs } from "../components/tabs";
 import { Specimen } from "../chrome";
 
 const TABS = [
@@ -38,22 +38,21 @@ export const Navigation = () => {
   return (
     <>
       <Specimen name="Tabs" note="a pressed-ink pill slides under the chosen tab">
-        <div className="v-fill v-stack">
-          <Tabs
-            id="catalog-tabs"
-            label="Agent jobs"
-            onValueChange={setTab}
-            tabs={TABS}
-            value={tab}
-          />
-          <ul className="v-stack-sm" {...tabPanelProps("catalog-tabs", tab)}>
+        <Tabs
+          className="v-fill v-stack"
+          label="Agent jobs"
+          onValueChange={setTab}
+          tabs={TABS}
+          value={tab}
+        >
+          <ul className="v-stack-sm">
             {LISTS[tab].map((item) => (
               <li className="v-body-sm" key={item}>
                 {item}
               </li>
             ))}
           </ul>
-        </div>
+        </Tabs>
       </Specimen>
       <Specimen name="Steps" note="done, current, next">
         <div className="v-fill v-stack">

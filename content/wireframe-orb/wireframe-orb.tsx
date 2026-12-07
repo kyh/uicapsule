@@ -1,10 +1,12 @@
 "use client";
 
 import { useRef, useMemo, useEffect } from "react";
+import type { ComponentProps } from "react";
 import { Canvas, extend, useFrame } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import * as THREE from "three";
+import { cn } from "cn";
 
 const ThreeLine = extend(THREE.Line);
 
@@ -301,15 +303,19 @@ const WireframeScene = ({ config }: { config: Required<WireframeOrbConfig> }) =>
  */
 export const WireframeOrb = ({
   config: configOverrides,
-  className = "",
-}: {
-  config?: WireframeOrbConfig;
-  className?: string;
-}) => {
+  className,
+  style,
+  ...props
+}: { config?: WireframeOrbConfig } & Omit<ComponentProps<"div">, "config">) => {
   const config = { ...defaults, ...configOverrides };
 
   return (
-    <div className={`w-full h-full ${className}`} style={{ background: config.background }}>
+    <div
+      data-slot="wireframe-orb"
+      className={cn("w-full h-full", className)}
+      style={{ background: config.background, ...style }}
+      {...props}
+    >
       <Canvas camera={{ fov: 45, position: [0, 0, 12] }} gl={{ alpha: false, antialias: true }}>
         <color attach="background" args={[config.background]} />
         <WireframeScene config={config} />

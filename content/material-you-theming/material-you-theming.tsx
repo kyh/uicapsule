@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { ComponentProps } from "react";
 import {
   Bluetooth,
   Flashlight,
@@ -96,7 +97,9 @@ export const MaterialYouTheming = ({
   trackArtist = "Solenne",
   trackTitle = "Night Drive",
   wallpapers = WALLPAPERS,
-}: MaterialYouThemingProps) => {
+  className,
+  ...props
+}: MaterialYouThemingProps & Omit<ComponentProps<"div">, keyof MaterialYouThemingProps>) => {
   const [activeId, setActiveId] = useState(wallpapers[0]?.id ?? "");
 
   const active =
@@ -108,7 +111,7 @@ export const MaterialYouTheming = ({
   const themeTransition = `background-color ${duration}s ease, color ${duration}s ease, border-color ${duration}s ease`;
 
   return (
-    <PhoneFrame tone={frameTone}>
+    <PhoneFrame tone={frameTone} data-slot="material-you-theming" className={className} {...props}>
       <div
         className="absolute inset-0 flex flex-col"
         style={{ backgroundColor: palette.surface, transition: themeTransition }}

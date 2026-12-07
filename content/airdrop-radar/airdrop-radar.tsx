@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { ComponentProps } from "react";
 import { Check, Wifi } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { cn } from "cn";
 
 import { PhoneFrame } from "./phone-frame";
 import type { ClayTone } from "./phone-frame";
@@ -105,7 +107,9 @@ export const AirdropRadar = ({
   hint = "Tap someone to send",
   tone = "slate",
   screenColor = "#08101d",
-}: AirdropRadarProps) => {
+  className,
+  ...props
+}: AirdropRadarProps & Omit<ComponentProps<"div">, keyof AirdropRadarProps>) => {
   const [send, setSend] = useState<SendState>(null);
   const people = PEOPLE.slice(0, Math.max(1, Math.min(PEOPLE.length, Math.round(peopleCount))));
   const rings = Array.from({ length: Math.max(1, Math.round(ringCount)) }, (_, ring) => ring);
@@ -141,7 +145,13 @@ export const AirdropRadar = ({
   );
 
   return (
-    <PhoneFrame tone={tone} className="bg-[#08101d]">
+    <PhoneFrame
+      tone={tone}
+      screenClassName="bg-[#08101d]"
+      data-slot="airdrop-radar"
+      className={className}
+      {...props}
+    >
       <div aria-hidden className="absolute inset-0" style={{ backgroundColor: screenColor }} />
       <div className="absolute bottom-28 left-1/2 -translate-x-1/2">
         {rings.map((ring) => (
@@ -228,7 +238,10 @@ export const AirdropRadar = ({
                     </AnimatePresence>
                   </svg>
                   <span
-                    className={`grid size-[52px] place-items-center rounded-full bg-gradient-to-b text-[15px] font-semibold text-white ${person.gradient}`}
+                    className={cn(
+                      "grid size-[52px] place-items-center rounded-full bg-gradient-to-b text-[15px] font-semibold text-white",
+                      person.gradient,
+                    )}
                   >
                     {state === "sent" ? (
                       <motion.span

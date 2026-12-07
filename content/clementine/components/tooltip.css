@@ -1,9 +1,9 @@
 .ds-clementine {
-  & .cl-tooltip {
-    position: absolute;
-    bottom: calc(100% + 8px);
-    left: 50%;
+  & .cl-positioner {
     z-index: var(--z-popover);
+  }
+  & .cl-tooltip {
+    position: relative;
     width: max-content;
     max-width: 240px;
     padding: 8px 12px;
@@ -12,7 +12,7 @@
     line-height: var(--leading-snug);
     background: var(--ink);
     border-radius: var(--radius-md);
-    translate: -50% 2px;
+    translate: 0 2px;
     opacity: 0;
     pointer-events: none;
     transition:
@@ -20,7 +20,7 @@
       translate var(--dur-fast) var(--ease-in);
 
     &[data-open] {
-      translate: -50% 0;
+      translate: 0 0;
       opacity: 1;
       transition:
         opacity var(--dur-fast) var(--ease-out),

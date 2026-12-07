@@ -3,6 +3,7 @@
 import type { CSSProperties, RefObject } from "react";
 import { Check, ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
+import { cn } from "cn";
 
 import type { Look } from "./lookbook-data";
 import { LookFigure } from "./look-figure";
@@ -167,7 +168,7 @@ export const DetailPanel = ({ look, containerW, containerH, ref }: DetailPanelPr
         />
 
         <div
-          className={`relative z-10 overflow-y-auto ${NO_SCROLLBAR} ${narrow ? "h-full" : ""}`}
+          className={cn("relative z-10 overflow-y-auto", NO_SCROLLBAR, narrow ? "h-full" : "")}
           style={{ maxHeight: narrow ? undefined : maxCardHeight }}
         >
           <div
@@ -178,9 +179,10 @@ export const DetailPanel = ({ look, containerW, containerH, ref }: DetailPanelPr
             {orderedItems.map((item, i) => (
               <div
                 key={item.id}
-                className={`absolute inset-0 transition-opacity duration-[450ms] ease-out ${
-                  i === activeIdx ? "opacity-100" : "opacity-0"
-                }`}
+                className={cn(
+                  "absolute inset-0 transition-opacity duration-[450ms] ease-out",
+                  i === activeIdx ? "opacity-100" : "opacity-0",
+                )}
               >
                 <LookFigure
                   look={look}
@@ -265,9 +267,10 @@ export const DetailPanel = ({ look, containerW, containerH, ref }: DetailPanelPr
                         <LookFigure
                           look={look}
                           crop={item.slot}
-                          className={`size-full transition-transform duration-500 ${
-                            isActive ? "scale-100" : "scale-[1.06] group-hover/thumb:scale-100"
-                          }`}
+                          className={cn(
+                            "size-full transition-transform duration-500",
+                            isActive ? "scale-100" : "scale-[1.06] group-hover/thumb:scale-100",
+                          )}
                         />
                       </button>
                       <button
@@ -278,11 +281,12 @@ export const DetailPanel = ({ look, containerW, containerH, ref }: DetailPanelPr
                         }}
                         aria-label={inBag ? `Remove ${item.name}` : `Add ${item.name}`}
                         aria-pressed={inBag}
-                        className={`absolute top-1 right-1 z-10 grid size-4 place-items-center rounded-full transition-all ${
+                        className={cn(
+                          "absolute top-1 right-1 z-10 grid size-4 place-items-center rounded-full transition-all",
                           inBag
                             ? "bg-foreground text-background hover:bg-foreground/85 opacity-100"
-                            : "bg-background/85 text-foreground border-foreground/15 hover:bg-foreground hover:text-background hover:border-foreground border opacity-0 group-hover/thumb:opacity-100"
-                        }`}
+                            : "bg-background/85 text-foreground border-foreground/15 hover:bg-foreground hover:text-background hover:border-foreground border opacity-0 group-hover/thumb:opacity-100",
+                        )}
                       >
                         {inBag ? <Check className="size-2.5" /> : <Plus className="size-2.5" />}
                       </button>
@@ -317,11 +321,12 @@ export const DetailPanel = ({ look, containerW, containerH, ref }: DetailPanelPr
                 toggle(activeItem.id);
               }}
               aria-pressed={isActiveAdded}
-              className={`group/add w-full rounded-full border py-2.5 text-[10.5px] tracking-[0.22em] uppercase transition-all ${
+              className={cn(
+                "group/add w-full rounded-full border py-2.5 text-[10.5px] tracking-[0.22em] uppercase transition-all",
                 isActiveAdded
                   ? "border-foreground bg-foreground/[0.06] hover:bg-foreground/[0.12]"
-                  : "border-foreground/20 hover:border-foreground/45 hover:bg-foreground/[0.04]"
-              }`}
+                  : "border-foreground/20 hover:border-foreground/45 hover:bg-foreground/[0.04]",
+              )}
             >
               {isActiveAdded ? (
                 <span className="flex items-center justify-center gap-2">

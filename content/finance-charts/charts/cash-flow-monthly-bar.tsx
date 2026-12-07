@@ -4,6 +4,7 @@ import { barY, defineChart, dot } from "@tanstack/charts";
 import { Chart } from "@tanstack/charts/react/core";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { useMemo } from "react";
+import { cn } from "cn";
 
 import { compact, MONTHS, rng } from "../lib/data";
 import {
@@ -225,7 +226,10 @@ export const CashFlowMonthlyBar = () => {
             {[pair[1], pair[0]].map((v, k) => (
               <p
                 key={SIDES[1 - k]}
-                className={`flex items-center gap-2 ${k === 1 ? "mt-1.5 border-t border-[#dbe7fb] pt-1.5" : ""}`}
+                className={cn(
+                  "flex items-center gap-2",
+                  k === 1 ? "mt-1.5 border-t border-[#dbe7fb] pt-1.5" : "",
+                )}
               >
                 <span
                   className="h-4 w-1.5 rounded-full"

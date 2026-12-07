@@ -817,11 +817,11 @@
   position: relative;
   display: inline-flex;
 }
-.ds-vellum .v-pop {
-  position: absolute;
+.ds-vellum .v-positioner {
   z-index: 50;
-  top: calc(100% + 6px);
-  left: 0;
+}
+.ds-vellum .v-pop {
+  position: relative;
   min-width: 192px;
   padding: 4px;
   visibility: hidden;
@@ -832,13 +832,7 @@
     translate var(--dur-state) var(--ease-in),
     visibility 0s linear var(--dur-state);
 }
-.ds-vellum .v-pop[data-align="end"] {
-  left: auto;
-  right: 0;
-}
 .ds-vellum .v-pop[data-side="top"] {
-  top: auto;
-  bottom: calc(100% + 6px);
   translate: 0 var(--overlay-shift);
 }
 .ds-vellum .v-pop[data-open] {
@@ -865,7 +859,8 @@
   transition: background-color var(--dur-state) var(--ease-out);
 }
 .ds-vellum .v-menu-item:focus,
-.ds-vellum .v-menu-item[data-active] {
+.ds-vellum .v-menu-item[data-active],
+.ds-vellum .v-menu-item[data-highlighted] {
   background: var(--hover);
 }
 .ds-vellum .v-menu-item:focus-visible {
@@ -900,10 +895,7 @@
 }
 
 .ds-vellum .v-tooltip {
-  position: absolute;
-  z-index: 50;
-  bottom: calc(100% + 6px);
-  left: 50%;
+  position: relative;
   max-width: 256px;
   width: max-content;
   padding: 4px 8px;
@@ -914,7 +906,7 @@
   pointer-events: none;
   visibility: hidden;
   opacity: 0;
-  translate: -50% var(--overlay-shift);
+  translate: 0 var(--overlay-shift);
   transition:
     opacity var(--dur-state) var(--ease-in),
     translate var(--dur-state) var(--ease-in),
@@ -923,7 +915,7 @@
 .ds-vellum .v-tooltip[data-open] {
   visibility: visible;
   opacity: 1;
-  translate: -50% 0;
+  translate: 0 0;
   transition:
     opacity var(--dur-overlay) var(--ease-out),
     translate var(--dur-overlay) var(--ease-out),
@@ -935,13 +927,13 @@
 }
 
 /* Dialog: a shell over the scrim, settling from 0.97 */
+.ds-vellum .v-portal {
+  display: contents;
+}
 .ds-vellum .v-scrim {
   position: fixed;
   inset: 0;
   z-index: 60;
-  display: grid;
-  place-items: center;
-  padding: 16px;
   background: var(--scrim);
   visibility: hidden;
   opacity: 0;
@@ -956,13 +948,27 @@
     opacity var(--dur-overlay) var(--ease-out),
     visibility 0s;
 }
+.ds-vellum .v-dialog-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  visibility: hidden;
+  transition: visibility 0s linear var(--dur-state);
+}
+.ds-vellum .v-dialog-viewport[data-open] {
+  visibility: visible;
+  transition: visibility 0s;
+}
 .ds-vellum .v-dialog {
   width: min(400px, 100%);
   scale: var(--scale-overlay);
   transition: scale var(--dur-state) var(--ease-in);
   box-shadow: 0 0 0 var(--line-width) var(--line);
 }
-.ds-vellum .v-scrim[data-open] .v-dialog {
+.ds-vellum .v-dialog[data-open] {
   scale: 1;
   transition: scale var(--dur-overlay) var(--ease-out);
 }
@@ -1244,6 +1250,8 @@
   position: absolute;
   top: 0;
   left: 0;
+  width: var(--active-tab-width);
+  translate: var(--active-tab-left) 0;
   height: var(--control-sm);
   border-radius: var(--radius-pill);
   background: var(--pressed);
@@ -1750,7 +1758,7 @@
   padding: 12px;
 }
 .ds-vellum .v-pop[data-list] {
-  min-width: max(100%, 160px);
+  min-width: max(var(--anchor-width), 160px);
 }
 .ds-vellum .v-rule-row {
   flex-wrap: wrap;

@@ -1,20 +1,27 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import type { CSSProperties, ReactElement, ReactNode } from "react";
+import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
+import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
+import { useState } from "react";
+import type { ComponentProps, ReactElement, ReactNode } from "react";
 
-const noop = () => null;
+import { cx } from "../lib/cx";
+
+export type TriggerProps = Omit<ComponentProps<"button">, "type">;
+
+export type OverlaySide = "bottom" | "bottom-end" | "top";
+
+export const placement = (side: OverlaySide) =>
+  ({
+    align: side === "bottom-end" ? "end" : "start",
+    side: side === "top" ? "top" : "bottom",
+  }) as const;
 
 interface PopoverProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  renderTrigger: (props: {
-    "aria-expanded": boolean;
-    "aria-controls": string;
-    onClick: () => void;
-  }) => ReactElement;
-  side?: "bottom" | "bottom-end" | "top";
+  renderTrigger: (props: TriggerProps) => ReactElement;
+  side?: OverlaySide;
   label: string;
   className?: string;
-  bare?: boolean;
   children: ReactNode;
 }
 
@@ -26,156 +33,62 @@ export const Popover = ({
   side = "bottom",
   label,
   className,
-  bare,
   children,
 }: PopoverProps) => {
-  const id = useId();
-  const root = useRef<HTMLDivElement>(null);
-  const panel = useRef<HTMLElement | null>(null);
-  const [place, setPlace] = useState<CSSProperties>({});
-
-  useLayoutEffect(() => {
-    if (!open) {
-      return noop;
-    }
-
-    const measure = () => {
-      const box = root.current?.getBoundingClientRect();
-
-      if (!box) {
-        return;
-      }
-
-      const width = panel.current?.offsetWidth ?? 288;
-      const height = panel.current?.offsetHeight ?? 0;
-      const room = document.documentElement.clientWidth;
-      const wanted = side === "bottom-end" ? box.right - width : box.left;
-      const left = Math.max(8, Math.min(wanted, room - width - 8));
-      const base = { left, position: "fixed" as const };
-      const fitsBelow = box.bottom + 4 + height <= window.innerHeight - 8;
-      const fitsAbove = box.top - 4 - height >= 8;
-      const above = side === "top" ? fitsAbove || !fitsBelow : !fitsBelow && fitsAbove;
-
-      if (above) {
-        setPlace({ ...base, bottom: window.innerHeight - box.top + 4, top: "auto" });
-      } else {
-        setPlace({ ...base, top: box.bottom + 4 });
-      }
-    };
-
-    measure();
-    window.addEventListener("scroll", measure, true);
-    window.addEventListener("resize", measure);
-
-    return () => {
-      window.removeEventListener("scroll", measure, true);
-      window.removeEventListener("resize", measure);
-    };
-  }, [open, side]);
-
-  useEffect(() => {
-    if (!open) {
-      return noop;
-    }
-
-    const onPointer = (event: PointerEvent) => {
-      if (event.target instanceof Node && root.current?.contains(event.target) !== true) {
-        onOpenChange(false);
-      }
-    };
-
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onOpenChange(false);
-        root.current?.querySelector<HTMLElement>("[aria-expanded]")?.focus();
-      }
-    };
-
-    document.addEventListener("pointerdown", onPointer);
-    document.addEventListener("keydown", onKey);
-
-    return () => {
-      document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open, onOpenChange]);
+  const [wrap, setWrap] = useState<HTMLDivElement | null>(null);
 
   return (
-    <div className="hx-anchor" ref={root}>
-      {renderTrigger({
-        "aria-controls": id,
-        "aria-expanded": open,
-        onClick: () => {
-          onOpenChange(!open);
-        },
-      })}
-      {open && bare === true ? (
-        <div
-          className={`hx-overlay ${className ?? "hx-popover"}`}
-          id={id}
-          ref={(node) => {
-            panel.current = node;
-          }}
-          style={place}
-        >
-          {children}
-        </div>
-      ) : null}
-      {open && bare !== true ? (
-        <dialog
-          aria-label={label}
-          className={`hx-overlay ${className ?? "hx-popover"}`}
-          id={id}
-          open
-          ref={(node) => {
-            panel.current = node;
-          }}
-          style={place}
-        >
-          {children}
-        </dialog>
-      ) : null}
-    </div>
+    <PopoverPrimitive.Root onOpenChange={onOpenChange} open={open}>
+      <div className="hx-anchor" data-slot="popover" ref={setWrap}>
+        <PopoverPrimitive.Trigger render={renderTrigger} />
+        {wrap ? (
+          <PopoverPrimitive.Portal container={wrap}>
+            <PopoverPrimitive.Positioner
+              {...placement(side)}
+              className="hx-positioner"
+              positionMethod="fixed"
+              sideOffset={4}
+            >
+              <PopoverPrimitive.Popup
+                aria-label={label}
+                className={cx("hx-overlay", className ?? "hx-popover")}
+                data-slot="popover-content"
+                initialFocus={false}
+              >
+                {children}
+              </PopoverPrimitive.Popup>
+            </PopoverPrimitive.Positioner>
+          </PopoverPrimitive.Portal>
+        ) : null}
+      </div>
+    </PopoverPrimitive.Root>
   );
 };
 
-/** Names a glyph-only control on hover and focus, linked with aria-describedby. */
+/** Names a glyph-only control on hover and focus. */
 export const Tooltip = ({
   label,
   renderTrigger,
 }: {
   label: string;
-  renderTrigger: (props: { "aria-describedby": string }) => ReactElement;
+  renderTrigger: (props: TriggerProps) => ReactElement;
 }) => {
-  const [shown, setShown] = useState(false);
-  const id = useId();
+  const [wrap, setWrap] = useState<HTMLSpanElement | null>(null);
 
   return (
-    <span
-      className="hx-anchor"
-      onBlur={() => {
-        setShown(false);
-      }}
-      onFocus={() => {
-        setShown(true);
-      }}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") {
-          setShown(false);
-        }
-      }}
-      onPointerEnter={() => {
-        setShown(true);
-      }}
-      onPointerLeave={() => {
-        setShown(false);
-      }}
-      role="presentation"
-    >
-      {renderTrigger({ "aria-describedby": id })}
-      <span className="hx-tooltip" hidden={!shown} id={id} role="tooltip">
-        {label}
+    <TooltipPrimitive.Root>
+      <span className="hx-anchor" data-slot="tooltip" ref={setWrap}>
+        <TooltipPrimitive.Trigger closeDelay={0} delay={0} render={renderTrigger} />
+        {wrap ? (
+          <TooltipPrimitive.Portal container={wrap}>
+            <TooltipPrimitive.Positioner className="hx-positioner" side="top" sideOffset={8}>
+              <TooltipPrimitive.Popup className="hx-tooltip" data-slot="tooltip-content">
+                {label}
+              </TooltipPrimitive.Popup>
+            </TooltipPrimitive.Positioner>
+          </TooltipPrimitive.Portal>
+        ) : null}
       </span>
-    </span>
+    </TooltipPrimitive.Root>
   );
 };

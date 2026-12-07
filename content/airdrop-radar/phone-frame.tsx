@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import type { ComponentProps } from "react";
+import { cn } from "cn";
 
 export const SCREEN_WIDTH = 330;
 export const SCREEN_HEIGHT = 716;
@@ -36,7 +37,7 @@ const shellShadow = (rim: string) =>
 const Nub = ({ className, clay }: { className: string; clay: Clay }) => (
   <span
     aria-hidden="true"
-    className={`absolute w-[9px] rounded-full ${className}`}
+    className={cn("absolute w-[9px] rounded-full", className)}
     style={{
       background: clay.base,
       boxShadow: `inset 2px 2px 2px rgb(255 255 255 / 0.14), inset -2px -2px 3px rgb(${clay.rim} / 0.7), 0 2px 4px rgb(0 0 0 / 0.5)`,
@@ -44,10 +45,9 @@ const Nub = ({ className, clay }: { className: string; clay: Clay }) => (
   />
 );
 
-interface PhoneFrameProps {
-  children: ReactNode;
+interface PhoneFrameProps extends ComponentProps<"div"> {
   /** Classes for the screen: background, text color, pointer handling. */
-  className?: string;
+  screenClassName?: string;
   /** Hide the Dynamic Island when the screen draws its own status area. */
   island?: boolean;
   tone?: ClayTone;
@@ -56,25 +56,35 @@ interface PhoneFrameProps {
 export const PhoneFrame = ({
   children,
   className,
+  screenClassName,
   island = true,
   tone = "graphite",
+  style,
+  ...props
 }: PhoneFrameProps) => {
   const clay = TONES[tone];
 
   return (
     <div
-      className="relative shrink-0 rounded-[66px] p-[16px]"
+      data-slot="phone-frame"
+      className={cn("relative shrink-0 rounded-[66px] p-[16px]", className)}
       style={{
         background: `linear-gradient(165deg, ${clay.light} 0%, ${clay.base} 48%, ${clay.deep} 100%)`,
         boxShadow: shellShadow(clay.rim),
+        ...style,
       }}
+      {...props}
     >
       <Nub clay={clay} className="top-[132px] -left-[6px] h-[36px]" />
       <Nub clay={clay} className="top-[188px] -left-[6px] h-[62px]" />
       <Nub clay={clay} className="top-[262px] -left-[6px] h-[62px]" />
       <Nub clay={clay} className="top-[206px] -right-[6px] h-[92px]" />
       <div
-        className={`relative isolate overflow-hidden rounded-[50px] select-none ${className ?? "bg-black"}`}
+        data-slot="phone-frame-screen"
+        className={cn(
+          "relative isolate overflow-hidden rounded-[50px] select-none",
+          screenClassName ?? "bg-black",
+        )}
         style={{
           boxShadow: `0 0 0 2px rgb(${clay.rim} / 0.9), 0 -2px 3px rgb(${clay.rim} / 0.8), 0 3px 4px rgb(255 255 255 / 0.12)`,
           height: SCREEN_HEIGHT,

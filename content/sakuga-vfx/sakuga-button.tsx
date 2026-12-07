@@ -1,6 +1,7 @@
 "use client";
 
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
+import { cva } from "class-variance-authority";
 import { cn } from "cn";
 import { useLayoutEffect, useRef } from "react";
 
@@ -43,13 +44,21 @@ const CLOUDS = [
   [1, 1],
 ] as const;
 
-const BUTTON =
+const SAKUGA_BUTTON =
   "relative cursor-pointer touch-manipulation rounded-(--sk-r) bg-(--sk-card) px-[30px] py-[14px] text-[19px] leading-[1.1] font-extrabold tracking-[-0.01em] text-(--sk-ink) italic will-change-transform select-none focus-visible:outline-[2.5px] focus-visible:outline-offset-[3px] focus-visible:outline-(--sk-acc) data-disabled:cursor-not-allowed data-disabled:opacity-45 data-inv:bg-(--sk-ink) data-inv:text-(--sk-card) data-inv:shadow-none!";
 
-const PRIMARY = "border-[length:var(--sk-bw)] border-(--sk-btn-line) shadow-(--sk-btn-sh)";
-
-const SECONDARY =
-  "border-[length:var(--sk-bw)] border-(--sk-alt-line) align-middle shadow-(--sk-alt-sh)";
+const sakugaButtonVariants = cva(SAKUGA_BUTTON, {
+  defaultVariants: {
+    variant: "primary",
+  },
+  variants: {
+    variant: {
+      primary: "border-[length:var(--sk-bw)] border-(--sk-btn-line) shadow-(--sk-btn-sh)",
+      secondary:
+        "border-[length:var(--sk-bw)] border-(--sk-alt-line) align-middle shadow-(--sk-alt-sh)",
+    },
+  },
+});
 
 const SakugaButton = ({
   variant = "primary",
@@ -191,7 +200,7 @@ const SakugaButton = ({
     <ButtonPrimitive
       data-slot="sakuga-button"
       data-variant={variant}
-      className={cn(BUTTON, FONT_DISPLAY, primary ? PRIMARY : SECONDARY, className)}
+      className={cn(sakugaButtonVariants({ variant }), FONT_DISPLAY, className)}
       {...props}
       ref={setEl}
       onPointerDown={(e) => {
