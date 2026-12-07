@@ -1,4 +1,5 @@
 import { arcAnimations } from "./families/arc-rings";
+import { cubeAnimations } from "./families/cube";
 import { barAnimations, waveAnimations } from "./families/bars";
 import { globeAnimations } from "./families/globe";
 import { circleAnimations, squareAnimations } from "./families/grid";
@@ -69,6 +70,13 @@ export const loaderFamilies = [
     dimension: "2.5D",
     id: "globe",
     name: "Globe",
+  },
+  {
+    animations: toStates(cubeAnimations),
+    description: "A puzzle cube turning its layers",
+    dimension: "2.5D",
+    id: "cube",
+    name: "Cube",
   },
   {
     animations: toStates(squareAnimations),

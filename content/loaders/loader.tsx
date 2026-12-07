@@ -7,6 +7,7 @@ import { cn } from "cn";
 
 import { createArcRings } from "./families/arc-rings";
 import { createBarRing, createWaveBars } from "./families/bars";
+import { createCube } from "./families/cube";
 import { createGlobe } from "./families/globe";
 import { createGrid } from "./families/grid";
 import { createNoiseRings } from "./families/noise-rings";
@@ -66,6 +67,10 @@ const createRenderer = (family: LoaderFamilyId, options: RendererOptions) => {
   switch (family) {
     case "globe": {
       return createGlobe();
+    }
+
+    case "cube": {
+      return createCube();
     }
 
     case "square": {
