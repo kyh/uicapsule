@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { McpServer, createMcpHandler } from "@modelcontextprotocol/server";
+import { McpRegistrar } from "@orpc/mcp";
+import { z } from "zod";
 
 import { accountTools, callsAccountTool } from "./account-tools.ts";
 
@@ -47,4 +50,52 @@ test("everything else stays anonymous", async () => {
     ),
     false,
   );
+});
+
+const listed = z.object({
+  result: z.object({ tools: z.array(z.object({ annotations: z.unknown(), name: z.string() })) }),
+});
+
+const statedHints = z.object({
+  destructiveHint: z.boolean(),
+  openWorldHint: z.boolean(),
+  readOnlyHint: z.boolean(),
+});
+
+const listTools = async () => {
+  const registrar = new McpRegistrar(accountTools(null));
+
+  const handler = createMcpHandler(async () => {
+    const server = new McpServer({ name: "test", version: "1.0.0" });
+
+    await registrar.register(server);
+
+    return server;
+  });
+
+  const response = await handler.fetch(
+    new Request("https://uicapsule.test/mcp", {
+      body: JSON.stringify({ id: 1, jsonrpc: "2.0", method: "tools/list" }),
+      headers: {
+        accept: "application/json, text/event-stream",
+        "content-type": "application/json",
+      },
+      method: "POST",
+    }),
+  );
+
+  const body = await response.text();
+  const data = body.split("\n").find((line) => line.startsWith("data:")) ?? "";
+
+  return listed.parse(JSON.parse(data.slice("data:".length))).result.tools;
+};
+
+test("every account tool states whether it reads, destroys and reaches outside", async () => {
+  const tools = await listTools();
+
+  assert.equal(tools.length, Object.keys(accountTools(null)).length);
+
+  for (const { annotations, name } of tools) {
+    assert.equal(statedHints.safeParse(annotations).success, true, `${name} leaves a hint unset`);
+  }
 });

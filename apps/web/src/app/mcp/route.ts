@@ -25,6 +25,7 @@ import {
   galleryToolMeta,
 } from "#/lib/agent/mcp-app.ts";
 import { componentDetail, searchCatalog, serverInstructions } from "#/lib/agent/mcp-catalog.ts";
+import { reads } from "#/lib/agent/mcp-annotations.ts";
 import { refuseUnknownArguments } from "#/lib/agent/mcp-arguments.ts";
 import { fixedLists } from "#/lib/agent/mcp-capabilities.ts";
 import { guideErrors, toolError } from "#/lib/agent/mcp-guidance.ts";
@@ -48,7 +49,7 @@ const tagSlugs = [...contentElements, ...contentStyles].map((filter) => filter.s
 const slugList = (filters: { slug: string }[]) => filters.map((filter) => filter.slug).join(", ");
 
 const readCatalog = (title: string) => ({
-  annotations: { destructiveHint: false, openWorldHint: false, readOnlyHint: true, title },
+  annotations: { ...reads, title },
   title,
 });
 

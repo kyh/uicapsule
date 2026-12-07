@@ -316,7 +316,10 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   `@orpc/mcp`'s `McpRegistrar` on a fresh `McpServer` per request (`createMcpHandler` from
   `@modelcontextprotocol/server`). They stay out of `@repo/contract`: no client calls them
   over RPC. A tool's name is its router key, its title and hints are `mcp.tool` meta, a
-  thrown `ORPCError` is a tool error. Ranking and payload shapes live in
+  thrown `ORPCError` is a tool error. Every tool states `readOnlyHint`, `destructiveHint` and
+  `openWorldHint`, from `reads` / `writes` / `destroys` in `lib/agent/mcp-annotations.ts`: the
+  directories' scans flag a tool that leaves one to MCP's default
+  ([OpenAI: annotations](https://developers.openai.com/apps-sdk/reference)). Ranking and payload shapes live in
   `lib/agent/mcp-catalog.ts`; the route only wires them to `content-data`. The server declares
   `listChanged: false` for tools and resources (`lib/agent/mcp-capabilities.ts`): nothing changes
   within a deploy, and at the SDK's default every `subscriptions/listen` stream is held open

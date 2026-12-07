@@ -19,16 +19,15 @@ import {
 import type { Publisher } from "@repo/service/component/component-publish";
 import { z } from "zod";
 
+import { destroys, reads, writes } from "#/lib/agent/mcp-annotations.ts";
 import { SIGN_IN_NOTE, bundleRules, uploadCommand } from "#/lib/agent/mcp-publish.ts";
-
-const writes = { annotations: { destructiveHint: false, openWorldHint: false } };
 
 /** The publishing tools, for the account `account` returns (it throws when nobody is signed in). */
 export const publishTools = (account: () => Publisher) => ({
   get_upload_urls: os
     .meta(
       mcp.tool({
-        ...writes,
+        annotations: writes,
         description: `${SIGN_IN_NOTE} Get a signed upload URL, and the curl command that uses it, for each file of a build. Run every command from the directory the bundle was written to. URLs last 15 minutes; files already uploaded to this build are left out.`,
         title: "Get upload URLs",
       }),
@@ -50,7 +49,7 @@ export const publishTools = (account: () => Publisher) => ({
   list_my_components: os
     .meta(
       mcp.tool({
-        annotations: { destructiveHint: false, openWorldHint: false, readOnlyHint: true },
+        annotations: reads,
         description: `${SIGN_IN_NOTE} List this account's content components, newest first, with each one's visibility and preview URL (a private one's URL carries its key).`,
         title: "List my components",
       }),
@@ -60,7 +59,7 @@ export const publishTools = (account: () => Publisher) => ({
   publish_component: os
     .meta(
       mcp.tool({
-        annotations: { destructiveHint: true, idempotentHint: true, openWorldHint: false },
+        annotations: { ...destroys, idempotentHint: true },
         description: `${SIGN_IN_NOTE} Make an uploaded build the live version of the slug, creating the component, private, on its first publish. It replaces the slug's previous build, which stays stored but no longer shows. Pass the reference id when you built it from one of the user's references.`,
         title: "Publish component",
       }),
@@ -81,7 +80,7 @@ export const publishTools = (account: () => Publisher) => ({
   start_publish: os
     .meta(
       mcp.tool({
-        ...writes,
+        annotations: writes,
         description: `${SIGN_IN_NOTE} Start publishing a component under a slug: reserves a build and returns its id, the assetBase URL its files will live under, and the rules and an esbuild command for bundling it.`,
         title: "Start publish",
       }),
@@ -113,7 +112,7 @@ export const publishTools = (account: () => Publisher) => ({
   unpublish_component: os
     .meta(
       mcp.tool({
-        annotations: { destructiveHint: true, idempotentHint: false, openWorldHint: false },
+        annotations: { ...destroys, idempotentHint: false },
         description: `${SIGN_IN_NOTE} Take a published component down and delete every build of it. Its preview URL stops working and the slug is free to publish again. Only when the user asks to remove it.`,
         title: "Unpublish component",
       }),
@@ -124,7 +123,7 @@ export const publishTools = (account: () => Publisher) => ({
   set_component_visibility: os
     .meta(
       mcp.tool({
-        ...writes,
+        annotations: writes,
         description: `${SIGN_IN_NOTE} Make a component public, listed on the user's profile, or private, reachable only by its keyed preview link. Only when the user asks.`,
         title: "Set component visibility",
       }),

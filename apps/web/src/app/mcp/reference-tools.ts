@@ -21,6 +21,7 @@ import {
 import type { Publisher } from "@repo/service/component/component-publish";
 import { z } from "zod";
 
+import { destroys, reads, writes } from "#/lib/agent/mcp-annotations.ts";
 import { SIGN_IN_NOTE, uploadCommand } from "#/lib/agent/mcp-publish.ts";
 
 const summaryOf = ({
@@ -46,9 +47,6 @@ const summaryOf = ({
   tags,
 });
 
-const reads = { destructiveHint: false, openWorldHint: false, readOnlyHint: true };
-const writes = { destructiveHint: false, openWorldHint: false };
-
 /** The reference tools, for the account `account` returns (it throws when nobody is signed in). */
 export const referenceTools = (account: () => Publisher) => ({
   build_reference: os
@@ -65,7 +63,7 @@ export const referenceTools = (account: () => Publisher) => ({
   delete_reference: os
     .meta(
       mcp.tool({
-        annotations: { destructiveHint: true, idempotentHint: false, openWorldHint: false },
+        annotations: { ...destroys, idempotentHint: false },
         description: `${SIGN_IN_NOTE} Delete one reference and its files for good.`,
         title: "Delete reference",
       }),
