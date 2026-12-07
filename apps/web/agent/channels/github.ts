@@ -1,7 +1,9 @@
 import { defaultGitHubAuth, githubChannel } from "eve/channels/github";
 
 import {
+  buildCiFailureMessage,
   buildIssueMessage,
+  builderCiFailure,
   isOwnerMention,
   isReadyLabel,
   READY_LABEL,
@@ -30,4 +32,22 @@ export default githubChannel({
           title: `Build #${issue.issueNumber} (${READY_LABEL})`,
         }
       : null,
+  onWorkflowRun: (ctx, run) => {
+    const failure = builderCiFailure({
+      action: run.action,
+      botName: process.env.GITHUB_APP_SLUG,
+      conclusion: run.conclusion,
+      pullRequests: run.pullRequests,
+      raw: run.raw,
+      repository: ctx.repository.fullName,
+    });
+
+    return failure === null
+      ? null
+      : {
+          auth: defaultGitHubAuth(ctx),
+          context: [buildCiFailureMessage(failure)],
+          title: `Fix CI on #${failure.pullRequest}`,
+        };
+  },
 });

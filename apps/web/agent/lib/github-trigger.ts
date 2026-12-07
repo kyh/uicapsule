@@ -13,6 +13,14 @@ const BUILDING_LABEL = "building";
 
 const issueLabelsSchema = z.object({ labels: z.array(z.object({ name: z.string() })) });
 
+const workflowRunSchema = z.object({
+  actor: z.object({ login: z.string() }),
+  event: z.string(),
+  html_url: z.string(),
+  id: z.number(),
+  name: z.string(),
+});
+
 interface Actor {
   readonly repository: string;
   readonly senderId: number;
@@ -52,6 +60,49 @@ export const isOwnerMention = (
   input.botName !== "" &&
   isOwnerInRepository(input) &&
   input.body.toLowerCase().includes(`@${input.botName.toLowerCase()}`);
+
+/**
+ * The failed `pull_request` workflow run the builder should fix, or null. Only a run on a pull
+ * request whose head the App itself pushed counts, so the builder never takes over a pull request
+ * of the owner's, nor one the owner pushed to after it.
+ */
+export const builderCiFailure = (input: {
+  readonly action: string;
+  readonly botName: string | undefined;
+  readonly conclusion: string | null;
+  readonly pullRequests: readonly number[];
+  readonly raw: unknown;
+  readonly repository: string;
+}) => {
+  const [pullRequest] = input.pullRequests;
+
+  if (
+    input.action !== "completed" ||
+    input.conclusion !== "failure" ||
+    input.botName === undefined ||
+    input.botName === "" ||
+    pullRequest === undefined ||
+    input.repository.toLowerCase() !== AGENT_REPOSITORY
+  ) {
+    return null;
+  }
+
+  const parsed = workflowRunSchema.safeParse(input.raw);
+
+  if (
+    !parsed.success ||
+    parsed.data.event !== "pull_request" ||
+    parsed.data.actor.login.toLowerCase() !== `${input.botName.toLowerCase()}[bot]`
+  ) {
+    return null;
+  }
+
+  return { name: parsed.data.name, pullRequest, runId: parsed.data.id, url: parsed.data.html_url };
+};
+
+/** The message that opens a fix turn on the builder's pull request for one failed run. */
+export const buildCiFailureMessage = (failure: NonNullable<ReturnType<typeof builderCiFailure>>) =>
+  `CI failed on your pull request #${failure.pullRequest}: the \`${failure.name}\` run ${failure.url}. Fix it.`;
 
 /** The message that opens a build session for one issue. */
 export const buildIssueMessage = (issueNumber: number) =>

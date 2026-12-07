@@ -229,7 +229,10 @@ self-managed GitHub App: `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_WEBH
 `GITHUB_APP_SLUG`) starts an issue session only when `kyh` labels an issue that then carries
 `ready` and not `building`, and continues one only on `kyh`'s `@<slug>` comments (both matched by
 user id, `lib/github-trigger.ts`); anyone else's label or mention is ignored. The hook sees the
-issue, not which label the event added, so the label set stands in for it. The
+issue, not which label the event added, so the label set stands in for it. A failed
+`pull_request` workflow run whose actor is the App itself starts a fix turn on that pull request
+(`onWorkflowRun`, `builderCiFailure`), so a red agent PR doesn't wait on a comment; one the owner
+pushed is left alone. The App must receive `workflow_run` webhooks, which need Actions: read. The
 session runs the `build-references` skill (its "Running as the
 eve agent" section) in a Vercel Sandbox (`sandbox.ts`: eve's default image plus Node 26, pnpm,
 ffmpeg, jq, python3, agent-browser, the Vercel CLI and eve-code's `gh` (`installCodeTooling`),
