@@ -41,6 +41,7 @@ const savedBeforeRename = () => {
     build: null,
     component: null,
     reference: {
+      author: null,
       createdAt: new Date(),
       description: "",
       files: ["shot.png", "clip.mp4"],
@@ -50,6 +51,8 @@ const savedBeforeRename = () => {
       name: "Dial",
       pageUrl: null,
       selector: null,
+      spec: null,
+      tags: [],
       userId: "u1",
     },
   };
