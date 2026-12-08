@@ -203,7 +203,8 @@ and the CDN edge keep the old video for up to a month. Every cover gets a dated 
 `<slug>/<slug>.<YYYYMMDD>.mp4`, and replacing one means a new date (add `-2` on a same-day
 redo) plus a `meta.json` update.
 
-Upload with `pnpm blob put` from the repo root, never the `vercel` CLI: its blob commands stop at
+Upload with `pnpm blob put` (`scripts/blob.ts`, token resolution in `scripts/blob-env.ts`) from the
+repo root, never the `vercel` CLI: its blob commands stop at
 an account login even with `--rw-token`, which hangs a headless session. The script uses
 `@vercel/blob` with the token `blobToken` resolves for where it runs (step 1), refuses a key
 that already exists, picks the content type from the extension, and waits until
