@@ -20,11 +20,16 @@ export type FieldErrors = Partial<Record<FieldKey, string>>;
 /** How a picked video is coming along: being fetched, attached as a file, or only linked. */
 export type VideoChip = { state: "attached" | "linked" | "working"; text: string } | null;
 
-const MAC = navigator.userAgent.includes("Mac");
-
-const focusOnMount = (input: HTMLInputElement | null) => {
+const selectOnMount = (input: HTMLInputElement | null) => {
   input?.focus();
+  input?.select();
 };
+
+const isSaveKey = (event: KeyboardEvent) =>
+  event.key === "Enter" &&
+  !event.repeat &&
+  !event.isComposing &&
+  (event.metaKey || event.ctrlKey || event.composedPath()[0] instanceof HTMLInputElement);
 
 const Field = ({ children, error }: { children: ReactNode; error?: string }) => (
   <label className="field" data-invalid={error === undefined ? undefined : ""}>
@@ -90,9 +95,20 @@ export const SaveDialog = ({
     value: fields[key],
   });
 
-  const onKey = useEffectEvent((event: KeyboardEvent) => {
-    if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+  const signedIn = session?.state === "signed-in";
+  const blocked = busy !== null || session === null || session.state === "unreachable";
+
+  const submit = () => {
+    if (!blocked) {
       onSubmit(fields);
+    }
+  };
+
+  const onKey = useEffectEvent((event: KeyboardEvent) => {
+    if (isSaveKey(event)) {
+      if (signedIn) {
+        submit();
+      }
     } else if (event.key === "Escape") {
       onCancel();
     } else {
@@ -114,10 +130,6 @@ export const SaveDialog = ({
       window.removeEventListener("keydown", listener, { capture: true });
     };
   }, []);
-
-  const submit = () => {
-    onSubmit(fields);
-  };
 
   return (
     <div>
@@ -151,8 +163,9 @@ export const SaveDialog = ({
         <p className="where">{where}</p>
         <Field error={errors.name}>
           <input
-            ref={focusOnMount}
-            placeholder="Name it, like “Shutter button”"
+            ref={selectOnMount}
+            aria-label="Name"
+            placeholder="Name (optional)"
             {...bind("name")}
           />
         </Field>
@@ -176,7 +189,7 @@ export const SaveDialog = ({
             />
           </Field>
         </div>
-        {session?.state === "signed-in" ? (
+        {signedIn ? (
           <Field error={errors.tags}>
             <input
               autoComplete="off"
@@ -212,7 +225,7 @@ export const SaveDialog = ({
         <div className="dialog-foot">
           <div className="leading">
             <Account session={session} />
-            <kbd>{MAC ? "⌘ ↵" : "Ctrl ↵"}</kbd>
+            {signedIn ? <kbd>↵</kbd> : null}
           </div>
           <div className="buttons">
             <button className="btn" type="button" onClick={onCancel}>
@@ -221,7 +234,7 @@ export const SaveDialog = ({
             <button
               className="btn"
               data-primary=""
-              disabled={busy !== null || session === null || session.state === "unreachable"}
+              disabled={blocked}
               type="button"
               onClick={submit}
             >

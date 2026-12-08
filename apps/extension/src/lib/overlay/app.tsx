@@ -192,7 +192,7 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
     setPhase({
       busy: null,
       errors: {},
-      initial: initialFields(),
+      initial: initialFields(picked),
       kind: "dialog",
       picked,
       problem: null,

@@ -48,7 +48,6 @@ interface SaveState extends Pointer {
   dialog: boolean;
   hover: "card" | "headline" | "none";
   keys: boolean;
-  name: boolean;
   note: "done" | "empty" | "none" | "typing";
   picked: boolean;
   scrolled: boolean;
@@ -71,7 +70,6 @@ const initial: SaveState = {
   dialog: false,
   hover: "none",
   keys: false,
-  name: false,
   note: "none",
   picked: false,
   scrolled: false,
@@ -111,7 +109,6 @@ const beats: Beat<SaveState>[] = [
   ...press(11_650),
   { at: 11_650 + PRESS_MS, set: { capturing: true, note: "done" } },
   { at: 11_950, set: { capturing: false, dialog: true } },
-  { at: 12_400, set: { name: true } },
   { at: 13_700, set: { scrolled: true } },
   { at: 14_300, set: { tags: true } },
   move(14_700, "save", 600),
@@ -123,7 +120,6 @@ const beats: Beat<SaveState>[] = [
       bar: false,
       dialog: false,
       hover: "none",
-      name: false,
       note: "none",
       picked: false,
       scrolled: false,
@@ -291,10 +287,8 @@ const SaveDialog = ({ instant, scene }: { instant: boolean; scene: SaveState }) 
           <span className="-mt-1 truncate text-xs text-(--uic-fg-2)">
             div.player on radio.example
           </span>
-          <Field focused={!scene.scrolled} placeholder="Name it, like “Shutter button”">
-            {scene.name ? (
-              <Typed duration={1000} instant={instant} on={scene.name} text="Springy mini player" />
-            ) : undefined}
+          <Field focused={!scene.scrolled} placeholder="Name (optional)">
+            Mini player
           </Field>
           <Field
             className="min-h-[84px] items-start"
@@ -314,7 +308,7 @@ const SaveDialog = ({ instant, scene }: { instant: boolean; scene: SaveState }) 
             <span className="flex min-w-0 items-center gap-2 text-xs text-(--uic-fg-2)">
               <span className="truncate">Saves to your references</span>
               <kbd className="flex-none rounded-[5px] border border-(--uic-border) px-[5px] font-[inherit] text-[11px]">
-                ⌘ ↵
+                ↵
               </kbd>
             </span>
             <span className="flex flex-none gap-1.5">
@@ -475,7 +469,7 @@ const SaveScene = ({ onLoop, playing }: SceneProps) => {
   return (
     <DemoStage
       height={STAGE_HEIGHT}
-      label="A web page with a music player card. The UICapsule bar opens at the bottom, the card is selected, an arrow and a note mark its scrubber, and the save dialog opens with the screenshot. It is named and tagged, saved, and a toast confirms it is in your references."
+      label="A web page with a music player card. The UICapsule bar opens at the bottom, the card is selected, an arrow and a note mark its scrubber, and the save dialog opens with the screenshot. It is already named; a tag is added, it is saved, and a toast confirms it is in your references."
       width={STAGE_WIDTH}
     >
       <style>{inspectorCss}</style>

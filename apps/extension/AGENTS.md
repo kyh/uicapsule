@@ -30,7 +30,8 @@ exist only for a snapped, unadjusted box; "Include HTML" in Settings turns HTML 
 Full page (`lib/page.ts`) scrolls the page a viewport at a time, asks the background for each
 `captureVisibleTab` (`tile`, spaced 550ms apart for Chrome's two-a-second limit), hides fixed and
 sticky elements after the first tile, stitches them (`stitchPage`, at most 16,000px tall) and scrolls
-back. The dialog takes "Made by" (prefilled from the page's author meta tags) for everyone and tags
+back. Nothing in the dialog has to be typed: `lib/name.ts` names the capture from the element's label,
+text and role, or the page title, and a cleared name becomes a neutral one ("Button on linear.app"), never page text again. The dialog takes "Made by" (prefilled from the page's author meta tags) for everyone and tags
 when signed in. The extension has no auth of its own: its oRPC calls send `credentials: "include"`,
 so the session cookie from signing in on the site rides along (Chrome treats a request to a host the
 extension holds permission for as same-site, so `SameSite=Lax` doesn't stop it). The dialog asks the
@@ -61,7 +62,8 @@ worker: `chrome.scripting.executeScript({ files: ["/overlay.js"], target })` the
 with `tool` `region`, `visible`, or `media` plus `src` (the image or video URL a right-click would
 pass). Drive the bar by coordinates and keyboard (hover + click snaps, drag draws; 1/2 switch
 Capture/Annotate, D/N/T/S pick Arrow/Pen/Text/Select, ⌘Z undoes, Enter saves, the name field is
-focused in the dialog, Ctrl+Enter saves); its shadow root is open, so
+focused in the dialog with its name selected, Enter saves, Ctrl+Enter from the notes; signed out neither does, since a
+send is a public issue: click Send); its shadow root is open, so
 `document.querySelector("uicapsule-capture").shadowRoot` reads field values; copy the build and move `<all_urls>` into
 `host_permissions` so nothing prompts. Set `serviceUrl` in `chrome.storage.local` to `http://localhost:3000` with `EXTENSION_ORIGINS` set. Signed out, the
 dialog's footer links to `/auth/login`; sign in from the page (`fetch` to `/api/auth/sign-in/email-otp` with a

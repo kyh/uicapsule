@@ -5,6 +5,7 @@ import type { z } from "zod";
 import { htmlFor, selectorFor, videoFor, videoSource } from "../element.ts";
 import { fileResultSchema, saveResultSchema, sessionSchema } from "../messages.ts";
 import type { Draft, Encoded, FileResult, WorkerRequest } from "../messages.ts";
+import { neutralName, suggestName } from "../name.ts";
 import { recordVideo } from "../record.ts";
 import { specFor } from "../spec.ts";
 import { preferencesItem } from "../storage.ts";
@@ -122,11 +123,16 @@ const pageAuthor = () => {
   return { name: name.slice(0, 80), url: name ? url : "" };
 };
 
-/** The dialog's fields as it opens: empty, but for who made the page when it says. */
-export const initialFields = () => {
+/** The dialog's fields as it opens: a name from what was picked, and who made the page when it says. */
+export const initialFields = (picked: Picked) => {
   const author = pageAuthor();
 
-  return { ...emptyFields, authorName: author.name, authorUrl: author.url } satisfies Fields;
+  return {
+    ...emptyFields,
+    authorName: author.name,
+    authorUrl: author.url,
+    name: suggestName(picked.element),
+  } satisfies Fields;
 };
 
 /** The account saves go to, asked of the background, which holds the service's cookie. */
@@ -148,7 +154,7 @@ export const draftFor = async (
     author: { name: fields.authorName, url: fields.authorUrl },
     credit: signedIn ? undefined : { name: fields.creditName, url: fields.creditUrl },
     description: fields.description,
-    name: fields.name,
+    name: fields.name.trim() || neutralName(picked.element),
     links,
     source: {
       html: picked.element && html ? htmlFor(picked.element) : undefined,
