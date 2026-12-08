@@ -7,12 +7,7 @@ export const metadata: Metadata = {
 };
 
 const Page = () => (
-  <AuthFlow
-    title="Welcome back"
-    switchPrompt="Don't have an account?"
-    switchHref="/auth/register"
-    switchLabel="Register"
-  />
+  <AuthFlow title="Welcome back" switchHref="/auth/register" switchLabel="Create an account" />
 );
 
 export default Page;

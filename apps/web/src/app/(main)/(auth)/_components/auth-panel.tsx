@@ -1,47 +1,68 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Logo } from "@repo/ui/components/logo";
+import { ArrowUpRightIcon } from "lucide-react";
 import { cn } from "cn";
 
 /**
- * One auth screen, centred: the logo on top, the title with an optional lead
- * line under it, the form, and a footer for the way out.
+ * One auth screen: an optional title and lead, the form, then a stack of
+ * plain links under it. Sign-in hides its title; consent and error show theirs.
  */
 export const AuthPanel = ({
+  asides,
   children,
   className,
-  footer,
   lead,
   title,
+  titleHidden = false,
 }: {
+  asides?: ReactNode;
   children: ReactNode;
   className?: string;
-  footer?: ReactNode;
   lead?: ReactNode;
   title: string;
+  titleHidden?: boolean;
 }) => (
-  <div data-slot="auth-panel" className={cn("flex w-full max-w-sm flex-col gap-8", className)}>
-    <header className="flex flex-col items-center gap-6 text-center">
-      <Link
-        href="/"
-        aria-label="UICapsule home"
-        className="focus-visible:ring-ring/50 rounded-lg outline-none focus-visible:ring-3"
-      >
-        <Logo aria-hidden="true" className="text-foreground size-12" />
-      </Link>
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-medium tracking-tight text-balance">{title}</h1>
+  <div data-slot="auth-panel" className={cn("flex w-full max-w-[300px] flex-col gap-8", className)}>
+    {titleHidden && lead === undefined ? (
+      <h1 className="sr-only">{title}</h1>
+    ) : (
+      <header className="flex flex-col gap-2 text-center">
+        <h1
+          className={cn(
+            "text-xl font-medium tracking-tight text-balance",
+            titleHidden && "sr-only",
+          )}
+        >
+          {title}
+        </h1>
         {lead === undefined ? null : (
           <p className="text-muted-foreground text-sm leading-relaxed text-pretty">{lead}</p>
         )}
-      </div>
-    </header>
+      </header>
+    )}
     {children}
-    {footer === undefined ? null : (
-      <footer className="text-muted-foreground text-center text-sm text-balance">{footer}</footer>
+    {asides === undefined ? null : (
+      <div className="flex flex-col items-center gap-4 text-sm">{asides}</div>
     )}
   </div>
 );
 
-export const authLinkClassName =
-  "text-foreground hover:text-primary underline underline-offset-4 transition";
+/** A link or text button in the stack under an auth form. */
+export const authAsideClassName =
+  "text-foreground inline-flex h-auto items-center gap-1 p-0 text-sm font-normal transition hover:opacity-70 hover:no-underline active:scale-[0.97]";
+
+/** A link in the stack under an auth form, marked with an up-right arrow. */
+export const AuthLink = ({ children, href }: { children: ReactNode; href: string }) => (
+  <Link href={href} className={authAsideClassName}>
+    {children}
+    <ArrowUpRightIcon aria-hidden="true" className="size-3.5" />
+  </Link>
+);
+
+/** The one pill action of an auth screen, in foreground on background. */
+export const authButtonClassName =
+  "bg-foreground text-background hover:bg-foreground/85 h-11 w-full font-normal [&>:first-child]:bg-foreground";
+
+/** The glassy outlined surface of a field or a list on an auth screen. */
+export const authSurfaceClassName =
+  "bg-foreground/[0.03] inset-ring-foreground/30 rounded-2xl inset-ring backdrop-blur-xl";

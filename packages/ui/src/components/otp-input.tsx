@@ -30,6 +30,12 @@ const OTP_VARS: React.CSSProperties & Record<`--${string}`, string> = {
   "--otp-gap": "0.5rem",
 };
 
+const JOINED_VARS: React.CSSProperties & Record<`--${string}`, string> = {
+  "--otp-cell-h": "3.5rem",
+  "--otp-cell-w": "3.125rem",
+  "--otp-gap": "0rem",
+};
+
 const SANITIZE = {
   alphanumeric: /[^a-zA-Z0-9]/gu,
   numeric: /[^0-9]/gu,
@@ -99,6 +105,51 @@ const CELL_TONE = {
     "border-primary/60 bg-input/40 text-foreground animate-[otp-glow_1.2s_ease-in-out_infinite] motion-reduce:animate-none motion-reduce:shadow-[0_0_12px_1px_color-mix(in_oklab,var(--primary)_35%,transparent)]",
 } satisfies Record<"idle" | "active" | "selected" | VerifyState, string>;
 
+const JOINED_TONE = {
+  active: "z-10 text-foreground outline-2 -outline-offset-2 outline-foreground",
+  error: "bg-destructive/5 text-destructive",
+  idle: "text-foreground",
+  selected: "bg-foreground/10 text-foreground",
+  success: "bg-emerald-500/10 text-emerald-500",
+  verifying:
+    "text-foreground animate-[otp-glow-inset_1.2s_ease-in-out_infinite] motion-reduce:animate-none motion-reduce:shadow-[inset_0_0_12px_1px_color-mix(in_oklab,var(--foreground)_25%,transparent)]",
+} satisfies Record<"idle" | "active" | "selected" | VerifyState, string>;
+
+const cellClassName = ({
+  group,
+  groupAt,
+  index,
+  joined,
+  length,
+  tone,
+}: {
+  group: boolean;
+  groupAt: number;
+  index: number;
+  joined: boolean;
+  length: number;
+  tone: keyof typeof CELL_TONE;
+}) =>
+  cn(
+    "pointer-events-none flex h-[var(--otp-cell-h)] items-center justify-center overflow-hidden font-mono text-lg font-medium tabular-nums",
+    "transition-[border-color,background-color,color,box-shadow,outline-color] duration-150",
+    joined
+      ? [
+          "flex-1 font-sans text-xl font-normal",
+          index > 0 && "border-foreground/15 border-l",
+          index === 0 && "rounded-l-[calc(var(--radius-2xl)-1px)]",
+          index === length - 1 && "rounded-r-[calc(var(--radius-2xl)-1px)]",
+          JOINED_TONE[tone],
+        ]
+      : [
+          "w-[var(--otp-cell-w)] rounded-lg border backdrop-blur-sm",
+          group && index === groupAt && "ml-3",
+          CELL_TONE[tone],
+        ],
+  );
+
+const STILL = { animate: { y: 0 }, transition: { duration: 0 } };
+
 const glyphMotion = (state: VerifyState, index: number) =>
   state === "error"
     ? {
@@ -142,7 +193,7 @@ const cellMotion = (state: VerifyState, index: number) =>
           times: [0, 0.25, 0.5, 0.72, 1],
         },
       }
-    : { animate: { y: 0 }, transition: { duration: 0 } };
+    : STILL;
 
 const OTPInput = ({
   length,
@@ -151,7 +202,9 @@ const OTPInput = ({
   normalizeValue,
   verify,
   onSuccess,
+  onStateChange,
   group = false,
+  joined = false,
   className,
   ...props
 }: Omit<
@@ -181,8 +234,15 @@ const OTPInput = ({
   verify?: (value: string) => boolean | string | Promise<boolean | string>;
   /** Fires after the success cascade has played. */
   onSuccess?: (value: string) => void;
+  /** Fires when the field moves between idle, verifying, success and error. */
+  onStateChange?: (state: VerifyState) => void;
   /** Split the row in half, like codes read aloud. */
   group?: boolean;
+  /**
+   * One outlined box split by dividers, filling its container. Each digit
+   * bounces inside its cell, so the box holds still.
+   */
+  joined?: boolean;
   className?: string;
 }) => {
   const sanitize = (raw: string) => {
@@ -304,6 +364,14 @@ const OTPInput = ({
     };
   }, [value, state]);
 
+  const reportState = useEffectEvent((next: VerifyState) => {
+    onStateChange?.(next);
+  });
+
+  useEffect(() => {
+    reportState(state);
+  }, [state]);
+
   useEffect(
     () => () => {
       clearTimeout(settleTimerRef.current);
@@ -318,9 +386,16 @@ const OTPInput = ({
         data-state={state}
         translate="no"
         className={cn("relative flex flex-col items-center", className)}
-        style={OTP_VARS}
+        style={joined ? JOINED_VARS : OTP_VARS}
       >
-        <motion.div className="relative flex gap-[var(--otp-gap)]" {...rowMotion(state)}>
+        <motion.div
+          className={cn(
+            "relative flex gap-[var(--otp-gap)]",
+            joined &&
+              "border-foreground/30 bg-foreground/[0.03] w-full overflow-hidden rounded-2xl border backdrop-blur-xl",
+          )}
+          {...rowMotion(state)}
+        >
           {Array.from({ length }, (_, index) => {
             const char = value[index];
             const active = focused && state === "idle" && collapsed && caretCell === index;
@@ -333,24 +408,24 @@ const OTPInput = ({
             return (
               <motion.div
                 key={index}
-                className={cn(
-                  "flex h-[var(--otp-cell-h)] w-[var(--otp-cell-w)] items-center justify-center overflow-hidden rounded-lg border font-mono text-lg font-medium tabular-nums backdrop-blur-sm",
-                  "transition-[border-color,background-color,color,box-shadow] duration-150",
-                  group && index === groupAt && "ml-3",
-                  CELL_TONE[tone],
-                )}
+                className={cellClassName({ group, groupAt, index, joined, length, tone })}
                 style={cellStyle(state, index)}
-                {...cellMotion(state, index)}
+                {...(joined ? STILL : cellMotion(state, index))}
                 aria-hidden="true"
               >
-                {char !== undefined && char !== "" && (
-                  <motion.span key={char} className="inline-block" {...glyphMotion(state, index)}>
-                    {char}
-                  </motion.span>
-                )}
-                {active && (char === undefined || char === "") && (
-                  <span className="h-5 w-[1.5px] animate-[otp-caret-blink_1.1s_linear_infinite] rounded-[1px] bg-foreground motion-reduce:animate-none" />
-                )}
+                <motion.span
+                  className="inline-flex items-center"
+                  {...(joined ? cellMotion(state, index) : STILL)}
+                >
+                  {char !== undefined && char !== "" && (
+                    <motion.span key={char} className="inline-block" {...glyphMotion(state, index)}>
+                      {char}
+                    </motion.span>
+                  )}
+                  {active && (char === undefined || char === "") && (
+                    <span className="h-5 w-[1.5px] animate-[otp-caret-blink_1.1s_linear_infinite] rounded-[1px] bg-foreground motion-reduce:animate-none" />
+                  )}
+                </motion.span>
               </motion.div>
             );
           })}
