@@ -394,6 +394,19 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
 
 `pnpm og:video` is run by hand, never in `verify`: it records the home loop (`scripts/og-video/scene.html` → Blob `og/og.<date>.mp4` + poster, keys in `home-media.json`), writes `cover-media.json` and the Blob stills (`<cover key>.jpg`) for `/ui/<slug>`, and prints a per-slug `pnpm blob del` for recorded covers it superseded.
 
+## Page draw and loaders
+
+- `PageDraw` (`components/page-draw.tsx`, `lib/page-draw/`) covers each page with an opaque canvas,
+  traces what is under it as a dotted wireframe, then uncovers it: 1.5s, once per page per visit,
+  with every `/ui/*` counted as one page. The first draw covers everything, later ones only what is
+  below `[data-draw-header]`. Input, reduced motion, a hidden tab or 4s uncovers the page.
+- Never hide or clip the page itself for the draw: `clip-path` stops its IntersectionObservers
+  (covers never load) and swallows clicks.
+- A screenshot of a site page needs `agent-browser wait 2500` after `open`, or it shows the drawing.
+  `/preview-frame` has no draw. `data-draw-skip` leaves an element out of the drawing.
+- `WireframeLoader` is the one loading placeholder. Size it to what replaces it, and give a page that
+  loads its content `min-h-[calc(100dvh-(--spacing(16)))]` so the footer never moves.
+
 ## Gotchas
 
 - `next/dynamic` adds no Suspense boundary of its own unless given `loading` (or `ssr: false`),

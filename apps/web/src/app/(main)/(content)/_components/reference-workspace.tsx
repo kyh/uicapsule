@@ -19,7 +19,7 @@ import { useMediaQuery } from "@repo/ui/hooks/use-media-query";
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "cn";
 
-import { MediaReveal } from "#/components/media-reveal.tsx";
+import { WireframeLoader } from "#/components/wireframe-loader.tsx";
 import { authClient } from "#/lib/auth-client.ts";
 import { orpc } from "#/orpc/react.tsx";
 import { PanelHandle } from "./panel-handle.tsx";
@@ -66,7 +66,7 @@ const Stage = ({ reference }: { reference: Reference }) => {
   const original = reference.source?.url ?? reference.links[0];
 
   return (
-    <div className="relative flex h-full min-h-0 flex-col gap-3 p-3 md:px-6">
+    <div className="relative flex h-full min-h-0 flex-col gap-3 px-3 pb-3 md:px-6">
       <div className="bg-muted relative min-h-0 flex-1 overflow-hidden rounded-lg border">
         {file ? (
           <FileMedia file={file} name={reference.name} />
@@ -222,7 +222,7 @@ const Notice = ({ children }: { children: ReactNode }) => (
 
 const Loading = () => (
   <div className="h-[calc(100dvh-(--spacing(16)))] border-t p-3">
-    <MediaReveal className="h-full w-full rounded-lg" />
+    <WireframeLoader className="h-full w-full" />
   </div>
 );
 

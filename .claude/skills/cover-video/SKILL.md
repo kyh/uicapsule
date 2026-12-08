@@ -229,7 +229,7 @@ app resolves the host and derives image/video from the extension:
 "cover": "<slug>/<slug>.<YYYYMMDD>.mp4",
 ```
 
-Open `http://localhost:3000/`, screenshot, and confirm the component's card is playing the
+Open `http://localhost:3000/`, wait 2.5s for the page to draw itself in, screenshot, and confirm the component's card is playing the
 video (a blank card = bad URL or content-type). Delete scratch mp4/frames/batch files.
 
 Then refresh the share metadata: `pnpm og:video --only covers` probes the new cover into

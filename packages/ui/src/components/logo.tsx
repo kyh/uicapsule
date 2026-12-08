@@ -6,7 +6,7 @@ export const Logo = (props: SVGProps<SVGSVGElement>) => (
     width="40"
     height="40"
     viewBox="0 0 1026 1026"
-    className="text-[#111827] dark:text-white"
+    className="text-foreground"
     {...props}
   >
     <path

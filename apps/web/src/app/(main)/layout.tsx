@@ -6,6 +6,7 @@ import { Toaster } from "@repo/ui/components/toast";
 import { TooltipProvider } from "@repo/ui/components/tooltip";
 
 import { MotionProvider } from "#/components/motion-provider.tsx";
+import { PageDraw } from "#/components/page-draw.tsx";
 import { ThemeProvider } from "#/components/theme-provider.tsx";
 import { ogImage } from "#/lib/content/social-video.ts";
 import { siteConfig } from "#/lib/site-config.ts";
@@ -98,7 +99,9 @@ const RootLayout = (props: LayoutProps<"/">) => (
       <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
         <MotionProvider>
           <TooltipProvider>
-            <ORPCReactProvider>{props.children}</ORPCReactProvider>
+            <ORPCReactProvider>
+              <PageDraw>{props.children}</PageDraw>
+            </ORPCReactProvider>
             <Toaster />
             <GlobalAlertDialog />
           </TooltipProvider>

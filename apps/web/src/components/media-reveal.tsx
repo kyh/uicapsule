@@ -7,6 +7,7 @@ import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 
 import { cn } from "cn";
 import { noop } from "@tanstack/react-query";
 
+import { WireframeLoader } from "#/components/wireframe-loader.tsx";
 import { PREVIEW_ALLOW, PREVIEW_SANDBOX } from "#/lib/preview-protocol.ts";
 
 const useInView = (rootMargin = "200px") => {
@@ -45,11 +46,7 @@ const useInView = (rootMargin = "200px") => {
   return { loaded: visibility !== "hidden", ref, visible: visibility === "visible" };
 };
 
-const SHIMMER_DURATION = 1.5;
 const WIPE_DURATION = 0.6;
-
-const SHIMMER_HIGHLIGHT = "color-mix(in oklab, var(--color-foreground) 8%, transparent)";
-const SHIMMER_GRADIENT = `linear-gradient(90deg, transparent 25%, ${SHIMMER_HIGHLIGHT} 50%, transparent 75%)`;
 
 type FrameType = "local" | "remote";
 
@@ -98,11 +95,6 @@ export const MediaReveal = ({ className, image, video, iframe, frameRef }: Media
     (value) => `linear-gradient(to right, black ${value}%, transparent ${value + 100}%)`,
   );
 
-  const sweep = useMotionValue(-50);
-  const sweepX = useTransform(sweep, (value) => `${value}%`);
-
-  const shimmering = visible && !revealed && prefersReducedMotion !== true;
-
   useEffect(() => {
     const element = videoRef.current;
 
@@ -126,24 +118,6 @@ export const MediaReveal = ({ className, image, video, iframe, frameRef }: Media
       element.pause();
     }
   }, [visible, prefersReducedMotion]);
-
-  useEffect(() => {
-    if (!shimmering) {
-      return noop;
-    }
-
-    sweep.set(-50);
-
-    const controls = animate(sweep, 50, {
-      duration: SHIMMER_DURATION,
-      ease: "easeInOut",
-      repeat: Infinity,
-    });
-
-    return () => {
-      controls.stop();
-    };
-  }, [shimmering, sweep]);
 
   useEffect(() => {
     if (!revealed) {
@@ -228,12 +202,12 @@ export const MediaReveal = ({ className, image, video, iframe, frameRef }: Media
       {!retired && (
         <motion.div
           aria-hidden
-          className="bg-muted pointer-events-none absolute inset-0 overflow-hidden"
+          className="bg-background pointer-events-none absolute inset-0 overflow-hidden"
           style={{ WebkitMaskImage: maskImage, maskImage }}
         >
-          <motion.div
-            className="absolute inset-y-0 left-0 w-[200%]"
-            style={{ backgroundImage: SHIMMER_GRADIENT, x: sweepX }}
+          <WireframeLoader
+            active={visible}
+            className={cn("absolute", iframe ? "inset-3" : "inset-0")}
           />
         </motion.div>
       )}

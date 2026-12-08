@@ -25,6 +25,7 @@ import {
   buildLabel,
   useInvalidateReferences,
 } from "#/components/reference-build.tsx";
+import { WireframeLoader } from "#/components/wireframe-loader.tsx";
 import { authClient } from "#/lib/auth-client.ts";
 import { orpc } from "#/orpc/react.tsx";
 
@@ -319,6 +320,7 @@ const ReferencesPanel = ({ handle }: { handle: string }) => {
           . Only you see them.
         </p>
       )}
+      {references.isPending ? <WireframeLoader className="h-17.5" /> : null}
       {all.length > 0 ? (
         <div className="flex flex-col gap-2">
           <Input
@@ -374,6 +376,14 @@ const ReferencesPanel = ({ handle }: { handle: string }) => {
 
 const ComponentsPanel = () => {
   const components = useQuery(orpc.component.list.queryOptions());
+
+  if (components.isPending) {
+    return (
+      <Section title="Components">
+        <WireframeLoader className="h-17.5" />
+      </Section>
+    );
+  }
 
   return (
     <Section title="Components">

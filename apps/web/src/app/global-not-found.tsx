@@ -1,11 +1,17 @@
 import { NotFoundMessage } from "#/components/not-found-message.tsx";
+import { PageDraw } from "#/components/page-draw.tsx";
+import { ThemeProvider } from "#/components/theme-provider.tsx";
 
 import "./styles/globals.css";
 
 const GlobalNotFound = () => (
   <html lang="en" suppressHydrationWarning>
     <body className="bg-background text-foreground font-sans antialiased">
-      <NotFoundMessage />
+      <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+        <PageDraw>
+          <NotFoundMessage />
+        </PageDraw>
+      </ThemeProvider>
     </body>
   </html>
 );

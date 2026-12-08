@@ -87,7 +87,7 @@ const PreviewStageBase = ({
   const src = component.type === "remote" ? component.iframeUrl : previewFrameSrc(component.slug);
 
   return (
-    <div className="relative flex h-full min-h-0 justify-center p-3 md:px-6">
+    <div className="relative flex h-full min-h-0 justify-center px-3 pb-3 md:px-6">
       <Resizable
         className="h-full"
         width={width}

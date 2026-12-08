@@ -5,7 +5,7 @@ import { REFERENCE_ID_PREFIX, referenceIdSchema } from "@repo/contract/reference
 import { ComponentWorkspace } from "#/app/(main)/(content)/_components/component-workspace.tsx";
 import { ReferenceWorkspace } from "#/app/(main)/(content)/_components/reference-workspace.tsx";
 import { JsonLd } from "#/components/json-ld.tsx";
-import { MediaReveal } from "#/components/media-reveal.tsx";
+import { WireframeLoader } from "#/components/wireframe-loader.tsx";
 import {
   canonicalAlternates,
   ogVideo,
@@ -94,7 +94,7 @@ const Content = async ({ params }: Props) => {
 
 const WorkspaceSkeleton = () => (
   <div className="h-[calc(100dvh-(--spacing(16)))] border-t p-3">
-    <MediaReveal className="h-full w-full rounded-lg" />
+    <WireframeLoader className="h-full w-full" />
   </div>
 );
 

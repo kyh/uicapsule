@@ -19,6 +19,7 @@ export const HeaderNav = ({ className, searchEntries, profile }: HeaderNavProps)
 
   return (
     <nav
+      data-draw-header
       className={cn(
         "flex h-16 w-full grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 sm:grid",
         className,

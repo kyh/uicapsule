@@ -239,7 +239,7 @@ export const ComponentWorkspace = ({ initialSlug, feed }: ComponentWorkspaceProp
         suppressHydrationWarning
         data-dragging={dragging || undefined}
         className={cn(
-          "flex h-[calc(100dvh-(--spacing(16)))] flex-col border-t [--code-h:0px] [--code-size:280px] [--info-size:340px] [--info-w:340px] [--props-size:280px] [--props-w:280px] md:grid md:grid-cols-[var(--info-w)_minmax(0,1fr)_var(--props-w)] md:grid-rows-[minmax(0,1fr)] md:overflow-hidden",
+          "flex h-[calc(100dvh-(--spacing(16)))] flex-col border-t [--code-h:0px] [--code-size:280px] [--info-size:340px] [--info-w:340px] [--props-size:300px] [--props-w:300px] md:grid md:grid-cols-[var(--info-w)_minmax(0,1fr)_var(--props-w)] md:grid-rows-[minmax(0,1fr)] md:overflow-hidden",
           "md:transition-[grid-template-columns] md:duration-300 motion-reduce:transition-none",
           PANEL_EASE,
           "data-dragging:select-none data-dragging:transition-none data-dragging:[&_*]:transition-none! data-dragging:[&_iframe]:pointer-events-none",

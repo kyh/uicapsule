@@ -10,6 +10,7 @@ import { toast } from "@repo/ui/components/toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { authClient } from "#/lib/auth-client.ts";
+import { WireframeLoader } from "#/components/wireframe-loader.tsx";
 import { orpc } from "#/orpc/react.tsx";
 
 import { ClaimUsername } from "../_components/claim-username.tsx";
@@ -123,23 +124,42 @@ const DeleteAccount = () => {
   );
 };
 
+const USERNAME_DESCRIPTION = "Your components live under it. It can't be changed.";
+
+const APPS_DESCRIPTION =
+  "Apps, such as AI agents, you allowed to publish components or read your references over MCP.";
+
+const DELETE_DESCRIPTION = "Removes your account and everything in it, files included.";
+
+const SettingsLoader = () => (
+  <>
+    <Section title="Username" description={USERNAME_DESCRIPTION}>
+      <WireframeLoader className="h-5 w-24" />
+    </Section>
+    <Section title="UICapsule agent builds" description="For your references, each month.">
+      <WireframeLoader className="h-5 w-48" />
+    </Section>
+    <Section title="Connected apps" description={APPS_DESCRIPTION}>
+      <WireframeLoader className="h-17.5" />
+    </Section>
+    <Section title="Delete account" description={DELETE_DESCRIPTION}>
+      <WireframeLoader className="h-9 w-32" />
+    </Section>
+  </>
+);
+
 const Settings = ({ onClaimed }: { onClaimed: () => void }) => {
   const account = useQuery(orpc.user.account.queryOptions());
 
   if (account.data === undefined) {
-    return <div className="bg-muted h-40 animate-pulse rounded-lg" />;
+    return <SettingsLoader />;
   }
 
   const { apps, builds, username } = account.data;
 
   return (
     <>
-      <Section
-        title="Username"
-        description={
-          username === null ? undefined : "Your components live under it. It can't be changed."
-        }
-      >
+      <Section title="Username" description={username === null ? undefined : USERNAME_DESCRIPTION}>
         {username === null ? (
           <ClaimUsername
             onClaimed={() => {
@@ -161,10 +181,7 @@ const Settings = ({ onClaimed }: { onClaimed: () => void }) => {
           {builds.left} of {builds.perMonth} left this month
         </p>
       </Section>
-      <Section
-        title="Connected apps"
-        description="Apps, such as AI agents, you allowed to publish components or read your references over MCP."
-      >
+      <Section title="Connected apps" description={APPS_DESCRIPTION}>
         {apps.length === 0 ? (
           <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-sm">
             None yet.{" "}
@@ -181,10 +198,7 @@ const Settings = ({ onClaimed }: { onClaimed: () => void }) => {
           </ul>
         )}
       </Section>
-      <Section
-        title="Delete account"
-        description="Removes your account and everything in it, files included."
-      >
+      <Section title="Delete account" description={DELETE_DESCRIPTION}>
         <DeleteAccount />
       </Section>
     </>
@@ -195,7 +209,7 @@ export const SettingsView = () => {
   const { data: session, isPending, refetch } = authClient.useSession();
 
   if (isPending) {
-    return <div className="bg-muted h-40 animate-pulse rounded-lg" />;
+    return <SettingsLoader />;
   }
 
   if (!session) {

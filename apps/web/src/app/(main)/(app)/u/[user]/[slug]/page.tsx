@@ -8,6 +8,7 @@ import { Badge } from "@repo/ui/components/badge";
 import { MediaReveal } from "#/components/media-reveal.tsx";
 import { canonicalAlternates } from "#/lib/agent/page-metadata.ts";
 import { assetUrl } from "#/lib/assets.ts";
+import { WireframeLoader } from "#/components/wireframe-loader.tsx";
 import { componentPreviewFrameSrc } from "#/lib/preview-protocol.ts";
 
 import type { Metadata } from "next";
@@ -96,9 +97,16 @@ const Component = async ({ params }: ComponentPageProps) => {
   );
 };
 
+const ComponentLoader = () => (
+  <>
+    <WireframeLoader className="h-24 w-full max-w-2xl" />
+    <WireframeLoader className="aspect-video w-full" />
+  </>
+);
+
 const Page = ({ params }: ComponentPageProps) => (
-  <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 p-6 sm:p-8 lg:p-20">
-    <Suspense fallback={<div className="bg-muted aspect-video w-full animate-pulse rounded-lg" />}>
+  <main className="mx-auto flex min-h-[calc(100dvh-(--spacing(16)))] w-full max-w-5xl flex-col gap-8 p-6 sm:p-8 lg:p-20">
+    <Suspense fallback={<ComponentLoader />}>
       <Component params={params} />
     </Suspense>
   </main>

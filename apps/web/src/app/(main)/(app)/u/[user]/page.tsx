@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { handleSchema } from "@repo/contract/component/component-schema";
 import { publicComponents } from "@repo/service/component/component-showcase";
 
+import { WireframeLoader } from "#/components/wireframe-loader.tsx";
 import { canonicalAlternates } from "#/lib/agent/page-metadata.ts";
 
 import { OwnerWorkspace } from "./owner-workspace.tsx";
@@ -64,9 +65,16 @@ const Components = async ({ params }: ProfileProps) => {
   );
 };
 
+const ProfileLoader = () => (
+  <>
+    <WireframeLoader className="h-[1.375em] w-48 text-3xl lg:text-4xl" />
+    <WireframeLoader className="h-17.5" />
+  </>
+);
+
 const Page = ({ params }: ProfileProps) => (
-  <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 p-6 sm:p-8 lg:p-20">
-    <Suspense fallback={<div className="bg-muted h-10 w-48 animate-pulse rounded-md" />}>
+  <main className="mx-auto flex min-h-[calc(100dvh-(--spacing(16)))] w-full max-w-5xl flex-col gap-8 p-6 sm:p-8 lg:p-20">
+    <Suspense fallback={<ProfileLoader />}>
       <Components params={params} />
     </Suspense>
   </main>

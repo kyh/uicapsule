@@ -9,6 +9,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 
 import { authClient } from "#/lib/auth-client.ts";
+import { WireframeLoader } from "#/components/wireframe-loader.tsx";
 import { orpc } from "#/orpc/react.tsx";
 
 const Empty = ({ children }: { children: ReactNode }) => (
@@ -137,65 +138,61 @@ const RequestList = ({ requests }: { requests: RequestIssue[] }) =>
     </ul>
   );
 
-const OpenRequests = () => {
-  const requests = useQuery(orpc.admin.requests.queryOptions());
+const OpenRequests = ({ requests }: { requests: RequestIssue[] }) => (
+  <section className="flex flex-col gap-4">
+    <h2 className="font-medium">Open requests ({requests.length})</h2>
+    <RequestList requests={requests} />
+  </section>
+);
 
-  if (requests.isPending) {
-    return <div className="bg-muted h-40 animate-pulse rounded-lg" />;
-  }
-
-  if (requests.error) {
-    return <Empty>{requests.error.message}</Empty>;
-  }
-
-  return (
-    <section className="flex flex-col gap-4">
-      <h2 className="font-medium">Open requests ({requests.data.length})</h2>
-      <RequestList requests={requests.data} />
-    </section>
-  );
-};
-
-const AllComponents = () => {
-  const components = useQuery(orpc.admin.components.queryOptions());
-
-  if (components.isPending) {
-    return <div className="bg-muted h-40 animate-pulse rounded-lg" />;
-  }
-
-  if (components.error) {
-    return <Empty>{components.error.message}</Empty>;
-  }
-
-  return components.data.length === 0 ? (
+const AllComponents = ({ components }: { components: OwnComponent[] }) =>
+  components.length === 0 ? (
     <Empty>Nobody has published a component yet.</Empty>
   ) : (
     <section className="flex flex-col gap-4">
-      <h2 className="font-medium">All components ({components.data.length})</h2>
+      <h2 className="font-medium">All components ({components.length})</h2>
       <ul className="divide-y rounded-lg border">
-        {components.data.map((component) => (
+        {components.map((component) => (
           <ComponentRow key={`${component.handle}/${component.slug}`} component={component} />
         ))}
       </ul>
     </section>
   );
-};
 
-export const AdminView = () => {
-  const { data: session, isPending } = authClient.useSession();
+const Dashboard = () => {
+  const requests = useQuery(orpc.admin.requests.queryOptions());
+  const components = useQuery(orpc.admin.components.queryOptions());
 
-  if (isPending) {
-    return <div className="bg-muted h-40 animate-pulse rounded-lg" />;
-  }
-
-  if (session?.user.role !== "admin") {
-    return <Empty>Admins only.</Empty>;
+  if (requests.isPending || components.isPending) {
+    return <WireframeLoader className="flex-1" />;
   }
 
   return (
     <div className="flex flex-col gap-12">
-      <OpenRequests />
-      <AllComponents />
+      {requests.error ? (
+        <Empty>{requests.error.message}</Empty>
+      ) : (
+        <OpenRequests requests={requests.data} />
+      )}
+      {components.error ? (
+        <Empty>{components.error.message}</Empty>
+      ) : (
+        <AllComponents components={components.data} />
+      )}
     </div>
   );
+};
+
+export const AdminView = () => {
+  const { data: session, error, isPending } = authClient.useSession();
+
+  if (isPending) {
+    return <WireframeLoader className="flex-1" />;
+  }
+
+  if (error) {
+    return <Empty>Your session could not be checked. Reload to try again.</Empty>;
+  }
+
+  return session?.user.role === "admin" ? <Dashboard /> : <Empty>Admins only.</Empty>;
 };

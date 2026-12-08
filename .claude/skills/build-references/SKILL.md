@@ -173,6 +173,7 @@ python3 -c "import json; m=json.load(open('content/<slug>/meta.json')); \
 
 # 6. the card actually plays on the grid
 agent-browser --session covers open http://localhost:3000/ && \
+agent-browser --session covers wait 2500 && \
 agent-browser --session covers screenshot <scratch>/grid.png   # Read it: <slug>'s card shows video, not blank
 ```
 
