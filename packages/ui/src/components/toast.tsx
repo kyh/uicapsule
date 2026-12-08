@@ -1,47 +1,30 @@
 "use client";
 
+import { useCallback, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { Toast as ToastPrimitive } from "@base-ui/react/toast";
-import { AnimatePresence, motion } from "motion/react";
-import type { Transition } from "motion/react";
-import {
-  CircleCheckIcon,
-  InfoIcon,
-  Loader2Icon,
-  OctagonXIcon,
-  TriangleAlertIcon,
-  XIcon,
-} from "lucide-react";
+import { CheckIcon, CircleAlertIcon, InfoIcon } from "lucide-react";
 
 import { cn } from "cn";
 
+import { Spinner } from "./spinner.tsx";
+
 const MAX_VISIBLE = 3;
-const STACK_OFFSET_Y = 10;
-const STACK_SCALE = 0.06;
-const STACK_OPACITY = 0.2;
-const STAGGER_INTERVAL = 0.02;
-const TOAST_SPRING = { damping: 30, stiffness: 400, type: "spring" } satisfies Transition;
 
 type ToastType = "default" | "success" | "error" | "warning" | "info" | "loading";
-
-interface ToastData {
-  icon?: ReactNode;
-}
 
 interface ToastOptions {
   /** Reusing an id updates that toast in place — e.g. loading → success. */
   id?: string;
   description?: ReactNode;
-  icon?: ReactNode;
   /** Milliseconds before auto-dismiss. `0` keeps the toast until closed. */
   duration?: number;
 }
 
-const manager = ToastPrimitive.createToastManager<ToastData>();
+const manager = ToastPrimitive.createToastManager();
 
 const add = (type: ToastType, title: ReactNode, options?: ToastOptions) =>
   manager.add({
-    data: { icon: options?.icon },
     description: options?.description,
     id: options?.id,
     timeout: options?.duration,
@@ -66,108 +49,130 @@ const toast = Object.assign(
 
 const TYPE_ICONS = {
   default: null,
-  error: <OctagonXIcon className="size-4" />,
-  info: <InfoIcon className="size-4" />,
-  loading: <Loader2Icon className="size-4 animate-spin" />,
-  success: <CircleCheckIcon className="size-4" />,
-  warning: <TriangleAlertIcon className="size-4" />,
+  error: <CircleAlertIcon className="text-destructive size-5 shrink-0" />,
+  info: <InfoIcon className="text-info size-4" />,
+  loading: <Spinner className="text-muted-foreground size-4" />,
+  success: (
+    <span className="bg-success flex size-5 shrink-0 items-center justify-center rounded-full text-white">
+      <CheckIcon className="size-2.5" strokeWidth={4} />
+    </span>
+  ),
+  warning: <CircleAlertIcon className="text-warning size-4" />,
 } satisfies Record<ToastType, ReactNode>;
 
 const isToastType = (type: string | undefined): type is ToastType =>
   type !== undefined && type in TYPE_ICONS;
 
-const ToastIcon = ({
-  toast: toastObject,
-}: {
-  toast: ToastPrimitive.Root.ToastObject<ToastData>;
-}) => {
-  const icon =
-    toastObject.data?.icon ?? (isToastType(toastObject.type) ? TYPE_ICONS[toastObject.type] : null);
-
-  const hasIcon = Boolean(icon);
-
-  if (!hasIcon) {
-    return null;
-  }
-
-  return (
-    <span
-      className={cn(
-        "flex shrink-0 items-center justify-center",
-        toastObject.type === "success" && "text-primary",
-        toastObject.type === "error" && "text-destructive",
-      )}
-    >
-      {icon}
-    </span>
-  );
-};
+type Toast = ToastPrimitive.Root.ToastObject;
 
 const ToastItem = ({
+  frontWidth,
+  onWidth,
   toast: toastObject,
-  index,
+  width,
 }: {
-  toast: ToastPrimitive.Root.ToastObject<ToastData>;
-  index: number;
+  frontWidth: number | undefined;
+  onWidth: (id: string, width: number) => void;
+  toast: Toast;
+  width: number | undefined;
 }) => {
-  const isVisible = index < MAX_VISIBLE;
+  const { description, id, type } = toastObject;
+  const icon = isToastType(type) ? TYPE_ICONS[type] : null;
+  const detailed = Boolean(description);
+
+  const measure = useCallback(
+    (content: HTMLDivElement) => {
+      const observer = new ResizeObserver(() => {
+        onWidth(id, content.offsetWidth);
+      });
+
+      onWidth(id, content.offsetWidth);
+      observer.observe(content);
+
+      return () => {
+        observer.disconnect();
+      };
+    },
+    [id, onWidth],
+  );
 
   return (
     <ToastPrimitive.Root
       toast={toastObject}
       data-slot="toast"
-      render={
-        <motion.div
-          inert={!isVisible}
-          className="pointer-events-auto absolute bottom-0 left-0 flex w-full origin-bottom items-center gap-3 rounded-xl bg-popover p-4 text-sm text-popover-foreground shadow-popup outline-hidden will-change-transform"
-          style={{
-            pointerEvents: isVisible ? "auto" : "none",
-            zIndex: MAX_VISIBLE - index,
-          }}
-          initial={{ opacity: 0, scale: 0.85, y: 60 }}
-          animate={{
-            opacity: isVisible ? 1 - index * STACK_OPACITY : 0,
-            scale: 1 - index * STACK_SCALE,
-            y: -index * STACK_OFFSET_Y,
-          }}
-          exit={{ opacity: 0, scale: 0.8, transition: { duration: 0.2, ease: "easeIn" }, y: 20 }}
-          transition={{ ...TOAST_SPRING, delay: index * STAGGER_INTERVAL }}
-        />
-      }
+      swipeDirection={["up", "down", "left", "right"]}
+      style={({ expanded }) => ({
+        width:
+          expanded || width === undefined || frontWidth === undefined
+            ? width
+            : Math.min(width, frontWidth),
+      })}
+      className={cn(
+        "pointer-events-auto absolute inset-x-0 top-0 z-[calc(100-var(--toast-index))] mx-auto w-fit origin-top cursor-grab rounded-[18px] bg-popover/80 text-sm text-popover-foreground shadow-toast outline-hidden backdrop-blur-md select-none active:cursor-grabbing",
+        "transition-[transform,opacity,width,height] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:duration-200",
+        "[--enter-scale:1] [--enter-y:0px] data-ending-style:[--enter-scale:0.96] data-ending-style:[--enter-y:-8px] data-starting-style:[--enter-scale:0.98] data-starting-style:[--enter-y:-8px]",
+        "[--depth-scale:calc(1-var(--toast-index)*0.03)] [--depth-y:calc(var(--toast-index)*10px)] data-expanded:[--depth-scale:1] data-expanded:[--depth-y:calc(var(--toast-offset-y)+var(--toast-index)*8px)]",
+        "transform-[translate(var(--toast-swipe-movement-x),calc(var(--toast-swipe-movement-y)+var(--depth-y)+var(--enter-y)))_scale(calc(var(--depth-scale)*var(--enter-scale)))]",
+        "h-(--toast-frontmost-height,auto) opacity-[calc(1-var(--toast-index)*0.15)] data-expanded:h-(--toast-height,auto) data-expanded:opacity-100",
+        "data-limited:opacity-0 data-starting-style:opacity-0 data-ending-style:opacity-0",
+        "after:absolute after:inset-x-0 after:top-full after:h-2.5",
+        "focus-visible:ring-3 focus-visible:ring-ring/50",
+      )}
     >
-      <ToastIcon toast={toastObject} />
-      <div className="min-w-0 flex-1">
-        <ToastPrimitive.Title className="font-medium leading-snug" />
-        <ToastPrimitive.Description className="mt-0.5 text-muted-foreground text-xs leading-snug" />
-      </div>
-      <ToastPrimitive.Close
-        aria-label="Dismiss"
-        className="text-muted-foreground hover:bg-accent hover:text-foreground -mr-1 flex size-7 shrink-0 items-center justify-center rounded-full transition-colors"
-      >
-        <XIcon className="size-3.5" />
-      </ToastPrimitive.Close>
+      <ToastPrimitive.Content className="h-full overflow-hidden rounded-[inherit] transition-opacity duration-300 data-behind:opacity-0 data-expanded:opacity-100">
+        <div
+          ref={measure}
+          className={cn(
+            "flex gap-3 pr-4",
+            icon === null ? "pl-4" : "pl-3",
+            detailed
+              ? "w-[min(340px,calc(100vw-2rem))] pt-0.5"
+              : "w-max max-w-[min(32rem,calc(100vw-2rem))]",
+          )}
+        >
+          {icon === null ? null : (
+            <span className="flex h-9 w-4 shrink-0 items-center justify-center">{icon}</span>
+          )}
+          <div className="min-w-0 flex-1">
+            <ToastPrimitive.Title className={cn("py-2", detailed && "font-bold")} />
+            <ToastPrimitive.Description className="text-muted-foreground -mt-1.5 pb-2.25 text-pretty" />
+          </div>
+        </div>
+      </ToastPrimitive.Content>
     </ToastPrimitive.Root>
   );
 };
 
 const ToastList = () => {
-  const { toasts } = ToastPrimitive.useToastManager<ToastData>();
+  const { toasts } = ToastPrimitive.useToastManager();
+  const [widths, setWidths] = useState<Partial<Record<string, number>>>({});
+  const front = toasts.find((toastObject) => toastObject.transitionStatus !== "ending");
 
-  return (
-    <AnimatePresence initial={false}>
-      {toasts.map((toastObject, index) => (
-        <ToastItem key={toastObject.id} toast={toastObject} index={index} />
-      ))}
-    </AnimatePresence>
-  );
+  const onWidth = useCallback((id: string, width: number) => {
+    setWidths((current) => (current[id] === width ? current : { ...current, [id]: width }));
+  }, []);
+
+  return toasts.map((toastObject) => (
+    <ToastItem
+      key={toastObject.id}
+      frontWidth={front && widths[front.id]}
+      toast={toastObject}
+      width={widths[toastObject.id]}
+      onWidth={onWidth}
+    />
+  ));
 };
 
+/**
+ * Toasts at the top of the screen: a pill for a title, a card once there is a description. They
+ * stack behind the newest, spread on hover or focus, and go on a swipe or Escape.
+ */
 const Toaster = ({ ...props }: ComponentProps<typeof ToastPrimitive.Provider>) => (
-  <ToastPrimitive.Provider toastManager={manager} limit={MAX_VISIBLE + 2} {...props}>
+  <ToastPrimitive.Provider toastManager={manager} limit={MAX_VISIBLE} {...props}>
     <ToastPrimitive.Portal>
       <ToastPrimitive.Viewport
         data-slot="toaster"
-        className="pointer-events-none fixed bottom-6 left-1/2 z-100 w-[min(22rem,calc(100vw-2rem))] -translate-x-1/2 outline-none"
+        className="pointer-events-none fixed inset-x-4 top-4 z-100 outline-none"
       >
         <ToastList />
       </ToastPrimitive.Viewport>

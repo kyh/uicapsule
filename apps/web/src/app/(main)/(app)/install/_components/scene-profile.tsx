@@ -264,7 +264,7 @@ const ReferencePage = ({ build }: Pick<ProfileScene, "build">) => (
               Build with UICapsule
             </Button>
             <Button size="sm" tabIndex={-1} variant="outline">
-              Your agent
+              Copy prompt
             </Button>
           </span>
         ) : null}

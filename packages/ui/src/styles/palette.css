@@ -1,7 +1,13 @@
 /* The product's own palette. theme.css keeps the one gallery previews and their recorded covers
    compile with, so recoloring the site never recolors a component. */
 @theme inline {
+  --color-info: var(--info);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
   --shadow-popup: var(--popup-shadow);
+  --shadow-toast:
+    0 1px 2px --alpha(var(--color-black) / 18%), 0 8px 24px --alpha(var(--color-black) / 20%),
+    0 0 0 1px --alpha(var(--color-white) / 10%);
 }
 
 :root {
@@ -22,6 +28,9 @@
   --border: #e2e2e2;
   --input: #cfcfcf;
   --ring: #8f8f8f;
+  --info: oklch(0.5 0.17 255);
+  --success: #2563eb;
+  --warning: oklch(0.5 0.14 70);
   --popup-shadow:
     0 0 2px --alpha(var(--color-black) / 16%), 0 2px 6px --alpha(var(--color-black) / 8%),
     0 12px 36px --alpha(var(--color-black) / 14%);
@@ -50,6 +59,9 @@
   --border: --alpha(var(--color-white) / 10%);
   --input: --alpha(var(--color-white) / 15%);
   --ring: #767676;
+  --info: oklch(0.704 0.15 255);
+  --success: #2563eb;
+  --warning: oklch(0.704 0.15 75);
   --popup-shadow:
     0 0 2px var(--color-black), 0 4px 12px --alpha(var(--color-black) / 60%),
     0 12px 40px 4px --alpha(var(--color-black) / 80%);

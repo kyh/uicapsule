@@ -6,6 +6,7 @@ import type { ReferenceBuild, ReferenceSummary } from "@repo/contract/reference/
 import { referenceSlug } from "@repo/contract/reference/reference-schema";
 import { Button } from "@repo/ui/components/button";
 import { CopyButton } from "@repo/ui/components/copy-button";
+import { toast } from "@repo/ui/components/toast";
 import { cn } from "cn";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
@@ -120,8 +121,14 @@ export const ReferenceBuildActions = ({
             variant="outline"
             label="Copy prompt for your agent"
             value={buildPrompt(reference.id)}
+            onCopy={() => {
+              toast.success("Copied prompt", { description: "Paste it into your agent." });
+            }}
+            onError={() => {
+              toast.error("Failed to copy prompt to clipboard.");
+            }}
           >
-            Your agent
+            Copy prompt
           </CopyButton>
         </div>
       )}
