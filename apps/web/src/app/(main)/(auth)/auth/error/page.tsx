@@ -3,7 +3,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@repo/ui/components/button";
 
-import { AuthPanel, authLinkClassName } from "#/app/(main)/(auth)/_components/auth-panel.tsx";
+import {
+  AuthLink,
+  AuthPanel,
+  authButtonClassName,
+} from "#/app/(main)/(auth)/_components/auth-panel.tsx";
 
 export const metadata: Metadata = {
   title: "Sign-in error",
@@ -31,31 +35,30 @@ const ErrorPanel = ({ code }: { code: string | undefined }) => (
   <AuthPanel
     title="Sign-in didn't go through"
     lead={(code === undefined ? undefined : messages.get(code.toLowerCase())) ?? fallback}
-    footer={
+    asides={
       <>
-        If you came from an agent or app, start the sign-in again from there. Still stuck?{" "}
-        <Link className={authLinkClassName} href="/contact">
-          Contact support
-        </Link>
-        {code === undefined ? null : (
-          <>
-            {" "}
-            and mention{" "}
-            <code className="bg-muted text-foreground rounded px-1 py-0.5 text-xs">{code}</code>
-          </>
-        )}
-        .
+        <AuthLink href="/">Back to the gallery</AuthLink>
+        <AuthLink href="/contact">Contact support</AuthLink>
+        <p className="text-muted-foreground text-center text-xs leading-relaxed text-balance">
+          If you came from an agent or app, start the sign-in again from there.
+          {code === undefined ? null : (
+            <>
+              {" "}
+              Error{" "}
+              <code className="bg-muted text-foreground rounded px-1 py-0.5 text-xs">{code}</code>.
+            </>
+          )}
+        </p>
       </>
     }
   >
-    <div className="flex flex-wrap justify-center gap-2">
-      <Button nativeButton={false} render={<Link href="/auth/login" />}>
-        Sign in again
-      </Button>
-      <Button variant="outline" nativeButton={false} render={<Link href="/" />}>
-        Back to the gallery
-      </Button>
-    </div>
+    <Button
+      className={authButtonClassName}
+      nativeButton={false}
+      render={<Link href="/auth/login" />}
+    >
+      Sign in again
+    </Button>
   </AuthPanel>
 );
 

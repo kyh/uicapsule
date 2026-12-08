@@ -5,11 +5,17 @@ import { useSearchParams } from "next/navigation";
 import { Button } from "@repo/ui/components/button";
 import { FieldError } from "@repo/ui/components/field";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { cn } from "cn";
 import { z } from "zod";
 
 import { authClient } from "#/lib/auth-client.ts";
 
-import { AuthPanel, authLinkClassName } from "./auth-panel.tsx";
+import {
+  AuthPanel,
+  authAsideClassName,
+  authButtonClassName,
+  authSurfaceClassName,
+} from "./auth-panel.tsx";
 
 const continuationSchema = z.object({ url: z.string() });
 
@@ -85,41 +91,11 @@ export const ConsentForm = () => {
           {clientName ?? "It"} will act for {handle ?? "you"} over MCP.
         </>
       }
-      footer={
+      asides={
         <>
-          {session === null || session === undefined ? null : (
-            <>
-              Signed in as{" "}
-              <span className="text-foreground wrap-anywhere">{session.user.email}</span>.{" "}
-            </>
-          )}
-          You can disconnect it any time in{" "}
-          <Link className={authLinkClassName} href="/settings">
-            Settings
-          </Link>
-          .
-        </>
-      }
-    >
-      <div className="flex flex-col gap-4">
-        <dl className="divide-y rounded-xl border text-sm">
-          {grants.map((grant) => (
-            <div
-              key={grant.title}
-              className="grid gap-x-6 gap-y-1 px-4 py-3 sm:grid-cols-[8rem_minmax(0,1fr)]"
-            >
-              <dt className="text-foreground font-medium">{grant.title}</dt>
-              <dd className="text-muted-foreground leading-relaxed text-pretty">{grant.text}</dd>
-            </div>
-          ))}
-        </dl>
-        <FieldError
-          className="text-center"
-          errors={error === undefined || error === "" ? undefined : [{ message: error }]}
-        />
-        <div className="grid grid-cols-2 gap-2">
           <Button
-            variant="outline"
+            variant="link"
+            className={authAsideClassName}
             loading={answering && answer.variables === "deny"}
             disabled={answering}
             onClick={() => {
@@ -128,16 +104,45 @@ export const ConsentForm = () => {
           >
             Deny
           </Button>
-          <Button
-            loading={answering && answer.variables === "allow"}
-            disabled={answering}
-            onClick={() => {
-              answer.mutate("allow");
-            }}
-          >
-            Allow
-          </Button>
-        </div>
+          <p className="text-muted-foreground text-center text-xs leading-relaxed text-balance">
+            {session === null || session === undefined ? null : (
+              <>
+                Signed in as{" "}
+                <span className="text-foreground wrap-anywhere">{session.user.email}</span>.{" "}
+              </>
+            )}
+            You can disconnect it any time in{" "}
+            <Link className="text-foreground underline underline-offset-4" href="/settings">
+              Settings
+            </Link>
+            .
+          </p>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        <dl className={cn(authSurfaceClassName, "divide-foreground/15 divide-y text-sm")}>
+          {grants.map((grant) => (
+            <div key={grant.title} className="flex flex-col gap-0.5 px-4 py-3">
+              <dt className="text-foreground text-xs">{grant.title}</dt>
+              <dd className="text-muted-foreground leading-relaxed text-pretty">{grant.text}</dd>
+            </div>
+          ))}
+        </dl>
+        <FieldError
+          className="text-center"
+          errors={error === undefined || error === "" ? undefined : [{ message: error }]}
+        />
+        <Button
+          className={authButtonClassName}
+          loading={answering && answer.variables === "allow"}
+          disabled={answering}
+          onClick={() => {
+            answer.mutate("allow");
+          }}
+        >
+          Allow
+        </Button>
       </div>
     </AuthPanel>
   );
