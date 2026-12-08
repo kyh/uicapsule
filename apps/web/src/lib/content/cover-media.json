@@ -230,6 +230,13 @@
     "uploadDate": "2026-09-08",
     "width": 1600
   },
+  "loaders": {
+    "cover": "loaders/loaders.20261207.mp4",
+    "duration": 12,
+    "height": 900,
+    "uploadDate": "2026-12-07",
+    "width": 1600
+  },
   "lookbook-camera": {
     "cover": "lookbook-camera/lookbook-camera.mp4",
     "duration": 12.85,
@@ -293,6 +300,13 @@
     "uploadDate": "2026-09-08",
     "width": 1440
   },
+  "rubber-hose-ui": {
+    "cover": "rubber-hose-ui/rubber-hose-ui.20261207.mp4",
+    "duration": 14.4,
+    "height": 900,
+    "uploadDate": "2026-12-07",
+    "width": 1600
+  },
   "sakuga-vfx": {
     "cover": "sakuga-vfx/sakuga-vfx.20261116.mp4",
     "duration": 14.48,
@@ -327,13 +341,6 @@
     "height": 900,
     "uploadDate": "2026-09-25",
     "width": 1600
-  },
-  "loaders": {
-    "cover": "spinner-pixel-grid/spinner-pixel-grid.mp4",
-    "duration": 7.55,
-    "height": 1080,
-    "uploadDate": "2026-09-08",
-    "width": 1924
   },
   "split-button": {
     "cover": "split-button/split-button.20261029.mp4",
