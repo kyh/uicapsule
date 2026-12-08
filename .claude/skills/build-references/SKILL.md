@@ -17,7 +17,7 @@ A request comes from one of two places, and the opening message says which:
 - **An issue** labelled `ready` by the owner: a visitor's request from `/request` or the
   extension (filed by the site), or one filed by hand with the template. Always built into a PR
   that closes the issue.
-- **A reference** from an account's References tab: screenshots or recordings, their note, tags, who
+- **A reference** from an account's profile: screenshots or recordings, their note, tags, who
   made the original, links, and, when it came from a page, its address and the element's selector,
   HTML and `spec` (computed styles of the element and its children, the rules that change it on
   hover, focus or press, its keyframes, custom properties and fonts): match those values, they are
@@ -173,7 +173,7 @@ python3 -c "import json; m=json.load(open('content/<slug>/meta.json')); \
 
 # 6. the card actually plays on the grid
 agent-browser --session covers open http://localhost:3000/ && \
-agent-browser --session covers wait 2500 && \
+agent-browser --session covers wait 3500 && \
 agent-browser --session covers screenshot <scratch>/grid.png   # Read it: <slug>'s card shows video, not blank
 ```
 

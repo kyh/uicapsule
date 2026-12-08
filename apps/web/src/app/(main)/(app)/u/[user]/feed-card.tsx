@@ -1,0 +1,140 @@
+"use client";
+
+import { useState } from "react";
+import type { ComponentProps, ReactNode } from "react";
+import Link from "next/link";
+import type { OwnComponent } from "@repo/contract/component/component-contract";
+import type { ReferenceSummary } from "@repo/contract/reference/reference-contract";
+import { referenceSlug } from "@repo/contract/reference/reference-schema";
+import { Badge } from "@repo/ui/components/badge";
+
+import { MediaReveal } from "#/components/media-reveal.tsx";
+
+import { PREVIEW_RATIO, mediaRatio } from "./feed.ts";
+
+const Card = ({
+  badge,
+  children,
+  id,
+  link,
+  media,
+  menu,
+  name,
+}: {
+  badge: ReactNode;
+  children?: ReactNode;
+  id: string;
+  link: ComponentProps<typeof Link>;
+  media?: ReactNode;
+  menu?: ReactNode;
+  name: string;
+}) => (
+  <article
+    id={id}
+    className="bg-background relative flex scroll-mt-20 flex-col gap-3 p-4 shadow-[0_0_0_1px_var(--rule)] transition-colors hover:bg-[color-mix(in_srgb,var(--primary)_5%,var(--background))]"
+  >
+    {media}
+    <div className="flex min-h-6 items-center gap-2 font-mono text-xs">
+      <h2 className="min-w-0 flex-1 truncate">
+        <Link
+          {...link}
+          className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
+        >
+          {name}
+        </Link>
+      </h2>
+      {badge}
+      {menu}
+    </div>
+    {children}
+  </article>
+);
+
+const Note = ({ children }: { children: string }) =>
+  children === "" ? null : (
+    <p className="text-muted-foreground line-clamp-3 text-sm whitespace-pre-line">{children}</p>
+  );
+
+/** A published component, running. Its preview is laid out at twice the card's width. */
+export const ComponentCard = ({
+  children,
+  component,
+  menu,
+}: {
+  children?: ReactNode;
+  component: OwnComponent;
+  menu?: ReactNode;
+}) => {
+  const isPublic = component.visibility === "public";
+
+  return (
+    <Card
+      badge={isPublic ? null : <Badge variant="outline">Private</Badge>}
+      id={component.slug}
+      link={
+        isPublic
+          ? { href: component.path }
+          : { href: component.previewUrl, rel: "noreferrer", target: "_blank" }
+      }
+      media={
+        <div inert className="overflow-hidden" style={{ aspectRatio: PREVIEW_RATIO }}>
+          <MediaReveal
+            className="size-[200%] origin-top-left scale-50"
+            iframe={{ src: component.previewUrl, title: component.name, type: "local" }}
+          />
+        </div>
+      }
+      menu={menu}
+      name={component.name}
+    >
+      <Note>{component.description}</Note>
+      {children}
+    </Card>
+  );
+};
+
+const ReferenceMedia = ({ reference }: { reference: ReferenceSummary }) => {
+  const [file] = reference.files;
+  const [ratio, setRatio] = useState(reference.ratio);
+
+  if (!file) {
+    return null;
+  }
+
+  const isVideo = file.contentType.startsWith("video/");
+
+  return (
+    <div style={{ aspectRatio: mediaRatio(ratio) }}>
+      <MediaReveal
+        className="size-full"
+        image={isVideo ? undefined : file.url}
+        unoptimized
+        video={isVideo ? file.url : undefined}
+        onRatio={setRatio}
+      />
+    </div>
+  );
+};
+
+/** Something saved to be built: its capture at its own proportions, or only its note. */
+export const ReferenceCard = ({
+  children,
+  menu,
+  reference,
+}: {
+  children?: ReactNode;
+  menu?: ReactNode;
+  reference: ReferenceSummary;
+}) => (
+  <Card
+    badge={<Badge variant="secondary">Reference</Badge>}
+    id={referenceSlug(reference.id)}
+    link={{ href: `/ui/${referenceSlug(reference.id)}` }}
+    media={<ReferenceMedia reference={reference} />}
+    menu={menu}
+    name={reference.name}
+  >
+    {reference.files.length === 0 ? <Note>{reference.description}</Note> : null}
+    {children}
+  </Card>
+);

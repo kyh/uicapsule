@@ -6,6 +6,7 @@ import {
 } from "@repo/contract/component/component-schema";
 
 import { listPathnames } from "../storage/blob.ts";
+import { componentView } from "./component-publish.ts";
 import {
   findPublishedComponent,
   listPublicComponents,
@@ -13,36 +14,24 @@ import {
 } from "./component-store.ts";
 import { previewUrl } from "./preview-key.ts";
 
-interface PublicComponent {
-  description: string;
-  handle: string;
-  name: string;
-  path: string;
-  slug: string;
-  tags: string[];
-  updatedAt: Date;
-}
-
 /** Every public component under `/u/<handle>`, newest first. */
 export const publicComponents = async (handle: string) => {
   const rows = await listPublicComponents(handle);
 
-  return rows.map(
-    ({ component }) =>
-      ({
-        description: component.description,
-        handle,
-        name: component.name,
-        path: componentPath(handle, component.slug),
-        slug: component.slug,
-        tags: component.tags,
-        updatedAt: component.updatedAt,
-      }) satisfies PublicComponent,
+  return await Promise.all(
+    rows.map(async ({ component }) => await componentView(handle, component)),
   );
 };
 
-interface VisibleComponent extends PublicComponent {
+interface VisibleComponent {
+  description: string;
+  handle: string;
+  name: string;
+  path: string;
   previewUrl: string;
+  slug: string;
+  tags: string[];
+  updatedAt: Date;
   visibility: "private" | "public";
 }
 

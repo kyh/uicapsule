@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { profilePath } from "@repo/contract/component/component-schema";
-import type { Reference, ReferenceBuild } from "@repo/contract/reference/reference-contract";
+import type { ReferenceBuild, ReferenceSummary } from "@repo/contract/reference/reference-contract";
 import { referenceSlug } from "@repo/contract/reference/reference-schema";
 import { Button } from "@repo/ui/components/button";
 import { CopyButton } from "@repo/ui/components/copy-button";
@@ -48,12 +48,15 @@ const buildPrompt = (id: string) => `Build my UICapsule reference ${referenceSlu
 export const ReferenceBuildActions = ({
   admin,
   handle,
+  onViewComponent,
   reference,
   size = "sm",
 }: {
   admin: boolean;
   handle: string;
-  reference: Reference;
+  /** Runs before the profile scrolls to the component, so a filter hiding it can be dropped. */
+  onViewComponent?: () => void;
+  reference: Pick<ReferenceSummary, "build" | "id">;
   size?: "sm" | "default";
 }) => {
   const invalidate = useInvalidateReferences();
@@ -79,7 +82,12 @@ export const ReferenceBuildActions = ({
             size={size}
             variant="outline"
             nativeButton={false}
-            render={<Link href={profilePath(handle)} scroll={false} />}
+            render={
+              <Link
+                href={`${profilePath(handle)}#${reference.build.component.slug}`}
+                onClick={onViewComponent}
+              />
+            }
           >
             View component
           </Button>

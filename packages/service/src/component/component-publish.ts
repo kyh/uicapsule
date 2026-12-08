@@ -64,6 +64,7 @@ const assertQuota = async (userId: string, slug: string) => {
 export const componentView = async (handle: string, component: ComponentRecord) =>
   ({
     build: component.build,
+    createdAt: component.createdAt,
     description: component.description,
     handle,
     name: component.name,

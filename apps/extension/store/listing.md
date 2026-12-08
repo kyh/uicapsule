@@ -45,7 +45,7 @@ HOW IT WORKS
 • Press Save: it's already named from what you picked. Rename it, say who made it, or add notes for your agent (and tags, signed in) if you like.
 
 BUILD IT WITH YOUR AGENT
-Press Build in the References tab of your UICapsule profile, or connect Claude Code, Cursor or any MCP client to https://www.uicapsule.com/mcp and ask it to "build my latest UICapsule reference". It reads the screenshot, the page and your notes, and publishes the component to your account, private until you share it.
+Press Build on your UICapsule profile, or connect Claude Code, Cursor or any MCP client to https://www.uicapsule.com/mcp and ask it to "build my latest UICapsule reference". It reads the screenshot, the page and your notes, and publishes the component to your account, private until you share it.
 
 VIDEO KEEPS THE MOTION
 A picked video is attached as its file when it's small enough, as a few seconds' recording when it isn't, and as a link when the page allows neither. To attach video files served from other sites, allow it once in Settings.

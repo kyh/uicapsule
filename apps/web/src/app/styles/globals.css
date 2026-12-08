@@ -1,5 +1,6 @@
 @import "@repo/ui/globals.css";
-@import "./page-draw.css";
+@import "../../components/page-draw/page-draw.css";
+@import "../../components/wireframe-loader.css";
 
 /* One pixel rules that run past the column and off both screen edges, as on a drafting sheet.
    Opaque, so a rule that lies over a border or another rule keeps one weight. The nearest

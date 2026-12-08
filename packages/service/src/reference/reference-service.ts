@@ -33,7 +33,7 @@ import {
   listOwnReferences,
   updateOwnReference,
 } from "./reference-store.ts";
-import { referenceView } from "./reference-view.ts";
+import { referenceSummary, referenceView } from "./reference-view.ts";
 
 /** Who is saving: the signed-in account, from a session or an MCP access token. */
 export interface Owner {
@@ -225,6 +225,13 @@ export const listReferences = async (owner: Owner) => {
   const rows = await listOwnReferences(owner.id);
 
   return rows.map((row) => referenceView(row));
+};
+
+/** The account's references, newest first, as light as a list needs them. */
+export const listReferenceSummaries = async (owner: Owner) => {
+  const references = await listReferences(owner);
+
+  return references.map(referenceSummary);
 };
 
 export const getReference = async (owner: Owner, id: string) => {

@@ -16,6 +16,7 @@ const KEY_PARTS = 5;
 const MAX_PARTS = 260;
 const MIN_KEY = 24;
 const MAX_ICON = 160;
+const MAX_PATH_DATA = 4000;
 const BACKGROUND_SHARE = 0.6;
 
 const SKIPPED = "script, style, template, noscript, [data-draw-skip]";
@@ -81,13 +82,18 @@ const kindOf = (element: Element) => {
   return element.matches("button, [role=button]") ? "button" : "frame";
 };
 
+const isTraceable = (outline: Element): outline is SVGGeometryElement =>
+  outline instanceof SVGGeometryElement &&
+  outline.closest(UNDRAWN_GEOMETRY) === null &&
+  (outline.getAttribute("d")?.length ?? 0) <= MAX_PATH_DATA;
+
 const iconPart = (svg: SVGSVGElement, box: Box) =>
   ({
     box,
     key: false,
     kind: "icon",
     strokes: [...svg.querySelectorAll(GEOMETRY)].flatMap((outline) => {
-      if (!(outline instanceof SVGGeometryElement) || outline.closest(UNDRAWN_GEOMETRY) !== null) {
+      if (!isTraceable(outline)) {
         return [];
       }
 

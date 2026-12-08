@@ -1,5 +1,9 @@
 import "server-only";
-import type { Reference, ReferenceBuild } from "@repo/contract/reference/reference-contract";
+import type {
+  Reference,
+  ReferenceBuild,
+  ReferenceSummary,
+} from "@repo/contract/reference/reference-contract";
 import { elementSpecSchema } from "@repo/contract/reference/element-spec";
 import { referenceContentType, referenceFileKey } from "@repo/contract/reference/reference-schema";
 
@@ -61,4 +65,14 @@ export const referenceView = (record: ReferenceRecord) => {
           },
     tags: reference.tags,
   } satisfies Reference;
+};
+
+export const referenceSummary = ({ source, ...reference }: Reference) => {
+  const picked = source?.spec?.nodes[0]?.box;
+
+  return {
+    ...reference,
+    ratio: picked && picked.width > 0 && picked.height > 0 ? picked.width / picked.height : null,
+    source: source === null ? null : { url: source.url },
+  } satisfies ReferenceSummary;
 };

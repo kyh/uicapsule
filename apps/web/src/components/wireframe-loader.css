@@ -1,0 +1,29 @@
+/* A loading area as a drafting sheet: a dot field inside a dotted frame. */
+@utility wireframe {
+  --dot: radial-gradient(circle, currentColor 0.8px, transparent 1.1px);
+
+  color: color-mix(in srgb, var(--foreground) 38%, var(--background));
+  background: var(--background);
+
+  & > * {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+@utility wireframe-field {
+  opacity: 0.55;
+  background: var(--dot) center / 15px 15px;
+}
+
+@utility wireframe-frame {
+  background:
+    linear-gradient(currentColor) 0 0 / 5px 5px no-repeat,
+    linear-gradient(currentColor) 100% 0 / 5px 5px no-repeat,
+    linear-gradient(currentColor) 0 100% / 5px 5px no-repeat,
+    linear-gradient(currentColor) 100% 100% / 5px 5px no-repeat,
+    var(--dot) 0 0 / 5px 3px repeat-x,
+    var(--dot) 0 100% / 5px 3px repeat-x,
+    var(--dot) 0 0 / 3px 5px repeat-y,
+    var(--dot) 100% 0 / 3px 5px repeat-y;
+}

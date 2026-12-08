@@ -6,7 +6,7 @@ import { Toaster } from "@repo/ui/components/toast";
 import { TooltipProvider } from "@repo/ui/components/tooltip";
 
 import { MotionProvider } from "#/components/motion-provider.tsx";
-import { PageDraw } from "#/components/page-draw.tsx";
+import { PageDraw } from "#/components/page-draw/page-draw.tsx";
 import { ThemeProvider } from "#/components/theme-provider.tsx";
 import { ogImage } from "#/lib/content/social-video.ts";
 import { siteConfig } from "#/lib/site-config.ts";

@@ -119,9 +119,9 @@ const accountCopy = (username: string | null | undefined) =>
         href: "/settings",
       }
     : {
-        action: "Open your references",
-        body: "It's in your references. Build it with the UICapsule agent or your own.",
-        href: profilePath(username, "references"),
+        action: "Open your profile",
+        body: "It's on your profile. Build it with the UICapsule agent or your own.",
+        href: profilePath(username),
       };
 
 const receiptCopy = (saved: Filed["saved"], username: string | null | undefined) =>

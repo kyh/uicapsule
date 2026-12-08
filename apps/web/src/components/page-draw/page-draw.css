@@ -1,0 +1,11 @@
+/* Set before first paint by the script in page-draw.tsx, until the drawing's canvas takes over. */
+@media screen {
+  html[data-draw="pending"]::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: var(--background);
+    pointer-events: none;
+  }
+}

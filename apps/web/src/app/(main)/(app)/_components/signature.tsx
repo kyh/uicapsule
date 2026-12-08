@@ -1,17 +1,8 @@
-"use client";
-
 import type { SVGProps } from "react";
-import { motion } from "motion/react";
 
 export const Signature = (props: SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 1843.2 720.083" xmlSpace="preserve" {...props}>
-    <motion.path
-      initial={{ opacity: 0, pathLength: 0 }}
-      animate={{ opacity: 1, pathLength: 1 }}
-      transition={{
-        duration: 1.25,
-        ease: "easeOut",
-      }}
+    <path
       fill="none"
       stroke="currentColor"
       strokeWidth={20}

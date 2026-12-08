@@ -19,6 +19,7 @@ interface UploadSlot {
 /** A content component as its owner sees it. `previewUrl` opens even while it is private. */
 export interface OwnComponent {
   build: string;
+  createdAt: Date;
   description: string;
   handle: string;
   name: string;

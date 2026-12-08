@@ -94,9 +94,10 @@ Content is filesystem-driven; the web app never depends on content packages by n
   `component/`, table `content_component` in `@repo/db/drizzle-schema-component`): the same thing
   as a `content/<slug>`, built from a reference but hosted rather than committed, so their code never
   enters the repo. **Visibility is the author's** (`private` by default, `public` = its page and a
-  listing on `/u/<username>`). **The profile is owner-aware**: the server renders the public
-  list, and `OwnerWorkspace` swaps in Components | References tabs (`?tab=references`) client-side when the
-  session's username is the handle, so the page stays prerenderable. There is no `/references` list: an
+  listing on `/u/<username>`). **The profile is one masonry feed and owner-aware**:
+  inside its Suspense boundary the server reads the session and streams either `PublicFeed` (public
+  components) or `OwnerFeed` (every component and reference, newest first), never one then the other. The
+  session read passes `disableRefresh`, since a page cannot send the renewed cookie. There is no `/references` list: an
   account without a username has no profile, and `/settings` is where it claims one. They never enter the gallery: the gallery is `content/` only, and
   `/admin` lists every account's components (`admin.components`). Slug is unique per user.
   Accounts carry a `username` (better-auth `username` plugin, validated by `handleSchema`),
@@ -175,8 +176,8 @@ Content is filesystem-driven; the web app never depends on content packages by n
   flow for every client, written once as `saveReference` (`@repo/contract/reference/save-reference`): `reference.prepare` (anonymous: 5 an hour per keyed IP hash,
   `anonymous-limit.ts`; a user: quota) → `PUT` each signed URL (Blob, `references/<userId|anonymous>/<id>/`)
   → `reference.create` (honeypot `website`; checks every named file is uploaded), and the server routes
-  it. **Every signed-in account's**, the admin's included, is kept in the account (the References tab of
-  its profile). **A visitor's** is filed as a `request` issue (`reference-issue.ts`: each file copied
+  it. **Every signed-in account's**, the admin's included, is kept in the account (its owner's
+  profile feed). **A visitor's** is filed as a `request` issue (`reference-issue.ts`: each file copied
   into GitHub's user-attachments store with `GITHUB_ISSUES_TOKEN` so the issue shows it inline,
   `github/github-issue.ts` files it with mentions neutralized, then the Blob uploads are deleted),
   and returns its URL. A reference needs a file or a link. Blob is public, so a file URL is unguessable rather than protected.
@@ -187,13 +188,13 @@ Content is filesystem-driven; the web app never depends on content packages by n
   **A reference is a component not built yet**, so it opens in the same workspace as `/ui/<slug>`:
   the same URL, `/ui/ref_<id>` (`_components/reference-workspace.tsx`, client-rendered for its owner only,
   `noindex`) shows the capture where the live preview would be, `ReferenceInfo` beside it, and
-  Build this (`components/reference-build.tsx`, shared with the References tab) where the install
+  Build this (`components/reference-build.tsx`, shared with the profile feed) where the install
   command would be. Publishing with the reference id is what turns it into that component.
   A reference also carries `tags` (normalized: lowercase, dashed, at most 10), `author` (who made the
   original, distinct from a visitor's `credit`) and, for a picked element, `source.spec`
   (`@repo/contract/reference/element-spec`: computed styles of it and its first 40 descendants, the
   readable stylesheet rules that change them on hover/focus/press, their keyframes, custom properties
-  and fonts, under 48KB), read in the page by the extension's `lib/spec.ts`. The References tab ranks
+  and fonts, under 48KB), read in the page by the extension's `lib/spec.ts`. The profile feed ranks
   with `matchReferences` (`reference-search.ts`, pure) over the account's references (at most 500, so
   in memory). Saved with links and no files, `createReference` reads the
   first link (`link-preview.ts`: every hop resolved and refused unless public, 1MB page cap, OpenGraph
@@ -396,13 +397,19 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
 
 ## Page draw and loaders
 
-- `PageDraw` (`components/page-draw.tsx`, `lib/page-draw/`) covers the page with an opaque canvas,
-  traces what is under it as a dotted wireframe, then uncovers it: 1.5s, on a full page
-  load only, never on a client navigation. Content scrolled under `[data-draw-header]` is not traced. Input, reduced motion, a hidden tab or 4s uncovers the page.
+- `PageDraw` is self-contained in `components/page-draw/`: an opaque canvas covers the page, traces
+  what is under it as a dotted wireframe, then dissolves into it. 1.5s, on a full page load only, never
+  on a client navigation. Input, reduced motion, a hidden tab or 4s uncovers the page. To swap it, replace
+  that folder, its two mounts (`(main)/layout.tsx`, `global-not-found.tsx`) and its `globals.css` import.
+- A page says it is not ready with `data-page-pending`, and knows nothing of the draw. `WireframeLoader` and
+  `Masonry` set it; tracing waits for it, up to 1.5s, so it draws the content and not its placeholder.
+- The draw is the only entrance animation. Nothing else plays by itself on load: loaders are still, and
+  covers only fade in (`MediaReveal`).
 - Never hide or clip the page itself for the draw: `clip-path` stops its IntersectionObservers
-  (covers never load) and swallows clicks.
-- A screenshot of a site page needs `agent-browser wait 2500` after `open`, or it shows the drawing.
-  `/preview-frame` has no draw. `data-draw-skip` leaves an element out of the drawing.
+  (covers never load) and swallows clicks. Content scrolled under `[data-draw-header]` is not traced, nor
+  is `data-draw-skip` or an SVG path too long to sample within a frame.
+- A screenshot of a site page needs `agent-browser wait 3500` after `open`, or it shows the drawing.
+  `/preview-frame` has no draw.
 - `WireframeLoader` is the one loading placeholder. Size it to what replaces it, and give a page that
   loads its content `min-h-[calc(100dvh-(--spacing(16)))]` so the footer never moves.
 

@@ -1,13 +1,18 @@
 import { noop } from "@tanstack/react-query";
 
 import { measurePage } from "./measure.ts";
-import { DRAW_MS, REVEAL_MS, drawCover, drawFrame } from "./render.ts";
+import type { Part } from "./measure.ts";
+import { DRAW_MS, HOLD_MS, REVEAL_MS, drawCover, drawFrame } from "./render.ts";
 
 const SKIP_EVENTS = ["pointerdown", "keydown", "input", "wheel", "touchmove", "resize"] as const;
 
 const TIME_LIMIT_MS = 4000;
 
-const SETTLE_MS = [120, 600] as const;
+const PENDING = "[data-page-pending]";
+
+const MAX_HOLD_MS = 1500;
+
+const SETTLE_MS = [300, 600] as const;
 
 const REMEASURE_GAP_MS = 100;
 
@@ -21,7 +26,8 @@ const release = () => {
 
 /**
  * Covers the page with an opaque canvas, traces what is under it, then uncovers it. The page itself
- * is never styled, so it lays out, loads and takes clicks as usual. Any input uncovers it at once.
+ * is never styled, so it lays out, loads and takes clicks as usual. While the page holds a
+ * `data-page-pending` the tracing waits, up to a limit. Any input uncovers it at once.
  * Returns a cancel.
  */
 export const startPageDraw = (canvas: HTMLCanvasElement) => {
@@ -60,7 +66,7 @@ export const startPageDraw = (canvas: HTMLCanvasElement) => {
     width,
   };
 
-  drawCover(sheet, 0);
+  drawCover(sheet);
   release();
 
   let frame = 0;
@@ -97,21 +103,40 @@ export const startPageDraw = (canvas: HTMLCanvasElement) => {
   }
 
   const begin = (startedAt: number) => {
-    let parts = measurePage(root);
-    let measuredAt = 0;
+    let parts: Part[] = [];
+    let measuredAt: number | null = null;
+    let age = 0;
     let elapsed = 0;
     let drawnAt = startedAt;
     let scrolledAt = window.scrollY;
 
-    const isStale = () =>
-      elapsed < REVEAL_MS &&
-      elapsed - measuredAt > REMEASURE_GAP_MS &&
-      (changed ||
-        window.scrollY !== scrolledAt ||
-        SETTLE_MS.some((at) => measuredAt < at && elapsed >= at));
+    const advance = (step: number) => {
+      age += step;
+
+      const held =
+        elapsed <= HOLD_MS && age < HOLD_MS + MAX_HOLD_MS && root.querySelector(PENDING) !== null;
+
+      elapsed = held ? Math.min(elapsed + step, HOLD_MS) : elapsed + step;
+    };
+
+    const isStale = () => {
+      if (measuredAt === null) {
+        return elapsed > HOLD_MS;
+      }
+
+      const last = measuredAt;
+
+      return (
+        elapsed < REVEAL_MS &&
+        elapsed - last > REMEASURE_GAP_MS &&
+        (changed ||
+          window.scrollY !== scrolledAt ||
+          SETTLE_MS.some((at) => last < at && elapsed >= at))
+      );
+    };
 
     const tick = (now: number) => {
-      elapsed += Math.min(now - drawnAt, MAX_STEP_MS);
+      advance(Math.min(now - drawnAt, MAX_STEP_MS));
       drawnAt = now;
 
       if (elapsed >= DRAW_MS) {
@@ -127,7 +152,7 @@ export const startPageDraw = (canvas: HTMLCanvasElement) => {
         changed = false;
       }
 
-      drawFrame(sheet, parts, elapsed);
+      drawFrame(sheet, parts, { age, elapsed });
       frame = requestAnimationFrame(tick);
     };
 

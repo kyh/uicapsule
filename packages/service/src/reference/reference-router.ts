@@ -3,7 +3,7 @@ import {
   buildReference,
   createReference,
   getReference,
-  listReferences,
+  listReferenceSummaries,
   prepareReference,
   previewReferenceLink,
   removeReference,
@@ -26,7 +26,9 @@ export const referenceRouter = {
     async ({ context, input }) => await getReference(context.session.user, input.id),
   ),
 
-  list: authed.list.handler(async ({ context }) => await listReferences(context.session.user)),
+  list: authed.list.handler(
+    async ({ context }) => await listReferenceSummaries(context.session.user),
+  ),
 
   prepare: anyone.prepare.handler(
     async ({ context, input }) =>

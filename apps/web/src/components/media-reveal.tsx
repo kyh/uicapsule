@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Ref } from "react";
 import Image from "next/image";
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
+import { useReducedMotion } from "motion/react";
 import { cn } from "cn";
 import { noop } from "@tanstack/react-query";
 
@@ -46,25 +46,7 @@ const useInView = (rootMargin = "200px") => {
   return { loaded: visibility !== "hidden", ref, visible: visibility === "visible" };
 };
 
-const WIPE_DURATION = 0.6;
-
 type FrameType = "local" | "remote";
-
-type RevealPhase = "loading" | "wiping" | "revealed";
-
-type RevealEvent = "loaded" | "wiped" | "reset";
-
-const reduceReveal = (phase: RevealPhase, event: RevealEvent) => {
-  if (event === "reset") {
-    return "loading";
-  }
-
-  if (event === "loaded") {
-    return phase === "loading" ? "wiping" : phase;
-  }
-
-  return phase === "wiping" ? "revealed" : phase;
-};
 
 const frameSandbox = (type: FrameType) =>
   type === "remote" ? "allow-scripts allow-same-origin" : PREVIEW_SANDBOX;
@@ -77,23 +59,24 @@ interface MediaRevealProps {
   video?: string;
   iframe?: { src: string; title: string; type: FrameType };
   frameRef?: Ref<HTMLIFrameElement>;
+  /** Called with the image or video's own width / height once it is known. */
+  onRatio?: (ratio: number) => void;
+  unoptimized?: boolean;
 }
 
-export const MediaReveal = ({ className, image, video, iframe, frameRef }: MediaRevealProps) => {
+export const MediaReveal = ({
+  className,
+  image,
+  video,
+  iframe,
+  frameRef,
+  onRatio,
+  unoptimized,
+}: MediaRevealProps) => {
   const { ref: rootRef, visible, loaded } = useInView();
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [phase, dispatch] = useReducer(reduceReveal, "loading");
+  const [ready, setReady] = useState(false);
   const prefersReducedMotion = useReducedMotion();
-  const revealed = phase !== "loading";
-
-  const retired = phase === "revealed" || (revealed && Boolean(prefersReducedMotion));
-
-  const wipe = useMotionValue(100);
-
-  const maskImage = useTransform(
-    wipe,
-    (value) => `linear-gradient(to right, black ${value}%, transparent ${value + 100}%)`,
-  );
 
   useEffect(() => {
     const element = videoRef.current;
@@ -119,37 +102,13 @@ export const MediaReveal = ({ className, image, video, iframe, frameRef }: Media
     }
   }, [visible, prefersReducedMotion]);
 
-  useEffect(() => {
-    if (!revealed) {
-      wipe.set(100);
-
-      return noop;
-    }
-
-    if (prefersReducedMotion === true) {
-      return noop;
-    }
-
-    const controls = animate(wipe, -100, {
-      duration: WIPE_DURATION,
-      ease: "easeInOut",
-      onComplete: () => {
-        dispatch("wiped");
-      },
-    });
-
-    return () => {
-      controls.stop();
-    };
-  }, [revealed, wipe, prefersReducedMotion]);
-
   const [hasIframe, setHasIframe] = useState(Boolean(iframe));
 
   if (Boolean(iframe) !== hasIframe) {
     setHasIframe(Boolean(iframe));
 
-    if (iframe && revealed) {
-      dispatch("reset");
+    if (iframe) {
+      setReady(false);
     }
   }
 
@@ -162,8 +121,10 @@ export const MediaReveal = ({ className, image, video, iframe, frameRef }: Media
           alt=""
           fill
           sizes="(max-width: 640px) 100vw, 50vw"
-          onLoad={() => {
-            dispatch("loaded");
+          unoptimized={unoptimized}
+          onLoad={({ currentTarget }) => {
+            onRatio?.(currentTarget.naturalWidth / currentTarget.naturalHeight);
+            setReady(true);
           }}
         />
       )}
@@ -175,11 +136,14 @@ export const MediaReveal = ({ className, image, video, iframe, frameRef }: Media
           loop
           muted
           playsInline
+          onLoadedMetadata={({ currentTarget }) => {
+            onRatio?.(currentTarget.videoWidth / currentTarget.videoHeight);
+          }}
           onLoadedData={() => {
-            dispatch("loaded");
+            setReady(true);
           }}
           onCanPlay={() => {
-            dispatch("loaded");
+            setReady(true);
           }}
         >
           <source src={video} type="video/mp4" />
@@ -195,22 +159,22 @@ export const MediaReveal = ({ className, image, video, iframe, frameRef }: Media
           allow={frameAllow(iframe.type)}
           referrerPolicy="no-referrer"
           onLoad={() => {
-            dispatch("loaded");
+            setReady(true);
           }}
         />
       )}
-      {!retired && (
-        <motion.div
-          aria-hidden
-          className="bg-background pointer-events-none absolute inset-0 overflow-hidden"
-          style={{ WebkitMaskImage: maskImage, maskImage }}
-        >
-          <WireframeLoader
-            active={visible}
-            className={cn("absolute", iframe ? "inset-3" : "inset-0")}
-          />
-        </motion.div>
-      )}
+      <div
+        aria-hidden
+        className={cn(
+          "bg-background pointer-events-none absolute inset-0 transition-opacity duration-300 ease-out motion-reduce:transition-none",
+          ready && "opacity-0",
+        )}
+      >
+        <WireframeLoader
+          standsForPage={false}
+          className={cn("absolute", iframe ? "inset-3" : "inset-0")}
+        />
+      </div>
     </div>
   );
 };

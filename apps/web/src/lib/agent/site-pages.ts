@@ -1372,7 +1372,7 @@ export const extensionGuide: InstallGuide = {
     {
       demo: "profile-build",
       names: ["Build with UICapsule", "Your agent"],
-      text: "It lands in the References tab of your profile. Build it with the UICapsule agent, or hand it to your own over MCP. The component is published to your account, private until you make it public.",
+      text: "It lands on your profile, where only you see it. Build it with the UICapsule agent, or hand it to your own over MCP. The component is published to your account, private until you make it public.",
       title: "Build it",
     },
   ],
@@ -1461,7 +1461,7 @@ export const extensionGuide: InstallGuide = {
       title: "Save a reference",
     },
     {
-      text: "It lands in the References tab of your profile. Build it there with the UICapsule agent, or connect your own agent to the [MCP server](/install/mcp) and ask it to.",
+      text: "It lands on your profile, where only you see it. Build it there with the UICapsule agent, or connect your own agent to the [MCP server](/install/mcp) and ask it to.",
       title: "Have it built",
     },
   ],

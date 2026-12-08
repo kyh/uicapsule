@@ -53,6 +53,15 @@ export interface Reference {
   tags: string[];
 }
 
+/**
+ * A reference as its owner's list shows it, without the captured markup and spec, which run to
+ * 48KB each. `ratio` is the picked element's width / height.
+ */
+export interface ReferenceSummary extends Omit<Reference, "source"> {
+  ratio: number | null;
+  source: { url: string } | null;
+}
+
 /** What a page says about itself, read before saving a link: to prefill the form. */
 export interface LinkPreview {
   author: { name: string; url: string } | null;
@@ -91,7 +100,7 @@ export const referenceContract = {
   /** One of the signed-in user's references. */
   get: protectedBase.input(referenceRefSchema).output(type<Reference>()),
   /** The signed-in user's references, newest first. */
-  list: protectedBase.output(type<Reference[]>()),
+  list: protectedBase.output(type<ReferenceSummary[]>()),
   /** Reads a page's title, note, author and media, to prefill a reference saved from a link. */
   preview: protectedBase.input(previewLinkSchema).output(type<LinkPreview>()),
   /** Changes a saved reference's name, note, author or tags. */

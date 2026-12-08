@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { noop } from "@tanstack/react-query";
 
-import { startPageDraw } from "#/lib/page-draw/start.ts";
+import { startPageDraw } from "./start.ts";
 
 const HIDE_UNTIL_DRAWN_SCRIPT = `if(!matchMedia("(prefers-reduced-motion: reduce)").matches){var d=document.documentElement;d.dataset.draw="pending";setTimeout(function(){if(d.dataset.draw==="pending")d.dataset.draw="late"},4000)}`;
 

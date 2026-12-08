@@ -3,12 +3,12 @@ import type { Box, Points } from "./geometry.ts";
 import type { Part } from "./measure.ts";
 
 const PHASE_MS = {
-  clean: [1000, 1480],
   field: [0, 190],
   parts: [160, 930],
   probe: [30, 640],
   rain: [60, 1200],
-  reveal: [930, 1405],
+  reticle: [820, 930],
+  reveal: [900, 1480],
 } as const;
 
 const PART_MS = 320;
@@ -17,12 +17,16 @@ export const DRAW_MS = 1480;
 
 export const [REVEAL_MS] = PHASE_MS.reveal;
 
+/** Where the drawing holds, its field alive, until the page has something to trace. */
+export const [HOLD_MS] = PHASE_MS.parts;
+
 const DOT = 1.6;
 const ICON_DOT = 0.8;
 const FIELD_GAP = 15;
 const FLOW = 0.016;
 const RETICLE_PAD = 5;
 const GUIDE_REACH = 16;
+const REVEAL_BAND = 0.6;
 
 type Phase = readonly [number, number];
 
@@ -42,6 +46,12 @@ const noise = (seed: number) => {
   return value - Math.floor(value);
 };
 
+/** `elapsed` is how far the drawing has got; `age` also counts the time it was held. */
+interface Clock {
+  age: number;
+  elapsed: number;
+}
+
 export interface Sheet {
   context: CanvasRenderingContext2D;
   height: number;
@@ -51,22 +61,35 @@ export interface Sheet {
   width: number;
 }
 
-const revealAt = (elapsed: number) => {
-  const share = easeOut(within(PHASE_MS.reveal, elapsed));
-
-  return { opacity: elapsed < PHASE_MS.reveal[0] ? 0 : smooth(clamp(share * 1.2)), share };
-};
-
-/** Hides the page below the reveal line, and the part above it as far as it has not faded in. */
-export const drawCover = ({ context, height, paper, width }: Sheet, elapsed: number) => {
-  const { opacity, share } = revealAt(elapsed);
-  const line = height * share;
+/** Hides the whole page. */
+export const drawCover = ({ context, height, paper, width }: Sheet) => {
+  context.globalAlpha = 1;
   context.clearRect(0, 0, width, height);
   context.fillStyle = paper;
-  context.globalAlpha = 1 - opacity;
-  context.fillRect(0, 0, width, line);
+  context.fillRect(0, 0, width, height);
+};
+
+const eraseRevealed = ({ context, height, width }: Sheet, elapsed: number) => {
+  const share = smooth(within(PHASE_MS.reveal, elapsed));
+
+  if (share === 0) {
+    return;
+  }
+
+  const band = height * REVEAL_BAND;
+  const bottom = (height + band) * share;
+  const edge = context.createLinearGradient(0, bottom - band, 0, bottom);
+
+  for (const stop of [0, 0.25, 0.5, 0.75, 1]) {
+    edge.addColorStop(stop, `rgb(0 0 0 / ${1 - smooth(stop)})`);
+  }
+
+  context.save();
+  context.globalCompositeOperation = "destination-out";
   context.globalAlpha = 1;
-  context.fillRect(0, line, width, height - line);
+  context.fillStyle = edge;
+  context.fillRect(0, 0, width, height);
+  context.restore();
 };
 
 const partProgress = ({ height }: Sheet, { box }: Part, elapsed: number) => {
@@ -114,11 +137,11 @@ const drawStroke = (
   }
 };
 
-const drawField = (sheet: Sheet, elapsed: number, fade: number, reticle: Box | null) => {
+const drawField = (sheet: Sheet, { age, elapsed }: Clock, reticle: Box | null) => {
   const { context, width, height } = sheet;
-  const resting = 0.2 * smooth(within(PHASE_MS.field, elapsed)) * fade;
-  const raining = Math.sin(Math.PI * within(PHASE_MS.rain, elapsed)) * fade;
-  const probing = within(PHASE_MS.probe, elapsed);
+  const resting = 0.2 * smooth(within(PHASE_MS.field, age));
+  const raining = Math.sin(Math.PI * within(PHASE_MS.rain, elapsed));
+  const probing = within(PHASE_MS.probe, age);
   const probeX = mix(-FIELD_GAP, width + FIELD_GAP, smooth(probing));
   const probeInk = probing > 0 && probing < 1 ? 0.8 : 0;
 
@@ -127,7 +150,7 @@ const drawField = (sheet: Sheet, elapsed: number, fade: number, reticle: Box | n
     const tail = 50 + 90 * noise(column * 1.91);
     const speed = 0.25 + 0.35 * noise(column * 7.13);
     const span = height + tail;
-    const drop = (elapsed * speed + noise(column * 3.71) * span) % span;
+    const drop = (age * speed + noise(column * 3.71) * span) % span;
     const probe = probeInk * Math.exp(-(((x - probeX) / 14) ** 2));
 
     for (let y = FIELD_GAP / 2; y < height; y += FIELD_GAP) {
@@ -140,7 +163,7 @@ const drawField = (sheet: Sheet, elapsed: number, fade: number, reticle: Box | n
         x < reticle.x + reticle.w &&
         y > reticle.y &&
         y < reticle.y + reticle.h
-          ? 0.5 * fade
+          ? 0.5
           : 0;
 
       const lit = Math.max(rain, probe, targeted);
@@ -217,52 +240,41 @@ const reticleBox = (parts: Part[], elapsed: number) => {
   };
 };
 
-/** One frame: the dot field, every part as far as it is traced, and the line revealing the page. */
-export const drawFrame = (sheet: Sheet, parts: Part[], elapsed: number) => {
-  const { context, font, height, ink, width } = sheet;
-  const fade = 1 - smooth(within(PHASE_MS.clean, elapsed));
-  const { share } = revealAt(elapsed);
-  const line = height * share;
-  const revealing = share > 0 && share < 0.995;
+/** One frame: the dot field, every part as far as it is traced, then the dissolve into the page. */
+export const drawFrame = (sheet: Sheet, parts: Part[], clock: Clock) => {
+  const { context, font, ink } = sheet;
+  const { elapsed } = clock;
 
-  drawCover(sheet, elapsed);
-  context.save();
-  context.beginPath();
-  context.rect(0, line, width, height);
-  context.clip();
+  drawCover(sheet);
   context.fillStyle = ink;
   context.strokeStyle = ink;
   context.lineWidth = 1;
   context.font = `8px ${font}`;
 
-  const reticle = elapsed < PHASE_MS.reveal[0] ? reticleBox(parts, elapsed) : null;
-  drawField(sheet, elapsed, fade, reticle?.box ?? null);
+  const reticle = elapsed < PHASE_MS.reticle[1] ? reticleBox(parts, elapsed) : null;
+  drawField(sheet, clock, reticle?.box ?? null);
 
   for (const part of parts) {
     const progress = partProgress(sheet, part, elapsed);
     const size = part.kind === "icon" ? ICON_DOT : DOT;
-    context.globalAlpha = (part.kind === "rule" ? 0.5 : 0.75) * fade;
+    context.globalAlpha = part.kind === "rule" ? 0.5 : 0.75;
 
     for (const points of part.strokes) {
       drawStroke(sheet, points, { elapsed, progress, size });
     }
 
     if (part.key && progress > 0) {
-      context.globalAlpha = 0.9 * fade;
+      context.globalAlpha = 0.9;
       drawKey(sheet, part.box, progress);
     }
   }
 
   if (reticle) {
-    context.globalAlpha = within([PHASE_MS.parts[0], PHASE_MS.parts[0] + 60], elapsed);
+    context.globalAlpha =
+      within([PHASE_MS.parts[0], PHASE_MS.parts[0] + 60], elapsed) *
+      (1 - within(PHASE_MS.reticle, elapsed));
     drawReticle(sheet, reticle.box, reticle.label);
   }
 
-  context.restore();
-
-  if (revealing) {
-    context.fillStyle = ink;
-    context.globalAlpha = 0.8 * (1 - share);
-    drawDots(context, linePoints(0, line, width, line), 1.6);
-  }
+  eraseRevealed(sheet, elapsed);
 };

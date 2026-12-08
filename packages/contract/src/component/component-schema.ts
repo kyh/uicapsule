@@ -176,8 +176,7 @@ export const componentFileKey = (userId: string, slug: string, build: string, fi
   `${componentBuildKey(userId, slug, build)}/${file}`;
 
 /** Path of an account's profile, where its public components live and its owner keeps references. */
-export const profilePath = (handle: string, tab?: "references") =>
-  tab === undefined ? `/u/${handle}` : `/u/${handle}?tab=${tab}`;
+export const profilePath = (handle: string) => `/u/${handle}`;
 
 /** Path of a published component's page. */
 export const componentPath = (handle: string, slug: string) => `/u/${handle}/${slug}`;
