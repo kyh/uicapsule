@@ -72,12 +72,13 @@ const beats: Beat<ProfileScene>[] = [
 const urlFor = (scene: ProfileScene) =>
   scene.page === "component" ? `www.uicapsule.com${PATH}` : "www.uicapsule.com/u/kai";
 
+type Unbuilt = Exclude<ProfileScene["build"], "built">;
+
 const buildLabels = {
   building: "UICapsule agent is building",
-  built: "Built",
   none: "Not built",
   starting: "Not built",
-} satisfies Record<ProfileScene["build"], string>;
+} satisfies Record<Unbuilt, string>;
 
 const SiteHeader = () => (
   <div className="bg-background relative z-10 grid h-16 w-full grid-cols-[1fr_auto_1fr] items-center gap-2 border-b px-4">
@@ -130,7 +131,7 @@ const Card = ({
   </motion.div>
 );
 
-const ReferenceCard = ({ build }: { build: ProfileScene["build"] }) => (
+const ReferenceCard = ({ build }: { build: Unbuilt }) => (
   <Card
     badge={<Badge variant="secondary">Reference</Badge>}
     media={
@@ -154,12 +155,7 @@ const ReferenceCard = ({ build }: { build: ProfileScene["build"] }) => (
       <Badge variant="secondary">player</Badge>
       <Badge variant="secondary">spring</Badge>
     </span>
-    {build === "built" ? (
-      <Button className="w-fit" size="sm" tabIndex={-1} variant="outline">
-        View component
-      </Button>
-    ) : null}
-    {build === "none" || build === "starting" ? (
+    {build === "building" ? null : (
       <span className="flex flex-wrap gap-2">
         <Button data-target="build" loading={build === "starting"} size="sm" tabIndex={-1}>
           Build with UICapsule
@@ -168,7 +164,7 @@ const ReferenceCard = ({ build }: { build: ProfileScene["build"] }) => (
           Your agent
         </Button>
       </span>
-    ) : null}
+    )}
   </Card>
 );
 
@@ -207,12 +203,15 @@ const ComponentCard = ({
           <EllipsisIcon />
         </Button>
         {menu ? (
-          <span className="bg-popover shadow-popup absolute top-7 right-0 z-10 flex w-40 flex-col rounded-md p-1 font-sans text-sm">
+          <span className="bg-popover shadow-popup absolute right-0 bottom-7 z-10 flex w-40 flex-col rounded-md p-1 font-sans text-sm">
             <span className="px-2 py-1.5">Open preview</span>
+            <span className="px-2 py-1.5">Open reference</span>
+            <span className="px-2 py-1.5">Edit tags</span>
             <span className="px-2 py-1.5" data-target="publish">
               Make public
             </span>
             <span className="text-destructive px-2 py-1.5">Unpublish</span>
+            <span className="text-destructive px-2 py-1.5">Delete reference</span>
           </span>
         ) : null}
       </span>
@@ -220,33 +219,25 @@ const ComponentCard = ({
   />
 );
 
-const columnClassName = "flex w-1/2 flex-col gap-px";
-
-const Profile = ({ live, scene }: { live: boolean; scene: ProfileScene }) => {
-  const reference = <ReferenceCard key="reference" build={scene.build} />;
-  const built = scene.build === "built";
-
-  return (
-    <div className="flex w-full flex-col">
-      <span className="flex items-center justify-between border-b px-4 py-5">
-        <span className="text-2xl leading-snug">@kai</span>
-        <Button size="sm" tabIndex={-1} variant="outline">
-          New reference
-        </Button>
-      </span>
-      <div className="hatch flex h-100 items-start gap-px">
-        <div className={columnClassName}>
-          {built ? (
-            <ComponentCard live={live} menu={scene.menu} visibility={scene.visibility} />
-          ) : (
-            reference
-          )}
-        </div>
-        <div className={columnClassName}>{built ? reference : null}</div>
+const Profile = ({ live, scene }: { live: boolean; scene: ProfileScene }) => (
+  <div className="flex w-full flex-col">
+    <span className="flex items-center justify-between border-b px-4 py-5">
+      <span className="text-2xl leading-snug">@kai</span>
+      <Button size="sm" tabIndex={-1} variant="outline">
+        New reference
+      </Button>
+    </span>
+    <div className="hatch flex h-100 items-start">
+      <div className="w-1/2">
+        {scene.build === "built" ? (
+          <ComponentCard live={live} menu={scene.menu} visibility={scene.visibility} />
+        ) : (
+          <ReferenceCard build={scene.build} />
+        )}
       </div>
     </div>
-  );
-};
+  </div>
+);
 
 const ComponentPage = ({ live }: { live: boolean }) => (
   <div className="flex w-full flex-col gap-8 p-8">
@@ -288,7 +279,7 @@ const ProfileBuildScene = ({ onLoop, playing }: SceneProps) => {
   return (
     <DemoStage
       height={STAGE_HEIGHT}
-      label="A UICapsule profile, with the saved Springy mini player among its cards. Build with UICapsule is pressed, the agent builds it, and the component lands first in the feed, private. Make public is picked from its menu, and its page shows the component running."
+      label="A UICapsule profile, with the saved Springy mini player among its cards. Build with UICapsule is pressed, the agent builds it, and the card becomes the running component, private. Make public is picked from its menu, and its page shows the component running."
       width={STAGE_WIDTH}
     >
       <style>{inspectorCss}</style>

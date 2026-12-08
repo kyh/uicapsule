@@ -85,10 +85,10 @@ const Content = async ({ params }: Props) => {
   }
 
   return (
-    <>
+    <div className="arrive">
       <JsonLd node={buildComponentGraph(component, componentVideo(component))} />
       <ComponentWorkspace initialSlug={slug} feed={feed} />
-    </>
+    </div>
   );
 };
 

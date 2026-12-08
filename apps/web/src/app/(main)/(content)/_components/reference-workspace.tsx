@@ -215,7 +215,7 @@ const ReferenceView = ({
 };
 
 const Notice = ({ children }: { children: ReactNode }) => (
-  <div className="flex h-[calc(100dvh-(--spacing(16)))] items-center justify-center border-t p-6">
+  <div className="arrive flex h-[calc(100dvh-(--spacing(16)))] items-center justify-center border-t p-6">
     <div className="flex max-w-sm flex-col items-center gap-4 text-center">{children}</div>
   </div>
 );
@@ -256,7 +256,11 @@ const SignedInReference = ({
     );
   }
 
-  return <ReferenceView admin={admin} handle={handle} reference={reference.data} />;
+  return (
+    <div className="arrive">
+      <ReferenceView admin={admin} handle={handle} reference={reference.data} />
+    </div>
+  );
 };
 
 /**

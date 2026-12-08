@@ -6,7 +6,7 @@ import Link from "next/link";
 import { EllipsisIcon } from "lucide-react";
 import type { OwnComponent } from "@repo/contract/component/component-contract";
 import type { ReferenceSummary } from "@repo/contract/reference/reference-contract";
-import { splitTags } from "@repo/contract/reference/reference-schema";
+import { referenceSlug, splitTags } from "@repo/contract/reference/reference-schema";
 import { matchReferences, tagCounts } from "@repo/contract/reference/reference-search";
 import { alertDialog } from "@repo/ui/components/alert-dialog";
 import { Badge } from "@repo/ui/components/badge";
@@ -108,33 +108,37 @@ const TagEditor = ({ onDone, reference }: { onDone: () => void; reference: Refer
   );
 };
 
+const useRemoveReference = () => {
+  const invalidate = useInvalidateReferences();
+  const remove = useMutation(orpc.reference.remove.mutationOptions({ onSettled: invalidate }));
+
+  const confirm = ({ id, name }: ReferenceSummary, description: string) => {
+    alertDialog.open(`Delete ${name}?`, {
+      action: {
+        label: "Delete",
+        onClick: () => {
+          remove.mutate({ id });
+        },
+      },
+      description,
+    });
+  };
+
+  return { confirm, error: remove.error, isPending: remove.isPending };
+};
+
 const OwnReference = ({
   admin,
   handle,
-  onViewComponent,
   reference,
 }: {
   admin: boolean;
   handle: string;
-  onViewComponent: () => void;
   reference: ReferenceSummary;
 }) => {
-  const invalidate = useInvalidateReferences();
-  const remove = useMutation(orpc.reference.remove.mutationOptions({ onSettled: invalidate }));
+  const remove = useRemoveReference();
   const [editingTags, setEditingTags] = useState(false);
   const building = reference.build?.status === "building";
-
-  const confirmRemove = () => {
-    alertDialog.open(`Delete ${reference.name}?`, {
-      action: {
-        label: "Delete",
-        onClick: () => {
-          remove.mutate({ id: reference.id });
-        },
-      },
-      description: "Its files go too. This can't be undone.",
-    });
-  };
 
   return (
     <ReferenceCard
@@ -148,7 +152,13 @@ const OwnReference = ({
           >
             {reference.tags.length === 0 ? "Add tags" : "Edit tags"}
           </DropdownMenuItem>
-          <DropdownMenuItem disabled={building} variant="destructive" onClick={confirmRemove}>
+          <DropdownMenuItem
+            disabled={building}
+            variant="destructive"
+            onClick={() => {
+              remove.confirm(reference, "Its files go too. This can't be undone.");
+            }}
+          >
             Delete
           </DropdownMenuItem>
         </CardMenu>
@@ -180,12 +190,7 @@ const OwnReference = ({
       ) : null}
       {building ? null : (
         <div className="relative z-1 w-fit">
-          <ReferenceBuildActions
-            admin={admin}
-            handle={handle}
-            reference={reference}
-            onViewComponent={onViewComponent}
-          />
+          <ReferenceBuildActions admin={admin} handle={handle} reference={reference} />
         </div>
       )}
       <CardError error={remove.error} />
@@ -193,8 +198,16 @@ const OwnReference = ({
   );
 };
 
-const OwnComponentCard = ({ component }: { component: OwnComponent }) => {
+const OwnComponentCard = ({
+  component,
+  reference,
+}: {
+  component: OwnComponent;
+  reference: ReferenceSummary | null;
+}) => {
   const invalidate = useInvalidateReferences();
+  const removeReference = useRemoveReference();
+  const [editingTags, setEditingTags] = useState(false);
 
   const visibility = useMutation(
     orpc.component.setVisibility.mutationOptions({ onSettled: invalidate }),
@@ -222,12 +235,29 @@ const OwnComponentCard = ({ component }: { component: OwnComponent }) => {
     <ComponentCard
       component={component}
       menu={
-        <CardMenu name={component.name} pending={visibility.isPending || unpublish.isPending}>
+        <CardMenu
+          name={component.name}
+          pending={visibility.isPending || unpublish.isPending || removeReference.isPending}
+        >
           <DropdownMenuLinkItem
             render={<Link href={component.previewUrl} rel="noreferrer" target="_blank" />}
           >
             Open preview
           </DropdownMenuLinkItem>
+          {reference ? (
+            <>
+              <DropdownMenuLinkItem render={<Link href={`/ui/${referenceSlug(reference.id)}`} />}>
+                Open reference
+              </DropdownMenuLinkItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setEditingTags(true);
+                }}
+              >
+                {reference.tags.length === 0 ? "Add tags" : "Edit tags"}
+              </DropdownMenuItem>
+            </>
+          ) : null}
           <DropdownMenuItem
             onClick={() => {
               visibility.mutate({
@@ -241,10 +271,31 @@ const OwnComponentCard = ({ component }: { component: OwnComponent }) => {
           <DropdownMenuItem variant="destructive" onClick={confirmUnpublish}>
             Unpublish
           </DropdownMenuItem>
+          {reference ? (
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={() => {
+                removeReference.confirm(
+                  reference,
+                  "The saved reference and its files go. The component stays. This can't be undone.",
+                );
+              }}
+            >
+              Delete reference
+            </DropdownMenuItem>
+          ) : null}
         </CardMenu>
       }
     >
-      <CardError error={visibility.error ?? unpublish.error} />
+      {editingTags && reference ? (
+        <TagEditor
+          reference={reference}
+          onDone={() => {
+            setEditingTags(false);
+          }}
+        />
+      ) : null}
+      <CardError error={visibility.error ?? unpublish.error ?? removeReference.error} />
     </ComponentCard>
   );
 };
@@ -278,11 +329,6 @@ export const OwnerFeed = ({
     query,
     tags: tag === null ? [] : [tag],
   });
-
-  const clearFilter = () => {
-    setQuery("");
-    setTag(null);
-  };
 
   if (all.length === 0) {
     return (
@@ -334,14 +380,17 @@ export const OwnerFeed = ({
         <FeedLayout items={shown}>
           {(item) =>
             item.kind === "component" ? (
-              <OwnComponentCard key={item.id} component={item.component} />
+              <OwnComponentCard
+                key={item.id}
+                component={item.component}
+                reference={item.reference}
+              />
             ) : (
               <OwnReference
                 key={item.id}
                 admin={admin}
                 handle={handle}
                 reference={item.reference}
-                onViewComponent={clearFilter}
               />
             )
           }

@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import Link from "next/link";
 import type { OwnComponent } from "@repo/contract/component/component-contract";
@@ -95,7 +94,6 @@ export const ComponentCard = ({
 
 const ReferenceMedia = ({ reference }: { reference: ReferenceSummary }) => {
   const [file] = reference.files;
-  const [ratio, setRatio] = useState(reference.ratio);
 
   if (!file) {
     return null;
@@ -104,19 +102,18 @@ const ReferenceMedia = ({ reference }: { reference: ReferenceSummary }) => {
   const isVideo = file.contentType.startsWith("video/");
 
   return (
-    <div style={{ aspectRatio: mediaRatio(ratio) }}>
+    <div style={{ aspectRatio: mediaRatio(reference.ratio) }}>
       <MediaReveal
         className="size-full"
         image={isVideo ? undefined : file.url}
         unoptimized
         video={isVideo ? file.url : undefined}
-        onRatio={setRatio}
       />
     </div>
   );
 };
 
-/** Something saved to be built: its capture at its own proportions, or only its note. */
+/** Something saved to be built: its capture in a box sized before it loads, or only its note. */
 export const ReferenceCard = ({
   children,
   menu,

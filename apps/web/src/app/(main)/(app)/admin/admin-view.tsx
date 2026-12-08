@@ -168,7 +168,7 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="flex flex-col gap-12">
+    <div className="arrive flex flex-col gap-12">
       {requests.error ? (
         <Empty>{requests.error.message}</Empty>
       ) : (

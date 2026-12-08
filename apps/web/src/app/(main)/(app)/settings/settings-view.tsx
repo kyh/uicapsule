@@ -35,6 +35,10 @@ const Section = ({
   </section>
 );
 
+const Loaded = ({ children }: { children: ReactNode }) => (
+  <div className="arrive flex flex-col">{children}</div>
+);
+
 const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
 const utcDateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
 
@@ -160,46 +164,54 @@ const Settings = ({ onClaimed }: { onClaimed: () => void }) => {
   return (
     <>
       <Section title="Username" description={username === null ? undefined : USERNAME_DESCRIPTION}>
-        {username === null ? (
-          <ClaimUsername
-            onClaimed={() => {
-              onClaimed();
-              void account.refetch();
-            }}
-          />
-        ) : (
-          <Link className="w-fit text-sm underline" href={`/u/${username}`}>
-            @{username}
-          </Link>
-        )}
+        <Loaded>
+          {username === null ? (
+            <ClaimUsername
+              onClaimed={() => {
+                onClaimed();
+                void account.refetch();
+              }}
+            />
+          ) : (
+            <Link className="w-fit text-sm underline" href={`/u/${username}`}>
+              @{username}
+            </Link>
+          )}
+        </Loaded>
       </Section>
       <Section
         title="UICapsule agent builds"
         description={`${builds.perMonth} a month, for your references. Resets ${utcDateFormat.format(builds.resetsAt)}.`}
       >
-        <p className="text-sm">
-          {builds.left} of {builds.perMonth} left this month
-        </p>
+        <Loaded>
+          <p className="text-sm">
+            {builds.left} of {builds.perMonth} left this month
+          </p>
+        </Loaded>
       </Section>
       <Section title="Connected apps" description={APPS_DESCRIPTION}>
-        {apps.length === 0 ? (
-          <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-sm">
-            None yet.{" "}
-            <Link className="underline" href="/install/mcp">
-              Connect an agent
-            </Link>
-            .
-          </p>
-        ) : (
-          <ul className="divide-y rounded-lg border">
-            {apps.map((app) => (
-              <AppRow key={app.clientId} app={app} />
-            ))}
-          </ul>
-        )}
+        <Loaded>
+          {apps.length === 0 ? (
+            <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-sm">
+              None yet.{" "}
+              <Link className="underline" href="/install/mcp">
+                Connect an agent
+              </Link>
+              .
+            </p>
+          ) : (
+            <ul className="divide-y rounded-lg border">
+              {apps.map((app) => (
+                <AppRow key={app.clientId} app={app} />
+              ))}
+            </ul>
+          )}
+        </Loaded>
       </Section>
       <Section title="Delete account" description={DELETE_DESCRIPTION}>
-        <DeleteAccount />
+        <Loaded>
+          <DeleteAccount />
+        </Loaded>
       </Section>
     </>
   );

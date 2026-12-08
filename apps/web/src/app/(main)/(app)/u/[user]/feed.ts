@@ -12,7 +12,7 @@ const MAX_RATIO = 3;
 const DETAILS_HEIGHT = 0.35;
 
 export type FeedItem = Searchable & { addedAt: Date; id: string } & (
-    | { component: OwnComponent; kind: "component" }
+    | { component: OwnComponent; kind: "component"; reference: ReferenceSummary | null }
     | { kind: "reference"; reference: ReferenceSummary }
   );
 
@@ -22,18 +22,19 @@ export const mediaRatio = (ratio: number | null) =>
     ? UNKNOWN_RATIO
     : Math.min(MAX_RATIO, Math.max(MIN_RATIO, ratio));
 
-const componentItem = (component: OwnComponent) =>
+const componentItem = (component: OwnComponent, reference: ReferenceSummary | null) =>
   ({
     addedAt: component.createdAt,
-    author: null,
+    author: reference?.author ?? null,
     component,
-    description: component.description,
+    description: [component.description, reference?.name, reference?.description].join(" "),
     id: component.slug,
     kind: "component",
-    links: [],
+    links: reference?.links ?? [],
     name: component.name,
-    source: null,
-    tags: component.tags,
+    reference,
+    source: reference?.source ?? null,
+    tags: [...new Set([...component.tags, ...(reference?.tags ?? [])])],
   }) satisfies FeedItem;
 
 const referenceItem = (reference: ReferenceSummary) =>
@@ -50,11 +51,30 @@ const referenceItem = (reference: ReferenceSummary) =>
     tags: reference.tags,
   }) satisfies FeedItem;
 
-/** Components and references as one feed, newest first. */
-export const feedItems = (components: OwnComponent[], references: ReferenceSummary[]) =>
-  [...components.map<FeedItem>(componentItem), ...references.map<FeedItem>(referenceItem)].toSorted(
-    (a, b) => b.addedAt.getTime() - a.addedAt.getTime(),
+const builtSlug = ({ build }: ReferenceSummary) =>
+  build?.status === "built" ? build.component?.slug : undefined;
+
+/**
+ * Components and references as one feed, newest first. A component and the reference it was built
+ * from are one item, found by the words and tags of either.
+ */
+export const feedItems = (components: OwnComponent[], references: ReferenceSummary[]) => {
+  const built = components.map((component) =>
+    componentItem(
+      component,
+      references.find((reference) => builtSlug(reference) === component.slug) ?? null,
+    ),
   );
+
+  const folded = new Set(built.map((item) => item.reference?.id));
+
+  return [
+    ...built,
+    ...references.flatMap((reference) =>
+      folded.has(reference.id) ? [] : [referenceItem(reference)],
+    ),
+  ].toSorted((a, b) => b.addedAt.getTime() - a.addedAt.getTime()) satisfies FeedItem[];
+};
 
 /** A card's estimated height, as a share of its column's width. */
 export const cardHeight = (item: FeedItem) => {

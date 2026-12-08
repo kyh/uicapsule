@@ -32,12 +32,42 @@ const reference = (id: string, day: number, ratio: number | null = null) => ({
   tags: [],
 });
 
+const builtInto = (id: string, day: number, slug: string) => ({
+  ...reference(id, day),
+  build: {
+    builder: "agent" as const,
+    component: { name: slug, slug },
+    pullRequestUrl: null,
+    status: "built" as const,
+    target: "account" as const,
+  },
+  tags: ["spring"],
+});
+
 const names = (items: { name: string }[]) => items.map((item) => item.name);
 
 test("components and references share one feed, newest first", () => {
   const items = feedItems([component("a", 4), component("c", 2)], [reference("b", 3)]);
 
   assert.deepEqual(names(items), ["a", "b", "c"]);
+});
+
+test("a built reference and its component are one item, with the tags of both", () => {
+  const [item, ...rest] = feedItems(
+    [{ ...component("player", 4), tags: ["audio"] }],
+    [builtInto("sketch", 3, "player")],
+  );
+
+  assert.equal(item?.name, "player");
+  assert.deepEqual(item.tags, ["audio", "spring"]);
+  assert.deepEqual(rest, []);
+});
+
+test("a built reference stays when its component is gone or another reference stands for it", () => {
+  const references = [builtInto("second", 3, "player"), builtInto("first", 2, "player")];
+
+  assert.deepEqual(names(feedItems([component("player", 4)], references)), ["player", "first"]);
+  assert.deepEqual(names(feedItems([], references)), ["second", "first"]);
 });
 
 test("a capture's card is taller the taller its picked element, and shortest with none", () => {

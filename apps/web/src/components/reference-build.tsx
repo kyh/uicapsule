@@ -48,14 +48,11 @@ const buildPrompt = (id: string) => `Build my UICapsule reference ${referenceSlu
 export const ReferenceBuildActions = ({
   admin,
   handle,
-  onViewComponent,
   reference,
   size = "sm",
 }: {
   admin: boolean;
   handle: string;
-  /** Runs before the profile scrolls to the component, so a filter hiding it can be dropped. */
-  onViewComponent?: () => void;
   reference: Pick<ReferenceSummary, "build" | "id">;
   size?: "sm" | "default";
 }) => {
@@ -82,12 +79,7 @@ export const ReferenceBuildActions = ({
             size={size}
             variant="outline"
             nativeButton={false}
-            render={
-              <Link
-                href={`${profilePath(handle)}#${reference.build.component.slug}`}
-                onClick={onViewComponent}
-              />
-            }
+            render={<Link href={`${profilePath(handle)}#${reference.build.component.slug}`} />}
           >
             View component
           </Button>

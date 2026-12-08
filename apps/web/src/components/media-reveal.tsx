@@ -59,8 +59,6 @@ interface MediaRevealProps {
   video?: string;
   iframe?: { src: string; title: string; type: FrameType };
   frameRef?: Ref<HTMLIFrameElement>;
-  /** Called with the image or video's own width / height once it is known. */
-  onRatio?: (ratio: number) => void;
   unoptimized?: boolean;
 }
 
@@ -70,7 +68,6 @@ export const MediaReveal = ({
   video,
   iframe,
   frameRef,
-  onRatio,
   unoptimized,
 }: MediaRevealProps) => {
   const { ref: rootRef, visible, loaded } = useInView();
@@ -122,8 +119,7 @@ export const MediaReveal = ({
           fill
           sizes="(max-width: 640px) 100vw, 50vw"
           unoptimized={unoptimized}
-          onLoad={({ currentTarget }) => {
-            onRatio?.(currentTarget.naturalWidth / currentTarget.naturalHeight);
+          onLoad={() => {
             setReady(true);
           }}
         />
@@ -136,9 +132,6 @@ export const MediaReveal = ({
           loop
           muted
           playsInline
-          onLoadedMetadata={({ currentTarget }) => {
-            onRatio?.(currentTarget.videoWidth / currentTarget.videoHeight);
-          }}
           onLoadedData={() => {
             setReady(true);
           }}

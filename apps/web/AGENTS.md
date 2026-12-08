@@ -96,7 +96,10 @@ Content is filesystem-driven; the web app never depends on content packages by n
   enters the repo. **Visibility is the author's** (`private` by default, `public` = its page and a
   listing on `/u/<username>`). **The profile is one masonry feed and owner-aware**:
   inside its Suspense boundary the server reads the session and streams either `PublicFeed` (public
-  components) or `OwnerFeed` (every component and reference, newest first), never one then the other. The
+  components) or `OwnerFeed` (every component and reference, newest first), never one then the other. A
+  component and the reference it was built from are one card (`feedItems`), searched by both; the reference's
+  actions are in its menu. A capture's box is sized from the picked element (`ReferenceSummary.ratio`), 4:3 when there is
+  none, and never from the loaded file, so the feed does not shift. The
   session read passes `disableRefresh`, since a page cannot send the renewed cookie. There is no `/references` list: an
   account without a username has no profile, and `/settings` is where it claims one. They never enter the gallery: the gallery is `content/` only, and
   `/admin` lists every account's components (`admin.components`). Slug is unique per user.
@@ -403,8 +406,9 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   that folder, its two mounts (`(main)/layout.tsx`, `global-not-found.tsx`) and its `globals.css` import.
 - A page says it is not ready with `data-page-pending`, and knows nothing of the draw. `WireframeLoader` and
   `Masonry` set it; tracing waits for it, up to 1.5s, so it draws the content and not its placeholder.
-- The draw is the only entrance animation. Nothing else plays by itself on load: loaders are still, and
-  covers only fade in (`MediaReveal`).
+- The draw is the only entrance animation. Nothing else plays by itself on load: loaders are still,
+  covers only fade in (`MediaReveal`), and content that takes over from a page's loader fades in with `arrive`
+  (`globals.css`). That is what a client navigation shows; on a full load it runs under the draw's canvas.
 - Never hide or clip the page itself for the draw: `clip-path` stops its IntersectionObservers
   (covers never load) and swallows clicks. Content scrolled under `[data-draw-header]` is not traced, nor
   is `data-draw-skip` or an SVG path too long to sample within a frame.

@@ -106,10 +106,14 @@ const Profile = async ({ params }: ProfileProps) => {
     query: { disableRefresh: true },
   });
 
-  return session?.user.username === handle.data ? (
-    <OwnerProfile handle={handle.data} owner={session.user} />
-  ) : (
-    <PublicProfile handle={handle.data} />
+  return (
+    <div className="arrive flex flex-1 flex-col">
+      {session?.user.username === handle.data ? (
+        <OwnerProfile handle={handle.data} owner={session.user} />
+      ) : (
+        <PublicProfile handle={handle.data} />
+      )}
+    </div>
   );
 };
 
