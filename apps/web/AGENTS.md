@@ -401,14 +401,15 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
 ## Page draw and loaders
 
 - `PageDraw` is self-contained in `components/page-draw/`: an opaque canvas covers the page, traces
-  what is under it as a dotted wireframe, then dissolves into it. 1.5s, on a full page load only, never
-  on a client navigation. Input, reduced motion, a hidden tab or 4s uncovers the page. To swap it, replace
+  what is under it as a dotted wireframe, then dissolves into it. A full page load
+  draws everything, in 1.5s. A client navigation that leaves the page pending draws what is below the header, holding
+  until it has loaded, then at twice the pace; one with nothing to load plays nothing. Input, reduced motion, a hidden
+  tab or a time limit uncovers the page. To swap it, replace
   that folder, its two mounts (`(main)/layout.tsx`, `global-not-found.tsx`) and its `globals.css` import.
 - A page says it is not ready with `data-page-pending`, and knows nothing of the draw. `WireframeLoader` and
-  `Masonry` set it; tracing waits for it, up to 1.5s, so it draws the content and not its placeholder.
-- The draw is the only entrance animation. Nothing else plays by itself on load: loaders are still,
-  covers only fade in (`MediaReveal`), and content that takes over from a page's loader fades in with `arrive`
-  (`globals.css`). That is what a client navigation shows; on a full load it runs under the draw's canvas.
+  `Masonry` set it; tracing waits for it, up to 1.5s on a full load, so it draws the content and not its placeholder.
+- Wireframes are the only loading animation, with no fades beside them. A `WireframeLoader` draws itself while
+  `active`; `MediaReveal` uncovers its media from the top down (`wireframe-cover`), as the page draw does.
 - Never hide or clip the page itself for the draw: `clip-path` stops its IntersectionObservers
   (covers never load) and swallows clicks. Content scrolled under `[data-draw-header]` is not traced, nor
   is `data-draw-skip` or an SVG path too long to sample within a frame.

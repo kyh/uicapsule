@@ -22,7 +22,7 @@ const Drawing = () => {
   );
 };
 
-/** Draws everything on screen as a dotted wireframe, then reveals it. Plays on a full page load, never on a client navigation. */
+/** Draws everything on screen as a dotted wireframe, then reveals it: the whole page on a full load, and below the header when a client navigation has to load. */
 export const PageDraw = ({ children }: { children: ReactNode }) => (
   <>
     <script

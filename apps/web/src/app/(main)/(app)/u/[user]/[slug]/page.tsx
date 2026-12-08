@@ -44,7 +44,7 @@ const Component = async ({ params }: ComponentPageProps) => {
   }
 
   return (
-    <div className="arrive flex flex-col gap-8">
+    <>
       <header className="flex flex-col gap-2">
         <h1 className="text-3xl leading-snug lg:text-4xl">{component.name}</h1>
         <p className="text-muted-foreground text-sm">
@@ -93,7 +93,7 @@ const Component = async ({ params }: ComponentPageProps) => {
           </ul>
         </section>
       )}
-    </div>
+    </>
   );
 };
 

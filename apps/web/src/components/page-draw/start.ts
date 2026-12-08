@@ -1,16 +1,16 @@
 import { noop } from "@tanstack/react-query";
 
-import { measurePage } from "./measure.ts";
+import { headerBottom, measurePage } from "./measure.ts";
 import type { Part } from "./measure.ts";
 import { DRAW_MS, HOLD_MS, REVEAL_MS, drawCover, drawFrame } from "./render.ts";
 
 const SKIP_EVENTS = ["pointerdown", "keydown", "input", "wheel", "touchmove", "resize"] as const;
 
-const TIME_LIMIT_MS = 4000;
-
 const PENDING = "[data-page-pending]";
 
-const MAX_HOLD_MS = 1500;
+const PAGE_LOAD = { limitMs: 4000, maxHoldMs: 1500, speed: 1, underHeader: false };
+
+const IN_APP_LOAD = { limitMs: 10_000, maxHoldMs: 9000, speed: 2, underHeader: true };
 
 const SETTLE_MS = [300, 600] as const;
 
@@ -19,24 +19,17 @@ const REMEASURE_GAP_MS = 100;
 const MAX_STEP_MS = 100;
 
 const release = () => {
-  if (document.documentElement.dataset.draw === "pending") {
-    delete document.documentElement.dataset.draw;
-  }
+  delete document.documentElement.dataset.draw;
 };
 
-/**
- * Covers the page with an opaque canvas, traces what is under it, then uncovers it. The page itself
- * is never styled, so it lays out, loads and takes clicks as usual. While the page holds a
- * `data-page-pending` the tracing waits, up to a limit. Any input uncovers it at once.
- * Returns a cancel.
- */
-export const startPageDraw = (canvas: HTMLCanvasElement) => {
-  const root = document.querySelector<HTMLElement>("[data-draw-page]");
+const isPending = (root: Element) =>
+  [...root.querySelectorAll(PENDING)].some((element) => element.checkVisibility());
+
+const draw = (canvas: HTMLCanvasElement, root: Element, load: typeof PAGE_LOAD) => {
   const context = canvas.getContext("2d");
   const tooLate = document.documentElement.dataset.draw === "late";
 
   if (
-    !root ||
     !context ||
     tooLate ||
     document.hidden ||
@@ -44,7 +37,7 @@ export const startPageDraw = (canvas: HTMLCanvasElement) => {
   ) {
     release();
 
-    return noop;
+    return { isRunning: () => false, stop: noop };
   }
 
   const width = window.innerWidth;
@@ -54,6 +47,11 @@ export const startPageDraw = (canvas: HTMLCanvasElement) => {
   canvas.height = height * scale;
   canvas.style.display = "block";
   context.scale(scale, scale);
+
+  const top = load.underHeader ? headerBottom(root) : 0;
+  context.beginPath();
+  context.rect(0, top, width, height - top);
+  context.clip();
 
   const { color, fontFamily } = getComputedStyle(canvas);
 
@@ -71,6 +69,7 @@ export const startPageDraw = (canvas: HTMLCanvasElement) => {
 
   let frame = 0;
   let changed = false;
+  let running = true;
   const listeners = new AbortController();
 
   const observer = new MutationObserver(() => {
@@ -80,6 +79,11 @@ export const startPageDraw = (canvas: HTMLCanvasElement) => {
   observer.observe(root, { characterData: true, childList: true, subtree: true });
 
   const stop = () => {
+    if (!running) {
+      return;
+    }
+
+    running = false;
     cancelAnimationFrame(frame);
     clearTimeout(limit);
     listeners.abort();
@@ -88,7 +92,7 @@ export const startPageDraw = (canvas: HTMLCanvasElement) => {
     release();
   };
 
-  const limit = setTimeout(stop, TIME_LIMIT_MS);
+  const limit = setTimeout(stop, load.limitMs);
 
   for (const name of SKIP_EVENTS) {
     window.addEventListener(
@@ -113,10 +117,10 @@ export const startPageDraw = (canvas: HTMLCanvasElement) => {
     const advance = (step: number) => {
       age += step;
 
-      const held =
-        elapsed <= HOLD_MS && age < HOLD_MS + MAX_HOLD_MS && root.querySelector(PENDING) !== null;
+      const held = elapsed <= HOLD_MS && age < HOLD_MS + load.maxHoldMs && isPending(root);
+      const next = elapsed + step * load.speed;
 
-      elapsed = held ? Math.min(elapsed + step, HOLD_MS) : elapsed + step;
+      elapsed = held ? Math.min(next, HOLD_MS) : next;
     };
 
     const isStale = () => {
@@ -146,7 +150,7 @@ export const startPageDraw = (canvas: HTMLCanvasElement) => {
       }
 
       if (isStale()) {
-        parts = measurePage(root);
+        parts = measurePage(root).filter(({ box }) => box.y + box.h > top);
         measuredAt = elapsed;
         scrolledAt = window.scrollY;
         changed = false;
@@ -161,5 +165,43 @@ export const startPageDraw = (canvas: HTMLCanvasElement) => {
 
   frame = requestAnimationFrame(begin);
 
-  return stop;
+  return { isRunning: () => running, stop };
+};
+
+/**
+ * Covers the page with an opaque canvas, traces what is under it, then uncovers it. The page itself
+ * is never styled, so it lays out, loads and takes clicks as usual. While the page holds a
+ * `data-page-pending` the tracing waits, up to a limit. Any input uncovers it at once.
+ *
+ * Draws the page as it loads, then, each time a client navigation leaves it pending, draws what is
+ * below the header at twice the pace. A navigation that has nothing to load plays nothing.
+ * Returns a cancel.
+ */
+export const startPageDraw = (canvas: HTMLCanvasElement) => {
+  const root = document.querySelector("[data-draw-page]");
+
+  if (!root) {
+    release();
+
+    return noop;
+  }
+
+  let drawing = draw(canvas, root, PAGE_LOAD);
+  let pending = isPending(root);
+
+  const observer = new MutationObserver(() => {
+    const wasPending = pending;
+    pending = isPending(root);
+
+    if (pending && !wasPending && !drawing.isRunning()) {
+      drawing = draw(canvas, root, IN_APP_LOAD);
+    }
+  });
+
+  observer.observe(root, { childList: true, subtree: true });
+
+  return () => {
+    observer.disconnect();
+    drawing.stop();
+  };
 };

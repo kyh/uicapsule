@@ -170,9 +170,6 @@ const ReferenceCard = () => (
       </Button>
     }
   >
-    <span className="text-muted-foreground truncate text-xs">
-      {buildLabels.none} · radio.example
-    </span>
     {tags}
   </Card>
 );

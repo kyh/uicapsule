@@ -158,12 +158,11 @@ export const MediaReveal = ({
       )}
       <div
         aria-hidden
-        className={cn(
-          "bg-background pointer-events-none absolute inset-0 transition-opacity duration-300 ease-out motion-reduce:transition-none",
-          ready && "opacity-0",
-        )}
+        data-open={ready}
+        className="bg-background wireframe-cover pointer-events-none absolute inset-0"
       >
         <WireframeLoader
+          active={visible && !ready}
           standsForPage={false}
           className={cn("absolute", iframe ? "inset-3" : "inset-0")}
         />

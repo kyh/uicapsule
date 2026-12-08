@@ -1,4 +1,11 @@
-/* A loading area as a drafting sheet: a dot field inside a dotted frame. */
+@property --trace {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+/* A loading area as a drafting sheet: a dotted frame traced from the top centre, then a probe
+   crossing the dot field and two heads circling the frame until the content lands. */
 @utility wireframe {
   --dot: radial-gradient(circle, currentColor 0.8px, transparent 1.1px);
 
@@ -16,6 +23,12 @@
   background: var(--dot) center / 15px 15px;
 }
 
+@utility wireframe-probe {
+  color: var(--foreground);
+  background: var(--dot) center / 15px 15px;
+  mask: linear-gradient(90deg, transparent, #000 85%, transparent) no-repeat -60% 0 / 30% 100%;
+}
+
 @utility wireframe-frame {
   background:
     linear-gradient(currentColor) 0 0 / 5px 5px no-repeat,
@@ -26,4 +39,76 @@
     var(--dot) 0 100% / 5px 3px repeat-x,
     var(--dot) 0 0 / 3px 5px repeat-y,
     var(--dot) 100% 0 / 3px 5px repeat-y;
+  mask-image: conic-gradient(
+    #000 calc(180deg * var(--trace)),
+    transparent 0 calc(360deg - 180deg * var(--trace)),
+    #000 0
+  );
+}
+
+@utility wireframe-heads {
+  color: var(--foreground);
+  background:
+    var(--dot) 0 0 / 5px 3px repeat-x,
+    var(--dot) 0 100% / 5px 3px repeat-x,
+    var(--dot) 0 0 / 3px 5px repeat-y,
+    var(--dot) 100% 0 / 3px 5px repeat-y;
+  mask-image: conic-gradient(
+    transparent calc(180deg * var(--trace) - 24deg),
+    #000 calc(180deg * var(--trace)),
+    transparent 0 calc(360deg - 180deg * var(--trace)),
+    #000 0,
+    transparent calc(384deg - 180deg * var(--trace))
+  );
+}
+
+@keyframes wireframe-trace {
+  from {
+    --trace: 0;
+  }
+}
+
+@keyframes wireframe-probe {
+  to {
+    mask-position: 160% 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wireframe[data-active="true"] {
+    & > .wireframe-frame {
+      animation: wireframe-trace 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    & > .wireframe-heads {
+      animation: wireframe-trace 1600ms ease-in-out infinite;
+    }
+
+    & > .wireframe-probe {
+      animation: wireframe-probe 1600ms ease-in-out infinite;
+    }
+  }
+}
+
+.wireframe[data-active="false"] > .wireframe-heads {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wireframe > .wireframe-heads {
+    visibility: hidden;
+  }
+}
+
+/* Uncovers what is under it from the top down, the way the page draw does. */
+@utility wireframe-cover {
+  mask: linear-gradient(transparent 33.4%, #000 66.6%) 0 100% / 100% 300% no-repeat;
+
+  &[data-open="true"] {
+    visibility: hidden;
+    mask-position: 0 0;
+    transition:
+      mask-position 500ms ease-in-out,
+      visibility 0s 500ms;
+  }
 }

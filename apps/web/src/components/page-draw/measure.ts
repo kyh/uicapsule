@@ -329,7 +329,8 @@ const uncovered = (part: Part, opaque: Box[]) => {
   return strokes.length === 0 ? [] : [{ ...part, strokes }];
 };
 
-const headerBottom = (root: Element) => {
+/** Where the page's content starts, below its header. */
+export const headerBottom = (root: Element) => {
   const bottoms = [...root.querySelectorAll(HEADER)].map(
     (header) => header.getBoundingClientRect().bottom,
   );

@@ -128,6 +128,11 @@ const OwnReference = ({ handle, reference }: { handle: string; reference: Refere
   const [editingTags, setEditingTags] = useState(false);
   const building = reference.build?.status === "building";
 
+  const facts = [
+    reference.build ? buildLabel(reference.build) : "",
+    reference.author === null || reference.author.name === "" ? "" : `by ${reference.author.name}`,
+  ].filter((fact) => fact !== "");
+
   return (
     <ReferenceCard
       reference={reference}
@@ -152,13 +157,9 @@ const OwnReference = ({ handle, reference }: { handle: string; reference: Refere
         </CardMenu>
       }
     >
-      <p className="text-muted-foreground truncate text-xs">
-        {buildLabel(reference.build)}
-        {reference.source ? ` · ${new URL(reference.source.url).hostname}` : ""}
-        {reference.author === null || reference.author.name === ""
-          ? ""
-          : ` · by ${reference.author.name}`}
-      </p>
+      {facts.length === 0 ? null : (
+        <p className="text-muted-foreground truncate text-xs">{facts.join(" · ")}</p>
+      )}
       {editingTags ? (
         <TagEditor
           reference={reference}
