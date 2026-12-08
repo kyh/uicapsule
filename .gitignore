@@ -69,6 +69,3 @@ apps/web/public/previews/
 
 # pnpm plugin:openai output
 /uicapsule-*.zip
-
-# local planning notes, kept out of git
-/plans/
