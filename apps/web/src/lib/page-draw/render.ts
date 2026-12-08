@@ -48,7 +48,6 @@ export interface Sheet {
   ink: string;
   font: string;
   paper: string;
-  top: number;
   width: number;
 }
 
@@ -59,20 +58,20 @@ const revealAt = (elapsed: number) => {
 };
 
 /** Hides the page below the reveal line, and the part above it as far as it has not faded in. */
-export const drawCover = ({ context, height, paper, top, width }: Sheet, elapsed: number) => {
+export const drawCover = ({ context, height, paper, width }: Sheet, elapsed: number) => {
   const { opacity, share } = revealAt(elapsed);
-  const line = mix(top, height, share);
+  const line = height * share;
   context.clearRect(0, 0, width, height);
   context.fillStyle = paper;
   context.globalAlpha = 1 - opacity;
-  context.fillRect(0, top, width, line - top);
+  context.fillRect(0, 0, width, line);
   context.globalAlpha = 1;
   context.fillRect(0, line, width, height - line);
 };
 
-const partProgress = ({ top, height }: Sheet, { box }: Part, elapsed: number) => {
+const partProgress = ({ height }: Sheet, { box }: Part, elapsed: number) => {
   const spread = PHASE_MS.parts[1] - PHASE_MS.parts[0] - PART_MS;
-  const start = PHASE_MS.parts[0] + spread * clamp((box.y - top) / (height - top));
+  const start = PHASE_MS.parts[0] + spread * clamp(box.y / height);
 
   return clamp((elapsed - start) / PART_MS);
 };
@@ -116,7 +115,7 @@ const drawStroke = (
 };
 
 const drawField = (sheet: Sheet, elapsed: number, fade: number, reticle: Box | null) => {
-  const { context, width, height, top } = sheet;
+  const { context, width, height } = sheet;
   const resting = 0.2 * smooth(within(PHASE_MS.field, elapsed)) * fade;
   const raining = Math.sin(Math.PI * within(PHASE_MS.rain, elapsed)) * fade;
   const probing = within(PHASE_MS.probe, elapsed);
@@ -127,11 +126,11 @@ const drawField = (sheet: Sheet, elapsed: number, fade: number, reticle: Box | n
     const column = Math.round(x / FIELD_GAP);
     const tail = 50 + 90 * noise(column * 1.91);
     const speed = 0.25 + 0.35 * noise(column * 7.13);
-    const span = height - top + tail;
-    const drop = top + ((elapsed * speed + noise(column * 3.71) * span) % span);
+    const span = height + tail;
+    const drop = (elapsed * speed + noise(column * 3.71) * span) % span;
     const probe = probeInk * Math.exp(-(((x - probeX) / 14) ** 2));
 
-    for (let y = top + FIELD_GAP / 2; y < height; y += FIELD_GAP) {
+    for (let y = FIELD_GAP / 2; y < height; y += FIELD_GAP) {
       const behind = drop - y;
       const rain = behind >= 0 && behind < tail ? (1 - behind / tail) ** 1.6 * raining * 0.7 : 0;
 
@@ -220,10 +219,10 @@ const reticleBox = (parts: Part[], elapsed: number) => {
 
 /** One frame: the dot field, every part as far as it is traced, and the line revealing the page. */
 export const drawFrame = (sheet: Sheet, parts: Part[], elapsed: number) => {
-  const { context, font, height, ink, top, width } = sheet;
+  const { context, font, height, ink, width } = sheet;
   const fade = 1 - smooth(within(PHASE_MS.clean, elapsed));
   const { share } = revealAt(elapsed);
-  const line = mix(top, height, share);
+  const line = height * share;
   const revealing = share > 0 && share < 0.995;
 
   drawCover(sheet, elapsed);

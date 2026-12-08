@@ -1,6 +1,6 @@
 import { noop } from "@tanstack/react-query";
 
-import { headerBottom, measurePage } from "./measure.ts";
+import { measurePage } from "./measure.ts";
 import { DRAW_MS, REVEAL_MS, drawCover, drawFrame } from "./render.ts";
 
 const SKIP_EVENTS = ["pointerdown", "keydown", "input", "wheel", "touchmove", "resize"] as const;
@@ -11,28 +11,23 @@ const SETTLE_MS = [120, 600] as const;
 
 const REMEASURE_GAP_MS = 100;
 
+const MAX_STEP_MS = 100;
+
 const release = () => {
   if (document.documentElement.dataset.draw === "pending") {
     delete document.documentElement.dataset.draw;
   }
 };
 
-interface PageDrawOptions {
-  canvas: HTMLCanvasElement;
-  onFinish: () => void;
-  /** The first draw covers the header too; later ones only what is below it. */
-  wholePage: boolean;
-}
-
 /**
  * Covers the page with an opaque canvas, traces what is under it, then uncovers it. The page itself
  * is never styled, so it lays out, loads and takes clicks as usual. Any input uncovers it at once.
  * Returns a cancel.
  */
-export const startPageDraw = ({ canvas, onFinish, wholePage }: PageDrawOptions) => {
+export const startPageDraw = (canvas: HTMLCanvasElement) => {
   const root = document.querySelector<HTMLElement>("[data-draw-page]");
   const context = canvas.getContext("2d");
-  const tooLate = wholePage && document.documentElement.dataset.draw === "late";
+  const tooLate = document.documentElement.dataset.draw === "late";
 
   if (
     !root ||
@@ -42,7 +37,6 @@ export const startPageDraw = ({ canvas, onFinish, wholePage }: PageDrawOptions) 
     matchMedia("(prefers-reduced-motion: reduce)").matches
   ) {
     release();
-    onFinish();
 
     return noop;
   }
@@ -63,7 +57,6 @@ export const startPageDraw = ({ canvas, onFinish, wholePage }: PageDrawOptions) 
     height,
     ink: color,
     paper: getComputedStyle(document.body).backgroundColor,
-    top: wholePage ? 0 : headerBottom(root),
     width,
   };
 
@@ -89,19 +82,14 @@ export const startPageDraw = ({ canvas, onFinish, wholePage }: PageDrawOptions) 
     release();
   };
 
-  const finish = () => {
-    stop();
-    onFinish();
-  };
-
-  const limit = setTimeout(finish, TIME_LIMIT_MS);
+  const limit = setTimeout(stop, TIME_LIMIT_MS);
 
   for (const name of SKIP_EVENTS) {
     window.addEventListener(
       name,
       (event) => {
         if (name !== "resize" || event.target === window) {
-          finish();
+          stop();
         }
       },
       { capture: true, passive: true, signal: listeners.signal },
@@ -109,11 +97,13 @@ export const startPageDraw = ({ canvas, onFinish, wholePage }: PageDrawOptions) 
   }
 
   const begin = (startedAt: number) => {
-    let parts = measurePage(root, wholePage);
+    let parts = measurePage(root);
     let measuredAt = 0;
+    let elapsed = 0;
+    let drawnAt = startedAt;
     let scrolledAt = window.scrollY;
 
-    const isStale = (elapsed: number) =>
+    const isStale = () =>
       elapsed < REVEAL_MS &&
       elapsed - measuredAt > REMEASURE_GAP_MS &&
       (changed ||
@@ -121,16 +111,17 @@ export const startPageDraw = ({ canvas, onFinish, wholePage }: PageDrawOptions) 
         SETTLE_MS.some((at) => measuredAt < at && elapsed >= at));
 
     const tick = (now: number) => {
-      const elapsed = now - startedAt;
+      elapsed += Math.min(now - drawnAt, MAX_STEP_MS);
+      drawnAt = now;
 
       if (elapsed >= DRAW_MS) {
-        finish();
+        stop();
 
         return;
       }
 
-      if (isStale(elapsed)) {
-        parts = measurePage(root, wholePage);
+      if (isStale()) {
+        parts = measurePage(root);
         measuredAt = elapsed;
         scrolledAt = window.scrollY;
         changed = false;

@@ -220,7 +220,6 @@ const placeholderParts = (element: Element, style: CSSStyleDeclaration, { x, y, 
 };
 
 interface Survey {
-  includeHeader: boolean;
   opaque: Box[];
   parts: Part[];
   viewport: Clip;
@@ -255,7 +254,7 @@ const addBox = (element: Element, style: CSSStyleDeclaration, { box, clip, surve
 const collect = (element: Element, survey: Survey, outerClip: Clip) => {
   const isHeader = element.matches(HEADER);
 
-  if (element.matches(SKIPPED) || (isHeader && !survey.includeHeader)) {
+  if (element.matches(SKIPPED)) {
     return;
   }
 
@@ -324,8 +323,7 @@ const uncovered = (part: Part, opaque: Box[]) => {
   return strokes.length === 0 ? [] : [{ ...part, strokes }];
 };
 
-/** Where the site header ends on screen: 0 on a page without one, or once it has scrolled away. */
-export const headerBottom = (root: Element) => {
+const headerBottom = (root: Element) => {
   const bottoms = [...root.querySelectorAll(HEADER)].map(
     (header) => header.getBoundingClientRect().bottom,
   );
@@ -334,9 +332,9 @@ export const headerBottom = (root: Element) => {
 };
 
 /** Everything the root shows on screen, as dotted strokes in viewport coordinates, top to bottom. */
-export const measurePage = (root: Element, includeHeader: boolean) => {
+export const measurePage = (root: Element) => {
   const viewport = { bottom: window.innerHeight, left: 0, right: window.innerWidth, top: 0 };
-  const survey: Survey = { includeHeader, opaque: [], parts: [], viewport };
+  const survey: Survey = { opaque: [], parts: [], viewport };
 
   for (const child of root.children) {
     collect(child, survey, { ...viewport, top: headerBottom(root) });

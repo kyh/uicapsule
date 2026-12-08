@@ -396,10 +396,9 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
 
 ## Page draw and loaders
 
-- `PageDraw` (`components/page-draw.tsx`, `lib/page-draw/`) covers each page with an opaque canvas,
-  traces what is under it as a dotted wireframe, then uncovers it: 1.5s, once per page per visit,
-  with every `/ui/*` counted as one page. The first draw covers everything, later ones only what is
-  below `[data-draw-header]`. Input, reduced motion, a hidden tab or 4s uncovers the page.
+- `PageDraw` (`components/page-draw.tsx`, `lib/page-draw/`) covers the page with an opaque canvas,
+  traces what is under it as a dotted wireframe, then uncovers it: 1.5s, on a full page
+  load only, never on a client navigation. Content scrolled under `[data-draw-header]` is not traced. Input, reduced motion, a hidden tab or 4s uncovers the page.
 - Never hide or clip the page itself for the draw: `clip-path` stops its IntersectionObservers
   (covers never load) and swallows clicks.
 - A screenshot of a site page needs `agent-browser wait 2500` after `open`, or it shows the drawing.
