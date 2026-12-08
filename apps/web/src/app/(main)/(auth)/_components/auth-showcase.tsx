@@ -1,297 +1,441 @@
 import type { ReactNode } from "react";
-import { cn } from "cn";
 
-const line = "bg-foreground/15";
-const stroke = "border-foreground/20";
-const fill = "bg-foreground/[0.06]";
+const ink = "stroke-foreground";
 
-const Bar = ({ className }: { className?: string }) => (
-  <div className={cn("h-1.5 rounded-full", line, className)} />
+const halo = {
+  paintOrder: "stroke",
+  stroke: "var(--background)",
+  strokeLinejoin: "round",
+  strokeWidth: 3,
+} as const;
+
+const Note = ({
+  anchor = "middle",
+  children,
+  muted = false,
+  x,
+  y,
+}: {
+  anchor?: "start" | "middle" | "end";
+  children: string;
+  muted?: boolean;
+  x: number;
+  y: number;
+}) => (
+  <text
+    x={x}
+    y={y}
+    textAnchor={anchor}
+    className={muted ? "fill-muted-foreground" : "fill-foreground"}
+    fontSize={muted ? 6 : 7.5}
+    letterSpacing="0.06em"
+    style={halo}
+  >
+    {children}
+  </text>
 );
 
-const Island = () => (
-  <div className="flex flex-col items-center gap-6">
-    <div className="bg-foreground flex h-9 w-36 items-center gap-2 rounded-full px-2">
-      <div className="bg-background/30 size-5 rounded-full" />
-      <div className="bg-background/30 h-1.5 flex-1 rounded-full" />
-      <div className="bg-primary size-2 rounded-full" />
-    </div>
-    <div className="flex w-full flex-col gap-2">
-      <Bar className="w-3/4" />
-      <Bar className="w-1/2" />
-    </div>
-  </div>
+const Arrow = ({ angle, x, y }: { angle: number; x: number; y: number }) => (
+  <path
+    d="M0 0 L-5 -1.7 L-5 1.7 Z"
+    className="fill-foreground"
+    transform={`translate(${x} ${y}) rotate(${angle})`}
+  />
 );
 
-const VolumeSlider = () => (
-  <div className="flex items-end justify-center gap-5">
-    <div className={cn("relative h-40 w-14 overflow-hidden rounded-3xl border", stroke, fill)}>
-      <div className="bg-foreground/20 absolute inset-x-0 bottom-0 h-3/5" />
-    </div>
-    <div className={cn("relative h-28 w-14 overflow-hidden rounded-3xl border", stroke, fill)}>
-      <div className="bg-foreground/20 absolute inset-x-0 bottom-0 h-1/3" />
-    </div>
-  </div>
+const DimH = ({
+  below = false,
+  label,
+  x1,
+  x2,
+  y,
+}: {
+  below?: boolean;
+  label: string;
+  x1: number;
+  x2: number;
+  y: number;
+}) => (
+  <g>
+    <line x1={x1} y1={y - 4} x2={x1} y2={y + 4} className={ink} strokeWidth={0.7} />
+    <line x1={x2} y1={y - 4} x2={x2} y2={y + 4} className={ink} strokeWidth={0.7} />
+    <line x1={x1} y1={y} x2={x2} y2={y} className={ink} strokeWidth={0.8} />
+    <Arrow x={x1} y={y} angle={180} />
+    <Arrow x={x2} y={y} angle={0} />
+    <Note x={(x1 + x2) / 2} y={below ? y + 10 : y - 3.5}>
+      {label}
+    </Note>
+  </g>
 );
 
-const CardStack = () => (
-  <div className="relative mx-auto h-40 w-36">
-    {[2, 1, 0].map((depth) => (
-      <div
-        key={depth}
-        className={cn("bg-background absolute inset-x-0 top-0 h-32 rounded-2xl border p-3", stroke)}
-        style={{ transform: `translateY(${depth * 12}px) scale(${1 - depth * 0.06})` }}
-      >
-        <Bar className="w-2/3" />
-        <Bar className="mt-2 w-1/3" />
-      </div>
-    ))}
-  </div>
+const DimV = ({
+  label,
+  side = "left",
+  x,
+  y1,
+  y2,
+}: {
+  label: string;
+  side?: "left" | "right";
+  x: number;
+  y1: number;
+  y2: number;
+}) => (
+  <g>
+    <line x1={x - 4} y1={y1} x2={x + 4} y2={y1} className={ink} strokeWidth={0.7} />
+    <line x1={x - 4} y1={y2} x2={x + 4} y2={y2} className={ink} strokeWidth={0.7} />
+    <line x1={x} y1={y1} x2={x} y2={y2} className={ink} strokeWidth={0.8} />
+    <Arrow x={x} y={y1} angle={-90} />
+    <Arrow x={x} y={y2} angle={90} />
+    <Note
+      x={side === "left" ? x - 5 : x + 5}
+      y={(y1 + y2) / 2 + 2.5}
+      anchor={side === "left" ? "end" : "start"}
+    >
+      {label}
+    </Note>
+  </g>
 );
 
-const DrumPicker = () => (
-  <div className="flex flex-col items-center gap-3">
-    {[0.3, 0.6, 1, 0.6, 0.3].map((opacity, index) => (
-      <div
-        key={index}
-        className={cn(
-          "flex h-7 w-36 items-center justify-center rounded-lg",
-          index === 2 && cn("border", stroke, fill),
-        )}
-        style={{ opacity }}
-      >
-        <Bar className="w-14" />
-      </div>
-    ))}
-  </div>
+const Callout = ({
+  label,
+  px,
+  py,
+  x,
+  y,
+}: {
+  label: string;
+  px: number;
+  py: number;
+  x: number;
+  y: number;
+}) => {
+  const right = x >= px;
+
+  return (
+    <g>
+      <circle cx={px} cy={py} r={1.4} className="fill-foreground" />
+      <polyline
+        points={`${px},${py} ${x},${y} ${x + (right ? 8 : -8)},${y}`}
+        className={ink}
+        strokeWidth={0.8}
+        fill="none"
+      />
+      <Note x={x + (right ? 10 : -10)} y={y + 2.5} anchor={right ? "start" : "end"}>
+        {label}
+      </Note>
+    </g>
+  );
+};
+
+const Slot = ({
+  h,
+  label,
+  w,
+  x,
+  y,
+}: {
+  h: number;
+  label?: string;
+  w: number;
+  x: number;
+  y: number;
+}) => (
+  <g>
+    <rect
+      x={x}
+      y={y}
+      width={w}
+      height={h}
+      rx={2}
+      className="stroke-muted-foreground"
+      strokeWidth={0.7}
+      strokeDasharray="3 2"
+      fill="none"
+    />
+    {label === undefined ? null : (
+      <Note x={x + w / 2} y={y + h / 2 + 2} muted>
+        {label}
+      </Note>
+    )}
+  </g>
+);
+
+const objectProps = {
+  className: "fill-background stroke-foreground",
+  strokeLinejoin: "round",
+  strokeWidth: 1.5,
+} as const;
+
+const wellProps = {
+  className: "fill-muted stroke-foreground",
+  strokeWidth: 0.9,
+} as const;
+
+const centerLine = {
+  className: "stroke-muted-foreground",
+  strokeDasharray: "9 2 2 2",
+  strokeWidth: 0.6,
+} as const;
+
+const Toggle = () => (
+  <>
+    <rect x={70} y={62} width={100} height={46} rx={23} {...wellProps} />
+    <circle cx={147} cy={85} r={18} {...objectProps} />
+    <DimH x1={70} x2={170} y={46} label="W1" />
+    <DimV x={56} y1={62} y2={108} label="Z1" />
+    <Callout px={160} py={98} x={186} y={128} label="R4 = Z1 ÷ 2" />
+    <DimH x1={129} x2={165} y={124} label="K1" below />
+  </>
+);
+
+const Button = () => (
+  <>
+    <rect x={50} y={66} width={140} height={38} rx={19} {...objectProps} />
+    <line x1={152} y1={66} x2={152} y2={104} className={ink} strokeWidth={0.9} />
+    <Slot x={64} y={77} w={76} h={16} label="LABEL · HUG" />
+    <path d="M165 81 L171 88 L177 81" className={ink} strokeWidth={1.2} fill="none" />
+    <DimH x1={50} x2={64} y={50} label="S9" />
+    <DimH x1={64} x2={140} y={50} label="HUG" />
+    <DimH x1={152} x2={190} y={120} label="W · FIXED" below />
+    <DimV x={206} y1={66} y2={104} label="H1" side="right" />
+  </>
+);
+
+const Slider = () => (
+  <>
+    <rect x={95} y={30} width={50} height={110} rx={16} {...wellProps} />
+    <path d="M95 84 H145 V124 A16 16 0 0 1 129 140 H111 A16 16 0 0 1 95 124 Z" {...objectProps} />
+    <line x1={120} y1={22} x2={120} y2={148} {...centerLine} />
+    <DimV x={80} y1={30} y2={140} label="H · FILL" />
+    <DimV x={160} y1={84} y2={140} label="VALUE" side="right" />
+    <DimH x1={95} x2={145} y={156} label="W1" below />
+    <Callout px={140} py={35} x={168} y={30} label="R2" />
+  </>
+);
+
+const Card = () => (
+  <>
+    <rect x={44} y={36} width={152} height={100} rx={12} {...objectProps} />
+    <rect x={51} y={44} width={11} height={11} className={ink} strokeWidth={0.9} fill="none" />
+    <path d="M51 44 L62 55 M62 44 L51 55" className={ink} strokeWidth={0.7} />
+    <Slot x={68} y={44} w={86} h={11} label="TITLE SLOT · FLEX" />
+    <rect x={160} y={44} width={28} height={11} rx={5.5} {...wellProps} />
+    <rect x={51} y={62} width={138} height={38} rx={6} {...wellProps} />
+    <Slot x={58} y={70} w={124} h={22} label="CONTENT SLOT · FILL" />
+    <Slot x={51} y={110} w={70} h={14} label="META · FLEX" />
+    <rect x={150} y={108} width={39} height={18} rx={9} {...wellProps} />
+    <DimH x1={44} x2={196} y={22} label="W · FILL" />
+    <DimV x={30} y1={36} y2={62} label="H1" />
+    <DimV x={30} y1={100} y2={136} label="H2" />
+    <DimH x1={44} x2={51} y={150} label="S1" below />
+    <Callout px={192} py={40} x={208} y={28} label="R1" />
+  </>
 );
 
 const Dial = () => (
-  <div className="flex flex-col items-center gap-5">
-    <div className={cn("relative size-36 rounded-full border-[10px]", stroke)}>
-      <div className="border-foreground/40 absolute -inset-[10px] rounded-full border-[10px] border-r-transparent border-b-transparent" />
-      <div className={cn("absolute inset-6 flex items-center justify-center rounded-full", fill)}>
-        <div className="bg-foreground/30 h-6 w-10 rounded-md" />
-      </div>
-    </div>
-    <div className="flex gap-2">
-      <div className={cn("size-8 rounded-full border", stroke)} />
-      <div className={cn("size-8 rounded-full border", stroke)} />
-    </div>
-  </div>
+  <>
+    <circle cx={120} cy={88} r={50} {...objectProps} />
+    <path d="M85 123 A50 50 0 1 1 155 123" className={ink} strokeWidth={4} fill="none" />
+    <circle cx={120} cy={88} r={30} {...wellProps} />
+    <line x1={60} y1={88} x2={180} y2={88} {...centerLine} />
+    <line x1={120} y1={28} x2={120} y2={148} {...centerLine} />
+    <DimH x1={70} x2={170} y={22} label="Ø D1" />
+    <Callout px={141} py={109} x={176} y={140} label="R3 = D1 ÷ 2 − S4" />
+    <Note x={120} y={91} muted>
+      VALUE SLOT
+    </Note>
+  </>
 );
 
-const Toggle = () => (
-  <div className="flex flex-col items-center gap-6">
-    <div className={cn("flex h-14 w-28 items-center rounded-full border p-1.5", stroke, fill)}>
-      <div className="bg-foreground/80 size-11 rounded-full" />
-    </div>
-    <div
-      className={cn("flex h-14 w-28 items-center justify-end rounded-full border p-1.5", stroke)}
-    >
-      <div className={cn("size-11 rounded-full border", stroke, fill)} />
-    </div>
-  </div>
-);
-
-const Like = () => (
-  <div className="flex flex-col items-center gap-4">
-    <svg viewBox="0 0 24 24" className="text-primary size-16" fill="currentColor">
-      <path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2 0 3.4 1.1 4.4 2.5C12 6.1 13.4 5 15.4 5 19 5 21 8.6 19.6 11.8 17.5 16.4 12 21 12 21z" />
-    </svg>
-    <Bar className="w-12" />
-  </div>
-);
-
-const Chart = () => (
-  <div className="flex w-full flex-col gap-3">
-    <Bar className="w-1/3" />
-    <div className="bg-foreground/25 h-5 w-1/2 rounded-md" />
-    <svg viewBox="0 0 160 80" className="text-foreground/40 w-full" fill="none">
-      <path
-        d="M0 62 L18 54 L34 58 L52 38 L70 44 L88 26 L106 32 L124 14 L142 22 L160 8"
-        stroke="currentColor"
-        strokeWidth="2"
-      />
-      <path d="M0 79 H160" stroke="currentColor" strokeOpacity="0.4" />
-    </svg>
-  </div>
-);
-
-const Unlock = () => (
-  <div className="relative mx-auto grid size-36 grid-cols-3 place-items-center">
-    <svg viewBox="0 0 144 144" className="text-foreground/40 absolute inset-0" fill="none">
-      <path d="M24 24 L72 72 L120 72 L120 120" stroke="currentColor" strokeWidth="3" />
-    </svg>
-    {Array.from({ length: 9 }, (_, index) => (
-      <div
-        key={index}
-        className={cn(
-          "relative size-4 rounded-full border-2",
-          stroke,
-          [0, 4, 5, 8].includes(index) && "bg-foreground/50",
-        )}
-      />
-    ))}
-  </div>
-);
-
-const ContextMenu = () => (
-  <div className="flex flex-col gap-3">
-    <div className={cn("h-20 rounded-2xl border", stroke, fill)} />
-    <div className={cn("bg-background flex w-32 flex-col gap-3 rounded-xl border p-3", stroke)}>
-      <Bar className="w-3/4" />
-      <Bar className="w-1/2" />
-      <Bar className="w-2/3" />
-    </div>
-  </div>
-);
-
-const Loaders = () => (
-  <div className="grid grid-cols-2 place-items-center gap-6">
-    <div className="border-foreground/40 size-10 rounded-full border-4 border-t-transparent" />
-    <div className="flex gap-1.5">
-      {[0.3, 0.6, 1].map((opacity) => (
-        <div key={opacity} className="bg-foreground size-2.5 rounded-full" style={{ opacity }} />
-      ))}
-    </div>
-    <div className="grid grid-cols-3 gap-1">
-      {[1, 0.2, 0.5, 0.2, 0.8, 0.2, 0.5, 0.2, 1].map((opacity, index) => (
-        <div key={index} className="bg-foreground size-2 rounded-[2px]" style={{ opacity }} />
-      ))}
-    </div>
-    <div className="flex h-8 items-end gap-1">
-      {[40, 80, 60, 100].map((height) => (
-        <div
-          key={height}
-          className="bg-foreground/40 w-1.5 rounded-full"
-          style={{ height: `${height}%` }}
-        />
-      ))}
-    </div>
-  </div>
-);
-
-const SplitButton = () => (
-  <div className="flex flex-col items-center gap-3">
-    <div className="bg-foreground flex h-10 w-40 overflow-hidden rounded-full">
-      <div className="flex flex-1 items-center justify-center">
-        <div className="bg-background/40 h-1.5 w-12 rounded-full" />
-      </div>
-      <div className="border-background/20 flex w-10 items-center justify-center border-l">
-        <div className="border-background/50 size-2 rotate-45 border-r-2 border-b-2" />
-      </div>
-    </div>
-    <div className={cn("bg-background flex w-40 flex-col gap-3 rounded-xl border p-3", stroke)}>
-      <Bar className="w-2/3" />
-      <Bar className="w-1/2" />
-    </div>
-  </div>
-);
-
-const Widgets = () => (
-  <div className="grid grid-cols-2 gap-3">
-    <div className={cn("col-span-2 h-20 rounded-2xl border", stroke, fill)} />
-    <div className={cn("aspect-square rounded-2xl border", stroke)} />
-    <div className={cn("aspect-square rounded-2xl border", stroke, fill)} />
-  </div>
+const Island = () => (
+  <>
+    <rect x={56} y={64} width={128} height={36} rx={18} className="fill-foreground" />
+    <circle cx={74} cy={82} r={9} className="fill-background" />
+    <rect x={90} y={77} width={66} height={10} rx={2} className="fill-background/30" />
+    <circle cx={170} cy={82} r={3.5} className="fill-primary" />
+    <DimH x1={56} x2={184} y={48} label="W · HUG" />
+    <DimV x={42} y1={64} y2={100} label="H1" />
+    <DimH x1={56} x2={83} y={116} label="P1" below />
+    <Callout px={180} py={96} x={196} y={126} label="R = H1 ÷ 2" />
+  </>
 );
 
 const Segmented = () => (
-  <div className="flex flex-col gap-5">
-    <div className={cn("flex h-10 rounded-full border p-1", stroke, fill)}>
-      <div className="bg-background border-foreground/20 h-full flex-1 rounded-full border" />
-      <div className="flex-1" />
-      <div className="flex-1" />
-    </div>
-    <div className="flex flex-col gap-2">
-      <Bar className="w-full" />
-      <Bar className="w-4/5" />
-      <Bar className="w-2/3" />
-    </div>
-  </div>
+  <>
+    <rect x={40} y={68} width={160} height={32} rx={16} {...objectProps} />
+    <rect x={45} y={73} width={50} height={22} rx={11} {...wellProps} />
+    <Slot x={51} y={78} w={38} h={12} label="SEG" />
+    <Slot x={101} y={78} w={38} h={12} label="SEG" />
+    <Slot x={151} y={78} w={38} h={12} label="SEG" />
+    <DimV x={26} y1={68} y2={100} label="H4" />
+    <DimH x1={40} x2={45} y={116} label="S6" below />
+    <DimH x1={95} x2={200} y={52} label="FILL ÷ N" />
+    <Callout px={48} py={77} x={66} y={128} label="R2 = R1 − S6" />
+  </>
+);
+
+const Picker = () => (
+  <>
+    {[34, 56, 100, 122].map((y) => (
+      <Slot key={y} x={74} y={y} w={92} h={14} label="ROW SLOT" />
+    ))}
+    <rect x={64} y={74} width={112} height={22} rx={6} {...wellProps} />
+    <Slot x={74} y={78} w={92} h={14} label="VALUE · CENTER" />
+    <DimV x={50} y1={74} y2={96} label="H1" />
+    <DimV x={190} y1={34} y2={136} label="5 × H2" side="right" />
+    <DimH x1={64} x2={176} y={154} label="W · FILL" below />
+  </>
+);
+
+const Loaders = () => (
+  <>
+    {[0, 1, 2].flatMap((row) =>
+      [0, 1, 2].map((column) => (
+        <rect
+          key={`${row}-${column}`}
+          x={87 + column * 24}
+          y={50 + row * 24}
+          width={18}
+          height={18}
+          rx={3}
+          {...((row + column) % 2 === 0 ? objectProps : wellProps)}
+        />
+      )),
+    )}
+    <DimH x1={87} x2={105} y={36} label="C1" />
+    <DimH x1={105} x2={111} y={130} label="G1" below />
+    <DimV x={170} y1={50} y2={116} label="3C1 + 2G1" side="right" />
+    <Callout px={89} py={52} x={62} y={40} label="R1" />
+  </>
+);
+
+const Unlock = () => (
+  <>
+    <polyline points="80,48 120,88 160,88 160,128" className={ink} strokeWidth={2.5} fill="none" />
+    {[48, 88, 128].flatMap((y) =>
+      [80, 120, 160].map((x) => (
+        <circle
+          key={`${x}-${y}`}
+          cx={x}
+          cy={y}
+          r={7}
+          {...(["80,48", "120,88", "160,88", "160,128"].includes(`${x},${y}`)
+            ? objectProps
+            : wellProps)}
+        />
+      )),
+    )}
+    <DimH x1={80} x2={120} y={30} label="G1" />
+    <DimV x={186} y1={48} y2={88} label="G1" side="right" />
+    <Callout px={75} py={133} x={56} y={150} label="Ø N1" />
+  </>
+);
+
+const Chart = () => (
+  <>
+    <line x1={44} y1={130} x2={204} y2={130} className={ink} strokeWidth={1.2} />
+    <line x1={44} y1={40} x2={44} y2={130} className={ink} strokeWidth={1.2} />
+    <polyline
+      points="44,112 66,104 86,108 108,86 128,92 150,68 170,74 190,52 204,58"
+      className={ink}
+      strokeWidth={1.6}
+      fill="none"
+    />
+    <line x1={190} y1={52} x2={190} y2={130} {...centerLine} />
+    <circle cx={190} cy={52} r={3.5} {...objectProps} />
+    <Slot x={56} y={40} w={60} h={12} label="VALUE · HUG" />
+    <DimH x1={44} x2={204} y={146} label="W · FILL" below />
+    <DimV x={30} y1={52} y2={130} label="H · PLOT" />
+  </>
 );
 
 const Radar = () => (
-  <div className="relative mx-auto flex size-40 items-center justify-center">
-    {[1, 0.72, 0.44].map((scale) => (
-      <div
-        key={scale}
-        className={cn("absolute rounded-full border", stroke)}
-        style={{ inset: `${((1 - scale) / 2) * 100}%` }}
-      />
+  <>
+    {[56, 38, 20].map((radius) => (
+      <circle key={radius} cx={120} cy={88} r={radius} {...objectProps} strokeWidth={1} />
     ))}
-    <div className="bg-foreground/60 size-4 rounded-full" />
-    <div className={cn("absolute top-3 right-6 size-6 rounded-full border", stroke, fill)} />
-    <div className={cn("absolute bottom-6 left-3 size-6 rounded-full border", stroke, fill)} />
-  </div>
+    <line x1={56} y1={88} x2={184} y2={88} {...centerLine} />
+    <line x1={120} y1={24} x2={120} y2={152} {...centerLine} />
+    <circle cx={120} cy={88} r={6} className="fill-foreground" />
+    <circle cx={158} cy={52} r={9} {...wellProps} />
+    <circle cx={82} cy={128} r={9} {...wellProps} />
+    <Callout px={159} py={128} x={186} y={146} label="R3" />
+    <Callout px={147} py={74} x={190} y={68} label="R2" />
+    <Callout px={104} py={78} x={60} y={42} label="R1" />
+  </>
 );
 
 const Filmstrip = () => (
-  <div className="flex flex-col gap-4">
-    <div className={cn("aspect-video rounded-xl border", stroke, fill)} />
-    <div className="relative flex gap-1">
-      {Array.from({ length: 6 }, (_, index) => (
-        <div key={index} className={cn("h-8 flex-1 rounded-sm border", stroke)} />
-      ))}
-      <div className="bg-foreground absolute -inset-y-1 left-2/5 w-0.5 rounded-full" />
-    </div>
-  </div>
+  <>
+    <rect x={50} y={30} width={140} height={78} rx={8} {...objectProps} />
+    <Slot x={58} y={38} w={124} h={62} label="MEDIA SLOT · 16:9" />
+    {[0, 1, 2, 3, 4, 5].map((index) => (
+      <rect key={index} x={50 + index * 24} y={118} width={20} height={20} rx={2} {...wellProps} />
+    ))}
+    <line x1={110} y1={113} x2={110} y2={143} className={ink} strokeWidth={2} />
+    <DimH x1={50} x2={70} y={154} label="F1" below />
+    <DimV x={206} y1={30} y2={108} label="W ÷ 16 × 9" side="right" />
+    <Callout px={186} py={34} x={208} y={22} label="R1" />
+  </>
 );
 
-const wireframes: { slug: string; art: ReactNode }[] = [
-  { art: <Island />, slug: "dynamic-island" },
-  { art: <VolumeSlider />, slug: "ios-volume-slider" },
-  { art: <CardStack />, slug: "card-stack" },
-  { art: <Dial />, slug: "tesla-climate" },
-  { art: <DrumPicker />, slug: "drum-picker" },
+const drawings: { art: ReactNode; slug: string }[] = [
+  { art: <Card />, slug: "card-stack" },
   { art: <Toggle />, slug: "light-dark-toggle" },
-  { art: <Chart />, slug: "line-chart" },
-  { art: <Like />, slug: "like-button" },
-  { art: <Unlock />, slug: "pattern-unlock" },
-  { art: <ContextMenu />, slug: "context-menu-peek" },
-  { art: <Loaders />, slug: "loaders" },
-  { art: <SplitButton />, slug: "split-button" },
-  { art: <Widgets />, slug: "widget-stack" },
+  { art: <Dial />, slug: "tesla-climate" },
+  { art: <Button />, slug: "split-button" },
+  { art: <Island />, slug: "dynamic-island" },
+  { art: <Slider />, slug: "ios-volume-slider" },
   { art: <Segmented />, slug: "effort-picker" },
   { art: <Radar />, slug: "airdrop-radar" },
+  { art: <Picker />, slug: "drum-picker" },
+  { art: <Chart />, slug: "line-chart" },
+  { art: <Unlock />, slug: "pattern-unlock" },
+  { art: <Loaders />, slug: "loaders" },
   { art: <Filmstrip />, slug: "seek-filmstrip" },
 ];
 
-const COLUMNS = 8;
-const PER_COLUMN = 6;
+const COLUMNS = 7;
+const PER_COLUMN = 5;
 
-const Card = ({ art, slug }: { art: ReactNode; slug: string }) => (
-  <div className="bg-background flex aspect-[9/16] w-52 flex-col rounded-[2rem] border p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)]">
-    <div className="flex items-center justify-between">
-      <Bar className="w-6" />
-      <div className="flex gap-1">
-        <div className={cn("size-1.5 rounded-full", line)} />
-        <div className={cn("size-1.5 rounded-full", line)} />
+const Sheet = ({ art, index, slug }: { art: ReactNode; index: number; slug: string }) => (
+  <div className="bg-background border-foreground/70 flex w-72 flex-col overflow-hidden rounded-2xl border-[1.5px] font-mono uppercase">
+    <svg viewBox="0 0 240 170" className="w-full" fill="none">
+      {art}
+    </svg>
+    <p className="pb-3 text-center text-[10px] tracking-[0.12em]">{slug} · plan</p>
+    <div className="border-foreground/70 grid grid-cols-[1fr_auto] border-t text-[7px] tracking-[0.1em]">
+      <div className="flex flex-col gap-0.5 px-3 py-2">
+        <span className="text-muted-foreground">Dwg no.</span>
+        <span className="text-[9px]">UI-{String(index + 1).padStart(3, "0")}</span>
+      </div>
+      <div className="border-foreground/70 flex flex-col gap-0.5 border-l px-3 py-2">
+        <span className="text-muted-foreground">Scale</span>
+        <span className="text-[9px]">1:1 unless noted</span>
       </div>
     </div>
-    <div className="flex flex-1 flex-col justify-center">{art}</div>
-    <p className="text-muted-foreground font-mono text-[10px]">{slug}</p>
   </div>
 );
 
-/** Wireframes of gallery components on a tilted wall, beside the auth form on wide screens. */
+/** Spec drawings of gallery components on a tilted wall, beside the auth form on wide screens. */
 export const AuthShowcase = () => (
   <div
     aria-hidden="true"
     className="bg-muted/40 relative hidden overflow-hidden border-l select-none lg:block"
   >
-    <div className="absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 scale-[0.7] rotate-[32deg] gap-5">
+    <div className="absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 scale-[0.72] rotate-[32deg] gap-6">
       {Array.from({ length: COLUMNS }, (_, column) => (
         <div
           key={column}
-          className="flex flex-col gap-5"
-          style={{ transform: `translateY(${(column % 2) * -160}px)` }}
+          className="flex flex-col gap-6"
+          style={{ transform: `translateY(${(column % 2) * -150}px)` }}
         >
           {Array.from({ length: PER_COLUMN }, (_cell, row) => {
-            const entry = wireframes[(column * 7 + row * 5) % wireframes.length];
+            const index = (column * 5 + row * 3) % drawings.length;
+            const entry = drawings[index];
 
-            return entry === undefined ? null : <Card key={row} {...entry} />;
+            return entry === undefined ? null : <Sheet key={row} index={index} {...entry} />;
           })}
         </div>
       ))}
