@@ -216,4 +216,4 @@ cd packages/ui && pnpm dlx shadcn@latest add <component>
 - `apps/web/AGENTS.md` (content architecture, request builder, agent surfaces), `apps/extension/AGENTS.md`, `content/AGENTS.md` (authoring rules, curation philosophy) — what only matters inside that directory
 - `.claude/skills/{build-content,cover-video,build-references}` — the content lifecycles: idea → scaffold → build → record → PR, and building one request (a `ready` issue, or a user's reference)
 - `packages/service/src/auth/auth.ts` — auth config · `packages/service/src/env.ts` — server env · `packages/db/src/drizzle-schema-auth.ts` — the tables
-- `scripts/{new-content,check-content,build-previews}.ts` — the content tools · `plans/component-roadmap.md` — the component backlog
+- `scripts/{new-content,check-content,build-previews}.ts` — the content tools
