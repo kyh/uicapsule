@@ -19,8 +19,6 @@
     "clean": "git clean -xdf .cache .turbo node_modules",
     "delete-account": "dotenv -e ../../.env -- node --conditions=react-server src/delete-account.ts",
     "delete-account:remote": "dotenv -e ../../.env.production.local -- node --conditions=react-server src/delete-account.ts",
-    "move-reference-files": "dotenv -e ../../.env -- node --conditions=react-server src/move-reference-files.ts",
-    "move-reference-files:remote": "dotenv -e ../../.env.production.local -- node --conditions=react-server src/move-reference-files.ts",
     "set-role": "dotenv -e ../../.env -- node --conditions=react-server src/set-role.ts",
     "set-role:remote": "dotenv -e ../../.env.production.local -- node --conditions=react-server src/set-role.ts",
     "sign-in-code": "dotenv -e ../../.env -- node --conditions=react-server src/sign-in-code.ts",
