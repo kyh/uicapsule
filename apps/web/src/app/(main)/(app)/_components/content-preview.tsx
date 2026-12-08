@@ -23,7 +23,7 @@ export const ContentPreview = ({ slug, name, index, tags, isNew, cover }: Conten
 
   return (
     <PrefetchLink
-      className="bg-background group flex flex-col justify-between gap-3 p-4 text-lg"
+      className="bg-background rule-t group flex flex-col justify-between gap-3 p-4 text-lg transition-colors before:-top-px hover:bg-[color-mix(in_srgb,var(--primary)_5%,var(--background))]"
       href={`/ui/${slug}`}
       onClick={() => {
         void trigger("selection");
@@ -45,12 +45,10 @@ export const ContentPreview = ({ slug, name, index, tags, isNew, cover }: Conten
         )}
       </div>
       <div className="flex justify-between font-mono text-xs">
-        <p className="group-hover:text-primary transition">{name}</p>
-        <p className="text-muted-foreground/50 group-hover:text-primary/50 transition">
+        <p>{name}</p>
+        <p className="text-muted-foreground group-hover:text-primary transition">
           {badge !== undefined && badge !== "" ? (
-            <Badge className="group-hover:text-primary" variant="secondary">
-              {badge}
-            </Badge>
+            <Badge variant="secondary">{badge}</Badge>
           ) : (
             String(index).padStart(3, "0")
           )}

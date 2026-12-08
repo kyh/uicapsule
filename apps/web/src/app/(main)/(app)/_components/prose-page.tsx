@@ -11,7 +11,8 @@ import type { ProseBlock, ProseListItem, ProsePage } from "#/lib/agent/site-page
 const isOffSite = (href: string) => href.startsWith("http") || href.startsWith("mailto:");
 
 const ProseLink = ({ href, children }: { href: string; children: ReactNode }) => {
-  const className = "text-foreground hover:text-primary underline underline-offset-4 transition";
+  const className =
+    "text-foreground decoration-foreground/30 hover:decoration-foreground underline underline-offset-4 transition";
 
   if (rendersOutsideRouter(href)) {
     const offSite = isOffSite(href);
@@ -181,9 +182,11 @@ export const ProsePageView = ({ page, children }: { page: ProsePage; children?: 
   const ids = headingIds(page);
 
   return (
-    <main className="flex min-h-[calc(100dvh-(--spacing(32)))] max-w-3xl flex-col gap-4 p-8 select-text lg:p-20">
-      <h1 className="text-3xl leading-snug lg:text-4xl">{page.heading}</h1>
-      <div className="text-muted-foreground flex flex-col gap-4 border-t pt-4 leading-relaxed">
+    <main className="flex min-h-[calc(100dvh-(--spacing(32)))] max-w-3xl flex-col pt-8 select-text lg:border-r lg:pt-20">
+      <h1 className="rule-t rule-b px-6 py-4 text-3xl leading-snug tracking-tight lg:px-10 lg:text-5xl">
+        {page.heading}
+      </h1>
+      <div className="text-muted-foreground flex flex-col gap-4 px-6 py-8 leading-relaxed lg:px-10 lg:pt-10 lg:pb-20">
         {page.blocks.map((block, index) => (
           <ProseBlockView key={index} block={block} id={ids[index]} />
         ))}

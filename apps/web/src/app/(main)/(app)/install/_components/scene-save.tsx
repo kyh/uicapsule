@@ -238,7 +238,7 @@ const Field = ({
     className={`${fieldClassName} ${className ?? ""}`}
     style={
       focused
-        ? { borderColor: "var(--uic-accent)", boxShadow: "0 0 0 3px var(--uic-accent-soft)" }
+        ? { borderColor: "var(--uic-focus)", boxShadow: "0 0 0 3px var(--uic-focus-soft)" }
         : undefined
     }
   >
@@ -322,7 +322,7 @@ const SaveDialog = ({ instant, scene }: { instant: boolean; scene: SaveState }) 
                 Back
               </span>
               <span
-                className="flex h-8 items-center rounded-full bg-(--uic-accent) px-3.5 text-[13px] font-medium text-white"
+                className="flex h-8 items-center rounded-full bg-(--uic-accent) px-3.5 text-[13px] font-medium text-(--uic-accent-fg)"
                 data-target="save"
               >
                 Save
@@ -343,7 +343,7 @@ const Toast = () => (
     initial={{ opacity: 0, scale: 0.97, y: 12 }}
     transition={{ duration: 0.3, ease: EASE_OUT }}
   >
-    <span className="grid size-[22px] flex-none place-items-center rounded-full bg-(--uic-accent) text-white">
+    <span className="grid size-[22px] flex-none place-items-center rounded-full bg-(--uic-accent) text-(--uic-accent-fg)">
       <Check className="size-3.5" strokeWidth={2.4} />
     </span>
     <span className="flex min-w-0 flex-1 flex-col">

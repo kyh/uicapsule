@@ -69,3 +69,6 @@ apps/web/public/previews/
 
 # pnpm plugin:openai output
 /uicapsule-*.zip
+
+# extract-taste canvases: study material, rebuilt from other sites
+/taste/

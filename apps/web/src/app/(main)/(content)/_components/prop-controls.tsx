@@ -117,20 +117,17 @@ const SelectField = ({ control, label, value, onChange }: FieldProps<"select">) 
           aria-labelledby={labelId}
           className={cn(
             ROW_SURFACE,
-            "hover:bg-foreground/[0.08] focus-visible:bg-foreground/10 data-popup-open:bg-foreground/10 dark:bg-foreground/5 dark:hover:bg-foreground/[0.08] dark:focus-visible:bg-foreground/10 focus-visible:ring-ring/50 w-full min-w-0 justify-between gap-1.5 border-0 py-0 pr-2 pl-2.5 text-[13px] shadow-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-inset [&>svg]:size-4 [&>svg]:opacity-50 [&>svg]:transition-transform [&>svg]:duration-200 data-popup-open:[&>svg]:rotate-180",
+            "hover:bg-foreground/12 focus-visible:bg-foreground/12 data-popup-open:bg-foreground/12 dark:bg-muted dark:hover:bg-foreground/12 focus-visible:ring-ring/50 w-full min-w-0 justify-between gap-1.5 border-0 py-0 pr-2 pl-2.5 text-[13px] shadow-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-inset [&>svg]:size-4 [&>svg]:opacity-50 [&>svg]:transition-transform [&>svg]:duration-200 data-popup-open:[&>svg]:rotate-180",
           )}
         >
           <SelectValue className="text-foreground min-w-0 flex-1 truncate text-left" />
         </SelectTrigger>
-        <SelectContent
-          alignItemWithTrigger={false}
-          className="bg-popover ring-foreground/10 rounded-md p-1 shadow-lg"
-        >
+        <SelectContent alignItemWithTrigger={false} className="p-1">
           {options.map((option) => (
             <SelectItem
               key={option.value}
               value={option.value}
-              className="text-foreground/70 focus:bg-foreground/10 focus:text-foreground data-selected:bg-foreground/10 data-selected:text-foreground min-h-8 rounded-sm py-1.5 pr-8 pl-2 text-[13px] transition-colors duration-150"
+              className="text-foreground/70 focus:bg-muted focus:text-foreground data-selected:bg-muted data-selected:text-foreground min-h-8 rounded-sm py-1.5 pr-8 pl-2 text-[13px] transition-colors duration-150"
             >
               {option.label}
             </SelectItem>
@@ -346,7 +343,7 @@ export const PropControls = ({ controls, values, onChange, onReset }: PropContro
       <Button
         variant="ghost"
         size="sm"
-        className="text-muted-foreground hover:bg-foreground/5 hover:text-foreground active:bg-foreground/10 data-disabled:text-foreground/30 focus-visible:ring-ring/50 -ml-2 h-7 gap-1.5 rounded-md px-2 text-[12px] font-medium transition-colors duration-150 focus-visible:ring-2 active:not-aria-[haspopup]:scale-100 data-disabled:pointer-events-none [&_svg:not([class*='size-'])]:size-3"
+        className="text-muted-foreground hover:bg-foreground/8 hover:text-foreground active:bg-foreground/10 data-disabled:text-foreground/30 focus-visible:ring-ring/50 -ml-2 h-7 gap-1.5 rounded-md px-2 text-[12px] font-medium transition-colors duration-150 focus-visible:ring-2 active:not-aria-[haspopup]:scale-100 data-disabled:pointer-events-none [&_svg:not([class*='size-'])]:size-3"
         disabled={atDefaults(controls, values)}
         focusableWhenDisabled
         onClick={onReset}

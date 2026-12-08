@@ -21,9 +21,9 @@ export const metadata: Metadata = {
 
 const Page = () => (
   <main className="mx-auto flex min-h-[calc(100dvh-(--spacing(32)))] w-full max-w-5xl flex-col gap-8 p-6 sm:p-8 lg:gap-12 lg:p-20">
-    <header className="flex max-w-2xl flex-col gap-3">
-      <h1 className="text-3xl leading-snug lg:text-4xl">Have a UI request?</h1>
-    </header>
+    <h1 className="rule-t rule-b py-4 text-3xl leading-snug tracking-tight lg:text-4xl">
+      Have a UI request?
+    </h1>
     <RequestForm />
   </main>
 );

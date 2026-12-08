@@ -1,25 +1,19 @@
 "use client";
 
-import { Suspense, useReducer, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useReducer, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@repo/ui/components/button";
 import { Field, FieldError, FieldLabel } from "@repo/ui/components/field";
+import { Input } from "@repo/ui/components/input";
 import { OTPInput } from "@repo/ui/components/otp-input";
 import { toast } from "@repo/ui/components/toast";
-import { cn } from "cn";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { authClient } from "#/lib/auth-client.ts";
 
-import {
-  AuthLink,
-  AuthPanel,
-  authAsideClassName,
-  authButtonClassName,
-  authSurfaceClassName,
-} from "./auth-panel.tsx";
+import { AuthPanel, authAsideClassName } from "./auth-panel.tsx";
 
 const CODE_LENGTH = 6;
 
@@ -135,16 +129,14 @@ const EmailStep = ({ onSent }: { onSent: (email: string) => void }) => {
       }}
     >
       <Field>
-        <div
-          className={cn(
-            authSurfaceClassName,
-            "focus-within:inset-ring-foreground has-aria-invalid:inset-ring-destructive flex h-14 flex-col justify-center px-4 transition-shadow",
-          )}
-        >
-          <label htmlFor="email" className="text-foreground pb-0.5 text-xs">
+        <div className="relative">
+          <FieldLabel
+            htmlFor="email"
+            className="text-muted-foreground absolute top-2 left-2.75 text-xs leading-4"
+          >
             Email
-          </label>
-          <input
+          </FieldLabel>
+          <Input
             id="email"
             data-test="email-input"
             required
@@ -153,7 +145,7 @@ const EmailStep = ({ onSent }: { onSent: (email: string) => void }) => {
             autoCapitalize="none"
             autoComplete="email"
             autoCorrect="off"
-            className="placeholder:text-muted-foreground w-full bg-transparent text-base outline-none md:text-sm"
+            className="bg-card dark:bg-card h-13 pt-6 pb-2"
             aria-invalid={errors.email ? true : undefined}
             {...register("email")}
           />
@@ -161,7 +153,7 @@ const EmailStep = ({ onSent }: { onSent: (email: string) => void }) => {
         <FieldError className="text-center" errors={errors.email ? [errors.email] : undefined} />
       </Field>
       <FieldError className="text-center" errors={errors.root ? [errors.root] : undefined} />
-      <Button type="submit" className={authButtonClassName} loading={isSubmitting}>
+      <Button type="submit" className="w-full" loading={isSubmitting}>
         Continue with email
       </Button>
     </form>
@@ -252,7 +244,7 @@ const CodeStep = ({
       </p>
       <Button
         type="button"
-        className={authButtonClassName}
+        className="w-full"
         loading={checking}
         onClick={() => {
           document.querySelector<HTMLInputElement>("#code")?.focus();
@@ -264,38 +256,13 @@ const CodeStep = ({
   );
 };
 
-const AuthSwitchLink = ({ children, href }: { children: string; href: string }) => {
-  const search = useSearchParams().toString();
-
-  return <AuthLink href={search === "" ? href : `${href}?${search}`}>{children}</AuthLink>;
-};
-
-/**
- * The emailed-code sign-in. Login and Register differ only in their copy: the
- * same code signs a new address up, so both pages render this.
- */
-export const AuthFlow = ({
-  switchHref,
-  switchLabel,
-  title,
-}: {
-  switchHref: string;
-  switchLabel: string;
-  title: string;
-}) => {
+/** The emailed-code sign-in, which also signs a new address up. */
+export const AuthFlow = () => {
   const [state, dispatch] = useReducer(reduceFlow, { step: "email" });
 
   if (state.step === "email") {
     return (
-      <AuthPanel
-        title={title}
-        titleHidden
-        asides={
-          <Suspense fallback={<AuthLink href={switchHref}>{switchLabel}</AuthLink>}>
-            <AuthSwitchLink href={switchHref}>{switchLabel}</AuthSwitchLink>
-          </Suspense>
-        }
-      >
+      <AuthPanel title="Log in" titleHidden>
         <EmailStep
           onSent={(email) => {
             dispatch({ email, type: "sent" });
@@ -317,7 +284,7 @@ export const AuthFlow = ({
 
   return (
     <AuthPanel
-      title={title}
+      title="Log in"
       titleHidden
       lead={
         <span className="text-foreground">

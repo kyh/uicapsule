@@ -79,7 +79,7 @@ const NavigationMenuPopup = ({ className, ...props }: NavigationMenuPrimitive.Po
   <NavigationMenuPrimitive.Popup
     data-slot="navigation-menu-popup"
     className={cn(
-      "relative flex h-(--popup-height) w-(--popup-width) origin-(--transform-origin) flex-col overflow-hidden rounded-md bg-popover text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 transition-[width,height,opacity,scale] duration-200 ease-out outline-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
+      "relative flex h-(--popup-height) w-(--popup-width) origin-(--transform-origin) flex-col overflow-hidden rounded-md bg-popover text-sm text-popover-foreground shadow-popup transition-[width,height,opacity,scale] duration-200 ease-out outline-hidden data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
       className,
     )}
     {...props}

@@ -18,7 +18,7 @@ import { FilterBar } from "./filter-bar.tsx";
 import type { Facet } from "./filter-bar.tsx";
 
 const gridClassname =
-  "bg-border grid gap-px md:h-auto md:grid-cols-10 md:grid-rows-2 md:*:col-span-2 md:[&>*:nth-child(10n+1)]:col-span-4 md:[&>*:nth-child(10n+1)]:row-span-2 md:[&>*:nth-child(10n+1)]:h-auto";
+  "hatch isolate grid gap-px *:shadow-[0_0_0_1px_var(--rule)] md:h-auto md:grid-cols-10 md:grid-rows-2 md:*:col-span-2 md:[&>*:nth-child(10n+1)]:col-span-4 md:[&>*:nth-child(10n+1)]:row-span-2 md:[&>*:nth-child(10n+1)]:h-auto";
 
 const withCounts = (options: ContentFilter[], counts: Record<string, number>) =>
   options.map((option) => ({ ...option, count: counts[option.slug] ?? 0 }));
@@ -73,7 +73,7 @@ export const Gallery = ({ cards }: { cards: GalleryCard[] }) => {
       <Suspense>
         <UrlFilter onChange={setFilter} />
       </Suspense>
-      <div className="flex h-14 items-center justify-between border-b bg-(image:--background-stripe) bg-size-[10px_10px] bg-fixed sm:h-16">
+      <div className="flex h-14 items-center justify-between rule-b hatch sm:h-16">
         <div className="flex h-full flex-1 items-center gap-3 overflow-x-auto px-4">
           <FilterBar facets={facetsFor(cards, filter)} filter={filter} />
         </div>

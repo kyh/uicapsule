@@ -8,6 +8,7 @@
   },
   "exports": {
     "./globals.css": "./src/styles/globals.css",
+    "./palette.css": "./src/styles/palette.css",
     "./theme.css": "./src/styles/theme.css",
     "./postcss.config": "./postcss.config.mjs",
     "./lib/*": "./src/lib/*.ts",

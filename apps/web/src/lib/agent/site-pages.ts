@@ -1536,25 +1536,13 @@ export const utilityPages: ProsePage[] = [
     blocks: [
       {
         kind: "paragraph",
-        text: "An interactive sign-in form: enter an email, then the code it receives. Accounts are optional — every component in the gallery is readable, installable, and downloadable without one.",
+        text: "An interactive sign-in form: enter an email, then the code it receives; the same code signs a new address up. Accounts are optional — every component in the gallery is readable, installable, and downloadable without one.",
       },
     ],
     description: "Sign in to a UICapsule account.",
     heading: "Log in",
     path: "/auth/login",
     title: "Login",
-  },
-  {
-    blocks: [
-      {
-        kind: "paragraph",
-        text: "An interactive sign-up form: the same emailed code signs a new address up. Accounts are optional — nothing in the gallery is gated behind one.",
-      },
-    ],
-    description: "Create a UICapsule account.",
-    heading: "Create an account",
-    path: "/auth/register",
-    title: "Register",
   },
 ];
 

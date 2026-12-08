@@ -5,7 +5,8 @@ import { Button } from "@repo/ui/components/button";
 import { notFoundRecoveryLinks } from "#/lib/agent/markdown.ts";
 import { rendersOutsideRouter } from "#/lib/agent/site-pages.ts";
 
-const linkClassName = "text-foreground hover:text-primary underline underline-offset-4 transition";
+const linkClassName =
+  "text-foreground decoration-foreground/30 hover:decoration-foreground underline underline-offset-4 transition";
 
 const RecoveryLink = ({ href, children }: { href: string; children: ReactNode }) =>
   rendersOutsideRouter(href) ? (

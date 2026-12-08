@@ -3,11 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@repo/ui/components/button";
 
-import {
-  AuthLink,
-  AuthPanel,
-  authButtonClassName,
-} from "#/app/(main)/(auth)/_components/auth-panel.tsx";
+import { AuthLink, AuthPanel } from "#/app/(main)/(auth)/_components/auth-panel.tsx";
 
 export const metadata: Metadata = {
   title: "Sign-in error",
@@ -52,11 +48,7 @@ const ErrorPanel = ({ code }: { code: string | undefined }) => (
       </>
     }
   >
-    <Button
-      className={authButtonClassName}
-      nativeButton={false}
-      render={<Link href="/auth/login" />}
-    >
+    <Button className="w-full" nativeButton={false} render={<Link href="/auth/login" />}>
       Sign in again
     </Button>
   </AuthPanel>

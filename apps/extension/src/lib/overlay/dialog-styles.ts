@@ -5,8 +5,8 @@ export const DIALOG_CSS = `
 .uic-inspector .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: 999px; background: var(--uic-bg-2); font-weight: 500; font-size: 13px; transition: background 150ms ease-out, scale 150ms var(--uic-ease), opacity 150ms; }
 .uic-inspector .btn:hover { background: color-mix(in oklab, var(--uic-bg-2), var(--uic-fg) 6%); }
 .uic-inspector .btn:active { scale: 0.97; }
-.uic-inspector .btn:focus-visible { outline: 2px solid var(--uic-accent); outline-offset: 2px; }
-.uic-inspector .btn[data-primary] { background: var(--uic-accent); color: #fff; }
+.uic-inspector .btn:focus-visible { outline: 2px solid var(--uic-focus); outline-offset: 2px; }
+.uic-inspector .btn[data-primary] { background: var(--uic-accent); color: var(--uic-accent-fg); }
 .uic-inspector .btn[data-primary]:hover { background: var(--uic-accent-hover); }
 .uic-inspector .btn:disabled { opacity: 0.55; pointer-events: none; }
 
@@ -18,15 +18,15 @@ export const DIALOG_CSS = `
 .uic-inspector .dialog-title { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
 .uic-inspector .icon-btn { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; color: var(--uic-fg-2); transition: background 150ms, color 150ms; }
 .uic-inspector .icon-btn:hover { background: var(--uic-bg-2); color: var(--uic-fg); }
-.uic-inspector .icon-btn:focus-visible { outline: 2px solid var(--uic-accent); outline-offset: 1px; }
+.uic-inspector .icon-btn:focus-visible { outline: 2px solid var(--uic-focus); outline-offset: 1px; }
 
 .uic-inspector .preview { position: relative; display: flex; align-items: center; justify-content: center; height: 200px; padding: 12px; overflow: hidden; border-radius: 12px; background: var(--uic-bg-2); }
 .uic-inspector .shot { display: block; max-width: 100%; max-height: 176px; width: auto; height: auto; border-radius: 4px; }
 .uic-inspector .badge { position: absolute; bottom: 8px; left: 8px; padding: 2px 8px; border-radius: 6px; background: rgb(0 0 0 / 0.65); color: #fff; font: 500 11px/16px ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; }
 .uic-inspector .chip { position: absolute; bottom: 8px; right: 8px; display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px 2px 7px; border-radius: 999px; background: rgb(0 0 0 / 0.65); color: #fff; font-size: 12px; line-height: 18px; }
 .uic-inspector .chip-dot { width: 6px; height: 6px; border-radius: 999px; background: #a1a1aa; }
-.uic-inspector .chip[data-state="attached"] .chip-dot { background: var(--uic-accent); }
-.uic-inspector .chip[data-state="working"] .chip-dot { background: var(--uic-accent); animation: uic-pulse 1s ease-in-out infinite; }
+.uic-inspector .chip[data-state="attached"] .chip-dot { background: #fff; }
+.uic-inspector .chip[data-state="working"] .chip-dot { background: #fff; animation: uic-pulse 1s ease-in-out infinite; }
 @keyframes uic-pulse { 50% { opacity: 0.3; } }
 .uic-inspector .where { margin-top: -4px; overflow: hidden; color: var(--uic-fg-2); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -35,7 +35,7 @@ export const DIALOG_CSS = `
 .uic-inspector .field textarea { min-height: 84px; resize: vertical; }
 .uic-inspector .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .uic-inspector .field input::placeholder, .uic-inspector .field textarea::placeholder { color: var(--uic-fg-2); }
-.uic-inspector .field input:focus, .uic-inspector .field textarea:focus { border-color: var(--uic-accent); box-shadow: 0 0 0 3px var(--uic-accent-soft); }
+.uic-inspector .field input:focus, .uic-inspector .field textarea:focus { border-color: var(--uic-focus); box-shadow: 0 0 0 3px var(--uic-focus-soft); }
 .uic-inspector .field[data-invalid] input, .uic-inspector .field[data-invalid] textarea { border-color: var(--uic-danger); }
 .uic-inspector .error { margin: 0; color: var(--uic-danger); font-size: 12px; line-height: 16px; }
 
@@ -50,12 +50,12 @@ export const DIALOG_CSS = `
 .uic-inspector .toast[data-leaving] { animation: uic-toast-out 200ms ease-in both; }
 @keyframes uic-toast-in { from { opacity: 0; translate: 0 12px; scale: 0.97; } }
 @keyframes uic-toast-out { to { opacity: 0; translate: 0 6px; scale: 0.98; } }
-.uic-inspector .toast-icon { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 999px; background: var(--uic-accent); color: #fff; }
+.uic-inspector .toast-icon { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 999px; background: var(--uic-accent); color: var(--uic-accent-fg); }
 .uic-inspector .toast-icon svg { width: 14px; height: 14px; }
-.uic-inspector .toast[data-tone="error"] .toast-icon { background: var(--uic-danger); }
+.uic-inspector .toast[data-tone="error"] .toast-icon { background: var(--uic-danger); color: #fff; }
 .uic-inspector .toast-body { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .uic-inspector .toast-title { font-weight: 500; }
 .uic-inspector .toast-text { color: var(--uic-fg-2); font-size: 12px; line-height: 16px; }
-.uic-inspector .toast a { flex: none; color: var(--uic-accent); font-weight: 500; font-size: 13px; text-decoration: none; }
+.uic-inspector .toast a { flex: none; color: var(--uic-fg); font-weight: 500; font-size: 13px; text-decoration: none; }
 .uic-inspector .toast a:hover { text-decoration: underline; }
 `;

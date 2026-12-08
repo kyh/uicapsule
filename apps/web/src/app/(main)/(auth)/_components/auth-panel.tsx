@@ -58,11 +58,3 @@ export const AuthLink = ({ children, href }: { children: ReactNode; href: string
     <ArrowUpRightIcon aria-hidden="true" className="size-3.5" />
   </Link>
 );
-
-/** The one pill action of an auth screen, in foreground on background. */
-export const authButtonClassName =
-  "bg-foreground text-background hover:bg-foreground/85 h-11 w-full font-normal [&>:first-child]:bg-foreground";
-
-/** The glassy outlined surface of a field or a list on an auth screen. */
-export const authSurfaceClassName =
-  "bg-foreground/[0.03] inset-ring-foreground/30 rounded-2xl inset-ring backdrop-blur-xl";

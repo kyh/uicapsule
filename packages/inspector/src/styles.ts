@@ -5,22 +5,23 @@
  */
 export const inspectorCss = `
 .uic-inspector {
-  --uic-accent: oklch(0.684 0.207 37);
-  --uic-accent-hover: oklch(0.72 0.19 37);
-  --uic-accent-soft: oklch(0.684 0.207 37 / 0.45);
+  --uic-accent: #171717;
+  --uic-accent-fg: #ffffff;
+  --uic-accent-hover: #393939;
   --uic-ink: oklch(0.63 0.26 29.23);
   --uic-scrim: rgb(0 0 0 / 0.42);
   --uic-scrim-light: rgb(0 0 0 / 0.18);
   --uic-bg: #ffffff;
-  --uic-bg-2: #f4f4f5;
-  --uic-fg: #18181b;
-  --uic-fg-2: #71717a;
+  --uic-bg-2: #ebebeb;
+  --uic-fg: #171717;
+  --uic-fg-2: #636363;
   --uic-border: rgb(0 0 0 / 0.08);
   --uic-danger: #dc2626;
-  --uic-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 12px 32px -8px rgb(0 0 0 / 0.28), 0 4px 12px -4px rgb(0 0 0 / 0.12);
+  --uic-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.28), 0 4px 12px -4px rgb(0 0 0 / 0.12);
   --uic-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --uic-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --uic-focus: #0d99ff;
+  --uic-focus-soft: rgb(13 153 255 / 0.3);
   --uic-bar-bg: #ffffff;
   --uic-bar-fg: #171717;
   --uic-bar-fg-2: #6d6d6d;
@@ -41,14 +42,17 @@ export const inspectorCss = `
 
 @media (prefers-color-scheme: dark) {
   .uic-inspector {
-    --uic-bg: #1c1c1f;
-    --uic-bg-2: #2a2a2e;
-    --uic-fg: #f4f4f5;
-    --uic-fg-2: #a1a1aa;
+    --uic-accent: #ffffff;
+    --uic-accent-fg: #171717;
+    --uic-accent-hover: #dcdcdc;
+    --uic-bg: #1a1a1a;
+    --uic-bg-2: #2a2a2a;
+    --uic-fg: #f5f5f5;
+    --uic-fg-2: #a1a1a1;
     --uic-border: rgb(255 255 255 / 0.08);
     --uic-danger: #f87171;
-    --uic-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 16px 40px -8px rgb(0 0 0 / 0.6);
-    --uic-bar-bg: #1c1c1f;
+    --uic-shadow: 0 16px 40px -8px rgb(0 0 0 / 0.6);
+    --uic-bar-bg: #1a1a1a;
     --uic-bar-fg: #f5f5f5;
     --uic-bar-fg-2: #a1a1a1;
     --uic-bar-fg-hover: #e5e5e5;
@@ -104,8 +108,8 @@ export const inspectorCss = `
 
 .uic-highlight, .uic-box { position: absolute; box-shadow: 0 0 0 100vmax var(--uic-scrim); }
 .uic-surface:not([data-active]) .uic-box { box-shadow: 0 0 0 100vmax var(--uic-scrim-light); }
-.uic-highlight { pointer-events: none; outline: 2px solid var(--uic-accent); outline-offset: -1px; border-radius: 2px; transition: left 250ms var(--uic-ease), top 250ms var(--uic-ease), width 250ms var(--uic-ease), height 250ms var(--uic-ease); }
-.uic-box { outline: 1px solid var(--uic-accent); }
+.uic-highlight { pointer-events: none; outline: 2px solid var(--uic-focus); outline-offset: -1px; border-radius: 2px; transition: left 250ms var(--uic-ease), top 250ms var(--uic-ease), width 250ms var(--uic-ease), height 250ms var(--uic-ease); }
+.uic-box { outline: 1px solid var(--uic-focus); }
 .uic-surface[data-active] .uic-box { cursor: move; }
 .uic-surface[data-active] .uic-box::before, .uic-surface[data-active] .uic-box::after { content: ""; position: absolute; pointer-events: none; border: 0 solid var(--uic-accent-soft); }
 .uic-box::before { inset: 0 33.333%; border-inline-width: 1px; }
@@ -115,10 +119,10 @@ export const inspectorCss = `
 .uic-box[data-whole] { box-shadow: none; outline-width: 3px; outline-offset: -3px; }
 
 .uic-label { position: absolute; bottom: calc(100% + 6px); left: -1px; padding: 2px 8px; border-radius: 6px; background: rgb(0 0 0 / 0.72); color: #fff; font: 500 11px/16px ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
-.uic-highlight .uic-label { background: var(--uic-accent); }
+.uic-highlight .uic-label { background: var(--uic-focus); }
 .uic-box[data-whole] .uic-label { bottom: auto; top: 10px; left: 10px; }
 
-.uic-handle { position: absolute; z-index: 1; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 999px; background: #fff; border: 1px solid var(--uic-accent); animation: uic-pop 300ms var(--uic-spring) both; }
+.uic-handle { position: absolute; z-index: 1; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 999px; background: #fff; border: 1px solid var(--uic-focus); animation: uic-pop 300ms var(--uic-spring) both; }
 .uic-handle[data-handle="nw"] { top: 0; left: 0; cursor: nwse-resize; }
 .uic-handle[data-handle="n"] { top: 0; left: 50%; cursor: ns-resize; }
 .uic-handle[data-handle="ne"] { top: 0; left: 100%; cursor: nesw-resize; }
@@ -138,11 +142,11 @@ export const inspectorCss = `
 .uic-marks svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .uic-stroke { fill: none; stroke: var(--uic-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .uic-head { fill: var(--uic-ink); }
-.uic-selected { fill: none; stroke: var(--uic-accent); stroke-width: 1; stroke-dasharray: 4 3; }
+.uic-selected { fill: none; stroke: var(--uic-focus); stroke-width: 1; stroke-dasharray: 4 3; }
 
 .uic-note { position: absolute; max-width: 280px; padding: 3px 8px; border-radius: 7px; background: var(--uic-ink); color: #fff; font: 600 13px/18px Inter, ui-sans-serif, system-ui, sans-serif; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: 0 1px 2px rgb(0 0 0 / 0.2); }
 .uic-marks[data-tool="select"] .uic-note { cursor: move; }
-.uic-note[data-selected] { outline: 1px dashed var(--uic-accent); outline-offset: 3px; }
+.uic-note[data-selected] { outline: 1px dashed var(--uic-focus); outline-offset: 3px; }
 .uic-note-input { position: absolute; min-width: 120px; padding: 3px 8px; border: 0; border-radius: 7px; background: var(--uic-ink); color: #fff; font: 600 13px/18px Inter, ui-sans-serif, system-ui, sans-serif; outline: 2px solid var(--uic-accent-soft); pointer-events: auto; field-sizing: content; }
 .uic-note-input::placeholder { color: rgb(255 255 255 / 0.7); }
 

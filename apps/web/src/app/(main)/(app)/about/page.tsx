@@ -31,7 +31,7 @@ const Page = () => (
   <>
     <JsonLd node={buildProsePageGraph(aboutPage)} />
     <ProsePageView page={aboutPage}>
-      <Signature className="text-foreground/50 mt-5 w-36" />
+      <Signature className="text-muted-foreground mt-5 w-36" />
     </ProsePageView>
   </>
 );

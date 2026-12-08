@@ -57,9 +57,9 @@ const Listing = ({ guide }: { guide: InstallGuide }) => {
   const Icon = icons[guide.icon];
 
   return (
-    <header className="flex flex-col gap-5 lg:flex-row lg:items-center">
+    <header className="rule-t rule-b flex flex-col gap-5 py-6 lg:flex-row lg:items-center">
       <div className="flex min-w-0 flex-1 items-start gap-4">
-        <span className="bg-muted/50 flex size-14 shrink-0 items-center justify-center rounded-xl border">
+        <span className="bg-muted flex size-14 shrink-0 items-center justify-center rounded-xl border">
           <Icon aria-hidden="true" className="size-6" strokeWidth={1.5} />
         </span>
         <div className="flex min-w-0 flex-col gap-1">
@@ -205,7 +205,7 @@ const CardRow = ({ row }: { row: GuideCard["rows"][number] }) => (
 );
 
 const Card = ({ card }: { card: GuideCard }) => (
-  <div className="bg-muted/30 rounded-xl border">
+  <div className="bg-muted rounded-xl border">
     <div className="flex items-center gap-3 border-b px-5 py-3.5">
       <span className="bg-background flex size-7 items-center justify-center rounded-md border">
         <Logo aria-hidden="true" className="text-foreground size-5" />
@@ -305,14 +305,14 @@ const Aside = ({ guide }: { guide: InstallGuide }) => (
         ))}
       </ul>
       {guide.address !== undefined && (
-        <div className="bg-muted/30 flex items-center gap-1 border-t py-1.5 pr-1.5 pl-4">
+        <div className="bg-muted flex items-center gap-1 border-t py-1.5 pr-1.5 pl-4">
           <code className="text-foreground min-w-0 flex-1 truncate text-[0.8125rem]">
             {guide.address}
           </code>
           <CopyButton value={guide.address} label="Copy the server URL" size="icon-sm" />
         </div>
       )}
-      <p className="text-muted-foreground bg-muted/30 border-t px-4 py-2.5 text-xs text-pretty">
+      <p className="text-muted-foreground bg-muted border-t px-4 py-2.5 text-xs text-pretty">
         {guide.installsNote}
       </p>
     </section>
@@ -349,7 +349,7 @@ export const InstallGuideView = ({
         {showcase}
       </section>
       <Tabs defaultValue="overview" className="gap-10">
-        <TabsList className="h-auto w-full justify-start gap-4 rounded-none border-b bg-transparent p-0 sm:gap-6">
+        <TabsList className="h-auto w-full justify-start rule-b gap-4 rounded-none bg-transparent p-0 sm:gap-6">
           <TabsIndicator className="bg-foreground top-auto -bottom-px h-0.5 rounded-none shadow-none" />
           <TabsTrigger value="overview" className={tabClassName}>
             {installSectionHeadings.overview}

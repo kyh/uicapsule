@@ -31,7 +31,7 @@ const OTP_VARS: React.CSSProperties & Record<`--${string}`, string> = {
 };
 
 const JOINED_VARS: React.CSSProperties & Record<`--${string}`, string> = {
-  "--otp-cell-h": "3.5rem",
+  "--otp-cell-h": "2.75rem",
   "--otp-cell-w": "3.125rem",
   "--otp-gap": "0rem",
 };
@@ -106,7 +106,7 @@ const CELL_TONE = {
 } satisfies Record<"idle" | "active" | "selected" | VerifyState, string>;
 
 const JOINED_TONE = {
-  active: "z-10 text-foreground outline-2 -outline-offset-2 outline-foreground",
+  active: "z-10 text-foreground outline-2 -outline-offset-2 outline-ring",
   error: "bg-destructive/5 text-destructive",
   idle: "text-foreground",
   selected: "bg-foreground/10 text-foreground",
@@ -135,10 +135,10 @@ const cellClassName = ({
     "transition-[border-color,background-color,color,box-shadow,outline-color] duration-150",
     joined
       ? [
-          "flex-1 font-sans text-xl font-normal",
-          index > 0 && "border-foreground/15 border-l",
-          index === 0 && "rounded-l-[calc(var(--radius-2xl)-1px)]",
-          index === length - 1 && "rounded-r-[calc(var(--radius-2xl)-1px)]",
+          "flex-1 font-sans text-base font-normal",
+          index > 0 && "border-l",
+          index === 0 && "rounded-l-[calc(var(--radius-md)-1px)]",
+          index === length - 1 && "rounded-r-[calc(var(--radius-md)-1px)]",
           JOINED_TONE[tone],
         ]
       : [
@@ -391,8 +391,7 @@ const OTPInput = ({
         <motion.div
           className={cn(
             "relative flex gap-[var(--otp-gap)]",
-            joined &&
-              "border-foreground/30 bg-foreground/[0.03] w-full overflow-hidden rounded-2xl border backdrop-blur-xl",
+            joined && "border-input bg-card w-full overflow-hidden rounded-md border shadow-xs",
           )}
           {...rowMotion(state)}
         >

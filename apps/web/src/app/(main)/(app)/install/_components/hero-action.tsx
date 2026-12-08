@@ -58,8 +58,12 @@ const CopyActionButton = ({ label, value }: { label: string; value: string }) =>
   const { copied, copy } = useCopy(label, value);
 
   return (
-    <Button size="lg" variant="outline" className="px-4" onClick={copy}>
-      {copied ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
+    <Button size="lg" variant="outline" onClick={copy}>
+      {copied ? (
+        <CheckIcon aria-hidden="true" data-icon="inline-start" />
+      ) : (
+        <CopyIcon aria-hidden="true" data-icon="inline-start" />
+      )}
       {label}
       <span className="sr-only" aria-live="polite">
         {copied ? "Copied" : ""}
@@ -79,10 +83,10 @@ export const InstallButton = ({ install }: { install: GuideInstall }) => {
         href={install.link.href}
         target="_blank"
         rel="noreferrer"
-        className={buttonVariants({ className: "px-4", size: "lg" })}
+        className={buttonVariants({ size: "lg" })}
       >
         {install.link.label}
-        <ArrowUpRightIcon aria-hidden="true" />
+        <ArrowUpRightIcon aria-hidden="true" data-icon="inline-end" />
       </a>
     );
   }
@@ -150,14 +154,11 @@ export const InstallMenu = ({ installs, label }: { installs: GuideInstall[]; lab
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        openOnHover
-        delay={80}
-        className={buttonVariants({ className: "px-4", size: "lg" })}
-      >
+      <DropdownMenuTrigger openOnHover delay={80} className={buttonVariants({ size: "lg" })}>
         {label}
         <ChevronDownIcon
           aria-hidden="true"
+          data-icon="inline-end"
           className="transition-transform duration-200 ease-out group-data-popup-open/button:rotate-180"
         />
       </DropdownMenuTrigger>
@@ -194,7 +195,7 @@ export const InstallMenu = ({ installs, label }: { installs: GuideInstall[]; lab
 };
 
 const rowClassName =
-  "group hover:bg-muted/60 focus-visible:ring-ring/50 flex w-full items-center gap-4 px-4 py-3 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-inset";
+  "group hover:bg-muted focus-visible:ring-ring/50 flex w-full items-center gap-4 px-4 py-3 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-inset";
 
 const hintClassName =
   "text-muted-foreground group-hover:text-foreground shrink-0 transition-colors [&_svg]:size-4";

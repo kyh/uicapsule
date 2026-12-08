@@ -254,7 +254,7 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchEntry[] }
         }}
       >
         <Link href={suggestion.href} onClick={handleLinkClick}>
-          <span className="bg-muted flex size-10 shrink-0 items-center justify-center rounded-md">
+          <span className="bg-muted group-data-selected/command-item:bg-background flex size-10 shrink-0 items-center justify-center rounded-md">
             <Icon className="text-muted-foreground size-4.5" aria-hidden="true" />
           </span>
           <span className="flex min-w-0 flex-col">
@@ -271,12 +271,12 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchEntry[] }
       <button
         type="button"
         aria-expanded={searchOpen}
-        className="border-input bg-background group flex h-9 w-full rounded-full sm:w-75 border px-3 py-2 shadow-xs transition"
+        className="bg-muted group flex h-9 w-full items-center rounded-full px-3 transition sm:w-75"
         onClick={() => {
           changeSearchOpen(true);
         }}
       >
-        <span className="flex grow items-center gap-1">
+        <span className="flex grow items-center gap-1.5">
           <SearchIcon
             className="text-muted-foreground group-hover:text-primary size-4 transition-colors"
             aria-hidden="true"
@@ -285,14 +285,12 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchEntry[] }
             Search
           </span>
         </span>
-        <kbd className="bg-background text-muted-foreground inline-flex h-full items-center rounded border px-1 font-sans text-xs">
-          ⌘K
-        </kbd>
+        <kbd className="text-muted-foreground font-sans text-xs">⌘K</kbd>
       </button>
       <Dialog open={searchOpen} onOpenChange={changeSearchOpen}>
         <DialogContent
           showCloseButton={false}
-          className="top-[10vh] translate-y-0 gap-0 overflow-hidden rounded-md p-0 ring-0 sm:max-w-2xl"
+          className="top-[10vh] translate-y-0 gap-0 overflow-hidden rounded-md p-0 sm:max-w-2xl"
         >
           <DialogHeader className="sr-only">
             <DialogTitle>Search</DialogTitle>
@@ -331,7 +329,7 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchEntry[] }
                         aria-pressed={activeView === view.id}
                         className={cn(
                           "flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium transition",
-                          activeView === view.id ? "bg-muted" : "hover:bg-muted/50",
+                          activeView === view.id ? "bg-muted" : "hover:bg-muted",
                         )}
                         onClick={() => {
                           dispatch({ type: "browse", view: view.id });
@@ -350,7 +348,7 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchEntry[] }
                         aria-pressed={activeView === view.id}
                         className={cn(
                           "flex items-center gap-2.5 rounded-md px-3 py-2.5 text-left text-sm font-medium transition",
-                          activeView === view.id ? "bg-muted" : "hover:bg-muted/50",
+                          activeView === view.id ? "bg-muted" : "hover:bg-muted",
                         )}
                         onClick={() => {
                           dispatch({ type: "browse", view: view.id });

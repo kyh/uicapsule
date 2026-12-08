@@ -1,4 +1,5 @@
 @import "@repo/ui/theme.css";
+@import "@repo/ui/palette.css";
 
 @source "../../ui/src/components/badge.tsx";
 @source "../../ui/src/components/button.tsx";

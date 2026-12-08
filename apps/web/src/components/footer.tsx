@@ -29,7 +29,7 @@ const FooterIcon = ({
 export const Footer = ({ className }: { className?: string }) => (
   <div
     className={cn(
-      "text-muted-foreground flex flex-col items-center justify-center gap-5 border-t pt-5 lg:h-16 lg:flex-row lg:pt-0",
+      "text-muted-foreground flex flex-col items-center justify-center rule-t rule-b gap-5 pt-5 lg:mb-16 lg:h-16 lg:flex-row lg:pt-0",
       className,
     )}
   >

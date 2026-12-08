@@ -5,17 +5,11 @@ import { useSearchParams } from "next/navigation";
 import { Button } from "@repo/ui/components/button";
 import { FieldError } from "@repo/ui/components/field";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { cn } from "cn";
 import { z } from "zod";
 
 import { authClient } from "#/lib/auth-client.ts";
 
-import {
-  AuthPanel,
-  authAsideClassName,
-  authButtonClassName,
-  authSurfaceClassName,
-} from "./auth-panel.tsx";
+import { AuthPanel, authAsideClassName } from "./auth-panel.tsx";
 
 const continuationSchema = z.object({ url: z.string() });
 
@@ -121,7 +115,7 @@ export const ConsentForm = () => {
       }
     >
       <div className="flex flex-col gap-4">
-        <dl className={cn(authSurfaceClassName, "divide-foreground/15 divide-y text-sm")}>
+        <dl className="bg-card divide-y rounded-xl border text-sm">
           {grants.map((grant) => (
             <div key={grant.title} className="flex flex-col gap-0.5 px-4 py-3">
               <dt className="text-foreground text-xs">{grant.title}</dt>
@@ -134,7 +128,7 @@ export const ConsentForm = () => {
           errors={error === undefined || error === "" ? undefined : [{ message: error }]}
         />
         <Button
-          className={authButtonClassName}
+          className="w-full"
           loading={answering && answer.variables === "allow"}
           disabled={answering}
           onClick={() => {

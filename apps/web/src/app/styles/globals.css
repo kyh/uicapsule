@@ -1,1 +1,48 @@
 @import "@repo/ui/globals.css";
+
+/* One pixel rules that run past the column and off both screen edges, as on a drafting sheet.
+   Opaque, so a rule that lies over a border or another rule keeps one weight. The nearest
+   `overflow-x-clip` ancestor cuts them at the viewport. */
+:root {
+  --rule: var(--border);
+}
+
+.dark {
+  --rule: color-mix(in srgb, var(--color-white) 10%, var(--background));
+}
+
+@utility rule-t {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100vw;
+    z-index: -1;
+    width: 200vw;
+    height: 1px;
+    background: var(--rule);
+    pointer-events: none;
+  }
+}
+
+@utility rule-b {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: -100vw;
+    z-index: -1;
+    width: 200vw;
+    height: 1px;
+    background: var(--rule);
+    pointer-events: none;
+  }
+}
+
+@utility hatch {
+  background: var(--background-stripe) fixed 0 0 / 10px 10px;
+}

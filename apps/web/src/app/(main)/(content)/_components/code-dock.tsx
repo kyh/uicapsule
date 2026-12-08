@@ -222,7 +222,7 @@ export const CodeDock = ({ component, onClose }: CodeDockProps) => {
           render={
             <a href={component.sourceUrl} target="_blank" rel="noreferrer">
               View source on GitHub
-              <ExternalLinkIcon />
+              <ExternalLinkIcon data-icon="inline-end" />
             </a>
           }
         />

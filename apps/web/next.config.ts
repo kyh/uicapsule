@@ -37,6 +37,8 @@ const renamedContentRedirects = () =>
     { destination: `/r/${to}.json`, permanent: true, source: `/r/${from}.json` },
   ]);
 
+const authRedirects = [{ destination: "/auth/login", permanent: true, source: "/auth/register" }];
+
 const getRemotePatterns = () => {
   const remotePatterns: RemotePatterns = [];
 
@@ -111,7 +113,11 @@ export const nextConfig: NextConfig = {
   /** a default <Link> prefetches only the route's shared App Shell; gallery cards opt into more on intent */
   partialPrefetching: true,
   redirects: async () =>
-    await Promise.resolve([...previewHostRedirects(), ...renamedContentRedirects()]),
+    await Promise.resolve([
+      ...authRedirects,
+      ...previewHostRedirects(),
+      ...renamedContentRedirects(),
+    ]),
   transpilePackages,
 };
 

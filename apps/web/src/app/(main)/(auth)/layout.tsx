@@ -31,7 +31,7 @@ const legalLinkClassName = "hover:text-foreground underline underline-offset-4 t
 
 /** One centred column on a dashed grid: the logo on top, the form in the middle, the legal line at the foot. */
 const Layout = (props: LayoutProps<"/">) => (
-  <div className="from-background to-muted dark:from-muted dark:to-background relative isolate flex min-h-dvh flex-col items-center gap-8 bg-linear-to-b px-4 select-text">
+  <div className="relative isolate flex min-h-dvh flex-col items-center gap-8 px-4 select-text">
     <div aria-hidden="true" className="absolute inset-0 -z-10 opacity-15" style={columns} />
     <div aria-hidden="true" className="absolute inset-0 -z-10 opacity-15" style={rows} />
     <header className="pt-12">
@@ -44,7 +44,7 @@ const Layout = (props: LayoutProps<"/">) => (
       </Link>
     </header>
     <main className="flex w-full flex-1 items-center justify-center">{props.children}</main>
-    <footer className="text-muted-foreground flex flex-col items-center gap-2 pb-12 text-center text-xs text-balance">
+    <footer className="text-muted-foreground pb-12 text-center text-xs text-balance">
       <p>
         By continuing you agree to the{" "}
         <Link className={legalLinkClassName} href="/terms">
@@ -56,7 +56,6 @@ const Layout = (props: LayoutProps<"/">) => (
         </Link>
         .
       </p>
-      <p>©2026 Kaiyu Hsu</p>
     </footer>
   </div>
 );

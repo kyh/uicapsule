@@ -46,7 +46,7 @@ const Components = async ({ params }: ProfileProps) => {
               <li key={component.slug} className="bg-background overflow-hidden rounded-lg border">
                 <Link
                   href={component.path}
-                  className="hover:bg-muted/50 flex h-full flex-col gap-2 p-5 transition-colors"
+                  className="hover:bg-muted flex h-full flex-col gap-2 p-5 transition-colors"
                 >
                   <span className="font-medium">{component.name}</span>
                   {component.description === "" ? null : (

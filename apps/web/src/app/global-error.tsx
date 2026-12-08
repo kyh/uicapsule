@@ -25,7 +25,7 @@ const GlobalError = ({ error, retry }: GlobalErrorProps) => {
           <button
             type="button"
             onClick={retry}
-            className="bg-primary text-primary-foreground hover:bg-primary/80 inline-flex h-9 items-center rounded-md px-4 text-sm font-medium transition-colors"
+            className="inline-flex h-9 items-center rounded-full bg-primary text-primary-foreground hover:bg-primary/80 px-4 text-sm font-medium transition-colors"
           >
             Try again
           </button>

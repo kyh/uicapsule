@@ -22,7 +22,7 @@ const MONO_CLASS =
   "min-w-0 flex-1 overflow-x-auto font-[monospace] text-xs whitespace-nowrap select-text [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_calc(100%-1.5rem),transparent)]";
 
 const Field = ({ children, action }: { children: ReactNode; action: ReactNode }) => (
-  <div className="bg-muted/40 flex h-10 items-center gap-2 rounded-lg border pr-1 pl-3">
+  <div className="bg-muted flex h-10 items-center gap-2 rounded-lg border pr-1 pl-3">
     {children}
     {action}
   </div>

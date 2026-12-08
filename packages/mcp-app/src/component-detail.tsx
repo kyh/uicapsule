@@ -85,7 +85,12 @@ export const ComponentDetail = ({
     setHandoff((await onUse(entry)) ? "sent" : "failed");
   };
 
-  const idleIcon = entry.kind === "reference" ? <HammerIcon /> : <SparklesIcon />;
+  const idleIcon =
+    entry.kind === "reference" ? (
+      <HammerIcon data-icon="inline-start" />
+    ) : (
+      <SparklesIcon data-icon="inline-start" />
+    );
 
   return (
     <article className="flex flex-col">
@@ -125,7 +130,7 @@ export const ComponentDetail = ({
                 void handOff();
               }}
             >
-              {handoff === "sent" ? <CheckIcon /> : idleIcon}
+              {handoff === "sent" ? <CheckIcon data-icon="inline-start" /> : idleIcon}
               {handoffLabel(entry, handoff)}
             </Button>
             <Button
@@ -135,7 +140,7 @@ export const ComponentDetail = ({
               variant="outline"
             >
               Open on UICapsule
-              <ArrowUpRightIcon />
+              <ArrowUpRightIcon data-icon="inline-end" />
             </Button>
           </div>
         </div>

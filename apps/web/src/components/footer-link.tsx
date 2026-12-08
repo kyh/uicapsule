@@ -15,7 +15,7 @@ const ActiveMarker = ({ href }: { href: string }) => (
 export const FooterLink = ({ href, children }: { href: string; children: ReactNode }) => (
   <Link
     href={href}
-    className="hover:text-primary relative flex items-center px-6 py-2 text-sm transition lg:py-0"
+    className="hover:text-muted-foreground relative flex items-center px-6 py-2 text-sm transition lg:py-0"
   >
     <Suspense fallback={<div className={cn(markerClassName, "hidden")} />}>
       <ActiveMarker href={href} />

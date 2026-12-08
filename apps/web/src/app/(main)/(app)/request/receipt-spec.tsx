@@ -413,7 +413,7 @@ export const ReceiptSpecNotes = ({
       initial={reducedMotion ? false : "hidden"}
       animate="shown"
       variants={sequence(0.12, 1.9)}
-      className="text-muted-foreground/60 grid max-w-3xl gap-6 font-mono text-[10px] tracking-[0.15em] uppercase sm:grid-cols-3"
+      className="text-muted-foreground grid max-w-3xl gap-6 font-mono text-[10px] tracking-[0.15em] uppercase sm:grid-cols-3"
     >
       <Note
         title="Tilt · underdamped spring"

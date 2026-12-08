@@ -70,11 +70,7 @@ const selectionFor = (filter: GalleryFilter, key: Facet["key"]) => {
   return new Set(filter.view === "recent" ? [] : [filter.view]);
 };
 
-const triggerClassname = (highlighted: boolean) =>
-  cn(
-    "hover:text-primary aria-expanded:text-primary shrink-0 dark:bg-background!",
-    highlighted && "border-foreground",
-  );
+const triggerClassname = (highlighted: boolean) => cn("shrink-0", highlighted && "bg-muted");
 
 const DEFAULT_ROW = "default";
 
@@ -139,7 +135,7 @@ const FacetLabel = ({ facet, selected }: FacetProps) => {
   if (names.length === 1) {
     return (
       <>
-        {names[0]} <ChevronDownIcon className="size-4" />
+        {names[0]} <ChevronDownIcon className="size-4" data-icon="inline-end" />
       </>
     );
   }
@@ -152,7 +148,7 @@ const FacetLabel = ({ facet, selected }: FacetProps) => {
           {names.length}
         </Badge>
       ) : (
-        <ChevronDownIcon className="size-4" />
+        <ChevronDownIcon className="size-4" data-icon="inline-end" />
       )}
     </>
   );

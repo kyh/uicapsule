@@ -142,8 +142,8 @@ const Card = ({
   >
     <Cover className={first ? "aspect-auto flex-1" : undefined} cover={cover} live={live} />
     <span className="flex justify-between gap-2 font-mono text-xs uppercase">
-      <span className={cn("truncate transition", hover && "text-primary")}>{name}</span>
-      <span className={cn("transition", hover ? "text-primary/50" : "text-muted-foreground/50")}>
+      <span className="truncate">{name}</span>
+      <span className={cn("transition", hover ? "text-primary" : "text-muted-foreground")}>
         {String(index + 1).padStart(3, "0")}
       </span>
     </span>
@@ -209,12 +209,16 @@ const Detail = ({ handoff, live }: { handoff: SearchState["handoff"]; live: bool
             loading={handoff === "sending"}
             tabIndex={-1}
           >
-            {handoff === "sent" ? <CheckIcon /> : <SparklesIcon />}
+            {handoff === "sent" ? (
+              <CheckIcon data-icon="inline-start" />
+            ) : (
+              <SparklesIcon data-icon="inline-start" />
+            )}
             {handoff === "sent" ? "Sent to the chat" : "Use this component"}
           </Button>
           <Button tabIndex={-1} variant="outline">
             Open on UICapsule
-            <ArrowUpRightIcon />
+            <ArrowUpRightIcon data-icon="inline-end" />
           </Button>
         </div>
       </div>

@@ -6,6 +6,12 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["dev:web"],
       "port": 3000
+    },
+    {
+      "name": "web-next",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["-F", "@repo/web", "with-env", "next", "dev"],
+      "port": 3000
     }
   ]
 }

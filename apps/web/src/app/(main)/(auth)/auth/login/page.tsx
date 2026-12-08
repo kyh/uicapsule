@@ -6,8 +6,6 @@ export const metadata: Metadata = {
   title: "Login",
 };
 
-const Page = () => (
-  <AuthFlow title="Welcome back" switchHref="/auth/register" switchLabel="Create an account" />
-);
+const Page = () => <AuthFlow />;
 
 export default Page;

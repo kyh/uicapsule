@@ -180,7 +180,7 @@ const lineNumberClassNames = cn(
   "[&_.line]:before:mr-4",
   "[&_.line]:before:text-[13px]",
   "[&_.line]:before:text-right",
-  "[&_.line]:before:text-muted-foreground/50",
+  "[&_.line]:before:text-muted-foreground",
   "[&_.line]:before:font-mono",
   "[&_.line]:before:select-none",
 );

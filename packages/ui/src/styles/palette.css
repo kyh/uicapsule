@@ -1,0 +1,61 @@
+/* The product's own palette. theme.css keeps the one gallery previews and their recorded covers
+   compile with, so recoloring the site never recolors a component. */
+@theme inline {
+  --shadow-popup: var(--popup-shadow);
+}
+
+:root {
+  --background: #fdfdfd;
+  --foreground: #0d0d0d;
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: var(--background);
+  --popover-foreground: var(--foreground);
+  --primary: #171717;
+  --primary-foreground: #ffffff;
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --muted: #ebebeb;
+  --muted-foreground: #636363;
+  --accent: var(--muted);
+  --accent-foreground: var(--foreground);
+  --border: #e2e2e2;
+  --input: #cfcfcf;
+  --ring: #8f8f8f;
+  --popup-shadow:
+    0 0 2px --alpha(var(--color-black) / 16%), 0 2px 6px --alpha(var(--color-black) / 8%),
+    0 12px 36px --alpha(var(--color-black) / 14%);
+  --background-stripe: repeating-linear-gradient(
+    315deg,
+    --alpha(var(--color-black) / 8%) 0 1px,
+    transparent 0 50%
+  );
+}
+
+.dark {
+  --background: #121212;
+  --foreground: #ffffff;
+  --card: #1a1a1a;
+  --card-foreground: var(--foreground);
+  --popover: var(--background);
+  --popover-foreground: var(--foreground);
+  --primary: #ffffff;
+  --primary-foreground: #171717;
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --muted: #2a2a2a;
+  --muted-foreground: #999999;
+  --accent: var(--muted);
+  --accent-foreground: var(--foreground);
+  --border: --alpha(var(--color-white) / 10%);
+  --input: --alpha(var(--color-white) / 15%);
+  --ring: #767676;
+  --popup-shadow:
+    0 0 2px var(--color-black), 0 4px 12px --alpha(var(--color-black) / 60%),
+    0 12px 40px 4px --alpha(var(--color-black) / 80%);
+  --background-stripe: repeating-linear-gradient(
+    315deg,
+    --alpha(var(--color-white) / 10%) 0 1px,
+    transparent 0 50%
+  );
+}

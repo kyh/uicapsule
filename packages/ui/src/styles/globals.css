@@ -1,4 +1,5 @@
 @import "./theme.css";
+@import "./palette.css";
 
 /* No apps/** or content/** scan here: each app's sources are auto-detected from its own build
    root, and each content preview compiles its own stylesheet from theme.css. */

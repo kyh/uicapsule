@@ -24,7 +24,7 @@ export const HeaderNav = ({ className, searchEntries, profile }: HeaderNavProps)
         className,
       )}
     >
-      <div className="flex items-center justify-start gap-2">
+      <div className="-ml-2 flex items-center justify-start gap-2">
         <Link
           href="/"
           aria-label="UICapsule home"
@@ -38,7 +38,7 @@ export const HeaderNav = ({ className, searchEntries, profile }: HeaderNavProps)
       <div className="flex flex-1 items-center justify-center gap-2">
         <SearchButton searchEntries={searchEntries} />
       </div>
-      <div className="flex items-center justify-end gap-2">{profile}</div>
+      <div className="-mr-0.5 flex items-center justify-end gap-2">{profile}</div>
     </nav>
   );
 };

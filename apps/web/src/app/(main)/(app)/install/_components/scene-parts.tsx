@@ -64,7 +64,7 @@ export const Window = ({
   <div
     className={cn("bg-background absolute inset-0 overflow-hidden rounded-xl border", className)}
   >
-    <div className="bg-muted/40 relative flex h-9 items-center gap-2 border-b px-3.5">
+    <div className="bg-muted relative flex h-9 items-center gap-2 border-b px-3.5">
       <span className={dotClassName} />
       <span className={dotClassName} />
       <span className={dotClassName} />

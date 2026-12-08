@@ -67,7 +67,7 @@ const Stage = ({ reference }: { reference: Reference }) => {
 
   return (
     <div className="relative flex h-full min-h-0 flex-col gap-3 p-3 md:px-6">
-      <div className="bg-muted/30 relative min-h-0 flex-1 overflow-hidden rounded-lg border">
+      <div className="bg-muted relative min-h-0 flex-1 overflow-hidden rounded-lg border">
         {file ? (
           <FileMedia file={file} name={reference.name} />
         ) : (
@@ -80,7 +80,7 @@ const Stage = ({ reference }: { reference: Reference }) => {
                 render={<a aria-label="Open it" href={original} rel="noreferrer" target="_blank" />}
               >
                 Open it
-                <ExternalLinkIcon />
+                <ExternalLinkIcon data-icon="inline-end" />
               </Button>
             )}
           </div>
