@@ -52,9 +52,23 @@ curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/preview-frame/<slug
 - Read the component source and script a choreography: 3–5 beats covering the component's
   states, ~10–13s total, ending near idle.
 
-- In a Claude Code cloud session, install the tools first: `sudo apt-get update -q && sudo apt-get
-  install -y -q ffmpeg && npm i -g agent-browser@0.43.0 vercel@65.15.0`. Chrome is already there
-  (`AGENT_BROWSER_EXECUTABLE_PATH`).
+Then detect where you run, since tools and the Blob token come from a different place in each:
+
+```bash
+[ "$CLAUDE_CODE_REMOTE" = "true" ] && echo cloud || echo local
+```
+
+- **cloud** (a Claude Code cloud session): install the tools first, dropping `sudo` as root:
+  `sudo apt-get update -q && sudo apt-get install -y -q ffmpeg && npm i -g agent-browser@0.43.0`.
+  Chrome is already there (`AGENT_BROWSER_EXECUTABLE_PATH`). `.claude/hooks/cloud-session.sh` has
+  set `NEXT_PUBLIC_ASSETS_URL`, a placeholder `BLOB_READ_WRITE_TOKEN` and `VERCEL_BLOB_API_URL`;
+  the "kyh" environment's network secret supplies the real token. Plain `node` may be older than
+  26; `pnpm` scripts run on the Node 26 it pins.
+- **local** (your machine, or the request builder's sandbox, which installed the tools and passes
+  `BLOB_READ_WRITE_TOKEN` in): ffmpeg and agent-browser are on PATH; the token comes from the
+  environment, else `.env.local`.
+
+`pnpm blob` (step 6) does the same detection itself, so its commands are identical in both.
 
 ## 2. Stage the recording tab
 
@@ -189,28 +203,22 @@ and the CDN edge keep the old video for up to a month. Every cover gets a dated 
 `<slug>/<slug>.<YYYYMMDD>.mp4`, and replacing one means a new date (add `-2` on a same-day
 redo) plus a `meta.json` update.
 
-Upload with the Vercel CLI from the repo root. Pass the store token explicitly: the CLI
-otherwise tries `VERCEL_OIDC_TOKEN`, which needs a store id `.env.local` doesn't carry. The
-token comes from the environment first (remote sessions have no `.env.local`), then the file. In
-a Claude Code cloud session that value is a placeholder: the "kyh" environment's network secret
-for `blob.vercel-storage.com` supplies the real one, so a 403 there means the secret is missing. Omit
-`--add-random-suffix` entirely — `--add-random-suffix false` still appends a suffix, and the
-default is off. Check the public URL against `.env`'s `NEXT_PUBLIC_ASSETS_URL`; `.env.local`
-carries a stale host.
+Upload with `pnpm blob put` (`scripts/blob.ts`, token resolution in `scripts/blob-env.ts`) from the
+repo root, never the `vercel` CLI: its blob commands stop at
+an account login even with `--rw-token`, which hangs a headless session. The script uses
+`@vercel/blob` with the token `blobToken` resolves for where it runs (step 1), refuses a key
+that already exists, picks the content type from the extension, and waits until
+`NEXT_PUBLIC_ASSETS_URL/<key>` serves 200 with that type. In the cloud it fails fast when the
+session hook didn't run; a refused upload names its cause there (the network secret) or locally
+(the token). Don't work around a refused upload with another token.
 
 ```bash
-KEY=<slug>/<slug>.$(date +%Y%m%d).mp4
-RW=${BLOB_READ_WRITE_TOKEN:-$(grep '^BLOB_READ_WRITE_TOKEN=' .env.local 2>/dev/null | cut -d= -f2- | tr -d '"')}
-A=${NEXT_PUBLIC_ASSETS_URL:-$(grep '^NEXT_PUBLIC_ASSETS_URL=' .env 2>/dev/null | cut -d= -f2- | tr -d '"')}
-: "${RW:?BLOB_READ_WRITE_TOKEN unset}" "${A:?NEXT_PUBLIC_ASSETS_URL unset}"
-vercel blob put <slug>.mp4 --rw-token "$RW" --pathname "$KEY" \
-  --content-type video/mp4 --access public
-curl -s -o /dev/null -w "%{http_code} %{content_type}" "$A/$KEY"
-# expect: 200 video/mp4
+pnpm blob put <scratch>/<slug>.mp4 --key <slug>/<slug>.$(date +%Y%m%d).mp4
+# ✔ https://…public.blob.vercel-storage.com/<slug>/<slug>.<YYYYMMDD>.mp4 (cloud, 200 video/mp4)
 ```
 
-`vercel blob list` and `copy` print to stderr; `copy` also needs `--access public`. Don't
-delete the old key yet: step 7's `og:video` names it once production no longer needs it.
+`pnpm blob del <key> [<key>…]` deletes. Don't delete the old key yet: step 7's `og:video`
+names it once production no longer needs it.
 
 ## 7. Wire up + confirm
 
@@ -228,7 +236,7 @@ Then refresh the share metadata: `pnpm og:video --only covers` probes the new co
 `apps/web/src/lib/content/cover-media.json` (the page's og:video size and its VideoObject)
 and uploads its still to Blob beside the cover, as `<cover key>.jpg` (the page's OG card).
 Commit cover-media.json with the meta.json change. Until it runs, the page simply has no og:video.
-When a slug's recorded cover changed, it prints a `vercel blob del` for the old cover and its
+When a slug's recorded cover changed, it prints a `pnpm blob del` for the old cover and its
 still, one command per slug: run a slug's once production serves its new key, never before, and
 skip any slug that isn't in your deploy (another session's edit). It names only covers
 cover-media.json recorded, and only on the run that drops them, so copy it then; an old key it

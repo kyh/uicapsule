@@ -8,7 +8,7 @@ const TOOLING = [
   "sudo apt-get install -y -q ffmpeg jq python3",
   "sudo npm install -g n",
   "sudo n 26",
-  "sudo npm install -g pnpm@12.23.0 agent-browser@0.43.0 vercel@65.15.0",
+  "sudo npm install -g pnpm@12.23.0 agent-browser@0.43.0",
   "agent-browser install --with-deps",
   "node --version | grep -q '^v26\\.'",
   "ffmpeg -version",

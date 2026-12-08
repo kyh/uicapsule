@@ -269,7 +269,7 @@ extension is not mounted: its `pr` skill opens drafts. Agent PRs carry three var
 posts it to GitHub's user-attachments store with `GITHUB_ISSUES_TOKEN`
 (`@repo/service/github/github-upload`, without `server-only`, which would throw outside Next), so that token never enters the sandbox either. Local runs keep the GIF
 on `kyh/pr-preview-assets`.
-`BLOB_READ_WRITE_TOKEN` does enter the sandbox, because `vercel blob put` and `og:video` need
+`BLOB_READ_WRITE_TOKEN` does enter the sandbox, because `pnpm blob put` and `og:video` need
 it. `EVE_BASE_URL` in the sandbox stops its own `next dev` from booting a nested agent. CI builds
 with `--skip-sandbox-prewarm` (no Vercel credentials); only Vercel builds prepare the sandbox
 snapshot. The skill still drains open `ready` issues locally.
@@ -392,7 +392,7 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
 
 ## Share media
 
-`pnpm og:video` is run by hand, never in `verify`: it records the home loop (`scripts/og-video/scene.html` → Blob `og/og.<date>.mp4` + poster, keys in `home-media.json`), writes `cover-media.json` and the Blob stills (`<cover key>.jpg`) for `/ui/<slug>`, and prints a per-slug `vercel blob del` for recorded covers it superseded.
+`pnpm og:video` is run by hand, never in `verify`: it records the home loop (`scripts/og-video/scene.html` → Blob `og/og.<date>.mp4` + poster, keys in `home-media.json`), writes `cover-media.json` and the Blob stills (`<cover key>.jpg`) for `/ui/<slug>`, and prints a per-slug `pnpm blob del` for recorded covers it superseded.
 
 ## Gotchas
 
