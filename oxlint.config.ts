@@ -30,6 +30,7 @@ export default defineConfig({
     ".claude",
     ".agents",
     "apps/web/agent/skills",
+    "/skills",
     ".codex",
     ".playwright-mcp",
   ],

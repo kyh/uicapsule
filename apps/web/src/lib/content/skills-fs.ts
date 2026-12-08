@@ -5,17 +5,38 @@ const skillsRoot = path.resolve(process.cwd(), "..", "..", "skills");
 
 const SKILL_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 
+const MIME_TYPES = new Map([
+  [".html", "text/html"],
+  [".js", "text/javascript"],
+  [".md", "text/markdown"],
+  [".mjs", "text/javascript"],
+  [".yaml", "application/yaml"],
+]);
+
+const mimeTypeOf = (file: string) => {
+  const mimeType = MIME_TYPES.get(path.extname(file));
+
+  if (mimeType === undefined) {
+    throw new Error(`${file}: add its extension to MIME_TYPES, text formats only`);
+  }
+
+  return mimeType;
+};
+
+const unquote = (value: string) =>
+  /^'(?<body>.*)'$/u.exec(value)?.groups?.body?.replaceAll("''", "'") ?? value;
+
 const frontmatterField = (text: string, field: string) => {
   const block = /^---\n(?<body>[\s\S]*?)\n---\n/u.exec(text)?.groups?.body ?? "";
   const line = block.split("\n").find((entry) => entry.startsWith(`${field}: `));
 
   const value = line?.slice(field.length + 2).trim();
 
-  return value === undefined || value === "" ? null : value;
+  return value === undefined || value === "" ? null : unquote(value);
 };
 
-const readMarkdownFiles = async (root: string) => {
-  const files: { path: string; text: string }[] = [];
+const readSkillFiles = async (root: string) => {
+  const files: { mimeType: string; path: string; text: string }[] = [];
 
   const walk = async (dir: string) => {
     const entries = await readdir(dir, { withFileTypes: true });
@@ -25,9 +46,13 @@ const readMarkdownFiles = async (root: string) => {
 
         if (entry.isDirectory()) {
           await walk(full);
-        } else if (entry.isFile() && entry.name.endsWith(".md")) {
+        } else if (entry.isFile()) {
           const text = await readFile(full, "utf-8");
-          files.push({ path: path.relative(root, full).replaceAll("\\", "/"), text });
+          files.push({
+            mimeType: mimeTypeOf(full),
+            path: path.relative(root, full).replaceAll("\\", "/"),
+            text,
+          });
         }
       }),
     );
@@ -41,13 +66,13 @@ const readMarkdownFiles = async (root: string) => {
   );
 };
 
-/** Reads `skills/<name>/`: its Markdown files, SKILL.md first, and the name and description its frontmatter declares. */
+/** Reads `skills/<name>/`: every file, SKILL.md first, and the name and description its frontmatter declares. */
 export const readRepoSkill = async (name: string) => {
   if (!SKILL_NAME.test(name)) {
     throw new Error(`Invalid skill name: ${name}`);
   }
 
-  const files = await readMarkdownFiles(path.join(skillsRoot, name));
+  const files = await readSkillFiles(path.join(skillsRoot, name));
   const [main] = files;
   const description = main?.path === "SKILL.md" ? frontmatterField(main.text, "description") : null;
 

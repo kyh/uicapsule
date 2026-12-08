@@ -1197,7 +1197,7 @@ export const mcpGuide: InstallGuide = {
       title: "What does it record?",
     },
     {
-      text: "From [emilkowalski/skills](https://github.com/emilkowalski/skills) and [jakubkrehel/skills](https://github.com/jakubkrehel/skills), served unchanged at a pinned commit under their MIT licenses.",
+      text: "From [emilkowalski/skills](https://github.com/emilkowalski/skills), [jakubkrehel/skills](https://github.com/jakubkrehel/skills) and [ibelick/skills](https://github.com/ibelick/skills), served unchanged at a pinned commit under their MIT licenses.",
       title: "Where do the skills come from?",
     },
   ],
@@ -1211,7 +1211,7 @@ export const mcpGuide: InstallGuide = {
     {
       demo: "skills",
       names: ["better-motion", "animate", "better-accessibility", "interface-review"],
-      text: `${REPO_SKILLS.length} skills on motion, gestures, accessibility, typography, color, layout and copy, from Emil Kowalski and Jakub Krehel. They work in any project, not just with these components.`,
+      text: `${REPO_SKILLS.length} skills on motion, gestures, accessibility, typography, color, layout, copy and capturing a style, from Emil Kowalski, Jakub Krehel and Julien Thibeaut. They work in any project, not just with these components.`,
       title: "Build better UI",
     },
     {

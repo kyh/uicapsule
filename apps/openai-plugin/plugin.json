@@ -16,7 +16,7 @@
       "interface": {
         "displayName": "UICapsule",
         "shortDescription": "Components that spark joy",
-        "longDescription": "A curated gallery of interactive React components with unusual motion: hardware gestures, OS animations and physical mechanisms. Search the gallery by what a component does or looks like, browse the results, and get any component's full source and install command to drop into a React 19 and Tailwind CSS v4 project. Signed in, save an interaction you saw as a reference for the UICapsule agent to build, and publish components you built to your own UICapsule profile, public or private. Bundled skills from Emil Kowalski and Jakub Krehel help in any project: motion, gestures, accessibility, typography, color, layout, copy and interface review.",
+        "longDescription": "A curated gallery of interactive React components with unusual motion: hardware gestures, OS animations and physical mechanisms. Search the gallery by what a component does or looks like, browse the results, and get any component's full source and install command to drop into a React 19 and Tailwind CSS v4 project. Signed in, save an interaction you saw as a reference for the UICapsule agent to build, and publish components you built to your own UICapsule profile, public or private. Bundled skills from Emil Kowalski, Jakub Krehel and Julien Thibeaut help in any project: motion, gestures, accessibility, typography, color, layout, copy, interface review and capturing a style.",
         "developerName": "UICapsule",
         "category": "Developer Tools",
         "capabilities": ["Read", "Write"],

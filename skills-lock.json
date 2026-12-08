@@ -137,6 +137,14 @@
       "computedHash": "a33a7cf57eacff502f833778eed62244fb5a890bb25124dacde73bcf8716218c",
       "installMode": "copy"
     },
+    "create-canvas": {
+      "source": "ibelick/skills",
+      "commit": "aa3806d9817883d1c9d7a0a31d14d22d2da06571",
+      "sourceType": "github",
+      "skillPath": "skills/create-canvas/SKILL.md",
+      "computedHash": "b0d276b1711150ec106060d2f5d88c053246e24057a0d575193079976eb97348",
+      "installMode": "copy"
+    },
     "emil-design-eng": {
       "source": "emilkowalski/skills",
       "commit": "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c",
@@ -151,6 +159,14 @@
       "sourceType": "github",
       "skillPath": "skills/explain-interface/SKILL.md",
       "computedHash": "21ac62910306392f1ba935a1fd1d80dfd87e4ba0d83fefcfc3206043fd8d2c2e",
+      "installMode": "copy"
+    },
+    "extract-taste": {
+      "source": "ibelick/skills",
+      "commit": "aa3806d9817883d1c9d7a0a31d14d22d2da06571",
+      "sourceType": "github",
+      "skillPath": "skills/extract-taste/SKILL.md",
+      "computedHash": "3caa7f26de31c3e5dab5562b8c6ddf9063d0ce5f09114a6495821e811c3a0764",
       "installMode": "copy"
     },
     "find-animation-opportunities": {

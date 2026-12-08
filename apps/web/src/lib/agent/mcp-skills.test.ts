@@ -45,6 +45,26 @@ describe("mcp skills", () => {
     }
   });
 
+  test("serves the scripts and pages a skill runs, not only its Markdown", () => {
+    const extractTaste = skills.find((skill) => skill.name === "extract-taste");
+
+    assert.deepEqual(
+      extractTaste?.files.map((file) => [file.path, file.mimeType]),
+      [
+        ["SKILL.md", "text/markdown"],
+        ["canvas/canvas.js", "text/javascript"],
+        ["canvas/index.html", "text/html"],
+        ["measure.mjs", "text/javascript"],
+      ],
+    );
+  });
+
+  test("reads a quoted frontmatter description without its quotes", () => {
+    const extractTaste = skills.find((skill) => skill.name === "extract-taste");
+
+    assert.match(extractTaste?.description ?? "", /^Turn any visual reference.*taste\/\.$/u);
+  });
+
   test("every sibling a served skill links to is served too", () => {
     const served = new Set(
       skills.flatMap((skill) => skill.files.map((file) => skillUri(skill, file.path))),

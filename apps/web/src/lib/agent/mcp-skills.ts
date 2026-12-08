@@ -3,6 +3,7 @@ export const SKILLS_EXTENSION = "io.modelcontextprotocol/skills";
 export const SKILL_CACHE_HINT = { cacheScope: "public", ttlMs: 60 * 60 * 1000 } as const;
 
 interface SkillFile {
+  mimeType: string;
   path: string;
   text: string;
 }
@@ -32,8 +33,10 @@ export const REPO_SKILLS = [
   "break-ui",
   "build-design",
   "choreograph",
+  "create-canvas",
   "emil-design-eng",
   "explain-interface",
+  "extract-taste",
   "find-animation-opportunities",
   "gestures",
   "improve-animations",

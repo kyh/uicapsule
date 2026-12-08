@@ -59,9 +59,9 @@ const registerSkills = async (server: McpServer) => {
         {
           cacheHint: SKILL_CACHE_HINT,
           description: isSkill ? skill.description : undefined,
-          mimeType: "text/markdown",
+          mimeType: file.mimeType,
         },
-        () => ({ contents: [{ mimeType: "text/markdown", text: file.text, uri }] }),
+        () => ({ contents: [{ mimeType: file.mimeType, text: file.text, uri }] }),
       );
     }
   }

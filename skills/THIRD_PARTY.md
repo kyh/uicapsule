@@ -27,8 +27,10 @@ Vendored from upstream at the commits below, then run through `oxfmt` (except `l
 | `break-ui`                     | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
 | `build-design`                 | [jakubkrehel/skills](https://github.com/jakubkrehel/skills)                       | lock      | MIT        |
 | `choreograph`                  | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
+| `create-canvas`                | [ibelick/skills](https://github.com/ibelick/skills)                               | lock      | MIT        |
 | `emil-design-eng`              | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
 | `explain-interface`            | [jakubkrehel/skills](https://github.com/jakubkrehel/skills)                       | lock      | MIT        |
+| `extract-taste`                | [ibelick/skills](https://github.com/ibelick/skills)                               | lock      | MIT        |
 | `find-animation-opportunities` | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
 | `frontend-design`              | [anthropics/skills](https://github.com/anthropics/skills)                         | `34040c9` | Apache-2.0 |
 | `gestures`                     | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
@@ -48,7 +50,7 @@ Vendored from upstream at the commits below, then run through `oxfmt` (except `l
 Rows whose commit reads `lock` are the skills `/mcp` and the OpenAI plugin zip ship. They live in
 this folder, managed by the [`skills` CLI](https://github.com/vercel-labs/skills) and pinned, with a
 content hash, in the root `skills-lock.json`, and `.claude/skills/<name>` links to each. They are
-byte-identical to upstream (no `oxfmt`: `.oxfmtrc.json` ignores `/skills` so the hash still
+byte-identical to upstream (no `oxfmt` or `oxlint`: both ignore `/skills`, so the hash still
 matches). The CLI only writes agent folders, so `scripts/vendor-skills.ts` runs it in a temp
 project and copies its output here.
 
@@ -69,6 +71,7 @@ Local deviations:
   so it is a plain copy in `.claude/skills/`, outside the lock. Its bundled app icons are not
   MIT; see its `NOTICE.md`.
 - `better-*` siblings are included because `better-interface` only orchestrates them.
+- `create-canvas` is included because `extract-taste` links to it.
 - Upstream `agents/`, `evals/` and `demo/` folders were omitted, except in `lock` rows, which
   keep upstream's tree as is.
 - Not vendored from `emilkowalski/skills`: `write-swift` and `animate-expo` (not web),
