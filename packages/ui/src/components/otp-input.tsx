@@ -131,7 +131,7 @@ const cellClassName = ({
   tone: keyof typeof CELL_TONE;
 }) =>
   cn(
-    "flex h-[var(--otp-cell-h)] items-center justify-center overflow-hidden font-mono text-lg font-medium tabular-nums",
+    "pointer-events-none flex h-[var(--otp-cell-h)] items-center justify-center overflow-hidden font-mono text-lg font-medium tabular-nums",
     "transition-[border-color,background-color,color,box-shadow,outline-color] duration-150",
     joined
       ? [

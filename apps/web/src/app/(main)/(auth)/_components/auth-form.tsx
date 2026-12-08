@@ -153,7 +153,7 @@ const EmailStep = ({ onSent }: { onSent: (email: string) => void }) => {
             autoCapitalize="none"
             autoComplete="email"
             autoCorrect="off"
-            className="placeholder:text-muted-foreground w-full bg-transparent text-sm outline-none"
+            className="placeholder:text-muted-foreground w-full bg-transparent text-base outline-none md:text-sm"
             aria-invalid={errors.email ? true : undefined}
             {...register("email")}
           />
