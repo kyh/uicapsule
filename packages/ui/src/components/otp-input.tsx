@@ -17,8 +17,9 @@ const SHAKE_TRANSITION = {
 
 const DROP_S = 0.24;
 const STAGGER_S = 0.045;
-const FILL_S = 0.055;
+const FILL_S = 0.07;
 const VERIFY_DELAY_MS = 320;
+const GLOW_STAGGER_MS = 90;
 const CHAR_IN_S = 0.14;
 const CHAR_IN_Y = 16;
 const BOUNCE_S = 0.65;
@@ -34,7 +35,7 @@ const SANITIZE = {
   numeric: /[^0-9]/gu,
 } satisfies Record<"numeric" | "alphanumeric", RegExp>;
 
-type VerifyState = "idle" | "success" | "error";
+type VerifyState = "idle" | "verifying" | "success" | "error";
 
 interface Entry {
   readonly state: VerifyState;
@@ -43,6 +44,7 @@ interface Entry {
 
 type EntryEvent =
   | { readonly type: "input"; readonly value: string }
+  | { readonly type: "verify" }
   | { readonly type: "settle"; readonly ok: boolean }
   | { readonly type: "clear" };
 
@@ -52,8 +54,12 @@ const reduceEntry = (entry: Entry, event: EntryEvent) => {
       return entry.state === "idle" ? { ...entry, value: event.value } : entry;
     }
 
+    case "verify": {
+      return entry.state === "idle" ? ({ ...entry, state: "verifying" } satisfies Entry) : entry;
+    }
+
     case "settle": {
-      return entry.state === "idle"
+      return entry.state === "idle" || entry.state === "verifying"
         ? ({ ...entry, state: event.ok ? "success" : "error" } satisfies Entry)
         : entry;
     }
@@ -72,6 +78,7 @@ const LIVE_MESSAGE: Record<VerifyState, string> = {
   error: "Wrong code, the field will clear. Try again.",
   idle: "",
   success: "Code verified.",
+  verifying: "Checking the code.",
 };
 
 const idleTone = (selected: boolean, active: boolean) => {
@@ -88,6 +95,8 @@ const CELL_TONE = {
   idle: "border-input bg-input/40 text-foreground",
   selected: "border-input bg-primary/25 text-foreground",
   success: "border-emerald-500/60 bg-emerald-500/10 text-emerald-500",
+  verifying:
+    "border-primary/60 bg-input/40 text-foreground animate-[otp-glow_1.2s_ease-in-out_infinite] motion-reduce:animate-none motion-reduce:shadow-[0_0_12px_1px_color-mix(in_oklab,var(--primary)_35%,transparent)]",
 } satisfies Record<"idle" | "active" | "selected" | VerifyState, string>;
 
 const glyphMotion = (state: VerifyState, index: number) =>
@@ -106,20 +115,34 @@ const glyphMotion = (state: VerifyState, index: number) =>
         transition: { duration: CHAR_IN_S, ease: EASE_OUT },
       };
 
+const cellStyle = (state: VerifyState, index: number) => {
+  if (state === "success") {
+    return { transitionDelay: `${index * FILL_S * 1000}ms` };
+  }
+
+  return state === "verifying" ? { animationDelay: `${index * GLOW_STAGGER_MS}ms` } : undefined;
+};
+
 const rowMotion = (state: VerifyState) => {
   if (state === "error") {
     return { animate: { ...SHAKE_KEYFRAMES, y: 0 }, transition: SHAKE_TRANSITION };
   }
 
-  if (state === "success") {
-    return {
-      animate: { x: 0, y: [0, -10, 3, -4, 0] },
-      transition: { duration: BOUNCE_S, ease: EASE_OUT, times: [0, 0.25, 0.5, 0.72, 1] },
-    };
-  }
-
   return { animate: { x: 0, y: 0 }, transition: SHAKE_TRANSITION };
 };
+
+const cellMotion = (state: VerifyState, index: number) =>
+  state === "success"
+    ? {
+        animate: { y: [0, -10, 3, -4, 0] },
+        transition: {
+          delay: index * FILL_S,
+          duration: BOUNCE_S,
+          ease: EASE_OUT,
+          times: [0, 0.25, 0.5, 0.72, 1],
+        },
+      }
+    : { animate: { y: 0 }, transition: { duration: 0 } };
 
 const OTPInput = ({
   length,
@@ -238,7 +261,9 @@ const OTPInput = ({
         }
       }, clearDelay);
     } else {
-      const successDelay = reducedMotion === true ? 0 : length * FILL_S * 1000 + 500;
+      const successDelay =
+        reducedMotion === true ? 0 : ((length - 1) * FILL_S + BOUNCE_S) * 1000 + 150;
+
       settleTimerRef.current = window.setTimeout(
         () => onSuccess?.(result === true ? candidate : result),
         successDelay,
@@ -247,24 +272,37 @@ const OTPInput = ({
   });
 
   useEffect(() => {
-    let cancelled = false;
-
     const timer =
       state === "idle" && value.length === length
-        ? window.setTimeout(async () => {
-            const result = await runVerify(value);
-
-            if (!cancelled) {
-              settle(result, value);
-            }
+        ? window.setTimeout(() => {
+            dispatch({ type: "verify" });
           }, VERIFY_DELAY_MS)
         : undefined;
 
     return () => {
-      cancelled = true;
       clearTimeout(timer);
     };
   }, [value, state, length]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const check = async () => {
+      const result = await runVerify(value);
+
+      if (!cancelled) {
+        settle(result, value);
+      }
+    };
+
+    if (state === "verifying") {
+      void check();
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [value, state]);
 
   useEffect(
     () => () => {
@@ -293,7 +331,7 @@ const OTPInput = ({
             const tone = state === "idle" ? idleTone(selected, active) : state;
 
             return (
-              <div
+              <motion.div
                 key={index}
                 className={cn(
                   "flex h-[var(--otp-cell-h)] w-[var(--otp-cell-w)] items-center justify-center overflow-hidden rounded-lg border font-mono text-lg font-medium tabular-nums backdrop-blur-sm",
@@ -301,11 +339,8 @@ const OTPInput = ({
                   group && index === groupAt && "ml-3",
                   CELL_TONE[tone],
                 )}
-                style={
-                  state === "success"
-                    ? { transitionDelay: `${index * FILL_S * 1000}ms` }
-                    : undefined
-                }
+                style={cellStyle(state, index)}
+                {...cellMotion(state, index)}
                 aria-hidden="true"
               >
                 {char !== undefined && char !== "" && (
@@ -316,7 +351,7 @@ const OTPInput = ({
                 {active && (char === undefined || char === "") && (
                   <span className="h-5 w-[1.5px] animate-[otp-caret-blink_1.1s_linear_infinite] rounded-[1px] bg-foreground motion-reduce:animate-none" />
                 )}
-              </div>
+              </motion.div>
             );
           })}
 

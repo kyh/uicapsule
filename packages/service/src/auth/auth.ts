@@ -61,6 +61,7 @@ export const authOptionsOf = (source: Env) => {
     },
     disabledPaths: ["/token"],
     hooks: { before: guardSignInCodes(signInCodeMode, reviewer) },
+    onAPIError: { errorURL: "/auth/error" },
     plugins: [
       emailOTP({
         generateOTP: reviewerCodeOf(reviewer),
