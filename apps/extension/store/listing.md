@@ -5,10 +5,10 @@ Item ID: `gnmicdmjhhjjpfjmfliegaeondebgick`. Every field the dashboard asks for,
 ## Before you submit
 
 - [x] Vercel production: `EXTENSION_ORIGINS=chrome-extension://gnmicdmjhhjjpfjmfliegaeondebgick,chrome-extension://gndnanbepebpjjifhogmdlabbpddfgml`. Check: a POST to `/api/orpc` with that Origin answers 4xx other than 403, any other extension 403.
-- [ ] 0.4.0 is the first store build that reaches production: 0.3.0 was built in a custom mode, so it defaults its service to `http://localhost:3000`, and it calls `idea.*`, which production no longer serves. 0.4.0 calls `reference.*`, so it needs the renamed tables and the `author`, `spec` and `tags` columns on production Turso (`pnpm db:push-remote --hints '<json>'`) before it ships. Checked 2026-12-06: /privacy has the full page, styles, tags and author copy; the schema was not pushed yet (`/u/<username>` fails on `content_component.reference_id`).
-- [ ] Package tab: upload `apps/extension/.output/repoextension-0.4.1-chrome.zip` (`pnpm -F @repo/extension zip`; the version comes from `package.json`).
-- [ ] Store listing tab: paste the description below. The screenshots can wait for a later release: 1 and 2 predate the bar's Full page button and 3 the dialog's Made by, Their link and Tags fields.
-- [ ] Privacy practices tab: paste the 0.4.0 answers below; single purpose, activeTab, contextMenus and Website content changed. No new permission.
+- [x] Production has the schema (checked 2026-12-07: a push finds no changes) and /privacy has the full page, styles, tags and author copy.
+- [ ] Package tab: upload `apps/extension/.output/repoextension-0.5.0-chrome.zip` (`pnpm -F @repo/extension zip`; the version comes from `package.json`).
+- [ ] Store listing tab: paste the description below. The screenshots can wait for a later release: 1 and 2 predate the bar's Full page button, 3 the dialog's newer fields and filled-in name, and all four the neutral greys.
+- [ ] Privacy practices tab: paste the answers below. Since 0.4.1 nothing changed but the Website content note. No new permission.
 - [ ] Account tab: verify the contact email, fill in the trader declaration, and pay the one-time fee if you haven't.
 
 ## Store listing
@@ -42,7 +42,7 @@ HOW IT WORKS
 • Switch to Annotate to draw arrows, sketch, or pin notes on top. The screenshot grows to include what you draw.
 • Press Save (or Enter) when it's ready.
 • Right-click any image or video and choose "Save this image" or "Save this video".
-• Name it, say who made it, add notes for your agent (and tags, signed in) if you like, and press Save.
+• Press Save: it's already named from what you picked. Rename it, say who made it, or add notes for your agent (and tags, signed in) if you like.
 
 BUILD IT WITH YOUR AGENT
 Press Build in the References tab of your UICapsule profile, or connect Claude Code, Cursor or any MCP client to https://www.uicapsule.com/mcp and ask it to "build my latest UICapsule reference". It reads the screenshot, the page and your notes, and publishes the component to your account, private until you share it.
@@ -53,7 +53,7 @@ A picked video is attached as its file when it's small enough, as a few seconds'
 ONLY WHAT YOU CAPTURE
 • Nothing on a page is read until you start a capture, and only in the tab you start it in.
 • Nothing is sent until you press Save.
-• A capture includes your screenshot, the page address, the name, notes, tags and maker you write (the maker is prefilled from the page's author tags) and, for a snapped element, its CSS selector, its HTML with scripts removed and its styles: computed styles, the hover, focus and press rules that change them, keyframes, CSS variables and fonts. You can turn off HTML and styles, and video, in Settings.
+• A capture includes your screenshot, the page address, the name, notes, tags and maker (the name is prefilled from what you picked or the page title, the maker from the page's author tags; edit or clear either) and, for a snapped element, its CSS selector, its HTML with scripts removed and its styles: computed styles, the hover, focus and press rules that change them, keyframes, CSS variables and fonts. You can turn off HTML and styles, and video, in Settings.
 • Signed-in references are private to your account; signed-out requests are public GitHub issues. No analytics.
 
 The extension is open source: https://github.com/kyh/uicapsule
@@ -105,13 +105,13 @@ Remote code: **No, I am not using remote code.**
 
 Data usage, tick only these:
 
-| Data type                           | Tick                                                                                               |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Personally identifiable information | Yes (the signed-in account's email, shown in the save dialog)                                      |
-| Authentication information          | Yes (the uicapsule.com session cookie, sent to uicapsule.com only)                                 |
-| Web history                         | Yes (the address of the page a capture is taken from)                                              |
-| Website content                     | Yes (screenshot, element selector, HTML and styles, the page's author tags, picked image or video) |
-| Everything else                     | No                                                                                                 |
+| Data type                           | Tick                                                                                                         |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Personally identifiable information | Yes (the signed-in account's email, shown in the save dialog)                                                |
+| Authentication information          | Yes (the uicapsule.com session cookie, sent to uicapsule.com only)                                           |
+| Web history                         | Yes (the address of the page a capture is taken from)                                                        |
+| Website content                     | Yes (screenshot, element selector, HTML and styles, the page's title and author tags, picked image or video) |
+| Everything else                     | No                                                                                                           |
 
 Tick all three certifications.
 
