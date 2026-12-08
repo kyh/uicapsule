@@ -71,7 +71,7 @@ const OwnerProfile = async ({ handle, owner }: { handle: string; owner: Publishe
           )}
         </p>
       </ProfileHeader>
-      <OwnerFeed admin={admin} components={components} handle={handle} references={references} />
+      <OwnerFeed components={components} handle={handle} references={references} />
     </>
   );
 };

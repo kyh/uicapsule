@@ -31,11 +31,11 @@ import type { Pointer, SceneProps } from "./scene-parts.tsx";
 interface ProfileScene extends Pointer {
   build: "building" | "built" | "none" | "starting";
   menu: boolean;
-  page: "component" | "profile";
+  page: "component" | "profile" | "reference";
   visibility: "changing" | "private" | "public";
 }
 
-const LENGTH = 17_400;
+const LENGTH = 19_600;
 const PAGE_WIDTH = 800;
 const PAGE_SCALE = STAGE_WIDTH / PAGE_WIDTH;
 const NAME = "Springy mini player";
@@ -50,35 +50,43 @@ const initial: ProfileScene = {
 };
 
 const beats: Beat<ProfileScene>[] = [
-  move(900, "build", 900),
-  ...press(2100),
-  { at: 2100 + PRESS_MS, set: { build: "starting" } },
-  { at: 2900, set: { build: "building" } },
-  move(3100, "idle", 700),
-  { at: 5600, set: { build: "built" } },
-  move(6500, "menu", 700),
-  ...press(7500),
-  { at: 7500 + PRESS_MS, set: { menu: true } },
-  move(8000, "publish", 400),
-  ...press(8800),
-  { at: 8800 + PRESS_MS, set: { menu: false, visibility: "changing" } },
-  { at: 9700, set: { visibility: "public" } },
-  move(10_300, "page", 600),
-  ...press(11_300),
-  { at: 11_300 + PRESS_MS, set: { page: "component" } },
-  move(11_600, "rest", 1000),
+  move(700, "reference", 800),
+  ...press(1700),
+  { at: 1700 + PRESS_MS, set: { page: "reference" } },
+  move(2200, "build", 600),
+  ...press(3100),
+  { at: 3100 + PRESS_MS, set: { build: "starting" } },
+  { at: 3900, set: { build: "building" } },
+  move(4100, "idle", 700),
+  { at: 6400, set: { build: "built" } },
+  move(6900, "view", 600),
+  ...press(7800),
+  { at: 7800 + PRESS_MS, set: { page: "profile" } },
+  move(8700, "menu", 700),
+  ...press(9700),
+  { at: 9700 + PRESS_MS, set: { menu: true } },
+  move(10_200, "publish", 400),
+  ...press(11_000),
+  { at: 11_000 + PRESS_MS, set: { menu: false, visibility: "changing" } },
+  { at: 11_900, set: { visibility: "public" } },
+  move(12_500, "page", 600),
+  ...press(13_500),
+  { at: 13_500 + PRESS_MS, set: { page: "component" } },
+  move(13_800, "rest", 1000),
 ];
 
-const urlFor = (scene: ProfileScene) =>
-  scene.page === "component" ? `www.uicapsule.com${PATH}` : "www.uicapsule.com/u/kai";
-
-type Unbuilt = Exclude<ProfileScene["build"], "built">;
+const paths = {
+  component: PATH,
+  profile: "/u/kai",
+  reference: "/ui/ref_4f1c9a7e2b60d835",
+} satisfies Record<ProfileScene["page"], string>;
 
 const buildLabels = {
   building: "UICapsule agent is building",
+  built: "Built",
   none: "Not built",
   starting: "Not built",
-} satisfies Record<Unbuilt, string>;
+} satisfies Record<ProfileScene["build"], string>;
 
 const SiteHeader = () => (
   <div className="bg-background relative z-10 grid h-16 w-full grid-cols-[1fr_auto_1fr] items-center gap-2 border-b px-4">
@@ -131,16 +139,30 @@ const Card = ({
   </motion.div>
 );
 
-const ReferenceCard = ({ build }: { build: Unbuilt }) => (
+const Capture = ({ scale }: { scale: number }) => (
+  <span
+    className="uic-inspector flex size-full items-center justify-center bg-white"
+    style={{ inset: "auto", position: "relative", zIndex: 0 }}
+  >
+    <Shot scale={scale} />
+  </span>
+);
+
+const tags = (
+  <span className="flex flex-wrap items-center gap-1">
+    <Badge variant="secondary">player</Badge>
+    <Badge variant="secondary">spring</Badge>
+  </span>
+);
+
+const ReferenceCard = () => (
   <Card
     badge={<Badge variant="secondary">Reference</Badge>}
     media={
-      <span
-        className="uic-inspector flex size-full items-center justify-center bg-white"
-        style={{ inset: "auto", position: "relative", zIndex: 0 }}
-      >
-        <Shot scale={0.6} />
-      </span>
+      <>
+        <Capture scale={0.6} />
+        <span className="absolute top-1/2 left-1/2 size-0" data-target="reference" />
+      </>
     }
     menu={
       <Button size="icon-xs" tabIndex={-1} variant="ghost">
@@ -149,22 +171,9 @@ const ReferenceCard = ({ build }: { build: Unbuilt }) => (
     }
   >
     <span className="text-muted-foreground truncate text-xs">
-      {buildLabels[build]} · radio.example
+      {buildLabels.none} · radio.example
     </span>
-    <span className="flex flex-wrap items-center gap-1">
-      <Badge variant="secondary">player</Badge>
-      <Badge variant="secondary">spring</Badge>
-    </span>
-    {build === "building" ? null : (
-      <span className="flex flex-wrap gap-2">
-        <Button data-target="build" loading={build === "starting"} size="sm" tabIndex={-1}>
-          Build with UICapsule
-        </Button>
-        <Button size="sm" tabIndex={-1} variant="outline">
-          Your agent
-        </Button>
-      </span>
-    )}
+    {tags}
   </Card>
 );
 
@@ -232,8 +241,47 @@ const Profile = ({ live, scene }: { live: boolean; scene: ProfileScene }) => (
         {scene.build === "built" ? (
           <ComponentCard live={live} menu={scene.menu} visibility={scene.visibility} />
         ) : (
-          <ReferenceCard build={scene.build} />
+          <ReferenceCard />
         )}
+      </div>
+    </div>
+  </div>
+);
+
+const ReferencePage = ({ build }: Pick<ProfileScene, "build">) => (
+  <div className="flex h-99 w-full">
+    <div className="flex w-76 shrink-0 flex-col border-r">
+      <span className="flex flex-col gap-1 border-b p-4">
+        <span className="text-muted-foreground text-xs font-medium">Reference</span>
+        <span className="text-lg font-medium">{NAME}</span>
+      </span>
+      <span className="flex h-31 flex-col gap-2 border-b p-4">
+        <span className="text-muted-foreground text-xs font-medium">Build this</span>
+        <span className="text-sm">{buildLabels[build]}</span>
+        {build === "none" || build === "starting" ? (
+          <span className="flex gap-2">
+            <Button data-target="build" loading={build === "starting"} size="sm" tabIndex={-1}>
+              Build with UICapsule
+            </Button>
+            <Button size="sm" tabIndex={-1} variant="outline">
+              Your agent
+            </Button>
+          </span>
+        ) : null}
+        {build === "built" ? (
+          <Button className="w-fit" data-target="view" size="sm" tabIndex={-1} variant="outline">
+            View component
+          </Button>
+        ) : null}
+      </span>
+      <span className="flex flex-col gap-2 border-b p-4">
+        <span className="text-muted-foreground text-xs font-medium">Tags</span>
+        {tags}
+      </span>
+    </div>
+    <div className="min-w-0 flex-1 p-6">
+      <div className="size-full overflow-hidden rounded-lg border">
+        <Capture scale={0.9} />
       </div>
     </div>
   </div>
@@ -274,16 +322,16 @@ const ComponentPage = ({ live }: { live: boolean }) => (
 );
 
 const ProfileBuildScene = ({ onLoop, playing }: SceneProps) => {
-  const scene = useTimeline({ beats, initial, length: LENGTH, onLoop, playing, poster: 6000 });
+  const scene = useTimeline({ beats, initial, length: LENGTH, onLoop, playing, poster: 8400 });
 
   return (
     <DemoStage
       height={STAGE_HEIGHT}
-      label="A UICapsule profile, with the saved Springy mini player among its cards. Build with UICapsule is pressed, the agent builds it, and the card becomes the running component, private. Make public is picked from its menu, and its page shows the component running."
+      label="A UICapsule profile, with the saved Springy mini player among its cards. Its page opens, Build with UICapsule is pressed, and the agent builds it. Back on the profile the card is now the running component, private. Make public is picked from its menu, and its page shows the component running."
       width={STAGE_WIDTH}
     >
       <style>{inspectorCss}</style>
-      <Window bar={<AddressBar url={urlFor(scene)} />}>
+      <Window bar={<AddressBar url={`www.uicapsule.com${paths[scene.page]}`} />}>
         <div
           className="text-foreground absolute top-0 left-0 origin-top-left"
           style={{ height: (STAGE_HEIGHT - 36) / PAGE_SCALE, scale: PAGE_SCALE, width: PAGE_WIDTH }}
@@ -297,11 +345,9 @@ const ProfileBuildScene = ({ onLoop, playing }: SceneProps) => {
               initial={{ opacity: 0 }}
               transition={{ duration: 0.18, ease: EASE_OUT }}
             >
-              {scene.page === "profile" ? (
-                <Profile live={playing} scene={scene} />
-              ) : (
-                <ComponentPage live={playing} />
-              )}
+              {scene.page === "profile" ? <Profile live={playing} scene={scene} /> : null}
+              {scene.page === "reference" ? <ReferencePage build={scene.build} /> : null}
+              {scene.page === "component" ? <ComponentPage live={playing} /> : null}
             </motion.div>
           </AnimatePresence>
         </div>

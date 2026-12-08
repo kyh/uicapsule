@@ -98,7 +98,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   inside its Suspense boundary the server reads the session and streams either `PublicFeed` (public
   components) or `OwnerFeed` (every component and reference, newest first), never one then the other. A
   component and the reference it was built from are one card (`feedItems`), searched by both; the reference's
-  actions are in its menu. A capture's box is sized from the picked element (`ReferenceSummary.ratio`), 4:3 when there is
+  actions are in its menu. Building starts on the reference's page (`/ui/ref_<id>`), never from a feed card. A capture's box is sized from the picked element (`ReferenceSummary.ratio`), 4:3 when there is
   none, and never from the loaded file, so the feed does not shift. The
   session read passes `disableRefresh`, since a page cannot send the renewed cookie. There is no `/references` list: an
   account without a username has no profile, and `/settings` is where it claims one. They never enter the gallery: the gallery is `content/` only, and

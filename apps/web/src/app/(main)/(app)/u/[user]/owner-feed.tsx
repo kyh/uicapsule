@@ -21,11 +21,7 @@ import {
 import { Input } from "@repo/ui/components/input";
 import { useMutation, useQuery } from "@tanstack/react-query";
 
-import {
-  ReferenceBuildActions,
-  buildLabel,
-  useInvalidateReferences,
-} from "#/components/reference-build.tsx";
+import { BuildLinks, buildLabel, useInvalidateReferences } from "#/components/reference-build.tsx";
 import { orpc } from "#/orpc/react.tsx";
 
 import { ComponentCard, ReferenceCard } from "./feed-card.tsx";
@@ -127,15 +123,7 @@ const useRemoveReference = () => {
   return { confirm, error: remove.error, isPending: remove.isPending };
 };
 
-const OwnReference = ({
-  admin,
-  handle,
-  reference,
-}: {
-  admin: boolean;
-  handle: string;
-  reference: ReferenceSummary;
-}) => {
+const OwnReference = ({ handle, reference }: { handle: string; reference: ReferenceSummary }) => {
   const remove = useRemoveReference();
   const [editingTags, setEditingTags] = useState(false);
   const building = reference.build?.status === "building";
@@ -188,11 +176,7 @@ const OwnReference = ({
           ))}
         </div>
       ) : null}
-      {building ? null : (
-        <div className="relative z-1 w-fit">
-          <ReferenceBuildActions admin={admin} handle={handle} reference={reference} />
-        </div>
-      )}
+      <BuildLinks build={reference.build} className="relative z-1 w-fit" handle={handle} />
       <CardError error={remove.error} />
     </ReferenceCard>
   );
@@ -308,12 +292,10 @@ const Message = ({ children }: { children: ReactNode }) => (
 
 /** A profile as its owner sees it: every component, private ones included, among their references. */
 export const OwnerFeed = ({
-  admin,
   components,
   handle,
   references,
 }: {
-  admin: boolean;
   components: OwnComponent[];
   handle: string;
   references: ReferenceSummary[];
@@ -386,12 +368,7 @@ export const OwnerFeed = ({
                 reference={item.reference}
               />
             ) : (
-              <OwnReference
-                key={item.id}
-                admin={admin}
-                handle={handle}
-                reference={item.reference}
-              />
+              <OwnReference key={item.id} handle={handle} reference={item.reference} />
             )
           }
         </FeedLayout>

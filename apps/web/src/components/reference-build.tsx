@@ -6,6 +6,7 @@ import type { ReferenceBuild, ReferenceSummary } from "@repo/contract/reference/
 import { referenceSlug } from "@repo/contract/reference/reference-schema";
 import { Button } from "@repo/ui/components/button";
 import { CopyButton } from "@repo/ui/components/copy-button";
+import { cn } from "cn";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { orpc } from "#/orpc/react.tsx";
@@ -41,71 +42,89 @@ export const useInvalidateReferences = () => {
 
 const buildPrompt = (id: string) => `Build my UICapsule reference ${referenceSlug(id)}`;
 
+/** What a built reference became: its pull request, or its component on the profile. */
+export const BuildLinks = ({
+  build,
+  className,
+  handle,
+}: {
+  build: ReferenceBuild | null;
+  className?: string;
+  handle: string;
+}) => {
+  if (build?.status !== "built" || (build.pullRequestUrl === null && build.component === null)) {
+    return null;
+  }
+
+  return (
+    <div className={cn("flex flex-wrap gap-2", className)}>
+      {build.pullRequestUrl === null ? null : (
+        <Button
+          size="sm"
+          variant="outline"
+          nativeButton={false}
+          render={<Link href={build.pullRequestUrl} rel="noreferrer" target="_blank" />}
+        >
+          View pull request
+        </Button>
+      )}
+      {build.component ? (
+        <Button
+          size="sm"
+          variant="outline"
+          nativeButton={false}
+          render={<Link href={`${profilePath(handle)}#${build.component.slug}`} />}
+        >
+          View component
+        </Button>
+      ) : null}
+    </div>
+  );
+};
+
 /**
  * A reference's way to become a component, where a component's install command would be: build it
- * with the UICapsule agent or hand a prompt to your own, and once built, open what it became.
+ * with the UICapsule agent or copy a prompt for your own, and once built, open what it became.
  */
 export const ReferenceBuildActions = ({
   admin,
   handle,
   reference,
-  size = "sm",
 }: {
   admin: boolean;
   handle: string;
   reference: Pick<ReferenceSummary, "build" | "id">;
-  size?: "sm" | "default";
 }) => {
   const invalidate = useInvalidateReferences();
   const build = useMutation(orpc.reference.build.mutationOptions({ onSettled: invalidate }));
-  const status = reference.build?.status;
-  const buildable = status === undefined || status === "failed";
+
+  if (reference.build?.status === "built") {
+    return <BuildLinks build={reference.build} handle={handle} />;
+  }
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-2">
-        {reference.build?.status === "built" && reference.build.pullRequestUrl !== null ? (
+      {reference.build?.status === "building" ? null : (
+        <div className="flex flex-wrap gap-2">
           <Button
-            size={size}
-            variant="outline"
-            nativeButton={false}
-            render={<Link href={reference.build.pullRequestUrl} rel="noreferrer" target="_blank" />}
+            size="sm"
+            loading={build.isPending}
+            onClick={() => {
+              build.mutate({ id: reference.id });
+            }}
           >
-            View pull request
+            {admin ? "Build into a pull request" : "Build with UICapsule"}
           </Button>
-        ) : null}
-        {reference.build?.status === "built" && reference.build.component ? (
-          <Button
-            size={size}
+          <CopyButton
+            size="sm"
             variant="outline"
-            nativeButton={false}
-            render={<Link href={`${profilePath(handle)}#${reference.build.component.slug}`} />}
+            label="Copy prompt for your agent"
+            value={buildPrompt(reference.id)}
           >
-            View component
-          </Button>
-        ) : null}
-        {buildable ? (
-          <>
-            <Button
-              size={size}
-              loading={build.isPending}
-              onClick={() => {
-                build.mutate({ id: reference.id });
-              }}
-            >
-              {admin ? "Build into a pull request" : "Build with UICapsule"}
-            </Button>
-            <CopyButton
-              size={size}
-              variant="outline"
-              label="Copy prompt for your agent"
-              value={buildPrompt(reference.id)}
-            >
-              Your agent
-            </CopyButton>
-          </>
-        ) : null}
-      </div>
+            Your agent
+          </CopyButton>
+        </div>
+      )}
       {build.error ? <span className="text-destructive text-xs">{build.error.message}</span> : null}
     </div>
   );

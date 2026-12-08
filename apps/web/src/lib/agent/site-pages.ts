@@ -1372,7 +1372,7 @@ export const extensionGuide: InstallGuide = {
     {
       demo: "profile-build",
       names: ["Build with UICapsule", "Your agent"],
-      text: "It lands on your profile, where only you see it. Build it with the UICapsule agent, or hand it to your own over MCP. The component is published to your account, private until you make it public.",
+      text: "It lands on your profile, where only you see it. Open it to build it with the UICapsule agent, or hand it to your own over MCP. The component is published to your account, private until you make it public.",
       title: "Build it",
     },
   ],
