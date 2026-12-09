@@ -309,6 +309,7 @@ const LiteralUi = ({
                 <Tabs.Panel
                   key={item}
                   value={item}
+                  tabIndex={-1}
                   className="mx-auto w-full max-w-[54rem] px-4 pt-6 pb-24 outline-hidden @[44rem]/literal:px-10 @[44rem]/literal:pt-9"
                 >
                   <PunPage pun={item} lights={lights} onLightsChange={setLights} />

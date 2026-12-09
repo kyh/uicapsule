@@ -43,7 +43,7 @@ const TITLES = {
 
 const DOCS = {
   button: {
-    base: "Toggle",
+    base: "Toggle · Button",
     lede: "Sewn on, not styled on. Click to stitch it down, click again and it comes loose.",
   },
   container: {
@@ -78,6 +78,7 @@ const API = {
     ["pressed", "boolean", "–", "Stitched down when true."],
     ["onPressedChange", "(pressed: boolean) => void", "–", "Fires on each stitch and unpick."],
     ["children", "ReactNode", "–", "Label sewn under the button."],
+    ["LiteralPushButton", "Button props", "–", "One-shot press for actions like Cancel."],
   ],
   container: [
     ["size", `"sm" | "md" | "lg"`, `"md"`, "Which box ships."],
@@ -130,8 +131,11 @@ const USAGE = {
 >
   Publish
 </LiteralButton>`,
-  container: `<ToggleGroup value={[size]} onValueChange={pick}>
-  <Toggle value="md" render={<LiteralContainer size="md" />} />
+  container: `<ToggleGroup value={[size]}>
+  <Toggle
+    value="md"
+    render={<LiteralContainer size="md" />}
+  />
 </ToggleGroup>`,
   cookie: `<LiteralCookie
   variant="necessary"
@@ -139,16 +143,25 @@ const USAGE = {
 />`,
   menu: `<LiteralMenu
   variant="kebab"
-  items={[{ label: "Refund", tone: "danger", onSelect: refund }]}
+  items={[
+    { label: "Edit", onSelect: edit },
+    { label: "Refund", tone: "danger" },
+  ]}
 />`,
-  spinner: `<LiteralSpinner speed="fast" spinning={!done} />`,
+  spinner: `<LiteralSpinner
+  speed="fast"
+  spinning={!done}
+/>`,
   switch: `<LiteralSwitch
   checked={lights}
   onCheckedChange={setLights}
 />`,
   toast: `const toast = useLiteralToast();
 
-toast({ title: "Changes saved", variant: "success" });`,
+toast({
+  title: "Changes saved",
+  variant: "success",
+});`,
 } satisfies Record<Pun, string>;
 
 const PortalContext = createContext<HTMLElement | null>(null);
@@ -185,12 +198,12 @@ const TOASTS = {
     title: "Your toast is ready",
   },
   error: {
-    call: "toast.error()",
+    call: `toast({ variant: "error" })`,
     description: "Burnt to a crisp. Try again.",
     title: "Upload failed",
   },
   success: {
-    call: "toast.success()",
+    call: `toast({ variant: "success" })`,
     description: "Buttered and synced.",
     title: "Changes saved",
   },
@@ -209,7 +222,7 @@ const ToastExample = () => {
             data-tour={`toast-${variant}`}
             variant={variant}
             aria-label={`Send a ${variant} toast`}
-            className="size-[clamp(5rem,17cqw,8rem)]"
+            className="size-[clamp(6.5rem,17cqw,8rem)]"
             onClick={() => {
               const { description, title } = TOASTS[variant];
 
@@ -313,6 +326,7 @@ const ORDERS = [
   { dish: "Double cheeseburger", id: "#2041", price: "$14" },
   { dish: "Lamb kebab plate", id: "#2042", price: "$12" },
   { dish: "Spaghetti and meatballs", id: "#2043", price: "$16" },
+  { dish: "Tiramisu", id: "#2044", price: "$9" },
 ] as const;
 
 const SECTIONS = [
@@ -338,7 +352,7 @@ const MenuExample = () => {
     }) satisfies LiteralMenuItem;
 
   return (
-    <div ref={setCard} className={cn(CARD, "relative w-full max-w-[30rem] overflow-hidden")}>
+    <div className={cn(CARD, "w-full max-w-[30rem] overflow-hidden")}>
       <div className="flex items-center gap-2 border-b border-[var(--literal-line)] py-1.5 pr-2 pl-1.5">
         <LiteralMenu
           data-tour="menu-hamburger"
@@ -358,7 +372,7 @@ const MenuExample = () => {
         />
         <div className="min-w-0">
           <p className="text-sm font-semibold">{section}</p>
-          <p className="text-xs text-[var(--literal-muted)]">Tonight, 3 open orders</p>
+          <p className="text-xs text-[var(--literal-muted)]">Tonight, 4 open orders</p>
         </div>
         <LiteralMenu
           data-tour="menu-meatballs"
@@ -373,32 +387,36 @@ const MenuExample = () => {
           ]}
         />
       </div>
-      <ul>
-        {ORDERS.map((order, i) => (
-          <li
-            key={order.id}
-            className="flex items-center gap-3 border-b border-[var(--literal-line)] py-1 pr-2 pl-4 last:border-b-0"
-          >
-            <span className={cn(MONO, "w-12 shrink-0 text-xs text-[var(--literal-muted)]")}>
-              {order.id}
-            </span>
-            <span className="min-w-0 flex-1 truncate text-sm">{order.dish}</span>
-            <span className="text-sm text-[var(--literal-muted)] tabular-nums">{order.price}</span>
-            <LiteralMenu
-              data-tour={i === 0 ? "menu-kebab" : undefined}
-              variant="kebab"
-              title={`Order ${order.id}`}
-              container={container}
-              className="size-12"
-              items={[
-                pick("Edit order", `${order.id} is open for changes.`),
-                pick("Duplicate", `${order.id} is back on the grill.`),
-                pick("Refund", `${order.price} back to the card.`, "danger"),
-              ]}
-            />
-          </li>
-        ))}
-      </ul>
+      <div ref={setCard} className="relative">
+        <ul>
+          {ORDERS.map((order, i) => (
+            <li
+              key={order.id}
+              className="flex items-center gap-3 border-b border-[var(--literal-line)] py-1 pr-2 pl-4 last:border-b-0"
+            >
+              <span className={cn(MONO, "w-12 shrink-0 text-xs text-[var(--literal-muted)]")}>
+                {order.id}
+              </span>
+              <span className="min-w-0 flex-1 truncate text-sm">{order.dish}</span>
+              <span className="text-sm text-[var(--literal-muted)] tabular-nums">
+                {order.price}
+              </span>
+              <LiteralMenu
+                data-tour={i === 0 ? "menu-kebab" : undefined}
+                variant="kebab"
+                title={`Order ${order.id}`}
+                container={container}
+                className="size-12"
+                items={[
+                  pick("Edit order", `${order.id} is open for changes.`),
+                  pick("Duplicate", `${order.id} is back on the grill.`),
+                  pick("Refund", `${order.price} back to the card.`, "danger"),
+                ]}
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 };
@@ -703,6 +721,7 @@ const SpinnerExample = () => {
                 data-tour={`spinner-${job.name}`}
                 speed={job.speed}
                 spinning={!done}
+                disabled={done}
                 aria-label={done ? `${job.name} deployed` : `Hurry ${job.name} along`}
                 className="size-14"
                 onClick={() => {
@@ -767,7 +786,7 @@ const ContainerExample = () => {
           <div
             key={item}
             data-selected={item === size ? "" : undefined}
-            className="flex flex-col items-center gap-1 rounded-2xl px-1.5 pt-1 pb-2 transition-colors duration-300 data-selected:bg-[var(--literal-ink)]/[0.06] data-selected:ring-1 data-selected:ring-[var(--literal-ink)]/10"
+            className="flex flex-col items-center gap-1 rounded-2xl px-1.5 pt-1 pb-2 transition-colors duration-300 data-[selected]:bg-[var(--literal-ink)]/[0.07] data-[selected]:ring-1 data-[selected]:ring-[var(--literal-ink)]/15"
           >
             <Toggle
               data-tour={`container-${item}`}
@@ -776,7 +795,7 @@ const ContainerExample = () => {
               render={
                 <LiteralContainer
                   size={item}
-                  className="size-[clamp(5.5rem,20cqw,8rem)] transition-[opacity,translate] duration-300 not-data-pressed:opacity-70 hover:not-data-pressed:opacity-100"
+                  className="size-[clamp(6rem,20cqw,8rem)] transition-[opacity,translate] duration-300 not-data-pressed:opacity-70 hover:not-data-pressed:opacity-100"
                 />
               }
             />

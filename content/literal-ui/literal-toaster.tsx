@@ -32,7 +32,7 @@ const ToastList = () => {
 
     return (
       <Toast.Root key={toast.id} toast={toast} data-variant={variant} className={ROOT}>
-        <Toast.Content className="flex items-center gap-3 overflow-hidden py-2.5 pr-2.5 pl-2 transition-opacity duration-250 data-behind:opacity-0 data-expanded:opacity-100">
+        <Toast.Content className="flex items-center gap-3 overflow-hidden py-2.5 pr-2.5 pl-2 transition-opacity duration-120 data-behind:opacity-0 data-expanded:opacity-100">
           <span aria-hidden className="grid size-11 shrink-0 place-items-center">
             <ToastArt variant={variant} pops={0} className="size-11" />
           </span>

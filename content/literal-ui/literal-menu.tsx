@@ -239,9 +239,9 @@ const Meatballs = ({ open }: { open: boolean }) => {
         axis="x"
         open={open}
         layers={[
-          { dy: -7, node: <Meatball cx={25} fill={fill} />, turn: -8 },
+          { dy: -12, node: <Meatball cx={25} fill={fill} />, turn: -14 },
           { dy: 0, node: <Meatball cx={60} fill={fill} /> },
-          { dy: 7, node: <Meatball cx={95} fill={fill} />, turn: 8 },
+          { dy: 12, node: <Meatball cx={95} fill={fill} />, turn: 14 },
         ]}
       />
     </>
@@ -327,6 +327,7 @@ const LiteralMenu = ({
           setOpen(next);
         }}
         swipeDirection="left"
+        modal={contained ? "trap-focus" : true}
       >
         <Drawer.Trigger {...trigger}>{face}</Drawer.Trigger>
         <Drawer.Portal container={container}>
@@ -344,7 +345,7 @@ const LiteralMenu = ({
           >
             <Drawer.Popup
               data-slot="literal-menu-sidebar"
-              className="flex h-full w-[min(16rem,78%)] flex-col border-r border-[var(--literal-line,rgb(24_24_27/0.1))] bg-[var(--literal-surface,#fff)] p-3 text-[var(--literal-ink,#18181b)] shadow-[8px_0_40px_rgb(0_0_0/0.16)] outline-hidden [transform:translateX(var(--drawer-swipe-movement-x))] transition-transform duration-[400ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:[transform:translateX(-100%)] data-starting-style:[transform:translateX(-100%)] data-swiping:select-none motion-reduce:duration-0"
+              className="flex h-full w-[min(16rem,78%)] flex-col overflow-y-auto overscroll-contain border-r border-[var(--literal-line,rgb(24_24_27/0.1))] bg-[var(--literal-surface,#fff)] p-3 text-[var(--literal-ink,#18181b)] shadow-[8px_0_40px_rgb(0_0_0/0.16)] outline-hidden [transform:translateX(var(--drawer-swipe-movement-x))] transition-transform duration-[400ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:[transform:translateX(-100%)] data-starting-style:[transform:translateX(-100%)] data-swiping:select-none motion-reduce:duration-0"
             >
               <Drawer.Content className="flex flex-col gap-1">
                 <div className="flex items-center justify-between pb-2 pl-2.5">
@@ -373,7 +374,7 @@ const LiteralMenu = ({
                     aria-current={item.current === true ? "true" : undefined}
                     className={cn(
                       ITEM,
-                      "py-2 text-[15px] data-current:bg-[var(--literal-ink,#18181b)]/[0.07] data-current:font-medium hover:bg-[var(--literal-ink,#18181b)]/[0.07] focus-visible:bg-[var(--literal-ink,#18181b)]/[0.07]",
+                      "gap-2 py-1.5 text-sm before:size-1.5 before:shrink-0 before:rounded-full before:bg-transparent before:content-[''] hover:bg-[var(--literal-ink,#18181b)]/[0.06] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-[var(--literal-focus,#71717a)] data-[current]:font-semibold data-[current]:before:bg-[var(--literal-ink,#18181b)]",
                     )}
                     onClick={() => {
                       item.onSelect?.();
