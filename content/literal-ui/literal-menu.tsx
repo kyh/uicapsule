@@ -69,7 +69,7 @@ const Hamburger = ({ open }: { open: boolean }) => {
         open={open}
         layers={[
           {
-            dy: 15,
+            dy: 0,
             node: (
               <>
                 <rect x={20} y={78} width={80} height={21} rx={9} fill="#C98436" />
@@ -78,7 +78,7 @@ const Hamburger = ({ open }: { open: boolean }) => {
             ),
           },
           {
-            dy: 7,
+            dy: -6,
             node: (
               <>
                 <rect x={14} y={63} width={92} height={16} rx={8} fill={`url(#${id("patty")})`} />
@@ -92,7 +92,7 @@ const Hamburger = ({ open }: { open: boolean }) => {
             ),
           },
           {
-            dy: 0,
+            dy: -12,
             node: (
               <>
                 <rect x={19} y={59} width={82} height={5} rx={2} fill="#F9D25A" />
@@ -100,9 +100,9 @@ const Hamburger = ({ open }: { open: boolean }) => {
               </>
             ),
           },
-          { dy: -8, node: <path d={LETTUCE} fill="#78C85A" /> },
+          { dy: -19, node: <path d={LETTUCE} fill="#78C85A" /> },
           {
-            dy: -19,
+            dy: -29,
             node: (
               <>
                 <path d="M19 53Q19 22 60 22Q101 22 101 53Z" fill={`url(#${id("bun")})`} />

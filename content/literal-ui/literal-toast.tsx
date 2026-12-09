@@ -1,15 +1,13 @@
 "use client";
 
 import { cn } from "cn";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import type { ComponentProps } from "react";
 import { useRef, useState } from "react";
 
-import { Grain, OBJECT, Shadow, useControllable, usePress, useSvgIds } from "./literal-core";
+import { Grain, OBJECT, Shadow, usePress, useSvgIds } from "./literal-core";
 
 type ToastVariant = "default" | "success" | "error";
-
-const NEXT = { default: "success", error: "default", success: "error" } as const;
 
 const TOAST = {
   default: {
@@ -59,8 +57,6 @@ const PORES = [
 
 const STEAM = ["M46 9q-3.5-4 0-8t0-8", "M60 6q-3.5-4.5 0-9t0-9", "M74 9q-3.5-4 0-8t0-8"];
 
-const VARIANTS = ["default", "success", "error"] as const;
-
 const ToastLayer = ({ id, name }: { id: (key: string) => string; name: ToastVariant }) => {
   const tone = TOAST[name];
 
@@ -94,42 +90,18 @@ const ToastLayer = ({ id, name }: { id: (key: string) => string; name: ToastVari
 
 interface ToastOwnProps {
   variant?: ToastVariant;
-  defaultVariant?: ToastVariant;
-  onVariantChange?: (variant: ToastVariant) => void;
 }
 
 type LiteralToastProps = Omit<ComponentProps<"button">, keyof ToastOwnProps | "children"> &
   ToastOwnProps;
 
-const LiteralToast = ({
-  className,
-  variant,
-  defaultVariant = "default",
-  onVariantChange,
-  onClick,
-  ...props
-}: LiteralToastProps) => {
-  const [current, setCurrent] = useControllable(variant, defaultVariant, onVariantChange);
+const LiteralToast = ({ className, variant = "default", onClick, ...props }: LiteralToastProps) => {
   const [scope, press, animate] = usePress();
   const reduce = useReducedMotion() === true;
   const id = useSvgIds();
-  const [under, setUnder] = useState<ToastVariant>(current);
+  const [pops, setPops] = useState(0);
   const airborne = useRef(false);
-
-  const pop = () => {
-    setUnder(current);
-    setCurrent(NEXT[current]);
-
-    if (reduce) {
-      press();
-
-      return;
-    }
-
-    if (!airborne.current) {
-      void hop();
-    }
-  };
+  const tone = TOAST[variant];
 
   const hop = async () => {
     airborne.current = true;
@@ -149,12 +121,22 @@ const LiteralToast = ({
     airborne.current = false;
   };
 
+  const pop = () => {
+    setPops((count) => count + 1);
+
+    if (reduce) {
+      press();
+    } else if (!airborne.current) {
+      void hop();
+    }
+  };
+
   return (
     <button
       type="button"
       data-slot="literal-toast"
-      data-variant={current}
-      aria-label={`Toast, ${current}`}
+      data-variant={variant}
+      aria-label={`Toast, ${variant}`}
       className={cn(OBJECT, className)}
       {...props}
       onClick={(event) => {
@@ -175,24 +157,14 @@ const LiteralToast = ({
       <span ref={scope} className="block size-full origin-bottom">
         <svg viewBox="0 0 120 120" aria-hidden className="size-full overflow-visible">
           <defs>
-            {VARIANTS.map((name) => {
-              const tone = TOAST[name];
-              const inner = name === "error" ? tone.crumb[1] : tone.crumb[0];
-              const outer = name === "error" ? tone.crumb[0] : tone.crumb[1];
-
-              return (
-                <g key={name}>
-                  <linearGradient id={id(`crust-${name}`)} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stopColor={tone.crust[0]} />
-                    <stop offset="1" stopColor={tone.crust[1]} />
-                  </linearGradient>
-                  <radialGradient id={id(`crumb-${name}`)} cx="0.5" cy="0.55" r="0.7">
-                    <stop offset="0" stopColor={inner} />
-                    <stop offset="1" stopColor={outer} />
-                  </radialGradient>
-                </g>
-              );
-            })}
+            <linearGradient id={id(`crust-${variant}`)} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor={tone.crust[0]} />
+              <stop offset="1" stopColor={tone.crust[1]} />
+            </linearGradient>
+            <radialGradient id={id(`crumb-${variant}`)} cx="0.5" cy="0.55" r="0.7">
+              <stop offset="0" stopColor={variant === "error" ? tone.crumb[1] : tone.crumb[0]} />
+              <stop offset="1" stopColor={variant === "error" ? tone.crumb[0] : tone.crumb[1]} />
+            </radialGradient>
             <linearGradient id={id("butter")} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stopColor="#FFF8CF" />
               <stop offset="1" stopColor="#F5D85E" />
@@ -204,90 +176,65 @@ const LiteralToast = ({
               <path d={CRUST} />
             </clipPath>
           </defs>
-          <AnimatePresence>
-            {current === "error" && (
-              <motion.g
-                key="steam"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0, transition: { duration: 0.3 } }}
-              >
-                {STEAM.map((d, i) => (
-                  <motion.path
-                    key={d}
-                    d={d}
-                    fill="none"
-                    stroke="#A1A1AA"
-                    strokeWidth={2.4}
-                    strokeLinecap="round"
-                    initial={{ opacity: 0, y: 4 }}
-                    animate={
-                      reduce ? { opacity: 0.8, y: 0 } : { opacity: [0.25, 0.9, 0.25], y: [4, -4] }
-                    }
-                    transition={
-                      reduce
-                        ? { duration: 0.2 }
-                        : { delay: i * 0.35, duration: 2.2, ease: "easeInOut", repeat: Infinity }
-                    }
-                  />
-                ))}
-              </motion.g>
-            )}
-          </AnimatePresence>
-          {under !== current && <ToastLayer id={id} name={under} />}
-          <motion.g
-            key={current}
-            initial={under === current ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={
-              under === "error"
-                ? { delay: 0.12, duration: 0.14, ease: "easeOut" }
-                : { duration: 0.45, ease: "easeOut" }
-            }
-            onAnimationComplete={() => {
-              setUnder(current);
-            }}
-          >
-            <ToastLayer id={id} name={current} />
-          </motion.g>
+          {variant === "error" && (
+            <motion.g key={pops} initial={false}>
+              {STEAM.map((d, i) => (
+                <motion.path
+                  key={d}
+                  d={d}
+                  fill="none"
+                  style={{ stroke: "var(--literal-steam,#A1A1AA)" }}
+                  strokeWidth={2.4}
+                  strokeLinecap="round"
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={
+                    reduce ? { opacity: 0.8, y: 0 } : { opacity: [0.25, 0.9, 0.25], y: [4, -4] }
+                  }
+                  transition={
+                    reduce
+                      ? { duration: 0.2 }
+                      : { delay: i * 0.35, duration: 2.2, ease: "easeInOut", repeat: Infinity }
+                  }
+                />
+              ))}
+            </motion.g>
+          )}
+          <ToastLayer id={id} name={variant} />
           <path
             d="M27 30Q34 21 50 19"
             fill="none"
             stroke="#fff"
             strokeWidth={2.2}
             strokeLinecap="round"
-            opacity={current === "error" ? 0 : 0.5}
+            opacity={variant === "error" ? 0 : 0.32}
             className="transition-opacity duration-500"
           />
-          <AnimatePresence>
-            {current === "success" && (
-              <motion.g
-                key="butter"
-                initial={reduce ? false : { opacity: 0, scale: 0.6 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scaleY: 0.4, transition: { duration: 0.1, ease: "easeIn" } }}
-                transition={{ damping: 16, stiffness: 420, type: "spring" }}
-                style={{ transformOrigin: "60px 66px" }}
-              >
-                <path
-                  d="M47 57Q60 50 73 56Q82 62 77 75Q71 83 60 81Q46 81 45 71Q42 61 47 57Z"
-                  fill="#F6DA70"
-                  opacity={0.85}
-                />
-                <rect
-                  x={50}
-                  y={58}
-                  width={20}
-                  height={15}
-                  rx={4.5}
-                  fill={`url(#${id("butter")})`}
-                  stroke="#E8C84E"
-                  strokeWidth={0.8}
-                />
-                <rect x={53} y={60.5} width={12} height={3} rx={1.5} fill="#fff" opacity={0.7} />
-              </motion.g>
-            )}
-          </AnimatePresence>
+          {variant === "success" && (
+            <motion.g
+              key={pops}
+              initial={reduce || pops === 0 ? false : { opacity: 0, scale: 0.6, y: -18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ damping: 16, stiffness: 420, type: "spring" }}
+              style={{ transformOrigin: "60px 66px" }}
+            >
+              <path
+                d="M47 57Q60 50 73 56Q82 62 77 75Q71 83 60 81Q46 81 45 71Q42 61 47 57Z"
+                fill="#F6DA70"
+                opacity={0.85}
+              />
+              <rect
+                x={50}
+                y={58}
+                width={20}
+                height={15}
+                rx={4.5}
+                fill={`url(#${id("butter")})`}
+                stroke="#E8C84E"
+                strokeWidth={0.8}
+              />
+              <rect x={53} y={60.5} width={12} height={3} rx={1.5} fill="#fff" opacity={0.7} />
+            </motion.g>
+          )}
         </svg>
       </span>
     </button>

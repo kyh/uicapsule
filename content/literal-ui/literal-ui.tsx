@@ -5,7 +5,7 @@ import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { ComponentProps, ReactNode } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 
 import { LiteralButton } from "./literal-button";
 import { LiteralContainer } from "./literal-container";
@@ -42,35 +42,35 @@ const LABELS = {
 
 const BEATS = {
   button: [
-    [0.14, 0],
-    [0.3, 1],
-    [0.46, 2],
+    [0.25, 0],
+    [0.5, 1],
+    [0.75, 2],
   ],
   container: [
-    [0.14, 0],
-    [0.3, 1],
-    [0.46, 2],
+    [0.25, 0],
+    [0.5, 1],
+    [0.75, 2],
   ],
   cookie: [
-    [0.14, 0],
-    [0.34, 0],
-    [0.54, 1],
+    [0.25, 0],
+    [0.6, 0],
+    [0.95, 1],
   ],
   menu: [
-    [0.14, 0],
-    [0.3, 1],
-    [0.46, 2],
+    [0.25, 0],
+    [0.5, 1],
+    [0.75, 2],
   ],
-  spinner: [[0.3, 2]],
+  spinner: [[0.25, 0]],
   switch: [
-    [0.14, 1],
-    [0.38, 1],
-    [0.62, 2],
+    [0.25, 1],
+    [0.6, 1],
+    [0.95, 2],
   ],
   toast: [
-    [0.22, 0],
-    [0.44, 1],
-    [0.66, 2],
+    [0.2, 0],
+    [0.45, 1],
+    [0.7, 2],
   ],
 } satisfies Record<Pun, readonly (readonly [number, number])[]>;
 
@@ -94,7 +94,7 @@ const objectVariants = cva("", {
     size: {
       lg: "size-[min(30cqw,24rem,36dvh)]",
       md: "size-[min(29cqw,19rem,32dvh)]",
-      sm: "size-[min(26cqw,4.75rem)]",
+      sm: "size-[4.25rem]",
     },
   },
 });
@@ -174,16 +174,9 @@ const SLOTS = {
       disabled
     />,
   ],
-  toast: (object: string, setLabel: SetLabel) =>
-    LABELS.toast.map((variant, slot) => (
-      <LiteralToast
-        key={variant}
-        className={object}
-        defaultVariant={variant}
-        onVariantChange={(next) => {
-          setLabel(slot, next);
-        }}
-      />
+  toast: (object: string) =>
+    LABELS.toast.map((variant) => (
+      <LiteralToast key={variant} className={object} variant={variant} />
     )),
 } satisfies Record<Pun, (object: string, setLabel: SetLabel) => ReactNode[]>;
 
@@ -259,7 +252,7 @@ const themeVariants = cva("relative flex items-center justify-center overflow-hi
   defaultVariants: { theme: "light" },
   variants: {
     theme: {
-      dark: "bg-[#121214] [--literal-dim-edge:#2c2c30] [--literal-ghost:0.2] [--literal-dim:#3a3a3f] [--literal-focus:#a1a1aa] [--literal-ink:#f4f4f5] [--literal-muted:#9a9aa5] [--literal-shadow-tight:rgb(0_0_0/0.45)] [--literal-shadow:rgb(0_0_0/0.6)]",
+      dark: "bg-[#121214] [--literal-dim-edge:#2c2c30] [--literal-ghost:0.2] [--literal-steam:#71717a] [--literal-dim:#3a3a3f] [--literal-focus:#a1a1aa] [--literal-ink:#f4f4f5] [--literal-muted:#9a9aa5] [--literal-shadow-tight:rgb(0_0_0/0.45)] [--literal-shadow:rgb(0_0_0/0.6)]",
       light:
         "bg-[#fbfbf9] [--literal-focus:#71717a] [--literal-ink:#18181b] [--literal-muted:#5f5f6a]",
     },
@@ -280,27 +273,58 @@ type LiteralUiProps = Omit<ComponentProps<"div">, keyof LiteralUiOwnProps | "chi
 
 const IDLE_AFTER_TOUCH = 6000;
 
+interface TourState {
+  index: number;
+  visits: Record<Pun, number>;
+}
+
+type TourAction = { type: "advance" } | { type: "jump"; pun: Pun };
+
+const tourReducer = (state: TourState, action: TourAction) => {
+  if (action.type === "jump") {
+    return { ...state, index: PUNS.indexOf(action.pun) };
+  }
+
+  const index = (state.index + 1) % PUNS.length;
+  const next = PUNS[index] ?? "toast";
+
+  return { index, visits: { ...state.visits, [next]: state.visits[next] + 1 } };
+};
+
+const NO_VISITS = {
+  button: 0,
+  container: 0,
+  cookie: 0,
+  menu: 0,
+  spinner: 0,
+  switch: 0,
+  toast: 0,
+} satisfies Record<Pun, number>;
+
 const LiteralUi = ({
   className,
   view = "stage",
   pun = "toast",
   tour = true,
-  interval = 2.2,
+  interval = 1.8,
   size = "md",
   theme = "light",
   ...props
 }: LiteralUiProps) => {
-  const [index, setIndex] = useState(() => PUNS.indexOf(pun));
+  const [{ index, visits }, dispatch] = useReducer(tourReducer, {
+    index: PUNS.indexOf(pun),
+    visits: NO_VISITS,
+  });
+
   const [shownPun, setShownPun] = useState(pun);
   const rootRef = useRef<HTMLDivElement>(null);
   const touchedAt = useRef(Number.NEGATIVE_INFINITY);
   const hovering = useRef(false);
   const reduce = useReducedMotion() === true;
-  const running = tour;
 
   if (pun !== shownPun) {
     setShownPun(pun);
-    setIndex(PUNS.indexOf(pun));
+    dispatch({ pun, type: "jump" });
   }
 
   const current = PUNS[index] ?? "toast";
@@ -325,12 +349,14 @@ const LiteralUi = ({
     root?.addEventListener("pointerdown", touch);
     root?.addEventListener("keydown", touch);
     root?.addEventListener("pointerenter", enter);
+    root?.addEventListener("pointermove", enter);
     root?.addEventListener("pointerleave", leave);
 
     return () => {
       root?.removeEventListener("pointerdown", touch);
       root?.removeEventListener("keydown", touch);
       root?.removeEventListener("pointerenter", enter);
+      root?.removeEventListener("pointermove", enter);
       root?.removeEventListener("pointerleave", leave);
     };
   }, []);
@@ -357,18 +383,18 @@ const LiteralUi = ({
         if (target instanceof HTMLElement) {
           target.click();
         }
-      }, at * ms);
+      }, at * 1000);
 
     const advance = () => {
       if (idle()) {
-        setIndex((i) => (i + 1) % PUNS.length);
+        dispatch({ type: "advance" });
       } else {
         timers.push(setTimeout(advance, 1000));
       }
     };
 
-    if (running) {
-      for (const [at, slot] of reduce ? [] : BEATS[current]) {
+    if (tour) {
+      for (const [at, slot] of BEATS[current]) {
         timers.push(beat(at, slot));
       }
 
@@ -380,7 +406,7 @@ const LiteralUi = ({
         clearTimeout(timer);
       }
     };
-  }, [running, reduce, interval, current]);
+  }, [tour, interval, current]);
 
   return (
     <div
@@ -418,10 +444,10 @@ const LiteralUi = ({
           <div className="grid grid-cols-1 gap-3 @xl:grid-cols-2 @5xl:grid-cols-4">
             {PUNS.map((item) => (
               <LiteralCard
-                key={item}
+                key={`${item}-${visits[item]}`}
                 pun={item}
                 size="sm"
-                data-active={running && item === current ? "" : undefined}
+                data-active={tour && item === current ? "" : undefined}
                 className="rounded-3xl bg-[var(--literal-ink)]/[0.025] px-4 py-8 ring-1 last:@xl:col-span-2 ring-[var(--literal-ink)]/5 transition-[box-shadow,background-color] duration-300 data-active:bg-[var(--literal-ink)]/[0.05] data-active:ring-[var(--literal-ink)]/12"
               />
             ))}

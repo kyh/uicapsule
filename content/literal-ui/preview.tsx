@@ -28,7 +28,7 @@ export const controls = {
     type: "select",
   },
   tour: { default: true, label: "Auto tour", type: "boolean" },
-  interval: { default: 2.2, label: "Seconds per pun", max: 6, min: 1.6, step: 0.1, type: "number" },
+  interval: { default: 1.8, label: "Seconds per pun", max: 6, min: 1.6, step: 0.1, type: "number" },
   size: {
     default: "md",
     label: "Size",
