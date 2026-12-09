@@ -39,7 +39,7 @@ A `200` plus a `better-auth.session_token` cookie means you are signed in: hand 
 
 `resource` must be exactly `MCP_RESOURCE`, or the token's audience won't verify. The upload URLs the tools return point at `/api/upload` and write to the real Blob store named by `BLOB_READ_WRITE_TOKEN`; to stay offline, point `VERCEL_BLOB_API_URL` at a local stand-in.
 
-Codes go out through Resend once `RESEND_API_KEY` and `AUTH_EMAIL_FROM` (a verified sender) are both set. Without both, outside production the mail, code included, goes to the server log; in production nothing is sent or logged, the first use of auth warns once, and sending a code is refused with `EMAIL_DISABLED` (`packages/service/src/auth/sign-in-code-email.ts`). Only `sign-in` codes are sent, so no password or verification flow is reachable. A code's sign-in checks the request's origin in the auth hook: better-auth checks it only when a code is asked for, so a foreign page holding a code could otherwise sign its visitor in.
+Codes go out through Resend once `RESEND_API_KEY` and `AUTH_EMAIL_FROM` (a sender on `notifications.uicapsule.com`, verified in Resend) are both set. Without both, outside production the mail, code included, goes to the server log; in production nothing is sent or logged, the first use of auth warns once, and sending a code is refused with `EMAIL_DISABLED` (`packages/service/src/auth/sign-in-code-email.ts`). Only `sign-in` codes are sent, so no password or verification flow is reachable. A code's sign-in checks the request's origin in the auth hook: better-auth checks it only when a code is asked for, so a foreign page holding a code could otherwise sign its visitor in.
 
 ## Verify a change end-to-end
 
