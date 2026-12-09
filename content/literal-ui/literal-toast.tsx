@@ -3,7 +3,7 @@
 import { cn } from "cn";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { ComponentProps } from "react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { Grain, OBJECT, Shadow, useControllable, usePress, useSvgIds } from "./literal-core";
 
@@ -114,6 +114,7 @@ const LiteralToast = ({
   const reduce = useReducedMotion() === true;
   const id = useSvgIds();
   const [under, setUnder] = useState<ToastVariant>(current);
+  const airborne = useRef(false);
 
   const pop = () => {
     setUnder(current);
@@ -125,10 +126,13 @@ const LiteralToast = ({
       return;
     }
 
-    void hop();
+    if (!airborne.current) {
+      void hop();
+    }
   };
 
   const hop = async () => {
+    airborne.current = true;
     await animate(
       scope.current,
       { rotate: [null, -6, 0], scale: [null, 1.02, 1], y: [null, -26, 0] },
@@ -142,6 +146,7 @@ const LiteralToast = ({
       },
     );
     await animate(scope.current, { scaleY: [null, 0.93, 1.02, 1] }, { duration: 0.26 });
+    airborne.current = false;
   };
 
   return (
@@ -234,7 +239,14 @@ const LiteralToast = ({
             key={current}
             initial={under === current ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.45, ease: "easeOut" }}
+            transition={
+              under === "error"
+                ? { delay: 0.12, duration: 0.14, ease: "easeOut" }
+                : { duration: 0.45, ease: "easeOut" }
+            }
+            onAnimationComplete={() => {
+              setUnder(current);
+            }}
           >
             <ToastLayer id={id} name={current} />
           </motion.g>

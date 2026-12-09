@@ -2,6 +2,7 @@
 
 import { cn } from "cn";
 import { useReducedMotion } from "motion/react";
+import { useRef } from "react";
 import type { ComponentProps } from "react";
 
 import { OBJECT, usePress, useSvgIds } from "./literal-core";
@@ -27,6 +28,7 @@ const LiteralContainer = ({ className, size = "md", onClick, ...props }: Literal
   const [scope, press, animate] = usePress();
   const reduce = useReducedMotion() === true;
   const id = useSvgIds();
+  const airborne = useRef(false);
   const box = BOX[size];
   const dx = box.w * 0.13;
   const dy = box.w * 0.076;
@@ -45,9 +47,11 @@ const LiteralContainer = ({ className, size = "md", onClick, ...props }: Literal
     const body = scope.current.querySelector("[data-container-body]");
     const shadow = scope.current.querySelector("[data-container-shadow]");
 
-    if (!body || !shadow) {
+    if (!body || !shadow || airborne.current) {
       return;
     }
+
+    airborne.current = true;
 
     void animate(
       shadow,
@@ -61,6 +65,7 @@ const LiteralContainer = ({ className, size = "md", onClick, ...props }: Literal
       { scaleX: [1.05, 0.98, 1], scaleY: [0.9, 1.03, 1] },
       { duration: 0.34, ease: "easeOut" },
     );
+    airborne.current = false;
   };
 
   return (

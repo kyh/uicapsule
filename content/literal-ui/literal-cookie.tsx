@@ -112,7 +112,10 @@ const Biscuit = ({ id }: { id: (name: string) => string }) => (
         <stop offset="1" stopColor="#ECCC8A" />
       </linearGradient>
       <clipPath id={id("biscuit-clip")}>
-        <circle cx={60} cy={58} r={46} />
+        <circle cx={60} cy={58} r={40} />
+        {SCALLOPS.map(({ cx, cy, key }) => (
+          <circle key={key} cx={cx} cy={cy} r={5.2} />
+        ))}
       </clipPath>
     </defs>
     <g transform="translate(0 3.5)" fill="#D2AC66">

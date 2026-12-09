@@ -130,7 +130,7 @@ const LiteralButton = ({
             style={{ fill: "var(--literal-shadow,rgb(24 24 27/0.16))" }}
           />
           <g mask={`url(#${id("holes")})`} fillOpacity={color.fill}>
-            <circle cx={60} cy={63} r={45} fill={color.edge} stroke={color.stroke} />
+            <circle cx={60} cy={63} r={45} fill={color.edge} />
             <circle
               cx={60}
               cy={58}
@@ -147,13 +147,14 @@ const LiteralButton = ({
               stroke={variant === "ghost" ? color.stroke : "none"}
               strokeWidth={1}
             />
-            <path
-              d="M87 66A29 29 0 0 1 42 81"
+            <circle
+              cx={60}
+              cy={59}
+              r={30}
               fill="none"
               stroke={color.rim}
-              strokeWidth={2}
-              strokeLinecap="round"
-              opacity={0.85}
+              strokeWidth={1.6}
+              opacity={0.7}
             />
             {HOLES.map(([cx, cy]) => (
               <circle

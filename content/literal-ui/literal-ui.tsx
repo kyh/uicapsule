@@ -61,24 +61,21 @@ const BEATS = {
     [0.3, 1],
     [0.46, 2],
   ],
-  spinner: [
-    [0.14, 0],
-    [0.36, 1],
-  ],
+  spinner: [[0.4, 0]],
   switch: [
     [0.16, 1],
     [0.42, 0],
     [0.64, 2],
   ],
   toast: [
-    [0.3, 0],
-    [0.55, 0],
-    [0.8, 0],
+    [0.25, 0],
+    [0.47, 0],
+    [0.69, 0],
   ],
 } satisfies Record<Pun, readonly (readonly [number, number])[]>;
 
 const cardVariants = cva(
-  "@container flex w-full flex-col items-center text-[var(--literal-ink,#18181b)]",
+  "@container flex w-full flex-col items-center justify-center text-[var(--literal-ink,#18181b)]",
   {
     defaultVariants: { size: "md" },
     variants: {
@@ -95,9 +92,9 @@ const objectVariants = cva("", {
   defaultVariants: { size: "md" },
   variants: {
     size: {
-      lg: "size-[min(30cqw,24rem)]",
-      md: "size-[min(30cqw,8rem)] @2xl:size-[min(25cqw,19rem)]",
-      sm: "size-[min(29cqw,7rem)]",
+      lg: "size-[min(30cqw,24rem,36dvh)]",
+      md: "size-[min(27cqw,19rem,32dvh)]",
+      sm: "size-[min(26cqw,4.75rem)]",
     },
   },
 });
@@ -105,7 +102,7 @@ const objectVariants = cva("", {
 const rowVariants = cva("grid w-fit auto-cols-fr grid-flow-col items-start justify-items-center", {
   defaultVariants: { size: "md" },
   variants: {
-    size: { lg: "gap-[3cqw]", md: "gap-[2cqw] @2xl:gap-[3.5cqw]", sm: "gap-[2cqw]" },
+    size: { lg: "gap-[3cqw]", md: "gap-[3cqw]", sm: "gap-[2cqw]" },
   },
 });
 
@@ -155,6 +152,7 @@ const SLOTS = {
   switch: (object: string, setLabel: SetLabel) => [
     <LiteralSwitch
       key="on"
+      aria-label="Light switch"
       className={object}
       defaultChecked
       onCheckedChange={(on) => {
@@ -163,12 +161,18 @@ const SLOTS = {
     />,
     <LiteralSwitch
       key="off"
+      aria-label="Spare light switch"
       className={object}
       onCheckedChange={(on) => {
         setLabel(1, on ? "on" : "off");
       }}
     />,
-    <LiteralSwitch key="disabled" className={object} disabled />,
+    <LiteralSwitch
+      key="disabled"
+      aria-label="Taped-over light switch"
+      className={object}
+      disabled
+    />,
   ],
   toast: (object: string, setLabel: SetLabel) =>
     LABELS.toast.map((variant, slot) => (
@@ -193,6 +197,7 @@ type LiteralCardProps = Omit<ComponentProps<"figure">, keyof CardOwnProps | "chi
 
 const CardBody = ({ className, pun, size = "md", ...props }: LiteralCardProps) => {
   const [labels, setLabels] = useState<readonly string[]>(LABELS[pun]);
+  const reduce = useReducedMotion() === true;
 
   const setLabel = (slot: number, label: string) => {
     setLabels((current) => current.map((item, i) => (i === slot ? label : item)));
@@ -223,9 +228,9 @@ const CardBody = ({ className, pun, size = "md", ...props }: LiteralCardProps) =
                 <motion.span
                   key={labels[i]}
                   className="col-start-1 row-start-1"
-                  initial={{ filter: "blur(4px)", opacity: 0, y: 6 }}
-                  animate={{ filter: "blur(0px)", opacity: 1, y: 0 }}
-                  exit={{ filter: "blur(4px)", opacity: 0, y: -6 }}
+                  initial={reduce ? { opacity: 0 } : { filter: "blur(4px)", opacity: 0, y: 6 }}
+                  animate={reduce ? { opacity: 1 } : { filter: "blur(0px)", opacity: 1, y: 0 }}
+                  exit={reduce ? { opacity: 0 } : { filter: "blur(4px)", opacity: 0, y: -6 }}
                   transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
                 >
                   {labels[i]}
@@ -385,27 +390,29 @@ const LiteralUi = ({
       ref={mergeRefs(rootRef, props.ref)}
     >
       {view === "stage" ? (
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={current}
-            className="w-full px-4"
-            initial={reduce ? { opacity: 0 } : { filter: "blur(6px)", opacity: 0, y: 8 }}
-            animate={reduce ? { opacity: 1 } : { filter: "blur(0px)", opacity: 1, y: 0 }}
-            exit={
-              reduce
-                ? { opacity: 0, transition: { duration: 0.14 } }
-                : {
-                    filter: "blur(4px)",
-                    opacity: 0,
-                    transition: { duration: 0.14, ease: "easeIn" },
-                    y: -6,
-                  }
-            }
-            transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
-          >
-            <LiteralCard pun={current} size={size} />
-          </motion.div>
-        </AnimatePresence>
+        <div className="grid w-full">
+          <AnimatePresence initial={false}>
+            <motion.div
+              key={current}
+              className="col-start-1 row-start-1 flex w-full items-center justify-center px-4"
+              initial={reduce ? { opacity: 0 } : { filter: "blur(6px)", opacity: 0, y: 8 }}
+              animate={reduce ? { opacity: 1 } : { filter: "blur(0px)", opacity: 1, y: 0 }}
+              exit={
+                reduce
+                  ? { opacity: 0, transition: { duration: 0.14 } }
+                  : {
+                      filter: "blur(4px)",
+                      opacity: 0,
+                      transition: { duration: 0.2, ease: "easeIn" },
+                      y: -6,
+                    }
+              }
+              transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
+            >
+              <LiteralCard pun={current} size={size} />
+            </motion.div>
+          </AnimatePresence>
+        </div>
       ) : (
         <div className="@container w-full max-w-[1180px] p-3 sm:p-6">
           <div className="grid grid-cols-1 gap-3 @xl:grid-cols-2 @5xl:grid-cols-4">

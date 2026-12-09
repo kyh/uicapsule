@@ -107,6 +107,10 @@ const LiteralSwitch = ({
               <stop offset="0" stopColor="#F4F4F5" />
               <stop offset="1" stopColor="#A1A1AA" />
             </linearGradient>
+            <radialGradient id={id("glow")}>
+              <stop offset="0" stopColor="#FF6A3D" stopOpacity={1} />
+              <stop offset="1" stopColor="#FF6A3D" stopOpacity={0} />
+            </radialGradient>
             <clipPath id={id("tape-clip")}>
               <path d={TAPE} />
             </clipPath>
@@ -188,9 +192,9 @@ const LiteralSwitch = ({
             <circle
               cx={60}
               cy={38.5}
-              r={7}
-              fill="#FF6A3D"
-              className={cn(FADE, "opacity-0 blur-[3px] group-data-checked:opacity-40")}
+              r={10}
+              fill={`url(#${id("glow")})`}
+              className={cn(FADE, "opacity-0 group-data-checked:opacity-60")}
             />
             <path d="M60 45V53" stroke="#8E8E93" strokeWidth={1.8} strokeLinecap="round" />
             <circle cx={60} cy={75} r={4.2} fill="none" stroke="#8E8E93" strokeWidth={1.8} />

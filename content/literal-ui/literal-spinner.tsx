@@ -86,6 +86,11 @@ interface SpinnerOwnProps {
 type LiteralSpinnerProps = Omit<ComponentProps<"button">, keyof SpinnerOwnProps | "children"> &
   SpinnerOwnProps;
 
+const BLUR_LEVELS = [
+  [1.2, 1],
+  [3, 2.5],
+] as const;
+
 const LiteralSpinner = ({
   className,
   speed = "normal",
@@ -134,7 +139,7 @@ const LiteralSpinner = ({
       const w = omega.current;
       const disc = clamp01((w - 2.4) / 2.4);
       const a = angle.current;
-      const blur = Math.round(clamp01((w - 0.8) / 4) * 14) / 4;
+      const blur = BLUR_LEVELS.findLast(([at]) => w >= at)?.[1] ?? 0;
 
       style(
         edgeRef.current,

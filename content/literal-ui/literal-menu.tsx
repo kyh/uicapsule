@@ -178,27 +178,36 @@ const Kebab = ({ open }: { open: boolean }) => {
 
 const Meatball = ({ cx, fill }: { cx: number; fill: string }) => (
   <>
-    <ellipse cx={cx} cy={78} rx={18} ry={4.6} fill="#C8301F" />
-    <circle cx={cx} cy={63} r={16.5} fill={fill} />
-    {[
-      [-6, 4],
-      [5, 7],
-      [8, -1],
-      [-2, 9],
-    ].map(([dx = 0, dy = 0]) => (
-      <circle key={`${dx}-${dy}`} cx={cx + dx} cy={63 + dy} r={1.4} fill="#4E2717" opacity={0.6} />
-    ))}
-    <path
-      d={`M${cx - 13} 59Q${cx - 12} 47 ${cx} 47Q${cx + 12} 47 ${cx + 13} 58Q${cx + 9} 61 ${cx + 7} 58Q${cx + 5} 66 ${cx + 2} 59Q${cx - 2} 62 ${cx - 5} 59Q${cx - 8} 64 ${cx - 9} 59Q${cx - 11} 61 ${cx - 13} 59Z`}
-      fill="#D8392A"
-    />
-    <path
-      d={`M${cx - 6} 51Q${cx - 2} 49 ${cx + 2} 50`}
-      stroke="#fff"
-      strokeWidth={1.6}
-      strokeLinecap="round"
-      opacity={0.5}
-    />
+    <ellipse cx={cx} cy={77} rx={15} ry={4} fill="#C8301F" />
+    <g transform={`translate(${cx} 63) scale(0.86) translate(${-cx} -63)`}>
+      <circle cx={cx} cy={63} r={16.5} fill={fill} />
+      {[
+        [-6, 4],
+        [5, 7],
+        [8, -1],
+        [-2, 9],
+      ].map(([dx = 0, dy = 0]) => (
+        <circle
+          key={`${dx}-${dy}`}
+          cx={cx + dx}
+          cy={63 + dy}
+          r={1.4}
+          fill="#4E2717"
+          opacity={0.6}
+        />
+      ))}
+      <path
+        d={`M${cx - 13} 59Q${cx - 12} 47 ${cx} 47Q${cx + 12} 47 ${cx + 13} 58Q${cx + 9} 61 ${cx + 7} 58Q${cx + 5} 66 ${cx + 2} 59Q${cx - 2} 62 ${cx - 5} 59Q${cx - 8} 64 ${cx - 9} 59Q${cx - 11} 61 ${cx - 13} 59Z`}
+        fill="#D8392A"
+      />
+      <path
+        d={`M${cx - 6} 51Q${cx - 2} 49 ${cx + 2} 50`}
+        stroke="#fff"
+        strokeWidth={1.6}
+        strokeLinecap="round"
+        opacity={0.5}
+      />
+    </g>
   </>
 );
 
@@ -218,9 +227,9 @@ const Meatballs = ({ open }: { open: boolean }) => {
         axis="x"
         open={open}
         layers={[
-          { dy: -9, node: <Meatball cx={28} fill={fill} /> },
+          { dy: -8, node: <Meatball cx={25} fill={fill} /> },
           { dy: 0, node: <Meatball cx={60} fill={fill} /> },
-          { dy: 9, node: <Meatball cx={92} fill={fill} /> },
+          { dy: 8, node: <Meatball cx={95} fill={fill} /> },
         ]}
       />
     </>
