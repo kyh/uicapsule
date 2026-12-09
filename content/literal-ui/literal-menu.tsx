@@ -28,6 +28,7 @@ const LETTUCE =
 interface Layer {
   readonly dy: number;
   readonly node: ReactNode;
+  readonly turn?: number;
 }
 
 const Spread = ({ layers, open, axis }: { layers: Layer[]; open: boolean; axis: "x" | "y" }) => {
@@ -37,7 +38,7 @@ const Spread = ({ layers, open, axis }: { layers: Layer[]; open: boolean; axis: 
     <motion.g
       key={layer.dy}
       initial={false}
-      animate={open ? { [axis]: layer.dy } : { [axis]: 0 }}
+      animate={open ? { [axis]: layer.dy, rotate: layer.turn ?? 0 } : { [axis]: 0, rotate: 0 }}
       transition={reduce ? { duration: 0 } : { ...SPRING, delay: open ? i * 0.03 : 0 }}
     >
       {layer.node}
@@ -165,11 +166,19 @@ const Kebab = ({ open }: { open: boolean }) => {
         axis="y"
         open={open}
         layers={[
-          { dy: -6, node: <Chunk y={22} fill={meat} /> },
-          { dy: -3, node: <rect x={39} y={46} width={42} height={5} rx={2.5} fill="#6CC152" /> },
-          { dy: 0, node: <Chunk y={53} fill={meat} /> },
-          { dy: 4.5, node: <rect x={39} y={77} width={42} height={5} rx={2.5} fill="#EF5B44" /> },
-          { dy: 9, node: <Chunk y={84} fill={meat} /> },
+          { dy: -6, node: <Chunk y={22} fill={meat} />, turn: -16 },
+          {
+            dy: -3,
+            node: <rect x={39} y={46} width={42} height={5} rx={2.5} fill="#6CC152" />,
+            turn: 8,
+          },
+          { dy: 0, node: <Chunk y={53} fill={meat} />, turn: 16 },
+          {
+            dy: 4.5,
+            node: <rect x={39} y={77} width={42} height={5} rx={2.5} fill="#EF5B44" />,
+            turn: -8,
+          },
+          { dy: 9, node: <Chunk y={84} fill={meat} />, turn: -16 },
         ]}
       />
     </>
@@ -227,9 +236,9 @@ const Meatballs = ({ open }: { open: boolean }) => {
         axis="x"
         open={open}
         layers={[
-          { dy: -8, node: <Meatball cx={25} fill={fill} /> },
+          { dy: -15, node: <Meatball cx={25} fill={fill} /> },
           { dy: 0, node: <Meatball cx={60} fill={fill} /> },
-          { dy: 8, node: <Meatball cx={95} fill={fill} /> },
+          { dy: 15, node: <Meatball cx={95} fill={fill} /> },
         ]}
       />
     </>

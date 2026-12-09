@@ -61,16 +61,16 @@ const BEATS = {
     [0.3, 1],
     [0.46, 2],
   ],
-  spinner: [[0.4, 0]],
+  spinner: [[0.3, 2]],
   switch: [
-    [0.16, 1],
-    [0.42, 0],
-    [0.64, 2],
+    [0.14, 1],
+    [0.38, 1],
+    [0.62, 2],
   ],
   toast: [
-    [0.25, 0],
-    [0.47, 0],
-    [0.69, 0],
+    [0.22, 0],
+    [0.44, 1],
+    [0.66, 2],
   ],
 } satisfies Record<Pun, readonly (readonly [number, number])[]>;
 
@@ -93,7 +93,7 @@ const objectVariants = cva("", {
   variants: {
     size: {
       lg: "size-[min(30cqw,24rem,36dvh)]",
-      md: "size-[min(27cqw,19rem,32dvh)]",
+      md: "size-[min(29cqw,19rem,32dvh)]",
       sm: "size-[min(26cqw,4.75rem)]",
     },
   },
@@ -102,7 +102,7 @@ const objectVariants = cva("", {
 const rowVariants = cva("grid w-fit auto-cols-fr grid-flow-col items-start justify-items-center", {
   defaultVariants: { size: "md" },
   variants: {
-    size: { lg: "gap-[3cqw]", md: "gap-[3cqw]", sm: "gap-[2cqw]" },
+    size: { lg: "gap-[3cqw]", md: "gap-[2.5cqw]", sm: "gap-[2cqw]" },
   },
 });
 
@@ -259,7 +259,7 @@ const themeVariants = cva("relative flex items-center justify-center overflow-hi
   defaultVariants: { theme: "light" },
   variants: {
     theme: {
-      dark: "bg-[#121214] [--literal-dim-edge:#2c2c30] [--literal-dim:#3a3a3f] [--literal-focus:#a1a1aa] [--literal-ink:#f4f4f5] [--literal-muted:#9a9aa5] [--literal-shadow-tight:rgb(0_0_0/0.45)] [--literal-shadow:rgb(0_0_0/0.6)]",
+      dark: "bg-[#121214] [--literal-dim-edge:#2c2c30] [--literal-ghost:0.2] [--literal-dim:#3a3a3f] [--literal-focus:#a1a1aa] [--literal-ink:#f4f4f5] [--literal-muted:#9a9aa5] [--literal-shadow-tight:rgb(0_0_0/0.45)] [--literal-shadow:rgb(0_0_0/0.6)]",
       light:
         "bg-[#fbfbf9] [--literal-focus:#71717a] [--literal-ink:#18181b] [--literal-muted:#5f5f6a]",
     },
@@ -296,7 +296,7 @@ const LiteralUi = ({
   const touchedAt = useRef(Number.NEGATIVE_INFINITY);
   const hovering = useRef(false);
   const reduce = useReducedMotion() === true;
-  const running = tour && !reduce;
+  const running = tour;
 
   if (pun !== shownPun) {
     setShownPun(pun);
@@ -368,7 +368,7 @@ const LiteralUi = ({
     };
 
     if (running) {
-      for (const [at, slot] of BEATS[current]) {
+      for (const [at, slot] of reduce ? [] : BEATS[current]) {
         timers.push(beat(at, slot));
       }
 
@@ -380,7 +380,7 @@ const LiteralUi = ({
         clearTimeout(timer);
       }
     };
-  }, [running, interval, current]);
+  }, [running, reduce, interval, current]);
 
   return (
     <div
@@ -391,7 +391,7 @@ const LiteralUi = ({
     >
       {view === "stage" ? (
         <div className="grid w-full">
-          <AnimatePresence initial={false}>
+          <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={current}
               className="col-start-1 row-start-1 flex w-full items-center justify-center px-4"
@@ -399,15 +399,15 @@ const LiteralUi = ({
               animate={reduce ? { opacity: 1 } : { filter: "blur(0px)", opacity: 1, y: 0 }}
               exit={
                 reduce
-                  ? { opacity: 0, transition: { duration: 0.14 } }
+                  ? { opacity: 0, transition: { duration: 0.12 } }
                   : {
                       filter: "blur(4px)",
                       opacity: 0,
-                      transition: { duration: 0.2, ease: "easeIn" },
+                      transition: { duration: 0.12, ease: "easeIn" },
                       y: -6,
                     }
               }
-              transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
+              transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
             >
               <LiteralCard pun={current} size={size} />
             </motion.div>

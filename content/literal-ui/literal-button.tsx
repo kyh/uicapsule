@@ -129,7 +129,10 @@ const LiteralButton = ({
             filter={`url(#${id("soft")})`}
             style={{ fill: "var(--literal-shadow,rgb(24 24 27/0.16))" }}
           />
-          <g mask={`url(#${id("holes")})`} fillOpacity={color.fill}>
+          <g
+            mask={`url(#${id("holes")})`}
+            style={{ fillOpacity: variant === "ghost" ? "var(--literal-ghost,0.5)" : color.fill }}
+          >
             <circle cx={60} cy={63} r={45} fill={color.edge} />
             <circle
               cx={60}

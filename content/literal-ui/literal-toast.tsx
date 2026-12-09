@@ -265,7 +265,7 @@ const LiteralToast = ({
                 key="butter"
                 initial={reduce ? false : { opacity: 0, scale: 0.6 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8, transition: { duration: 0.25 } }}
+                exit={{ opacity: 0, scaleY: 0.4, transition: { duration: 0.1, ease: "easeIn" } }}
                 transition={{ damping: 16, stiffness: 420, type: "spring" }}
                 style={{ transformOrigin: "60px 66px" }}
               >

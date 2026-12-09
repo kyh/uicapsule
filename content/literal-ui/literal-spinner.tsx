@@ -87,8 +87,8 @@ type LiteralSpinnerProps = Omit<ComponentProps<"button">, keyof SpinnerOwnProps 
   SpinnerOwnProps;
 
 const BLUR_LEVELS = [
-  [1.2, 1],
-  [3, 2.5],
+  [3, 1.5],
+  [4.5, 2.5],
 ] as const;
 
 const LiteralSpinner = ({
@@ -151,7 +151,7 @@ const LiteralSpinner = ({
       style(
         trailRef.current,
         `rotate(${round(a - Math.min(w * 9, 40))}deg)`,
-        round(clamp01((w - 0.6) / 1.5) * 0.3 * (1 - disc)),
+        round(clamp01((w - 0.6) / 1.5) * 0.5 * (1 - disc)),
         blur + 1.5,
       );
       set(discRef.current, "opacity", round(disc * 0.92));
