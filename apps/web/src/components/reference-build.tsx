@@ -19,7 +19,7 @@ export const buildLabel = (build: ReferenceBuild | null) => {
   }
 
   if (build.status === "building") {
-    return build.builder === "agent" ? "UICapsule agent is building" : "Your agent is building";
+    return "Building";
   }
 
   if (build.status === "failed") {

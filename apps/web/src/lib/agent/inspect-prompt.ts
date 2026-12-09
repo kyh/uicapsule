@@ -1,13 +1,8 @@
-/**
- * The fallback every component prompt ends with, for an agent without the uicapsule server.
- * Takes the site's origin instead of reading the site config, because preview frames build the
- * inspect prompt and never see the site's environment.
- */
-export const mcpFallbackFor = (siteUrl: string) =>
+const mcpFallbackFor = (siteUrl: string) =>
   `If the uicapsule tools are not available, add the server first: Streamable HTTP at ${siteUrl}/mcp, no authentication. In Claude Code, run: claude mcp add --transport http uicapsule ${siteUrl}/mcp
 Setup for other agents: ${siteUrl}/install/mcp`;
 
-export const getComponentStep = (slug: string) =>
+const getComponentStep = (slug: string) =>
   `Call get_ui_details on the uicapsule MCP server with id "${slug}". It returns the component's source, npm dependencies and the shadcn command that installs it.`;
 
 /** What the inspect bar in a preview frame picked, and each annotation with the element it lands on. */

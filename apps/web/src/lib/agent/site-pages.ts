@@ -263,7 +263,7 @@ export const privacyPage: ProsePage = {
 
     h2("Cookies and local storage"),
     p(
-      "We use only what the service needs: a cookie that keeps you signed in, and your browser's local storage for your theme and the size of the panels on component pages. The extension keeps its settings (where it saves to, and whether to attach video and HTML) in its own storage on your device. No advertising or tracking cookies, so no consent banner.",
+      "We use only what the service needs: a cookie that keeps you signed in, one that remembers which install tab you last picked on component pages, and your browser's local storage for your theme and the size of the panels on component pages. The extension keeps its settings (where it saves to, and whether to attach video and HTML) in its own storage on your device. No advertising or tracking cookies, so no consent banner.",
     ),
 
     h2("How long we keep it"),

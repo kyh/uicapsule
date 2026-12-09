@@ -35,7 +35,7 @@ export const InfoPanel = ({ component }: { component: ContentComponentSummary })
       </p>
     </header>
     {component.type === "local" ? (
-      <InstallTabs slug={component.slug} className={SECTION_CLASS} />
+      <InstallTabs name={component.name} slug={component.slug} className={SECTION_CLASS} />
     ) : (
       <Section title="Source">
         <a
