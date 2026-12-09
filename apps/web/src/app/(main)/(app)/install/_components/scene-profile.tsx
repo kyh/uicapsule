@@ -8,6 +8,8 @@ import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
 import { Logo } from "@repo/ui/components/logo";
 
+import { BuildingDot } from "#/components/building-dot.tsx";
+
 import { DemoCursor, DemoStage } from "./demo-stage.tsx";
 import { useTimeline } from "./demo-timeline.ts";
 import {
@@ -82,7 +84,7 @@ const paths = {
 } satisfies Record<ProfileScene["page"], string>;
 
 const buildLabels = {
-  building: "UICapsule agent is building",
+  building: "Building",
   built: "Built",
   none: "Not built",
   starting: "Not built",
@@ -250,7 +252,10 @@ const ReferencePage = ({ build }: Pick<ProfileScene, "build">) => (
     <div className="flex w-76 shrink-0 flex-col border-r">
       <span className="flex flex-col gap-1 border-b p-4">
         <span className="text-muted-foreground text-xs font-medium">Reference</span>
-        <span className="text-lg font-medium">{NAME}</span>
+        <span className="flex items-center gap-2">
+          <span className="text-lg font-medium">{NAME}</span>
+          {build === "building" ? <BuildingDot /> : null}
+        </span>
       </span>
       <span className="flex h-31 flex-col gap-2 border-b p-4">
         <span className="text-muted-foreground text-xs font-medium">Build this</span>
