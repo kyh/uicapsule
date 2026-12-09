@@ -110,6 +110,7 @@ const LiteralUi = ({
   const [shownTour, setShownTour] = useState(tour);
   const [portal, setPortal] = useState<HTMLElement | null>(null);
   const [wide, setWide] = useState(true);
+  const [driving, setDriving] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const touchedAt = useRef(Number.NEGATIVE_INFINITY);
@@ -171,6 +172,7 @@ const LiteralUi = ({
       if (event.isTrusted) {
         touchedAt.current = performance.now();
         keyboarding.current = false;
+        setDriving(false);
       }
     };
 
@@ -178,6 +180,7 @@ const LiteralUi = ({
       if (event.isTrusted) {
         touchedAt.current = performance.now();
         keyboarding.current = true;
+        setDriving(false);
       }
     };
 
@@ -208,24 +211,16 @@ const LiteralUi = ({
       return !parked && performance.now() - touchedAt.current > IDLE_AFTER_TOUCH;
     };
 
-    const settle = () => {
-      const focused = document.activeElement;
-
-      if (idle() && focused instanceof HTMLElement && rootRef.current?.contains(focused) === true) {
-        focused.blur();
-      }
-    };
-
     for (const [at, selector] of tour ? TOUR[current] : []) {
       timers.push(
         setTimeout(() => {
           const target = idle() ? rootRef.current?.querySelector(selector) : null;
 
           if (target instanceof HTMLElement) {
+            setDriving(true);
             target.dispatchEvent(
               new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1, view: window }),
             );
-            timers.push(setTimeout(settle, 220), setTimeout(settle, 520));
           }
         }, at),
       );
@@ -254,7 +249,12 @@ const LiteralUi = ({
     <div
       data-slot="literal-ui"
       data-theme={lights ? "light" : "dark"}
-      className={cn(themeVariants({ theme: lights ? "light" : "dark" }), className)}
+      data-driving={driving ? "" : undefined}
+      className={cn(
+        themeVariants({ theme: lights ? "light" : "dark" }),
+        "[&[data-driving]_*:focus-visible]:outline-hidden",
+        className,
+      )}
       {...props}
       ref={mergeRefs(rootRef, props.ref)}
     >
