@@ -129,7 +129,7 @@ const OwnReference = ({ handle, reference }: { handle: string; reference: Refere
   const building = reference.build?.status === "building";
 
   const facts = [
-    reference.build ? buildLabel(reference.build) : "",
+    reference.build && !building ? buildLabel(reference.build) : "",
     reference.author === null || reference.author.name === "" ? "" : `by ${reference.author.name}`,
   ].filter((fact) => fact !== "");
 
