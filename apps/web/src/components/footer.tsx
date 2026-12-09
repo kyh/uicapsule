@@ -35,7 +35,7 @@ export const Footer = ({ className }: { className?: string }) => (
         <FooterLink href="/install">Install</FooterLink>
         <FooterLink href="/request">Request</FooterLink>
       </div>
-      <div className="grid w-full grid-cols-3 border-t lg:flex lg:w-auto lg:border-t-0">
+      <div className="grid w-full grid-cols-2 border-t lg:flex lg:w-auto lg:border-t-0">
         <FooterIcon href="https://github.com/kyh/uicapsule" label="GitHub">
           <svg width="20" height="20" viewBox="0 0 32 32">
             <path

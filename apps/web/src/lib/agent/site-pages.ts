@@ -161,7 +161,7 @@ export const aboutPage: ProsePage = {
     },
     {
       kind: "paragraph",
-      text: "Sign up to save your own UI. Have our agent (or your own) remix and make it real.",
+      text: "[Sign up](/auth/login) to save your own UI. Have our agent (or your own) remix and make it real.",
     },
     {
       kind: "paragraph",
