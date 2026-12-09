@@ -34,7 +34,7 @@
     "@repo/contract": "workspace:^",
     "@repo/db": "workspace:^",
     "@vercel/blob": "^2.9.0",
-    "@vercel/oidc": "^5.0.0",
+    "@vercel/oidc": "^5.0.2",
     "better-auth": "catalog:",
     "drizzle-orm": "catalog:",
     "server-only": "^0.0.1",
