@@ -9,7 +9,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 import { createContext, use, useEffect, useReducer, useRef, useState } from "react";
 
-import { LiteralButton } from "./literal-button";
+import { LiteralButton, LiteralPushButton } from "./literal-button";
 import { LiteralContainer } from "./literal-container";
 import type { ContainerSize } from "./literal-container";
 import { LiteralCookie } from "./literal-cookie";
@@ -74,52 +74,81 @@ const DOCS = {
 
 const API = {
   button: [
-    ["variant", `"primary" | "secondary" | "ghost"`, `"primary"`],
-    ["pressed", "boolean", "–"],
-    ["onPressedChange", "(pressed: boolean) => void", "–"],
-    ["children", "ReactNode", "–"],
+    ["variant", `"primary" | "secondary" | "ghost"`, `"primary"`, "Thread colour and face."],
+    ["pressed", "boolean", "–", "Stitched down when true."],
+    ["onPressedChange", "(pressed: boolean) => void", "–", "Fires on each stitch and unpick."],
+    ["children", "ReactNode", "–", "Label sewn under the button."],
   ],
   container: [
-    ["size", `"sm" | "md" | "lg"`, `"md"`],
-    ["render", "Toggle in a ToggleGroup for selection", "–"],
+    ["size", `"sm" | "md" | "lg"`, `"md"`, "Which box ships."],
+    [
+      "onClick",
+      "(event: MouseEvent) => void",
+      "–",
+      "Drops the box. Compose with Toggle to select.",
+    ],
   ],
   cookie: [
-    ["variant", `"all" | "necessary" | "none"`, `"all"`],
-    ["bites", "0 | 1 | 2 | 3", "–"],
-    ["onBitesChange", "(bites: number) => void", "–"],
+    ["variant", `"all" | "necessary" | "none"`, `"all"`, "Whole cookie, biscuit, or crumbs."],
+    ["bites", "0 | 1 | 2 | 3", "–", "Bites taken, controlled."],
+    ["onBitesChange", "(bites: number) => void", "–", "Fires after each bite."],
   ],
   menu: [
-    ["variant", `"hamburger" | "kebab" | "meatballs"`, `"hamburger"`],
-    ["items", "{ label, current?, tone?, onSelect? }[]", "–"],
-    ["title", "string", `"Menu"`],
-    ["open", "boolean", "–"],
-    ["onOpenChange", "(open: boolean) => void", "–"],
+    [
+      "variant",
+      `"hamburger" | "kebab" | "meatballs"`,
+      `"hamburger"`,
+      "Hamburger opens a sidebar, the rest a popover.",
+    ],
+    ["items", "LiteralMenuItem[]", "–", "label, current, tone and onSelect."],
+    ["title", "string", `"Menu"`, "Sidebar heading and trigger name."],
+    ["open", "boolean", "–", "Controlled open state."],
+    ["onOpenChange", "(open: boolean) => void", "–", "Fires when it opens or closes."],
   ],
   spinner: [
-    ["speed", `"slow" | "normal" | "fast"`, `"normal"`],
-    ["spinning", "boolean", "true"],
-    ["onClick", "(event) => void, flicks it", "–"],
+    ["speed", `"slow" | "normal" | "fast"`, `"normal"`, "Idle spin rate."],
+    ["spinning", "boolean", "true", "Coasts to a stop when false."],
+    ["onClick", "(event: MouseEvent) => void", "–", "Every click flicks it faster."],
   ],
   switch: [
-    ["checked", "boolean", "–"],
-    ["disabled", "boolean, adds the tape", "false"],
-    ["onCheckedChange", "(checked: boolean) => void", "–"],
+    ["checked", "boolean", "–", "Controlled on state."],
+    ["disabled", "boolean", "false", "Tapes the switch over."],
+    ["onCheckedChange", "(checked: boolean) => void", "–", "Fires when flipped."],
   ],
   toast: [
-    ["variant", `"default" | "success" | "error"`, `"default"`],
-    ["useLiteralToast()", "({ title, description, variant }) => id", "–"],
-    ["<LiteralToaster />", "viewport, place once", "–"],
+    ["variant", `"default" | "success" | "error"`, `"default"`, "Plain, buttered or burnt."],
+    ["title", "string", "–", "Passed to toast()."],
+    ["description", "string", "–", "Passed to toast()."],
   ],
-} satisfies Record<Pun, readonly (readonly [string, string, string])[]>;
+} satisfies Record<Pun, readonly (readonly [string, string, string, string])[]>;
 
 const USAGE = {
-  button: `<LiteralButton variant="primary" pressed={live} onPressedChange={publish}>Publish</LiteralButton>`,
-  container: `<Toggle value="md" render={<LiteralContainer size="md" />} />`,
-  cookie: `<LiteralCookie variant="necessary" onClick={acceptNecessary} />`,
-  menu: `<LiteralMenu variant="kebab" items={[{ label: "Refund", tone: "danger" }]} />`,
+  button: `<LiteralButton
+  variant="primary"
+  pressed={live}
+  onPressedChange={setLive}
+>
+  Publish
+</LiteralButton>`,
+  container: `<ToggleGroup value={[size]} onValueChange={pick}>
+  <Toggle value="md" render={<LiteralContainer size="md" />} />
+</ToggleGroup>`,
+  cookie: `<LiteralCookie
+  variant="necessary"
+  onClick={acceptNecessary}
+/>`,
+  menu: `<LiteralMenu
+  variant="kebab"
+  items={[{ label: "Refund", tone: "danger", onSelect: refund }]}
+/>`,
   spinner: `<LiteralSpinner speed="fast" spinning={!done} />`,
-  switch: `<LiteralSwitch checked={lights} onCheckedChange={setLights} />`,
-  toast: `toast({ title: "Changes saved", variant: "success" })`,
+  switch: `<LiteralSwitch
+  checked={lights}
+  onCheckedChange={setLights}
+/>`,
+  toast: `const toast = useLiteralToast();
+
+toast({ title: "Changes saved", variant: "success" });`,
 } satisfies Record<Pun, string>;
 
 const PortalContext = createContext<HTMLElement | null>(null);
@@ -236,18 +265,23 @@ const ButtonExample = () => {
         Everyone with the link sees the new coat right away.
       </p>
       <div className="mt-5 mb-7 flex items-start justify-end gap-[clamp(1rem,5cqw,2rem)]">
-        <LiteralButton
+        <LiteralPushButton
           data-tour="button-ghost"
           variant="ghost"
           className="size-[clamp(3.5rem,13cqw,4.5rem)]"
-          pressed={false}
-          onPressedChange={() => {
+          onClick={() => {
+            const was = status;
+
             setStatus("editing");
-            toast({ description: "Nothing went out.", title: "Changes discarded" });
+            toast(
+              was === "published"
+                ? { description: "Unpublished. Back to editing.", title: "Changes pulled" }
+                : { description: "Nothing went out.", title: "Changes discarded" },
+            );
           }}
         >
           Cancel
-        </LiteralButton>
+        </LiteralPushButton>
         <LiteralButton
           data-tour="button-secondary"
           variant="secondary"
@@ -292,6 +326,7 @@ const MenuExample = () => {
   const toast = useLiteralToast();
   const container = use(PortalContext);
   const [section, setSection] = useState<string>("Mains");
+  const [card, setCard] = useState<HTMLDivElement | null>(null);
 
   const pick = (label: string, description: string, tone?: "danger") =>
     ({
@@ -303,13 +338,14 @@ const MenuExample = () => {
     }) satisfies LiteralMenuItem;
 
   return (
-    <div className={cn(CARD, "w-full max-w-[30rem] overflow-hidden")}>
+    <div ref={setCard} className={cn(CARD, "relative w-full max-w-[30rem] overflow-hidden")}>
       <div className="flex items-center gap-2 border-b border-[var(--literal-line)] py-1.5 pr-2 pl-1.5">
         <LiteralMenu
           data-tour="menu-hamburger"
           variant="hamburger"
           title="Kitchen"
-          container={container}
+          container={card}
+          contained
           className="size-14"
           items={SECTIONS.map(([label, description]) => ({
             current: label === section,
@@ -728,7 +764,11 @@ const ContainerExample = () => {
         className="flex items-start gap-[clamp(0.75rem,5cqw,2rem)]"
       >
         {CONTAINER_SIZES.map((item) => (
-          <div key={item} className="flex flex-col items-center gap-1">
+          <div
+            key={item}
+            data-selected={item === size ? "" : undefined}
+            className="flex flex-col items-center gap-1 rounded-2xl px-1.5 pt-1 pb-2 transition-colors duration-300 data-selected:bg-[var(--literal-ink)]/[0.06] data-selected:ring-1 data-selected:ring-[var(--literal-ink)]/10"
+          >
             <Toggle
               data-tour={`container-${item}`}
               value={item}
@@ -736,7 +776,7 @@ const ContainerExample = () => {
               render={
                 <LiteralContainer
                   size={item}
-                  className="size-[clamp(5.5rem,20cqw,8rem)] transition-[opacity,filter,translate] duration-300 not-data-pressed:opacity-45 not-data-pressed:saturate-[0.35] hover:not-data-pressed:opacity-75"
+                  className="size-[clamp(5.5rem,20cqw,8rem)] transition-[opacity,translate] duration-300 not-data-pressed:opacity-70 hover:not-data-pressed:opacity-100"
                 />
               }
             />
@@ -851,7 +891,7 @@ const PunPage = (props: PunPageProps) => {
         <pre
           className={cn(
             MONO,
-            "overflow-x-auto rounded-xl border border-[var(--literal-line)] bg-[var(--literal-canvas)] px-4 py-3 text-[13px] leading-relaxed",
+            "rounded-xl border border-[var(--literal-line)] bg-[var(--literal-canvas)] px-4 py-3 text-[13px] leading-relaxed break-words whitespace-pre-wrap",
           )}
         >
           <code>{USAGE[pun]}</code>
@@ -860,7 +900,7 @@ const PunPage = (props: PunPageProps) => {
       <section aria-label="API reference" className="@container flex flex-col gap-2">
         <h2 className="text-sm font-semibold">API reference</h2>
         <dl className="overflow-hidden rounded-xl border border-[var(--literal-line)] text-[13px]">
-          {API[pun].map(([prop, type, fallback]) => (
+          {API[pun].map(([prop, type, fallback, detail]) => (
             <div
               key={prop}
               className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-0.5 border-b border-[var(--literal-line)] px-4 py-2.5 last:border-b-0 @lg:grid-cols-[10rem_minmax(0,1fr)_7rem]"
@@ -874,13 +914,9 @@ const PunPage = (props: PunPageProps) => {
               >
                 {fallback}
               </dd>
-              <dd
-                className={cn(
-                  MONO,
-                  "col-span-2 break-words text-[var(--literal-muted)] @lg:col-span-1",
-                )}
-              >
-                {type}
+              <dd className="col-span-2 flex flex-col gap-0.5 @lg:col-span-1">
+                <span className={cn(MONO, "break-words text-[var(--literal-muted)]")}>{type}</span>
+                <span className="text-xs text-[var(--literal-muted)]">{detail}</span>
               </dd>
             </div>
           ))}

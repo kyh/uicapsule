@@ -69,7 +69,7 @@ const LiteralToaster = ({ className, container, ...props }: LiteralToasterProps)
     <Toast.Viewport
       data-slot="literal-toaster"
       className={cn(
-        "fixed bottom-4 left-1/2 z-50 w-[min(22rem,calc(100%-2rem))] -translate-x-1/2 outline-hidden sm:bottom-6",
+        "fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 z-50 w-[min(22rem,calc(100%-2rem))] -translate-x-1/2 outline-hidden",
         className,
       )}
       {...props}

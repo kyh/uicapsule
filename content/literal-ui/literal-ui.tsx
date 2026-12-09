@@ -29,8 +29,8 @@ type Theme = "light" | "dark";
 
 const TOUR = {
   button: [
-    [500, '[data-tour="button-primary"]'],
-    [1700, '[data-tour="button-ghost"]'],
+    [400, '[data-tour="button-secondary"]'],
+    [1400, '[data-tour="button-primary"]'],
   ],
   container: [
     [500, '[data-tour="container-sm"]'],
@@ -38,16 +38,14 @@ const TOUR = {
     [2100, '[data-tour="container-md"]'],
   ],
   cookie: [
-    [600, '[data-tour="cookie-necessary"]'],
-    [2300, '[data-tour="cookie-manage"]'],
+    [500, '[data-tour="cookie-necessary"]'],
+    [2200, '[data-tour="cookie-manage"]'],
   ],
   menu: [
-    [400, '[data-tour="menu-kebab"]'],
-    [1200, '[data-slot="literal-menu-item"][data-label="Duplicate"]'],
-    [1800, '[data-tour="menu-meatballs"]'],
-    [2600, '[data-slot="literal-menu-item"][data-label="Print tickets"]'],
-    [3200, '[data-tour="menu-hamburger"]'],
-    [4100, '[data-slot="literal-menu-item"][data-label="Desserts"]'],
+    [300, '[data-tour="menu-meatballs"]'],
+    [1500, '[data-slot="literal-menu-item"][data-label="Pause orders"]'],
+    [2000, '[data-tour="menu-hamburger"]'],
+    [3200, '[data-slot="literal-menu-item"][data-label="Desserts"]'],
   ],
   spinner: [
     [300, '[data-tour="spinner-api"]'],
@@ -56,25 +54,25 @@ const TOUR = {
     [1500, '[data-tour="spinner-web"]'],
   ],
   switch: [
-    [500, '[data-tour="switch-lights"]'],
-    [1500, '[data-tour="switch-porch"]'],
-    [2500, '[data-tour="switch-lights"]'],
+    [400, '[data-tour="switch-lights"]'],
+    [1200, '[data-tour="switch-porch"]'],
+    [2100, '[data-tour="switch-lights"]'],
   ],
   toast: [
-    [400, '[data-tour="toast-default"]'],
-    [1000, '[data-tour="toast-success"]'],
-    [1600, '[data-tour="toast-error"]'],
+    [300, '[data-tour="toast-default"]'],
+    [850, '[data-tour="toast-success"]'],
+    [1400, '[data-tour="toast-error"]'],
   ],
 } satisfies Record<Pun, readonly (readonly [number, string])[]>;
 
 const DWELL = {
-  button: 3000,
+  button: 2800,
   container: 3000,
-  cookie: 3500,
-  menu: 5200,
+  cookie: 3400,
+  menu: 4200,
   spinner: 4200,
-  switch: 3500,
-  toast: 3000,
+  switch: 3000,
+  toast: 2600,
 } satisfies Record<Pun, number>;
 
 const WIDE = 704;
@@ -109,6 +107,7 @@ const LiteralUi = ({
   const [shownPage, setShownPage] = useState(page);
   const [lights, setLights] = useState(theme === "light");
   const [shownTheme, setShownTheme] = useState(theme);
+  const [shownTour, setShownTour] = useState(tour);
   const [portal, setPortal] = useState<HTMLElement | null>(null);
   const [wide, setWide] = useState(true);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -124,6 +123,15 @@ const LiteralUi = ({
   if (theme !== shownTheme) {
     setShownTheme(theme);
     setLights(theme === "light");
+  }
+
+  if (tour !== shownTour) {
+    setShownTour(tour);
+
+    if (!tour) {
+      setCurrent(page);
+      setLights(theme === "light");
+    }
   }
 
   useEffect(() => {
@@ -214,7 +222,9 @@ const LiteralUi = ({
           const target = idle() ? rootRef.current?.querySelector(selector) : null;
 
           if (target instanceof HTMLElement) {
-            target.click();
+            target.dispatchEvent(
+              new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1, view: window }),
+            );
             timers.push(setTimeout(settle, 220), setTimeout(settle, 520));
           }
         }, at),
@@ -307,7 +317,7 @@ const LiteralUi = ({
             </main>
           </Tabs.Root>
         </PortalContext>
-        <div ref={setPortal} data-slot="literal-ui-portal" className="contents" />
+        <div ref={setPortal} data-slot="literal-ui-portal" />
         {portal !== null && (
           <LiteralToaster
             container={portal}

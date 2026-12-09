@@ -271,6 +271,7 @@ interface MenuOwnProps {
   items: readonly LiteralMenuItem[];
   title?: string;
   container?: HTMLElement | null;
+  contained?: boolean;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -285,6 +286,7 @@ const LiteralMenu = ({
   items,
   title = "Menu",
   container,
+  contained = false,
   open,
   defaultOpen = false,
   onOpenChange,
@@ -328,11 +330,21 @@ const LiteralMenu = ({
       >
         <Drawer.Trigger {...trigger}>{face}</Drawer.Trigger>
         <Drawer.Portal container={container}>
-          <Drawer.Backdrop className="fixed inset-0 bg-black/30 opacity-[calc(1-var(--drawer-swipe-progress))] transition-opacity duration-[400ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:opacity-0 data-starting-style:opacity-0 data-swiping:duration-0" />
-          <Drawer.Viewport className="fixed inset-0 flex items-stretch justify-start">
+          <Drawer.Backdrop
+            className={cn(
+              contained ? "absolute" : "fixed",
+              "inset-0 bg-black/30 opacity-[calc(1-var(--drawer-swipe-progress))] transition-opacity duration-[400ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:opacity-0 data-starting-style:opacity-0 data-swiping:duration-0",
+            )}
+          />
+          <Drawer.Viewport
+            className={cn(
+              contained ? "absolute" : "fixed",
+              "inset-0 flex items-stretch justify-start",
+            )}
+          >
             <Drawer.Popup
               data-slot="literal-menu-sidebar"
-              className="flex h-full w-[min(17rem,82%)] flex-col border-r border-[var(--literal-line,rgb(24_24_27/0.1))] bg-[var(--literal-surface,#fff)] p-3 text-[var(--literal-ink,#18181b)] shadow-[8px_0_40px_rgb(0_0_0/0.16)] outline-hidden [transform:translateX(var(--drawer-swipe-movement-x))] transition-transform duration-[400ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:[transform:translateX(-100%)] data-starting-style:[transform:translateX(-100%)] data-swiping:select-none motion-reduce:duration-0"
+              className="flex h-full w-[min(16rem,78%)] flex-col border-r border-[var(--literal-line,rgb(24_24_27/0.1))] bg-[var(--literal-surface,#fff)] p-3 text-[var(--literal-ink,#18181b)] shadow-[8px_0_40px_rgb(0_0_0/0.16)] outline-hidden [transform:translateX(var(--drawer-swipe-movement-x))] transition-transform duration-[400ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:[transform:translateX(-100%)] data-starting-style:[transform:translateX(-100%)] data-swiping:select-none motion-reduce:duration-0"
             >
               <Drawer.Content className="flex flex-col gap-1">
                 <div className="flex items-center justify-between pb-2 pl-2.5">
@@ -358,7 +370,7 @@ const LiteralMenu = ({
                     data-label={item.label}
                     data-tone={item.tone}
                     data-current={item.current === true ? "" : undefined}
-                    aria-current={item.current === true ? "page" : undefined}
+                    aria-current={item.current === true ? "true" : undefined}
                     className={cn(
                       ITEM,
                       "py-2 text-[15px] data-current:bg-[var(--literal-ink,#18181b)]/[0.07] data-current:font-medium hover:bg-[var(--literal-ink,#18181b)]/[0.07] focus-visible:bg-[var(--literal-ink,#18181b)]/[0.07]",

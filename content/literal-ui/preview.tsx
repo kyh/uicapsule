@@ -9,10 +9,10 @@ export const controls = {
     label: "Page",
     options: [
       { label: "Toast", value: "toast" },
-      { label: "Button", value: "button" },
-      { label: "Menu", value: "menu" },
-      { label: "Cookie", value: "cookie" },
       { label: "Switch", value: "switch" },
+      { label: "Menu", value: "menu" },
+      { label: "Button", value: "button" },
+      { label: "Cookie", value: "cookie" },
       { label: "Spinner", value: "spinner" },
       { label: "Container", value: "container" },
     ],
