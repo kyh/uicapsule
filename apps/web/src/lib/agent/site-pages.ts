@@ -1477,14 +1477,10 @@ export const extensionPage = installPage(extensionGuide);
 /** `/install`, the index of the install guides. */
 export const installIndexPage: ProsePage = {
   blocks: [
-    {
-      items: [mcpGuide, extensionGuide].map((guide) => ({
-        href: guide.path,
-        label: guide.title,
-        text: guide.description,
-      })),
-      kind: "list",
-    },
+    h2(mcpGuide.title),
+    p(`${mcpGuide.description} [Set up the MCP server](${mcpGuide.path}).`),
+    h2(extensionGuide.title),
+    p(`${extensionGuide.description} [Add the extension](${extensionGuide.path}).`),
     ...(listedOn.length === 0
       ? []
       : [
