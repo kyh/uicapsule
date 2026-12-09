@@ -302,11 +302,20 @@ interface TourState {
   visits: Record<Pun, number>;
 }
 
-type TourAction = { type: "advance" } | { type: "jump"; pun: Pun };
+type TourAction = { type: "advance" } | { type: "jump"; pun: Pun } | { type: "replay" };
 
 const tourReducer = (state: TourState, action: TourAction) => {
   if (action.type === "jump") {
-    return { ...state, index: PUNS.indexOf(action.pun) };
+    return {
+      index: PUNS.indexOf(action.pun),
+      visits: { ...state.visits, [action.pun]: state.visits[action.pun] + 1 },
+    };
+  }
+
+  if (action.type === "replay") {
+    const here = PUNS[state.index] ?? "toast";
+
+    return { ...state, visits: { ...state.visits, [here]: state.visits[here] + 1 } };
   }
 
   const index = (state.index + 1) % PUNS.length;
@@ -398,10 +407,14 @@ const LiteralUi = ({
       performance.now() - touchedAt.current > IDLE_AFTER_TOUCH &&
       rootRef.current?.querySelector(":focus-visible") === null;
 
+    let missed = false;
+
     const beat = (at: number, slot: number) =>
       setTimeout(
         () => {
           if (!idle()) {
+            missed = true;
+
             return;
           }
 
@@ -418,7 +431,7 @@ const LiteralUi = ({
 
     const advance = () => {
       if (idle()) {
-        dispatch({ type: "advance" });
+        dispatch({ type: missed ? "replay" : "advance" });
       } else {
         timers.push(setTimeout(advance, 1000));
       }
