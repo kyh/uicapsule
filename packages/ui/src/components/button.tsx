@@ -12,13 +12,9 @@ const buttonVariants = cva(
   "group/button relative inline-flex shrink-0 items-center justify-center rounded-full bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     compoundVariants: [
-      {
-        className: "[&>:first-child]:bg-primary",
-        loading: true,
-        variant: "default",
-      },
+      { className: "[&>:first-child]:[background:inherit]", loading: true, variant: "default" },
       { className: "[&>:first-child]:bg-destructive/10", loading: true, variant: "destructive" },
-      { className: "[&>:first-child]:bg-card", loading: true, variant: "outline" },
+      { className: "[&>:first-child]:[background:inherit]", loading: true, variant: "outline" },
       { className: "[&>:first-child]:bg-secondary", loading: true, variant: "secondary" },
       { className: "[&>:first-child]:bg-background", loading: true, variant: "ghost" },
       { className: "[&>:first-child]:bg-background", loading: true, variant: "link" },
@@ -44,14 +40,14 @@ const buttonVariants = cva(
       },
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-[0_1px_2px_--theme(--color-black/20%)] hover:bg-[color-mix(in_srgb,var(--primary),var(--background)_15%)]",
+          "bg-primary [background-image:linear-gradient(var(--button-tint,transparent),var(--button-tint,transparent)),var(--button-primary-gradient)] text-primary-foreground shadow-(--button-primary-shadow) hover:[--button-tint:var(--button-primary-hover)]",
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         ghost:
           "hover:bg-foreground/8 hover:text-foreground aria-expanded:bg-foreground/8 aria-expanded:text-foreground dark:hover:bg-foreground/10 dark:aria-expanded:bg-foreground/10",
         link: "text-primary underline-offset-4 hover:underline",
         outline:
-          "bg-card shadow-[0_1px_3px_--theme(--color-black/4%),inset_0_-1px_--theme(--color-black/8%),inset_0_0_0_1px_--theme(--color-black/8%)] hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:shadow-[inset_0_1px_--theme(--color-white/4%),inset_0_0_0_1px_--theme(--color-white/10%)]",
+          "bg-card [background-image:linear-gradient(var(--button-tint,transparent),var(--button-tint,transparent)),var(--button-outline-gradient)] shadow-(--button-outline-shadow) hover:text-foreground hover:[--button-tint:var(--button-outline-hover)] aria-expanded:text-foreground aria-expanded:[--button-tint:var(--button-outline-hover)]",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
       },

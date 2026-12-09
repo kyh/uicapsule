@@ -1,0 +1,79 @@
+/* The UICapsule agent at work, inline: a dot grid ticking through its cells, the current step's
+   label with a light sweeping across it, and each new step settling in from a short blur. */
+@utility agent-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 3px);
+  gap: 2px;
+
+  & > span {
+    width: 3px;
+    height: 3px;
+    border-radius: 9999px;
+    background: currentColor;
+    opacity: 0.25;
+    animation: agent-steps-tick 1.2s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & > span {
+      animation: none;
+      opacity: 0.6;
+    }
+  }
+}
+
+@utility agent-steps-shimmer {
+  color: transparent;
+  background: linear-gradient(
+      90deg,
+      var(--muted-foreground) 0%,
+      var(--muted-foreground) 40%,
+      var(--foreground) 50%,
+      var(--muted-foreground) 60%,
+      var(--muted-foreground) 100%
+    )
+    0 0 / 250% 100%;
+  background-clip: text;
+  animation: agent-steps-sweep 2s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    color: var(--muted-foreground);
+    background: none;
+    animation: none;
+  }
+}
+
+@utility agent-step-in {
+  animation: agent-step-in 360ms cubic-bezier(0.23, 1, 0.32, 1) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes agent-steps-tick {
+  0% {
+    opacity: 1;
+  }
+  40%,
+  100% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes agent-steps-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+@keyframes agent-step-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(4px);
+  }
+}

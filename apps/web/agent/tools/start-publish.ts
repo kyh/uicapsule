@@ -10,6 +10,10 @@ export default defineTool({
     referenceId: z.string().regex(/^[a-f0-9]{16}$/u),
     slug: componentSlugSchema.describe("The component's slug in the owner's account"),
   }),
+  label: {
+    start: ({ slug }) => `Start a build of ${slug}`,
+    complete: ({ slug }) => `Started a build of ${slug}`,
+  },
   async execute(input, ctx) {
     return await agentStartPublish(ctx.session.id, input.referenceId, input.slug);
   },

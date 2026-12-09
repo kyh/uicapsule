@@ -5,12 +5,19 @@ import { profilePath } from "@repo/contract/component/component-schema";
 import type { ReferenceBuild, ReferenceSummary } from "@repo/contract/reference/reference-contract";
 import { referenceSlug } from "@repo/contract/reference/reference-schema";
 import { Button } from "@repo/ui/components/button";
+import { ButtonGroup } from "@repo/ui/components/button-group";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@repo/ui/components/collapsible";
 import { CopyButton } from "@repo/ui/components/copy-button";
 import { toast } from "@repo/ui/components/toast";
 import { cn } from "cn";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { orpc } from "#/orpc/react.tsx";
+import { AgentSteps } from "./agent-steps.tsx";
 
 /** Where a reference stands, in a few words. */
 export const buildLabel = (build: ReferenceBuild | null) => {
@@ -85,54 +92,78 @@ export const BuildLinks = ({
 
 /**
  * A reference's way to become a component, where a component's install command would be: build it
- * with the UICapsule agent or copy a prompt for your own, and once built, open what it became.
+ * with the UICapsule agent, whose steps stream in here while it works, or copy a prompt for your
+ * own; once built, open what it became. A failed agent build keeps its steps to look back on.
  */
 export const ReferenceBuildActions = ({
-  admin,
   handle,
   reference,
 }: {
-  admin: boolean;
   handle: string;
   reference: Pick<ReferenceSummary, "build" | "id">;
 }) => {
   const invalidate = useInvalidateReferences();
   const build = useMutation(orpc.reference.build.mutationOptions({ onSettled: invalidate }));
+  const current = reference.build;
 
-  if (reference.build?.status === "built") {
-    return <BuildLinks build={reference.build} handle={handle} />;
+  if (current?.status === "built") {
+    return <BuildLinks build={current} handle={handle} />;
+  }
+
+  if (current?.status === "building") {
+    return current.sessionId === null ? null : (
+      <AgentSteps
+        key={current.sessionId}
+        referenceId={reference.id}
+        sessionId={current.sessionId}
+        onFinish={invalidate}
+      />
+    );
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      {reference.build?.status === "building" ? null : (
-        <div className="flex flex-wrap gap-2">
-          <Button
-            size="sm"
-            loading={build.isPending}
-            onClick={() => {
-              build.mutate({ id: reference.id });
-            }}
-          >
-            {admin ? "Build into a pull request" : "Build with UICapsule"}
-          </Button>
-          <CopyButton
-            size="sm"
-            variant="outline"
-            label="Copy prompt for your agent"
-            value={buildPrompt(reference.id)}
-            onCopy={() => {
-              toast.success("Copied prompt", { description: "Paste it into your agent." });
-            }}
-            onError={() => {
-              toast.error("Failed to copy prompt to clipboard.");
-            }}
-          >
-            Copy prompt
-          </CopyButton>
-        </div>
-      )}
+    <div className="flex flex-col gap-3">
+      <ButtonGroup>
+        <Button
+          size="sm"
+          loading={build.isPending}
+          onClick={() => {
+            build.mutate({ id: reference.id });
+          }}
+        >
+          Build with agent
+        </Button>
+        <CopyButton
+          size="sm"
+          variant="outline"
+          label="Copy prompt for your agent"
+          value={buildPrompt(reference.id)}
+          onCopy={() => {
+            toast.success("Copied prompt", { description: "Paste it into your agent." });
+          }}
+          onError={() => {
+            toast.error("Failed to copy prompt to clipboard.");
+          }}
+        >
+          Copy prompt
+        </CopyButton>
+      </ButtonGroup>
       {build.error ? <span className="text-destructive text-xs">{build.error.message}</span> : null}
+      {current?.status === "failed" && current.sessionId !== null ? (
+        <Collapsible>
+          <CollapsibleTrigger className="text-muted-foreground hover:text-foreground text-xs underline decoration-dotted underline-offset-4 transition-colors">
+            Show the agent&rsquo;s steps
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <AgentSteps
+              className="pt-3"
+              live={false}
+              referenceId={reference.id}
+              sessionId={current.sessionId}
+            />
+          </CollapsibleContent>
+        </Collapsible>
+      ) : null}
     </div>
   );
 };

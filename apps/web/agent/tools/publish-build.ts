@@ -9,6 +9,10 @@ export default defineTool({
   inputSchema: publishSchema
     .omit({ referenceId: true })
     .extend({ referenceId: z.string().regex(/^[a-f0-9]{16}$/u) }),
+  label: {
+    start: ({ slug }) => `Publish ${slug}`,
+    complete: ({ slug }) => `Published ${slug}`,
+  },
   async execute({ referenceId, ...input }, ctx) {
     return await agentPublish(ctx.session.id, referenceId, input);
   },

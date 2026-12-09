@@ -112,22 +112,14 @@ const Stage = ({ reference }: { reference: Reference }) => {
   );
 };
 
-const ReferenceView = ({
-  admin,
-  handle,
-  reference,
-}: {
-  admin: boolean;
-  handle: string;
-  reference: Reference;
-}) => {
+const ReferenceView = ({ handle, reference }: { handle: string; reference: Reference }) => {
   const { layout, ref, setPanel, togglePanel } = usePanelLayout();
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
   const [dragging, setDragging] = useState(false);
   const [mobileInfoOpen, setMobileInfoOpen] = useState(false);
   const infoOpen = isDesktop ? layout.info.open : mobileInfoOpen;
   const original = reference.source?.url ?? reference.links[0];
-  const info = <ReferenceInfo admin={admin} handle={handle} reference={reference} />;
+  const info = <ReferenceInfo handle={handle} reference={reference} />;
 
   return (
     <>
@@ -226,15 +218,7 @@ const Loading = () => (
   </div>
 );
 
-const SignedInReference = ({
-  admin,
-  handle,
-  id,
-}: {
-  admin: boolean;
-  handle: string;
-  id: string;
-}) => {
+const SignedInReference = ({ handle, id }: { handle: string; id: string }) => {
   const reference = useQuery(orpc.reference.get.queryOptions({ input: { id } }));
 
   if (reference.isPending) {
@@ -256,7 +240,7 @@ const SignedInReference = ({
     );
   }
 
-  return <ReferenceView admin={admin} handle={handle} reference={reference.data} />;
+  return <ReferenceView handle={handle} reference={reference.data} />;
 };
 
 /**
@@ -285,11 +269,5 @@ export const ReferenceWorkspace = ({ id }: { id: string }) => {
     );
   }
 
-  return (
-    <SignedInReference
-      admin={session.user.role === "admin"}
-      handle={session.user.username ?? ""}
-      id={id}
-    />
-  );
+  return <SignedInReference handle={session.user.username ?? ""} id={id} />;
 };

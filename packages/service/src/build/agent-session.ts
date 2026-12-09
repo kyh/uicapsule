@@ -10,16 +10,23 @@ const START_TIMEOUT_MS = 20_000;
 const createdSchema = z.object({ ok: z.literal(true), sessionId: z.string().min(1) });
 
 /**
- * Starts a UICapsule agent session on this deployment's eve API and returns its id. On Vercel the
- * call carries the deployment's OIDC token, which the eve channel's `vercelOidc()` admits as a
- * service caller; in development its `localDev()` admits a loopback call without one.
+ * Headers for a call to this deployment's eve API as a service: on Vercel the deployment's OIDC
+ * token, which the eve channel's `vercelOidc()` admits; in development none, since `localDev()`
+ * admits a loopback call.
  */
-export const startAgentSession = async (message: string) => {
-  const headers = new Headers({ "content-type": "application/json" });
+const agentHeaders = async (init?: Record<string, string>) => {
+  const headers = new Headers(init);
 
   if (env.VERCEL === "1") {
     headers.set("authorization", `Bearer ${await getVercelOidcToken()}`);
   }
+
+  return headers;
+};
+
+/** Starts a UICapsule agent session on this deployment's eve API and returns its id. */
+export const startAgentSession = async (message: string) => {
+  const headers = await agentHeaders({ "content-type": "application/json" });
 
   const response = await fetch(new URL("/eve/v1/session", canonicalOrigin()), {
     body: JSON.stringify({ message }),
@@ -36,4 +43,20 @@ export const startAgentSession = async (message: string) => {
   }
 
   return created.data.sessionId;
+};
+
+/**
+ * Opens an agent session's stored event stream on this deployment's eve API: NDJSON from line
+ * `startIndex`, followed live until eve ends the read's lease, when the reader reconnects from its
+ * cursor. `search` carries eve's stream parameters through unchanged.
+ */
+export const openAgentStream = async (
+  sessionId: string,
+  search: URLSearchParams,
+  signal: AbortSignal,
+) => {
+  const url = new URL(`/eve/v1/session/${encodeURIComponent(sessionId)}/stream`, canonicalOrigin());
+  url.search = search.toString();
+
+  return await fetch(url, { headers: await agentHeaders(), signal });
 };

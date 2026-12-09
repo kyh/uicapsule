@@ -19,6 +19,19 @@
   --popover-foreground: var(--foreground);
   --primary: #171717;
   --primary-foreground: #ffffff;
+  /* Buttons: a slight top-lit gradient, a hairline edge and a soft lift. Hover lays a tint over it. */
+  --button-primary-gradient: linear-gradient(to bottom, #2b2b2b, var(--primary) 55%, #101010);
+  --button-primary-shadow:
+    inset 0 1px 0 --alpha(var(--color-white) / 18%),
+    inset 0 -2px 3px -2px --alpha(var(--color-black) / 50%), 0 0 0 1px #0a0a0a,
+    0 1px 1px --alpha(var(--color-black) / 8%), 0 2px 3px -1px --alpha(var(--color-black) / 10%),
+    0 6px 8px -4px --alpha(var(--color-black) / 8%);
+  --button-primary-hover: --alpha(var(--color-white) / 8%);
+  --button-outline-gradient: linear-gradient(to bottom, #ffffff, #f6f6f6);
+  --button-outline-shadow:
+    inset 0 -1px 0 --alpha(var(--color-black) / 5%), 0 0 0 1px --alpha(var(--color-black) / 9%),
+    0 1px 1px --alpha(var(--color-black) / 4%), 0 2px 3px -1px --alpha(var(--color-black) / 6%);
+  --button-outline-hover: --alpha(var(--color-black) / 3%);
   --secondary: var(--muted);
   --secondary-foreground: var(--foreground);
   --muted: #ebebeb;
@@ -50,6 +63,20 @@
   --popover-foreground: var(--foreground);
   --primary: #ffffff;
   --primary-foreground: #171717;
+  --button-primary-gradient: linear-gradient(to bottom, #ffffff, #f2f2f2 50%, #d9d9d9);
+  --button-primary-shadow:
+    inset 0 1px 0 --alpha(var(--color-white) / 90%),
+    inset 0 -2px 3px -2px --alpha(var(--color-black) / 25%),
+    0 0 0 1px --alpha(var(--color-black) / 50%), 0 1px 1px --alpha(var(--color-black) / 20%),
+    0 2px 4px -1px --alpha(var(--color-black) / 25%),
+    0 6px 10px -4px --alpha(var(--color-black) / 20%);
+  --button-primary-hover: --alpha(var(--color-black) / 6%);
+  --button-outline-gradient: linear-gradient(to bottom, #242424, #1a1a1a);
+  --button-outline-shadow:
+    inset 0 1px 0 --alpha(var(--color-white) / 6%),
+    inset 0 0 0 1px --alpha(var(--color-white) / 10%), 0 1px 1px --alpha(var(--color-black) / 20%),
+    0 2px 4px -1px --alpha(var(--color-black) / 25%);
+  --button-outline-hover: --alpha(var(--color-white) / 4%);
   --secondary: var(--muted);
   --secondary-foreground: var(--foreground);
   --muted: #2a2a2a;

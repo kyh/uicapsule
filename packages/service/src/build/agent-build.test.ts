@@ -5,6 +5,7 @@ import { getDb } from "@repo/db/drizzle-client";
 
 import { findReference, insertReference, saveBuild } from "../reference/reference-store.ts";
 import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
+import { agentJson } from "./agent-json.ts";
 import {
   agentReference,
   agentRecordPullRequest,
@@ -13,6 +14,36 @@ import {
 } from "./agent-build.ts";
 
 const PULL = "https://github.com/kyh/uicapsule/pull/301";
+
+/**
+ * eve's rule for a tool result (`parseJsonValue` in eve's shared/json): null, booleans, strings,
+ * finite numbers, arrays of them, and plain objects of them. A `Date` fails it, and eve then throws
+ * `ToolOutputSerializationError` instead of handing the result to the agent.
+ */
+const isPlainJson = (value: unknown): boolean => {
+  if (value === null || typeof value === "boolean" || typeof value === "string") {
+    return true;
+  }
+
+  if (typeof value === "number") {
+    return Number.isFinite(value);
+  }
+
+  if (Array.isArray(value)) {
+    return value.every(isPlainJson);
+  }
+
+  if (typeof value !== "object") {
+    return false;
+  }
+
+  const proto: unknown = Object.getPrototypeOf(value);
+
+  return (
+    (proto === Object.prototype || proto === null) &&
+    Object.values(value).every((entry) => entry === undefined || isPlainJson(entry))
+  );
+};
 
 const building = async (target: "account" | "repository", sessionId: string) => {
   const userId = `user-${target}`;
@@ -47,6 +78,7 @@ describe("agent builds by target", () => {
     const referenceId = await building("repository", "session-repo");
 
     const read = await agentReference("session-repo", referenceId);
+    assert.ok(isPlainJson(read), "get-reference must return plain JSON");
     assert.equal(read.target, "repository");
     assert.equal(read.owner, null);
 
@@ -79,7 +111,9 @@ describe("agent builds by target", () => {
     const referenceId = await building("account", "session-account");
 
     const read = await agentReference("session-account", referenceId);
+    assert.ok(isPlainJson(read), "get-reference must return plain JSON");
     assert.equal(read.target, "account");
+    assert.match(read.reference.createdAt, /^\d{4}-\d{2}-\d{2}T/u);
     assert.deepEqual(read.owner, { username: "account" });
 
     await assert.rejects(
@@ -95,5 +129,21 @@ describe("agent builds by target", () => {
     assert.equal(await sessionMayUseGitHub("session-account"), false);
     assert.equal(await sessionMayUseGitHub("session-repo"), true);
     assert.equal(await sessionMayUseGitHub("github-issue-session"), true);
+  });
+});
+
+describe("agent tool results", () => {
+  test("agentJson turns dates into ISO strings so eve accepts the result", () => {
+    const createdAt = new Date("2026-12-08T22:27:25.000Z");
+    const view = { component: { createdAt, updatedAt: createdAt }, files: [{ createdAt }] };
+
+    assert.equal(isPlainJson(view), false);
+
+    const json = agentJson(view);
+    assert.ok(isPlainJson(json));
+    assert.deepEqual(json, {
+      component: { createdAt: createdAt.toISOString(), updatedAt: createdAt.toISOString() },
+      files: [{ createdAt: createdAt.toISOString() }],
+    });
   });
 });

@@ -9,6 +9,7 @@ export default defineTool({
     referenceId: z.string().regex(/^[a-f0-9]{16}$/u),
     error: z.string().min(1).max(500),
   }),
+  label: { start: () => "Report the build failed", complete: () => "Reported the build failed" },
   async execute(input, ctx) {
     return await agentReportFailure(ctx.session.id, input.referenceId, input.error);
   },

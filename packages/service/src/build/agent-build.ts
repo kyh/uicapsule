@@ -13,6 +13,7 @@ import type { ReferenceRecord } from "../reference/reference-store.ts";
 import { referenceView } from "../reference/reference-view.ts";
 import { createUploads, publishBuild, startBuild } from "../component/component-publish.ts";
 import { findPublisher } from "../component/component-store.ts";
+import { agentJson } from "./agent-json.ts";
 import { startAgentSession } from "./agent-session.ts";
 
 /** A pull request on the repository an admin's reference builds into: the only URL a build may record. */
@@ -88,16 +89,20 @@ export const agentReference = async (sessionId: string, referenceId: string) => 
   const record = await boundReference(sessionId, referenceId);
 
   if (record.build?.target === "repository") {
-    return { reference: referenceView(record), owner: null, target: "repository" as const };
+    return agentJson({
+      reference: referenceView(record),
+      owner: null,
+      target: "repository" as const,
+    });
   }
 
   const owner = await accountTarget(record);
 
-  return {
+  return agentJson({
     reference: referenceView(record),
     owner: { username: owner.username },
     target: "account" as const,
-  };
+  });
 };
 
 /**
@@ -143,25 +148,36 @@ export const sessionMayUseGitHub = async (sessionId: string) =>
 
 /** Starts a build in the reference owner's account: its id and asset base. */
 export const agentStartPublish = async (sessionId: string, referenceId: string, slug: string) =>
-  await startBuild(await accountTarget(await boundReference(sessionId, referenceId)), slug);
+  agentJson(
+    await startBuild(await accountTarget(await boundReference(sessionId, referenceId)), slug),
+  );
 
 /** Signed upload URLs for a build in the reference owner's account. */
 export const agentUploadUrls = async (
   sessionId: string,
   referenceId: string,
   input: CreateUploadInput,
-) => await createUploads(await accountTarget(await boundReference(sessionId, referenceId)), input);
+) =>
+  agentJson(
+    await createUploads(await accountTarget(await boundReference(sessionId, referenceId)), input),
+  );
 
-/** Publishes the build into the reference owner's account, privately, and marks the reference built. */
+/**
+ * Publishes the build into the reference owner's account, privately, and marks the reference built.
+ * The build keeps its session, so the page streaming its steps can finish reading them.
+ */
 export const agentPublish = async (
   sessionId: string,
   referenceId: string,
   input: Omit<PublishInput, "referenceId">,
 ) =>
-  await publishBuild(
-    await accountTarget(await boundReference(sessionId, referenceId)),
-    { ...input, referenceId },
-    "agent",
+  agentJson(
+    await publishBuild(
+      await accountTarget(await boundReference(sessionId, referenceId)),
+      { ...input, referenceId },
+      "agent",
+      sessionId,
+    ),
   );
 
 /** Records why a build failed. A build that succeeds ends with `agentPublish` instead. */

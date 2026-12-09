@@ -16,6 +16,10 @@ export default defineTool({
       .regex(/\.mp4$/u)
       .describe("Sandbox path of the .mp4, absolute or relative to the workspace"),
   }),
+  label: {
+    start: (input) => `Upload ${input.path.split("/").at(-1) ?? input.path}`,
+    complete: (input) => `Uploaded ${input.path.split("/").at(-1) ?? input.path}`,
+  },
   async execute(input, ctx) {
     const token = process.env.GITHUB_ISSUES_TOKEN;
 
