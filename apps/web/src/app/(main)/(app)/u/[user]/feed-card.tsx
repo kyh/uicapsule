@@ -8,6 +8,7 @@ import { referenceSlug } from "@repo/contract/reference/reference-schema";
 import { Badge } from "@repo/ui/components/badge";
 
 import { MediaReveal } from "#/components/media-reveal.tsx";
+import { BuildingDot } from "#/components/building-dot.tsx";
 
 import { PREVIEW_RATIO, mediaRatio } from "./feed.ts";
 
@@ -19,6 +20,7 @@ const Card = ({
   media,
   menu,
   name,
+  status,
 }: {
   badge: ReactNode;
   children?: ReactNode;
@@ -27,6 +29,7 @@ const Card = ({
   media?: ReactNode;
   menu?: ReactNode;
   name: string;
+  status?: ReactNode;
 }) => (
   <article
     id={id}
@@ -34,13 +37,14 @@ const Card = ({
   >
     {media}
     <div className="flex min-h-6 items-center gap-2 font-mono text-xs">
-      <h2 className="min-w-0 flex-1 truncate">
+      <h2 className="flex min-w-0 flex-1 items-center gap-2">
         <Link
           {...link}
-          className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
+          className="truncate after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
         >
           {name}
         </Link>
+        {status}
       </h2>
       {badge}
       {menu}
@@ -130,6 +134,7 @@ export const ReferenceCard = ({
     media={<ReferenceMedia reference={reference} />}
     menu={menu}
     name={reference.name}
+    status={reference.build?.status === "building" ? <BuildingDot build={reference.build} /> : null}
   >
     {reference.files.length === 0 ? <Note>{reference.description}</Note> : null}
     {children}

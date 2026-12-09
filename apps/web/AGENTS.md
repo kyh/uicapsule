@@ -17,7 +17,7 @@ The Next.js app, the request builder agent it serves, and the machine-readable s
 | `/u/<user>[/<slug>]`      | a profile (its owner's references too); a published content component |
 | `/ui/ref_<id>`            | one of your references, in the same workspace, with Build this        |
 | `/contact`, `/privacy`    | prose pages (trust anchors)                                           |
-| `/terms`                  | prose page (trust anchor) — the Terms of Use                          |
+| `/terms`                  | prose page (trust anchor) — the terms                                 |
 | `/llms.txt`               | llmstxt.org index — overview + full component catalog                 |
 | `/sitemap.xml`            | every indexable URL, with `lastmod`                                   |
 | `/index.md`, `/<path>.md` | the Markdown representation of any page                               |
@@ -229,7 +229,10 @@ Content is filesystem-driven; the web app never depends on content packages by n
   mismatches. Drag a panel past half its minimum to collapse it. Open/close animates the grid
   track (300ms, `cubic-bezier(0.23,1,0.32,1)`) while content keeps its `--*-size` width, and
   `data-dragging` turns transitions off so a drag tracks the pointer 1:1. Copy buttons are
-  `@repo/ui` `CopyButton` (which `CodeBlockCopyButton` wraps), so the icon swap stays the same everywhere.
+  `@repo/ui` `CopyButton` (which `CodeBlockCopyButton` wraps), so the icon swap stays the same everywhere;
+  a field that copies on a click anywhere (the install box) builds on its `useCopyToClipboard` and
+  `CopyStateIcon`. The install box remembers its tab in a cookie, which the page reads unawaited (`readInstallTab`) so only the box is a dynamic hole in the prerendered shell (`install-tab-store.tsx`), and its
+  Prompt tab shows the whole prompt it copies (`componentAgentPrompt`).
 - Content packages exist as workspace packages only so pnpm installs their deps in
   isolation and the registry can report per-component dependencies.
 
@@ -303,10 +306,10 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   steps that exist in the product: change the product screen, change its scene.
   Never edit the copy in only one of the two. Copy carries `**bold**`, `` `code` `` and
   `[label](href)` inline markup, read by the one tokenizer in `inline-markup.ts`.
-- **The Privacy Policy and Terms of Use follow General Legal's templates**, adapted so every
-  sentence is true of this code. A change to what the site collects, stores, logs, or sends
-  to a third party (a new analytics event, processor, cookie or form field) changes
-  `privacyPage` in the same commit.
+- **The privacy and terms pages are plain language, modeled on marked.dev/privacy and /terms**
+  (short titled sections, no legalese), and every sentence is true of this code. A change to what
+  the site collects, stores, logs, or sends to a third party (a new analytics event, processor,
+  cookie or form field) changes `privacyPage` in the same commit, and bumps `LEGAL_DATE`.
 - **Markdown content negotiation** (acceptmarkdown.com): `src/proxy.ts` parses `Accept` and
   rewrites Markdown-preferring requests to `/api/markdown/*`. `/<path>.md` (and `/index.md`
   for the home page) serves the same thing without an `Accept` header. The proxy's matcher
@@ -430,3 +433,11 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
 - The preview dev server imports `scripts/build-previews.ts` and `scripts/preview-bundle.ts`
   once at startup, so an edit to either (the generated entry and HMR footer included) reaches dev frames only
   after restarting `pnpm dev:web`. HMR covers `src/lib` and content, not those two.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

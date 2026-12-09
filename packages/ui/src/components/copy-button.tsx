@@ -8,24 +8,15 @@ import { cn } from "cn";
 
 import { Button } from "./button.tsx";
 
-export type CopyButtonProps = Omit<ComponentProps<typeof Button>, "value"> & {
+interface CopyOptions {
   value: string | undefined;
-  label?: string;
   onCopy?: () => void;
   onError?: (error: Error) => void;
   timeout?: number;
-};
+}
 
-export const CopyButton = ({
-  value,
-  label = "Copy",
-  onCopy,
-  onError,
-  timeout = 2000,
-  children,
-  className,
-  ...props
-}: CopyButtonProps) => {
+/** Copies `value` on `copy()`; `isCopied` stays true for `timeout` ms after a copy. */
+export const useCopyToClipboard = ({ value, onCopy, onError, timeout = 2000 }: CopyOptions) => {
   const [isCopied, setIsCopied] = useState(false);
   const resetTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -38,7 +29,7 @@ export const CopyButton = ({
     [],
   );
 
-  const copyToClipboard = async () => {
+  const copy = async () => {
     if (!("clipboard" in navigator) || value === undefined) {
       return;
     }
@@ -60,35 +51,56 @@ export const CopyButton = ({
     }
   };
 
+  return { copy, isCopied };
+};
+
+/** The copy glyph, which blurs into a check while `copied`. */
+export const CopyStateIcon = ({ copied, className }: { copied: boolean; className?: string }) => (
+  <span className={cn("text-muted-foreground relative inline-block size-3.5", className)}>
+    <CopyIcon
+      size={14}
+      className={cn(
+        "absolute inset-0 transition-all duration-300 ease-out",
+        copied ? "scale-25 opacity-0 blur-[4px]" : "blur-0 scale-100 opacity-100",
+      )}
+    />
+    <CheckIcon
+      size={14}
+      className={cn(
+        "absolute inset-0 transition-all duration-300 ease-out",
+        copied ? "blur-0 scale-100 opacity-100" : "scale-25 opacity-0 blur-[4px]",
+      )}
+    />
+  </span>
+);
+
+export type CopyButtonProps = Omit<ComponentProps<typeof Button>, "value"> &
+  CopyOptions & { label?: string };
+
+export const CopyButton = ({
+  value,
+  label = "Copy",
+  onCopy,
+  onError,
+  timeout,
+  children,
+  className,
+  ...props
+}: CopyButtonProps) => {
+  const { copy, isCopied } = useCopyToClipboard({ onCopy, onError, timeout, value });
+
   return (
     <Button
       className={cn("shrink-0", className)}
       onClick={() => {
-        void copyToClipboard();
+        void copy();
       }}
       size="icon"
       variant="ghost"
       aria-label={isCopied ? "Copied" : label}
       {...props}
     >
-      {children ?? (
-        <span className="text-muted-foreground relative inline-block size-3.5">
-          <CopyIcon
-            size={14}
-            className={cn(
-              "absolute inset-0 transition-all duration-300 ease-out",
-              isCopied ? "scale-25 opacity-0 blur-[4px]" : "blur-0 scale-100 opacity-100",
-            )}
-          />
-          <CheckIcon
-            size={14}
-            className={cn(
-              "absolute inset-0 transition-all duration-300 ease-out",
-              isCopied ? "blur-0 scale-100 opacity-100" : "scale-25 opacity-0 blur-[4px]",
-            )}
-          />
-        </span>
-      )}
+      {children ?? <CopyStateIcon copied={isCopied} />}
     </Button>
   );
 };
