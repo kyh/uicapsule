@@ -13,6 +13,7 @@ const STORAGE_KEY = "uicapsule:install-tab";
 const DEFAULT_TAB: InstallTab = "install";
 
 const listeners = new Set<() => void>();
+let current: InstallTab | null = null;
 
 const readTab = () => {
   try {
@@ -32,8 +33,15 @@ const notify = () => {
 
 const onStorage = (event: StorageEvent) => {
   if (event.key === STORAGE_KEY) {
+    current = readTab();
     notify();
   }
+};
+
+const getSnapshot = () => {
+  current ??= readTab();
+
+  return current;
 };
 
 const subscribe = (listener: () => void) => {
@@ -54,16 +62,22 @@ const subscribe = (listener: () => void) => {
 
 const getServerSnapshot = () => DEFAULT_TAB;
 
-const setInstallTab = (value: InstallTab) => {
+const writeTab = (tab: InstallTab) => {
   try {
-    localStorage.setItem(STORAGE_KEY, value);
-  } catch {
-    return;
-  }
+    localStorage.setItem(STORAGE_KEY, tab);
 
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const setInstallTab = (value: InstallTab) => {
+  current = value;
+  writeTab(value);
   notify();
 };
 
 /** The install box's tab, remembered across components, reloads and browser tabs. */
 export const useInstallTab = () =>
-  [useSyncExternalStore(subscribe, readTab, getServerSnapshot), setInstallTab] as const;
+  [useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot), setInstallTab] as const;
