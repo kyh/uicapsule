@@ -259,26 +259,36 @@ const LiteralCookie = ({
           )}
           {variant === "none" && (
             <>
-              <Shadow id={id("plate-shadow")} cy={96} rx={44} ry={5} />
-              <ellipse cx={60} cy={88} rx={46} ry={13} fill="#D9D9D4" />
-              <ellipse cx={60} cy={85} rx={46} ry={13} fill="#FAFAF8" stroke="#E2E2DD" />
+              <Shadow id={id("plate-shadow")} cy={95} rx={36} ry={4.5} />
+              <ellipse cx={60} cy={88} rx={38} ry={11} fill="#C9C9C3" />
               <ellipse
                 cx={60}
                 cy={85}
-                rx={32}
-                ry={8}
+                rx={38}
+                ry={11}
+                fill="#FAFAF8"
+                stroke="#CFCFCA"
+                strokeWidth={1.2}
+              />
+              <ellipse
+                cx={60}
+                cy={85}
+                rx={26}
+                ry={7}
                 fill="none"
-                stroke="#E6E6E1"
+                stroke="#DEDED9"
                 strokeWidth={1.2}
               />
               {CRUMBS.map(([dx, dy, r]) => (
-                <circle
-                  key={`${dx}-${dy}`}
-                  cx={60 + dx * 2.2}
-                  cy={80 + dy * 0.8}
-                  r={r * 1.4}
-                  fill="#D6A964"
-                />
+                <g key={`${dx}-${dy}`}>
+                  <circle cx={60 + dx * 2} cy={81 + dy * 0.7} r={r * 1.9} fill="#C98E48" />
+                  <circle
+                    cx={60 + dx * 2 - r * 0.4}
+                    cy={81 + dy * 0.7 - r * 0.4}
+                    r={r * 0.7}
+                    fill="#E8BE80"
+                  />
+                </g>
               ))}
             </>
           )}

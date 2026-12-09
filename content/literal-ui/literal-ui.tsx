@@ -30,7 +30,7 @@ type Theme = "light" | "dark";
 const TOUR = {
   button: [
     [500, '[data-tour="button-primary"]'],
-    [1500, '[data-tour="button-secondary"]'],
+    [1700, '[data-tour="button-ghost"]'],
   ],
   container: [
     [500, '[data-tour="container-sm"]'],
@@ -43,36 +43,41 @@ const TOUR = {
   ],
   menu: [
     [400, '[data-tour="menu-kebab"]'],
-    [1300, '[data-slot="literal-menu-item"][data-label="Duplicate"]'],
-    [2100, '[data-tour="menu-hamburger"]'],
-    [3100, '[data-slot="literal-menu-item"][data-label="Mains"]'],
+    [1200, '[data-slot="literal-menu-item"][data-label="Duplicate"]'],
+    [1800, '[data-tour="menu-meatballs"]'],
+    [2600, '[data-slot="literal-menu-item"][data-label="Print tickets"]'],
+    [3200, '[data-tour="menu-hamburger"]'],
+    [4100, '[data-slot="literal-menu-item"][data-label="Desserts"]'],
   ],
   spinner: [
-    [500, '[data-tour="spinner-web"]'],
-    [1100, '[data-tour="spinner-docs"]'],
-    [1700, '[data-tour="spinner-web"]'],
+    [300, '[data-tour="spinner-api"]'],
+    [700, '[data-tour="spinner-api"]'],
+    [1100, '[data-tour="spinner-api"]'],
+    [1500, '[data-tour="spinner-web"]'],
   ],
   switch: [
     [500, '[data-tour="switch-lights"]'],
-    [1600, '[data-tour="switch-porch"]'],
-    [2700, '[data-tour="switch-lights"]'],
+    [1500, '[data-tour="switch-porch"]'],
+    [2500, '[data-tour="switch-lights"]'],
   ],
   toast: [
     [400, '[data-tour="toast-default"]'],
-    [1100, '[data-tour="toast-success"]'],
-    [1800, '[data-tour="toast-error"]'],
+    [1000, '[data-tour="toast-success"]'],
+    [1600, '[data-tour="toast-error"]'],
   ],
 } satisfies Record<Pun, readonly (readonly [number, string])[]>;
 
 const DWELL = {
-  button: 3400,
-  container: 3300,
-  cookie: 3700,
-  menu: 4300,
-  spinner: 4000,
-  switch: 3800,
-  toast: 3600,
+  button: 3000,
+  container: 3000,
+  cookie: 3500,
+  menu: 5200,
+  spinner: 4200,
+  switch: 3500,
+  toast: 3000,
 } satisfies Record<Pun, number>;
+
+const WIDE = 704;
 
 const IDLE_AFTER_TOUCH = 6000;
 
@@ -105,7 +110,9 @@ const LiteralUi = ({
   const [lights, setLights] = useState(theme === "light");
   const [shownTheme, setShownTheme] = useState(theme);
   const [portal, setPortal] = useState<HTMLElement | null>(null);
+  const [wide, setWide] = useState(true);
   const rootRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const touchedAt = useRef(Number.NEGATIVE_INFINITY);
   const keyboarding = useRef(false);
 
@@ -118,6 +125,36 @@ const LiteralUi = ({
     setShownTheme(theme);
     setLights(theme === "light");
   }
+
+  useEffect(() => {
+    const root = rootRef.current;
+
+    const observer = new ResizeObserver(([entry]) => {
+      setWide((entry?.contentRect.width ?? WIDE) >= WIDE);
+    });
+
+    if (root !== null) {
+      observer.observe(root);
+    }
+
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    const list = listRef.current;
+    const tab = list?.querySelector(`[data-value="${current}"]`);
+
+    if (wide || list === null || !(tab instanceof HTMLElement)) {
+      return;
+    }
+
+    list.scrollTo({
+      behavior: "smooth",
+      left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2,
+    });
+  }, [current, wide]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -163,6 +200,14 @@ const LiteralUi = ({
       return !parked && performance.now() - touchedAt.current > IDLE_AFTER_TOUCH;
     };
 
+    const settle = () => {
+      const focused = document.activeElement;
+
+      if (idle() && focused instanceof HTMLElement && rootRef.current?.contains(focused) === true) {
+        focused.blur();
+      }
+    };
+
     for (const [at, selector] of tour ? TOUR[current] : []) {
       timers.push(
         setTimeout(() => {
@@ -170,6 +215,7 @@ const LiteralUi = ({
 
           if (target instanceof HTMLElement) {
             target.click();
+            timers.push(setTimeout(settle, 220), setTimeout(settle, 520));
           }
         }, at),
       );
@@ -206,15 +252,15 @@ const LiteralUi = ({
         <PortalContext value={portal}>
           <Tabs.Root
             value={current}
-            orientation="vertical"
+            orientation={wide ? "vertical" : "horizontal"}
             onValueChange={(value) => {
               if (isPun(value)) {
                 setCurrent(value);
               }
             }}
-            className="flex flex-1 flex-col @3xl/literal:grid @3xl/literal:grid-cols-[13rem_minmax(0,1fr)] @3xl/literal:grid-rows-[auto_1fr]"
+            className="flex flex-1 flex-col @[44rem]/literal:grid @[44rem]/literal:grid-cols-[13rem_minmax(0,1fr)] @[44rem]/literal:grid-rows-[auto_1fr]"
           >
-            <header className="flex h-13 items-center gap-2.5 border-b border-[var(--literal-line)] px-4 @3xl/literal:col-span-2 @3xl/literal:px-5">
+            <header className="flex h-13 items-center gap-2.5 border-b border-[var(--literal-line)] px-4 @[44rem]/literal:col-span-2 @[44rem]/literal:px-5">
               <Mark />
               <span className={cn(MONO, "text-sm font-semibold tracking-tight")}>literal/ui</span>
               <span className="rounded-full border border-[var(--literal-line)] px-2 py-0.5 text-[11px] text-[var(--literal-muted)]">
@@ -226,17 +272,21 @@ const LiteralUi = ({
             </header>
             <nav
               aria-label="Components"
-              className="border-b border-[var(--literal-line)] @3xl/literal:border-r @3xl/literal:border-b-0"
+              className="border-b border-[var(--literal-line)] @[44rem]/literal:border-r @[44rem]/literal:border-b-0"
             >
-              <p className="hidden px-5 pt-6 pb-2 text-[11px] font-medium tracking-wider text-[var(--literal-muted)] uppercase @3xl/literal:block">
+              <p className="hidden px-5 pt-6 pb-2 text-[11px] font-medium tracking-wider text-[var(--literal-muted)] uppercase @[44rem]/literal:block">
                 Components
               </p>
-              <Tabs.List className="relative flex gap-1 overflow-x-auto px-3 py-2 [scrollbar-width:none] @3xl/literal:flex-col @3xl/literal:overflow-visible @3xl/literal:py-0">
+              <Tabs.List
+                ref={listRef}
+                className="relative flex gap-1 overflow-x-auto px-3 py-2 [scrollbar-width:none] [mask-image:linear-gradient(to_right,transparent,#000_0.75rem,#000_calc(100%-2rem),transparent)] @[44rem]/literal:[mask-image:none] @[44rem]/literal:flex-col @[44rem]/literal:overflow-visible @[44rem]/literal:py-0"
+              >
                 <Tabs.Indicator className="absolute top-0 left-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top) rounded-lg bg-[var(--literal-ink)]/[0.07] transition-[translate,width,height] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none" />
                 {PUNS.map((item) => (
                   <Tabs.Tab
                     key={item}
                     value={item}
+                    data-value={item}
                     className="relative shrink-0 rounded-lg px-3 py-1.5 text-left text-sm text-[var(--literal-muted)] outline-hidden transition-colors select-none hover:text-[var(--literal-ink)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-[var(--literal-focus)] data-active:font-medium data-active:text-[var(--literal-ink)]"
                   >
                     {TITLES[item]}
@@ -249,7 +299,7 @@ const LiteralUi = ({
                 <Tabs.Panel
                   key={item}
                   value={item}
-                  className="mx-auto w-full max-w-[54rem] px-4 pt-6 pb-24 outline-hidden @3xl/literal:px-10 @3xl/literal:pt-9"
+                  className="mx-auto w-full max-w-[54rem] px-4 pt-6 pb-24 outline-hidden @[44rem]/literal:px-10 @[44rem]/literal:pt-9"
                 >
                   <PunPage pun={item} lights={lights} onLightsChange={setLights} />
                 </Tabs.Panel>
@@ -258,7 +308,12 @@ const LiteralUi = ({
           </Tabs.Root>
         </PortalContext>
         <div ref={setPortal} data-slot="literal-ui-portal" className="contents" />
-        {portal !== null && <LiteralToaster container={portal} />}
+        {portal !== null && (
+          <LiteralToaster
+            container={portal}
+            className="@[44rem]/literal:right-6 @[44rem]/literal:bottom-6 @[44rem]/literal:left-auto @[44rem]/literal:translate-x-0"
+          />
+        )}
       </LiteralToastProvider>
     </div>
   );

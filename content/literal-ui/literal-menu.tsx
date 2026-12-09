@@ -232,16 +232,16 @@ const Meatballs = ({ open }: { open: boolean }) => {
           <stop offset="1" stopColor="#6C3A25" />
         </radialGradient>
       </defs>
-      <ellipse cx={60} cy={82} rx={56} ry={11} fill="#D9D9D4" />
-      <ellipse cx={60} cy={79} rx={56} ry={11} fill="#FAFAF8" stroke="#E2E2DD" strokeWidth={1} />
-      <ellipse cx={60} cy={79} rx={40} ry={7} fill="none" stroke="#E6E6E1" strokeWidth={1.2} />
+      <ellipse cx={60} cy={82} rx={55} ry={11} fill="#C9C9C3" />
+      <ellipse cx={60} cy={79} rx={55} ry={11} fill="#FAFAF8" stroke="#CFCFCA" strokeWidth={1.2} />
+      <ellipse cx={60} cy={79} rx={39} ry={7} fill="none" stroke="#DEDED9" strokeWidth={1.2} />
       <Spread
         axis="x"
         open={open}
         layers={[
-          { dy: -15, node: <Meatball cx={25} fill={fill} /> },
+          { dy: -7, node: <Meatball cx={25} fill={fill} />, turn: -8 },
           { dy: 0, node: <Meatball cx={60} fill={fill} /> },
-          { dy: 15, node: <Meatball cx={95} fill={fill} /> },
+          { dy: 7, node: <Meatball cx={95} fill={fill} />, turn: 8 },
         ]}
       />
     </>
@@ -261,6 +261,7 @@ const ITEM =
 
 interface LiteralMenuItem {
   label: string;
+  current?: boolean;
   tone?: "danger";
   onSelect?: () => void;
 }
@@ -356,9 +357,11 @@ const LiteralMenu = ({
                     data-slot="literal-menu-item"
                     data-label={item.label}
                     data-tone={item.tone}
+                    data-current={item.current === true ? "" : undefined}
+                    aria-current={item.current === true ? "page" : undefined}
                     className={cn(
                       ITEM,
-                      "py-2 text-[15px] hover:bg-[var(--literal-ink,#18181b)]/[0.07] focus-visible:bg-[var(--literal-ink,#18181b)]/[0.07]",
+                      "py-2 text-[15px] data-current:bg-[var(--literal-ink,#18181b)]/[0.07] data-current:font-medium hover:bg-[var(--literal-ink,#18181b)]/[0.07] focus-visible:bg-[var(--literal-ink,#18181b)]/[0.07]",
                     )}
                     onClick={() => {
                       item.onSelect?.();
