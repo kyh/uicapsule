@@ -14,7 +14,7 @@ import { LiteralContainer } from "./literal-container";
 import type { ContainerSize } from "./literal-container";
 import { LiteralCookie } from "./literal-cookie";
 import type { CookieVariant } from "./literal-cookie";
-import { MONO } from "./literal-core";
+import { MONO, blob } from "./literal-core";
 import { LiteralMenu } from "./literal-menu";
 import type { LiteralMenuItem } from "./literal-menu";
 import { LiteralSpinner } from "./literal-spinner";
@@ -56,11 +56,11 @@ const DOCS = {
   },
   menu: {
     base: "Drawer · Menu",
-    lede: "The hamburger opens a sidebar. Kebab and meatballs open a popover.",
+    lede: "The hamburger slides out a sidebar drawer. Kebab and meatballs hand you the menu.",
   },
   spinner: {
     base: "Button · Progress",
-    lede: "Spins while work runs and coasts to a stop when it's done. Flick one to hurry it along.",
+    lede: "Spins while work runs and coasts to a stop when it's done. Progress comes by the chocolate bar.",
   },
   switch: {
     base: "Switch",
@@ -269,7 +269,8 @@ const ButtonExample = () => {
         <p className="font-semibold">Publish 3 changes?</p>
         <span
           data-status={status}
-          className="shrink-0 rounded-full border border-[var(--literal-line)] px-2 py-0.5 text-xs text-[var(--literal-muted)] data-[status=published]:border-transparent data-[status=published]:bg-[#3159F6] data-[status=published]:text-white"
+          data-slot="literal-status-label"
+          className="relative shrink-0 rotate-2 rounded-[2px] bg-[#F3ECDD] bg-[repeating-linear-gradient(0deg,rgb(0_0_0/0.035)_0_1px,transparent_1px_3px)] px-3 py-1 text-[11px] font-bold tracking-[0.14em] text-[#5B4636] uppercase shadow-[0_1px_2px_rgb(0_0_0/0.18)] outline-[1.5px] outline-offset-[-4px] outline-[#5B4636]/45 outline-dashed transition-colors duration-300 data-[status=draft]:bg-[#E9E4F7] data-[status=draft]:text-[#4A3C86] data-[status=draft]:outline-[#4A3C86]/45 data-[status=published]:bg-[#3159F6] data-[status=published]:text-white data-[status=published]:outline-white/60"
         >
           {STATUS[status]}
         </span>
@@ -377,7 +378,7 @@ const MenuExample = () => {
         <LiteralMenu
           data-tour="menu-meatballs"
           variant="meatballs"
-          title="More"
+          title="Service"
           container={container}
           className="mr-1 ml-auto size-16"
           items={[
@@ -501,50 +502,62 @@ const CookieExample = () => {
           <motion.section
             aria-label="Cookie consent"
             data-slot="literal-cookie-banner"
-            className="absolute inset-x-3 bottom-3 flex flex-col gap-4 rounded-xl border border-[var(--literal-line)] bg-[var(--literal-surface)] p-4 shadow-[0_12px_32px_rgb(0_0_0/0.14)] @md:flex-row @md:items-center"
-            initial={reduce ? { opacity: 0 } : { y: "115%" }}
-            animate={reduce ? { opacity: 1 } : { y: 0 }}
-            exit={reduce ? { opacity: 0 } : { y: "115%" }}
-            transition={{ duration: 0.42, ease: [0.32, 0.72, 0, 1] }}
+            className="absolute inset-x-1.5 bottom-3 drop-shadow-[0_10px_16px_rgb(0_0_0/0.22)]"
+            initial={reduce ? { opacity: 0 } : { rotate: -3, y: "125%" }}
+            animate={reduce ? { opacity: 1 } : { rotate: 0, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { rotate: 3, y: "125%" }}
+            transition={{ duration: 0.5, ease: [0.32, 0.72, 0, 1] }}
           >
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold">We baked some cookies</p>
-              <p className="mt-0.5 text-xs text-[var(--literal-muted)]">
-                Pick a portion. You can change it later.
-              </p>
-            </div>
-            <div className="flex items-start justify-center gap-[clamp(0.75rem,3cqw,1.25rem)]">
-              {COOKIE_VARIANTS.map((variant) => (
-                <div key={variant} className="flex flex-col items-center gap-1">
-                  <LiteralCookie
-                    data-tour={`cookie-${variant}`}
-                    variant={variant}
-                    aria-label={CONSENT[variant].label}
-                    className="size-16"
-                    onClick={(event) => {
-                      if (deciding.current) {
-                        event.preventDefault();
+            <div
+              aria-hidden
+              className="absolute inset-x-0 top-2 bottom-2 bg-[#A8322A] [clip-path:polygon(0_0,100%_0,calc(100%-18px)_50%,100%_100%,0_100%,18px_50%)]"
+            />
+            <div className="relative mx-5 flex flex-col gap-3 bg-[#FFF3DC] px-5 py-3.5 text-[#3B2416] shadow-[inset_0_5px_0_#D2483A,inset_0_-5px_0_#D2483A] @md:flex-row @md:items-center @md:gap-4">
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-x-1.5 top-2 bottom-2 border-y border-dashed border-[#D2483A]/50"
+              />
+              <div className="min-w-0 flex-1 text-center @md:text-left">
+                <p className="font-[family-name:'Iowan_Old_Style','Palatino_Linotype',Palatino,Georgia,serif] text-base font-bold tracking-wide">
+                  We baked some cookies
+                </p>
+                <p className="mt-0.5 text-xs text-[#3B2416]/70">
+                  Pick a portion. You can change it later.
+                </p>
+              </div>
+              <div className="flex items-start justify-center gap-[clamp(0.75rem,3cqw,1.25rem)]">
+                {COOKIE_VARIANTS.map((variant) => (
+                  <div key={variant} className="flex flex-col items-center gap-1">
+                    <LiteralCookie
+                      data-tour={`cookie-${variant}`}
+                      variant={variant}
+                      aria-label={CONSENT[variant].label}
+                      className="size-16"
+                      onClick={(event) => {
+                        if (deciding.current) {
+                          event.preventDefault();
 
-                        return;
-                      }
+                          return;
+                        }
 
-                      const cookie = event.currentTarget;
+                        const cookie = event.currentTarget;
 
-                      deciding.current = true;
-                      setChoice(variant);
-                      later(() => {
-                        hadFocus.current = cookie.contains(document.activeElement);
-                        deciding.current = false;
-                        setOpen(false);
-                        toast(CONSENT[variant].toast);
-                      }, 520);
-                    }}
-                  />
-                  <span aria-hidden className="text-xs font-medium whitespace-nowrap">
-                    {CONSENT[variant].label}
-                  </span>
-                </div>
-              ))}
+                        deciding.current = true;
+                        setChoice(variant);
+                        later(() => {
+                          hadFocus.current = cookie.contains(document.activeElement);
+                          deciding.current = false;
+                          setOpen(false);
+                          toast(CONSENT[variant].toast);
+                        }, 520);
+                      }}
+                    />
+                    <span aria-hidden className="text-xs font-medium whitespace-nowrap">
+                      {CONSENT[variant].label}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           </motion.section>
         )}
@@ -739,11 +752,14 @@ const SpinnerExample = () => {
                     {done ? "Live" : `Building ${value}%`}
                   </span>
                 </div>
-                <Progress.Track className="h-1.5 overflow-hidden rounded-full bg-[var(--literal-ink)]/[0.08]">
+                <Progress.Track
+                  data-slot="literal-chocolate-bar"
+                  className="relative h-3.5 overflow-hidden rounded-[3px] bg-[var(--literal-ink)]/[0.07] shadow-[inset_0_1px_2px_rgb(0_0_0/0.12)] after:pointer-events-none after:absolute after:inset-0 after:bg-[repeating-linear-gradient(90deg,transparent_0_calc(12.5%-2px),rgb(0_0_0/0.22)_calc(12.5%-2px)_calc(12.5%-1px),rgb(255_255_255/0.14)_calc(12.5%-1px)_12.5%)] after:content-['']"
+                >
                   <Progress.Indicator
                     className={cn(
-                      "block h-full rounded-full transition-[width,background-color] duration-150 ease-linear",
-                      done ? "bg-[#2f9e6b]" : "bg-[var(--literal-ink)]",
+                      "block h-full bg-[linear-gradient(180deg,#9A6240,#6B3B22_55%,#552C18)] shadow-[inset_0_1px_0_rgb(255_255_255/0.25)] transition-[width] duration-150 ease-linear",
+                      done && "bg-[linear-gradient(180deg,#A86C47,#7A4529_55%,#5E331D)]",
                     )}
                   />
                 </Progress.Track>
@@ -865,6 +881,37 @@ const Example = ({ pun, lights, onLightsChange }: PunPageProps) => {
   return <ContainerExample />;
 };
 
+const CRUMBS = [
+  { d: blob(4.5, 7, [2.6, 2, 2.8, 2.2, 2.4], 0.3), fill: "#DCAB68" },
+  { d: blob(11.5, 4.5, [1.8, 1.4, 1.9, 1.5], 0.9), fill: "#EDC88C" },
+  { d: blob(17.5, 7.5, [1.3, 1.1, 1.4, 1.2], 0.2), fill: "#C99858" },
+] as const;
+
+const Crumbs = () => (
+  <svg viewBox="0 0 22 11" className="block h-[13px] w-[26px]">
+    {CRUMBS.map((crumb) => (
+      <path key={crumb.d} d={crumb.d} fill={crumb.fill} />
+    ))}
+  </svg>
+);
+
+const NameTag = ({ children }: { children: string }) => (
+  <span
+    data-slot="literal-name-tag"
+    className="ml-auto inline-flex shrink-0 -rotate-2 flex-col overflow-hidden rounded-md bg-white text-center shadow-[0_1px_3px_rgb(0_0_0/0.16)] ring-1 ring-black/5"
+  >
+    <span className="bg-[#D93A2B] px-3 pt-0.5 text-[9px] leading-tight font-bold tracking-[0.18em] text-white uppercase">
+      Hello
+      <span className="block text-[7px] font-medium tracking-[0.08em] normal-case">
+        I’m built on
+      </span>
+    </span>
+    <span className="px-3 py-1 font-[family-name:'Marker_Felt','Segoe_Print','Bradley_Hand','Comic_Sans_MS',cursive] text-[13px] leading-none whitespace-nowrap text-[#1d1d1f]">
+      {children}
+    </span>
+  </span>
+);
+
 const PunPage = (props: PunPageProps) => {
   const { pun } = props;
   const reduce = useReducedMotion() === true;
@@ -878,14 +925,20 @@ const PunPage = (props: PunPageProps) => {
       transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
     >
       <header className="flex flex-col gap-2">
-        <p className="flex items-center gap-1.5 text-xs text-[var(--literal-muted)]">
-          <span>Components</span>
-          <span aria-hidden>/</span>
-          <span className="text-[var(--literal-ink)]">{TITLES[pun]}</span>
-          <span className="ml-auto rounded-full border border-[var(--literal-line)] px-2 py-0.5 whitespace-nowrap">
-            Base UI {DOCS[pun].base}
-          </span>
-        </p>
+        <div className="flex items-center gap-1.5 text-xs text-[var(--literal-muted)]">
+          <nav aria-label="Breadcrumb" data-slot="literal-breadcrumb">
+            <ol className="flex items-center gap-1.5">
+              <li>Components</li>
+              <li aria-hidden>
+                <Crumbs />
+              </li>
+              <li aria-current="page" className="text-[var(--literal-ink)]">
+                {TITLES[pun]}
+              </li>
+            </ol>
+          </nav>
+          <NameTag>{`Base UI ${DOCS[pun].base}`}</NameTag>
+        </div>
         <h1
           className={cn(MONO, "text-[clamp(1.6rem,4.5cqw,2.25rem)] font-semibold tracking-tight")}
         >

@@ -283,6 +283,6 @@ const LiteralToast = ({ className, variant = "default", onClick, ...props }: Lit
   );
 };
 
-export { LiteralToast, ToastArt };
+export { LiteralToast, TOAST, ToastArt };
 
 export type { LiteralToastProps, ToastArtProps, ToastVariant };
