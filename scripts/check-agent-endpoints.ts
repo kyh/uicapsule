@@ -649,9 +649,9 @@ const checkTrustAnchors = async () => {
 
   const { body: privacyHtml } = await fetchWith("/privacy");
   expect(
-    "/privacy carries an index of in-page anchors",
-    (privacyHtml.match(/\shref="#/gu) ?? []).length >= 14,
-    "fewer than 14 anchors",
+    "/privacy gives each of its sections a linkable heading",
+    (privacyHtml.match(/<h2[^>]*\sid="/gu) ?? []).length >= 11,
+    "fewer than 11 section headings with ids",
   );
 };
 

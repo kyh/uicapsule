@@ -275,7 +275,7 @@ describe("buildProsePageGraph", () => {
     const graph = buildProsePageGraph(privacyPage);
     const page = nodeOf(graph, "WebPage");
     assert.equal(page.url, "https://www.uicapsule.com/privacy");
-    assert.equal(page.name, "Privacy Policy");
+    assert.equal(page.name, "Privacy");
     assert.deepEqual(page.about, { "@id": organizationId });
     assert.deepEqual(typesOf(graph), ["Organization", "WebPage"]);
   });
@@ -283,8 +283,8 @@ describe("buildProsePageGraph", () => {
   test("describes the terms page the same way", () => {
     const page = nodeOf(buildProsePageGraph(termsPage), "WebPage");
     assert.equal(page.url, "https://www.uicapsule.com/terms");
-    assert.equal(page.name, "Terms of Use");
-    assert.equal(page.headline, "Terms of Use");
+    assert.equal(page.name, "Terms");
+    assert.equal(page.headline, "Terms");
     assert.deepEqual(page.isPartOf, { "@id": websiteId });
   });
 });

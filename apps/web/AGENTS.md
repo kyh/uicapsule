@@ -17,7 +17,7 @@ The Next.js app, the request builder agent it serves, and the machine-readable s
 | `/u/<user>[/<slug>]`      | a profile (its owner's references too); a published content component |
 | `/ui/ref_<id>`            | one of your references, in the same workspace, with Build this        |
 | `/contact`, `/privacy`    | prose pages (trust anchors)                                           |
-| `/terms`                  | prose page (trust anchor) — the Terms of Use                          |
+| `/terms`                  | prose page (trust anchor) — the terms                                 |
 | `/llms.txt`               | llmstxt.org index — overview + full component catalog                 |
 | `/sitemap.xml`            | every indexable URL, with `lastmod`                                   |
 | `/index.md`, `/<path>.md` | the Markdown representation of any page                               |
@@ -303,10 +303,10 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   steps that exist in the product: change the product screen, change its scene.
   Never edit the copy in only one of the two. Copy carries `**bold**`, `` `code` `` and
   `[label](href)` inline markup, read by the one tokenizer in `inline-markup.ts`.
-- **The Privacy Policy and Terms of Use follow General Legal's templates**, adapted so every
-  sentence is true of this code. A change to what the site collects, stores, logs, or sends
-  to a third party (a new analytics event, processor, cookie or form field) changes
-  `privacyPage` in the same commit.
+- **The privacy and terms pages are plain language, modeled on marked.dev/privacy and /terms**
+  (short titled sections, no legalese), and every sentence is true of this code. A change to what
+  the site collects, stores, logs, or sends to a third party (a new analytics event, processor,
+  cookie or form field) changes `privacyPage` in the same commit, and bumps `LEGAL_DATE`.
 - **Markdown content negotiation** (acceptmarkdown.com): `src/proxy.ts` parses `Accept` and
   rewrites Markdown-preferring requests to `/api/markdown/*`. `/<path>.md` (and `/index.md`
   for the home page) serves the same thing without an `Accept` header. The proxy's matcher
