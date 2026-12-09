@@ -1,0 +1,127 @@
+/* The footer's mark in the wireframe loader's language: a dot field with a probe crossing it,
+   a dotted outline with solid corners traced from the top centre, and heads running round it. */
+@utility footer-mark {
+  --dot: radial-gradient(circle, currentColor 0.8px, transparent 1.1px);
+  --fade: radial-gradient(ellipse 60% 140% at 50% 100%, #000 35%, transparent);
+
+  color: color-mix(in srgb, var(--foreground) 38%, var(--background));
+
+  & > div {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+@utility footer-mark-field {
+  opacity: 0.55;
+  background: var(--dot) 50% 0 / 15px 15px;
+  mask: var(--fade);
+}
+
+@utility footer-mark-probe {
+  color: var(--foreground);
+  background: var(--dot) 50% 0 / 15px 15px;
+  mask:
+    linear-gradient(90deg, transparent, #000 85%, transparent) no-repeat -60% 0 / 30% 100%,
+    var(--fade);
+  mask-composite: intersect;
+}
+
+@utility footer-mark-drawing {
+  mask-image: conic-gradient(
+    at 50% 100%,
+    #000 calc(90deg * var(--trace)),
+    transparent 0 calc(360deg - 90deg * var(--trace)),
+    #000 0
+  );
+
+  & .footer-mark-outline path {
+    fill: var(--background);
+    stroke: currentColor;
+    stroke-width: 1.6px;
+    stroke-linecap: round;
+    stroke-dasharray: 0 5px;
+  }
+
+  & .footer-mark-heads {
+    visibility: hidden;
+
+    & path {
+      stroke: var(--foreground);
+      stroke-width: 1.6px;
+      stroke-linecap: round;
+      stroke-dasharray: 0 5px;
+    }
+  }
+
+  & .footer-mark-head {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 16;
+    stroke-dasharray: 9 91;
+  }
+
+  & .footer-mark-corners rect {
+    fill: currentColor;
+  }
+
+  & .footer-mark-measures {
+    stroke: currentColor;
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+    font-family: var(--font-mono);
+    font-size: 20px;
+    letter-spacing: 0.06em;
+
+    & * {
+      vector-effect: non-scaling-stroke;
+    }
+
+    & text {
+      fill: color-mix(in srgb, var(--foreground) 70%, var(--background));
+      stroke: none;
+    }
+
+    & .footer-mark-witness {
+      opacity: 0.5;
+    }
+  }
+}
+
+@keyframes footer-mark-heads {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes footer-mark-probe {
+  to {
+    mask-position:
+      160% 0,
+      0 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .footer-mark[data-seen="false"] .footer-mark-drawing {
+    --trace: 0;
+  }
+
+  .footer-mark[data-seen="true"] {
+    & .footer-mark-drawing {
+      animation: wireframe-trace 1800ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    & .footer-mark-probe {
+      animation: footer-mark-probe 3200ms ease-in-out infinite;
+    }
+
+    & .footer-mark-heads {
+      visibility: visible;
+    }
+
+    & .footer-mark-head {
+      animation: footer-mark-heads 6s linear infinite;
+    }
+  }
+}
