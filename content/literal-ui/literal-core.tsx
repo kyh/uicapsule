@@ -7,6 +7,9 @@ import { useId, useState } from "react";
 export const OBJECT =
   "relative inline-grid size-28 shrink-0 cursor-pointer touch-manipulation place-items-center rounded-[28%] outline-hidden transition-transform duration-200 ease-out select-none [-webkit-tap-highlight-color:transparent] hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-solid focus-visible:outline-[var(--literal-focus,#71717a)] data-disabled:cursor-not-allowed data-disabled:hover:translate-y-0";
 
+export const POPUP =
+  "origin-[var(--transform-origin)] rounded-xl border border-[var(--literal-line,rgb(24_24_27/0.1))] bg-[var(--literal-surface,#fff)] text-[var(--literal-ink,#18181b)] shadow-[0_12px_32px_rgb(0_0_0/0.14),0_1px_2px_rgb(0_0_0/0.06)] outline-hidden transition-[scale,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-opacity";
+
 export const MONO =
   "font-[family-name:ui-monospace,'SF_Mono','JetBrains_Mono',Menlo,Consolas,monospace]";
 

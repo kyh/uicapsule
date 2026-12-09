@@ -1,21 +1,12 @@
 "use client";
 
 import { LiteralUi } from "./literal-ui";
-import type { Pun } from "./literal-ui";
+import type { Pun } from "./literal-pages";
 
 export const controls = {
-  view: {
-    default: "stage",
-    label: "View",
-    options: [
-      { label: "Stage", value: "stage" },
-      { label: "Grid", value: "grid" },
-    ],
-    type: "select",
-  },
-  pun: {
+  page: {
     default: "toast",
-    label: "Start at",
+    label: "Page",
     options: [
       { label: "Toast", value: "toast" },
       { label: "Button", value: "button" },
@@ -28,16 +19,6 @@ export const controls = {
     type: "select",
   },
   tour: { default: true, label: "Auto tour", type: "boolean" },
-  interval: { default: 1.8, label: "Seconds per pun", max: 6, min: 1.6, step: 0.1, type: "number" },
-  size: {
-    default: "md",
-    label: "Size",
-    options: [
-      { label: "Medium", value: "md" },
-      { label: "Large", value: "lg" },
-    ],
-    type: "select",
-  },
   theme: {
     default: "light",
     label: "Theme",
@@ -50,31 +31,17 @@ export const controls = {
 } as const;
 
 interface PreviewProps {
-  view: "stage" | "grid";
-  pun: Pun;
+  page: Pun;
   tour: boolean;
-  interval: number;
-  size: "md" | "lg";
   theme: "light" | "dark";
 }
 
 const Preview = ({
-  view = controls.view.default,
-  pun = controls.pun.default,
+  page = controls.page.default,
   tour = controls.tour.default,
-  interval = controls.interval.default,
-  size = controls.size.default,
   theme = controls.theme.default,
 }: Partial<PreviewProps>) => (
-  <LiteralUi
-    className="min-h-dvh"
-    view={view}
-    pun={pun}
-    tour={tour}
-    interval={interval}
-    size={size}
-    theme={theme}
-  />
+  <LiteralUi className="min-h-dvh" page={page} tour={tour} theme={theme} />
 );
 
 export default Preview;

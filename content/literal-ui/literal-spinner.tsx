@@ -1,8 +1,8 @@
 "use client";
 
+import { Button } from "@base-ui/react/button";
 import { cn } from "cn";
 import { useReducedMotion } from "motion/react";
-import type { ComponentProps } from "react";
 import { useLayoutEffect, useRef } from "react";
 
 import { OBJECT, Shadow, mergeRefs, usePress, useSvgIds } from "./literal-core";
@@ -83,10 +83,11 @@ const round = (v: number) => String(Math.round(v * 100) / 100);
 
 interface SpinnerOwnProps {
   speed?: SpinnerSpeed;
+  spinning?: boolean;
 }
 
-type LiteralSpinnerProps = Omit<ComponentProps<"button">, keyof SpinnerOwnProps | "children"> &
-  SpinnerOwnProps;
+type LiteralSpinnerProps = Omit<Button.Props, keyof SpinnerOwnProps | "children" | "className"> &
+  SpinnerOwnProps & { className?: string };
 
 const BLUR_LEVELS = [
   [3, 1.5],
@@ -96,6 +97,7 @@ const BLUR_LEVELS = [
 const LiteralSpinner = ({
   className,
   speed = "normal",
+  spinning = true,
   onClick,
   ...props
 }: LiteralSpinnerProps) => {
@@ -115,7 +117,7 @@ const LiteralSpinner = ({
 
   useLayoutEffect(() => {
     const root = rootRef.current;
-    const base = REVS[speed];
+    const base = spinning ? REVS[speed] : 0;
     let frame = 0;
     let last = performance.now();
     let visible = true;
@@ -169,7 +171,7 @@ const LiteralSpinner = ({
       angle.current = (angle.current + omega.current * 360 * dt) % 360;
       paint();
 
-      if (visible && !reduce) {
+      if (visible && !reduce && (spinning || omega.current > 0.02)) {
         frame = requestAnimationFrame(tick);
       }
     };
@@ -208,13 +210,13 @@ const LiteralSpinner = ({
       cancelAnimationFrame(frame);
       frame = 0;
     };
-  }, [speed, reduce]);
+  }, [speed, spinning, reduce]);
 
   return (
-    <button
-      type="button"
+    <Button
       data-slot="literal-spinner"
       data-speed={speed}
+      data-spinning={spinning ? "" : undefined}
       aria-label={`Fidget spinner, ${speed}`}
       className={cn(OBJECT, className)}
       {...props}
@@ -319,7 +321,7 @@ const LiteralSpinner = ({
           />
         </svg>
       </span>
-    </button>
+    </Button>
   );
 };
 

@@ -1,8 +1,8 @@
 "use client";
 
+import { Button } from "@base-ui/react/button";
 import { cn } from "cn";
 import { motion, useReducedMotion } from "motion/react";
-import type { ComponentProps } from "react";
 import { useRef, useState } from "react";
 
 import { Grain, OBJECT, Shadow, usePress, useSvgIds } from "./literal-core";
@@ -55,6 +55,12 @@ const PORES = [
   [50, 93, 1.7],
 ] as const;
 
+const EMBERS = [
+  [33, 48, 1.3],
+  [94, 66, 1.1],
+  [61, 102, 1.2],
+] as const;
+
 const STEAM = ["M46 9q-3.5-4 0-8t0-8", "M60 6q-3.5-4.5 0-9t0-9", "M74 9q-3.5-4 0-8t0-8"];
 
 const ToastLayer = ({ id, name }: { id: (key: string) => string; name: ToastVariant }) => {
@@ -73,6 +79,19 @@ const ToastLayer = ({ id, name }: { id: (key: string) => string; name: ToastVari
       />
       <path d={CRUMB} fill={`url(#${id(`crumb-${name}`)})`} />
       <Grain id={id(`grain-${name}`)} clipPath={`url(#${id("clip")})`} color={tone.grain} />
+      {name === "error" && (
+        <>
+          <path
+            d={CRUST}
+            fill="none"
+            strokeWidth={1.6}
+            style={{ stroke: "var(--literal-char-rim,#5C4A45)" }}
+          />
+          {EMBERS.map(([cx, cy, r]) => (
+            <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} fill="#FF7A3D" opacity={0.75} />
+          ))}
+        </>
+      )}
       {PORES.map(([cx, cy, r]) => (
         <ellipse
           key={`${cx}-${cy}`}
@@ -88,12 +107,106 @@ const ToastLayer = ({ id, name }: { id: (key: string) => string; name: ToastVari
   );
 };
 
+interface ToastArtProps {
+  variant: ToastVariant;
+  pops?: number;
+  className?: string;
+}
+
+const ToastArt = ({ variant, pops = 0, className }: ToastArtProps) => {
+  const reduce = useReducedMotion() === true;
+  const id = useSvgIds();
+  const tone = TOAST[variant];
+
+  return (
+    <svg viewBox="0 0 120 120" aria-hidden className={cn("size-full overflow-visible", className)}>
+      <defs>
+        <linearGradient id={id(`crust-${variant}`)} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={tone.crust[0]} />
+          <stop offset="1" stopColor={tone.crust[1]} />
+        </linearGradient>
+        <radialGradient id={id(`crumb-${variant}`)} cx="0.5" cy="0.55" r="0.7">
+          <stop offset="0" stopColor={variant === "error" ? tone.crumb[1] : tone.crumb[0]} />
+          <stop offset="1" stopColor={variant === "error" ? tone.crumb[0] : tone.crumb[1]} />
+        </radialGradient>
+        <linearGradient id={id("butter")} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFF8CF" />
+          <stop offset="1" stopColor="#F5D85E" />
+        </linearGradient>
+        <clipPath id={id("clip")}>
+          <path d={CRUMB} />
+        </clipPath>
+        <clipPath id={id("crust-clip")}>
+          <path d={CRUST} />
+        </clipPath>
+      </defs>
+      {variant === "error" && (
+        <motion.g key={pops} initial={false}>
+          {STEAM.map((d, i) => (
+            <motion.path
+              key={d}
+              d={d}
+              fill="none"
+              style={{ stroke: "var(--literal-steam,#A1A1AA)" }}
+              strokeWidth={2.4}
+              strokeLinecap="round"
+              initial={{ opacity: 0, y: 4 }}
+              animate={reduce ? { opacity: 0.8, y: 0 } : { opacity: [0.25, 0.9, 0.25], y: [4, -4] }}
+              transition={
+                reduce
+                  ? { duration: 0.2 }
+                  : { delay: i * 0.35, duration: 2.2, ease: "easeInOut", repeat: Infinity }
+              }
+            />
+          ))}
+        </motion.g>
+      )}
+      <ToastLayer id={id} name={variant} />
+      <path
+        d="M27 30Q34 21 50 19"
+        fill="none"
+        stroke="#fff"
+        strokeWidth={2.2}
+        strokeLinecap="round"
+        opacity={variant === "error" ? 0 : 0.32}
+        className="transition-opacity duration-500"
+      />
+      {variant === "success" && (
+        <motion.g
+          key={pops}
+          initial={reduce || pops === 0 ? false : { opacity: 0, scale: 0.6, y: -18 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ damping: 16, stiffness: 420, type: "spring" }}
+          style={{ transformOrigin: "60px 66px" }}
+        >
+          <path
+            d="M47 57Q60 50 73 56Q82 62 77 75Q71 83 60 81Q46 81 45 71Q42 61 47 57Z"
+            fill="#F6DA70"
+            opacity={0.85}
+          />
+          <rect
+            x={50}
+            y={58}
+            width={20}
+            height={15}
+            rx={4.5}
+            fill={`url(#${id("butter")})`}
+            stroke="#E8C84E"
+            strokeWidth={0.8}
+          />
+          <rect x={53} y={60.5} width={12} height={3} rx={1.5} fill="#fff" opacity={0.7} />
+        </motion.g>
+      )}
+    </svg>
+  );
+};
+
 interface ToastOwnProps {
   variant?: ToastVariant;
 }
 
-type LiteralToastProps = Omit<ComponentProps<"button">, keyof ToastOwnProps | "children"> &
-  ToastOwnProps;
+type LiteralToastProps = Omit<Button.Props, keyof ToastOwnProps | "children" | "className"> &
+  ToastOwnProps & { className?: string };
 
 const LiteralToast = ({ className, variant = "default", onClick, ...props }: LiteralToastProps) => {
   const [scope, press, animate] = usePress();
@@ -102,7 +215,6 @@ const LiteralToast = ({ className, variant = "default", onClick, ...props }: Lit
   const [pops, setPops] = useState(0);
   const airborne = useRef(false);
   const shadow = useRef<SVGSVGElement>(null);
-  const tone = TOAST[variant];
 
   const hop = async () => {
     airborne.current = true;
@@ -142,8 +254,7 @@ const LiteralToast = ({ className, variant = "default", onClick, ...props }: Lit
   };
 
   return (
-    <button
-      type="button"
+    <Button
       data-slot="literal-toast"
       data-variant={variant}
       aria-label={`Toast, ${variant}`}
@@ -166,92 +277,12 @@ const LiteralToast = ({ className, variant = "default", onClick, ...props }: Lit
         <Shadow id={id("shadow")} cy={107} rx={42} ry={6} />
       </svg>
       <span ref={scope} className="block size-full origin-bottom">
-        <svg viewBox="0 0 120 120" aria-hidden className="size-full overflow-visible">
-          <defs>
-            <linearGradient id={id(`crust-${variant}`)} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor={tone.crust[0]} />
-              <stop offset="1" stopColor={tone.crust[1]} />
-            </linearGradient>
-            <radialGradient id={id(`crumb-${variant}`)} cx="0.5" cy="0.55" r="0.7">
-              <stop offset="0" stopColor={variant === "error" ? tone.crumb[1] : tone.crumb[0]} />
-              <stop offset="1" stopColor={variant === "error" ? tone.crumb[0] : tone.crumb[1]} />
-            </radialGradient>
-            <linearGradient id={id("butter")} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#FFF8CF" />
-              <stop offset="1" stopColor="#F5D85E" />
-            </linearGradient>
-            <clipPath id={id("clip")}>
-              <path d={CRUMB} />
-            </clipPath>
-            <clipPath id={id("crust-clip")}>
-              <path d={CRUST} />
-            </clipPath>
-          </defs>
-          {variant === "error" && (
-            <motion.g key={pops} initial={false}>
-              {STEAM.map((d, i) => (
-                <motion.path
-                  key={d}
-                  d={d}
-                  fill="none"
-                  style={{ stroke: "var(--literal-steam,#A1A1AA)" }}
-                  strokeWidth={2.4}
-                  strokeLinecap="round"
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={
-                    reduce ? { opacity: 0.8, y: 0 } : { opacity: [0.25, 0.9, 0.25], y: [4, -4] }
-                  }
-                  transition={
-                    reduce
-                      ? { duration: 0.2 }
-                      : { delay: i * 0.35, duration: 2.2, ease: "easeInOut", repeat: Infinity }
-                  }
-                />
-              ))}
-            </motion.g>
-          )}
-          <ToastLayer id={id} name={variant} />
-          <path
-            d="M27 30Q34 21 50 19"
-            fill="none"
-            stroke="#fff"
-            strokeWidth={2.2}
-            strokeLinecap="round"
-            opacity={variant === "error" ? 0 : 0.32}
-            className="transition-opacity duration-500"
-          />
-          {variant === "success" && (
-            <motion.g
-              key={pops}
-              initial={reduce || pops === 0 ? false : { opacity: 0, scale: 0.6, y: -18 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ damping: 16, stiffness: 420, type: "spring" }}
-              style={{ transformOrigin: "60px 66px" }}
-            >
-              <path
-                d="M47 57Q60 50 73 56Q82 62 77 75Q71 83 60 81Q46 81 45 71Q42 61 47 57Z"
-                fill="#F6DA70"
-                opacity={0.85}
-              />
-              <rect
-                x={50}
-                y={58}
-                width={20}
-                height={15}
-                rx={4.5}
-                fill={`url(#${id("butter")})`}
-                stroke="#E8C84E"
-                strokeWidth={0.8}
-              />
-              <rect x={53} y={60.5} width={12} height={3} rx={1.5} fill="#fff" opacity={0.7} />
-            </motion.g>
-          )}
-        </svg>
+        <ToastArt variant={variant} pops={pops} />
       </span>
-    </button>
+    </Button>
   );
 };
 
-export { LiteralToast };
+export { LiteralToast, ToastArt };
 
-export type { LiteralToastProps, ToastVariant };
+export type { LiteralToastProps, ToastArtProps, ToastVariant };

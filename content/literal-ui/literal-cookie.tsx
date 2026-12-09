@@ -1,8 +1,8 @@
 "use client";
 
+import { Button } from "@base-ui/react/button";
 import { cn } from "cn";
 import { motion, useReducedMotion } from "motion/react";
-import type { ComponentProps } from "react";
 import { useState } from "react";
 
 import { Grain, OBJECT, Shadow, blob, useControllable, usePress, useSvgIds } from "./literal-core";
@@ -79,8 +79,8 @@ interface CookieOwnProps {
   onBitesChange?: (bites: number) => void;
 }
 
-type LiteralCookieProps = Omit<ComponentProps<"button">, keyof CookieOwnProps | "children"> &
-  CookieOwnProps;
+type LiteralCookieProps = Omit<Button.Props, keyof CookieOwnProps | "children" | "className"> &
+  CookieOwnProps & { className?: string };
 
 const Chocolate = ({ id }: { id: (name: string) => string }) => (
   <>
@@ -205,11 +205,10 @@ const LiteralCookie = ({
   };
 
   const lastBite = bite(Math.max(shown - 1, 0))[1] ?? { cx: 60, cy: 58 };
-  const origin = variant === "none" ? { cx: 60, cy: 92 } : lastBite;
+  const origin = variant === "none" ? { cx: 60, cy: 82 } : lastBite;
 
   return (
-    <button
-      type="button"
+    <Button
       data-slot="literal-cookie"
       data-variant={variant}
       data-bites={shown}
@@ -258,10 +257,31 @@ const LiteralCookie = ({
               )}
             </g>
           )}
-          {variant === "none" &&
-            CRUMBS.map(([dx, dy, r]) => (
-              <circle key={`${dx}-${dy}`} cx={60 + dx} cy={86 + dy} r={r} fill="#D6A964" />
-            ))}
+          {variant === "none" && (
+            <>
+              <Shadow id={id("plate-shadow")} cy={96} rx={44} ry={5} />
+              <ellipse cx={60} cy={88} rx={46} ry={13} fill="#D9D9D4" />
+              <ellipse cx={60} cy={85} rx={46} ry={13} fill="#FAFAF8" stroke="#E2E2DD" />
+              <ellipse
+                cx={60}
+                cy={85}
+                rx={32}
+                ry={8}
+                fill="none"
+                stroke="#E6E6E1"
+                strokeWidth={1.2}
+              />
+              {CRUMBS.map(([dx, dy, r]) => (
+                <circle
+                  key={`${dx}-${dy}`}
+                  cx={60 + dx * 2.2}
+                  cy={80 + dy * 0.8}
+                  r={r * 1.4}
+                  fill="#D6A964"
+                />
+              ))}
+            </>
+          )}
           {!reduce &&
             crumbs > 0 &&
             CRUMBS.map(([dx, dy, r], i) => (
@@ -278,7 +298,7 @@ const LiteralCookie = ({
             ))}
         </svg>
       </span>
-    </button>
+    </Button>
   );
 };
 

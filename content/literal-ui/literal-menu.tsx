@@ -1,12 +1,12 @@
 "use client";
 
+import { Drawer } from "@base-ui/react/drawer";
+import { Menu } from "@base-ui/react/menu";
 import { cn } from "cn";
-import { Toggle } from "@base-ui/react/toggle";
 import { motion, useReducedMotion } from "motion/react";
-import type { ReactNode } from "react";
-import { useState } from "react";
+import type { ComponentProps, MouseEvent, ReactNode } from "react";
 
-import { Grain, OBJECT, Shadow, usePress, useSvgIds } from "./literal-core";
+import { Grain, OBJECT, POPUP, Shadow, useControllable, usePress, useSvgIds } from "./literal-core";
 
 type MenuVariant = "hamburger" | "kebab" | "meatballs";
 
@@ -232,6 +232,9 @@ const Meatballs = ({ open }: { open: boolean }) => {
           <stop offset="1" stopColor="#6C3A25" />
         </radialGradient>
       </defs>
+      <ellipse cx={60} cy={82} rx={56} ry={11} fill="#D9D9D4" />
+      <ellipse cx={60} cy={79} rx={56} ry={11} fill="#FAFAF8" stroke="#E2E2DD" strokeWidth={1} />
+      <ellipse cx={60} cy={79} rx={40} ry={7} fill="none" stroke="#E6E6E1" strokeWidth={1.2} />
       <Spread
         axis="x"
         open={open}
@@ -250,61 +253,166 @@ const ART = { hamburger: Hamburger, kebab: Kebab, meatballs: Meatballs };
 const SHADOW = {
   hamburger: { cy: 101, rx: 44, ry: 5 },
   kebab: { cy: 109, rx: 18, ry: 4 },
-  meatballs: { cy: 82, rx: 50, ry: 4 },
+  meatballs: { cy: 88, rx: 54, ry: 5 },
 } as const;
+
+const ITEM =
+  "flex w-full cursor-default items-center rounded-lg px-2.5 py-1.5 text-left text-sm outline-hidden select-none data-highlighted:bg-[var(--literal-ink,#18181b)]/[0.07] data-[tone=danger]:text-[var(--literal-danger,#c93a24)]";
+
+interface LiteralMenuItem {
+  label: string;
+  tone?: "danger";
+  onSelect?: () => void;
+}
 
 interface MenuOwnProps {
   variant?: MenuVariant;
+  items: readonly LiteralMenuItem[];
+  title?: string;
+  container?: HTMLElement | null;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-type LiteralMenuProps = Omit<Toggle.Props, "className" | "children" | keyof MenuOwnProps> &
-  MenuOwnProps & { className?: string };
+type LiteralMenuProps = Omit<ComponentProps<"button">, keyof MenuOwnProps | "children"> &
+  MenuOwnProps;
 
 const LiteralMenu = ({
   className,
   variant = "hamburger",
-  pressed,
-  defaultPressed = false,
-  onPressedChange,
+  items,
+  title = "Menu",
+  container,
+  open,
+  defaultOpen = false,
+  onOpenChange,
   onClick,
   ...props
 }: LiteralMenuProps) => {
-  const [inner, setInner] = useState(defaultPressed);
-  const open = pressed ?? inner;
+  const [isOpen, setOpen] = useControllable(open, defaultOpen, onOpenChange);
   const [scope, press] = usePress();
   const Art = ART[variant];
   const shadowId = useSvgIds()("shadow");
 
-  return (
-    <Toggle
-      data-slot="literal-menu"
-      data-variant={variant}
-      aria-label={`${variant} menu`}
-      className={cn(OBJECT, className)}
-      {...props}
-      pressed={open}
-      onPressedChange={(next, details) => {
-        setInner(next);
-        onPressedChange?.(next, details);
-      }}
-      onClick={(event) => {
-        onClick?.(event);
+  const trigger = {
+    "aria-label": `${title}, ${variant} menu`,
+    className: cn(OBJECT, className),
+    "data-slot": "literal-menu",
+    "data-variant": variant,
+    ...props,
+    onClick: (event: MouseEvent<HTMLButtonElement>) => {
+      onClick?.(event);
+      press();
+    },
+  };
 
-        if (!event.defaultPrevented) {
-          press();
-        }
+  const face = (
+    <span ref={scope} className="block size-full">
+      <svg viewBox="0 0 120 120" aria-hidden className="size-full overflow-visible">
+        <Shadow id={shadowId} {...SHADOW[variant]} />
+        <Art open={isOpen} />
+      </svg>
+    </span>
+  );
+
+  if (variant === "hamburger") {
+    return (
+      <Drawer.Root
+        open={isOpen}
+        onOpenChange={(next) => {
+          setOpen(next);
+        }}
+        swipeDirection="left"
+      >
+        <Drawer.Trigger {...trigger}>{face}</Drawer.Trigger>
+        <Drawer.Portal container={container}>
+          <Drawer.Backdrop className="fixed inset-0 bg-black/30 opacity-[calc(1-var(--drawer-swipe-progress))] transition-opacity duration-[400ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:opacity-0 data-starting-style:opacity-0 data-swiping:duration-0" />
+          <Drawer.Viewport className="fixed inset-0 flex items-stretch justify-start">
+            <Drawer.Popup
+              data-slot="literal-menu-sidebar"
+              className="flex h-full w-[min(17rem,82%)] flex-col border-r border-[var(--literal-line,rgb(24_24_27/0.1))] bg-[var(--literal-surface,#fff)] p-3 text-[var(--literal-ink,#18181b)] shadow-[8px_0_40px_rgb(0_0_0/0.16)] outline-hidden [transform:translateX(var(--drawer-swipe-movement-x))] transition-transform duration-[400ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:[transform:translateX(-100%)] data-starting-style:[transform:translateX(-100%)] data-swiping:select-none motion-reduce:duration-0"
+            >
+              <Drawer.Content className="flex flex-col gap-1">
+                <div className="flex items-center justify-between pb-2 pl-2.5">
+                  <Drawer.Title className="text-sm font-semibold">{title}</Drawer.Title>
+                  <Drawer.Close
+                    aria-label="Close"
+                    className="grid size-8 place-items-center rounded-lg text-[var(--literal-muted,#5f5f6a)] outline-hidden hover:bg-[var(--literal-ink,#18181b)]/[0.07] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--literal-focus,#71717a)]"
+                  >
+                    <svg viewBox="0 0 16 16" aria-hidden className="size-3.5">
+                      <path
+                        d="M4 4l8 8M12 4l-8 8"
+                        stroke="currentColor"
+                        strokeWidth={1.6}
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </Drawer.Close>
+                </div>
+                {items.map((item) => (
+                  <Drawer.Close
+                    key={item.label}
+                    data-slot="literal-menu-item"
+                    data-label={item.label}
+                    data-tone={item.tone}
+                    className={cn(
+                      ITEM,
+                      "py-2 text-[15px] hover:bg-[var(--literal-ink,#18181b)]/[0.07] focus-visible:bg-[var(--literal-ink,#18181b)]/[0.07]",
+                    )}
+                    onClick={() => {
+                      item.onSelect?.();
+                    }}
+                  >
+                    {item.label}
+                  </Drawer.Close>
+                ))}
+              </Drawer.Content>
+            </Drawer.Popup>
+          </Drawer.Viewport>
+        </Drawer.Portal>
+      </Drawer.Root>
+    );
+  }
+
+  return (
+    <Menu.Root
+      open={isOpen}
+      onOpenChange={(next) => {
+        setOpen(next);
       }}
     >
-      <span ref={scope} className="block size-full">
-        <svg viewBox="0 0 120 120" aria-hidden className="size-full overflow-visible">
-          <Shadow id={shadowId} {...SHADOW[variant]} />
-          <Art open={open} />
-        </svg>
-      </span>
-    </Toggle>
+      <Menu.Trigger {...trigger}>{face}</Menu.Trigger>
+      <Menu.Portal container={container}>
+        <Menu.Positioner
+          positionMethod="fixed"
+          side="bottom"
+          align="end"
+          sideOffset={4}
+          className="z-50 outline-hidden"
+        >
+          <Menu.Popup data-slot="literal-menu-popover" className={cn(POPUP, "min-w-40 p-1")}>
+            {items.map((item) => (
+              <Menu.Item
+                key={item.label}
+                data-slot="literal-menu-item"
+                data-label={item.label}
+                data-tone={item.tone}
+                className={ITEM}
+                onClick={() => {
+                  item.onSelect?.();
+                }}
+              >
+                {item.label}
+              </Menu.Item>
+            ))}
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
   );
 };
 
 export { LiteralMenu };
 
-export type { LiteralMenuProps, MenuVariant };
+export type { LiteralMenuItem, LiteralMenuProps, MenuVariant };

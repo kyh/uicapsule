@@ -1,0 +1,804 @@
+"use client";
+
+import { Button } from "@base-ui/react/button";
+import { Progress } from "@base-ui/react/progress";
+import { Toggle } from "@base-ui/react/toggle";
+import { ToggleGroup } from "@base-ui/react/toggle-group";
+import { cn } from "cn";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import type { ReactNode } from "react";
+import { createContext, use, useEffect, useReducer, useRef, useState } from "react";
+
+import { LiteralButton } from "./literal-button";
+import type { ButtonVariant } from "./literal-button";
+import { LiteralContainer } from "./literal-container";
+import type { ContainerSize } from "./literal-container";
+import { LiteralCookie } from "./literal-cookie";
+import type { CookieVariant } from "./literal-cookie";
+import { MONO } from "./literal-core";
+import { LiteralMenu } from "./literal-menu";
+import type { LiteralMenuItem } from "./literal-menu";
+import { LiteralSpinner } from "./literal-spinner";
+import type { SpinnerSpeed } from "./literal-spinner";
+import { LiteralSwitch } from "./literal-switch";
+import { LiteralToast } from "./literal-toast";
+import type { ToastVariant } from "./literal-toast";
+import { useLiteralToast } from "./literal-toaster";
+import type { LiteralToastOptions } from "./literal-toaster";
+
+const PUNS = ["toast", "button", "menu", "cookie", "switch", "spinner", "container"] as const;
+
+type Pun = (typeof PUNS)[number];
+
+const isPun = (value: unknown): value is Pun => PUNS.some((pun) => pun === value);
+
+const TITLES = {
+  button: "Button",
+  container: "Container",
+  cookie: "Cookie",
+  menu: "Menu",
+  spinner: "Spinner",
+  switch: "Switch",
+  toast: "Toast",
+} satisfies Record<Pun, string>;
+
+const DOCS = {
+  button: {
+    base: "Toggle",
+    lede: "Sewn on, not styled on. Click to stitch it down, click again and it comes loose.",
+  },
+  container: {
+    base: "Toggle Group",
+    lede: "Layout widths, shipped in three sizes. Pick one and the page fits it.",
+  },
+  cookie: {
+    base: "Button",
+    lede: "A consent banner with honest portions: the whole cookie, the necessary bite, or crumbs.",
+  },
+  menu: {
+    base: "Drawer · Menu",
+    lede: "The hamburger opens a sidebar. Kebab and meatballs open a popover.",
+  },
+  spinner: {
+    base: "Button · Progress",
+    lede: "Spins while work runs and coasts to a stop when it's done. Flick one to hurry it along.",
+  },
+  switch: {
+    base: "Switch",
+    lede: "A real light switch. Flip it and the page goes dark. The taped one stays put.",
+  },
+  toast: {
+    base: "Toast",
+    lede: "Notifications that pop up from the bottom when something's done. Plain, buttered or burnt.",
+  },
+} satisfies Record<Pun, { base: string; lede: string }>;
+
+const API = {
+  button: [
+    ["variant", `"primary" | "secondary" | "ghost"`, `"primary"`],
+    ["pressed", "boolean", "false"],
+    ["onPressedChange", "(pressed: boolean) => void", "–"],
+  ],
+  container: [
+    ["size", `"sm" | "md" | "lg"`, `"md"`],
+    ["onClick", "(event) => void", "–"],
+  ],
+  cookie: [
+    ["variant", `"all" | "necessary" | "none"`, `"all"`],
+    ["bites", "0 | 1 | 2 | 3", "0"],
+    ["onBitesChange", "(bites: number) => void", "–"],
+  ],
+  menu: [
+    ["variant", `"hamburger" | "kebab" | "meatballs"`, `"hamburger"`],
+    ["items", "{ label, tone?, onSelect? }[]", "–"],
+    ["open", "boolean", "false"],
+  ],
+  spinner: [
+    ["speed", `"slow" | "normal" | "fast"`, `"normal"`],
+    ["spinning", "boolean", "true"],
+  ],
+  switch: [
+    ["checked", "boolean", "false"],
+    ["disabled", "boolean", "false"],
+    ["onCheckedChange", "(checked: boolean) => void", "–"],
+  ],
+  toast: [
+    ["variant", `"default" | "success" | "error"`, `"default"`],
+    ["title", "string", "–"],
+    ["description", "string", "–"],
+  ],
+} satisfies Record<Pun, readonly (readonly [string, string, string])[]>;
+
+const PortalContext = createContext<HTMLElement | null>(null);
+
+const CARD =
+  "rounded-2xl border border-[var(--literal-line)] bg-[var(--literal-surface)] shadow-[0_1px_2px_rgb(0_0_0/0.04),0_4px_16px_rgb(0_0_0/0.04)]";
+
+const CAPTION = cn(MONO, "text-xs text-[var(--literal-muted)]");
+
+const TEXT_BUTTON =
+  "rounded-lg px-2.5 py-1.5 text-sm font-medium text-[var(--literal-ink)] outline-hidden transition-colors hover:bg-[var(--literal-ink)]/[0.07] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-[var(--literal-focus)]";
+
+const useTimers = () => {
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  useEffect(
+    () => () => {
+      for (const timer of timers.current) {
+        clearTimeout(timer);
+      }
+    },
+    [],
+  );
+
+  return (run: () => void, ms: number) => {
+    timers.current.push(setTimeout(run, ms));
+  };
+};
+
+const TOASTS = {
+  default: {
+    call: "toast()",
+    description: "Plain, as ordered.",
+    title: "Your toast is ready",
+  },
+  error: {
+    call: "toast.error()",
+    description: "Burnt to a crisp. Try again.",
+    title: "Upload failed",
+  },
+  success: {
+    call: "toast.success()",
+    description: "Buttered and synced.",
+    title: "Changes saved",
+  },
+} satisfies Record<ToastVariant, { call: string; description: string; title: string }>;
+
+const TOAST_VARIANTS = ["default", "success", "error"] as const;
+
+const ToastExample = () => {
+  const toast = useLiteralToast();
+
+  return (
+    <div className="flex flex-wrap items-end justify-center gap-x-[clamp(1.25rem,6cqw,3.5rem)] gap-y-6">
+      {TOAST_VARIANTS.map((variant) => (
+        <div key={variant} className="flex flex-col items-center gap-3">
+          <LiteralToast
+            data-tour={`toast-${variant}`}
+            variant={variant}
+            aria-label={`Send a ${variant} toast`}
+            className="size-[clamp(5rem,17cqw,8rem)]"
+            onClick={() => {
+              const { description, title } = TOASTS[variant];
+
+              toast({ description, title, variant });
+            }}
+          />
+          <code className={CAPTION}>{TOASTS[variant].call}</code>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+const SEWN = {
+  ghost: {
+    label: "Cancel",
+    off: { description: "Back to editing.", title: "Cancel undone" },
+    on: { description: "Nothing went out.", title: "Publish cancelled" },
+  },
+  primary: {
+    label: "Publish",
+    off: { description: "The button came loose.", title: "Unpublished" },
+    on: {
+      description: "Sewn on tight. 3 changes are live.",
+      title: "Published",
+      variant: "success",
+    },
+  },
+  secondary: {
+    label: "Save draft",
+    off: { description: "Unpicked from your drafts.", title: "Draft removed" },
+    on: { description: "Stitched into your drafts.", title: "Draft saved" },
+  },
+} satisfies Record<
+  ButtonVariant,
+  { label: string; off: LiteralToastOptions; on: LiteralToastOptions }
+>;
+
+const BUTTON_VARIANTS = ["ghost", "secondary", "primary"] as const;
+
+const ButtonExample = () => {
+  const toast = useLiteralToast();
+
+  return (
+    <div className={cn(CARD, "w-full max-w-[27rem] p-5 @md:p-6")}>
+      <p className="font-semibold">Publish 3 changes?</p>
+      <p className="mt-1 text-sm text-[var(--literal-muted)]">
+        Everyone with the link sees the new coat right away.
+      </p>
+      <div className="mt-5 mb-7 flex items-start justify-end gap-[clamp(1rem,5cqw,2rem)]">
+        {BUTTON_VARIANTS.map((variant) => (
+          <LiteralButton
+            key={variant}
+            data-tour={`button-${variant}`}
+            variant={variant}
+            className="size-[clamp(3.5rem,13cqw,4.5rem)]"
+            onPressedChange={(pressed) => {
+              toast(pressed ? SEWN[variant].on : SEWN[variant].off);
+            }}
+          >
+            {SEWN[variant].label}
+          </LiteralButton>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const ORDERS = [
+  { dish: "Double cheeseburger", id: "#2041", price: "$14" },
+  { dish: "Lamb kebab plate", id: "#2042", price: "$12" },
+  { dish: "Spaghetti and meatballs", id: "#2043", price: "$16" },
+] as const;
+
+const MenuExample = () => {
+  const toast = useLiteralToast();
+  const container = use(PortalContext);
+
+  const pick = (label: string, description: string, tone?: "danger") =>
+    ({
+      label,
+      onSelect: () => {
+        toast({ description, title: label, variant: tone === "danger" ? "error" : "default" });
+      },
+      tone,
+    }) satisfies LiteralMenuItem;
+
+  return (
+    <div className={cn(CARD, "w-full max-w-[30rem] overflow-hidden")}>
+      <div className="flex items-center gap-2 border-b border-[var(--literal-line)] py-1.5 pr-2 pl-1.5">
+        <LiteralMenu
+          data-tour="menu-hamburger"
+          variant="hamburger"
+          title="Kitchen"
+          container={container}
+          className="size-14"
+          items={[
+            pick("Starters", "6 dishes on the pass."),
+            pick("Mains", "12 dishes on the pass."),
+            pick("Desserts", "4 dishes on the pass."),
+            pick("Drinks", "The bar is open."),
+          ]}
+        />
+        <div className="min-w-0">
+          <p className="text-sm font-semibold">Orders</p>
+          <p className="text-xs text-[var(--literal-muted)]">Tonight, 3 open</p>
+        </div>
+        <LiteralMenu
+          data-tour="menu-meatballs"
+          variant="meatballs"
+          title="More"
+          container={container}
+          className="ml-auto size-16"
+          items={[
+            pick("Print tickets", "3 tickets sent to the pass."),
+            pick("Pause orders", "New orders wait 15 minutes."),
+            pick("Close kitchen", "No new orders tonight.", "danger"),
+          ]}
+        />
+      </div>
+      <ul>
+        {ORDERS.map((order, i) => (
+          <li
+            key={order.id}
+            className="flex items-center gap-3 border-b border-[var(--literal-line)] py-1 pr-2 pl-4 last:border-b-0"
+          >
+            <span className={cn(MONO, "w-12 shrink-0 text-xs text-[var(--literal-muted)]")}>
+              {order.id}
+            </span>
+            <span className="min-w-0 flex-1 truncate text-sm">{order.dish}</span>
+            <span className="text-sm text-[var(--literal-muted)] tabular-nums">{order.price}</span>
+            <LiteralMenu
+              data-tour={i === 0 ? "menu-kebab" : undefined}
+              variant="kebab"
+              title={`Order ${order.id}`}
+              container={container}
+              className="size-12"
+              items={[
+                pick("Edit order", `${order.id} is open for changes.`),
+                pick("Duplicate", `${order.id} is back on the grill.`),
+                pick("Refund", `${order.price} back to the card.`, "danger"),
+              ]}
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
+const CONSENT = {
+  all: {
+    label: "Accept all",
+    toast: {
+      description: "The whole cookie. Enjoy.",
+      title: "All cookies accepted",
+      variant: "success",
+    },
+  },
+  necessary: {
+    label: "Necessary",
+    toast: { description: "Just the bite we need.", title: "Necessary cookies only" },
+  },
+  none: {
+    label: "Reject all",
+    toast: { description: "Only crumbs left.", title: "Cookies rejected", variant: "error" },
+  },
+} satisfies Record<CookieVariant, { label: string; toast: LiteralToastOptions }>;
+
+const COOKIE_VARIANTS = ["all", "necessary", "none"] as const;
+
+const CookieExample = () => {
+  const toast = useLiteralToast();
+  const later = useTimers();
+  const reduce = useReducedMotion() === true;
+  const [open, setOpen] = useState(true);
+  const [choice, setChoice] = useState<CookieVariant | null>(null);
+
+  return (
+    <div
+      className={cn(
+        CARD,
+        "@container relative h-[clamp(17rem,50cqw,19rem)] w-full max-w-[34rem] overflow-hidden",
+      )}
+    >
+      <div aria-hidden className="flex flex-col gap-3 p-5">
+        <div className="flex items-center gap-2">
+          <span className="size-5 rounded-md bg-[var(--literal-ink)]/10" />
+          <span className="h-2.5 w-20 rounded-full bg-[var(--literal-ink)]/10" />
+          <span className="ml-auto h-2.5 w-12 rounded-full bg-[var(--literal-ink)]/[0.07]" />
+        </div>
+        <span className="mt-2 h-4 w-3/5 rounded-full bg-[var(--literal-ink)]/10" />
+        <span className="h-2.5 w-full rounded-full bg-[var(--literal-ink)]/[0.06]" />
+        <span className="h-2.5 w-11/12 rounded-full bg-[var(--literal-ink)]/[0.06]" />
+        <span className="h-2.5 w-4/5 rounded-full bg-[var(--literal-ink)]/[0.06]" />
+      </div>
+      <div className="absolute bottom-3 left-5 flex items-center gap-2">
+        <Button
+          data-tour="cookie-manage"
+          disabled={open}
+          className={cn(
+            TEXT_BUTTON,
+            "-ml-2.5 text-xs text-[var(--literal-muted)] data-disabled:opacity-0",
+          )}
+          onClick={() => {
+            setOpen(true);
+          }}
+        >
+          Cookie settings
+        </Button>
+        {choice !== null && !open && (
+          <span className={CAPTION}>{CONSENT[choice].label.toLowerCase()}</span>
+        )}
+      </div>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.section
+            aria-label="Cookie consent"
+            data-slot="literal-cookie-banner"
+            className="absolute inset-x-3 bottom-3 flex flex-col gap-4 rounded-xl border border-[var(--literal-line)] bg-[var(--literal-surface)] p-4 shadow-[0_12px_32px_rgb(0_0_0/0.14)] @md:flex-row @md:items-center"
+            initial={reduce ? { opacity: 0 } : { y: "115%" }}
+            animate={reduce ? { opacity: 1 } : { y: 0 }}
+            exit={reduce ? { opacity: 0 } : { y: "115%" }}
+            transition={{ duration: 0.42, ease: [0.32, 0.72, 0, 1] }}
+          >
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">We baked some cookies</p>
+              <p className="mt-0.5 text-xs text-[var(--literal-muted)]">
+                Pick a portion. You can change it later.
+              </p>
+            </div>
+            <div className="flex items-start justify-center gap-[clamp(0.75rem,3cqw,1.25rem)]">
+              {COOKIE_VARIANTS.map((variant) => (
+                <div key={variant} className="flex flex-col items-center gap-1">
+                  <LiteralCookie
+                    data-tour={`cookie-${variant}`}
+                    variant={variant}
+                    aria-label={CONSENT[variant].label}
+                    className="size-16"
+                    onClick={() => {
+                      setChoice(variant);
+                      later(() => {
+                        setOpen(false);
+                        toast(CONSENT[variant].toast);
+                      }, 520);
+                    }}
+                  />
+                  <span aria-hidden className="text-xs font-medium whitespace-nowrap">
+                    {CONSENT[variant].label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </motion.section>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+interface SwitchExampleProps {
+  lights: boolean;
+  onLightsChange: (on: boolean) => void;
+}
+
+const SwitchRow = ({
+  title,
+  detail,
+  children,
+}: {
+  title: string;
+  detail: string;
+  children: ReactNode;
+}) => (
+  <div className="flex items-center gap-4 border-b border-[var(--literal-line)] py-2 pr-2 pl-5 last:border-b-0">
+    <div className="min-w-0 flex-1">
+      <p className="text-sm font-medium">{title}</p>
+      <p className="mt-0.5 text-xs text-[var(--literal-muted)]">{detail}</p>
+    </div>
+    {children}
+  </div>
+);
+
+const SwitchExample = ({ lights, onLightsChange }: SwitchExampleProps) => {
+  const toast = useLiteralToast();
+
+  return (
+    <div className={cn(CARD, "w-full max-w-[27rem]")}>
+      <p className="border-b border-[var(--literal-line)] px-5 py-3 text-sm font-semibold">
+        Settings
+      </p>
+      <SwitchRow title="Lights" detail="Turns this whole page on and off.">
+        <LiteralSwitch
+          data-tour="switch-lights"
+          aria-label="Lights"
+          className="size-16"
+          checked={lights}
+          onCheckedChange={(on) => {
+            onLightsChange(on);
+            toast(
+              on
+                ? { description: "Light mode, the literal way.", title: "Lights on" }
+                : { description: "Dark mode, the literal way.", title: "Lights off" },
+            );
+          }}
+        />
+      </SwitchRow>
+      <SwitchRow title="Porch light" detail="Leave it on for late deliveries.">
+        <LiteralSwitch
+          data-tour="switch-porch"
+          aria-label="Porch light"
+          className="size-16"
+          onCheckedChange={(on) => {
+            toast({
+              description: on ? "Couriers can find the door." : "Saving a little power.",
+              title: on ? "Porch light on" : "Porch light off",
+            });
+          }}
+        />
+      </SwitchRow>
+      <SwitchRow title="Breaker 4" detail="Taped over by facilities. Ask first.">
+        <LiteralSwitch aria-label="Breaker 4" className="size-16" disabled />
+      </SwitchRow>
+    </div>
+  );
+};
+
+const JOBS = [
+  { name: "api", rate: 22, speed: "fast" },
+  { name: "web", rate: 13, speed: "normal" },
+  { name: "docs", rate: 7, speed: "slow" },
+] as const satisfies readonly { name: string; rate: number; speed: SpinnerSpeed }[];
+
+type JobName = (typeof JOBS)[number]["name"];
+
+type Deploys = Record<JobName, number>;
+
+type DeployAction =
+  | { type: "tick"; dt: number }
+  | { type: "nudge"; name: JobName }
+  | { type: "reset" };
+
+const START: Deploys = { api: 0, docs: 0, web: 0 };
+
+const NUDGE = 14;
+
+const deployReducer = (state: Deploys, action: DeployAction) => {
+  if (action.type === "reset") {
+    return START;
+  }
+
+  if (action.type === "nudge") {
+    return { ...state, [action.name]: Math.min(state[action.name] + NUDGE, 100) };
+  }
+
+  const next: Deploys = { ...state };
+
+  for (const job of JOBS) {
+    next[job.name] = Math.min(state[job.name] + job.rate * action.dt, 100);
+  }
+
+  return next;
+};
+
+const SpinnerExample = () => {
+  const toast = useLiteralToast();
+  const [deploys, dispatch] = useReducer(deployReducer, START);
+  const announced = useRef(new Set<JobName>());
+  const running = JOBS.some((job) => deploys[job.name] < 100);
+
+  useEffect(() => {
+    let last = performance.now();
+
+    const timer = setInterval(() => {
+      const now = performance.now();
+
+      if (running) {
+        dispatch({ dt: (now - last) / 1000, type: "tick" });
+      }
+
+      last = now;
+    }, 100);
+
+    return () => {
+      clearInterval(timer);
+    };
+  }, [running]);
+
+  useEffect(() => {
+    for (const job of JOBS) {
+      if (deploys[job.name] >= 100 && !announced.current.has(job.name)) {
+        announced.current.add(job.name);
+        toast({
+          description: `${job.name}.literal.dev is serving.`,
+          title: `${job.name} is live`,
+          variant: "success",
+        });
+      }
+    }
+  }, [deploys, toast]);
+
+  return (
+    <div className={cn(CARD, "w-full max-w-[28rem]")}>
+      <div className="flex items-center justify-between border-b border-[var(--literal-line)] py-2 pr-2 pl-5">
+        <p className="text-sm font-semibold">Deploys</p>
+        <Button
+          disabled={running}
+          className={cn(TEXT_BUTTON, "data-disabled:pointer-events-none data-disabled:opacity-40")}
+          onClick={() => {
+            announced.current.clear();
+            dispatch({ type: "reset" });
+          }}
+        >
+          Redeploy
+        </Button>
+      </div>
+      <ul>
+        {JOBS.map((job) => {
+          const value = Math.round(deploys[job.name]);
+          const done = value >= 100;
+
+          return (
+            <li
+              key={job.name}
+              className="flex items-center gap-3 border-b border-[var(--literal-line)] py-1.5 pr-5 pl-2 last:border-b-0"
+            >
+              <LiteralSpinner
+                data-tour={`spinner-${job.name}`}
+                speed={job.speed}
+                spinning={!done}
+                aria-label={done ? `${job.name} deployed` : `Hurry ${job.name} along`}
+                className="size-14"
+                onClick={() => {
+                  if (!done) {
+                    dispatch({ name: job.name, type: "nudge" });
+                  }
+                }}
+              />
+              <Progress.Root value={value} className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <Progress.Label className={cn(MONO, "text-sm")}>{job.name}</Progress.Label>
+                  <span className="text-xs text-[var(--literal-muted)] tabular-nums">
+                    {done ? "Live" : `Building ${value}%`}
+                  </span>
+                </div>
+                <Progress.Track className="h-1.5 overflow-hidden rounded-full bg-[var(--literal-ink)]/[0.08]">
+                  <Progress.Indicator
+                    className={cn(
+                      "block h-full rounded-full transition-[width,background-color] duration-150 ease-linear",
+                      done ? "bg-[#2f9e6b]" : "bg-[var(--literal-ink)]",
+                    )}
+                  />
+                </Progress.Track>
+              </Progress.Root>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+};
+
+const WIDTHS = {
+  lg: { label: "1024px", width: "100%" },
+  md: { label: "768px", width: "75%" },
+  sm: { label: "640px", width: "62.5%" },
+} satisfies Record<ContainerSize, { label: string; width: string }>;
+
+const CONTAINER_SIZES = ["sm", "md", "lg"] as const;
+
+const isSize = (value: unknown): value is ContainerSize =>
+  CONTAINER_SIZES.some((size) => size === value);
+
+const ContainerExample = () => {
+  const [size, setSize] = useState<ContainerSize>("md");
+
+  return (
+    <div className="flex w-full max-w-[32rem] flex-col items-center gap-6">
+      <ToggleGroup
+        aria-label="Container size"
+        value={[size]}
+        onValueChange={(value) => {
+          const [next] = value;
+
+          if (isSize(next)) {
+            setSize(next);
+          }
+        }}
+        className="flex items-start gap-[clamp(0.75rem,5cqw,2rem)]"
+      >
+        {CONTAINER_SIZES.map((item) => (
+          <div key={item} className="flex flex-col items-center gap-1">
+            <Toggle
+              data-tour={`container-${item}`}
+              value={item}
+              aria-label={`${item} container, ${WIDTHS[item].label}`}
+              render={<LiteralContainer size={item} className="size-[clamp(5.5rem,20cqw,8rem)]" />}
+            />
+            <span
+              aria-hidden
+              className={cn(
+                MONO,
+                "text-xs transition-colors",
+                item === size
+                  ? "font-semibold text-[var(--literal-ink)]"
+                  : "text-[var(--literal-muted)]",
+              )}
+            >
+              {item}
+            </span>
+          </div>
+        ))}
+      </ToggleGroup>
+      <div className="w-full rounded-xl border border-dashed border-[var(--literal-ink)]/20 p-2">
+        <div
+          className={cn(
+            CARD,
+            "mx-auto flex flex-col gap-2 p-4 transition-[width] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
+          )}
+          style={{ width: WIDTHS[size].width }}
+        >
+          <span className={CAPTION}>max-width: {WIDTHS[size].label}</span>
+          <span className="h-2.5 w-full rounded-full bg-[var(--literal-ink)]/[0.07]" />
+          <span className="h-2.5 w-4/5 rounded-full bg-[var(--literal-ink)]/[0.07]" />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+interface PunPageProps extends SwitchExampleProps {
+  pun: Pun;
+}
+
+const Example = ({ pun, lights, onLightsChange }: PunPageProps) => {
+  if (pun === "toast") {
+    return <ToastExample />;
+  }
+
+  if (pun === "button") {
+    return <ButtonExample />;
+  }
+
+  if (pun === "menu") {
+    return <MenuExample />;
+  }
+
+  if (pun === "cookie") {
+    return <CookieExample />;
+  }
+
+  if (pun === "switch") {
+    return <SwitchExample lights={lights} onLightsChange={onLightsChange} />;
+  }
+
+  if (pun === "spinner") {
+    return <SpinnerExample />;
+  }
+
+  return <ContainerExample />;
+};
+
+const PunPage = (props: PunPageProps) => {
+  const { pun } = props;
+  const reduce = useReducedMotion() === true;
+
+  return (
+    <motion.article
+      data-pun={pun}
+      className="flex flex-col gap-6"
+      initial={reduce ? { opacity: 0 } : { filter: "blur(4px)", opacity: 0, y: 6 }}
+      animate={reduce ? { opacity: 1 } : { filter: "blur(0px)", opacity: 1, y: 0 }}
+      transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
+    >
+      <header className="flex flex-col gap-2">
+        <p className="flex items-center gap-1.5 text-xs text-[var(--literal-muted)]">
+          <span>Components</span>
+          <span aria-hidden>/</span>
+          <span className="text-[var(--literal-ink)]">{TITLES[pun]}</span>
+          <span className="ml-auto rounded-full border border-[var(--literal-line)] px-2 py-0.5 whitespace-nowrap">
+            Base UI {DOCS[pun].base}
+          </span>
+        </p>
+        <h1
+          className={cn(MONO, "text-[clamp(1.6rem,4.5cqw,2.25rem)] font-semibold tracking-tight")}
+        >
+          <span aria-hidden className="text-[var(--literal-muted)]">
+            {"<"}
+          </span>
+          {TITLES[pun]}
+          <span aria-hidden className="text-[var(--literal-muted)]">
+            {" />"}
+          </span>
+        </h1>
+        <p className="max-w-[46ch] text-[15px] leading-relaxed text-[var(--literal-muted)]">
+          {DOCS[pun].lede}
+        </p>
+      </header>
+      <section
+        aria-label="Example"
+        className="@container flex min-h-[clamp(17rem,40cqw,21rem)] items-center justify-center rounded-2xl border border-[var(--literal-line)] bg-[var(--literal-canvas)] bg-[radial-gradient(var(--literal-dot)_1px,transparent_1px)] [background-size:16px_16px] px-4 py-8 @md:px-8"
+      >
+        <Example {...props} />
+      </section>
+      <section aria-label="API reference" className="flex flex-col gap-2">
+        <h2 className="text-sm font-semibold">API reference</h2>
+        <div className="overflow-x-auto rounded-xl border border-[var(--literal-line)]">
+          <table className="w-full min-w-[28rem] text-left text-[13px]">
+            <thead className="text-xs text-[var(--literal-muted)]">
+              <tr className="border-b border-[var(--literal-line)]">
+                <th className="px-4 py-2 font-medium">Prop</th>
+                <th className="px-4 py-2 font-medium">Type</th>
+                <th className="px-4 py-2 font-medium">Default</th>
+              </tr>
+            </thead>
+            <tbody className={MONO}>
+              {API[pun].map(([prop, type, fallback]) => (
+                <tr key={prop} className="border-b border-[var(--literal-line)] last:border-b-0">
+                  <td className="px-4 py-2 font-medium">{prop}</td>
+                  <td className="px-4 py-2 text-[var(--literal-muted)]">{type}</td>
+                  <td className="px-4 py-2 text-[var(--literal-muted)]">{fallback}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </motion.article>
+  );
+};
+
+export { PortalContext, PUNS, PunPage, TITLES, isPun };
+
+export type { Pun };

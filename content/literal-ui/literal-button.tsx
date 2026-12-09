@@ -3,6 +3,7 @@
 import { cn } from "cn";
 import { Toggle } from "@base-ui/react/toggle";
 import { motion, useReducedMotion } from "motion/react";
+import type { ReactNode } from "react";
 import { useState } from "react";
 
 import { OBJECT, usePress, useSvgIds } from "./literal-core";
@@ -56,7 +57,7 @@ interface ButtonOwnProps {
 }
 
 type LiteralButtonProps = Omit<Toggle.Props, "className" | "children" | keyof ButtonOwnProps> &
-  ButtonOwnProps & { className?: string };
+  ButtonOwnProps & { className?: string; children?: ReactNode };
 
 const LiteralButton = ({
   className,
@@ -65,6 +66,7 @@ const LiteralButton = ({
   defaultPressed = false,
   onPressedChange,
   onClick,
+  children,
   ...props
 }: LiteralButtonProps) => {
   const [inner, setInner] = useState(defaultPressed);
@@ -78,7 +80,7 @@ const LiteralButton = ({
     <Toggle
       data-slot="literal-button"
       data-variant={variant}
-      aria-label={`${variant} sewing button`}
+      aria-label={children === undefined ? `${variant} sewing button` : undefined}
       className={cn(OBJECT, className)}
       {...props}
       pressed={stitched}
@@ -216,6 +218,14 @@ const LiteralButton = ({
           ))}
         </svg>
       </span>
+      {children !== undefined && (
+        <span
+          data-slot="literal-button-label"
+          className="absolute top-full left-1/2 mt-[0.4em] -translate-x-1/2 text-sm font-medium whitespace-nowrap text-[var(--literal-ink,#18181b)]"
+        >
+          {children}
+        </span>
+      )}
     </Toggle>
   );
 };
