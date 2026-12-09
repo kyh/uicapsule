@@ -132,6 +132,7 @@ const LiteralUi = ({
     if (!tour) {
       setCurrent(page);
       setLights(theme === "light");
+      setDriving(false);
     }
   }
 

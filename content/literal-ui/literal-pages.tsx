@@ -523,6 +523,8 @@ const CookieExample = () => {
                     className="size-16"
                     onClick={(event) => {
                       if (deciding.current) {
+                        event.preventDefault();
+
                         return;
                       }
 
