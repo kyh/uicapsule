@@ -244,7 +244,7 @@ const CardBody = ({ className, pun, size = "md", restock = 0, ...props }: Litera
     {...props}
   >
     <div className="grid">
-      <AnimatePresence initial={false}>
+      <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={restock}
           data-restock={restock}
@@ -252,7 +252,7 @@ const CardBody = ({ className, pun, size = "md", restock = 0, ...props }: Litera
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.3, ease: "easeOut" }}
+          transition={{ duration: 0.14, ease: "easeOut" }}
         >
           <CardRow pun={pun} size={size} />
         </motion.div>
@@ -337,7 +337,7 @@ const LiteralUi = ({
 }: LiteralUiProps) => {
   const [{ index, visits }, dispatch] = useReducer(tourReducer, {
     index: PUNS.indexOf(pun),
-    visits: NO_VISITS,
+    visits: { ...NO_VISITS, [pun]: 1 },
   });
 
   const [shownPun, setShownPun] = useState(pun);
@@ -352,6 +352,7 @@ const LiteralUi = ({
   }
 
   const current = PUNS[index] ?? "toast";
+  const lap = (item: Pun) => Math.max(visits[item] - 1, 0);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -363,7 +364,11 @@ const LiteralUi = ({
     };
 
     const enter = (event: PointerEvent) => {
-      hovering.current = event.isTrusted && event.pointerType === "mouse";
+      hovering.current =
+        event.isTrusted &&
+        event.pointerType === "mouse" &&
+        event.target instanceof Element &&
+        event.target.closest("[data-literal-slot]") !== null;
     };
 
     const leave = () => {
@@ -372,14 +377,12 @@ const LiteralUi = ({
 
     root?.addEventListener("pointerdown", touch);
     root?.addEventListener("keydown", touch);
-    root?.addEventListener("pointerenter", enter);
     root?.addEventListener("pointermove", enter);
     root?.addEventListener("pointerleave", leave);
 
     return () => {
       root?.removeEventListener("pointerdown", touch);
       root?.removeEventListener("keydown", touch);
-      root?.removeEventListener("pointerenter", enter);
       root?.removeEventListener("pointermove", enter);
       root?.removeEventListener("pointerleave", leave);
     };
@@ -387,7 +390,8 @@ const LiteralUi = ({
 
   useEffect(() => {
     const timers: ReturnType<typeof setTimeout>[] = [];
-    const ms = interval * 1000;
+    const ms = interval * (reduce ? 2000 : 1000);
+    const fresh = Math.max(visits[current] - 1, 0);
 
     const idle = () =>
       !hovering.current &&
@@ -402,7 +406,7 @@ const LiteralUi = ({
           }
 
           const target = rootRef.current?.querySelector(
-            `[data-pun="${current}"] [data-restock="${visits[current]}"] [data-literal-slot="${slot}"]`,
+            `[data-pun="${current}"] [data-restock="${fresh}"] [data-literal-slot="${slot}"]`,
           )?.firstElementChild;
 
           if (target instanceof HTMLElement) {
@@ -433,7 +437,7 @@ const LiteralUi = ({
         clearTimeout(timer);
       }
     };
-  }, [tour, interval, current, visits]);
+  }, [tour, interval, current, visits, reduce]);
 
   return (
     <div
@@ -462,7 +466,7 @@ const LiteralUi = ({
               }
               transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
             >
-              <LiteralCard pun={current} size={size} restock={visits[current]} />
+              <LiteralCard pun={current} size={size} restock={lap(current)} />
             </motion.div>
           </AnimatePresence>
         </div>
@@ -473,10 +477,10 @@ const LiteralUi = ({
               <LiteralCard
                 key={item}
                 pun={item}
-                restock={visits[item]}
+                restock={lap(item)}
                 size="sm"
                 data-active={tour && item === current ? "" : undefined}
-                className="rounded-3xl bg-[var(--literal-ink)]/[0.025] px-4 py-8 ring-1 last:@xl:col-span-2 ring-[var(--literal-ink)]/5 transition-[box-shadow,background-color] duration-300 data-active:bg-[var(--literal-ink)]/[0.05] data-active:ring-[var(--literal-ink)]/12"
+                className="rounded-3xl bg-[var(--literal-ink)]/[0.025] px-4 py-8 ring-1 last:@xl:col-span-2 ring-[var(--literal-ink)]/5 transition-[box-shadow,background-color] duration-300 data-active:bg-[var(--literal-ink)]/[0.06] data-active:ring-[var(--literal-ink)]/25"
               />
             ))}
           </div>

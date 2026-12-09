@@ -78,7 +78,7 @@ const LiteralButton = ({
     <Toggle
       data-slot="literal-button"
       data-variant={variant}
-      aria-label={`${variant} button`}
+      aria-label={`${variant} sewing button`}
       className={cn(OBJECT, className)}
       {...props}
       pressed={stitched}

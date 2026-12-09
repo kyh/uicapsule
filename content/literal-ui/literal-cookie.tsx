@@ -213,7 +213,11 @@ const LiteralCookie = ({
       data-slot="literal-cookie"
       data-variant={variant}
       data-bites={shown}
-      aria-label={variant === "none" ? "No cookies" : `Cookie, ${variant}, ${shown} bites taken`}
+      aria-label={
+        variant === "none"
+          ? "No cookies"
+          : `Cookie, ${variant}, ${shown} ${shown === 1 ? "bite" : "bites"} taken`
+      }
       className={cn(OBJECT, className)}
       {...props}
       onClick={(event) => {

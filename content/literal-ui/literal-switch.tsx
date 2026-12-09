@@ -201,7 +201,7 @@ const LiteralSwitch = ({
           </motion.g>
           {disabled === true && (
             <g transform="rotate(-11 60 59)">
-              <g ref={tape} style={{ transformBox: "view-box", transformOrigin: "60px 59px" }}>
+              <g ref={tape} style={{ transformOrigin: "center" }}>
                 <path d={TAPE} fill="#E9D59A" opacity={0.92} />
                 <Grain
                   id={id("tape")}
