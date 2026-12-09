@@ -157,11 +157,7 @@ export const aboutPage: ProsePage = {
     },
     {
       kind: "paragraph",
-      text: "UICapsule grew out of that collection. What started as a private stash is now open source.",
-    },
-    {
-      kind: "paragraph",
-      text: "Sign up to save your own UI. Have our agent (or your own) remix and make it real.",
+      text: "UICapsule grew out of that collection. What started as a private stash is now open source. [Sign up](/auth/login) to save your own UI. Have our agent (or your own) [remix](/install) and make it real.",
     },
     {
       kind: "paragraph",
