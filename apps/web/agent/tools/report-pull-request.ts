@@ -9,6 +9,7 @@ export default defineTool({
     referenceId: z.string().regex(/^[a-f0-9]{16}$/u),
     url: z.url().describe("The pull request's URL, https://github.com/kyh/uicapsule/pull/<number>"),
   }),
+  label: { start: () => "Record the pull request", complete: () => "Recorded the pull request" },
   async execute(input, ctx) {
     return await agentRecordPullRequest(ctx.session.id, input.referenceId, input.url);
   },

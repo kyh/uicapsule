@@ -19,16 +19,18 @@ export interface ReferenceFile {
 /**
  * Where a reference is in its build, by the UICapsule agent (`agent`) or the owner's own agent
  * (`owner`), and where it goes: into the owner's account, or, for an admin's reference the agent
- * builds, into a pull request on the repository (`pullRequestUrl` once it is open).
+ * builds, into a pull request on the repository (`pullRequestUrl` once it is open). A build the
+ * UICapsule agent runs, or ran and failed, names its agent `sessionId`, whose steps its owner can
+ * stream; it is null for the owner's own agent and before the session starts.
  */
 export type ReferenceBuild = { builder: "agent" | "owner"; target: BuildTarget } & (
-  | { status: "building" }
+  | { sessionId: string | null; status: "building" }
   | {
       component: { name: string; slug: string } | null;
       pullRequestUrl: string | null;
       status: "built";
     }
-  | { error: string; status: "failed" }
+  | { error: string; sessionId: string | null; status: "failed" }
 );
 
 /** Where a build goes: the owner's account (every build but one), or a pull request on the repo. */

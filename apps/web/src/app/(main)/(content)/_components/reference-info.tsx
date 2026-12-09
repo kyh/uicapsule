@@ -23,15 +23,7 @@ const savedOn = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
  * A reference's details, laid out like a component's info panel: where a component has its install
  * command, a reference, a component not built yet, has the ways to build it.
  */
-export const ReferenceInfo = ({
-  admin,
-  handle,
-  reference,
-}: {
-  admin: boolean;
-  handle: string;
-  reference: Reference;
-}) => (
+export const ReferenceInfo = ({ handle, reference }: { handle: string; reference: Reference }) => (
   <div className="flex flex-col">
     <header className="flex flex-col gap-1 border-b px-4 py-4">
       <p className="text-muted-foreground text-xs font-medium">Reference</p>
@@ -47,8 +39,10 @@ export const ReferenceInfo = ({
     </header>
     <section className={SECTION_CLASS}>
       <h2 className="text-muted-foreground text-xs font-medium">Build this</h2>
-      <p className="text-sm">{buildLabel(reference.build)}</p>
-      <ReferenceBuildActions admin={admin} handle={handle} reference={reference} />
+      {reference.build?.status === "building" && reference.build.sessionId !== null ? null : (
+        <p className="text-sm">{buildLabel(reference.build)}</p>
+      )}
+      <ReferenceBuildActions handle={handle} reference={reference} />
     </section>
     {reference.tags.length === 0 ? null : (
       <Section title="Tags">

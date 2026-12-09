@@ -9,6 +9,7 @@ export default defineTool({
   description:
     "Give git and gh in the sandbox fresh access to kyh/uicapsule (contents, issues and pull requests, about one hour). Call it before the first push, gh command or GitHub API call, and again whenever one fails with 401 or 403. Refused in a session building an `account` reference, which never pushes.",
   inputSchema: z.object({}),
+  label: { start: () => "Refresh GitHub access", complete: () => "Refreshed GitHub access" },
   async execute(_input, ctx) {
     if (!(await sessionMayUseGitHub(ctx.session.id))) {
       throw new Error(

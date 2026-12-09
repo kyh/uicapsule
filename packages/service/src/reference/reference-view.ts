@@ -25,10 +25,12 @@ const buildOf = ({ build, component }: ReferenceRecord) => {
     target,
   };
 
+  const sessionId = builder === "agent" ? build.sessionId : null;
+
   if (status === "building") {
-    view = { builder, status, target };
+    view = { builder, sessionId, status, target };
   } else if (status === "failed") {
-    view = { builder, error: build.error ?? "The build failed", status, target };
+    view = { builder, error: build.error ?? "The build failed", sessionId, status, target };
   }
 
   return view;
