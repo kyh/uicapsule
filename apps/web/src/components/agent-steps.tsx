@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { activeTurn, showsActivity } from "eve/events";
 import { useEveAgent } from "eve/react";
 import type { EveMessage } from "eve/react";
@@ -121,14 +121,22 @@ export const AgentSteps = ({
   const steps = stepsOf(agent.messages);
   const last = steps.at(-1);
   const running = live && (agent.status !== "idle" || activeTurn(agent.view) !== undefined);
-  const finished = useRef(false);
+
+  const ended =
+    live &&
+    agent.messages.length > 0 &&
+    agent.status === "idle" &&
+    activeTurn(agent.view) === undefined;
+
+  const finish = useEffectEvent(() => {
+    onFinish?.().catch(() => null);
+  });
 
   useEffect(() => {
-    if (live && !finished.current && agent.status === "idle" && agent.messages.length > 0) {
-      finished.current = true;
-      onFinish?.().catch(() => null);
+    if (ended) {
+      finish();
     }
-  }, [agent.messages.length, agent.status, live, onFinish]);
+  }, [ended]);
 
   return (
     <div data-slot="agent-steps" className={cn("flex flex-col gap-2", className)}>

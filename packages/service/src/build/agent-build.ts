@@ -162,7 +162,10 @@ export const agentUploadUrls = async (
     await createUploads(await accountTarget(await boundReference(sessionId, referenceId)), input),
   );
 
-/** Publishes the build into the reference owner's account, privately, and marks the reference built. */
+/**
+ * Publishes the build into the reference owner's account, privately, and marks the reference built.
+ * The build keeps its session, so the page streaming its steps can finish reading them.
+ */
 export const agentPublish = async (
   sessionId: string,
   referenceId: string,
@@ -173,6 +176,7 @@ export const agentPublish = async (
       await accountTarget(await boundReference(sessionId, referenceId)),
       { ...input, referenceId },
       "agent",
+      sessionId,
     ),
   );
 

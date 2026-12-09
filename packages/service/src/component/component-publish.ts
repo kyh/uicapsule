@@ -151,6 +151,7 @@ export const publishBuild = async (
   publisher: Publisher,
   input: PublishInput,
   builder: "agent" | "owner" = "owner",
+  sessionId: string | null = null,
 ) => {
   const handle = requireHandle(publisher.username);
   await assertQuota(publisher.id, input.slug);
@@ -188,6 +189,7 @@ export const publishBuild = async (
       builder,
       componentId: row.id,
       referenceId: input.referenceId,
+      sessionId,
       status: "built",
       target: "account",
     });
