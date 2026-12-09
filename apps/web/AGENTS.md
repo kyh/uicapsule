@@ -229,7 +229,10 @@ Content is filesystem-driven; the web app never depends on content packages by n
   mismatches. Drag a panel past half its minimum to collapse it. Open/close animates the grid
   track (300ms, `cubic-bezier(0.23,1,0.32,1)`) while content keeps its `--*-size` width, and
   `data-dragging` turns transitions off so a drag tracks the pointer 1:1. Copy buttons are
-  `@repo/ui` `CopyButton` (which `CodeBlockCopyButton` wraps), so the icon swap stays the same everywhere.
+  `@repo/ui` `CopyButton` (which `CodeBlockCopyButton` wraps), so the icon swap stays the same everywhere;
+  a field that copies on a click anywhere (the install box) builds on its `useCopyToClipboard` and
+  `CopyStateIcon`. The install box remembers its tab in `localStorage` (`install-tab-store.ts`), and its
+  Prompt tab shows the whole prompt it copies (`componentAgentPrompt`).
 - Content packages exist as workspace packages only so pnpm installs their deps in
   isolation and the registry can report per-component dependencies.
 
@@ -430,3 +433,11 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
 - The preview dev server imports `scripts/build-previews.ts` and `scripts/preview-bundle.ts`
   once at startup, so an edit to either (the generated entry and HMR footer included) reaches dev frames only
   after restarting `pnpm dev:web`. HMR covers `src/lib` and content, not those two.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

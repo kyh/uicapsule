@@ -1,7 +1,5 @@
 import { siteConfig } from "#/lib/site-config.ts";
 
-import { getComponentStep, mcpFallbackFor } from "./inspect-prompt.ts";
-
 export const mcpServerUrl = `${siteConfig.url}/mcp`;
 
 /** The install guide for the server, `mcpGuide`'s page. */
@@ -29,11 +27,22 @@ Otherwise, add this to your MCP config file:
 
 It does three things: skills that help you build better UI (motion, accessibility, typography, color, layout, copy), listed through MCP's skills extension; two read-only tools, search_ui and get_ui_details, that serve ${siteConfig.name} components as templates and, signed in, also reach the user's references: components they saved as their taste and haven't built yet, to build from. Its account tools also publish the user's own components to their ${siteConfig.name} profile; the first call to one asks the user to sign in, and nothing else needs an account. Once it is installed, confirm search_ui and get_ui_details are available.`;
 
-/** Pasted into a coding agent from a component's page, so it carries its own fallback for an agent without the server. */
-export const mcpComponentPrompt = (
-  slug: string,
-) => `Add the ${slug} component from ${siteConfig.name} to this project.
+/**
+ * The Prompt tab on a component's page: pasted into any coding agent, it installs the component
+ * from the shadcn registry, points at its demo for usage, and puts it to work in the project.
+ */
+export const componentAgentPrompt = ({ name, slug }: { name: string; slug: string }) => {
+  const registryItem = `${siteConfig.url}/r/${slug}.json`;
 
-${getComponentStep(slug)} Install it, then adapt it to this codebase's conventions. To find related components, use search_ui.
+  return `Add the ${name} component from ${siteConfig.name} to this project and put it to use.
 
-${mcpFallbackFor(siteConfig.url)}`;
+1. Install it: npx shadcn@latest add ${registryItem}
+   This writes its files to uicapsule/${slug}/ and installs its npm dependencies. If the project has no components.json, fetch ${registryItem} instead, write each file's content at its target, and install its dependencies.
+2. Learn it: uicapsule/${slug}/preview.tsx is its demo and shows the props and how to render it.
+3. Use it: render it where it fits in this app (ask me if it isn't obvious), wired to real data. Adapt its props, content and colours to this codebase's conventions, but keep its timing, springs and gestures as they are.
+
+It needs React 19 and Tailwind CSS v4. If it renders unstyled, add an @source line for uicapsule/${slug} to the stylesheet that imports Tailwind.
+
+Live demo: ${siteConfig.url}/ui/${slug}
+With the uicapsule MCP server (${mcpServerUrl}), get_ui_details with id "${slug}" returns the same source and search_ui finds related components.`;
+};
