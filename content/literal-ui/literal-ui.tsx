@@ -40,37 +40,42 @@ const LABELS = {
   toast: ["default", "success", "error"],
 } as const satisfies Record<Pun, readonly [string, string, string]>;
 
+const BEAT_BASE = 1.8;
+
 const BEATS = {
   button: [
-    [0.25, 0],
-    [0.5, 1],
-    [0.75, 2],
+    [0.3, 0],
+    [0.55, 1],
+    [0.8, 2],
   ],
   container: [
-    [0.25, 0],
-    [0.5, 1],
-    [0.75, 2],
+    [0.3, 0],
+    [0.55, 1],
+    [0.8, 2],
   ],
   cookie: [
-    [0.25, 0],
-    [0.6, 0],
+    [0.3, 0],
+    [0.62, 0],
     [0.95, 1],
   ],
   menu: [
-    [0.25, 0],
-    [0.5, 1],
-    [0.75, 2],
+    [0.3, 0],
+    [0.55, 1],
+    [0.8, 2],
   ],
-  spinner: [[0.25, 0]],
+  spinner: [
+    [0.3, 0],
+    [0.75, 1],
+  ],
   switch: [
-    [0.25, 1],
-    [0.6, 1],
+    [0.3, 1],
+    [0.62, 1],
     [0.95, 2],
   ],
   toast: [
-    [0.2, 0],
-    [0.45, 1],
-    [0.7, 2],
+    [0.3, 0],
+    [0.52, 1],
+    [0.74, 2],
   ],
 } satisfies Record<Pun, readonly (readonly [number, number])[]>;
 
@@ -183,12 +188,13 @@ const SLOTS = {
 interface CardOwnProps {
   pun: Pun;
   size?: CardSize;
+  restock?: number;
 }
 
 type LiteralCardProps = Omit<ComponentProps<"figure">, keyof CardOwnProps | "children"> &
   CardOwnProps;
 
-const CardBody = ({ className, pun, size = "md", ...props }: LiteralCardProps) => {
+const CardRow = ({ pun, size }: { pun: Pun; size: CardSize }) => {
   const [labels, setLabels] = useState<readonly string[]>(LABELS[pun]);
   const reduce = useReducedMotion() === true;
 
@@ -199,52 +205,70 @@ const CardBody = ({ className, pun, size = "md", ...props }: LiteralCardProps) =
   const slots = SLOTS[pun](objectVariants({ size }), setLabel);
 
   return (
-    <figure
-      data-slot="literal-card"
-      data-pun={pun}
-      className={cn(cardVariants({ size }), className)}
-      {...props}
-    >
-      <div className={rowVariants({ size })}>
-        {slots.map((slot, i) => (
-          <div
-            key={LABELS[pun][i]}
-            data-literal-slot={i}
-            className={cn(
-              "flex flex-col items-center",
-              size === "sm" ? "gap-2" : "gap-[clamp(0.6rem,2cqw,1.5rem)]",
-            )}
-          >
-            {slot}
-            <span aria-hidden className={cn(labelVariants({ size }), "relative grid")}>
-              <AnimatePresence initial={false} mode="popLayout">
-                <motion.span
-                  key={labels[i]}
-                  className="col-start-1 row-start-1"
-                  initial={reduce ? { opacity: 0 } : { filter: "blur(4px)", opacity: 0, y: 6 }}
-                  animate={reduce ? { opacity: 1 } : { filter: "blur(0px)", opacity: 1, y: 0 }}
-                  exit={reduce ? { opacity: 0 } : { filter: "blur(4px)", opacity: 0, y: -6 }}
-                  transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-                >
-                  {labels[i]}
-                </motion.span>
-              </AnimatePresence>
-            </span>
-          </div>
-        ))}
-      </div>
-      <figcaption className={titleVariants({ size })}>
-        <span aria-hidden className="text-[var(--literal-muted,#5f5f6a)]">
-          {"<"}
-        </span>
-        {TITLES[pun]}
-        <span aria-hidden className="text-[var(--literal-muted,#5f5f6a)]">
-          {" />"}
-        </span>
-      </figcaption>
-    </figure>
+    <div className={rowVariants({ size })}>
+      {slots.map((slot, i) => (
+        <div
+          key={LABELS[pun][i]}
+          data-literal-slot={i}
+          className={cn(
+            "flex flex-col items-center",
+            size === "sm" ? "gap-2" : "gap-[clamp(0.6rem,2cqw,1.5rem)]",
+          )}
+        >
+          {slot}
+          <span aria-hidden className={cn(labelVariants({ size }), "relative grid")}>
+            <AnimatePresence initial={false} mode="popLayout">
+              <motion.span
+                key={labels[i]}
+                className="col-start-1 row-start-1"
+                initial={reduce ? { opacity: 0 } : { filter: "blur(4px)", opacity: 0, y: 6 }}
+                animate={reduce ? { opacity: 1 } : { filter: "blur(0px)", opacity: 1, y: 0 }}
+                exit={reduce ? { opacity: 0 } : { filter: "blur(4px)", opacity: 0, y: -6 }}
+                transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+              >
+                {labels[i]}
+              </motion.span>
+            </AnimatePresence>
+          </span>
+        </div>
+      ))}
+    </div>
   );
 };
+
+const CardBody = ({ className, pun, size = "md", restock = 0, ...props }: LiteralCardProps) => (
+  <figure
+    data-slot="literal-card"
+    data-pun={pun}
+    className={cn(cardVariants({ size }), className)}
+    {...props}
+  >
+    <div className="grid">
+      <AnimatePresence initial={false}>
+        <motion.div
+          key={restock}
+          data-restock={restock}
+          className="col-start-1 row-start-1 flex justify-center"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.3, ease: "easeOut" }}
+        >
+          <CardRow pun={pun} size={size} />
+        </motion.div>
+      </AnimatePresence>
+    </div>
+    <figcaption className={titleVariants({ size })}>
+      <span aria-hidden className="text-[var(--literal-muted,#5f5f6a)]">
+        {"<"}
+      </span>
+      {TITLES[pun]}
+      <span aria-hidden className="text-[var(--literal-muted,#5f5f6a)]">
+        {" />"}
+      </span>
+    </figcaption>
+  </figure>
+);
 
 const LiteralCard = (props: LiteralCardProps) => <CardBody key={props.pun} {...props} />;
 
@@ -371,19 +395,22 @@ const LiteralUi = ({
       rootRef.current?.querySelector(":focus-visible") === null;
 
     const beat = (at: number, slot: number) =>
-      setTimeout(() => {
-        if (!idle()) {
-          return;
-        }
+      setTimeout(
+        () => {
+          if (!idle()) {
+            return;
+          }
 
-        const target = rootRef.current?.querySelector(
-          `[data-pun="${current}"] [data-literal-slot="${slot}"]`,
-        )?.firstElementChild;
+          const target = rootRef.current?.querySelector(
+            `[data-pun="${current}"] [data-restock="${visits[current]}"] [data-literal-slot="${slot}"]`,
+          )?.firstElementChild;
 
-        if (target instanceof HTMLElement) {
-          target.click();
-        }
-      }, at * 1000);
+          if (target instanceof HTMLElement) {
+            target.click();
+          }
+        },
+        (at * ms) / BEAT_BASE,
+      );
 
     const advance = () => {
       if (idle()) {
@@ -406,7 +433,7 @@ const LiteralUi = ({
         clearTimeout(timer);
       }
     };
-  }, [tour, interval, current]);
+  }, [tour, interval, current, visits]);
 
   return (
     <div
@@ -435,7 +462,7 @@ const LiteralUi = ({
               }
               transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
             >
-              <LiteralCard pun={current} size={size} />
+              <LiteralCard pun={current} size={size} restock={visits[current]} />
             </motion.div>
           </AnimatePresence>
         </div>
@@ -444,8 +471,9 @@ const LiteralUi = ({
           <div className="grid grid-cols-1 gap-3 @xl:grid-cols-2 @5xl:grid-cols-4">
             {PUNS.map((item) => (
               <LiteralCard
-                key={`${item}-${visits[item]}`}
+                key={item}
                 pun={item}
+                restock={visits[item]}
                 size="sm"
                 data-active={tour && item === current ? "" : undefined}
                 className="rounded-3xl bg-[var(--literal-ink)]/[0.025] px-4 py-8 ring-1 last:@xl:col-span-2 ring-[var(--literal-ink)]/5 transition-[box-shadow,background-color] duration-300 data-active:bg-[var(--literal-ink)]/[0.05] data-active:ring-[var(--literal-ink)]/12"

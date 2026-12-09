@@ -11,7 +11,15 @@ type CookieVariant = "all" | "necessary" | "none";
 
 const BITES_MAX = 3;
 
-const DOUGH = blob(60, 58, [44, 45, 43.5, 44.5, 45.5, 44, 43, 44.5, 45, 43.5, 44, 45, 44.5, 43.5]);
+const DOUGH = blob(
+  60,
+  58,
+  Array.from({ length: 36 }, (_, i) => {
+    const a = (i / 36) * Math.PI * 2;
+
+    return 44.6 + Math.sin(a * 3) * 0.7 + Math.sin(a * 5 + 1) * 0.4;
+  }),
+);
 
 const CHIPS = [
   [40, 36, 7.4, 0.2],

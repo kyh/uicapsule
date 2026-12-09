@@ -101,10 +101,20 @@ const LiteralToast = ({ className, variant = "default", onClick, ...props }: Lit
   const id = useSvgIds();
   const [pops, setPops] = useState(0);
   const airborne = useRef(false);
+  const shadow = useRef<SVGSVGElement>(null);
   const tone = TOAST[variant];
 
   const hop = async () => {
     airborne.current = true;
+
+    if (shadow.current !== null) {
+      void animate(
+        shadow.current,
+        { opacity: [null, 0.4, 1], scale: [null, 0.78, 1] },
+        { duration: 0.55, times: [0, 0.4, 1] },
+      );
+    }
+
     await animate(
       scope.current,
       { rotate: [null, -6, 0], scale: [null, 1.02, 1], y: [null, -26, 0] },
@@ -148,9 +158,10 @@ const LiteralToast = ({ className, variant = "default", onClick, ...props }: Lit
       }}
     >
       <svg
+        ref={shadow}
         viewBox="0 0 120 120"
         aria-hidden
-        className="absolute inset-0 size-full overflow-visible"
+        className="absolute inset-0 size-full origin-[50%_89%] overflow-visible"
       >
         <Shadow id={id("shadow")} cy={107} rx={42} ry={6} />
       </svg>

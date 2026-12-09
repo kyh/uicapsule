@@ -72,7 +72,9 @@ const LAYER = "absolute inset-0 size-full overflow-visible";
 const SPIN = "absolute inset-0 block will-change-transform";
 
 const FLICK = 3.6;
-const MAX_REVS = 9;
+
+const FLICK_CAP = { fast: 9, normal: 4.2, slow: 1.1 } as const;
+
 const DECAY = 1.7;
 
 const clamp01 = (v: number) => Math.min(Math.max(v, 0), 1);
@@ -151,7 +153,7 @@ const LiteralSpinner = ({
       style(
         trailRef.current,
         `rotate(${round(a - Math.min(w * 9, 40))}deg)`,
-        round(clamp01((w - 0.6) / 1.5) * 0.5 * (1 - disc)),
+        round(clamp01((w - base - 0.1) / 1.5) * 0.5 * (1 - disc)),
         blur + 1.5,
       );
       set(discRef.current, "opacity", round(disc * 0.92));
@@ -224,7 +226,7 @@ const LiteralSpinner = ({
           press();
 
           if (!reduce) {
-            omega.current = Math.min(omega.current + FLICK, MAX_REVS);
+            omega.current = Math.min(omega.current + FLICK, FLICK_CAP[speed]);
             wake.current?.();
           }
         }
