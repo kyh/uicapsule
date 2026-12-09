@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { REFERENCE_ID_PREFIX, referenceIdSchema } from "@repo/contract/reference/reference-schema";
 
 import { ComponentWorkspace } from "#/app/(main)/(content)/_components/component-workspace.tsx";
+import { readInstallTab } from "#/app/(main)/(content)/_components/install-tab-cookie.ts";
+import { InstallTabProvider } from "#/app/(main)/(content)/_components/install-tab-store.tsx";
 import { ReferenceWorkspace } from "#/app/(main)/(content)/_components/reference-workspace.tsx";
 import { JsonLd } from "#/components/json-ld.tsx";
 import { WireframeLoader } from "#/components/wireframe-loader.tsx";
@@ -87,7 +89,9 @@ const Content = async ({ params }: Props) => {
   return (
     <>
       <JsonLd node={buildComponentGraph(component, componentVideo(component))} />
-      <ComponentWorkspace initialSlug={slug} feed={feed} />
+      <InstallTabProvider tab={readInstallTab()}>
+        <ComponentWorkspace initialSlug={slug} feed={feed} />
+      </InstallTabProvider>
     </>
   );
 };

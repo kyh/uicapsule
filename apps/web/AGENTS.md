@@ -231,7 +231,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   `data-dragging` turns transitions off so a drag tracks the pointer 1:1. Copy buttons are
   `@repo/ui` `CopyButton` (which `CodeBlockCopyButton` wraps), so the icon swap stays the same everywhere;
   a field that copies on a click anywhere (the install box) builds on its `useCopyToClipboard` and
-  `CopyStateIcon`. The install box remembers its tab in `localStorage` (`install-tab-store.ts`), and its
+  `CopyStateIcon`. The install box remembers its tab in a cookie, which the page reads unawaited (`readInstallTab`) so only the box is a dynamic hole in the prerendered shell (`install-tab-store.tsx`), and its
   Prompt tab shows the whole prompt it copies (`componentAgentPrompt`).
 - Content packages exist as workspace packages only so pnpm installs their deps in
   isolation and the registry can report per-component dependencies.

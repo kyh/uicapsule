@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Suspense } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { DownloadIcon } from "lucide-react";
 import { CopyStateIcon, useCopyToClipboard } from "@repo/ui/components/copy-button";
@@ -11,7 +12,8 @@ import { cn } from "cn";
 
 import { componentAgentPrompt } from "#/lib/agent/mcp-install-prompt.ts";
 import { downloadZip, installCommand, sourceFilesQuery } from "./source-files.ts";
-import { INSTALL_TABS, installTabSchema, useInstallTab } from "./install-tab-store.ts";
+import { INSTALL_TABS, installTabSchema } from "./install-tab.ts";
+import { useInstallTab } from "./install-tab-store.tsx";
 
 const LABELS = { download: "Download", install: "Install", prompt: "Prompt" } as const;
 
@@ -120,7 +122,7 @@ const DownloadField = ({ slug }: { slug: string }) => {
   );
 };
 
-export const InstallTabs = ({
+const InstallTabsBox = ({
   name,
   slug,
   className,
@@ -177,3 +179,17 @@ export const InstallTabs = ({
     </Tabs>
   );
 };
+
+export const InstallTabs = ({
+  name,
+  slug,
+  className,
+}: {
+  name: string;
+  slug: string;
+  className?: string;
+}) => (
+  <Suspense fallback={<section aria-busy="true" className={cn("h-[4.5rem]", className)} />}>
+    <InstallTabsBox name={name} slug={slug} className={className} />
+  </Suspense>
+);
