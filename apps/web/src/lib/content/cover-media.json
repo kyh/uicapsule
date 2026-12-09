@@ -230,6 +230,13 @@
     "uploadDate": "2026-09-08",
     "width": 1600
   },
+  "literal-ui": {
+    "cover": "literal-ui/literal-ui.20261209.mp4",
+    "duration": 12.6,
+    "height": 900,
+    "uploadDate": "2026-12-09",
+    "width": 1600
+  },
   "loaders": {
     "cover": "loaders/loaders.20261207.mp4",
     "duration": 12,
