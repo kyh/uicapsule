@@ -1,52 +1,81 @@
 "use client";
 
 import type { ReactNode } from "react";
-import Link from "next/link";
+import { Suspense } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { DownloadIcon } from "lucide-react";
-import { Button } from "@repo/ui/components/button";
-import { CopyButton } from "@repo/ui/components/copy-button";
+import { CopyStateIcon, useCopyToClipboard } from "@repo/ui/components/copy-button";
+import { Spinner } from "@repo/ui/components/spinner";
 import { Tabs, TabsIndicator, TabsList, TabsContent, TabsTrigger } from "@repo/ui/components/tabs";
 import { toast } from "@repo/ui/components/toast";
+import { cn } from "cn";
 
-import { mcpComponentPrompt, mcpInstallPath } from "#/lib/agent/mcp-install-prompt.ts";
+import { componentAgentPrompt } from "#/lib/agent/mcp-install-prompt.ts";
 import { downloadZip, installCommand, sourceFilesQuery } from "./source-files.ts";
+import { INSTALL_TABS, installTabSchema } from "./install-tab.ts";
+import { useInstallTab } from "./install-tab-store.tsx";
 
-const TABS = [
-  { label: "Install", value: "install" },
-  { label: "Download", value: "download" },
-  { label: "Prompt", value: "prompt" },
-] as const;
+const LABELS = { download: "Download", install: "Install", prompt: "Prompt" } as const;
 
-const MONO_CLASS =
-  "min-w-0 flex-1 overflow-x-auto font-[monospace] text-xs whitespace-nowrap select-text [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_calc(100%-1.5rem),transparent)]";
+const FADE_RIGHT =
+  "[scrollbar-width:none] [mask-image:linear-gradient(to_right,black_calc(100%-1.5rem),transparent)]";
 
-const Field = ({ children, action }: { children: ReactNode; action: ReactNode }) => (
-  <div className="bg-muted flex h-10 items-center gap-2 rounded-lg border pr-1 pl-3">
+const FIELD_CLASS =
+  "group/field bg-muted hover:bg-accent focus-visible:ring-ring/50 flex w-full cursor-pointer gap-2 rounded-lg border pr-3 pl-3 text-left transition-colors outline-none focus-visible:ring-3 disabled:cursor-progress";
+
+const FieldIcon = ({ children }: { children: ReactNode }) => (
+  <span className="group-hover/field:[&>*]:text-foreground flex size-4 shrink-0 items-center justify-center [&>*]:transition-colors">
     {children}
-    {action}
-  </div>
+  </span>
 );
 
-const InstallField = ({ slug }: { slug: string }) => (
-  <Field
-    action={
-      <CopyButton
-        label="Copy install command"
-        value={installCommand(slug)}
-        className="size-8"
-        onCopy={() => {
-          toast.success("Copied to clipboard");
-        }}
-        onError={() => {
-          toast.error("Failed to copy command to clipboard.");
-        }}
-      />
-    }
-  >
-    <code className={MONO_CLASS}>{installCommand(slug)}</code>
-  </Field>
-);
+interface CopyFieldProps {
+  label: string;
+  value: string;
+  toastMessage: string;
+  multiline?: boolean;
+}
+
+const CopyField = ({ label, value, toastMessage, multiline = false }: CopyFieldProps) => {
+  const { copy, isCopied } = useCopyToClipboard({
+    onCopy: () => {
+      toast.success(toastMessage);
+    },
+    onError: () => {
+      toast.error("Failed to copy to clipboard.");
+    },
+    value,
+  });
+
+  return (
+    <button
+      type="button"
+      aria-label={isCopied ? "Copied" : label}
+      className={cn(FIELD_CLASS, multiline ? "items-start py-2.5" : "h-10 items-center")}
+      onClick={() => {
+        void copy();
+      }}
+    >
+      {multiline ? (
+        <span className="text-muted-foreground group-hover/field:text-foreground max-h-28 min-w-0 flex-1 overflow-hidden text-xs leading-relaxed whitespace-pre-line transition-colors [mask-image:linear-gradient(to_bottom,black_calc(100%-2rem),transparent)]">
+          {value}
+        </span>
+      ) : (
+        <code
+          className={cn(
+            "min-w-0 flex-1 overflow-x-auto font-[monospace] text-xs whitespace-nowrap",
+            FADE_RIGHT,
+          )}
+        >
+          {value}
+        </code>
+      )}
+      <FieldIcon>
+        <CopyStateIcon copied={isCopied} />
+      </FieldIcon>
+    </button>
+  );
+};
 
 const DownloadField = ({ slug }: { slug: string }) => {
   const queryClient = useQueryClient();
@@ -65,77 +94,102 @@ const DownloadField = ({ slug }: { slug: string }) => {
   });
 
   return (
-    <Field
-      action={
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={`Download ${slug}.zip`}
-          loading={download.isPending}
-          className="text-muted-foreground size-8"
-          onClick={() => {
-            download.mutate();
-          }}
-        >
-          <DownloadIcon className="size-3.5" />
-        </Button>
-      }
+    <button
+      type="button"
+      aria-label={`Download ${slug}.zip`}
+      disabled={download.isPending}
+      className={cn(FIELD_CLASS, "h-10 items-center")}
+      onClick={() => {
+        download.mutate();
+      }}
     >
-      <code className={MONO_CLASS}>{slug}.zip</code>
-    </Field>
+      <code
+        className={cn(
+          "min-w-0 flex-1 overflow-x-auto font-[monospace] text-xs whitespace-nowrap",
+          FADE_RIGHT,
+        )}
+      >
+        {slug}.zip
+      </code>
+      <FieldIcon>
+        {download.isPending ? (
+          <Spinner className="text-muted-foreground size-3.5" />
+        ) : (
+          <DownloadIcon className="text-muted-foreground size-3.5" />
+        )}
+      </FieldIcon>
+    </button>
   );
 };
 
-const PromptField = ({ slug }: { slug: string }) => (
-  <Field
-    action={
-      <CopyButton
-        label="Copy prompt"
-        value={mcpComponentPrompt(slug)}
-        className="size-8"
-        onCopy={() => {
-          toast.success("Copied prompt");
-        }}
-        onError={() => {
-          toast.error("Failed to copy prompt to clipboard.");
-        }}
-      />
-    }
-  >
-    <p className="text-muted-foreground min-w-0 flex-1 truncate text-xs">
-      Fetches it via the{" "}
-      <Link
-        href={mcpInstallPath}
-        className="hover:text-primary underline decoration-dotted underline-offset-4 transition-colors"
-      >
-        MCP server
-      </Link>
-    </p>
-  </Field>
-);
+const InstallTabsBox = ({
+  name,
+  slug,
+  className,
+}: {
+  name: string;
+  slug: string;
+  className?: string;
+}) => {
+  const [tab, setTab] = useInstallTab();
 
-export const InstallTabs = ({ slug, className }: { slug: string; className?: string }) => (
-  <Tabs defaultValue="install" render={<section />} className={className}>
-    <TabsList aria-label="Get the code" className="-ml-2 h-6 gap-0.5 bg-transparent p-0">
-      <TabsIndicator className="bg-accent rounded-md shadow-none" />
-      {TABS.map(({ label, value }) => (
-        <TabsTrigger
-          key={value}
-          value={value}
-          className="text-muted-foreground data-active:text-foreground not-data-active:hover:text-primary h-6 flex-none px-2 text-xs font-medium transition-colors"
-        >
-          {label}
-        </TabsTrigger>
-      ))}
-    </TabsList>
-    <TabsContent value="install">
-      <InstallField slug={slug} />
-    </TabsContent>
-    <TabsContent value="download">
-      <DownloadField slug={slug} />
-    </TabsContent>
-    <TabsContent value="prompt">
-      <PromptField slug={slug} />
-    </TabsContent>
-  </Tabs>
+  return (
+    <Tabs
+      value={tab}
+      onValueChange={(value) => {
+        const next = installTabSchema.safeParse(value);
+
+        if (next.success) {
+          setTab(next.data);
+        }
+      }}
+      render={<section />}
+      className={className}
+    >
+      <TabsList aria-label="Get the code" className="-ml-2 h-6 gap-0.5 bg-transparent p-0">
+        <TabsIndicator className="bg-accent rounded-md shadow-none" />
+        {INSTALL_TABS.map((value) => (
+          <TabsTrigger
+            key={value}
+            value={value}
+            className="text-muted-foreground data-active:text-foreground not-data-active:hover:text-primary h-6 flex-none px-2 text-xs font-medium transition-colors"
+          >
+            {LABELS[value]}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      <TabsContent value="install">
+        <CopyField
+          label="Copy install command"
+          value={installCommand(slug)}
+          toastMessage="Copied install command"
+        />
+      </TabsContent>
+      <TabsContent value="download">
+        <DownloadField slug={slug} />
+      </TabsContent>
+      <TabsContent value="prompt">
+        <CopyField
+          multiline
+          label="Copy prompt for your agent"
+          value={componentAgentPrompt({ name, slug })}
+          toastMessage="Copied prompt. Paste it into your agent."
+        />
+      </TabsContent>
+    </Tabs>
+  );
+};
+
+export const InstallTabs = ({
+  name,
+  slug,
+  className,
+}: {
+  name: string;
+  slug: string;
+  className?: string;
+}) => (
+  <Suspense fallback={<section aria-busy="true" className={cn("h-[4.5rem]", className)} />}>
+    <InstallTabsBox name={name} slug={slug} className={className} />
+  </Suspense>
 );
