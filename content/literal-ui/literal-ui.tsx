@@ -1,0 +1,430 @@
+"use client";
+
+import { cva } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
+import { cn } from "cn";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import type { ComponentProps, ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
+
+import { LiteralButton } from "./literal-button";
+import { LiteralContainer } from "./literal-container";
+import { LiteralCookie } from "./literal-cookie";
+import { MONO, mergeRefs } from "./literal-core";
+import { LiteralMenu } from "./literal-menu";
+import { LiteralSpinner } from "./literal-spinner";
+import { LiteralSwitch } from "./literal-switch";
+import { LiteralToast } from "./literal-toast";
+
+const PUNS = ["toast", "button", "menu", "cookie", "switch", "spinner", "container"] as const;
+
+type Pun = (typeof PUNS)[number];
+
+const TITLES = {
+  button: "Button",
+  container: "Container",
+  cookie: "Cookie",
+  menu: "Menu",
+  spinner: "Spinner",
+  switch: "Switch",
+  toast: "Toast",
+} satisfies Record<Pun, string>;
+
+const LABELS = {
+  button: ["primary", "secondary", "ghost"],
+  container: ["sm", "md", "lg"],
+  cookie: ["all", "necessary", "none"],
+  menu: ["hamburger", "kebab", "meatballs"],
+  spinner: ["slow", "normal", "fast"],
+  switch: ["on", "off", "disabled"],
+  toast: ["default", "success", "error"],
+} as const satisfies Record<Pun, readonly [string, string, string]>;
+
+const BEATS = {
+  button: [
+    [0.14, 0],
+    [0.3, 1],
+    [0.46, 2],
+  ],
+  container: [
+    [0.14, 0],
+    [0.3, 1],
+    [0.46, 2],
+  ],
+  cookie: [
+    [0.14, 0],
+    [0.34, 0],
+    [0.54, 1],
+  ],
+  menu: [
+    [0.14, 0],
+    [0.3, 1],
+    [0.46, 2],
+  ],
+  spinner: [
+    [0.14, 0],
+    [0.36, 1],
+  ],
+  switch: [
+    [0.16, 1],
+    [0.42, 0],
+    [0.64, 2],
+  ],
+  toast: [
+    [0.3, 0],
+    [0.55, 0],
+    [0.8, 0],
+  ],
+} satisfies Record<Pun, readonly (readonly [number, number])[]>;
+
+const cardVariants = cva(
+  "@container flex w-full flex-col items-center text-[var(--literal-ink,#18181b)]",
+  {
+    defaultVariants: { size: "md" },
+    variants: {
+      size: {
+        lg: "gap-[clamp(1.75rem,4.5cqw,3.5rem)]",
+        md: "gap-[clamp(1.75rem,4cqw,3rem)]",
+        sm: "gap-5",
+      },
+    },
+  },
+);
+
+const objectVariants = cva("", {
+  defaultVariants: { size: "md" },
+  variants: {
+    size: {
+      lg: "size-[min(30cqw,24rem)]",
+      md: "size-[min(30cqw,8rem)] @2xl:size-[min(25cqw,19rem)]",
+      sm: "size-[min(29cqw,7rem)]",
+    },
+  },
+});
+
+const rowVariants = cva("grid w-fit auto-cols-fr grid-flow-col items-start justify-items-center", {
+  defaultVariants: { size: "md" },
+  variants: {
+    size: { lg: "gap-[3cqw]", md: "gap-[2cqw] @2xl:gap-[3.5cqw]", sm: "gap-[2cqw]" },
+  },
+});
+
+const labelVariants = cva(cn(MONO, "font-[450] text-[var(--literal-muted,#5f5f6a)]"), {
+  defaultVariants: { size: "md" },
+  variants: {
+    size: {
+      lg: "text-[clamp(0.8rem,2.7cqw,2rem)]",
+      md: "text-[clamp(0.8rem,2.4cqw,1.75rem)]",
+      sm: "text-xs",
+    },
+  },
+});
+
+const titleVariants = cva(cn(MONO, "font-semibold tracking-tight"), {
+  defaultVariants: { size: "md" },
+  variants: {
+    size: {
+      lg: "text-[clamp(1.75rem,6.5cqw,5rem)]",
+      md: "text-[clamp(1.75rem,5.5cqw,4.75rem)]",
+      sm: "text-xl",
+    },
+  },
+});
+
+type CardSize = NonNullable<VariantProps<typeof cardVariants>["size"]>;
+
+type SetLabel = (slot: number, label: string) => void;
+
+const SLOTS = {
+  button: (object: string) =>
+    LABELS.button.map((variant) => (
+      <LiteralButton key={variant} className={object} variant={variant} />
+    )),
+  container: (object: string) =>
+    LABELS.container.map((size) => <LiteralContainer key={size} className={object} size={size} />),
+  cookie: (object: string) =>
+    LABELS.cookie.map((variant) => (
+      <LiteralCookie key={variant} className={object} variant={variant} />
+    )),
+  menu: (object: string) =>
+    LABELS.menu.map((variant) => (
+      <LiteralMenu key={variant} className={object} variant={variant} />
+    )),
+  spinner: (object: string) =>
+    LABELS.spinner.map((speed) => <LiteralSpinner key={speed} className={object} speed={speed} />),
+  switch: (object: string, setLabel: SetLabel) => [
+    <LiteralSwitch
+      key="on"
+      className={object}
+      defaultChecked
+      onCheckedChange={(on) => {
+        setLabel(0, on ? "on" : "off");
+      }}
+    />,
+    <LiteralSwitch
+      key="off"
+      className={object}
+      onCheckedChange={(on) => {
+        setLabel(1, on ? "on" : "off");
+      }}
+    />,
+    <LiteralSwitch key="disabled" className={object} disabled />,
+  ],
+  toast: (object: string, setLabel: SetLabel) =>
+    LABELS.toast.map((variant, slot) => (
+      <LiteralToast
+        key={variant}
+        className={object}
+        defaultVariant={variant}
+        onVariantChange={(next) => {
+          setLabel(slot, next);
+        }}
+      />
+    )),
+} satisfies Record<Pun, (object: string, setLabel: SetLabel) => ReactNode[]>;
+
+interface CardOwnProps {
+  pun: Pun;
+  size?: CardSize;
+}
+
+type LiteralCardProps = Omit<ComponentProps<"figure">, keyof CardOwnProps | "children"> &
+  CardOwnProps;
+
+const CardBody = ({ className, pun, size = "md", ...props }: LiteralCardProps) => {
+  const [labels, setLabels] = useState<readonly string[]>(LABELS[pun]);
+
+  const setLabel = (slot: number, label: string) => {
+    setLabels((current) => current.map((item, i) => (i === slot ? label : item)));
+  };
+
+  const slots = SLOTS[pun](objectVariants({ size }), setLabel);
+
+  return (
+    <figure
+      data-slot="literal-card"
+      data-pun={pun}
+      className={cn(cardVariants({ size }), className)}
+      {...props}
+    >
+      <div className={rowVariants({ size })}>
+        {slots.map((slot, i) => (
+          <div
+            key={LABELS[pun][i]}
+            data-literal-slot={i}
+            className={cn(
+              "flex flex-col items-center",
+              size === "sm" ? "gap-2" : "gap-[clamp(0.6rem,2cqw,1.5rem)]",
+            )}
+          >
+            {slot}
+            <span aria-hidden className={cn(labelVariants({ size }), "relative grid")}>
+              <AnimatePresence initial={false} mode="popLayout">
+                <motion.span
+                  key={labels[i]}
+                  className="col-start-1 row-start-1"
+                  initial={{ filter: "blur(4px)", opacity: 0, y: 6 }}
+                  animate={{ filter: "blur(0px)", opacity: 1, y: 0 }}
+                  exit={{ filter: "blur(4px)", opacity: 0, y: -6 }}
+                  transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+                >
+                  {labels[i]}
+                </motion.span>
+              </AnimatePresence>
+            </span>
+          </div>
+        ))}
+      </div>
+      <figcaption className={titleVariants({ size })}>
+        <span aria-hidden className="text-[var(--literal-muted,#5f5f6a)]">
+          {"<"}
+        </span>
+        {TITLES[pun]}
+        <span aria-hidden className="text-[var(--literal-muted,#5f5f6a)]">
+          {" />"}
+        </span>
+      </figcaption>
+    </figure>
+  );
+};
+
+const LiteralCard = (props: LiteralCardProps) => <CardBody key={props.pun} {...props} />;
+
+const themeVariants = cva("relative flex items-center justify-center overflow-hidden", {
+  defaultVariants: { theme: "light" },
+  variants: {
+    theme: {
+      dark: "bg-[#121214] [--literal-dim-edge:#2c2c30] [--literal-dim:#3a3a3f] [--literal-focus:#a1a1aa] [--literal-ink:#f4f4f5] [--literal-muted:#9a9aa5] [--literal-shadow-tight:rgb(0_0_0/0.45)] [--literal-shadow:rgb(0_0_0/0.6)]",
+      light:
+        "bg-[#fbfbf9] [--literal-focus:#71717a] [--literal-ink:#18181b] [--literal-muted:#5f5f6a]",
+    },
+  },
+});
+
+interface LiteralUiOwnProps {
+  view?: "stage" | "grid";
+  pun?: Pun;
+  tour?: boolean;
+  interval?: number;
+  size?: CardSize;
+  theme?: "light" | "dark";
+}
+
+type LiteralUiProps = Omit<ComponentProps<"div">, keyof LiteralUiOwnProps | "children"> &
+  LiteralUiOwnProps;
+
+const IDLE_AFTER_TOUCH = 6000;
+
+const LiteralUi = ({
+  className,
+  view = "stage",
+  pun = "toast",
+  tour = true,
+  interval = 2.2,
+  size = "md",
+  theme = "light",
+  ...props
+}: LiteralUiProps) => {
+  const [index, setIndex] = useState(() => PUNS.indexOf(pun));
+  const [shownPun, setShownPun] = useState(pun);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const touchedAt = useRef(Number.NEGATIVE_INFINITY);
+  const hovering = useRef(false);
+  const reduce = useReducedMotion() === true;
+  const running = tour && !reduce;
+
+  if (pun !== shownPun) {
+    setShownPun(pun);
+    setIndex(PUNS.indexOf(pun));
+  }
+
+  const current = PUNS[index] ?? "toast";
+
+  useEffect(() => {
+    const root = rootRef.current;
+
+    const touch = (event: Event) => {
+      if (event.isTrusted) {
+        touchedAt.current = performance.now();
+      }
+    };
+
+    const enter = (event: PointerEvent) => {
+      hovering.current = event.isTrusted && event.pointerType === "mouse";
+    };
+
+    const leave = () => {
+      hovering.current = false;
+    };
+
+    root?.addEventListener("pointerdown", touch);
+    root?.addEventListener("keydown", touch);
+    root?.addEventListener("pointerenter", enter);
+    root?.addEventListener("pointerleave", leave);
+
+    return () => {
+      root?.removeEventListener("pointerdown", touch);
+      root?.removeEventListener("keydown", touch);
+      root?.removeEventListener("pointerenter", enter);
+      root?.removeEventListener("pointerleave", leave);
+    };
+  }, []);
+
+  useEffect(() => {
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const ms = interval * 1000;
+
+    const idle = () =>
+      !hovering.current &&
+      performance.now() - touchedAt.current > IDLE_AFTER_TOUCH &&
+      rootRef.current?.querySelector(":focus-visible") === null;
+
+    const beat = (at: number, slot: number) =>
+      setTimeout(() => {
+        if (!idle()) {
+          return;
+        }
+
+        const target = rootRef.current?.querySelector(
+          `[data-pun="${current}"] [data-literal-slot="${slot}"]`,
+        )?.firstElementChild;
+
+        if (target instanceof HTMLElement) {
+          target.click();
+        }
+      }, at * ms);
+
+    const advance = () => {
+      if (idle()) {
+        setIndex((i) => (i + 1) % PUNS.length);
+      } else {
+        timers.push(setTimeout(advance, 1000));
+      }
+    };
+
+    if (running) {
+      for (const [at, slot] of BEATS[current]) {
+        timers.push(beat(at, slot));
+      }
+
+      timers.push(setTimeout(advance, ms));
+    }
+
+    return () => {
+      for (const timer of timers) {
+        clearTimeout(timer);
+      }
+    };
+  }, [running, interval, current]);
+
+  return (
+    <div
+      data-slot="literal-ui"
+      className={cn(themeVariants({ theme }), className)}
+      {...props}
+      ref={mergeRefs(rootRef, props.ref)}
+    >
+      {view === "stage" ? (
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={current}
+            className="w-full px-4"
+            initial={reduce ? { opacity: 0 } : { filter: "blur(6px)", opacity: 0, y: 8 }}
+            animate={reduce ? { opacity: 1 } : { filter: "blur(0px)", opacity: 1, y: 0 }}
+            exit={
+              reduce
+                ? { opacity: 0, transition: { duration: 0.14 } }
+                : {
+                    filter: "blur(4px)",
+                    opacity: 0,
+                    transition: { duration: 0.14, ease: "easeIn" },
+                    y: -6,
+                  }
+            }
+            transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
+          >
+            <LiteralCard pun={current} size={size} />
+          </motion.div>
+        </AnimatePresence>
+      ) : (
+        <div className="@container w-full max-w-[1180px] p-3 sm:p-6">
+          <div className="grid grid-cols-1 gap-3 @xl:grid-cols-2 @5xl:grid-cols-4">
+            {PUNS.map((item) => (
+              <LiteralCard
+                key={item}
+                pun={item}
+                size="sm"
+                data-active={running && item === current ? "" : undefined}
+                className="rounded-3xl bg-[var(--literal-ink)]/[0.025] px-4 py-8 ring-1 last:@xl:col-span-2 ring-[var(--literal-ink)]/5 transition-[box-shadow,background-color] duration-300 data-active:bg-[var(--literal-ink)]/[0.05] data-active:ring-[var(--literal-ink)]/12"
+              />
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export { LiteralCard, LiteralUi, PUNS };
+
+export type { LiteralCardProps, LiteralUiProps, Pun };
