@@ -38,7 +38,7 @@ const OUTLINES: readonly (readonly Point[])[] = [
   ],
 ];
 
-const VIEW = { height: 600, width: 3600, x: 513.5 - 1800, y: 100 } as const;
+const VIEW = { height: 350, width: 3600, x: 513.5 - 1800, y: 100 } as const;
 
 const pathOf = (outline: readonly Point[]) => `M${outline.map(([x, y]) => `${x},${y}`).join("L")}Z`;
 
@@ -200,7 +200,7 @@ export const FooterMark = () => {
       aria-hidden="true"
       data-draw-skip
       data-seen={seen}
-      className="footer-mark pointer-events-none relative h-52 overflow-hidden select-none lg:h-96"
+      className="footer-mark pointer-events-none relative h-32 overflow-hidden select-none lg:h-56"
     >
       <div className="footer-mark-field" />
       <div className="footer-mark-probe" />
