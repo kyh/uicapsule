@@ -512,7 +512,7 @@ const CookieExample = () => {
               aria-hidden
               className="absolute inset-x-0 top-2 bottom-2 bg-[#A8322A] [clip-path:polygon(0_0,100%_0,calc(100%-18px)_50%,100%_100%,0_100%,18px_50%)]"
             />
-            <div className="relative mx-5 flex flex-col gap-3 bg-[#FFF3DC] px-5 py-3.5 text-[#3B2416] shadow-[inset_0_5px_0_#D2483A,inset_0_-5px_0_#D2483A] @md:flex-row @md:items-center @md:gap-4">
+            <div className="relative mx-3 flex flex-col gap-3 bg-[#FFF3DC] px-3 py-3.5 @sm:mx-5 @sm:px-5 text-[#3B2416] shadow-[inset_0_5px_0_#D2483A,inset_0_-5px_0_#D2483A] @md:flex-row @md:items-center @md:gap-4">
               <span
                 aria-hidden
                 className="pointer-events-none absolute inset-x-1.5 top-2 bottom-2 border-y border-dashed border-[#D2483A]/50"
@@ -532,7 +532,7 @@ const CookieExample = () => {
                       data-tour={`cookie-${variant}`}
                       variant={variant}
                       aria-label={CONSENT[variant].label}
-                      className="size-16"
+                      className="size-14 @sm:size-16"
                       onClick={(event) => {
                         if (deciding.current) {
                           event.preventDefault();
@@ -898,7 +898,7 @@ const Crumbs = () => (
 const NameTag = ({ children }: { children: string }) => (
   <span
     data-slot="literal-name-tag"
-    className="ml-auto inline-flex shrink-0 -rotate-2 flex-col overflow-hidden rounded-md bg-white text-center shadow-[0_1px_3px_rgb(0_0_0/0.16)] ring-1 ring-black/5"
+    className="ml-auto inline-flex max-w-full -rotate-2 flex-col overflow-hidden rounded-md bg-white text-center shadow-[0_1px_3px_rgb(0_0_0/0.16)] ring-1 ring-black/5"
   >
     <span className="bg-[#D93A2B] px-3 pt-0.5 text-[9px] leading-tight font-bold tracking-[0.18em] text-white uppercase">
       Hello
@@ -906,7 +906,7 @@ const NameTag = ({ children }: { children: string }) => (
         I’m built on
       </span>
     </span>
-    <span className="px-3 py-1 font-[family-name:'Marker_Felt','Segoe_Print','Bradley_Hand','Comic_Sans_MS',cursive] text-[13px] leading-none whitespace-nowrap text-[#1d1d1f]">
+    <span className="px-3 py-1 font-[family-name:'Marker_Felt','Segoe_Print','Bradley_Hand','Comic_Sans_MS',cursive] text-[13px] leading-tight text-balance text-[#1d1d1f]">
       {children}
     </span>
   </span>
@@ -925,7 +925,7 @@ const PunPage = (props: PunPageProps) => {
       transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
     >
       <header className="flex flex-col gap-2">
-        <div className="flex items-center gap-1.5 text-xs text-[var(--literal-muted)]">
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2 text-xs text-[var(--literal-muted)]">
           <nav aria-label="Breadcrumb" data-slot="literal-breadcrumb">
             <ol className="flex items-center gap-1.5">
               <li>Components</li>
