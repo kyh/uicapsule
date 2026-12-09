@@ -28,7 +28,7 @@ describe("rendersOutsideRouter", () => {
       "/terms",
       "/ui/liquid-orb",
       "/?category=motion",
-      "/privacy#tracking--other-technologies",
+      "/privacy#your-rights",
     ]) {
       assert.equal(rendersOutsideRouter(href), false, `${href} should be a router page`);
     }
@@ -206,98 +206,62 @@ const sectionHeadings = (page: ProsePage) =>
 const paragraphs = (page: ProsePage) =>
   page.blocks.flatMap((block) => (block.kind === "paragraph" ? [block.text] : []));
 
-const GENERAL_LEGAL_CREDIT_START =
-  'This template was prepared and made publicly available by General Legal, PC ("General Legal").';
-
 describe("the legal pages", () => {
-  test("the privacy policy keeps the template's sections, in order", () => {
-    assert.equal(privacyPage.heading, "Privacy Policy");
+  test("the privacy policy covers each subject, in order", () => {
+    assert.equal(privacyPage.heading, "Privacy");
     assert.deepEqual(sectionHeadings(privacyPage), [
-      "Personal information we collect",
-      "Tracking & Other Technologies",
-      "How we use your personal information",
-      "Retention",
-      "How we share your personal information",
-      "Your choices",
-      "Other sites and services",
-      "Security",
-      "International data transfer",
-      "Children",
-      "Changes to this Privacy Policy",
-      "How to contact us",
-      "State privacy rights notice",
-      "Notice to European users",
+      "Browser extension",
+      "What we collect",
+      "What we don't do",
+      "Why we use it",
+      "Who helps us",
+      "Cookies and local storage",
+      "How long we keep it",
+      "Your rights",
+      "Your agent",
+      "Age",
+      "Changes",
     ]);
   });
 
-  test("the privacy policy opens with its effective date and indexes every section", () => {
-    assert.equal(paragraphs(privacyPage)[0], "Effective as of November 29, 2026.");
-    const index = privacyPage.blocks.find((block) => block.kind === "list");
-    assert.ok(index?.kind === "list", "the first list is the index");
-    assert.deepEqual(
-      index.items.map((item) => item.label),
-      sectionHeadings(privacyPage),
-    );
+  test("the terms cover each subject, in order", () => {
+    assert.equal(termsPage.heading, "Terms");
+    assert.deepEqual(sectionHeadings(termsPage), [
+      "The service",
+      "The components",
+      "Your account",
+      "What you save",
+      "Requests and published components",
+      "Your agent",
+      "Fair use",
+      "Our part",
+      "Ending",
+      "Changes and law",
+    ]);
   });
 
-  test("the terms keep the template's eleven numbered sections, in order", () => {
-    assert.equal(termsPage.heading, "Terms of Use");
-    assert.equal(paragraphs(termsPage)[0], "**Version 1.0 Last revised:** November 29, 2026");
-    assert.deepEqual(
-      sectionHeadings(termsPage).map((heading) => heading.split(". ")[0]),
-      ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"],
-    );
-  });
-
-  test("the terms number subsections in sequence, and every cross-reference resolves", () => {
-    const subsections = paragraphs(termsPage).flatMap((text) => {
-      const number = /^(?<section>\d+)\.(?<sub>\d+) /u.exec(text)?.groups;
-
-      return number ? [`${number.section}.${number.sub}`] : [];
-    });
-
-    const sections = sectionHeadings(termsPage).map((heading) => heading.split(". ")[0] ?? "");
-
-    for (const section of sections) {
-      const numbers = subsections.filter((number) => number.startsWith(`${section}.`));
-      assert.deepEqual(
-        numbers,
-        numbers.map((_, index) => `${section}.${index + 1}`),
-        `section ${section} skips or repeats a subsection`,
-      );
-    }
-
-    const exists = (ref: string) =>
-      ref.includes(".") ? subsections.includes(ref) : sections.includes(ref);
-
-    const reference =
-      /(?<!Code )Sections? (?<from>\d+(?:\.\d+)?)(?: through (?<to>\d+(?:\.\d+)?))?/gu;
-
-    const references = paragraphs(termsPage).flatMap((text) => [...text.matchAll(reference)]);
-    assert.ok(references.length > 5, "expected the terms to cross-reference their sections");
-
-    for (const match of references) {
-      for (const ref of [match.groups?.from, match.groups?.to]) {
-        assert.ok(
-          ref === undefined || exists(ref),
-          `"${match[0]}" names a section the terms do not have`,
-        );
-      }
-    }
-  });
-
-  test("each ends with General Legal's credit, after a divider", () => {
+  test("each opens with the date it was last updated and ends on a question for us", () => {
     for (const page of [privacyPage, termsPage]) {
+      assert.match(paragraphs(page)[0] ?? "", /^Last updated [A-Z][a-z]+ \d{1,2}, \d{4}$/u);
       const last = page.blocks.at(-1);
       assert.equal(page.blocks.at(-2)?.kind, "divider", `${page.path} has no divider`);
       assert.ok(
-        last?.kind === "paragraph" && last.text.startsWith(GENERAL_LEGAL_CREDIT_START),
-        `${page.path} does not end with the credit`,
+        last?.kind === "paragraph" &&
+          last.text.startsWith("Questions about") &&
+          last.text.includes(siteConfig.email),
+        `${page.path} does not end with the contact line`,
       );
     }
   });
 
-  test("no template placeholder survives", () => {
+  test("the extension's data use names the Chrome Web Store Limited Use policy", () => {
+    assert.ok(
+      paragraphs(privacyPage).some((text) => text.includes("Limited Use requirements")),
+      "the store requires the Limited Use statement",
+    );
+  });
+
+  test("no template leftovers survive", () => {
     for (const page of [privacyPage, termsPage]) {
       for (const text of pageTexts(page)) {
         for (const leftover of [
@@ -306,7 +270,8 @@ describe("the legal pages", () => {
           /\{\{/u,
           /\[_\]/u,
           /\bCompany\b/u,
-          /COMPANY/u,
+          /General Legal/u,
+          /marked/iu,
         ]) {
           assert.ok(!leftover.test(text), `${page.path} still carries ${leftover}: ${text}`);
         }

@@ -20,6 +20,8 @@ import {
   utilityPages,
 } from "./site-pages.ts";
 
+import { siteConfig } from "#/lib/site-config.ts";
+
 import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
 import type { ProseBlock } from "./site-pages.ts";
 
@@ -95,47 +97,35 @@ describe("renderProsePageMarkdown", () => {
     );
   });
 
-  test("keeps bold and code, and takes inline site links absolute", () => {
-    const body = renderProsePageMarkdown(termsPage);
-    assert.ok(body.includes("2.1 **License.**"), "should keep a bold lead-in");
+  test("keeps bold lead-ins and mailto links", () => {
+    const body = renderProsePageMarkdown(privacyPage);
+    assert.ok(body.includes("**Your account**: "), "should keep a bold lead-in");
     assert.ok(
-      body.includes(`[www.uicapsule.com/privacy](${absoluteUrl("/privacy")})`),
-      "should link the Privacy Policy absolutely",
-    );
-    assert.ok(
-      body.includes(`(${absoluteUrl("/privacy#tracking--other-technologies")})`),
-      "should keep the fragment on a cross-page anchor",
+      body.includes(`[${siteConfig.email}](mailto:${siteConfig.email})`),
+      "should keep a mailto link",
     );
   });
 
-  test("leaves the privacy index on in-page anchors", () => {
+  test("renders sections as H2 and the closing divider", () => {
     const body = renderProsePageMarkdown(privacyPage);
-    assert.ok(
-      body.includes("- [Personal information we collect](#personal-information-we-collect)"),
-      "should index the first section by its anchor",
-    );
-    assert.ok(
-      body.includes("- [Notice to European users](#notice-to-european-users)"),
-      "should index the last section by its anchor",
+    assert.ok(body.includes("\n## What we collect\n"), "should render a section as H2");
+    assert.equal(
+      body.match(/^---$/gmu)?.length,
+      2,
+      "the contact line's divider and the footer rule",
     );
   });
 
-  test("renders subsections, tables and dividers", () => {
-    const body = renderProsePageMarkdown(privacyPage);
-    assert.ok(body.includes("\n## Retention\n"), "should render a section as H2");
-    assert.ok(body.includes("\n### Retention\n"), "should render a subsection as H3");
-    assert.ok(
-      body.includes(
-        '| Personal Information ("PI") we collect | CCPA statutory category | Purposes |',
-      ),
-      "should render the CCPA table's header row",
-    );
-    assert.ok(body.includes("| --- | --- | --- | --- | --- |"), "should separate the header");
-    assert.ok(
-      body.includes("| Purpose | Categories of personal information involved | Legal basis |"),
-      "should render the legal-bases table's header row",
-    );
-    assert.equal(body.match(/^---$/gmu)?.length, 2, "the credit's divider and the footer rule");
+  test("renders subsections and tables", () => {
+    const blocks: ProseBlock[] = [
+      { kind: "heading", level: 3, text: "Detail" },
+      { columns: ["A", "B"], kind: "table", rows: [["x", "y"]] },
+    ];
+
+    const body = renderProsePageMarkdown({ ...termsPage, blocks });
+    assert.ok(body.includes("\n### Detail\n"), "should render a subsection as H3");
+    assert.ok(body.includes("| A | B |"), "should render the header row");
+    assert.ok(body.includes("| --- | --- |"), "should separate the header");
   });
 
   test("escapes a pipe inside a table cell", () => {
