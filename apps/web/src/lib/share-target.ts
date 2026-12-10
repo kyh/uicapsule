@@ -14,7 +14,7 @@ const NAME_MAX = 80;
 const NOTE_MAX = 2000;
 
 const URL_IN_TEXT = /https?:\/\/[^\s<>"']+/giu;
-const TRAILING_PUNCTUATION = /[.,;:!?)\]}]+$/u;
+const TRAILING_PUNCTUATION = /[.,;:!?}]+$/u;
 
 const X_HOSTS = new Set([
   "mobile.twitter.com",
@@ -58,8 +58,32 @@ const parseLink = (value: string) => {
   return url;
 };
 
+const count = (value: string, character: string) => value.split(character).length - 1;
+
+const OPENERS = new Map([
+  [")", "("],
+  ["]", "["],
+]);
+
+const unbalancedClose = (link: string) => {
+  const close = link.at(-1) ?? "";
+  const open = OPENERS.get(close);
+
+  return open !== undefined && count(link, close) > count(link, open);
+};
+
+const trimLink = (link: string) => {
+  let trimmed = link.replace(TRAILING_PUNCTUATION, "");
+
+  while (unbalancedClose(trimmed)) {
+    trimmed = trimmed.slice(0, -1).replace(TRAILING_PUNCTUATION, "");
+  }
+
+  return trimmed;
+};
+
 const linksIn = (text: string) =>
-  [...text.matchAll(URL_IN_TEXT)].map((match) => match[0].replace(TRAILING_PUNCTUATION, ""));
+  [...text.matchAll(URL_IN_TEXT)].map((match) => trimLink(match[0]));
 
 const withoutLinks = (text: string) => collapse(text.replaceAll(URL_IN_TEXT, " "));
 
@@ -105,3 +129,18 @@ export const sharedLink = (params: ShareParams) => {
  */
 export const shareSavesAtOnce = (secFetchSite: string | null) =>
   secFetchSite === "none" || secFetchSite === "same-origin";
+
+/** The `/share` address that shares `link` again, to come back to after signing in. */
+export const shareHref = (link: SharedLink) => {
+  const params = new URLSearchParams({ url: link.url });
+
+  if (link.named) {
+    params.set("title", link.name);
+  }
+
+  if (link.note !== "") {
+    params.set("text", link.note);
+  }
+
+  return `/share?${params.toString()}`;
+};

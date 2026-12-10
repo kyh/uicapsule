@@ -248,8 +248,10 @@ Content is filesystem-driven; the web app never depends on content packages by n
 in `text`, and the page saves it through the same `saveReference` with no files, so the server's link
 import fills in media and author. It saves at once only when the browser opened the page
 (`Sec-Fetch-Site: none`, a share sheet or a Shortcut) or the site linked to it; from another site it
-waits for a tap. With nothing shared it explains the iOS Shortcut that stands in for Safari's missing
-share target.
+waits for a tap. Saving drops the query from the address, so a reload can't save twice. Signed out,
+Sign in carries the share to `/auth/login?next=` (`lib/next-path.ts`: a path on this site only), which
+returns there after the code, and the share saves into the account. With nothing shared it explains the
+iOS Shortcut that stands in for Safari's missing share target.
 
 Triage is manual: `kyh` labelling a `request` issue `ready` starts the **request builder** (issues
 filed by the site, with `.github/ISSUE_TEMPLATE/component-request.yml`, or by hand). `/admin`

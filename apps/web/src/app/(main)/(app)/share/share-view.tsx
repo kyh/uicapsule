@@ -9,6 +9,7 @@ import Link from "next/link";
 
 import { authClient } from "#/lib/auth-client.ts";
 import { siteConfig } from "#/lib/site-config.ts";
+import { shareHref } from "#/lib/share-target.ts";
 import type { SharedLink } from "#/lib/share-target.ts";
 import { client } from "#/orpc/react.tsx";
 
@@ -113,6 +114,7 @@ const ShareSave = ({ link, saveAtOnce }: { link: SharedLink; saveAtOnce: boolean
     }
 
     dispatch({ type: "save" });
+    window.history.replaceState(null, "", "/share");
 
     try {
       dispatch({ filed: await save(link, signedIn), type: "saved" });
@@ -176,7 +178,11 @@ const ShareSave = ({ link, saveAtOnce }: { link: SharedLink; saveAtOnce: boolean
               {buttonLabel}
             </Button>
             {signedIn || isPending ? null : (
-              <Button variant="outline" nativeButton={false} render={<Link href="/auth/login" />}>
+              <Button
+                variant="outline"
+                nativeButton={false}
+                render={<Link href={`/auth/login?next=${encodeURIComponent(shareHref(link))}`} />}
+              >
                 Sign in
               </Button>
             )}

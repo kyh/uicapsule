@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { shareSavesAtOnce, sharedLink } from "./share-target.ts";
+import { shareHref, shareSavesAtOnce, sharedLink } from "./share-target.ts";
 
 test("takes the url parameter and the shared title", () => {
   assert.deepEqual(
@@ -60,4 +60,21 @@ test("saves at once only when the browser or the site opened the page", () => {
   assert.ok(!shareSavesAtOnce("cross-site"));
   assert.ok(!shareSavesAtOnce("same-site"));
   assert.ok(!shareSavesAtOnce(null));
+});
+
+test("keeps a closing bracket that belongs to the link", () => {
+  assert.equal(
+    sharedLink({ text: "see (https://en.wikipedia.org/wiki/Dock_(macOS))." })?.url,
+    "https://en.wikipedia.org/wiki/Dock_(macOS)",
+  );
+});
+
+test("shares a link again from its /share address", () => {
+  const link = sharedLink({ text: "nice", title: "Dock", url: "https://example.com/a?b=1" });
+
+  assert.ok(link);
+  assert.deepEqual(
+    sharedLink(Object.fromEntries(new URL(shareHref(link), "http://x").searchParams)),
+    link,
+  );
 });

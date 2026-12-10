@@ -12,6 +12,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { authClient } from "#/lib/auth-client.ts";
+import { nextPath } from "#/lib/next-path.ts";
 
 import { AuthPanel, authAsideClassName } from "./auth-panel.tsx";
 
@@ -217,6 +218,14 @@ const CodeStep = ({
           onSuccess={() => {
             if (continuation.current !== undefined) {
               window.location.assign(continuation.current);
+
+              return;
+            }
+
+            const next = nextPath(window.location.search);
+
+            if (next !== null) {
+              window.location.assign(next);
 
               return;
             }
