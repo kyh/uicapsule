@@ -57,17 +57,15 @@ const Listing = ({ guide }: { guide: InstallGuide }) => {
   const Icon = icons[guide.icon];
 
   return (
-    <header className="rule-t rule-b flex flex-col gap-5 py-6 lg:flex-row lg:items-center">
-      <div className="flex min-w-0 flex-1 items-start gap-4">
-        <span className="bg-muted flex size-14 shrink-0 items-center justify-center rounded-xl border">
-          <Icon aria-hidden="true" className="size-6" strokeWidth={1.5} />
-        </span>
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-2xl leading-tight font-medium">{guide.heading}</h1>
-          <p className="text-muted-foreground max-w-2xl text-pretty">{guide.description}</p>
-        </div>
+    <header className="rule-t rule-b grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-5 py-6 lg:grid-cols-[auto_minmax(0,1fr)_auto]">
+      <span className="bg-muted flex size-14 items-center justify-center rounded-xl border">
+        <Icon aria-hidden="true" className="size-6" strokeWidth={1.5} />
+      </span>
+      <div className="flex min-w-0 flex-col gap-1">
+        <h1 className="text-2xl leading-tight font-medium">{guide.heading}</h1>
+        <p className="text-muted-foreground max-w-2xl text-pretty">{guide.description}</p>
       </div>
-      <div className="flex shrink-0 items-center">
+      <div className="col-start-2 flex items-center lg:col-start-3 lg:self-center">
         {guide.installs.length > 1 ? (
           <InstallMenu installs={guide.installs} label={guide.installHeading} />
         ) : (
