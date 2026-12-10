@@ -27,7 +27,6 @@ const mimeTypeOf = (file: string) => {
 const unquote = (value: string) =>
   /^'(?<body>.*)'$/u.exec(value)?.groups?.body?.replaceAll("''", "'") ?? value;
 
-/** A top-level scalar field, on one line or folded over the indented lines below `field:`. */
 const frontmatterField = (text: string, field: string) => {
   const block = /^---\n(?<body>[\s\S]*?)\n---\n/u.exec(text)?.groups?.body ?? "";
   const lines = block.split("\n");
@@ -39,12 +38,16 @@ const frontmatterField = (text: string, field: string) => {
 
   const continuation = lines.slice(start + 1);
   const end = continuation.findIndex((entry) => !/^\s+\S/u.test(entry));
+
   const value = [
     lines[start]?.slice(field.length + 1),
     ...continuation.slice(0, end === -1 ? undefined : end),
   ]
-    .map((part) => part?.trim())
-    .filter(Boolean)
+    .flatMap((part) => {
+      const trimmed = part?.trim() ?? "";
+
+      return trimmed === "" ? [] : [trimmed];
+    })
     .join(" ");
 
   return value === "" ? null : unquote(value);
