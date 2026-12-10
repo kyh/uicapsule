@@ -57,7 +57,7 @@ const Listing = ({ guide }: { guide: InstallGuide }) => {
   const Icon = icons[guide.icon];
 
   return (
-    <header className="rule-t rule-b grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 gap-y-5 py-6 lg:grid-cols-[3.5rem_minmax(0,1fr)_auto]">
+    <header className="rule-t rule-b grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-5 py-6 lg:grid-cols-[auto_minmax(0,1fr)_auto]">
       <span className="bg-muted flex size-14 items-center justify-center rounded-xl border">
         <Icon aria-hidden="true" className="size-6" strokeWidth={1.5} />
       </span>
