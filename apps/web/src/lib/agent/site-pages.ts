@@ -613,7 +613,7 @@ export const mcpGuide: InstallGuide = {
       title: "What does it record?",
     },
     {
-      text: "From [emilkowalski/skills](https://github.com/emilkowalski/skills), [jakubkrehel/skills](https://github.com/jakubkrehel/skills) and [ibelick/skills](https://github.com/ibelick/skills), served unchanged at a pinned commit under their MIT licenses.",
+      text: "From [emilkowalski/skills](https://github.com/emilkowalski/skills), [jakubkrehel/skills](https://github.com/jakubkrehel/skills), [ibelick/skills](https://github.com/ibelick/skills), [anthropics/skills](https://github.com/anthropics/skills) and [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), served unchanged at a pinned commit under their licenses (MIT, and Apache 2.0 for frontend-design).",
       title: "Where do the skills come from?",
     },
   ],
@@ -627,7 +627,7 @@ export const mcpGuide: InstallGuide = {
     {
       demo: "skills",
       names: ["better-motion", "animate", "better-accessibility", "interface-review"],
-      text: `${REPO_SKILLS.length} skills on motion, gestures, accessibility, typography, color, layout, copy and capturing a style, from Emil Kowalski, Jakub Krehel and Julien Thibeaut. They work in any project, not just with these components.`,
+      text: `${REPO_SKILLS.length} skills on motion, gestures, accessibility, typography, color, layout, copy, capturing a style and React performance and composition, from Emil Kowalski, Jakub Krehel, Julien Thibeaut, Anthropic and Vercel. They work in any project, not just with these components.`,
       title: "Build better UI",
     },
     {

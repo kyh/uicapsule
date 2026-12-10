@@ -17,7 +17,8 @@ way: each one ships its tokens, foundations and components in one package
 One server, three jobs for your agent:
 
 - **Build better UI.** Skills for motion, gestures, accessibility, typography, color, layout,
-  copy and interface review, served over MCP's skills extension (`skills/list`).
+  copy, interface review and React performance and composition, served over MCP's skills
+  extension (`skills/list`).
 - **Start from a component.** `search_ui` finds UICapsule components by what they do, and
   `get_ui_details` returns all of one's metadata, its source and its shadcn install command. In clients that render MCP Apps, search results
   open as a browsable gallery.
