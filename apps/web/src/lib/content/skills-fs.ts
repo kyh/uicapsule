@@ -10,6 +10,7 @@ const MIME_TYPES = new Map([
   [".js", "text/javascript"],
   [".md", "text/markdown"],
   [".mjs", "text/javascript"],
+  [".txt", "text/plain"],
   [".yaml", "application/yaml"],
 ]);
 
@@ -26,13 +27,27 @@ const mimeTypeOf = (file: string) => {
 const unquote = (value: string) =>
   /^'(?<body>.*)'$/u.exec(value)?.groups?.body?.replaceAll("''", "'") ?? value;
 
+/** A top-level scalar field, on one line or folded over the indented lines below `field:`. */
 const frontmatterField = (text: string, field: string) => {
   const block = /^---\n(?<body>[\s\S]*?)\n---\n/u.exec(text)?.groups?.body ?? "";
-  const line = block.split("\n").find((entry) => entry.startsWith(`${field}: `));
+  const lines = block.split("\n");
+  const start = lines.findIndex((entry) => entry === `${field}:` || entry.startsWith(`${field}: `));
 
-  const value = line?.slice(field.length + 2).trim();
+  if (start === -1) {
+    return null;
+  }
 
-  return value === undefined || value === "" ? null : unquote(value);
+  const continuation = lines.slice(start + 1);
+  const end = continuation.findIndex((entry) => !/^\s+\S/u.test(entry));
+  const value = [
+    lines[start]?.slice(field.length + 1),
+    ...continuation.slice(0, end === -1 ? undefined : end),
+  ]
+    .map((part) => part?.trim())
+    .filter(Boolean)
+    .join(" ");
+
+  return value === "" ? null : unquote(value);
 };
 
 const readSkillFiles = async (root: string) => {

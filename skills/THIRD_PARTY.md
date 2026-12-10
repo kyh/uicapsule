@@ -33,7 +33,7 @@ Vendored from upstream at the commits below, then run through `oxfmt` (except `l
 | `extract-taste`                | [ibelick/skills](https://github.com/ibelick/skills)                               | lock      | MIT        |
 | `find-animation-opportunities` | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
 | `fix-layout-shift`             | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
-| `frontend-design`              | [anthropics/skills](https://github.com/anthropics/skills)                         | `34040c9` | Apache-2.0 |
+| `frontend-design`              | [anthropics/skills](https://github.com/anthropics/skills)                         | lock      | Apache-2.0 |
 | `gestures`                     | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
 | `improve-animations`           | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
 | `interaction-design`           | [wshobson/agents](https://github.com/wshobson/agents) `plugins/ui-design`         | `4236bb9` | MIT        |
@@ -48,6 +48,8 @@ Vendored from upstream at the commits below, then run through `oxfmt` (except `l
 | `stageshow`                    | [benjitaylor/skills](https://github.com/benjitaylor/skills)                       | `299140f` | MIT        |
 | `state-machine`                | [jakubkrehel/skills](https://github.com/jakubkrehel/skills)                       | lock      | MIT        |
 | `variant`                      | [jakubkrehel/skills](https://github.com/jakubkrehel/skills)                       | lock      | MIT        |
+| `vercel-composition-patterns`  | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)           | lock      | MIT        |
+| `vercel-react-best-practices`  | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)           | lock      | MIT        |
 | `viewport-audit`               | [jakubkrehel/skills](https://github.com/jakubkrehel/skills)                       | lock      | MIT        |
 
 Rows whose commit reads `lock` are the skills `/mcp` and the OpenAI plugin zip ship. They live in

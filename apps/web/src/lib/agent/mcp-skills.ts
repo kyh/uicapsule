@@ -39,6 +39,7 @@ export const REPO_SKILLS = [
   "extract-taste",
   "find-animation-opportunities",
   "fix-layout-shift",
+  "frontend-design",
   "gestures",
   "improve-animations",
   "interface-review",
@@ -50,6 +51,8 @@ export const REPO_SKILLS = [
   "review-animations",
   "state-machine",
   "variant",
+  "vercel-composition-patterns",
+  "vercel-react-best-practices",
   "viewport-audit",
 ] as const;
 
