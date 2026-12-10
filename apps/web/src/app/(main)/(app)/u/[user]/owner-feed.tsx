@@ -321,7 +321,7 @@ export const OwnerFeed = ({
           extension
         </Link>{" "}
         or{" "}
-        <Link className="underline" href="/request">
+        <Link className="underline" href="/references/new">
           add a reference
         </Link>
         , then have it built.

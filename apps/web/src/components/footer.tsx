@@ -4,6 +4,7 @@ import { Button } from "@repo/ui/components/button";
 
 import { FooterLink } from "#/components/footer-link.tsx";
 import { FooterMark } from "#/components/footer-mark.tsx";
+import { RequestFooterLink } from "#/components/request-footer-link.tsx";
 
 const FooterIcon = ({
   href,
@@ -33,7 +34,7 @@ export const Footer = ({ className }: { className?: string }) => (
       <div className="flex flex-wrap justify-center px-6 lg:w-full">
         <FooterLink href="/about">About</FooterLink>
         <FooterLink href="/install">Install</FooterLink>
-        <FooterLink href="/request">Request</FooterLink>
+        <RequestFooterLink />
       </div>
       <div className="grid w-full grid-cols-2 border-t lg:flex lg:w-auto lg:border-t-0">
         <FooterIcon href="https://github.com/kyh/uicapsule" label="GitHub">

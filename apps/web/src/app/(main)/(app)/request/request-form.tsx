@@ -253,7 +253,7 @@ const RequestFields = ({
         aria-invalid={errors.description ? true : undefined}
         {...register("description")}
       />
-      <FieldDescription className="text-xs">
+      <FieldDescription className={cn("text-xs", !filesRequest && "hidden")}>
         The best entries import an interaction from outside the web and read from motion alone. A
         nicer dropdown won&apos;t make it.
       </FieldDescription>
