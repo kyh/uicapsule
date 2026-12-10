@@ -32,11 +32,13 @@ Vendored from upstream at the commits below, then run through `oxfmt` (except `l
 | `explain-interface`            | [jakubkrehel/skills](https://github.com/jakubkrehel/skills)                       | lock      | MIT        |
 | `extract-taste`                | [ibelick/skills](https://github.com/ibelick/skills)                               | lock      | MIT        |
 | `find-animation-opportunities` | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
+| `fix-layout-shift`             | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
 | `frontend-design`              | [anthropics/skills](https://github.com/anthropics/skills)                         | `34040c9` | Apache-2.0 |
 | `gestures`                     | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
 | `improve-animations`           | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
 | `interaction-design`           | [wshobson/agents](https://github.com/wshobson/agents) `plugins/ui-design`         | `4236bb9` | MIT        |
 | `interface-review`             | [jakubkrehel/skills](https://github.com/jakubkrehel/skills)                       | lock      | MIT        |
+| `interrupt-ui`                 | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
 | `mobile-native`                | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
 | `pick-ui-library`              | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
 | `prototype`                    | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
@@ -46,6 +48,7 @@ Vendored from upstream at the commits below, then run through `oxfmt` (except `l
 | `stageshow`                    | [benjitaylor/skills](https://github.com/benjitaylor/skills)                       | `299140f` | MIT        |
 | `state-machine`                | [jakubkrehel/skills](https://github.com/jakubkrehel/skills)                       | lock      | MIT        |
 | `variant`                      | [jakubkrehel/skills](https://github.com/jakubkrehel/skills)                       | lock      | MIT        |
+| `viewport-audit`               | [jakubkrehel/skills](https://github.com/jakubkrehel/skills)                       | lock      | MIT        |
 
 Rows whose commit reads `lock` are the skills `/mcp` and the OpenAI plugin zip ship. They live in
 this folder, managed by the [`skills` CLI](https://github.com/vercel-labs/skills) and pinned, with a

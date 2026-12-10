@@ -38,9 +38,11 @@ export const REPO_SKILLS = [
   "explain-interface",
   "extract-taste",
   "find-animation-opportunities",
+  "fix-layout-shift",
   "gestures",
   "improve-animations",
   "interface-review",
+  "interrupt-ui",
   "mobile-native",
   "pick-ui-library",
   "prototype",
@@ -48,6 +50,7 @@ export const REPO_SKILLS = [
   "review-animations",
   "state-machine",
   "variant",
+  "viewport-audit",
 ] as const;
 
 export const skillUri = (skill: Skill, path = "SKILL.md") => `skill://${skill.name}/${path}`;
