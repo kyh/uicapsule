@@ -14,6 +14,7 @@ The Next.js app, the request builder agent it serves, and the machine-readable s
 | `/api/content/<slug>`     | source payload behind the docked code panel                           |
 | `/about`, `/request`      | static page; reference form → your references, or a GitHub issue      |
 | `/settings`, `/admin`     | account; every component (admin only)                                 |
+| `/share`                  | share target: a shared link → your references, or a GitHub issue      |
 | `/u/<user>[/<slug>]`      | a profile (its owner's references too); a published content component |
 | `/ui/ref_<id>`            | one of your references, in the same workspace, with Build this        |
 | `/contact`, `/privacy`    | prose pages (trust anchors)                                           |
@@ -241,6 +242,14 @@ Content is filesystem-driven; the web app never depends on content packages by n
 `/request` is the reference form: signed out it files a `request` issue, with credit fields; signed in
 (the admin too), it saves to the account's references (`reference.prepare` → `PUT` →
 `reference.create`, the same calls the extension and `save_ui` make).
+
+`/share` is the installed app's share target (`app/manifest.ts`, GET `?title&text&url`): `sharedLink`
+(`lib/share-target.ts`) takes the first web address from any of the three, since X on Android puts it
+in `text`, and the page saves it through the same `saveReference` with no files, so the server's link
+import fills in media and author. It saves at once only when the browser opened the page
+(`Sec-Fetch-Site: none`, a share sheet or a Shortcut) or the site linked to it; from another site it
+waits for a tap. With nothing shared it explains the iOS Shortcut that stands in for Safari's missing
+share target.
 
 Triage is manual: `kyh` labelling a `request` issue `ready` starts the **request builder** (issues
 filed by the site, with `.github/ISSUE_TEMPLATE/component-request.yml`, or by hand). `/admin`
