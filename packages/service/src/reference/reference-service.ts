@@ -298,6 +298,15 @@ const completeFields = async (
   };
 };
 
+const fileWithImports = async (prefix: string, request: CreateReferenceInput) => {
+  try {
+    return await fileReferenceIssue(prefix, request, { imported: true });
+  } catch (error) {
+    await deletePrefix(prefix).catch(() => null);
+    throw error;
+  }
+};
+
 const fileForVisitor = async (
   prefix: string,
   input: CreateReferenceInput,
@@ -315,11 +324,10 @@ const fileForVisitor = async (
   const issue =
     imported === null || imported.files.length === 0
       ? await fileReferenceIssue(prefix, request)
-      : await fileReferenceIssue(
-          prefix,
-          { ...request, files: imported.files.map((file) => file.name) },
-          { imported: true },
-        );
+      : await fileWithImports(prefix, {
+          ...request,
+          files: imported.files.map((file) => file.name),
+        });
 
   return { issueUrl: issue.html_url, savedTo: "github" } satisfies SavedReference;
 };
