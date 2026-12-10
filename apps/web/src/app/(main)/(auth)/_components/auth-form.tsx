@@ -222,7 +222,7 @@ const CodeStep = ({
               return;
             }
 
-            const next = nextPath(window.location.search);
+            const next = nextPath(window.location.search, window.location.origin);
 
             if (next !== null) {
               window.location.assign(next);

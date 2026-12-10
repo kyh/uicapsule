@@ -1,12 +1,17 @@
 /**
- * Where to go after signing in: `next` from a query string when it is a path on this site, else
- * null. A full URL or a protocol-relative `//host` is refused, so a link can't send a fresh
+ * Where to go after signing in: `next` from a query string when it resolves to a page on `origin`,
+ * as a path, else null. It is resolved the way the browser will resolve it, so a full URL, a
+ * protocol-relative `//host`, `/\host` or a tab or newline the parser drops can't send a fresh
  * sign-in elsewhere.
  */
-export const nextPath = (search: string) => {
+export const nextPath = (search: string, origin: string) => {
   const next = new URLSearchParams(search).get("next");
 
-  return next !== null && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\")
-    ? next
-    : null;
+  if (next === null || !next.startsWith("/") || !URL.canParse(next, origin)) {
+    return null;
+  }
+
+  const url = new URL(next, origin);
+
+  return url.origin === origin ? `${url.pathname}${url.search}${url.hash}` : null;
 };

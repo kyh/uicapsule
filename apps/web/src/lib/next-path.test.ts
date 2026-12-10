@@ -3,13 +3,23 @@ import { test } from "node:test";
 
 import { nextPath } from "./next-path.ts";
 
+const ORIGIN = "https://www.uicapsule.com";
+
 test("returns a path on this site", () => {
-  assert.equal(nextPath("?next=%2Fshare%3Furl%3Dx"), "/share?url=x");
+  assert.equal(nextPath("?next=%2Fshare%3Furl%3Dx", ORIGIN), "/share?url=x");
 });
 
 test("refuses anything that leaves the site, and no next", () => {
-  assert.equal(nextPath(""), null);
-  assert.equal(nextPath("?next=https%3A%2F%2Fevil.example"), null);
-  assert.equal(nextPath("?next=%2F%2Fevil.example"), null);
-  assert.equal(nextPath("?next=%2F%5Cevil.example"), null);
+  for (const next of [
+    "https://evil.example",
+    "//evil.example",
+    "/\\evil.example",
+    "/\t/evil.example",
+    "/\n/evil.example",
+    "/\r/evil.example",
+  ]) {
+    assert.equal(nextPath(`?${new URLSearchParams({ next }).toString()}`, ORIGIN), null, next);
+  }
+
+  assert.equal(nextPath("", ORIGIN), null);
 });
