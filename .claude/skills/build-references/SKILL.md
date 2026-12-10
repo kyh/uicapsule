@@ -71,7 +71,10 @@ working name, "What it does" is the brief, "Links" ("References" on older issues
 material.
 
 Either way, download and look at every file (`curl -o`, then Read images; for a video, extract
-frames with ffmpeg and Read them), and read every link that is readable. The component
+frames with ffmpeg and Read them), and read every link that is readable. A link to a post on X
+(x.com, twitter.com) can't be read as a page: the `get-tweet` tool returns its text and the URLs of
+its photos and videos. A reference or issue saved from a post usually already carries them as
+files (`tweet-1.mp4`, `tweet-1-poster.jpg`, …); call it when they're missing. The component
 must match what was asked for, not a generic cousin.
 
 ## 2. Build

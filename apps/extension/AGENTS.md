@@ -31,7 +31,7 @@ Full page (`lib/page.ts`) scrolls the page a viewport at a time, asks the backgr
 `captureVisibleTab` (`tile`, spaced 550ms apart for Chrome's two-a-second limit), hides fixed and
 sticky elements after the first tile, stitches them (`stitchPage`, at most 16,000px tall) and scrolls
 back. Nothing in the dialog has to be typed: `lib/name.ts` names the capture from the element's label,
-text and role, or the page title, and a cleared name becomes a neutral one ("Button on linear.app"), never page text again. The dialog takes "Made by" (prefilled from the page's author meta tags) for everyone and tags
+text and role, or the page title, and a cleared name becomes a neutral one ("Button on linear.app"), never page text again. Signed in, a name left as suggested (or cleared) is sent blank (`draftName` in `save-flow.ts`): the service names it, and fills an empty note and tags, from the capture with a vision model, the same step every client's save goes through (`reference-describe.ts`). A signed-out request keeps the suggested or neutral name. The dialog takes "Made by" (prefilled from the page's author meta tags) for everyone and tags
 when signed in. The extension has no auth of its own: its oRPC calls send `credentials: "include"`,
 so the session cookie from signing in on the site rides along (Chrome treats a request to a host the
 extension holds permission for as same-site, so `SameSite=Lax` doesn't stop it). The dialog asks the

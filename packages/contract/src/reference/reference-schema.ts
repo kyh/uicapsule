@@ -144,13 +144,14 @@ const optionalAuthorSchema = authorSchema
 
 /**
  * What someone writes about a reference, and where it came from when it came from a page. `credit`
- * is the visitor filing a request (signed out only); `author` is who made the original.
+ * is the visitor filing a request (signed out only); `author` is who made the original. A name, note
+ * or tags left empty are filled in on save from what the reference shows.
  */
 export const referenceFieldsSchema = z.object({
   author: optionalAuthorSchema,
   credit: creditSchema.optional(),
   description: z.string().trim().max(2000),
-  name: z.string().trim().min(1, "Give it a name").max(80),
+  name: z.string().trim().max(80).default(""),
   links: z
     .array(z.url("Each link must be a full URL"))
     .max(MAX_REFERENCE_LINKS, `At most ${MAX_REFERENCE_LINKS} links`),

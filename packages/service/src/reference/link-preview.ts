@@ -140,9 +140,11 @@ const readCapped = async (response: Response, limit: number) => {
  */
 export const fetchPublic = async (
   href: string,
-  { accept, limit }: { accept: string; limit: number },
+  { accept, limit, timeoutMs = TIMEOUT_MS }: { accept: string; limit: number; timeoutMs?: number },
   { lookup = defaultLookup, send = fetch }: PublicFetch = {},
 ) => {
+  const signal = AbortSignal.timeout(timeoutMs);
+
   const hop: (url: URL, left: number) => Promise<Response & { finalUrl: URL }> = async (
     url,
     left,
@@ -152,7 +154,7 @@ export const fetchPublic = async (
     const response = await send(url, {
       headers: { accept, "user-agent": USER_AGENT },
       redirect: "manual",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal,
     });
 
     const location = response.headers.get("location");

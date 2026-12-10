@@ -51,11 +51,13 @@ test("file names stay one plain segment of an allowed type", () => {
   assert.equal(referenceFileKind("image/svg+xml"), undefined);
 });
 
-test("a reference needs a name; its page, credit and description are optional", () => {
+test("a reference's name, page, credit and description are optional; a blank name is left for the save", () => {
   const fields = { description: "", links: [] };
 
   assert.ok(referenceFieldsSchema.safeParse({ ...fields, name: "Shutter" }).success);
-  assert.ok(!referenceFieldsSchema.safeParse({ ...fields, name: "  " }).success);
+  assert.equal(referenceFieldsSchema.parse({ ...fields, name: "  " }).name, "");
+  assert.equal(referenceFieldsSchema.parse(fields).name, "");
+  assert.ok(!referenceFieldsSchema.safeParse({ ...fields, name: "x".repeat(81) }).success);
   assert.ok(
     !referenceFieldsSchema.safeParse({ ...fields, name: "x", source: { url: "nope" } }).success,
   );

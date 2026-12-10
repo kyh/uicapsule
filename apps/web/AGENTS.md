@@ -202,7 +202,23 @@ Content is filesystem-driven; the web app never depends on content packages by n
   in memory). Saved with links and no files, `createReference` reads the
   first link (`link-preview.ts`: every hop resolved and refused unless public, 1MB page cap, OpenGraph
   and X's `Name (@handle) on X` title) and stores its video or image (not an avatar) as `link.<ext>`;
-  `reference.preview` gives the form the same read to prefill. `get_ui_details` of a reference over MCP appends the
+  `reference.preview` gives the form the same read to prefill. A link to an X post goes through
+  `tweet.ts` instead, since its page's tags carry one poster frame: X's public embed endpoint
+  (`cdn.syndication.twimg.com/tweet-result`, react-tweet's source, free, no key), then FxTwitter's
+  API when that fails. The paid X API (about $0.005 a read) and yt-dlp (a Python binary) were
+  passed over. Every photo and video (four at most, a quoted post's when it has none) is stored as
+  `tweet-<n>.<ext>`, each video its sharpest mp4 under 32MB, with `tweet-1-poster.jpg` first when all
+  are videos, and the post's text feeds the note (below). A visitor's request with only a post's link
+  imports too (10MB cap, GitHub's attachment limit; one import per request `prepare` allows an hour),
+  so the issue carries the media. The agent's `get-tweet` tool reads any post for a request that
+  lacks its files. Every signed-in save then fills its empty name, note and tags in
+  `createReference` itself, so the extension, the form, the share sheet and `save_ui` all get it:
+  `reference-describe.ts` sends the stills (imported ones, else the uploads read back from Blob,
+  four at most), the source's title and text, the picked HTML and the account's existing tags to
+  `anthropic/claude-haiku-5.5` through AI Gateway (OIDC on Vercel, no key) for one structured
+  answer, 15s timeout, fail-open: the source's title and text, or "Saved from <host>", stand in.
+  One call, not an eve agent: metadata needs one look, not tools or a sandbox, and a save can't
+  wait minutes. A field the user filled is never replaced; visitors' requests skip the model. `get_ui_details` of a reference over MCP appends the
   screenshots as image blocks (`lib/agent/mcp-reference-images.ts`, sharp: WebP, 1200px wide, a tall
   capture in 1.5:1 tiles, six at most) by wrapping the registered tool's executor in the route.
 - **The request builder builds both** (`@repo/service/build/agent-build`). Build on a reference POSTs

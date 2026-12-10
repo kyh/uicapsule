@@ -135,6 +135,16 @@ export const initialFields = (picked: Picked) => {
   } satisfies Fields;
 };
 
+const draftName = (typed: string, picked: Picked, signedIn: boolean) => {
+  const name = typed.trim();
+
+  if (signedIn) {
+    return name === suggestName(picked.element) ? "" : name;
+  }
+
+  return name === "" ? neutralName(picked.element) : name;
+};
+
 /** The account saves go to, asked of the background, which holds the service's cookie. */
 export const checkSession = async () => await ask({ type: "session" }, sessionSchema);
 
@@ -154,7 +164,7 @@ export const draftFor = async (
     author: { name: fields.authorName, url: fields.authorUrl },
     credit: signedIn ? undefined : { name: fields.creditName, url: fields.creditUrl },
     description: fields.description,
-    name: fields.name.trim() || neutralName(picked.element),
+    name: draftName(fields.name, picked, signedIn),
     links,
     source: {
       html: picked.element && html ? htmlFor(picked.element) : undefined,

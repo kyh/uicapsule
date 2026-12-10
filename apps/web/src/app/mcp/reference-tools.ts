@@ -30,7 +30,7 @@ export const referenceTools = (account: () => Publisher) => ({
       mcp.tool({
         _meta: signInRequired,
         annotations: { ...writes, ...openWorld, idempotentHint: false },
-        description: `${SIGN_IN_NOTE} Save a reference, a UI the user saw and wants built later, once get_ui_upload_urls' uploads are done (or with no files, from its links alone, still with the id get_ui_upload_urls returned): what the user saw, their note, tags, who made the original, links to where they saw it, and the page it came from. Saved with links and no files, the first link's page is read for its image or video and its author. It goes into the account's references. Returns the saved reference.`,
+        description: `${SIGN_IN_NOTE} Save a reference, a UI the user saw and wants built later, once get_ui_upload_urls' uploads are done (or with no files, from its links alone, still with the id get_ui_upload_urls returned): what the user saw, their note, tags, who made the original, links to where they saw it, and the page it came from. Saved with links and no files, the first link's page is read for its image or video and its author; a post on X brings every photo and video in it, its text and its author. A name, note or tags left empty are filled in from what it shows. It goes into the account's references. Returns the saved reference.`,
         title: "Save UI reference",
       }),
     )

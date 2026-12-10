@@ -43,6 +43,16 @@ export const findOwnReference = async (userId: string, id: string) => {
 export const listOwnReferences = async (userId: string) =>
   await withBuild().where(eq(reference.userId, userId)).orderBy(desc(reference.createdAt));
 
+/** Every reference's tags on an account, one list per reference. */
+export const listOwnTags = async (userId: string) => {
+  const rows = await getDb()
+    .select({ tags: reference.tags })
+    .from(reference)
+    .where(eq(reference.userId, userId));
+
+  return rows.map((row) => row.tags);
+};
+
 export const updateOwnReference = async (
   userId: string,
   id: string,

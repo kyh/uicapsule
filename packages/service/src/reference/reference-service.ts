@@ -13,16 +13,17 @@ import type {
   PrepareReferenceInput,
   UpdateReferenceInput,
 } from "@repo/contract/reference/reference-schema";
-import type { SavedReference } from "@repo/contract/reference/reference-contract";
+import type { LinkPreview, SavedReference } from "@repo/contract/reference/reference-contract";
 import { ORPCError } from "@orpc/server";
 
 import { startAgentBuild } from "../build/agent-build.ts";
 import { requireHandle } from "../component/component-publish.ts";
 import type { Publisher } from "../component/component-publish.ts";
-import { deletePrefix, listPathnames, putFile } from "../storage/blob.ts";
+import { assetsUrl, deletePrefix, listPathnames, putFile } from "../storage/blob.ts";
 import { signedUploadUrl } from "../storage/upload.ts";
 import { spendAnonymousWrite } from "./anonymous-limit.ts";
 import { linkMedia, previewLink } from "./link-preview.ts";
+import { describeReference } from "./reference-describe.ts";
 import { fileReferenceIssue } from "./reference-issue.ts";
 import {
   countAgentBuildsSince,
@@ -31,9 +32,11 @@ import {
   findOwnReference,
   insertReference,
   listOwnReferences,
+  listOwnTags,
   updateOwnReference,
 } from "./reference-store.ts";
 import { referenceSummary, referenceView } from "./reference-view.ts";
+import { readTweet, tweetFiles, tweetId } from "./tweet.ts";
 
 /** Who is saving: the signed-in account, from a session or an MCP access token. */
 export interface Owner {
@@ -88,45 +91,65 @@ export const prepareReference = async (
   return { id, uploads };
 };
 
-const rowFor = (
-  userId: string,
-  input: CreateReferenceInput,
-  imported: Awaited<ReturnType<typeof importFromLink>>,
-) => {
-  const { source } = input;
+const ACCOUNT_IMPORT_BYTES = 32 * 1024 * 1024;
 
-  return {
-    author: input.author ?? imported?.author ?? null,
-    description: input.description,
-    files: imported?.files ?? input.files,
-    html: source?.html ?? null,
-    id: input.id,
-    links: input.links,
-    name: input.name,
-    pageUrl: source?.url ?? null,
-    selector: source?.selector ?? null,
-    spec: source?.spec ?? null,
-    tags: input.tags,
-    userId,
-  };
+const ISSUE_IMPORT_BYTES = 10 * 1024 * 1024;
+
+const MAX_DESCRIBE_IMAGES = 4;
+
+interface StoredFile {
+  body: Buffer;
+  contentType: string;
+  name: string;
+}
+
+interface Imported {
+  author: { name: string; url: string } | null;
+  files: StoredFile[];
+  text: string;
+  title: string;
+}
+
+const firstFilled = (...values: (string | null | undefined)[]) =>
+  values.find((value) => value !== undefined && value !== null && value !== "") ?? "";
+
+const store = async (userId: string | null, id: string, files: StoredFile[]) => {
+  await Promise.all(
+    files.map(async (file) => {
+      await putFile(referenceFileKey(userId, id, file.name), file.body, file.contentType);
+    }),
+  );
+
+  return files;
 };
 
-const importFromLink = async (userId: string, input: CreateReferenceInput) => {
-  const [link] = input.links;
+const importTweet = async (userId: string | null, id: string, link: string, limit: number) => {
+  const tweet = await readTweet(link);
+  const [firstLine = ""] = tweet.text.split("\n");
 
-  if (link === undefined) {
-    return null;
-  }
+  return {
+    author: tweet.author ? { name: tweet.author.name, url: tweet.author.url } : null,
+    files: await store(userId, id, await tweetFiles(tweet, limit)),
+    text: tweet.text.slice(0, 2000),
+    title: firstFilled(firstLine.trim(), `${tweet.author?.name ?? "A post"} on X`),
+  } satisfies Imported;
+};
 
+const importPage = async (userId: string | null, id: string, link: string) => {
+  const preview = await previewLink(link);
+  const media = await linkMedia(preview);
+
+  return {
+    author: preview.author,
+    files: media ? await store(userId, id, [media]) : [],
+    text: preview.description,
+    title: preview.title,
+  } satisfies Imported;
+};
+
+const orNull = async (work: () => Promise<Imported>) => {
   try {
-    const preview = await previewLink(link);
-    const media = await linkMedia(preview);
-
-    if (media) {
-      await putFile(referenceFileKey(userId, input.id, media.name), media.body, media.contentType);
-    }
-
-    return { author: preview.author, files: media ? [media.name] : [] };
+    return await work();
   } catch (error) {
     console.error("[reference] link import failed", error instanceof Error ? error.message : error);
 
@@ -134,12 +157,197 @@ const importFromLink = async (userId: string, input: CreateReferenceInput) => {
   }
 };
 
+const importFromLink = async (
+  userId: string | null,
+  input: CreateReferenceInput,
+  limit: number,
+) => {
+  const [link] = input.links;
+
+  if (link === undefined) {
+    return null;
+  }
+
+  if (tweetId(link) !== null) {
+    const tweet = await orNull(async () => await importTweet(userId, input.id, link, limit));
+
+    if (tweet !== null) {
+      return tweet;
+    }
+  }
+
+  if (userId === null) {
+    return null;
+  }
+
+  return await orNull(async () => await importPage(userId, input.id, link));
+};
+
+const importForVisitor = async (input: CreateReferenceInput, headers: Headers | undefined) => {
+  const [link] = input.links;
+
+  if (
+    headers === undefined ||
+    input.files.length > 0 ||
+    link === undefined ||
+    tweetId(link) === null
+  ) {
+    return null;
+  }
+
+  try {
+    await spendAnonymousWrite(headers, ANONYMOUS_REFERENCES_PER_HOUR * 2);
+  } catch {
+    return null;
+  }
+
+  return await importFromLink(null, input, ISSUE_IMPORT_BYTES);
+};
+
+const fallbackName = (input: CreateReferenceInput, imported: Imported | null) => {
+  if (imported !== null && imported.title !== "") {
+    return imported.title.slice(0, 80);
+  }
+
+  const page = input.source?.url ?? input.links[0];
+
+  try {
+    return page === undefined ? "Untitled reference" : `Saved from ${new URL(page).hostname}`;
+  } catch {
+    return "Untitled reference";
+  }
+};
+
+const readUpload = async (userId: string, id: string, name: string) => {
+  const response = await fetch(`${assetsUrl()}/${referenceFileKey(userId, id, name)}`).catch(
+    () => null,
+  );
+
+  if (response?.ok !== true) {
+    return null;
+  }
+
+  return {
+    body: Buffer.from(await response.arrayBuffer()),
+    contentType: referenceContentType(name) ?? "",
+  };
+};
+
+const imagesOf = async (userId: string, input: CreateReferenceInput, imported: Imported | null) => {
+  if (imported !== null) {
+    return imported.files.filter((file) => file.contentType.startsWith("image/"));
+  }
+
+  const names = input.files
+    .filter((name) => referenceContentType(name)?.startsWith("image/") === true)
+    .slice(0, MAX_DESCRIBE_IMAGES);
+
+  const read = await Promise.all(
+    names.map(async (name) => await readUpload(userId, input.id, name)),
+  );
+
+  return read.filter((image) => image !== null);
+};
+
+const describeFor = async (
+  owner: Owner,
+  input: CreateReferenceInput,
+  imported: Imported | null,
+) => {
+  const tagLists = await listOwnTags(owner.id);
+
+  return await describeReference({
+    author: input.author?.name ?? imported?.author?.name ?? null,
+    description: input.description,
+    existingTags: [...new Set(tagLists.flat())],
+    html: input.source?.html ?? null,
+    images: await imagesOf(owner.id, input, imported),
+    link: input.links[0] ?? null,
+    name: input.name,
+    pageUrl: input.source?.url ?? null,
+    sourceText: imported?.text ?? "",
+    sourceTitle: imported?.title ?? "",
+  });
+};
+
+const completeFields = async (
+  owner: Owner,
+  input: CreateReferenceInput,
+  imported: Imported | null,
+) => {
+  const needed = input.name === "" || input.description === "" || input.tags.length === 0;
+  const described = needed ? await describeFor(owner, input, imported) : null;
+
+  return {
+    description: firstFilled(input.description, described?.description, imported?.text),
+    name: firstFilled(input.name, described?.name, fallbackName(input, imported)),
+    tags: input.tags.length > 0 ? input.tags : (described?.tags ?? []),
+  };
+};
+
+const fileForVisitor = async (
+  prefix: string,
+  input: CreateReferenceInput,
+  headers: Headers | undefined,
+) => {
+  const imported = await importForVisitor(input, headers);
+
+  const issue = await fileReferenceIssue(prefix, {
+    ...input,
+    author: input.author ?? imported?.author ?? undefined,
+    description: firstFilled(input.description, imported?.text),
+    files: imported === null ? input.files : imported.files.map((file) => file.name),
+    name: firstFilled(input.name, fallbackName(input, imported)),
+  });
+
+  return { issueUrl: issue.html_url, savedTo: "github" } satisfies SavedReference;
+};
+
+const saveForOwner = async (owner: Owner, input: CreateReferenceInput) => {
+  const imported =
+    input.files.length === 0 ? await importFromLink(owner.id, input, ACCOUNT_IMPORT_BYTES) : null;
+
+  const fields = await completeFields(owner, input, imported);
+  const { source } = input;
+
+  const row = await insertReference({
+    author: input.author ?? imported?.author ?? null,
+    description: fields.description,
+    files: imported === null ? input.files : imported.files.map((file) => file.name),
+    html: source?.html ?? null,
+    id: input.id,
+    links: input.links,
+    name: fields.name,
+    pageUrl: source?.url ?? null,
+    selector: source?.selector ?? null,
+    spec: source?.spec ?? null,
+    tags: fields.tags,
+    userId: owner.id,
+  });
+
+  if (!row) {
+    throw new ORPCError("CONFLICT", { message: "This reference is already saved" });
+  }
+
+  return {
+    reference: await getReference(owner, row.id),
+    savedTo: "account",
+  } satisfies SavedReference;
+};
+
 /**
  * Saves a reference once every file it names is uploaded under its id: into the owner's account
  * (every signed-in account, the admin's too), or, for a visitor, into a GitHub issue. A filled
- * honeypot answers as if filed and keeps nothing.
+ * honeypot answers as if filed and keeps nothing. Saved with links and no files, the first link
+ * brings its media, author and text (every photo and video of an X post). A signed-in save's empty
+ * name, note and tags are then filled by a small vision model reading what it shows, the same
+ * whichever client saved it.
  */
-export const createReference = async (owner: Owner | null, input: CreateReferenceInput) => {
+export const createReference = async (
+  owner: Owner | null,
+  input: CreateReferenceInput,
+  headers?: Headers,
+) => {
   if (owner === null && input.website !== undefined && input.website !== "") {
     return { issueUrl: "", savedTo: "github" } satisfies SavedReference;
   }
@@ -154,28 +362,38 @@ export const createReference = async (owner: Owner | null, input: CreateReferenc
     });
   }
 
-  if (owner === null) {
-    const issue = await fileReferenceIssue(prefix, input);
-
-    return { issueUrl: issue.html_url, savedTo: "github" } satisfies SavedReference;
-  }
-
-  const imported = input.files.length === 0 ? await importFromLink(owner.id, input) : null;
-  const row = await insertReference(rowFor(owner.id, input, imported));
-
-  if (!row) {
-    throw new ORPCError("CONFLICT", { message: "This reference is already saved" });
-  }
-
-  return {
-    reference: await getReference(owner, row.id),
-    savedTo: "account",
-  } satisfies SavedReference;
+  return owner === null
+    ? await fileForVisitor(prefix, input, headers)
+    : await saveForOwner(owner, input);
 };
 
-/** Reads a link's page for the save form: its title, note, author and media. */
+const tweetPreview = async (url: string) => {
+  const tweet = await readTweet(url);
+  const [firstLine = ""] = tweet.text.split("\n");
+  const photo = tweet.media.find((media) => media.type === "photo");
+  const moving = tweet.media.find((media) => media.type !== "photo");
+
+  return {
+    author: tweet.author ? { name: tweet.author.name, url: tweet.author.url } : null,
+    description: tweet.text.replaceAll(/\s+/gu, " ").slice(0, 2000),
+    image: photo?.sources[0] ?? moving?.poster ?? null,
+    title: (firstLine.trim() || `${tweet.author?.name ?? "A post"} on X`).slice(0, 80),
+    url: tweet.url,
+    video: moving?.sources[0] ?? null,
+  } satisfies LinkPreview;
+};
+
+/** Reads a link's page for the save form: its title, note, author and media (an X post's from the post itself). */
 export const previewReferenceLink = async (url: string) => {
   try {
+    if (tweetId(url) !== null) {
+      const tweet = await tweetPreview(url).catch(() => null);
+
+      if (tweet !== null) {
+        return tweet;
+      }
+    }
+
     return await previewLink(url);
   } catch (error) {
     throw new ORPCError("BAD_REQUEST", {
