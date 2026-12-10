@@ -99,6 +99,8 @@ interface GrainProps {
   opacity?: number;
   frequency?: number;
   seed?: number;
+  width?: number;
+  height?: number;
 }
 
 export const Grain = ({
@@ -108,15 +110,23 @@ export const Grain = ({
   opacity = 0.5,
   frequency = 0.72,
   seed = 3,
+  width = 120,
+  height = 120,
 }: GrainProps) => (
   <>
-    <filter id={id} x="0" y="0" width="120" height="120" filterUnits="userSpaceOnUse">
+    <filter id={id} x="0" y="0" width={width} height={height} filterUnits="userSpaceOnUse">
       <feTurbulence type="fractalNoise" baseFrequency={frequency} numOctaves={2} seed={seed} />
       <feColorMatrix
         values={`0 0 0 0 ${channel(color, 1)} 0 0 0 0 ${channel(color, 3)} 0 0 0 0 ${channel(color, 5)} 7 0 0 0 -3.55`}
       />
     </filter>
-    <rect width="120" height="120" filter={`url(#${id})`} clipPath={clipPath} opacity={opacity} />
+    <rect
+      width={width}
+      height={height}
+      filter={`url(#${id})`}
+      clipPath={clipPath}
+      opacity={opacity}
+    />
   </>
 );
 
