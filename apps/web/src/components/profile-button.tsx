@@ -349,8 +349,13 @@ const ProfileMenu = ({ user, signedIn = false }: { user?: SessionUser; signedIn?
 
 const SignedInProfileMenu = () => {
   const { data: session, isPending } = authClient.useSession();
+  const [firstLoadDone, setFirstLoadDone] = useState(false);
 
-  return <ProfileMenu user={session?.user} signedIn={isPending || session !== null} />;
+  if (!isPending && !firstLoadDone) {
+    setFirstLoadDone(true);
+  }
+
+  return <ProfileMenu user={session?.user} signedIn={!firstLoadDone || session !== null} />;
 };
 
 export const ProfileButton = ({ signedIn }: { signedIn: boolean }) =>
