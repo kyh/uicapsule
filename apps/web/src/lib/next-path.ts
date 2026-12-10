@@ -1,8 +1,8 @@
 /**
  * Where to go after signing in: `next` from a query string when it resolves to a page on `origin`,
- * as a path, else null. It is resolved the way the browser will resolve it, so a full URL, a
- * protocol-relative `//host`, `/\host` or a tab or newline the parser drops can't send a fresh
- * sign-in elsewhere.
+ * as that page's full URL, else null. It is resolved the way the browser resolves it and handed back
+ * resolved, never re-parsed as a path, so no full URL, `//host`, `/\host`, dropped tab or newline,
+ * or `/..//host` can send a fresh sign-in elsewhere.
  */
 export const nextPath = (search: string, origin: string) => {
   const next = new URLSearchParams(search).get("next");
@@ -13,5 +13,5 @@ export const nextPath = (search: string, origin: string) => {
 
   const url = new URL(next, origin);
 
-  return url.origin === origin ? `${url.pathname}${url.search}${url.hash}` : null;
+  return url.origin === origin ? url.href : null;
 };
