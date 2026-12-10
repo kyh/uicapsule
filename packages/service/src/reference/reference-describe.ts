@@ -1,4 +1,4 @@
-import { referenceTagsSchema } from "@repo/contract/reference/reference-schema";
+import { normalizeTag } from "@repo/contract/reference/reference-schema";
 import { generateText, Output } from "ai";
 import type { LanguageModel } from "ai";
 import { z } from "zod";
@@ -118,13 +118,15 @@ export const describeReference = async (input: DescribeInput, model: LanguageMod
       instructions: INSTRUCTIONS,
     });
 
-    const tags = referenceTagsSchema.safeParse(output.tags.slice(0, 5));
+    const tags = output.tags
+      .map((tag) => normalizeTag(tag))
+      .filter((tag) => tag !== "" && tag.length <= 32);
 
     return {
       description:
         input.description === "" ? output.description.trim().slice(0, 2000) : input.description,
       name: input.name === "" ? output.name.trim().slice(0, 80) : input.name,
-      tags: tags.success ? tags.data : [],
+      tags: [...new Set(tags)].slice(0, 5),
     } satisfies Described;
   } catch (error) {
     console.error("[reference] describe failed", error instanceof Error ? error.message : error);

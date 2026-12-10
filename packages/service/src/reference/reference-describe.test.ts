@@ -44,13 +44,13 @@ test("only still images under the size limit are sent to the model", () => {
   );
 });
 
-test("the model names, describes and tags what the user left empty, with the source fenced", async () => {
+test("the model names, describes and tags what the user left empty (bad tags dropped one by one), with the source fenced", async () => {
   const model = new MockLanguageModelV4({
     doGenerate: answer(
       JSON.stringify({
         description: "A dial that snaps to detents with a spring.",
         name: "Detent dial",
-        tags: ["Knob", "Spring Motion", "knob"],
+        tags: ["Knob", "Spring Motion", "knob", "!!!", "x".repeat(40)],
       }),
     ),
   });

@@ -97,6 +97,8 @@ const ISSUE_IMPORT_BYTES = 10 * 1024 * 1024;
 
 const MAX_DESCRIBE_IMAGES = 4;
 
+const UPLOAD_READ_TIMEOUT_MS = 10_000;
+
 interface StoredFile {
   body: Buffer;
   contentType: string;
@@ -168,19 +170,26 @@ const importFromLink = async (
     return null;
   }
 
-  if (tweetId(link) !== null) {
-    const tweet = await orNull(async () => await importTweet(userId, input.id, link, limit));
+  const tweet =
+    tweetId(link) === null
+      ? null
+      : await orNull(async () => await importTweet(userId, input.id, link, limit));
 
-    if (tweet !== null) {
-      return tweet;
-    }
+  if (tweet !== null && tweet.files.length > 0) {
+    return tweet;
   }
 
   if (userId === null) {
-    return null;
+    return tweet;
   }
 
-  return await orNull(async () => await importPage(userId, input.id, link));
+  const page = await orNull(async () => await importPage(userId, input.id, link));
+
+  if (tweet === null) {
+    return page;
+  }
+
+  return { ...tweet, files: page?.files ?? [] } satisfies Imported;
 };
 
 const importForVisitor = async (input: CreateReferenceInput, headers: Headers | undefined) => {
@@ -219,18 +228,22 @@ const fallbackName = (input: CreateReferenceInput, imported: Imported | null) =>
 };
 
 const readUpload = async (userId: string, id: string, name: string) => {
-  const response = await fetch(`${assetsUrl()}/${referenceFileKey(userId, id, name)}`).catch(
-    () => null,
-  );
+  try {
+    const response = await fetch(`${assetsUrl()}/${referenceFileKey(userId, id, name)}`, {
+      signal: AbortSignal.timeout(UPLOAD_READ_TIMEOUT_MS),
+    });
 
-  if (response?.ok !== true) {
+    if (!response.ok) {
+      return null;
+    }
+
+    return {
+      body: Buffer.from(await response.arrayBuffer()),
+      contentType: referenceContentType(name) ?? "",
+    };
+  } catch {
     return null;
   }
-
-  return {
-    body: Buffer.from(await response.arrayBuffer()),
-    contentType: referenceContentType(name) ?? "",
-  };
 };
 
 const imagesOf = async (userId: string, input: CreateReferenceInput, imported: Imported | null) => {
@@ -285,6 +298,20 @@ const completeFields = async (
   };
 };
 
+const fileWithMedia = async (prefix: string, request: CreateReferenceInput) => {
+  try {
+    return await fileReferenceIssue(prefix, request);
+  } catch (error) {
+    console.error(
+      "[reference] request with imported media failed; filing the link alone",
+      error instanceof Error ? error.message : error,
+    );
+    await deletePrefix(prefix);
+
+    return null;
+  }
+};
+
 const fileForVisitor = async (
   prefix: string,
   input: CreateReferenceInput,
@@ -292,13 +319,19 @@ const fileForVisitor = async (
 ) => {
   const imported = await importForVisitor(input, headers);
 
-  const issue = await fileReferenceIssue(prefix, {
+  const request = {
     ...input,
     author: input.author ?? imported?.author ?? undefined,
     description: firstFilled(input.description, imported?.text),
-    files: imported === null ? input.files : imported.files.map((file) => file.name),
     name: firstFilled(input.name, fallbackName(input, imported)),
-  });
+  };
+
+  const withMedia =
+    imported === null || imported.files.length === 0
+      ? null
+      : await fileWithMedia(prefix, { ...request, files: imported.files.map((file) => file.name) });
+
+  const issue = withMedia ?? (await fileReferenceIssue(prefix, request));
 
   return { issueUrl: issue.html_url, savedTo: "github" } satisfies SavedReference;
 };

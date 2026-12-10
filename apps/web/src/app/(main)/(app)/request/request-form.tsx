@@ -24,7 +24,7 @@ import {
   MAX_REFERENCE_LINKS,
 } from "@repo/contract/reference/reference-schema";
 import type { ReferenceFileKind } from "@repo/contract/reference/reference-schema";
-import type { LinkPreview } from "@repo/contract/reference/reference-contract";
+import type { LinkPreview, SavedReference } from "@repo/contract/reference/reference-contract";
 import { saveReference } from "@repo/contract/reference/save-reference";
 import { cn } from "cn";
 import { UploadIcon, XIcon } from "lucide-react";
@@ -373,6 +373,14 @@ const useLinkPreview = (
   return { hint, read };
 };
 
+const receiptName = (saved: SavedReference, typed: string) => {
+  if (saved.savedTo === "account") {
+    return saved.reference.name;
+  }
+
+  return typed === "" ? "Named for you" : typed;
+};
+
 const filesToSave = async (kept: Attachment[]) => {
   const files = kept.map((a) => new File([a.file], a.storedName, { type: a.file.type }));
   const firstVideo = kept.find((a) => a.kind === "video");
@@ -510,7 +518,7 @@ export const RequestForm = ({ className }: { className?: string }) => {
         filedAt: formatToday(),
         id,
         links: links.length,
-        name: values.name,
+        name: receiptName(saved, values.name),
         saved:
           saved.savedTo === "account"
             ? { to: "account" }
