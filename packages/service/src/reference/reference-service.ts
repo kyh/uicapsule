@@ -298,20 +298,6 @@ const completeFields = async (
   };
 };
 
-const fileWithMedia = async (prefix: string, request: CreateReferenceInput) => {
-  try {
-    return await fileReferenceIssue(prefix, request);
-  } catch (error) {
-    console.error(
-      "[reference] request with imported media failed; filing the link alone",
-      error instanceof Error ? error.message : error,
-    );
-    await deletePrefix(prefix);
-
-    return null;
-  }
-};
-
 const fileForVisitor = async (
   prefix: string,
   input: CreateReferenceInput,
@@ -326,12 +312,14 @@ const fileForVisitor = async (
     name: firstFilled(input.name, fallbackName(input, imported)),
   };
 
-  const withMedia =
+  const issue =
     imported === null || imported.files.length === 0
-      ? null
-      : await fileWithMedia(prefix, { ...request, files: imported.files.map((file) => file.name) });
-
-  const issue = withMedia ?? (await fileReferenceIssue(prefix, request));
+      ? await fileReferenceIssue(prefix, request)
+      : await fileReferenceIssue(
+          prefix,
+          { ...request, files: imported.files.map((file) => file.name) },
+          { imported: true },
+        );
 
   return { issueUrl: issue.html_url, savedTo: "github" } satisfies SavedReference;
 };
