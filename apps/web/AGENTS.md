@@ -199,9 +199,13 @@ Content is filesystem-driven; the web app never depends on content packages by n
   readable stylesheet rules that change them on hover/focus/press, their keyframes, custom properties
   and fonts, under 48KB), read in the page by the extension's `lib/spec.ts`. The profile feed ranks
   with `matchReferences` (`reference-search.ts`, pure) over the account's references (at most 500, so
-  in memory). An account's save returns at once with the row marked `filling` (the feed and detail
-  page show a grey dot and poll until it clears; a row still filling after ten minutes reads as done),
-  and `waitUntil` (`@vercel/functions`) runs the rest after the response. What the extension read off
+  in memory). An account's save returns at once, and its `status` is a state machine
+  (`ReferenceStatus` in `reference-schema.ts`): `saved`, then `enriching` once `waitUntil`
+  (`@vercel/functions`) starts the rest after the response, then `ready`, or `failed` when that step
+  broke (a save with nothing to fill starts `ready`). `moveReference` only moves a row still in the
+  state it expects, so no step is skipped or repeated. The feed and detail page show a grey dot and
+  poll while it settles; one still settling after ten minutes reads as `failed`. Builds are tracked
+  apart (`reference_build`). What the extension read off
   the page comes as `source.post` (`@repo/contract/reference/captured-post`: a site's post, or the
   page's `og:`/`twitter:`/`article:` tags; the extension's `lib/sources/`, X first) and is stored as
   the row's `post`; its text, title and author fill blanks before anything is fetched. Saved with

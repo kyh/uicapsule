@@ -378,7 +378,7 @@ const receiptName = (saved: SavedReference, typed: string) => {
     return typed;
   }
 
-  return saved.savedTo === "account" && !saved.reference.filling
+  return saved.savedTo === "account" && saved.reference.status === "ready"
     ? saved.reference.name
     : "Named for you";
 };

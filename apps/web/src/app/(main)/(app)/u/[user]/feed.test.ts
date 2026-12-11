@@ -24,7 +24,7 @@ const reference = (id: string, day: number, ratio: number | null = null) => ({
   description: "",
   files:
     ratio === null ? [] : [{ contentType: "image/png", name: "a.png", url: "https://x.test/a" }],
-  filling: false,
+  status: "ready" as const,
   id,
   links: [],
   name: id,

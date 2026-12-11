@@ -54,12 +54,12 @@ const reference = (id: string, name: string, createdAt: string, extra: Partial<R
     createdAt: new Date(createdAt),
     description: "",
     files: [],
-    filling: false,
     id,
     links: [],
     name,
     post: null,
     source: null,
+    status: "ready",
     tags: [],
     ...extra,
   }) satisfies Reference;

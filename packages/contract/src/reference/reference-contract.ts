@@ -3,6 +3,7 @@ import { type } from "@orpc/contract";
 import { protectedBase, publicBase } from "../base.ts";
 import type { CapturedPost } from "./captured-post.ts";
 import type { ElementSpec } from "./element-spec.ts";
+import type { ReferenceStatus } from "./reference-schema.ts";
 import {
   referenceRefSchema,
   createReferenceSchema,
@@ -38,9 +39,10 @@ export type ReferenceBuild = { builder: "agent" | "owner"; target: BuildTarget }
 export type BuildTarget = "account" | "repository";
 
 /**
- * A reference as its owner and their agent read it. File URLs are public but unguessable. `filling`
- * is true while the save's background step still fetches its media and fills blank fields; `post` is
- * what its page said about itself (see `CapturedPost`), captured by the extension or read on save.
+ * A reference as its owner and their agent read it. File URLs are public but unguessable. `status` is
+ * where it is after its save (see `ReferenceStatus`): its media and blank fields are still
+ * arriving while it is `saved` or `enriching`. `post` is what its page said about itself (see
+ * `CapturedPost`), captured by the extension or read on save.
  */
 export interface Reference {
   author: { name: string; url: string } | null;
@@ -48,7 +50,6 @@ export interface Reference {
   createdAt: Date;
   description: string;
   files: ReferenceFile[];
-  filling: boolean;
   id: string;
   name: string;
   links: string[];
@@ -59,6 +60,7 @@ export interface Reference {
     spec: ElementSpec | null;
     url: string;
   } | null;
+  status: ReferenceStatus;
   tags: string[];
 }
 

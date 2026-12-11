@@ -2,6 +2,8 @@ import "server-only";
 import { getDb } from "@repo/db/drizzle-client";
 import { reference, referenceBuild } from "@repo/db/drizzle-schema-reference";
 import { contentComponent } from "@repo/db/drizzle-schema-component";
+import { canMoveReference } from "@repo/contract/reference/reference-schema";
+import type { ReferenceStatus } from "@repo/contract/reference/reference-schema";
 import { and, count, desc, eq, gte, isNotNull, ne, or } from "drizzle-orm";
 
 const withBuild = () =>
@@ -67,21 +69,30 @@ export const updateOwnReference = async (
   return row;
 };
 
-/** Ends a save's background step: writes what it found and clears `filling`. */
-export const finishFilling = async (
+/**
+ * Moves a reference from one status to the next, writing `values` with it. It moves only a reference
+ * still in `from`, so no step is skipped or run twice; undefined when it didn't move (the reference is
+ * gone, or already elsewhere).
+ */
+export const moveReference = async (
   userId: string,
   id: string,
+  { from, to }: { from: ReferenceStatus; to: ReferenceStatus },
   values: Partial<
     Pick<
       typeof reference.$inferInsert,
       "author" | "description" | "files" | "name" | "post" | "tags"
     >
-  >,
+  > = {},
 ) => {
+  if (!canMoveReference(from, to)) {
+    throw new Error(`A reference can't move from ${from} to ${to}`);
+  }
+
   const [row] = await getDb()
     .update(reference)
-    .set({ ...values, filling: false })
-    .where(and(eq(reference.userId, userId), eq(reference.id, id)))
+    .set({ ...values, status: to })
+    .where(and(eq(reference.userId, userId), eq(reference.id, id), eq(reference.status, from)))
     .returning({ id: reference.id });
 
   return row;

@@ -6,7 +6,11 @@ import type {
 } from "@repo/contract/reference/reference-contract";
 import { capturedPostSchema } from "@repo/contract/reference/captured-post";
 import { elementSpecSchema } from "@repo/contract/reference/element-spec";
-import { referenceContentType, referenceFileKey } from "@repo/contract/reference/reference-schema";
+import {
+  isSettling,
+  referenceContentType,
+  referenceFileKey,
+} from "@repo/contract/reference/reference-schema";
 
 import { assetsUrl } from "../storage/blob.ts";
 import type { ReferenceRecord } from "./reference-store.ts";
@@ -37,9 +41,12 @@ const buildOf = ({ build, component }: ReferenceRecord) => {
   return view;
 };
 
-const FILLING_STALE_MS = 10 * 60 * 1000;
+const SETTLING_STALE_MS = 10 * 60 * 1000;
 
-/** A reference as its owner and their agent read it; one still `filling` after ten minutes never will. */
+const statusOf = ({ createdAt, status }: ReferenceRecord["reference"]) =>
+  isSettling(status) && Date.now() - createdAt.getTime() > SETTLING_STALE_MS ? "failed" : status;
+
+/** A reference as its owner and their agent read it; one still settling after ten minutes has failed. */
 export const referenceView = (record: ReferenceRecord) => {
   const { reference } = record;
   const base = assetsUrl();
@@ -57,7 +64,6 @@ export const referenceView = (record: ReferenceRecord) => {
       name,
       url: `${base}/${referenceFileKey(reference.userId, reference.id, name)}`,
     })),
-    filling: reference.filling && Date.now() - reference.createdAt.getTime() < FILLING_STALE_MS,
     id: reference.id,
     name: reference.name,
     links: reference.links,
@@ -71,6 +77,7 @@ export const referenceView = (record: ReferenceRecord) => {
             spec: spec.success ? spec.data : null,
             url: reference.pageUrl,
           },
+    status: statusOf(reference),
     tags: reference.tags,
   } satisfies Reference;
 };

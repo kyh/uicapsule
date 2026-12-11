@@ -11,6 +11,29 @@ export const REFERENCE_MAX_FILES = 3;
 /** Under Vercel's 4.5MB function body limit, since every file is uploaded through the site. */
 export const REFERENCE_MAX_FILE_BYTES = 4 * 1024 * 1024;
 
+const REFERENCE_STATUSES = ["saved", "enriching", "ready", "failed"] as const;
+
+/**
+ * Where a saved reference is after its save, as a state machine: `saved` (the row is in), `enriching`
+ * (its media is being fetched and its blank fields filled), then `ready`, or `failed` when that step
+ * broke. A save with nothing to fill starts `ready`. Builds are tracked apart from this.
+ */
+export type ReferenceStatus = (typeof REFERENCE_STATUSES)[number];
+
+const REFERENCE_MOVES = {
+  enriching: ["ready", "failed"],
+  failed: [],
+  ready: [],
+  saved: ["enriching", "failed"],
+} satisfies Record<ReferenceStatus, ReferenceStatus[]>;
+
+/** Whether a reference may move from one status to another. */
+export const canMoveReference = (from: ReferenceStatus, to: ReferenceStatus) =>
+  REFERENCE_MOVES[from].some((next) => next === to);
+
+/** Whether a reference is still on its way to `ready`: saved, or enriching. */
+export const isSettling = (status: ReferenceStatus) => status === "saved" || status === "enriching";
+
 /** Most references one account keeps. */
 export const REFERENCE_MAX_COUNT = 500;
 

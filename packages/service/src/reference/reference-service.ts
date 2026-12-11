@@ -32,7 +32,7 @@ import {
   countAgentBuildsSince,
   countOwnReferences,
   deleteOwnReference,
-  finishFilling,
+  moveReference,
   findOwnReference,
   insertReference,
   listOwnReferences,
@@ -367,18 +367,28 @@ const fileForVisitor = async (
 const hasBlanks = (input: CreateReferenceInput) =>
   input.name === "" || input.description === "" || input.tags.length === 0 || !input.author;
 
-const finishOrClean = async (
+const settle = async (
   owner: Owner,
   id: string,
-  values: Parameters<typeof finishFilling>[2],
+  to: "failed" | "ready",
+  values: Parameters<typeof moveReference>[3],
 ) => {
-  if (!(await finishFilling(owner.id, id, values))) {
+  if (!(await moveReference(owner.id, id, { from: "enriching", to }, values))) {
     await deletePrefix(referenceKey(owner.id, id));
   }
 };
 
-const fillReference = async (owner: Owner, input: CreateReferenceInput, saved: FillableRow) => {
-  const imported = await orNull("filling", async () =>
+const enrichReference = async (owner: Owner, input: CreateReferenceInput, saved: FillableRow) => {
+  const started = await orNull(
+    "enriching",
+    async () => await moveReference(owner.id, input.id, { from: "saved", to: "enriching" }),
+  );
+
+  if (!started) {
+    return;
+  }
+
+  const imported = await orNull("enriching", async () =>
     input.files.length === 0 ? await importFromLink(owner.id, input, null) : await readAbout(input),
   );
 
@@ -394,9 +404,10 @@ const fillReference = async (owner: Owner, input: CreateReferenceInput, saved: F
       return;
     }
 
-    await finishOrClean(
+    await settle(
       owner,
       input.id,
+      "ready",
       filledValues({ ...current.reference, post: current.reference.post ?? null }, saved, {
         author: imported?.author ?? null,
         description: fields.description,
@@ -407,10 +418,11 @@ const fillReference = async (owner: Owner, input: CreateReferenceInput, saved: F
       }),
     );
   } catch (error) {
-    console.error("[reference] filling failed", error instanceof Error ? error.message : error);
-    await finishOrClean(
+    console.error("[reference] enriching failed", error instanceof Error ? error.message : error);
+    await settle(
       owner,
       input.id,
+      "failed",
       files === null || files.length === 0 ? {} : { files },
     ).catch(() => null);
   }
@@ -428,12 +440,12 @@ const saveForOwner = async (owner: Owner, input: CreateReferenceInput) => {
     tags: input.tags,
   } satisfies FillableRow;
 
-  const filling = input.files.length === 0 || hasBlanks(input);
+  const enrich = input.files.length === 0 || hasBlanks(input);
 
   const row = await insertReference({
     ...saved,
     files: input.files,
-    filling,
+    status: enrich ? "saved" : "ready",
     html: source?.html ?? null,
     id: input.id,
     links: input.links,
@@ -447,8 +459,8 @@ const saveForOwner = async (owner: Owner, input: CreateReferenceInput) => {
     throw new ORPCError("CONFLICT", { message: "This reference is already saved" });
   }
 
-  if (filling) {
-    waitUntil(fillReference(owner, input, saved));
+  if (enrich) {
+    waitUntil(enrichReference(owner, input, saved));
   }
 
   return {
@@ -460,8 +472,8 @@ const saveForOwner = async (owner: Owner, input: CreateReferenceInput) => {
 /**
  * Saves a reference once every file it names is uploaded under its id: into the owner's account
  * (every signed-in account, the admin's too), or, for a visitor, into a GitHub issue. A filled
- * honeypot answers as if filed and keeps nothing. An account's save returns at once, `filling`
- * while a background step finishes it: saved with links and no files, the first link brings its
+ * honeypot answers as if filed and keeps nothing. An account's save returns at once, `saved`; a
+ * background step moves it to `enriching`, then `ready` (or `failed`): saved with links and no files, the first link brings its
  * media (every photo and video of an X post, with no size cap), author and text; then a small vision
  * model fills an empty name, note and tags from what it shows, the same whichever client saved it.
  * What the extension captured off the page (`source.post`) is kept as it came and fills blanks

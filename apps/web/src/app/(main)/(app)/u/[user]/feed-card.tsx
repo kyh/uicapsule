@@ -4,11 +4,11 @@ import type { ComponentProps, ReactNode } from "react";
 import Link from "next/link";
 import type { OwnComponent } from "@repo/contract/component/component-contract";
 import type { ReferenceSummary } from "@repo/contract/reference/reference-contract";
-import { referenceSlug } from "@repo/contract/reference/reference-schema";
+import { isSettling, referenceSlug } from "@repo/contract/reference/reference-schema";
 import { Badge } from "@repo/ui/components/badge";
 
 import { MediaReveal } from "#/components/media-reveal.tsx";
-import { BuildingDot, FillingDot } from "#/components/building-dot.tsx";
+import { BuildingDot, SettlingDot } from "#/components/building-dot.tsx";
 
 import { PREVIEW_RATIO, mediaRatio } from "./feed.ts";
 
@@ -122,7 +122,7 @@ const ReferenceStatus = ({ reference }: { reference: ReferenceSummary }) => {
     return <BuildingDot build={reference.build} />;
   }
 
-  return reference.filling ? <FillingDot /> : null;
+  return isSettling(reference.status) ? <SettlingDot /> : null;
 };
 
 /** Something saved to be built: its capture in a box sized before it loads, or only its note. */
