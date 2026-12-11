@@ -13,27 +13,38 @@ import type {
   PrepareReferenceInput,
   UpdateReferenceInput,
 } from "@repo/contract/reference/reference-schema";
-import type { SavedReference } from "@repo/contract/reference/reference-contract";
+import type { CapturedPost } from "@repo/contract/reference/captured-post";
+import type { LinkPreview, SavedReference } from "@repo/contract/reference/reference-contract";
 import { ORPCError } from "@orpc/server";
+import { waitUntil } from "@vercel/functions";
 
 import { startAgentBuild } from "../build/agent-build.ts";
 import { requireHandle } from "../component/component-publish.ts";
 import type { Publisher } from "../component/component-publish.ts";
-import { deletePrefix, listPathnames, putFile } from "../storage/blob.ts";
+import { assetsUrl, deletePrefix, listPathnames, putFile } from "../storage/blob.ts";
 import { signedUploadUrl } from "../storage/upload.ts";
 import { spendAnonymousWrite } from "./anonymous-limit.ts";
-import { linkMedia, previewLink } from "./link-preview.ts";
+import { describeReference } from "./reference-describe.ts";
+import { filledValues } from "./reference-fill.ts";
+import type { FillableRow } from "./reference-fill.ts";
 import { fileReferenceIssue } from "./reference-issue.ts";
 import {
   countAgentBuildsSince,
   countOwnReferences,
   deleteOwnReference,
+  moveReference,
   findOwnReference,
   insertReference,
   listOwnReferences,
+  listOwnTags,
   updateOwnReference,
 } from "./reference-store.ts";
 import { referenceSummary, referenceView } from "./reference-view.ts";
+import { fromCaptured, toCaptured } from "./sources/captured.ts";
+import { pageSource } from "./sources/page-source.ts";
+import { readLink, sourceFor } from "./sources/read-link.ts";
+import { mediaFiles } from "./sources/source.ts";
+import type { SourceFile, SourcePost } from "./sources/source.ts";
 
 /** Who is saving: the signed-in account, from a session or an MCP access token. */
 export interface Owner {
@@ -88,58 +99,402 @@ export const prepareReference = async (
   return { id, uploads };
 };
 
-const rowFor = (
-  userId: string,
-  input: CreateReferenceInput,
-  imported: Awaited<ReturnType<typeof importFromLink>>,
-) => {
-  const { source } = input;
+const ISSUE_IMPORT_BYTES = 10 * 1024 * 1024;
 
-  return {
-    author: input.author ?? imported?.author ?? null,
-    description: input.description,
-    files: imported?.files ?? input.files,
-    html: source?.html ?? null,
-    id: input.id,
-    links: input.links,
-    name: input.name,
-    pageUrl: source?.url ?? null,
-    selector: source?.selector ?? null,
-    spec: source?.spec ?? null,
-    tags: input.tags,
-    userId,
-  };
+const MAX_DESCRIBE_IMAGES = 4;
+
+const UPLOAD_READ_TIMEOUT_MS = 10_000;
+
+interface Imported {
+  author: { name: string; url: string } | null;
+  files: SourceFile[];
+  post: CapturedPost | null;
+  text: string;
+  title: string;
+}
+
+const firstFilled = (...values: (string | null | undefined)[]) =>
+  values.find((value) => value !== undefined && value !== null && value !== "") ?? "";
+
+const store = async (userId: string | null, id: string, files: SourceFile[]) => {
+  const results = await Promise.allSettled(
+    files.map(async (file) => {
+      await putFile(referenceFileKey(userId, id, file.name), file.body, file.contentType);
+    }),
+  );
+
+  const failed = results.find((result) => result.status === "rejected");
+
+  if (failed !== undefined) {
+    throw failed.reason;
+  }
+
+  return files;
 };
 
-const importFromLink = async (userId: string, input: CreateReferenceInput) => {
+const orNull = async <T>(what: string, work: () => Promise<T>) => {
+  try {
+    return await work();
+  } catch (error) {
+    console.error(`[reference] ${what} failed`, error instanceof Error ? error.message : error);
+
+    return null;
+  }
+};
+
+const capturedOf = (input: CreateReferenceInput) => input.source?.post ?? null;
+
+const importedFrom = (post: SourcePost, files: SourceFile[], captured: CapturedPost | null) =>
+  ({
+    author: captured?.author ?? post.author,
+    files,
+    post: captured ?? toCaptured(post),
+    text: firstFilled(captured?.text, post.text).slice(0, 2000),
+    title: firstFilled(captured?.title, post.title),
+  }) satisfies Imported;
+
+const pageMedia = async (post: SourcePost, link: string, maxBytes: number | null) => {
+  if (post.source === "page") {
+    return [];
+  }
+
+  const page = await orNull("page read", async () => await pageSource.read(new URL(link)));
+
+  return page === null ? [] : await mediaFiles(page, maxBytes);
+};
+
+const importFromLink = async (
+  userId: string | null,
+  input: CreateReferenceInput,
+  maxBytes: number | null,
+) => {
   const [link] = input.links;
+  const captured = capturedOf(input);
 
   if (link === undefined) {
     return null;
   }
 
-  try {
-    const preview = await previewLink(link);
-    const media = await linkMedia(preview);
+  return await orNull("link import", async () => {
+    const post = await readLink(link);
+    let files = await mediaFiles(post, maxBytes);
 
-    if (media) {
-      await putFile(referenceFileKey(userId, input.id, media.name), media.body, media.contentType);
+    if (files.length === 0 && captured !== null) {
+      files = await mediaFiles(fromCaptured(captured), maxBytes);
     }
 
-    return { author: preview.author, files: media ? [media.name] : [] };
-  } catch (error) {
-    console.error("[reference] link import failed", error instanceof Error ? error.message : error);
+    if (files.length === 0 && userId !== null) {
+      files = await pageMedia(post, link, maxBytes);
+    }
 
+    return importedFrom(post, await store(userId, input.id, files), captured);
+  });
+};
+
+const readAbout = async (input: CreateReferenceInput) => {
+  const captured = capturedOf(input);
+
+  if (captured !== null && (captured.text !== "" || captured.author !== null)) {
+    return importedFrom(fromCaptured(captured), [], captured);
+  }
+
+  const link = input.links[0] ?? input.source?.url;
+  const source = link === undefined ? null : sourceFor(link);
+
+  if (link === undefined || source === null || source.name === "page") {
     return null;
   }
+
+  const post = await orNull("link read", async () => await readLink(link));
+
+  return post === null ? null : importedFrom(post, [], captured);
+};
+
+const importForVisitor = async (input: CreateReferenceInput, headers: Headers | undefined) => {
+  const [link] = input.links;
+
+  if (
+    headers === undefined ||
+    input.files.length > 0 ||
+    link === undefined ||
+    (sourceFor(link)?.name ?? "page") === "page"
+  ) {
+    return null;
+  }
+
+  try {
+    await spendAnonymousWrite(headers, ANONYMOUS_REFERENCES_PER_HOUR * 2);
+  } catch {
+    return null;
+  }
+
+  return await importFromLink(null, input, ISSUE_IMPORT_BYTES);
+};
+
+const fallbackName = (input: CreateReferenceInput, imported: Imported | null) => {
+  const title = firstFilled(imported?.title, capturedOf(input)?.title);
+
+  if (title !== "") {
+    return title.slice(0, 80);
+  }
+
+  const page = input.source?.url ?? input.links[0];
+
+  try {
+    return page === undefined ? "Untitled reference" : `Saved from ${new URL(page).hostname}`;
+  } catch {
+    return "Untitled reference";
+  }
+};
+
+const readUpload = async (userId: string, id: string, name: string) => {
+  try {
+    const response = await fetch(`${assetsUrl()}/${referenceFileKey(userId, id, name)}`, {
+      signal: AbortSignal.timeout(UPLOAD_READ_TIMEOUT_MS),
+    });
+
+    if (!response.ok) {
+      return null;
+    }
+
+    return {
+      body: Buffer.from(await response.arrayBuffer()),
+      contentType: referenceContentType(name) ?? "",
+    };
+  } catch {
+    return null;
+  }
+};
+
+const imagesOf = async (userId: string, input: CreateReferenceInput, imported: Imported | null) => {
+  if (input.files.length === 0) {
+    const images: { body: Buffer; contentType: string }[] = [];
+
+    for (const file of imported?.files ?? []) {
+      if (Buffer.isBuffer(file.body) && file.contentType.startsWith("image/")) {
+        images.push({ body: file.body, contentType: file.contentType });
+      }
+    }
+
+    return images;
+  }
+
+  const names = input.files
+    .filter((name) => referenceContentType(name)?.startsWith("image/") === true)
+    .slice(0, MAX_DESCRIBE_IMAGES);
+
+  const read = await Promise.all(
+    names.map(async (name) => await readUpload(userId, input.id, name)),
+  );
+
+  return read.filter((image) => image !== null);
+};
+
+const describeFor = async (
+  owner: Owner,
+  input: CreateReferenceInput,
+  imported: Imported | null,
+) => {
+  const tagLists = await listOwnTags(owner.id);
+
+  return await describeReference({
+    author: input.author?.name ?? imported?.author?.name ?? null,
+    description: input.description,
+    existingTags: [...new Set(tagLists.flat())],
+    html: input.source?.html ?? null,
+    images: await imagesOf(owner.id, input, imported),
+    link: input.links[0] ?? null,
+    name: input.name,
+    pageUrl: input.source?.url ?? null,
+    sourceText: imported?.text ?? "",
+    sourceTitle: imported?.title ?? "",
+  });
+};
+
+const completeFields = async (
+  owner: Owner,
+  input: CreateReferenceInput,
+  imported: Imported | null,
+) => {
+  const needed = input.name === "" || input.description === "" || input.tags.length === 0;
+
+  const described = needed
+    ? await orNull("describe", async () => await describeFor(owner, input, imported))
+    : null;
+
+  return {
+    description: firstFilled(input.description, described?.description, imported?.text),
+    name: firstFilled(input.name, described?.name, fallbackName(input, imported)),
+    tags: input.tags.length > 0 ? input.tags : (described?.tags ?? []),
+  };
+};
+
+const fileWithImports = async (prefix: string, request: CreateReferenceInput) => {
+  try {
+    return await fileReferenceIssue(prefix, request, { imported: true });
+  } catch (error) {
+    await deletePrefix(prefix).catch(() => null);
+    throw error;
+  }
+};
+
+const fileForVisitor = async (
+  prefix: string,
+  input: CreateReferenceInput,
+  headers: Headers | undefined,
+) => {
+  const imported = await importForVisitor(input, headers);
+  const captured = capturedOf(input);
+
+  const request = {
+    ...input,
+    author: input.author ?? captured?.author ?? imported?.author ?? undefined,
+    description: firstFilled(input.description, captured?.text, imported?.text).slice(0, 2000),
+    name: firstFilled(input.name, fallbackName(input, imported)),
+  };
+
+  const issue =
+    imported === null || imported.files.length === 0
+      ? await fileReferenceIssue(prefix, request)
+      : await fileWithImports(prefix, {
+          ...request,
+          files: imported.files.map((file) => file.name),
+        });
+
+  return { issueUrl: issue.html_url, savedTo: "github" } satisfies SavedReference;
+};
+
+const hasBlanks = (input: CreateReferenceInput) =>
+  input.name === "" || input.description === "" || input.tags.length === 0 || !input.author;
+
+const settle = async (
+  owner: Owner,
+  id: string,
+  to: "failed" | "ready",
+  values: Parameters<typeof moveReference>[3],
+) => {
+  if (await moveReference(owner.id, id, { from: "enriching", to }, values)) {
+    return;
+  }
+
+  if (!(await findOwnReference(owner.id, id))) {
+    await deletePrefix(referenceKey(owner.id, id));
+  }
+};
+
+const failToStart = async (owner: Owner, id: string) => {
+  await moveReference(owner.id, id, { from: "saved", to: "failed" }).catch(() => null);
+  await moveReference(owner.id, id, { from: "enriching", to: "failed" }).catch(() => null);
+};
+
+const enrichReference = async (owner: Owner, input: CreateReferenceInput, saved: FillableRow) => {
+  try {
+    if (!(await moveReference(owner.id, input.id, { from: "saved", to: "enriching" }))) {
+      return;
+    }
+  } catch (error) {
+    console.error("[reference] enriching failed", error instanceof Error ? error.message : error);
+    await failToStart(owner, input.id);
+
+    return;
+  }
+
+  const imported = await orNull("enriching", async () =>
+    input.files.length === 0 ? await importFromLink(owner.id, input, null) : await readAbout(input),
+  );
+
+  const files = input.files.length > 0 ? null : (imported?.files ?? []).map((file) => file.name);
+
+  try {
+    const fields = await completeFields(owner, input, imported);
+    const current = await findOwnReference(owner.id, input.id);
+
+    if (!current) {
+      await deletePrefix(referenceKey(owner.id, input.id));
+
+      return;
+    }
+
+    await settle(
+      owner,
+      input.id,
+      "ready",
+      filledValues({ ...current.reference, post: current.reference.post ?? null }, saved, {
+        author: imported?.author ?? null,
+        description: fields.description,
+        files,
+        name: fields.name,
+        post: imported?.post ?? null,
+        tags: fields.tags,
+      }),
+    );
+  } catch (error) {
+    console.error("[reference] enriching failed", error instanceof Error ? error.message : error);
+    await settle(
+      owner,
+      input.id,
+      "failed",
+      files === null || files.length === 0 ? {} : { files },
+    ).catch(() => null);
+  }
+};
+
+const saveForOwner = async (owner: Owner, input: CreateReferenceInput) => {
+  const { source } = input;
+  const captured = capturedOf(input);
+
+  const saved = {
+    author: input.author ?? captured?.author ?? null,
+    description: firstFilled(input.description, captured?.text).slice(0, 2000),
+    name: firstFilled(input.name, fallbackName(input, null)),
+    post: captured,
+    tags: input.tags,
+  } satisfies FillableRow;
+
+  const enrich = input.files.length === 0 || hasBlanks(input);
+
+  const row = await insertReference({
+    ...saved,
+    files: input.files,
+    status: enrich ? "saved" : "ready",
+    html: source?.html ?? null,
+    id: input.id,
+    links: input.links,
+    pageUrl: source?.url ?? null,
+    selector: source?.selector ?? null,
+    spec: source?.spec ?? null,
+    userId: owner.id,
+  });
+
+  if (!row) {
+    throw new ORPCError("CONFLICT", { message: "This reference is already saved" });
+  }
+
+  if (enrich) {
+    waitUntil(enrichReference(owner, input, saved));
+  }
+
+  return {
+    reference: await getReference(owner, row.id),
+    savedTo: "account",
+  } satisfies SavedReference;
 };
 
 /**
  * Saves a reference once every file it names is uploaded under its id: into the owner's account
  * (every signed-in account, the admin's too), or, for a visitor, into a GitHub issue. A filled
- * honeypot answers as if filed and keeps nothing.
+ * honeypot answers as if filed and keeps nothing. An account's save returns at once, `saved`; a
+ * background step moves it to `enriching`, then `ready` (or `failed`): saved with links and no files, the first link brings its
+ * media (every photo and video of an X post, with no size cap), author and text; then a small vision
+ * model fills an empty name, note and tags from what it shows, the same whichever client saved it.
+ * What the extension captured off the page (`source.post`) is kept as it came and fills blanks
+ * first. A visitor's request is filed once its media is in, since its issue carries it.
  */
-export const createReference = async (owner: Owner | null, input: CreateReferenceInput) => {
+export const createReference = async (
+  owner: Owner | null,
+  input: CreateReferenceInput,
+  headers?: Headers,
+) => {
   if (owner === null && input.website !== undefined && input.website !== "") {
     return { issueUrl: "", savedTo: "github" } satisfies SavedReference;
   }
@@ -154,29 +509,29 @@ export const createReference = async (owner: Owner | null, input: CreateReferenc
     });
   }
 
-  if (owner === null) {
-    const issue = await fileReferenceIssue(prefix, input);
-
-    return { issueUrl: issue.html_url, savedTo: "github" } satisfies SavedReference;
-  }
-
-  const imported = input.files.length === 0 ? await importFromLink(owner.id, input) : null;
-  const row = await insertReference(rowFor(owner.id, input, imported));
-
-  if (!row) {
-    throw new ORPCError("CONFLICT", { message: "This reference is already saved" });
-  }
-
-  return {
-    reference: await getReference(owner, row.id),
-    savedTo: "account",
-  } satisfies SavedReference;
+  return owner === null
+    ? await fileForVisitor(prefix, input, headers)
+    : await saveForOwner(owner, input);
 };
 
-/** Reads a link's page for the save form: its title, note, author and media. */
+const previewOf = (post: SourcePost) => {
+  const image = post.media.find((media) => media.kind === "image");
+  const video = post.media.find((media) => media.kind === "video");
+
+  return {
+    author: post.author,
+    description: post.text.replaceAll(/\s+/gu, " ").slice(0, 2000),
+    image: image?.sources[0] ?? video?.poster ?? null,
+    title: post.title.slice(0, 80),
+    url: post.url,
+    video: video?.sources[0] ?? null,
+  } satisfies LinkPreview;
+};
+
+/** Reads a link for the save form, through its site's source: its title, note, author and media. */
 export const previewReferenceLink = async (url: string) => {
   try {
-    return await previewLink(url);
+    return previewOf(await readLink(url));
   } catch (error) {
     throw new ORPCError("BAD_REQUEST", {
       message:

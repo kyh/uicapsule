@@ -199,10 +199,44 @@ Content is filesystem-driven; the web app never depends on content packages by n
   readable stylesheet rules that change them on hover/focus/press, their keyframes, custom properties
   and fonts, under 48KB), read in the page by the extension's `lib/spec.ts`. The profile feed ranks
   with `matchReferences` (`reference-search.ts`, pure) over the account's references (at most 500, so
-  in memory). Saved with links and no files, `createReference` reads the
-  first link (`link-preview.ts`: every hop resolved and refused unless public, 1MB page cap, OpenGraph
-  and X's `Name (@handle) on X` title) and stores its video or image (not an avatar) as `link.<ext>`;
-  `reference.preview` gives the form the same read to prefill. `get_ui_details` of a reference over MCP appends the
+  in memory). An account's save returns at once, and its `status` is a state machine
+  (`ReferenceStatus` in `reference-schema.ts`): `saved`, then `enriching` once `waitUntil`
+  (`@vercel/functions`) starts the rest after the response, then `ready`, or `failed` when that step
+  broke (a save with nothing to fill starts `ready`). `moveReference` only moves a row still in the
+  state it expects, so no step is skipped or repeated. The feed and detail page show a grey dot and
+  poll while it settles; one still settling after ten minutes reads as `failed`. Builds are tracked
+  apart (`reference_build`). What the extension read off
+  the page comes as `source.post` (`@repo/contract/reference/captured-post`: a site's post, or the
+  page's `og:`/`twitter:`/`article:` tags; the extension's `lib/sources/`, X first) and is stored as
+  the row's `post`; its text, title and author fill blanks before anything is fetched. Saved with
+  links and no files, the first link is read through
+  `reference/sources/`: `read-link.ts` picks the first `LinkSource` (`source.ts`: `matches(url)` and
+  `read(url)`, giving text, title, author and media URLs, downloading nothing) that claims it, else
+  `page-source.ts`, and falls back to the page when a site's own reader fails. `page` reads any page
+  through `link-preview.ts` (every hop resolved and refused unless public, 1MB page cap, OpenGraph
+  and X's `Name (@handle) on X` title): its `og:video` with `og:image` as the still, else the image,
+  never an avatar. `x-source.ts` reads X posts, whose page tags carry one poster frame: X's public
+  embed endpoint (`cdn.syndication.twimg.com/tweet-result`, react-tweet's source, free, no key),
+  then FxTwitter's API. The paid X API (about $0.005 a read) and yt-dlp (a Python binary) were
+  passed over. A new site is one more `LinkSource` listed in `read-link.ts` (Pinterest is on hold,
+  Kai). `mediaFiles` then stores every item (four at most; X brings a quoted post's when it has none)
+  as `media-<n>.<ext>` with `media-1-poster.<ext>` first when all are videos. An account's import
+  has no size cap: a video streams from the source into Blob (`putFile` multipart) and is never held
+  whole; when a site's own media all fail, the captured media and then the page's stand in. The
+  background step then writes only the fields still as the save left them (`reference-fill.ts`), so
+  an edit made meanwhile is kept. `reference.preview` gives the form the same read to prefill. A save that uploaded its
+  own files never re-fetches media: it only reads the captured post, or a site's source (never a
+  plain page), for the text and author when a field is blank. A visitor's request with only a link a site's source claims
+  imports too (10MB cap, GitHub's attachment limit; one import per request `prepare` allows an
+  hour), so the issue carries the media. The agent's `read-link` tool reads any link for a request that
+  lacks its files. Every signed-in save then fills its empty name, note and tags in
+  `createReference` itself, so the extension, the form, the share sheet and `save_ui` all get it:
+  `reference-describe.ts` sends the stills (imported ones, else the uploads read back from Blob,
+  four at most), the source's title and text, the picked HTML and the account's existing tags to
+  `anthropic/claude-haiku-5.5` through AI Gateway (OIDC on Vercel, no key) for one structured
+  answer, 15s timeout, fail-open: the source's title and text, or "Saved from <host>", stand in.
+  One call, not an eve agent: metadata needs one look, not tools or a sandbox, and a save can't
+  wait minutes. A field the user filled is never replaced; visitors' requests skip the model. `get_ui_details` of a reference over MCP appends the
   screenshots as image blocks (`lib/agent/mcp-reference-images.ts`, sharp: WebP, 1200px wide, a tall
   capture in 1.5:1 tiles, six at most) by wrapping the registered tool's executor in the route.
 - **The request builder builds both** (`@repo/service/build/agent-build`). Build on a reference POSTs

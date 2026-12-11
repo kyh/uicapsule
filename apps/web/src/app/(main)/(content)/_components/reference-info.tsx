@@ -2,10 +2,11 @@
 
 import { ExternalLinkIcon } from "lucide-react";
 import type { Reference } from "@repo/contract/reference/reference-contract";
+import { isSettling } from "@repo/contract/reference/reference-schema";
 import { Badge } from "@repo/ui/components/badge";
 import { cn } from "cn";
 
-import { BuildingDot } from "#/components/building-dot.tsx";
+import { BuildingDot, SettlingDot } from "#/components/building-dot.tsx";
 import { ReferenceBuildActions, buildLabel } from "#/components/reference-build.tsx";
 import { LINK_CLASS, SECTION_CLASS, Section } from "./info-panel.tsx";
 
@@ -30,7 +31,15 @@ export const ReferenceInfo = ({ handle, reference }: { handle: string; reference
       <div className="flex items-center gap-2">
         <h1 className="min-w-0 text-lg font-medium select-text">{reference.name}</h1>
         {reference.build?.status === "building" ? <BuildingDot build={reference.build} /> : null}
+        {reference.build?.status !== "building" && isSettling(reference.status) ? (
+          <SettlingDot />
+        ) : null}
       </div>
+      {reference.status === "failed" ? (
+        <p className="text-muted-foreground text-xs">
+          Couldn&rsquo;t fetch everything from where it was saved. What you added is kept.
+        </p>
+      ) : null}
       {reference.description === "" ? null : (
         <p className="text-muted-foreground text-sm text-pretty whitespace-pre-line select-text">
           {reference.description}

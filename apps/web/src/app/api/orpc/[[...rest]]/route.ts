@@ -5,6 +5,9 @@ import { RPCHandler } from "@orpc/server/fetch";
 
 import { isAllowedOrigin } from "#/lib/request-origin.ts";
 
+/** A reference's background step runs within this, which is why a reference still settling after ten minutes reads as failed. */
+export const maxDuration = 300;
+
 const handler = new RPCHandler(appRouter, {
   clientInterceptors: [
     async (options) => {

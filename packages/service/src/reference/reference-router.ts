@@ -19,7 +19,8 @@ export const referenceRouter = {
   ),
 
   create: anyone.create.handler(
-    async ({ context, input }) => await createReference(context.session?.user ?? null, input),
+    async ({ context, input }) =>
+      await createReference(context.session?.user ?? null, input, context.headers),
   ),
 
   get: authed.get.handler(

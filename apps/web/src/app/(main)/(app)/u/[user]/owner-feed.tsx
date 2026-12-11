@@ -6,7 +6,7 @@ import Link from "next/link";
 import { EllipsisIcon } from "lucide-react";
 import type { OwnComponent } from "@repo/contract/component/component-contract";
 import type { ReferenceSummary } from "@repo/contract/reference/reference-contract";
-import { referenceSlug, splitTags } from "@repo/contract/reference/reference-schema";
+import { isSettling, referenceSlug, splitTags } from "@repo/contract/reference/reference-schema";
 import { matchReferences, tagCounts } from "@repo/contract/reference/reference-search";
 import { alertDialog } from "@repo/ui/components/alert-dialog";
 import { Badge } from "@repo/ui/components/badge";
@@ -27,6 +27,8 @@ import { orpc } from "#/orpc/react.tsx";
 import { ComponentCard, ReferenceCard } from "./feed-card.tsx";
 import { FeedLayout } from "./feed-layout.tsx";
 import { feedItems } from "./feed.ts";
+
+const SETTLING_POLL_MS = 3000;
 
 const CardMenu = ({
   children,
@@ -302,7 +304,17 @@ export const OwnerFeed = ({
   references: ReferenceSummary[];
 }) => {
   const componentList = useQuery(orpc.component.list.queryOptions({ initialData: components }));
-  const referenceList = useQuery(orpc.reference.list.queryOptions({ initialData: references }));
+
+  const referenceList = useQuery(
+    orpc.reference.list.queryOptions({
+      initialData: references,
+      refetchInterval: (query) =>
+        query.state.data?.some((reference) => isSettling(reference.status)) === true
+          ? SETTLING_POLL_MS
+          : false,
+    }),
+  );
+
   const [query, setQuery] = useState("");
   const [tag, setTag] = useState<string | null>(null);
   const all = feedItems(componentList.data, referenceList.data);

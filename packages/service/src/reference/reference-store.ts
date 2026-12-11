@@ -2,6 +2,8 @@ import "server-only";
 import { getDb } from "@repo/db/drizzle-client";
 import { reference, referenceBuild } from "@repo/db/drizzle-schema-reference";
 import { contentComponent } from "@repo/db/drizzle-schema-component";
+import { canMoveReference } from "@repo/contract/reference/reference-schema";
+import type { ReferenceStatus } from "@repo/contract/reference/reference-schema";
 import { and, count, desc, eq, gte, isNotNull, ne, or } from "drizzle-orm";
 
 const withBuild = () =>
@@ -43,6 +45,16 @@ export const findOwnReference = async (userId: string, id: string) => {
 export const listOwnReferences = async (userId: string) =>
   await withBuild().where(eq(reference.userId, userId)).orderBy(desc(reference.createdAt));
 
+/** Every reference's tags on an account, one list per reference. */
+export const listOwnTags = async (userId: string) => {
+  const rows = await getDb()
+    .select({ tags: reference.tags })
+    .from(reference)
+    .where(eq(reference.userId, userId));
+
+  return rows.map((row) => row.tags);
+};
+
 export const updateOwnReference = async (
   userId: string,
   id: string,
@@ -52,6 +64,35 @@ export const updateOwnReference = async (
     .update(reference)
     .set(values)
     .where(and(eq(reference.userId, userId), eq(reference.id, id)))
+    .returning({ id: reference.id });
+
+  return row;
+};
+
+/**
+ * Moves a reference from one status to the next, writing `values` with it. It moves only a reference
+ * still in `from`, so no step is skipped or run twice; undefined when it didn't move (the reference is
+ * gone, or already elsewhere).
+ */
+export const moveReference = async (
+  userId: string,
+  id: string,
+  { from, to }: { from: ReferenceStatus; to: ReferenceStatus },
+  values: Partial<
+    Pick<
+      typeof reference.$inferInsert,
+      "author" | "description" | "files" | "name" | "post" | "tags"
+    >
+  > = {},
+) => {
+  if (!canMoveReference(from, to)) {
+    throw new Error(`A reference can't move from ${from} to ${to}`);
+  }
+
+  const [row] = await getDb()
+    .update(reference)
+    .set({ ...values, status: to })
+    .where(and(eq(reference.userId, userId), eq(reference.id, id), eq(reference.status, from)))
     .returning({ id: reference.id });
 
   return row;

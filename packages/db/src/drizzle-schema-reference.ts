@@ -6,8 +6,11 @@ import { contentComponent } from "./drizzle-schema-component.ts";
 
 /**
  * Something seen on a page and saved to be built: a screenshot, what the user wrote, its tags, who
- * made the original (`author`), and where it came from, with the picked element's computed `spec`. Every signed-in account's reference, the admin's included, is kept here; only a visitor's
- * is filed as a GitHub issue instead. Its files live in Blob under `references/<userId>/<id>/`.
+ * made the original (`author`), and where it came from, with the picked element's computed `spec` and
+ * what the page said about itself (`post`). `status` is where it is after its save: `saved`, `enriching`
+ * while a background step fetches its media and fills its blank fields, then `ready` or `failed`. Every signed-in account's reference, the admin's included, is
+ * kept here; only a visitor's is filed as a GitHub issue instead. Its files live in Blob under
+ * `references/<userId>/<id>/`.
  */
 export const reference = sqliteTable(
   "reference",
@@ -22,9 +25,13 @@ export const reference = sqliteTable(
     id: text("id").primaryKey(),
     name: text("name").notNull(),
     pageUrl: text("page_url"),
+    post: text("post", { mode: "json" }).$type<object>(),
     links: text("links", { mode: "json" }).$type<string[]>().notNull(),
     selector: text("selector"),
     spec: text("spec", { mode: "json" }).$type<object>(),
+    status: text("status", { enum: ["saved", "enriching", "ready", "failed"] })
+      .default("ready")
+      .notNull(),
     tags: text("tags", { mode: "json" }).$type<string[]>().default([]).notNull(),
     userId: text("user_id")
       .notNull()

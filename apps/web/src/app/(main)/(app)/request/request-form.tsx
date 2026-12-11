@@ -24,7 +24,7 @@ import {
   MAX_REFERENCE_LINKS,
 } from "@repo/contract/reference/reference-schema";
 import type { ReferenceFileKind } from "@repo/contract/reference/reference-schema";
-import type { LinkPreview } from "@repo/contract/reference/reference-contract";
+import type { LinkPreview, SavedReference } from "@repo/contract/reference/reference-contract";
 import { saveReference } from "@repo/contract/reference/save-reference";
 import { cn } from "cn";
 import { UploadIcon, XIcon } from "lucide-react";
@@ -61,6 +61,7 @@ const formSchema = referenceFieldsSchema
         .max(500)
         .refine((url) => !url || z.url().safeParse(url).success, { message: "A full URL" }),
     }),
+    name: z.string().trim().max(80),
     tags: z.string().refine((value) => referenceTagsSchema.safeParse(splitTags(value)).success, {
       message: "Up to 10 tags, each with a letter or digit, under 32 characters",
     }),
@@ -217,7 +218,8 @@ const AuthorAndTags = ({
         {...register("tags")}
       />
       <FieldDescription className="text-xs">
-        Comma separated. Your agent can search your references by tag.
+        Comma separated. Left blank, they&apos;re picked from what you save. Your agent can search
+        your references by tag.
       </FieldDescription>
       <FieldError errors={errors.tags ? [errors.tags] : undefined} />
     </Field>
@@ -237,7 +239,7 @@ const RequestFields = ({
       <FieldLabel htmlFor="request-name">Name</FieldLabel>
       <Input
         id="request-name"
-        placeholder="Shutter button"
+        placeholder={filesRequest ? "Shutter button" : "Optional. Named from what you save"}
         autoComplete="off"
         aria-invalid={errors.name ? true : undefined}
         {...register("name")}
@@ -369,6 +371,16 @@ const useLinkPreview = (
   };
 
   return { hint, read };
+};
+
+const receiptName = (saved: SavedReference, typed: string) => {
+  if (typed !== "") {
+    return typed;
+  }
+
+  return saved.savedTo === "account" && saved.reference.status === "ready"
+    ? saved.reference.name
+    : "Named for you";
 };
 
 const filesToSave = async (kept: Attachment[]) => {
@@ -508,7 +520,7 @@ export const RequestForm = ({ className }: { className?: string }) => {
         filedAt: formatToday(),
         id,
         links: links.length,
-        name: values.name,
+        name: receiptName(saved, values.name),
         saved:
           saved.savedTo === "account"
             ? { to: "account" }

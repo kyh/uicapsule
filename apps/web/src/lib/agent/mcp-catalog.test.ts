@@ -57,7 +57,9 @@ const reference = (id: string, name: string, createdAt: string, extra: Partial<R
     id,
     links: [],
     name,
+    post: null,
     source: null,
+    status: "ready",
     tags: [],
     ...extra,
   }) satisfies Reference;

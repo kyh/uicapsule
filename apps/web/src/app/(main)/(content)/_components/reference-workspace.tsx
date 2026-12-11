@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ExternalLinkIcon, PanelLeftIcon } from "lucide-react";
 import type { Reference, ReferenceFile } from "@repo/contract/reference/reference-contract";
+import { isSettling } from "@repo/contract/reference/reference-schema";
 import { Button } from "@repo/ui/components/button";
 import {
   Drawer,
@@ -34,6 +35,8 @@ const DESKTOP_QUERY = "(min-width: 768px)";
 const PANEL_EASE = "ease-[cubic-bezier(0.23,1,0.32,1)]";
 
 const OPEN_ORIGINAL = "Open where it was saved";
+
+const SETTLING_POLL_MS = 2000;
 
 const FileMedia = ({ file, name }: { file: ReferenceFile; name: string }) =>
   file.contentType.startsWith("video/") ? (
@@ -219,7 +222,15 @@ const Loading = () => (
 );
 
 const SignedInReference = ({ handle, id }: { handle: string; id: string }) => {
-  const reference = useQuery(orpc.reference.get.queryOptions({ input: { id } }));
+  const reference = useQuery(
+    orpc.reference.get.queryOptions({
+      input: { id },
+      refetchInterval: (query) =>
+        query.state.data !== undefined && isSettling(query.state.data.status)
+          ? SETTLING_POLL_MS
+          : false,
+    }),
+  );
 
   if (reference.isPending) {
     return <Loading />;

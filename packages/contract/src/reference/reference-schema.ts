@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { capturedPostSchema } from "./captured-post.ts";
 import { elementSpecSchema } from "./element-spec.ts";
 
 export const MAX_REFERENCE_LINKS = 5;
@@ -9,6 +10,29 @@ export const REFERENCE_MAX_FILES = 3;
 
 /** Under Vercel's 4.5MB function body limit, since every file is uploaded through the site. */
 export const REFERENCE_MAX_FILE_BYTES = 4 * 1024 * 1024;
+
+const REFERENCE_STATUSES = ["saved", "enriching", "ready", "failed"] as const;
+
+/**
+ * Where a saved reference is after its save, as a state machine: `saved` (the row is in), `enriching`
+ * (its media is being fetched and its blank fields filled), then `ready`, or `failed` when that step
+ * broke. A save with nothing to fill starts `ready`. Builds are tracked apart from this.
+ */
+export type ReferenceStatus = (typeof REFERENCE_STATUSES)[number];
+
+const REFERENCE_MOVES = {
+  enriching: ["ready", "failed"],
+  failed: [],
+  ready: [],
+  saved: ["enriching", "failed"],
+} satisfies Record<ReferenceStatus, ReferenceStatus[]>;
+
+/** Whether a reference may move from one status to another. */
+export const canMoveReference = (from: ReferenceStatus, to: ReferenceStatus) =>
+  REFERENCE_MOVES[from].some((next) => next === to);
+
+/** Whether a reference is still on its way to `ready`: saved, or enriching. */
+export const isSettling = (status: ReferenceStatus) => status === "saved" || status === "enriching";
 
 /** Most references one account keeps. */
 export const REFERENCE_MAX_COUNT = 500;
@@ -49,9 +73,13 @@ export const referenceContentType = (name: string) => {
   return REFERENCE_FILE_TYPES.find((type) => type.extension === extension)?.contentType;
 };
 
-/** Where a reference was taken: the page, and the element when one was picked. */
+/**
+ * Where a reference was taken: the page, the element when one was picked, and what the page itself
+ * says (`post`: a site's post, or any page's tags), read off the live page by the extension.
+ */
 export const referenceSourceSchema = z.object({
   html: z.string().max(REFERENCE_HTML_MAX).optional(),
+  post: capturedPostSchema.optional(),
   selector: z.string().trim().max(REFERENCE_SELECTOR_MAX).optional(),
   spec: elementSpecSchema.optional(),
   url: z.url(),
@@ -144,13 +172,14 @@ const optionalAuthorSchema = authorSchema
 
 /**
  * What someone writes about a reference, and where it came from when it came from a page. `credit`
- * is the visitor filing a request (signed out only); `author` is who made the original.
+ * is the visitor filing a request (signed out only); `author` is who made the original. A name, note
+ * or tags left empty are filled in on save from what the reference shows.
  */
 export const referenceFieldsSchema = z.object({
   author: optionalAuthorSchema,
   credit: creditSchema.optional(),
   description: z.string().trim().max(2000),
-  name: z.string().trim().min(1, "Give it a name").max(80),
+  name: z.string().trim().max(80).default(""),
   links: z
     .array(z.url("Each link must be a full URL"))
     .max(MAX_REFERENCE_LINKS, `At most ${MAX_REFERENCE_LINKS} links`),

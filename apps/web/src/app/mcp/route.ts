@@ -170,4 +170,7 @@ const serve = async (request: Request) =>
     ? await withSignInResult(request.clone(), await signedIn(request))
     : await anonymous.fetch(request));
 
+/** A reference's background step runs within this, which is why a reference still settling after ten minutes reads as failed. */
+export const maxDuration = 300;
+
 export { serve as GET, serve as POST };

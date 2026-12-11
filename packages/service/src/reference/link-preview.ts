@@ -1,8 +1,3 @@
-import {
-  REFERENCE_MAX_FILE_BYTES,
-  referenceExtension,
-  referenceFileKind,
-} from "@repo/contract/reference/reference-schema";
 import type { LinkPreview } from "@repo/contract/reference/reference-contract";
 import { lookup as dnsLookup } from "node:dns/promises";
 import { BlockList, isIP } from "node:net";
@@ -134,15 +129,21 @@ const readCapped = async (response: Response, limit: number) => {
   return (await drain(0)) ? Buffer.concat(chunks) : null;
 };
 
+const contentTypeOf = (response: Response) =>
+  response.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() ?? "";
+
 /**
- * Reads a URL on the public internet, up to `limit` bytes: every hop, redirects included, must
- * resolve only to public addresses, so a saved link can't reach the server's own network.
+ * Opens a URL on the public internet and hands back its response unread: every hop, redirects
+ * included, must resolve only to public addresses, so a saved link can't reach the server's own
+ * network. The caller reads or streams the body, within `timeoutMs` from the first request.
  */
-export const fetchPublic = async (
+export const openPublic = async (
   href: string,
-  { accept, limit }: { accept: string; limit: number },
+  { accept, timeoutMs = TIMEOUT_MS }: { accept: string; timeoutMs?: number },
   { lookup = defaultLookup, send = fetch }: PublicFetch = {},
 ) => {
+  const signal = AbortSignal.timeout(timeoutMs);
+
   const hop: (url: URL, left: number) => Promise<Response & { finalUrl: URL }> = async (
     url,
     left,
@@ -152,7 +153,7 @@ export const fetchPublic = async (
     const response = await send(url, {
       headers: { accept, "user-agent": USER_AGENT },
       redirect: "manual",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal,
     });
 
     const location = response.headers.get("location");
@@ -177,17 +178,23 @@ export const fetchPublic = async (
     throw refuse(`The page answered ${response.status}`);
   }
 
+  return { contentType: contentTypeOf(response), response, url: response.finalUrl };
+};
+
+/** Reads a URL on the public internet, as `openPublic` opens it, up to `limit` bytes. */
+export const fetchPublic = async (
+  href: string,
+  { accept, limit, timeoutMs }: { accept: string; limit: number; timeoutMs?: number },
+  options?: PublicFetch,
+) => {
+  const { contentType, response, url } = await openPublic(href, { accept, timeoutMs }, options);
   const body = await readCapped(response, limit);
 
   if (body === null) {
     throw refuse("This file is too large");
   }
 
-  return {
-    body,
-    contentType: response.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() ?? "",
-    url: response.finalUrl,
-  };
+  return { body, contentType, url };
 };
 
 const ENTITIES = new Map([
@@ -330,42 +337,4 @@ export const previewLink = async (url: string, options?: PublicFetch) => {
   }
 
   return parseLinkPreview(page.body.toString("utf-8"), page.url);
-};
-
-const isAvatar = (url: string) => /\/profile_images\//u.test(url);
-
-/**
- * The media a link's page shows, as a file a reference can keep: its video when it fits, else its
- * image (not an avatar), or null when neither can be read.
- */
-export const linkMedia = async (preview: LinkPreview, options?: PublicFetch) => {
-  const candidates = [preview.video, preview.image].filter(
-    (url): url is string => url !== null && !isAvatar(url),
-  );
-
-  const tryNext: (
-    index: number,
-  ) => Promise<{ body: Buffer; contentType: string; name: string } | null> = async (index) => {
-    const url = candidates[index];
-
-    if (url === undefined) {
-      return null;
-    }
-
-    const file = await fetchPublic(
-      url,
-      { accept: "image/*,video/*", limit: REFERENCE_MAX_FILE_BYTES },
-      options,
-    ).catch(() => null);
-
-    const extension = file ? referenceExtension(file.contentType) : undefined;
-
-    if (!file || extension === undefined || referenceFileKind(file.contentType) === undefined) {
-      return await tryNext(index + 1);
-    }
-
-    return { body: file.body, contentType: file.contentType, name: `link${extension}` };
-  };
-
-  return await tryNext(0);
 };

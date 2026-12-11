@@ -219,13 +219,13 @@ export const privacyPage: ProsePage = {
       '**Your account**: your email address, a display name taken from it (the part before the "@"), and the username you pick when you first publish. You sign in with a one-time code we email you; there is no password.',
     ),
     p(
-      "**Your references**: what you save from the extension, the site or your agent. That's screenshots, recordings, images and videos, the page address, your name for it, notes, tags and who made the original, and for a picked element its selector, HTML and styles. When you paste a link, our server fetches that public page once to fill in the title and media.",
+      "**Your references**: what you save from the extension, the site or your agent. That's screenshots, recordings, images and videos, the page address, what the page says about what you saved (from the extension: a post's text, author and media links, or the page's title, description and preview tags), your name for it, notes, tags and who made the original, and for a picked element its selector, HTML and styles. When you paste a link, our server fetches that public page once to fill in the title and media. For a link to a post on X, it reads the post's text, author, photos and videos from X's public embed service instead, or from FxTwitter (fxtwitter.com) when that fails, and keeps the media with your reference. Those services see the post's address, never who you are.",
     ),
     p(
       "**What you publish**: a component's name, description, tags, source and built files, under your username.",
     ),
     p(
-      "**Requests**: what you send without signing in (a name, a description, links, the name and link to credit you by, and any files) becomes a public issue on our GitHub repository.",
+      "**Requests**: what you send without signing in (a name, a description, links, the name and link to credit you by, and any files) becomes a public issue on our GitHub repository. A link to a post on X brings the post's photos and videos into the issue.",
     ),
     p(
       "**Your agent's access**: when you connect Claude, ChatGPT, Cursor or another MCP client, the authorization it holds, and the UICapsule agent builds you start, to apply the monthly limit.",
@@ -252,7 +252,7 @@ export const privacyPage: ProsePage = {
       "Vercel hosts the site, keeps its request logs, stores your files (Vercel Blob), runs Web Analytics, and runs the UICapsule agent in a sandbox. Turso hosts the database. Resend delivers sign-in codes. GitHub hosts our code and the public requests.",
     ),
     p(
-      "Anthropic powers the UICapsule agent, through Vercel AI Gateway. When the agent builds a request we picked up, or a reference you asked it to build, Anthropic receives that request or reference: its text, links, credit, tags, page address, HTML, styles and files. Under its commercial terms, it doesn't train its models on them.",
+      "Anthropic powers the UICapsule agent, through Vercel AI Gateway. When you save a reference and leave its name, note or tags empty, Anthropic also receives its images, the text of the page or post it came from and your tags, to name, describe and tag it. When the agent builds a request we picked up, or a reference you asked it to build, Anthropic receives that request or reference: its text, links, credit, tags, page address, HTML, styles and files. Under its commercial terms, it doesn't train its models on them.",
     ),
     p(
       "Each processes data only to provide its part of the service, under its own security and privacy commitments. We're based in the United States, and so are most of them; transfers from Europe rely on the safeguards the GDPR provides, such as the European Commission's standard contractual clauses.",
