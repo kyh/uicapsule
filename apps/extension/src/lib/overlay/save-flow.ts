@@ -115,7 +115,7 @@ const emptyFields = {
  * (on X, the post's author).
  */
 export const initialFields = (picked: Picked) => {
-  const { author } = capturePost(picked.element);
+  const author = capturePost(picked.element)?.author;
 
   return {
     ...emptyFields,

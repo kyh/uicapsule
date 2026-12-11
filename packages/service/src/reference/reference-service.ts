@@ -117,11 +117,17 @@ const firstFilled = (...values: (string | null | undefined)[]) =>
   values.find((value) => value !== undefined && value !== null && value !== "") ?? "";
 
 const store = async (userId: string | null, id: string, files: SourceFile[]) => {
-  await Promise.all(
+  const results = await Promise.allSettled(
     files.map(async (file) => {
       await putFile(referenceFileKey(userId, id, file.name), file.body, file.contentType);
     }),
   );
+
+  const failed = results.find((result) => result.status === "rejected");
+
+  if (failed !== undefined) {
+    throw failed.reason;
+  }
 
   return files;
 };
@@ -311,7 +317,10 @@ const completeFields = async (
   imported: Imported | null,
 ) => {
   const needed = input.name === "" || input.description === "" || input.tags.length === 0;
-  const described = needed ? await describeFor(owner, input, imported) : null;
+
+  const described = needed
+    ? await orNull("describe", async () => await describeFor(owner, input, imported))
+    : null;
 
   return {
     description: firstFilled(input.description, described?.description, imported?.text),
@@ -358,13 +367,24 @@ const fileForVisitor = async (
 const hasBlanks = (input: CreateReferenceInput) =>
   input.name === "" || input.description === "" || input.tags.length === 0 || !input.author;
 
-const fillReference = async (owner: Owner, input: CreateReferenceInput, saved: FillableRow) => {
-  try {
-    const imported =
-      input.files.length === 0
-        ? await importFromLink(owner.id, input, null)
-        : await readAbout(input);
+const finishOrClean = async (
+  owner: Owner,
+  id: string,
+  values: Parameters<typeof finishFilling>[2],
+) => {
+  if (!(await finishFilling(owner.id, id, values))) {
+    await deletePrefix(referenceKey(owner.id, id));
+  }
+};
 
+const fillReference = async (owner: Owner, input: CreateReferenceInput, saved: FillableRow) => {
+  const imported = await orNull("filling", async () =>
+    input.files.length === 0 ? await importFromLink(owner.id, input, null) : await readAbout(input),
+  );
+
+  const files = input.files.length > 0 ? null : (imported?.files ?? []).map((file) => file.name);
+
+  try {
     const fields = await completeFields(owner, input, imported);
     const current = await findOwnReference(owner.id, input.id);
 
@@ -374,13 +394,13 @@ const fillReference = async (owner: Owner, input: CreateReferenceInput, saved: F
       return;
     }
 
-    await finishFilling(
-      owner.id,
+    await finishOrClean(
+      owner,
       input.id,
       filledValues({ ...current.reference, post: current.reference.post ?? null }, saved, {
         author: imported?.author ?? null,
         description: fields.description,
-        files: input.files.length > 0 ? null : (imported?.files ?? []).map((file) => file.name),
+        files,
         name: fields.name,
         post: imported?.post ?? null,
         tags: fields.tags,
@@ -388,7 +408,11 @@ const fillReference = async (owner: Owner, input: CreateReferenceInput, saved: F
     );
   } catch (error) {
     console.error("[reference] filling failed", error instanceof Error ? error.message : error);
-    await finishFilling(owner.id, input.id, {}).catch(() => null);
+    await finishOrClean(
+      owner,
+      input.id,
+      files === null || files.length === 0 ? {} : { files },
+    ).catch(() => null);
   }
 };
 

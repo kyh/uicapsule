@@ -4,7 +4,7 @@ const META_KEYS = /^(?:og:|twitter:|article:|description$|author$|keywords$|them
 
 const MAX_META = 40;
 
-const isWeb = (url: string) => /^https?:\/\//u.test(url);
+const isWeb = (url: string) => url.length <= 2000 && /^https?:\/\//u.test(url) && URL.canParse(url);
 
 /** A page's own tags, by name, as many as a captured post keeps. */
 export const metaRecord = (entries: [string, string][]) => {
@@ -14,6 +14,7 @@ export const metaRecord = (entries: [string, string][]) => {
     const name = key.trim().toLowerCase();
 
     if (
+      name.length <= 64 &&
       META_KEYS.test(name) &&
       !Object.hasOwn(meta, name) &&
       value.trim() !== "" &&
@@ -34,7 +35,10 @@ const authorOf = (meta: Record<string, string>) => {
 
   return name === ""
     ? null
-    : { name: name.slice(0, 80), url: isWeb(articleAuthor) ? articleAuthor : handleUrl };
+    : {
+        name: name.slice(0, 80),
+        url: isWeb(articleAuthor) && articleAuthor.length <= 500 ? articleAuthor : handleUrl,
+      };
 };
 
 /**

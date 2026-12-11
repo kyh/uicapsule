@@ -42,3 +42,25 @@ test("an author with no name is no author", () => {
 
   assert.equal(post.author, null);
 });
+
+test("an oversized capture is trimmed to fit, never refused", () => {
+  const long = `https://cdn.example.com/${"a".repeat(2100)}.jpg`;
+
+  const post = capturedPostSchema.parse({
+    author: { name: "A".repeat(120), url: `https://example.com/${"b".repeat(600)}` },
+    media: [{ kind: "image", sources: [long, "https://cdn.example.com/ok.jpg"] }],
+    meta: { [`og:${"k".repeat(80)}`]: "dropped", "og:title": "t".repeat(1500) },
+    site: "page",
+    text: "x".repeat(5000),
+    title: "y".repeat(300),
+    url: "https://example.com",
+  });
+
+  assert.equal(post.author?.name.length, 80);
+  assert.equal(post.author?.url, "");
+  assert.deepEqual(post.media[0]?.sources, ["https://cdn.example.com/ok.jpg"]);
+  assert.deepEqual(Object.keys(post.meta), ["og:title"]);
+  assert.equal(post.meta["og:title"]?.length, 1000);
+  assert.equal(post.text.length, 4000);
+  assert.equal(post.title.length, 200);
+});
