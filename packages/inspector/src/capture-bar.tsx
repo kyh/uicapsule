@@ -12,7 +12,6 @@ import type { ReactNode } from "react";
 
 import type { AnnotationTool } from "./annotation-layer.tsx";
 import { toolKey } from "./bar-keys.ts";
-import { FullPage } from "./full-page-icon.ts";
 import type { BarTool } from "./capture-state.ts";
 import {
   BarDivider,
@@ -23,6 +22,7 @@ import {
   ToolSwitch,
 } from "./inspect-bar.tsx";
 import type { SwitchOption } from "./inspect-bar.tsx";
+import { VisibleArea } from "./visible-area-icon.ts";
 
 export type { BarTool } from "./capture-state.ts";
 
@@ -97,7 +97,7 @@ export const CaptureBar = ({
                   onPress={onInspect}
                 />
                 <ToolButton
-                  icon={<Fullscreen />}
+                  icon={<VisibleArea />}
                   label="Visible area"
                   pressed={capturing && visible}
                   shortcut="V"
@@ -105,7 +105,7 @@ export const CaptureBar = ({
                 />
                 {onPage ? (
                   <ToolButton
-                    icon={<FullPage />}
+                    icon={<Fullscreen />}
                     label="Full page"
                     pressed={capturing && page}
                     shortcut="F"
