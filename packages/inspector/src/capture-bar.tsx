@@ -1,5 +1,4 @@
 import {
-  ArrowDownToLine,
   Fullscreen,
   MousePointer2,
   MoveUpRight,
@@ -13,6 +12,7 @@ import type { ReactNode } from "react";
 
 import type { AnnotationTool } from "./annotation-layer.tsx";
 import { toolKey } from "./bar-keys.ts";
+import { FullPage } from "./full-page-icon.ts";
 import type { BarTool } from "./capture-state.ts";
 import {
   BarDivider,
@@ -105,7 +105,7 @@ export const CaptureBar = ({
                 />
                 {onPage ? (
                   <ToolButton
-                    icon={<ArrowDownToLine />}
+                    icon={<FullPage />}
                     label="Full page"
                     pressed={capturing && page}
                     shortcut="F"
