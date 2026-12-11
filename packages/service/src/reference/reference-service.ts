@@ -373,18 +373,29 @@ const settle = async (
   to: "failed" | "ready",
   values: Parameters<typeof moveReference>[3],
 ) => {
-  if (!(await moveReference(owner.id, id, { from: "enriching", to }, values))) {
+  if (await moveReference(owner.id, id, { from: "enriching", to }, values)) {
+    return;
+  }
+
+  if (!(await findOwnReference(owner.id, id))) {
     await deletePrefix(referenceKey(owner.id, id));
   }
 };
 
-const enrichReference = async (owner: Owner, input: CreateReferenceInput, saved: FillableRow) => {
-  const started = await orNull(
-    "enriching",
-    async () => await moveReference(owner.id, input.id, { from: "saved", to: "enriching" }),
-  );
+const failToStart = async (owner: Owner, id: string) => {
+  await moveReference(owner.id, id, { from: "saved", to: "failed" }).catch(() => null);
+  await moveReference(owner.id, id, { from: "enriching", to: "failed" }).catch(() => null);
+};
 
-  if (!started) {
+const enrichReference = async (owner: Owner, input: CreateReferenceInput, saved: FillableRow) => {
+  try {
+    if (!(await moveReference(owner.id, input.id, { from: "saved", to: "enriching" }))) {
+      return;
+    }
+  } catch (error) {
+    console.error("[reference] enriching failed", error instanceof Error ? error.message : error);
+    await failToStart(owner, input.id);
+
     return;
   }
 
