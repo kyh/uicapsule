@@ -84,7 +84,9 @@ test("a post's videos keep their sharpest rendition that fits, with a still firs
       { contentType: "video/mp4", name: "media-1.mp4" },
     ],
   );
-  assert.equal(files[1]?.body.byteLength, 800);
+  const body = files[1]?.body;
+
+  assert.equal(Buffer.isBuffer(body) ? body.byteLength : -1, 800);
   assert.ok(asked.includes("https://cdn.example.com/1-big.mp4"));
 });
 
@@ -115,6 +117,25 @@ test("a video with no rendition that fits keeps its still, and images skip the e
     files.map(({ name }) => name),
     ["media-1.jpg", "media-2.jpg"],
   );
+});
+
+test("with no size cap, a video streams at its sharpest rendition and its still is read whole", async () => {
+  const files = await mediaFiles(videoPost(1), null, {
+    lookup,
+    send: async (input) =>
+      await Promise.resolve(urlOf(input).endsWith(".jpg") ? jpeg() : video(50_000)),
+  });
+
+  const [still, clip] = files;
+
+  assert.equal(still?.name, "media-1-poster.jpg");
+  assert.ok(Buffer.isBuffer(still.body));
+  assert.equal(clip?.name, "media-1.mp4");
+  assert.ok(clip.body instanceof ReadableStream);
+
+  const streamed = Buffer.from(await new Response(clip.body).arrayBuffer());
+
+  assert.equal(streamed.byteLength, 50_000);
 });
 
 const page = (meta: string) => ({

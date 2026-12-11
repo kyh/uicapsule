@@ -13,8 +13,10 @@ import type {
   PrepareReferenceInput,
   UpdateReferenceInput,
 } from "@repo/contract/reference/reference-schema";
+import type { CapturedPost } from "@repo/contract/reference/captured-post";
 import type { LinkPreview, SavedReference } from "@repo/contract/reference/reference-contract";
 import { ORPCError } from "@orpc/server";
+import { waitUntil } from "@vercel/functions";
 
 import { startAgentBuild } from "../build/agent-build.ts";
 import { requireHandle } from "../component/component-publish.ts";
@@ -23,11 +25,14 @@ import { assetsUrl, deletePrefix, listPathnames, putFile } from "../storage/blob
 import { signedUploadUrl } from "../storage/upload.ts";
 import { spendAnonymousWrite } from "./anonymous-limit.ts";
 import { describeReference } from "./reference-describe.ts";
+import { filledValues } from "./reference-fill.ts";
+import type { FillableRow } from "./reference-fill.ts";
 import { fileReferenceIssue } from "./reference-issue.ts";
 import {
   countAgentBuildsSince,
   countOwnReferences,
   deleteOwnReference,
+  finishFilling,
   findOwnReference,
   insertReference,
   listOwnReferences,
@@ -35,6 +40,7 @@ import {
   updateOwnReference,
 } from "./reference-store.ts";
 import { referenceSummary, referenceView } from "./reference-view.ts";
+import { fromCaptured, toCaptured } from "./sources/captured.ts";
 import { pageSource } from "./sources/page-source.ts";
 import { readLink, sourceFor } from "./sources/read-link.ts";
 import { mediaFiles } from "./sources/source.ts";
@@ -93,8 +99,6 @@ export const prepareReference = async (
   return { id, uploads };
 };
 
-const ACCOUNT_IMPORT_BYTES = 32 * 1024 * 1024;
-
 const ISSUE_IMPORT_BYTES = 10 * 1024 * 1024;
 
 const MAX_DESCRIBE_IMAGES = 4;
@@ -104,6 +108,7 @@ const UPLOAD_READ_TIMEOUT_MS = 10_000;
 interface Imported {
   author: { name: string; url: string } | null;
   files: SourceFile[];
+  post: CapturedPost | null;
   text: string;
   title: string;
 }
@@ -131,30 +136,34 @@ const orNull = async <T>(what: string, work: () => Promise<T>) => {
   }
 };
 
-const importedFrom = (post: SourcePost, files: SourceFile[]) =>
+const capturedOf = (input: CreateReferenceInput) => input.source?.post ?? null;
+
+const importedFrom = (post: SourcePost, files: SourceFile[], captured: CapturedPost | null) =>
   ({
-    author: post.author,
+    author: captured?.author ?? post.author,
     files,
-    text: post.text.slice(0, 2000),
-    title: post.title,
+    post: captured ?? toCaptured(post),
+    text: firstFilled(captured?.text, post.text).slice(0, 2000),
+    title: firstFilled(captured?.title, post.title),
   }) satisfies Imported;
 
-const pageMedia = async (post: SourcePost, link: string, limit: number) => {
+const pageMedia = async (post: SourcePost, link: string, maxBytes: number | null) => {
   if (post.source === "page") {
     return [];
   }
 
   const page = await orNull("page read", async () => await pageSource.read(new URL(link)));
 
-  return page === null ? [] : await mediaFiles(page, limit);
+  return page === null ? [] : await mediaFiles(page, maxBytes);
 };
 
 const importFromLink = async (
   userId: string | null,
   input: CreateReferenceInput,
-  limit: number,
+  maxBytes: number | null,
 ) => {
   const [link] = input.links;
+  const captured = capturedOf(input);
 
   if (link === undefined) {
     return null;
@@ -162,17 +171,27 @@ const importFromLink = async (
 
   return await orNull("link import", async () => {
     const post = await readLink(link);
-    let files = await mediaFiles(post, limit);
+    let files = await mediaFiles(post, maxBytes);
 
-    if (files.length === 0 && userId !== null) {
-      files = await pageMedia(post, link, limit);
+    if (files.length === 0 && captured !== null) {
+      files = await mediaFiles(fromCaptured(captured), maxBytes);
     }
 
-    return importedFrom(post, await store(userId, input.id, files));
+    if (files.length === 0 && userId !== null) {
+      files = await pageMedia(post, link, maxBytes);
+    }
+
+    return importedFrom(post, await store(userId, input.id, files), captured);
   });
 };
 
 const readAbout = async (input: CreateReferenceInput) => {
+  const captured = capturedOf(input);
+
+  if (captured !== null && (captured.text !== "" || captured.author !== null)) {
+    return importedFrom(fromCaptured(captured), [], captured);
+  }
+
   const link = input.links[0] ?? input.source?.url;
   const source = link === undefined ? null : sourceFor(link);
 
@@ -182,7 +201,7 @@ const readAbout = async (input: CreateReferenceInput) => {
 
   const post = await orNull("link read", async () => await readLink(link));
 
-  return post === null ? null : importedFrom(post, []);
+  return post === null ? null : importedFrom(post, [], captured);
 };
 
 const importForVisitor = async (input: CreateReferenceInput, headers: Headers | undefined) => {
@@ -207,8 +226,10 @@ const importForVisitor = async (input: CreateReferenceInput, headers: Headers | 
 };
 
 const fallbackName = (input: CreateReferenceInput, imported: Imported | null) => {
-  if (imported !== null && imported.title !== "") {
-    return imported.title.slice(0, 80);
+  const title = firstFilled(imported?.title, capturedOf(input)?.title);
+
+  if (title !== "") {
+    return title.slice(0, 80);
   }
 
   const page = input.source?.url ?? input.links[0];
@@ -241,7 +262,15 @@ const readUpload = async (userId: string, id: string, name: string) => {
 
 const imagesOf = async (userId: string, input: CreateReferenceInput, imported: Imported | null) => {
   if (input.files.length === 0) {
-    return (imported?.files ?? []).filter((file) => file.contentType.startsWith("image/"));
+    const images: { body: Buffer; contentType: string }[] = [];
+
+    for (const file of imported?.files ?? []) {
+      if (Buffer.isBuffer(file.body) && file.contentType.startsWith("image/")) {
+        images.push({ body: file.body, contentType: file.contentType });
+      }
+    }
+
+    return images;
   }
 
   const names = input.files
@@ -306,11 +335,12 @@ const fileForVisitor = async (
   headers: Headers | undefined,
 ) => {
   const imported = await importForVisitor(input, headers);
+  const captured = capturedOf(input);
 
   const request = {
     ...input,
-    author: input.author ?? imported?.author ?? undefined,
-    description: firstFilled(input.description, imported?.text),
+    author: input.author ?? captured?.author ?? imported?.author ?? undefined,
+    description: firstFilled(input.description, captured?.text, imported?.text).slice(0, 2000),
     name: firstFilled(input.name, fallbackName(input, imported)),
   };
 
@@ -328,35 +358,73 @@ const fileForVisitor = async (
 const hasBlanks = (input: CreateReferenceInput) =>
   input.name === "" || input.description === "" || input.tags.length === 0 || !input.author;
 
-const saveForOwner = async (owner: Owner, input: CreateReferenceInput) => {
-  let imported: Imported | null = null;
+const fillReference = async (owner: Owner, input: CreateReferenceInput, saved: FillableRow) => {
+  try {
+    const imported =
+      input.files.length === 0
+        ? await importFromLink(owner.id, input, null)
+        : await readAbout(input);
 
-  if (input.files.length === 0) {
-    imported = await importFromLink(owner.id, input, ACCOUNT_IMPORT_BYTES);
-  } else if (hasBlanks(input)) {
-    imported = await readAbout(input);
+    const fields = await completeFields(owner, input, imported);
+    const current = await findOwnReference(owner.id, input.id);
+
+    if (!current) {
+      await deletePrefix(referenceKey(owner.id, input.id));
+
+      return;
+    }
+
+    await finishFilling(
+      owner.id,
+      input.id,
+      filledValues({ ...current.reference, post: current.reference.post ?? null }, saved, {
+        author: imported?.author ?? null,
+        description: fields.description,
+        files: input.files.length > 0 ? null : (imported?.files ?? []).map((file) => file.name),
+        name: fields.name,
+        post: imported?.post ?? null,
+        tags: fields.tags,
+      }),
+    );
+  } catch (error) {
+    console.error("[reference] filling failed", error instanceof Error ? error.message : error);
+    await finishFilling(owner.id, input.id, {}).catch(() => null);
   }
+};
 
-  const fields = await completeFields(owner, input, imported);
+const saveForOwner = async (owner: Owner, input: CreateReferenceInput) => {
   const { source } = input;
+  const captured = capturedOf(input);
+
+  const saved = {
+    author: input.author ?? captured?.author ?? null,
+    description: firstFilled(input.description, captured?.text).slice(0, 2000),
+    name: firstFilled(input.name, fallbackName(input, null)),
+    post: captured,
+    tags: input.tags,
+  } satisfies FillableRow;
+
+  const filling = input.files.length === 0 || hasBlanks(input);
 
   const row = await insertReference({
-    author: input.author ?? imported?.author ?? null,
-    description: fields.description,
-    files: input.files.length > 0 ? input.files : (imported?.files ?? []).map((file) => file.name),
+    ...saved,
+    files: input.files,
+    filling,
     html: source?.html ?? null,
     id: input.id,
     links: input.links,
-    name: fields.name,
     pageUrl: source?.url ?? null,
     selector: source?.selector ?? null,
     spec: source?.spec ?? null,
-    tags: fields.tags,
     userId: owner.id,
   });
 
   if (!row) {
     throw new ORPCError("CONFLICT", { message: "This reference is already saved" });
+  }
+
+  if (filling) {
+    waitUntil(fillReference(owner, input, saved));
   }
 
   return {
@@ -368,10 +436,12 @@ const saveForOwner = async (owner: Owner, input: CreateReferenceInput) => {
 /**
  * Saves a reference once every file it names is uploaded under its id: into the owner's account
  * (every signed-in account, the admin's too), or, for a visitor, into a GitHub issue. A filled
- * honeypot answers as if filed and keeps nothing. Saved with links and no files, the first link
- * brings its media, author and text (every photo and video of an X post). A signed-in save's empty
- * name, note and tags are then filled by a small vision model reading what it shows, the same
- * whichever client saved it.
+ * honeypot answers as if filed and keeps nothing. An account's save returns at once, `filling`
+ * while a background step finishes it: saved with links and no files, the first link brings its
+ * media (every photo and video of an X post, with no size cap), author and text; then a small vision
+ * model fills an empty name, note and tags from what it shows, the same whichever client saved it.
+ * What the extension captured off the page (`source.post`) is kept as it came and fills blanks
+ * first. A visitor's request is filed once its media is in, since its issue carries it.
  */
 export const createReference = async (
   owner: Owner | null,

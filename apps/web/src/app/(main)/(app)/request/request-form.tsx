@@ -374,11 +374,13 @@ const useLinkPreview = (
 };
 
 const receiptName = (saved: SavedReference, typed: string) => {
-  if (saved.savedTo === "account") {
-    return saved.reference.name;
+  if (typed !== "") {
+    return typed;
   }
 
-  return typed === "" ? "Named for you" : typed;
+  return saved.savedTo === "account" && !saved.reference.filling
+    ? saved.reference.name
+    : "Named for you";
 };
 
 const filesToSave = async (kept: Attachment[]) => {

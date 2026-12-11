@@ -7,6 +7,7 @@ import { fileResultSchema, saveResultSchema, sessionSchema } from "../messages.t
 import type { Draft, Encoded, FileResult, WorkerRequest } from "../messages.ts";
 import { neutralName, suggestName } from "../name.ts";
 import { recordVideo } from "../record.ts";
+import { capturePost } from "../sources/capture-post.ts";
 import { specFor } from "../spec.ts";
 import { preferencesItem } from "../storage.ts";
 import type { FieldErrors, FieldKey, Fields, VideoChip } from "./save-dialog.tsx";
@@ -109,28 +110,17 @@ const emptyFields = {
   tags: "",
 } satisfies Fields;
 
-const metaContent = (selector: string) =>
-  document.querySelector(selector)?.getAttribute("content")?.trim() ?? "";
-
-const pageAuthor = () => {
-  const handle = metaContent('meta[name="twitter:creator"]').replace(/^@/u, "");
-  const name = metaContent('meta[name="author"]') || (handle ? `@${handle}` : "");
-  const articleAuthor = metaContent('meta[property="article:author"]');
-
-  const handleUrl = handle ? `https://x.com/${handle}` : "";
-  const url = /^https?:\/\//u.test(articleAuthor) ? articleAuthor : handleUrl;
-
-  return { name: name.slice(0, 80), url: name ? url : "" };
-};
-
-/** The dialog's fields as it opens: a name from what was picked, and who made the page when it says. */
+/**
+ * The dialog's fields as it opens: a name from what was picked, and who made it when the page says
+ * (on X, the post's author).
+ */
 export const initialFields = (picked: Picked) => {
-  const author = pageAuthor();
+  const { author } = capturePost(picked.element);
 
   return {
     ...emptyFields,
-    authorName: author.name,
-    authorUrl: author.url,
+    authorName: author?.name ?? "",
+    authorUrl: author?.url ?? "",
     name: suggestName(picked.element),
   } satisfies Fields;
 };
@@ -150,7 +140,9 @@ export const checkSession = async () => await ask({ type: "session" }, sessionSc
 
 /**
  * The reference as the background saves it, plus the field errors that stop it from saving. Credit
- * goes only with an anonymous save, since a signed-in save belongs to its account.
+ * goes only with an anonymous save, since a signed-in save belongs to its account. `source.post` is
+ * everything the page says about what was saved (on X, the post's text, author and media), so the
+ * service fills blanks from it before fetching anything itself.
  */
 export const draftFor = async (
   fields: Fields,
@@ -168,6 +160,7 @@ export const draftFor = async (
     links,
     source: {
       html: picked.element && html ? htmlFor(picked.element) : undefined,
+      post: capturePost(picked.element),
       selector: picked.element ? selectorFor(picked.element) : undefined,
       spec: picked.element && html ? specFor(picked.element) : undefined,
       url: location.href,

@@ -4,6 +4,7 @@ import type {
   ReferenceBuild,
   ReferenceSummary,
 } from "@repo/contract/reference/reference-contract";
+import { capturedPostSchema } from "@repo/contract/reference/captured-post";
 import { elementSpecSchema } from "@repo/contract/reference/element-spec";
 import { referenceContentType, referenceFileKey } from "@repo/contract/reference/reference-schema";
 
@@ -36,12 +37,15 @@ const buildOf = ({ build, component }: ReferenceRecord) => {
   return view;
 };
 
-/** A reference as its owner and their agent read it. */
+const FILLING_STALE_MS = 10 * 60 * 1000;
+
+/** A reference as its owner and their agent read it; one still `filling` after ten minutes never will. */
 export const referenceView = (record: ReferenceRecord) => {
   const { reference } = record;
   const base = assetsUrl();
 
   const spec = elementSpecSchema.safeParse(reference.spec);
+  const post = capturedPostSchema.safeParse(reference.post);
 
   return {
     author: reference.author ?? null,
@@ -53,9 +57,11 @@ export const referenceView = (record: ReferenceRecord) => {
       name,
       url: `${base}/${referenceFileKey(reference.userId, reference.id, name)}`,
     })),
+    filling: reference.filling && Date.now() - reference.createdAt.getTime() < FILLING_STALE_MS,
     id: reference.id,
     name: reference.name,
     links: reference.links,
+    post: post.success ? post.data : null,
     source:
       reference.pageUrl === null
         ? null
@@ -69,7 +75,7 @@ export const referenceView = (record: ReferenceRecord) => {
   } satisfies Reference;
 };
 
-export const referenceSummary = ({ source, ...reference }: Reference) => {
+export const referenceSummary = ({ post: _post, source, ...reference }: Reference) => {
   const picked = source?.spec?.nodes[0]?.box;
 
   return {

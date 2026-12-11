@@ -199,7 +199,13 @@ Content is filesystem-driven; the web app never depends on content packages by n
   readable stylesheet rules that change them on hover/focus/press, their keyframes, custom properties
   and fonts, under 48KB), read in the page by the extension's `lib/spec.ts`. The profile feed ranks
   with `matchReferences` (`reference-search.ts`, pure) over the account's references (at most 500, so
-  in memory). Saved with links and no files, `createReference` reads the first link through
+  in memory). An account's save returns at once with the row marked `filling` (the feed and detail
+  page show a grey dot and poll until it clears; a row still filling after ten minutes reads as done),
+  and `waitUntil` (`@vercel/functions`) runs the rest after the response. What the extension read off
+  the page comes as `source.post` (`@repo/contract/reference/captured-post`: a site's post, or the
+  page's `og:`/`twitter:`/`article:` tags; the extension's `lib/sources/`, X first) and is stored as
+  the row's `post`; its text, title and author fill blanks before anything is fetched. Saved with
+  links and no files, the first link is read through
   `reference/sources/`: `read-link.ts` picks the first `LinkSource` (`source.ts`: `matches(url)` and
   `read(url)`, giving text, title, author and media URLs, downloading nothing) that claims it, else
   `page-source.ts`, and falls back to the page when a site's own reader fails. `page` reads any page
@@ -208,13 +214,15 @@ Content is filesystem-driven; the web app never depends on content packages by n
   never an avatar. `x-source.ts` reads X posts, whose page tags carry one poster frame: X's public
   embed endpoint (`cdn.syndication.twimg.com/tweet-result`, react-tweet's source, free, no key),
   then FxTwitter's API. The paid X API (about $0.005 a read) and yt-dlp (a Python binary) were
-  passed over. A new site (Pinterest, YouTube) is one more `LinkSource` listed in `read-link.ts`.
-  `mediaFiles` then stores every item (four at most; X brings a quoted post's when it has none) as
-  `media-<n>.<ext>`, each at its best rendition under 32MB (a video too big keeps its still), with
-  `media-1-poster.<ext>` first when all are videos; when a site's own media all fail, the page's
-  stand in. `reference.preview` gives the form the same read to prefill. A save that uploaded its
-  own files never re-fetches media: it only reads a site's source (never a plain page) for the text
-  and author when a field is blank. A visitor's request with only a link a site's source claims
+  passed over. A new site is one more `LinkSource` listed in `read-link.ts` (Pinterest is on hold,
+  Kai). `mediaFiles` then stores every item (four at most; X brings a quoted post's when it has none)
+  as `media-<n>.<ext>` with `media-1-poster.<ext>` first when all are videos. An account's import
+  has no size cap: a video streams from the source into Blob (`putFile` multipart) and is never held
+  whole; when a site's own media all fail, the captured media and then the page's stand in. The
+  background step then writes only the fields still as the save left them (`reference-fill.ts`), so
+  an edit made meanwhile is kept. `reference.preview` gives the form the same read to prefill. A save that uploaded its
+  own files never re-fetches media: it only reads the captured post, or a site's source (never a
+  plain page), for the text and author when a field is blank. A visitor's request with only a link a site's source claims
   imports too (10MB cap, GitHub's attachment limit; one import per request `prepare` allows an
   hour), so the issue carries the media. The agent's `read-link` tool reads any link for a request that
   lacks its files. Every signed-in save then fills its empty name, note and tags in

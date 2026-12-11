@@ -1,6 +1,7 @@
 import { type } from "@orpc/contract";
 
 import { protectedBase, publicBase } from "../base.ts";
+import type { CapturedPost } from "./captured-post.ts";
 import type { ElementSpec } from "./element-spec.ts";
 import {
   referenceRefSchema,
@@ -36,16 +37,22 @@ export type ReferenceBuild = { builder: "agent" | "owner"; target: BuildTarget }
 /** Where a build goes: the owner's account (every build but one), or a pull request on the repo. */
 export type BuildTarget = "account" | "repository";
 
-/** A reference as its owner and their agent read it. File URLs are public but unguessable. */
+/**
+ * A reference as its owner and their agent read it. File URLs are public but unguessable. `filling`
+ * is true while the save's background step still fetches its media and fills blank fields; `post` is
+ * what its page said about itself (see `CapturedPost`), captured by the extension or read on save.
+ */
 export interface Reference {
   author: { name: string; url: string } | null;
   build: ReferenceBuild | null;
   createdAt: Date;
   description: string;
   files: ReferenceFile[];
+  filling: boolean;
   id: string;
   name: string;
   links: string[];
+  post: CapturedPost | null;
   source: {
     html: string | null;
     selector: string | null;
@@ -56,10 +63,10 @@ export interface Reference {
 }
 
 /**
- * A reference as its owner's list shows it, without the captured markup and spec, which run to
- * 48KB each. `ratio` is the picked element's width / height.
+ * A reference as its owner's list shows it, without the captured markup, spec and post, which run
+ * to 48KB each. `ratio` is the picked element's width / height.
  */
-export interface ReferenceSummary extends Omit<Reference, "source"> {
+export interface ReferenceSummary extends Omit<Reference, "post" | "source"> {
   ratio: number | null;
   source: { url: string } | null;
 }

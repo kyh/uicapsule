@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { capturedPostSchema } from "./captured-post.ts";
 import { elementSpecSchema } from "./element-spec.ts";
 
 export const MAX_REFERENCE_LINKS = 5;
@@ -49,9 +50,13 @@ export const referenceContentType = (name: string) => {
   return REFERENCE_FILE_TYPES.find((type) => type.extension === extension)?.contentType;
 };
 
-/** Where a reference was taken: the page, and the element when one was picked. */
+/**
+ * Where a reference was taken: the page, the element when one was picked, and what the page itself
+ * says (`post`: a site's post, or any page's tags), read off the live page by the extension.
+ */
 export const referenceSourceSchema = z.object({
   html: z.string().max(REFERENCE_HTML_MAX).optional(),
+  post: capturedPostSchema.optional(),
   selector: z.string().trim().max(REFERENCE_SELECTOR_MAX).optional(),
   spec: elementSpecSchema.optional(),
   url: z.url(),

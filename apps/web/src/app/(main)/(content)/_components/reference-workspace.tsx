@@ -35,6 +35,8 @@ const PANEL_EASE = "ease-[cubic-bezier(0.23,1,0.32,1)]";
 
 const OPEN_ORIGINAL = "Open where it was saved";
 
+const FILLING_POLL_MS = 2000;
+
 const FileMedia = ({ file, name }: { file: ReferenceFile; name: string }) =>
   file.contentType.startsWith("video/") ? (
     <video
@@ -219,7 +221,12 @@ const Loading = () => (
 );
 
 const SignedInReference = ({ handle, id }: { handle: string; id: string }) => {
-  const reference = useQuery(orpc.reference.get.queryOptions({ input: { id } }));
+  const reference = useQuery(
+    orpc.reference.get.queryOptions({
+      input: { id },
+      refetchInterval: (query) => (query.state.data?.filling === true ? FILLING_POLL_MS : false),
+    }),
+  );
 
   if (reference.isPending) {
     return <Loading />;

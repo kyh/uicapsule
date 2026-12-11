@@ -67,6 +67,26 @@ export const updateOwnReference = async (
   return row;
 };
 
+/** Ends a save's background step: writes what it found and clears `filling`. */
+export const finishFilling = async (
+  userId: string,
+  id: string,
+  values: Partial<
+    Pick<
+      typeof reference.$inferInsert,
+      "author" | "description" | "files" | "name" | "post" | "tags"
+    >
+  >,
+) => {
+  const [row] = await getDb()
+    .update(reference)
+    .set({ ...values, filling: false })
+    .where(and(eq(reference.userId, userId), eq(reference.id, id)))
+    .returning({ id: reference.id });
+
+  return row;
+};
+
 export const deleteOwnReference = async (userId: string, id: string) => {
   const [row] = await getDb()
     .delete(reference)

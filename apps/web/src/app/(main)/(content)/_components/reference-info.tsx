@@ -5,7 +5,7 @@ import type { Reference } from "@repo/contract/reference/reference-contract";
 import { Badge } from "@repo/ui/components/badge";
 import { cn } from "cn";
 
-import { BuildingDot } from "#/components/building-dot.tsx";
+import { BuildingDot, FillingDot } from "#/components/building-dot.tsx";
 import { ReferenceBuildActions, buildLabel } from "#/components/reference-build.tsx";
 import { LINK_CLASS, SECTION_CLASS, Section } from "./info-panel.tsx";
 
@@ -30,6 +30,7 @@ export const ReferenceInfo = ({ handle, reference }: { handle: string; reference
       <div className="flex items-center gap-2">
         <h1 className="min-w-0 text-lg font-medium select-text">{reference.name}</h1>
         {reference.build?.status === "building" ? <BuildingDot build={reference.build} /> : null}
+        {reference.build?.status !== "building" && reference.filling ? <FillingDot /> : null}
       </div>
       {reference.description === "" ? null : (
         <p className="text-muted-foreground text-sm text-pretty whitespace-pre-line select-text">

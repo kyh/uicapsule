@@ -36,6 +36,7 @@
     "@repo/contract": "workspace:^",
     "@repo/db": "workspace:^",
     "@vercel/blob": "^2.9.0",
+    "@vercel/functions": "^3.12.2",
     "@vercel/oidc": "^5.0.2",
     "ai": "catalog:",
     "better-auth": "catalog:",

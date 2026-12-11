@@ -28,6 +28,8 @@ import { ComponentCard, ReferenceCard } from "./feed-card.tsx";
 import { FeedLayout } from "./feed-layout.tsx";
 import { feedItems } from "./feed.ts";
 
+const FILLING_POLL_MS = 3000;
+
 const CardMenu = ({
   children,
   name,
@@ -302,7 +304,15 @@ export const OwnerFeed = ({
   references: ReferenceSummary[];
 }) => {
   const componentList = useQuery(orpc.component.list.queryOptions({ initialData: components }));
-  const referenceList = useQuery(orpc.reference.list.queryOptions({ initialData: references }));
+
+  const referenceList = useQuery(
+    orpc.reference.list.queryOptions({
+      initialData: references,
+      refetchInterval: (query) =>
+        query.state.data?.some((reference) => reference.filling) === true ? FILLING_POLL_MS : false,
+    }),
+  );
+
   const [query, setQuery] = useState("");
   const [tag, setTag] = useState<string | null>(null);
   const all = feedItems(componentList.data, referenceList.data);
