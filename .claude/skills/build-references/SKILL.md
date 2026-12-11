@@ -183,7 +183,7 @@ must differ and show the climax beat. A lively-but-pointless loop is a failed co
 ## 5. Hand off and report
 
 **A reference** that can't be built: `report-build` with the reason. A `repository` reference whose PR is
-open: `report-pull-request` with its URL, which marks the reference built.
+open: `report-pull-request` with its URL, which marks this build of the reference ready.
 
 **An issue:** on success leave `building` on, since the PR's merge closes it. On failure (the
 reference can't be reproduced, or a done-gate line still fails after 2 attempts), run

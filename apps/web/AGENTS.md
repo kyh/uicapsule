@@ -184,8 +184,12 @@ Content is filesystem-driven; the web app never depends on content packages by n
   into GitHub's user-attachments store with `GITHUB_ISSUES_TOKEN` so the issue shows it inline,
   `github/github-issue.ts` files it with mentions neutralized, then the Blob uploads are deleted),
   and returns its URL. A reference needs a file or a link. Blob is public, so a file URL is unguessable rather than protected.
-  `reference_build` (1:1, `building` | `built` | `failed`, builder `agent` | `owner`, target `account` |
-  `repository`, `pull_request_url`) is where a reference stands. Logic lives once in `@repo/service/reference/reference-service`; the oRPC router and the MCP
+  `reference_build` rows are a reference's builds, as many as it has had (its own `id`; `reference_id`
+  optional and `set null` on delete, so a build outlives its reference and still counts against the
+  quota; `user_id` owns it). `status` is a one-way state machine, `queued` → `building` → `ready` |
+  `failed` (`@repo/contract/reference/build-status`; `moveBuild` refuses any other move), builder
+  `agent` | `owner`, target `account` | `repository`, `pull_request_url`. A reference reads as
+  saved / building / built / failed from all of its builds (`referenceBuildState`). Logic lives once in `@repo/service/reference/reference-service`; the oRPC router and the MCP
   write tools (`save_ui` / `build_ui`, and `update_ui` / `delete_ui`, which take any of the account's own ids, with uploads
   through the shared `get_ui_upload_urls`) are thin wrappers; reading one is the shared `search_ui` / `get_ui_details` (below).
   **A reference is a component not built yet**, so it opens in the same workspace as `/ui/<slug>`:
@@ -206,14 +210,15 @@ Content is filesystem-driven; the web app never depends on content packages by n
   screenshots as image blocks (`lib/agent/mcp-reference-images.ts`, sharp: WebP, 1200px wide, a tall
   capture in 1.5:1 tiles, six at most) by wrapping the registered tool's executor in the route.
 - **The request builder builds both** (`@repo/service/build/agent-build`). Build on a reference POSTs
-  `/eve/v1/session` (`agent-session.ts`, Vercel OIDC on Vercel) and binds the session id to the
-  `reference_build` row, whose `target` says where it goes. A user's (3 a month,
+  `/eve/v1/session` (`agent-session.ts`, Vercel OIDC on Vercel) for a new `queued` build and binds
+  the session id to it (`building`), whose `target` says where it goes. Building again starts
+  another build beside the earlier ones, each its own component or pull request. A user's (3 a month,
   `AGENT_BUILDS_PER_MONTH`, a username required) is `account`: the agent's tools (`get-reference`,
-  `start-publish`, `get-upload-urls`, `publish-build`, `report-build`) act only on the reference bound
-  to their own session and publish it, private, into its owner's account, and
+  `start-publish`, `get-upload-urls`, `publish-build`, `report-build`) act only on the build bound
+  to their own session, and its reference, and publish it, private, into its owner's account, and
   `refresh-github-access` refuses the session, so it can never push. An admin's (no quota, no
   username needed) is `repository`: the agent clones the repo, builds it like a `ready` issue,
-  opens a pull request and records it with `report-pull-request`, which marks the reference built; the
+  opens a pull request and records it with `report-pull-request`, which marks the build ready; the
   account tools refuse it. A user can always build with their own agent over MCP instead, which
   publishes into the account whoever they are. A `request` issue builds into a pull request when
   `kyh` labels it `ready` (below). `pnpm set-role <email> admin`

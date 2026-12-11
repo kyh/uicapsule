@@ -51,18 +51,19 @@ const referenceItem = (reference: ReferenceSummary) =>
     tags: reference.tags,
   }) satisfies FeedItem;
 
-const builtSlug = ({ build }: ReferenceSummary) =>
-  build?.status === "built" ? build.component?.slug : undefined;
+const builtInto = ({ builds }: ReferenceSummary, slug: string) =>
+  builds.some((build) => build.status === "ready" && build.component?.slug === slug);
 
 /**
  * Components and references as one feed, newest first. A component and the reference it was built
- * from are one item, found by the words and tags of either.
+ * from are one item, found by the words and tags of either; a reference built many times folds into
+ * each of its components.
  */
 export const feedItems = (components: OwnComponent[], references: ReferenceSummary[]) => {
   const built = components.map((component) =>
     componentItem(
       component,
-      references.find((reference) => builtSlug(reference) === component.slug) ?? null,
+      references.find((reference) => builtInto(reference, component.slug)) ?? null,
     ),
   );
 

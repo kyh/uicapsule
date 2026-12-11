@@ -17,18 +17,25 @@ export interface ReferenceFile {
 }
 
 /**
- * Where a reference is in its build, by the UICapsule agent (`agent`) or the owner's own agent
- * (`owner`), and where it goes: into the owner's account, or, for an admin's reference the agent
- * builds, into a pull request on the repository (`pullRequestUrl` once it is open). A build the
- * UICapsule agent runs, or ran and failed, names its agent `sessionId`, whose steps its owner can
- * stream; it is null for the owner's own agent and before the session starts.
+ * One build of a reference, by the UICapsule agent (`agent`) or the owner's own agent (`owner`), and
+ * where it goes: into the owner's account (`component` once published), or, for an admin's reference
+ * the agent builds, into a pull request on the repository (`pullRequestUrl` once it is open). Its
+ * `status` moves as `@repo/contract/reference/build-status` says. A build the UICapsule agent runs,
+ * or ran and failed, names its agent `sessionId`, whose steps its owner can stream; a queued build
+ * has none yet, and the owner's own agent never has one.
  */
-export type ReferenceBuild = { builder: "agent" | "owner"; target: BuildTarget } & (
-  | { sessionId: string | null; status: "building" }
+export type ReferenceBuild = {
+  builder: "agent" | "owner";
+  createdAt: Date;
+  id: string;
+  target: BuildTarget;
+} & (
+  | { status: "queued" }
+  | { sessionId: string; status: "building" }
   | {
       component: { name: string; slug: string } | null;
       pullRequestUrl: string | null;
-      status: "built";
+      status: "ready";
     }
   | { error: string; sessionId: string | null; status: "failed" }
 );
@@ -36,10 +43,13 @@ export type ReferenceBuild = { builder: "agent" | "owner"; target: BuildTarget }
 /** Where a build goes: the owner's account (every build but one), or a pull request on the repo. */
 export type BuildTarget = "account" | "repository";
 
-/** A reference as its owner and their agent read it. File URLs are public but unguessable. */
+/**
+ * A reference as its owner and their agent read it. File URLs are public but unguessable. `builds`
+ * is every build it has had, newest first.
+ */
 export interface Reference {
   author: { name: string; url: string } | null;
-  build: ReferenceBuild | null;
+  builds: ReferenceBuild[];
   createdAt: Date;
   description: string;
   files: ReferenceFile[];
@@ -95,7 +105,10 @@ export type SavedReference =
   | { issueUrl: string; savedTo: "github" };
 
 export const referenceContract = {
-  /** Builds one of the account's references with the UICapsule agent: into the account, or, for an admin, into a pull request. */
+  /**
+   * Starts a new build of one of the account's references with the UICapsule agent: into the account,
+   * or, for an admin, into a pull request. A reference may have many; each counts against the quota.
+   */
   build: protectedBase.input(referenceRefSchema).output(type<Reference>()),
   /** Saves a reference whose files are uploaded under the id `prepare` returned. */
   create: publicBase.input(createReferenceSchema).output(type<SavedReference>()),

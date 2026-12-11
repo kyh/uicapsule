@@ -2,6 +2,7 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import Link from "next/link";
+import { inFlightBuilds } from "@repo/contract/reference/build-status";
 import type { OwnComponent } from "@repo/contract/component/component-contract";
 import type { ReferenceSummary } from "@repo/contract/reference/reference-contract";
 import { referenceSlug } from "@repo/contract/reference/reference-schema";
@@ -58,12 +59,17 @@ const Note = ({ children }: { children: string }) =>
     <p className="text-muted-foreground line-clamp-3 text-sm whitespace-pre-line">{children}</p>
   );
 
-/** A published component, running. Its preview is laid out at twice the card's width. */
+/**
+ * A published component, running. Its preview is laid out at twice the card's width. `building` shows
+ * the green dot while another build of its reference is under way.
+ */
 export const ComponentCard = ({
+  building = false,
   children,
   component,
   menu,
 }: {
+  building?: boolean;
   children?: ReactNode;
   component: OwnComponent;
   menu?: ReactNode;
@@ -89,6 +95,7 @@ export const ComponentCard = ({
       }
       menu={menu}
       name={component.name}
+      status={building ? <BuildingDot /> : null}
     >
       <Note>{component.description}</Note>
       {children}
@@ -134,7 +141,7 @@ export const ReferenceCard = ({
     media={<ReferenceMedia reference={reference} />}
     menu={menu}
     name={reference.name}
-    status={reference.build?.status === "building" ? <BuildingDot build={reference.build} /> : null}
+    status={inFlightBuilds(reference.builds).length > 0 ? <BuildingDot /> : null}
   >
     {reference.files.length === 0 ? <Note>{reference.description}</Note> : null}
     {children}

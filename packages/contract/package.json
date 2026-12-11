@@ -7,6 +7,7 @@
     ".": "./src/index.ts",
     "./admin/admin-contract": "./src/admin/admin-contract.ts",
     "./admin/admin-schema": "./src/admin/admin-schema.ts",
+    "./reference/build-status": "./src/reference/build-status.ts",
     "./reference/reference-contract": "./src/reference/reference-contract.ts",
     "./reference/element-spec": "./src/reference/element-spec.ts",
     "./reference/reference-schema": "./src/reference/reference-schema.ts",

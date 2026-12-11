@@ -5,7 +5,7 @@ import { z } from "zod";
 
 export default defineTool({
   description:
-    "For an `account` reference only: publish the uploaded build into the owner's account, private, and mark the reference built. This ends the build; reply with the component's name and preview URL.",
+    "For an `account` reference only: publish the uploaded build into the owner's account, private, and mark this session's build of the reference ready. This ends the build; reply with the component's name and preview URL.",
   inputSchema: publishSchema
     .omit({ referenceId: true })
     .extend({ referenceId: z.string().regex(/^[a-f0-9]{16}$/u) }),

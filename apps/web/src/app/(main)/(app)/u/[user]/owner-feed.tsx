@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { EllipsisIcon } from "lucide-react";
+import { inFlightBuilds } from "@repo/contract/reference/build-status";
 import type { OwnComponent } from "@repo/contract/component/component-contract";
 import type { ReferenceSummary } from "@repo/contract/reference/reference-contract";
 import { referenceSlug, splitTags } from "@repo/contract/reference/reference-schema";
@@ -126,10 +127,10 @@ const useRemoveReference = () => {
 const OwnReference = ({ handle, reference }: { handle: string; reference: ReferenceSummary }) => {
   const remove = useRemoveReference();
   const [editingTags, setEditingTags] = useState(false);
-  const building = reference.build?.status === "building";
+  const building = inFlightBuilds(reference.builds).length > 0;
 
   const facts = [
-    reference.build && !building ? buildLabel(reference.build) : "",
+    reference.builds.length > 0 && !building ? buildLabel(reference.builds) : "",
     reference.author === null || reference.author.name === "" ? "" : `by ${reference.author.name}`,
   ].filter((fact) => fact !== "");
 
@@ -177,7 +178,11 @@ const OwnReference = ({ handle, reference }: { handle: string; reference: Refere
           ))}
         </div>
       ) : null}
-      <BuildLinks build={reference.build} className="relative z-1 w-fit" handle={handle} />
+      <BuildLinks
+        builds={reference.builds.filter((build) => build.status === "ready").slice(0, 1)}
+        className="relative z-1 w-fit"
+        handle={handle}
+      />
       <CardError error={remove.error} />
     </ReferenceCard>
   );
@@ -203,6 +208,7 @@ const OwnComponentCard = ({
   );
 
   const isPublic = component.visibility === "public";
+  const building = reference !== null && inFlightBuilds(reference.builds).length > 0;
 
   const confirmUnpublish = () => {
     alertDialog.open(`Unpublish ${component.name}?`, {
@@ -218,6 +224,7 @@ const OwnComponentCard = ({
 
   return (
     <ComponentCard
+      building={building}
       component={component}
       menu={
         <CardMenu
@@ -258,6 +265,7 @@ const OwnComponentCard = ({
           </DropdownMenuItem>
           {reference ? (
             <DropdownMenuItem
+              disabled={building}
               variant="destructive"
               onClick={() => {
                 removeReference.confirm(

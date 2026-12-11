@@ -1,3 +1,4 @@
+import { referenceBuildState } from "@repo/contract/reference/build-status";
 import { componentSlugSchema, handleSchema } from "@repo/contract/component/component-schema";
 import type { Reference, ReferenceFile } from "@repo/contract/reference/reference-contract";
 import { referenceIdSchema, referenceSlug } from "@repo/contract/reference/reference-schema";
@@ -96,7 +97,7 @@ export const referenceEntry = (reference: Reference) =>
     addedAt: reference.createdAt.toISOString(),
     author:
       reference.author === null || reference.author.name === "" ? null : reference.author.name,
-    build: reference.build?.status ?? "saved",
+    build: referenceBuildState(reference.builds),
     cover: referenceCover(reference.files),
     description: reference.description,
     id: referenceSlug(reference.id),

@@ -4,6 +4,9 @@ import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
 import { user } from "./drizzle-schema-auth.ts";
 import { contentComponent } from "./drizzle-schema-component.ts";
 
+// WARNING: keep in step with BUILD_STATUSES in @repo/contract/reference/build-status (db can't import contract).
+const BUILD_STATUSES = ["queued", "building", "ready", "failed"] as const;
+
 /**
  * Something seen on a page and saved to be built: a screenshot, what the user wrote, its tags, who
  * made the original (`author`), and where it came from, with the picked element's computed `spec`. Every signed-in account's reference, the admin's included, is kept here; only a visitor's
@@ -34,17 +37,23 @@ export const reference = sqliteTable(
 );
 
 /**
- * Where a reference is in its build; a reference with no row has not been built. `builder` is who builds
- * it: the UICapsule agent or the owner's own agent. `target` is where the build goes: the owner's
- * account, or, for an admin's reference the agent builds, a pull request on the repo (`pullRequestUrl`).
+ * One build: an agent's or the owner's attempt at turning something into a component. A reference
+ * has any number of them, each linking back to it; a build with no `referenceId` was built from
+ * nothing saved (the repo's gallery components are that, conceptually, though they live as files,
+ * not rows). `userId` owns it, so it outlives a deleted reference and still counts against the
+ * monthly quota.
+ *
+ * `status` moves `queued` (row made, agent session not started) → `building` (session bound) →
+ * `ready` or `failed`, and never back: see `@repo/contract/reference/build-status`. A build the
+ * owner's own agent publishes is `ready` from the start. `builder` is who builds it: the UICapsule
+ * agent or the owner's own agent. `target` is where it goes: the owner's account (`componentId`
+ * once published) or, for an admin's reference the agent builds, a pull request on the repo
+ * (`pullRequestUrl`).
  */
 export const referenceBuild = sqliteTable(
   "reference_build",
   {
     builder: text("builder", { enum: ["agent", "owner"] }).notNull(),
-    referenceId: text("reference_id")
-      .primaryKey()
-      .references(() => reference.id, { onDelete: "cascade" }),
     componentId: text("component_id").references(() => contentComponent.id, {
       onDelete: "set null",
     }),
@@ -52,11 +61,11 @@ export const referenceBuild = sqliteTable(
       .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
       .notNull(),
     error: text("error"),
+    id: text("id").primaryKey(),
     pullRequestUrl: text("pull_request_url"),
+    referenceId: text("reference_id").references(() => reference.id, { onDelete: "set null" }),
     sessionId: text("session_id"),
-    status: text("status", {
-      enum: ["building", "built", "failed"],
-    }).notNull(),
+    status: text("status", { enum: BUILD_STATUSES }).notNull(),
     target: text("target", { enum: ["account", "repository"] })
       .default("account")
       .notNull(),
@@ -64,8 +73,15 @@ export const referenceBuild = sqliteTable(
       .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
       .$onUpdate(() => new Date())
       .notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
   },
-  (table) => [index("reference_build_session_idx").on(table.sessionId)],
+  (table) => [
+    index("reference_build_reference_idx").on(table.referenceId, table.createdAt),
+    index("reference_build_session_idx").on(table.sessionId),
+    index("reference_build_user_created_idx").on(table.userId, table.createdAt),
+  ],
 );
 
 /** Anonymous writes per client per window, so visitors can't flood the request issues. */
