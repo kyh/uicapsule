@@ -2,6 +2,7 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import Link from "next/link";
+import { inFlightBuilds } from "@repo/contract/reference/build-status";
 import type { OwnComponent } from "@repo/contract/component/component-contract";
 import type { ReferenceSummary } from "@repo/contract/reference/reference-contract";
 import { referenceSlug } from "@repo/contract/reference/reference-schema";
@@ -134,7 +135,7 @@ export const ReferenceCard = ({
     media={<ReferenceMedia reference={reference} />}
     menu={menu}
     name={reference.name}
-    status={reference.build?.status === "building" ? <BuildingDot build={reference.build} /> : null}
+    status={inFlightBuilds(reference.builds).length > 0 ? <BuildingDot /> : null}
   >
     {reference.files.length === 0 ? <Note>{reference.description}</Note> : null}
     {children}

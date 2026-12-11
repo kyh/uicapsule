@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getAuth } from "../auth/auth.ts";
-import { findOwnReference } from "../reference/reference-store.ts";
+import { findBuildBySession } from "../reference/reference-store.ts";
 import { openAgentStream } from "./agent-session.ts";
 
 /** The read parameters of eve's session stream that a reader may pass through. */
@@ -14,9 +14,9 @@ const refuse = (status: 401 | 404, code: string, error: string) =>
   Response.json({ code, error, ok: false }, { status });
 
 /**
- * A reference's agent build, streamed to its owner: eve's stored session stream, read as a service
+ * One of a reference's agent builds, streamed to its owner: eve's stored session stream, read as a service
  * and passed through unchanged, so `useEveAgent` on the page resumes it from any line after a
- * reload or a dropped connection. Only the owner reads it, and only the session the build names.
+ * reload or a dropped connection. Only the build's owner reads it, and only under the reference it builds.
  */
 export const referenceBuildStream = async (
   request: Request,
@@ -29,9 +29,13 @@ export const referenceBuildStream = async (
     return refuse(401, "unauthorized", "Sign in to follow this build.");
   }
 
-  const record = await findOwnReference(session.user.id, referenceId);
+  const build = await findBuildBySession(sessionId);
 
-  if (record?.build?.builder !== "agent" || record.build.sessionId !== sessionId) {
+  if (
+    build?.userId !== session.user.id ||
+    build.referenceId !== referenceId ||
+    build.builder !== "agent"
+  ) {
     return refuse(404, "not_found", "No agent build with that session on this reference.");
   }
 

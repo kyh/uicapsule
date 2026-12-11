@@ -12,7 +12,12 @@ import { ORPCError } from "@orpc/server";
 
 import type { OwnComponent } from "@repo/contract/component/component-contract";
 
-import { findOwnReference, saveBuild } from "../reference/reference-store.ts";
+import {
+  findBuildOfComponent,
+  findOwnReference,
+  insertBuild,
+  moveBuild,
+} from "../reference/reference-store.ts";
 import { assetsUrl, deletePrefix } from "../storage/blob.ts";
 import { signedUploadUrl } from "../storage/upload.ts";
 import {
@@ -145,13 +150,14 @@ export const createUploads = async (publisher: Publisher, input: CreateUploadInp
 
 /**
  * Points the slug at a fully uploaded build, creating the component, private, on first publish.
- * Naming the reference it was built from marks that reference built, by `builder`.
+ * Naming the reference it was built from records a ready build of that reference: the UICapsule
+ * agent's own (`agentBuildId`, which this ends), or else a new one by the owner's agent, unless a
+ * build of the reference already published this component.
  */
 export const publishBuild = async (
   publisher: Publisher,
   input: PublishInput,
-  builder: "agent" | "owner" = "owner",
-  sessionId: string | null = null,
+  agentBuildId?: string,
 ) => {
   const handle = requireHandle(publisher.username);
   await assertQuota(publisher.id, input.slug);
@@ -184,14 +190,19 @@ export const publishBuild = async (
     userId: publisher.id,
   });
 
-  if (input.referenceId !== undefined) {
-    await saveBuild({
-      builder,
+  if (agentBuildId !== undefined) {
+    await moveBuild(agentBuildId, "ready", { componentId: row.id });
+  } else if (
+    input.referenceId !== undefined &&
+    !(await findBuildOfComponent(input.referenceId, row.id))
+  ) {
+    await insertBuild({
+      builder: "owner",
       componentId: row.id,
       referenceId: input.referenceId,
-      sessionId,
-      status: "built",
+      status: "ready",
       target: "account",
+      userId: publisher.id,
     });
   }
 

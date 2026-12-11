@@ -1,4 +1,5 @@
 import { mcp } from "@orpc/mcp";
+import { referenceBuildState } from "@repo/contract/reference/build-status";
 import { referenceSlug } from "@repo/contract/reference/reference-schema";
 import { os } from "@orpc/server";
 import { getReference, listReferences } from "@repo/service/reference/reference-service";
@@ -168,8 +169,8 @@ const referenceDetail = async (id: string, viewer: Publisher | null) => {
   return {
     ...reference,
     guidance:
-      reference.build?.status === "built"
-        ? "Already built: its component is named in build. Build it again only if the person asks."
+      referenceBuildState(reference.builds) === "built"
+        ? "Already built: builds names what each build became. Build it again only if the person asks, as a new component under a slug of its own."
         : "Not built yet. To build it: look at every file and the element spec, build it as a component, then publish it with the publishing tools, passing this id to publish_ui.",
     id: referenceSlug(reference.id),
     kind: "reference" as const,

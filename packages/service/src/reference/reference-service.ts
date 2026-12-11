@@ -256,7 +256,8 @@ export const removeReference = async (owner: Owner, id: string) => {
 };
 
 /**
- * Has the UICapsule agent build one of the account's references. A user's builds into their account,
+ * Starts a new UICapsule agent build of one of the account's references, beside any it already has:
+ * each is its own component (or pull request). A user's builds into their account,
  * within its monthly quota; an admin's builds into a pull request on the repo, with no quota and
  * no username needed, since nothing is published to the account.
  */
@@ -273,17 +274,13 @@ export const buildReference = async (owner: Publisher, id: string) => {
     throw notFound(id);
   }
 
-  if (row.build?.status === "building" || row.build?.status === "built") {
-    throw new ORPCError("CONFLICT", { message: `This reference is already ${row.build.status}` });
-  }
-
   if (!admin && (await countAgentBuildsSince(owner.id, startOfMonth())) >= AGENT_BUILDS_PER_MONTH) {
     throw new ORPCError("FORBIDDEN", {
       message: `The UICapsule agent builds ${AGENT_BUILDS_PER_MONTH} references per account a month. Build this one with your own agent over MCP.`,
     });
   }
 
-  await startAgentBuild(id, admin ? "repository" : "account");
+  await startAgentBuild(owner.id, id, admin ? "repository" : "account");
 
   return await getReference(owner, id);
 };

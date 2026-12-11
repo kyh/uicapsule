@@ -19,7 +19,7 @@ const component = (slug: string, day: number) => ({
 
 const reference = (id: string, day: number, ratio: number | null = null) => ({
   author: null,
-  build: null,
+  builds: [],
   createdAt: new Date(2026, 0, day),
   description: "",
   files:
@@ -32,15 +32,19 @@ const reference = (id: string, day: number, ratio: number | null = null) => ({
   tags: [],
 });
 
-const builtInto = (id: string, day: number, slug: string) => ({
+const readyBuild = (slug: string) => ({
+  builder: "agent" as const,
+  component: { name: slug, slug },
+  createdAt: new Date(2026, 0, 1),
+  id: `build-${slug}`,
+  pullRequestUrl: null,
+  status: "ready" as const,
+  target: "account" as const,
+});
+
+const builtInto = (id: string, day: number, ...slugs: string[]) => ({
   ...reference(id, day),
-  build: {
-    builder: "agent" as const,
-    component: { name: slug, slug },
-    pullRequestUrl: null,
-    status: "built" as const,
-    target: "account" as const,
-  },
+  builds: slugs.map(readyBuild),
   tags: ["spring"],
 });
 
@@ -68,6 +72,19 @@ test("a built reference stays when its component is gone or another reference st
 
   assert.deepEqual(names(feedItems([component("player", 4)], references)), ["player", "first"]);
   assert.deepEqual(names(feedItems([], references)), ["second", "first"]);
+});
+
+test("a reference built twice folds into both of its components", () => {
+  const items = feedItems(
+    [component("dial", 5), component("knob", 4)],
+    [builtInto("sketch", 3, "dial", "knob")],
+  );
+
+  assert.deepEqual(names(items), ["dial", "knob"]);
+  assert.deepEqual(
+    items.map((item) => item.reference?.id),
+    ["sketch", "sketch"],
+  );
 });
 
 test("a capture's card is taller the taller its picked element, and shortest with none", () => {
