@@ -4,7 +4,7 @@ import type { BuildStatus } from "@repo/contract/reference/build-status";
 import { getDb } from "@repo/db/drizzle-client";
 import { reference, referenceBuild } from "@repo/db/drizzle-schema-reference";
 import { contentComponent } from "@repo/db/drizzle-schema-component";
-import { and, count, desc, eq, gte, inArray, isNotNull, or } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNotNull, lt, lte, or } from "drizzle-orm";
 
 type ReferenceRow = typeof reference.$inferSelect;
 
@@ -138,6 +138,11 @@ export const moveBuild = async (
   return row;
 };
 
+/** Removes a build that was never admitted, so it leaves no trace on its reference. */
+export const deleteBuild = async (id: string) => {
+  await getDb().delete(referenceBuild).where(eq(referenceBuild.id, id));
+};
+
 /** The build an agent session is bound to, if it is bound to one. */
 export const findBuildBySession = async (sessionId: string) => {
   const [row] = await getDb()
@@ -171,7 +176,11 @@ export const QUEUED_NEVER_STARTS_AFTER_MS = 5 * 60 * 1000;
  * that failed or went stale before a session existed costs nothing, and an admin's builds into the
  * repo are not the account's, so neither is counted.
  */
-export const countAgentBuildsSince = async (userId: string, since: Date, now = Date.now()) => {
+export const countAgentBuildsSince = async (
+  userId: string,
+  since: Date,
+  { now = Date.now(), upTo }: { now?: number; upTo?: { createdAt: Date; id: string } } = {},
+) => {
   const [row] = await getDb()
     .select({ builds: count() })
     .from(referenceBuild)
@@ -181,6 +190,12 @@ export const countAgentBuildsSince = async (userId: string, since: Date, now = D
         eq(referenceBuild.builder, "agent"),
         eq(referenceBuild.target, "account"),
         gte(referenceBuild.createdAt, since),
+        upTo === undefined
+          ? undefined
+          : or(
+              lt(referenceBuild.createdAt, upTo.createdAt),
+              and(eq(referenceBuild.createdAt, upTo.createdAt), lte(referenceBuild.id, upTo.id)),
+            ),
         or(
           isNotNull(referenceBuild.sessionId),
           and(

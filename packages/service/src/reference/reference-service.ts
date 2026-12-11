@@ -286,8 +286,9 @@ export const buildReference = async (owner: Publisher, id: string) => {
     throw new ORPCError("FORBIDDEN", { message: overQuota });
   }
 
-  await startAgentBuild(owner.id, id, "account", async () =>
-    (await countAgentBuildsSince(owner.id, startOfMonth())) > AGENT_BUILDS_PER_MONTH
+  await startAgentBuild(owner.id, id, "account", async (build) =>
+    (await countAgentBuildsSince(owner.id, startOfMonth(), { upTo: build })) >
+    AGENT_BUILDS_PER_MONTH
       ? overQuota
       : null,
   );

@@ -206,12 +206,41 @@ describe("agent builds", () => {
 
     assert.equal(await countAgentBuildsSince("user-account", new Date(0)), 2);
     assert.equal(
-      await countAgentBuildsSince("user-account", new Date(0), Date.now() + 6 * 60 * 1000),
+      await countAgentBuildsSince("user-account", new Date(0), { now: Date.now() + 6 * 60 * 1000 }),
       1,
     );
 
     await moveBuild(queued.id, "failed", { error: "Over quota" });
     assert.equal(await countAgentBuildsSince("user-account", new Date(0)), 1);
+  });
+
+  test("racing starts are admitted in order, so only the ones past the cap are refused", async () => {
+    await building("account", "session-account");
+
+    const racers = [];
+
+    for (let index = 0; index < 3; index += 1) {
+      racers.push(
+        await insertBuild({
+          builder: "agent",
+          referenceId: "a".repeat(16),
+          status: "queued",
+          target: "account",
+          userId: "user-account",
+        }),
+      );
+    }
+
+    const ranks = await Promise.all(
+      racers.map(
+        async (build) => await countAgentBuildsSince("user-account", new Date(0), { upTo: build }),
+      ),
+    );
+
+    assert.deepEqual(
+      [...ranks].toSorted((a, b) => a - b),
+      [2, 3, 4],
+    );
   });
 
   test("a deleted reference's builds stay, without it, and still count against the quota", async () => {
