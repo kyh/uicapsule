@@ -199,18 +199,24 @@ Content is filesystem-driven; the web app never depends on content packages by n
   readable stylesheet rules that change them on hover/focus/press, their keyframes, custom properties
   and fonts, under 48KB), read in the page by the extension's `lib/spec.ts`. The profile feed ranks
   with `matchReferences` (`reference-search.ts`, pure) over the account's references (at most 500, so
-  in memory). Saved with links and no files, `createReference` reads the
-  first link (`link-preview.ts`: every hop resolved and refused unless public, 1MB page cap, OpenGraph
-  and X's `Name (@handle) on X` title) and stores its video or image (not an avatar) as `link.<ext>`;
-  `reference.preview` gives the form the same read to prefill. A link to an X post goes through
-  `tweet.ts` instead, since its page's tags carry one poster frame: X's public embed endpoint
-  (`cdn.syndication.twimg.com/tweet-result`, react-tweet's source, free, no key), then FxTwitter's
-  API when that fails. The paid X API (about $0.005 a read) and yt-dlp (a Python binary) were
-  passed over. Every photo and video (four at most, a quoted post's when it has none) is stored as
-  `tweet-<n>.<ext>`, each video its sharpest mp4 under 32MB, with `tweet-1-poster.jpg` first when all
-  are videos, and the post's text feeds the note (below). A visitor's request with only a post's link
-  imports too (10MB cap, GitHub's attachment limit; one import per request `prepare` allows an hour),
-  so the issue carries the media. The agent's `get-tweet` tool reads any post for a request that
+  in memory). Saved with links and no files, `createReference` reads the first link through
+  `reference/sources/`: `read-link.ts` picks the first `LinkSource` (`source.ts`: `matches(url)` and
+  `read(url)`, giving text, title, author and media URLs, downloading nothing) that claims it, else
+  `page-source.ts`, and falls back to the page when a site's own reader fails. `page` reads any page
+  through `link-preview.ts` (every hop resolved and refused unless public, 1MB page cap, OpenGraph
+  and X's `Name (@handle) on X` title): its `og:video` with `og:image` as the still, else the image,
+  never an avatar. `x-source.ts` reads X posts, whose page tags carry one poster frame: X's public
+  embed endpoint (`cdn.syndication.twimg.com/tweet-result`, react-tweet's source, free, no key),
+  then FxTwitter's API. The paid X API (about $0.005 a read) and yt-dlp (a Python binary) were
+  passed over. A new site (Pinterest, YouTube) is one more `LinkSource` listed in `read-link.ts`.
+  `mediaFiles` then stores every item (four at most; X brings a quoted post's when it has none) as
+  `media-<n>.<ext>`, each at its best rendition under 32MB (a video too big keeps its still), with
+  `media-1-poster.<ext>` first when all are videos; when a site's own media all fail, the page's
+  stand in. `reference.preview` gives the form the same read to prefill. A save that uploaded its
+  own files never re-fetches media: it only reads a site's source (never a plain page) for the text
+  and author when a field is blank. A visitor's request with only a link a site's source claims
+  imports too (10MB cap, GitHub's attachment limit; one import per request `prepare` allows an
+  hour), so the issue carries the media. The agent's `read-link` tool reads any link for a request that
   lacks its files. Every signed-in save then fills its empty name, note and tags in
   `createReference` itself, so the extension, the form, the share sheet and `save_ui` all get it:
   `reference-describe.ts` sends the stills (imported ones, else the uploads read back from Blob,

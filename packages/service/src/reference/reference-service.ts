@@ -22,7 +22,6 @@ import type { Publisher } from "../component/component-publish.ts";
 import { assetsUrl, deletePrefix, listPathnames, putFile } from "../storage/blob.ts";
 import { signedUploadUrl } from "../storage/upload.ts";
 import { spendAnonymousWrite } from "./anonymous-limit.ts";
-import { linkMedia, previewLink } from "./link-preview.ts";
 import { describeReference } from "./reference-describe.ts";
 import { fileReferenceIssue } from "./reference-issue.ts";
 import {
@@ -36,7 +35,10 @@ import {
   updateOwnReference,
 } from "./reference-store.ts";
 import { referenceSummary, referenceView } from "./reference-view.ts";
-import { readTweet, tweetFiles, tweetId } from "./tweet.ts";
+import { pageSource } from "./sources/page-source.ts";
+import { readLink, sourceFor } from "./sources/read-link.ts";
+import { mediaFiles } from "./sources/source.ts";
+import type { SourceFile, SourcePost } from "./sources/source.ts";
 
 /** Who is saving: the signed-in account, from a session or an MCP access token. */
 export interface Owner {
@@ -99,15 +101,9 @@ const MAX_DESCRIBE_IMAGES = 4;
 
 const UPLOAD_READ_TIMEOUT_MS = 10_000;
 
-interface StoredFile {
-  body: Buffer;
-  contentType: string;
-  name: string;
-}
-
 interface Imported {
   author: { name: string; url: string } | null;
-  files: StoredFile[];
+  files: SourceFile[];
   text: string;
   title: string;
 }
@@ -115,7 +111,7 @@ interface Imported {
 const firstFilled = (...values: (string | null | undefined)[]) =>
   values.find((value) => value !== undefined && value !== null && value !== "") ?? "";
 
-const store = async (userId: string | null, id: string, files: StoredFile[]) => {
+const store = async (userId: string | null, id: string, files: SourceFile[]) => {
   await Promise.all(
     files.map(async (file) => {
       await putFile(referenceFileKey(userId, id, file.name), file.body, file.contentType);
@@ -125,38 +121,32 @@ const store = async (userId: string | null, id: string, files: StoredFile[]) => 
   return files;
 };
 
-const importTweet = async (userId: string | null, id: string, link: string, limit: number) => {
-  const tweet = await readTweet(link);
-  const [firstLine = ""] = tweet.text.split("\n");
-
-  return {
-    author: tweet.author ? { name: tweet.author.name, url: tweet.author.url } : null,
-    files: await store(userId, id, await tweetFiles(tweet, limit)),
-    text: tweet.text.slice(0, 2000),
-    title: firstFilled(firstLine.trim(), `${tweet.author?.name ?? "A post"} on X`),
-  } satisfies Imported;
-};
-
-const importPage = async (userId: string | null, id: string, link: string) => {
-  const preview = await previewLink(link);
-  const media = await linkMedia(preview);
-
-  return {
-    author: preview.author,
-    files: media ? await store(userId, id, [media]) : [],
-    text: preview.description,
-    title: preview.title,
-  } satisfies Imported;
-};
-
-const orNull = async (work: () => Promise<Imported>) => {
+const orNull = async <T>(what: string, work: () => Promise<T>) => {
   try {
     return await work();
   } catch (error) {
-    console.error("[reference] link import failed", error instanceof Error ? error.message : error);
+    console.error(`[reference] ${what} failed`, error instanceof Error ? error.message : error);
 
     return null;
   }
+};
+
+const importedFrom = (post: SourcePost, files: SourceFile[]) =>
+  ({
+    author: post.author,
+    files,
+    text: post.text.slice(0, 2000),
+    title: post.title,
+  }) satisfies Imported;
+
+const pageMedia = async (post: SourcePost, link: string, limit: number) => {
+  if (post.source === "page") {
+    return [];
+  }
+
+  const page = await orNull("page read", async () => await pageSource.read(new URL(link)));
+
+  return page === null ? [] : await mediaFiles(page, limit);
 };
 
 const importFromLink = async (
@@ -170,26 +160,29 @@ const importFromLink = async (
     return null;
   }
 
-  const tweet =
-    tweetId(link) === null
-      ? null
-      : await orNull(async () => await importTweet(userId, input.id, link, limit));
+  return await orNull("link import", async () => {
+    const post = await readLink(link);
+    let files = await mediaFiles(post, limit);
 
-  if (tweet !== null && tweet.files.length > 0) {
-    return tweet;
+    if (files.length === 0 && userId !== null) {
+      files = await pageMedia(post, link, limit);
+    }
+
+    return importedFrom(post, await store(userId, input.id, files));
+  });
+};
+
+const readAbout = async (input: CreateReferenceInput) => {
+  const link = input.links[0] ?? input.source?.url;
+  const source = link === undefined ? null : sourceFor(link);
+
+  if (link === undefined || source === null || source.name === "page") {
+    return null;
   }
 
-  if (userId === null) {
-    return tweet;
-  }
+  const post = await orNull("link read", async () => await readLink(link));
 
-  const page = await orNull(async () => await importPage(userId, input.id, link));
-
-  if (tweet === null) {
-    return page;
-  }
-
-  return { ...tweet, files: page?.files ?? [] } satisfies Imported;
+  return post === null ? null : importedFrom(post, []);
 };
 
 const importForVisitor = async (input: CreateReferenceInput, headers: Headers | undefined) => {
@@ -199,7 +192,7 @@ const importForVisitor = async (input: CreateReferenceInput, headers: Headers | 
     headers === undefined ||
     input.files.length > 0 ||
     link === undefined ||
-    tweetId(link) === null
+    (sourceFor(link)?.name ?? "page") === "page"
   ) {
     return null;
   }
@@ -247,8 +240,8 @@ const readUpload = async (userId: string, id: string, name: string) => {
 };
 
 const imagesOf = async (userId: string, input: CreateReferenceInput, imported: Imported | null) => {
-  if (imported !== null) {
-    return imported.files.filter((file) => file.contentType.startsWith("image/"));
+  if (input.files.length === 0) {
+    return (imported?.files ?? []).filter((file) => file.contentType.startsWith("image/"));
   }
 
   const names = input.files
@@ -332,9 +325,17 @@ const fileForVisitor = async (
   return { issueUrl: issue.html_url, savedTo: "github" } satisfies SavedReference;
 };
 
+const hasBlanks = (input: CreateReferenceInput) =>
+  input.name === "" || input.description === "" || input.tags.length === 0 || !input.author;
+
 const saveForOwner = async (owner: Owner, input: CreateReferenceInput) => {
-  const imported =
-    input.files.length === 0 ? await importFromLink(owner.id, input, ACCOUNT_IMPORT_BYTES) : null;
+  let imported: Imported | null = null;
+
+  if (input.files.length === 0) {
+    imported = await importFromLink(owner.id, input, ACCOUNT_IMPORT_BYTES);
+  } else if (hasBlanks(input)) {
+    imported = await readAbout(input);
+  }
 
   const fields = await completeFields(owner, input, imported);
   const { source } = input;
@@ -342,7 +343,7 @@ const saveForOwner = async (owner: Owner, input: CreateReferenceInput) => {
   const row = await insertReference({
     author: input.author ?? imported?.author ?? null,
     description: fields.description,
-    files: imported === null ? input.files : imported.files.map((file) => file.name),
+    files: input.files.length > 0 ? input.files : (imported?.files ?? []).map((file) => file.name),
     html: source?.html ?? null,
     id: input.id,
     links: input.links,
@@ -396,34 +397,24 @@ export const createReference = async (
     : await saveForOwner(owner, input);
 };
 
-const tweetPreview = async (url: string) => {
-  const tweet = await readTweet(url);
-  const [firstLine = ""] = tweet.text.split("\n");
-  const photo = tweet.media.find((media) => media.type === "photo");
-  const moving = tweet.media.find((media) => media.type !== "photo");
+const previewOf = (post: SourcePost) => {
+  const image = post.media.find((media) => media.kind === "image");
+  const video = post.media.find((media) => media.kind === "video");
 
   return {
-    author: tweet.author ? { name: tweet.author.name, url: tweet.author.url } : null,
-    description: tweet.text.replaceAll(/\s+/gu, " ").slice(0, 2000),
-    image: photo?.sources[0] ?? moving?.poster ?? null,
-    title: (firstLine.trim() || `${tweet.author?.name ?? "A post"} on X`).slice(0, 80),
-    url: tweet.url,
-    video: moving?.sources[0] ?? null,
+    author: post.author,
+    description: post.text.replaceAll(/\s+/gu, " ").slice(0, 2000),
+    image: image?.sources[0] ?? video?.poster ?? null,
+    title: post.title.slice(0, 80),
+    url: post.url,
+    video: video?.sources[0] ?? null,
   } satisfies LinkPreview;
 };
 
-/** Reads a link's page for the save form: its title, note, author and media (an X post's from the post itself). */
+/** Reads a link for the save form, through its site's source: its title, note, author and media. */
 export const previewReferenceLink = async (url: string) => {
   try {
-    if (tweetId(url) !== null) {
-      const tweet = await tweetPreview(url).catch(() => null);
-
-      if (tweet !== null) {
-        return tweet;
-      }
-    }
-
-    return await previewLink(url);
+    return previewOf(await readLink(url));
   } catch (error) {
     throw new ORPCError("BAD_REQUEST", {
       message:

@@ -1,0 +1,150 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { readLink, sourceFor } from "./read-link.ts";
+import { mediaFiles } from "./source.ts";
+import type { SourcePost } from "./source.ts";
+
+const lookup = async () => await Promise.resolve([{ address: "93.184.216.34" }]);
+
+const urlOf = (input: Parameters<typeof fetch>[0]) =>
+  input instanceof Request ? input.url : input.toString();
+
+const video = (bytes: number) =>
+  new Response("v".repeat(bytes), {
+    headers: { "content-length": String(bytes), "content-type": "video/mp4" },
+  });
+
+const jpeg = () => new Response("jpeg-bytes", { headers: { "content-type": "image/jpeg" } });
+
+const videoPost = (count: number) =>
+  ({
+    author: null,
+    media: Array.from({ length: count }, (_, index) => ({
+      height: null,
+      kind: "video" as const,
+      poster: `https://cdn.example.com/still-${index + 1}.jpg`,
+      sources: [
+        `https://cdn.example.com/${index + 1}-big.mp4`,
+        `https://cdn.example.com/${index + 1}-small.mp4`,
+      ],
+      width: null,
+    })),
+    source: "test",
+    text: "",
+    title: "",
+    url: "https://example.com/post/1",
+  }) satisfies SourcePost;
+
+test("links go to their site's source, anything else to the page reader", () => {
+  assert.equal(sourceFor("https://x.com/ana/status/1")?.name, "x");
+  assert.equal(sourceFor("https://dribbble.com/shots/1")?.name, "page");
+  assert.equal(sourceFor("not a link"), null);
+});
+
+test("a site's source that fails falls back to the page's own tags", async () => {
+  const post = await readLink("https://x.com/gone/status/1", {
+    lookup,
+    send: async (input) =>
+      await Promise.resolve(
+        urlOf(input).startsWith("https://x.com/")
+          ? new Response(
+              `<title>x</title><meta property="og:title" content="Gone (@gone) on X"><meta property="og:image" content="https://pbs.twimg.com/media/a.jpg">`,
+              { headers: { "content-type": "text/html" } },
+            )
+          : new Response("{}", { status: 404 }),
+      ),
+  });
+
+  assert.equal(post.source, "page");
+  assert.deepEqual(post.author, { name: "Gone", url: "https://x.com/gone" });
+  assert.deepEqual(post.media[0]?.sources, ["https://pbs.twimg.com/media/a.jpg"]);
+});
+
+test("a post's videos keep their sharpest rendition that fits, with a still first", async () => {
+  const asked: string[] = [];
+
+  const files = await mediaFiles(videoPost(1), 1000, {
+    lookup,
+    send: async (input) => {
+      const url = urlOf(input);
+
+      asked.push(url);
+
+      return await Promise.resolve(
+        url.endsWith(".jpg") ? jpeg() : video(url.includes("big") ? 5000 : 800),
+      );
+    },
+  });
+
+  assert.deepEqual(
+    files.map(({ contentType, name }) => ({ contentType, name })),
+    [
+      { contentType: "image/jpeg", name: "media-1-poster.jpg" },
+      { contentType: "video/mp4", name: "media-1.mp4" },
+    ],
+  );
+  assert.equal(files[1]?.body.byteLength, 800);
+  assert.ok(asked.includes("https://cdn.example.com/1-big.mp4"));
+});
+
+test("a video with no rendition that fits keeps its still, and images skip the extra still", async () => {
+  const files = await mediaFiles(
+    {
+      ...videoPost(1),
+      media: [
+        ...videoPost(1).media,
+        {
+          height: null,
+          kind: "image",
+          poster: null,
+          sources: ["https://cdn.example.com/a.jpg?name=orig"],
+          width: null,
+        },
+      ],
+    },
+    100,
+    {
+      lookup,
+      send: async (input) =>
+        await Promise.resolve(urlOf(input).endsWith(".mp4") ? video(5000) : jpeg()),
+    },
+  );
+
+  assert.deepEqual(
+    files.map(({ name }) => name),
+    ["media-1.jpg", "media-2.jpg"],
+  );
+});
+
+const page = (meta: string) => ({
+  lookup,
+  send: async () =>
+    await Promise.resolve(new Response(meta, { headers: { "content-type": "text/html" } })),
+});
+
+test("a page shows its video with its image as the still, and never an avatar", async () => {
+  const withVideo = await readLink(
+    "https://example.com/shot",
+    page(
+      `<meta property="og:video" content="https://cdn.example.com/a.mp4"><meta property="og:image" content="https://cdn.example.com/a.jpg">`,
+    ),
+  );
+
+  assert.deepEqual(withVideo.media, [
+    {
+      height: null,
+      kind: "video",
+      poster: "https://cdn.example.com/a.jpg",
+      sources: ["https://cdn.example.com/a.mp4"],
+      width: null,
+    },
+  ]);
+
+  const avatar = await readLink(
+    "https://example.com/profile",
+    page(`<meta property="og:image" content="https://pbs.twimg.com/profile_images/1/a.png">`),
+  );
+
+  assert.deepEqual(avatar.media, []);
+});
