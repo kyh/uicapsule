@@ -29,9 +29,15 @@ const START_FAILED = "The agent could not start. Try again.";
  * Starts a new build of a reference with the UICapsule agent: queued, then building once its session
  * is bound to it, so the agent's tools act on this build and nothing else. An `account` build
  * publishes into its owner's account; a `repository` build (an admin's reference) opens a pull
- * request on the repo. Returns the build's id.
+ * request on the repo. `admit`, asked once the queued build exists (so it counts), may refuse it
+ * with a message: two starts at once can't both slip under a quota. Returns the build's id.
  */
-export const startAgentBuild = async (userId: string, referenceId: string, target: BuildTarget) => {
+export const startAgentBuild = async (
+  userId: string,
+  referenceId: string,
+  target: BuildTarget,
+  admit: () => Promise<string | null> = async () => null,
+) => {
   const build = await insertBuild({
     builder: "agent",
     referenceId,
@@ -39,6 +45,13 @@ export const startAgentBuild = async (userId: string, referenceId: string, targe
     target,
     userId,
   });
+
+  const refused = await admit();
+
+  if (refused !== null) {
+    await moveBuild(build.id, "failed", { error: refused });
+    throw new ORPCError("FORBIDDEN", { message: refused });
+  }
 
   try {
     const sessionId = await startAgentSession(openingMessage(referenceId, target));

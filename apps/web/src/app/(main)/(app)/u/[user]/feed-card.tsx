@@ -59,12 +59,17 @@ const Note = ({ children }: { children: string }) =>
     <p className="text-muted-foreground line-clamp-3 text-sm whitespace-pre-line">{children}</p>
   );
 
-/** A published component, running. Its preview is laid out at twice the card's width. */
+/**
+ * A published component, running. Its preview is laid out at twice the card's width. `building` shows
+ * the green dot while another build of its reference is under way.
+ */
 export const ComponentCard = ({
+  building = false,
   children,
   component,
   menu,
 }: {
+  building?: boolean;
   children?: ReactNode;
   component: OwnComponent;
   menu?: ReactNode;
@@ -90,6 +95,7 @@ export const ComponentCard = ({
       }
       menu={menu}
       name={component.name}
+      status={building ? <BuildingDot /> : null}
     >
       <Note>{component.description}</Note>
       {children}

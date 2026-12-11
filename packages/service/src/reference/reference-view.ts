@@ -8,9 +8,8 @@ import { elementSpecSchema } from "@repo/contract/reference/element-spec";
 import { referenceContentType, referenceFileKey } from "@repo/contract/reference/reference-schema";
 
 import { assetsUrl } from "../storage/blob.ts";
+import { QUEUED_NEVER_STARTS_AFTER_MS } from "./reference-store.ts";
 import type { BuildRecord, ReferenceRecord } from "./reference-store.ts";
-
-const QUEUED_NEVER_STARTS_AFTER_MS = 5 * 60 * 1000;
 
 const buildView = ({ build, component }: BuildRecord, now: number) => {
   const { builder, createdAt, id, target } = build;

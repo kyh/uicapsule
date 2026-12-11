@@ -208,6 +208,7 @@ const OwnComponentCard = ({
   );
 
   const isPublic = component.visibility === "public";
+  const building = reference !== null && inFlightBuilds(reference.builds).length > 0;
 
   const confirmUnpublish = () => {
     alertDialog.open(`Unpublish ${component.name}?`, {
@@ -223,6 +224,7 @@ const OwnComponentCard = ({
 
   return (
     <ComponentCard
+      building={building}
       component={component}
       menu={
         <CardMenu
@@ -263,6 +265,7 @@ const OwnComponentCard = ({
           </DropdownMenuItem>
           {reference ? (
             <DropdownMenuItem
+              disabled={building}
               variant="destructive"
               onClick={() => {
                 removeReference.confirm(

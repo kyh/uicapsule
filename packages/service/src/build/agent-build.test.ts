@@ -194,6 +194,26 @@ describe("agent builds", () => {
     assert.equal(await moveBuild(queued.id, "building", { sessionId: "late" }), undefined);
   });
 
+  test("a queued build counts against the quota until it goes stale without a session", async () => {
+    await building("account", "session-account");
+    const queued = await insertBuild({
+      builder: "agent",
+      referenceId: "a".repeat(16),
+      status: "queued",
+      target: "account",
+      userId: "user-account",
+    });
+
+    assert.equal(await countAgentBuildsSince("user-account", new Date(0)), 2);
+    assert.equal(
+      await countAgentBuildsSince("user-account", new Date(0), Date.now() + 6 * 60 * 1000),
+      1,
+    );
+
+    await moveBuild(queued.id, "failed", { error: "Over quota" });
+    assert.equal(await countAgentBuildsSince("user-account", new Date(0)), 1);
+  });
+
   test("a deleted reference's builds stay, without it, and still count against the quota", async () => {
     const referenceId = await building("account", "session-account");
     await deleteOwnReference("user-account", referenceId);

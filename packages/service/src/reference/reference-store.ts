@@ -4,7 +4,7 @@ import type { BuildStatus } from "@repo/contract/reference/build-status";
 import { getDb } from "@repo/db/drizzle-client";
 import { reference, referenceBuild } from "@repo/db/drizzle-schema-reference";
 import { contentComponent } from "@repo/db/drizzle-schema-component";
-import { and, count, desc, eq, gte, inArray, isNotNull, ne, or } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNotNull, or } from "drizzle-orm";
 
 type ReferenceRow = typeof reference.$inferSelect;
 
@@ -162,12 +162,16 @@ export const findBuildOfComponent = async (referenceId: string, componentId: str
   return row;
 };
 
+/** How long a queued build may wait for its session before it counts as never started. */
+export const QUEUED_NEVER_STARTS_AFTER_MS = 5 * 60 * 1000;
+
 /**
  * Builds the UICapsule agent started into one account since `since`, its deleted references' builds
- * included. A start that failed before a session existed costs nothing, and an admin's builds into
- * the repo are not the account's, so neither is counted.
+ * included: every build that got a session, and every one still queued that may yet get one. A start
+ * that failed or went stale before a session existed costs nothing, and an admin's builds into the
+ * repo are not the account's, so neither is counted.
  */
-export const countAgentBuildsSince = async (userId: string, since: Date) => {
+export const countAgentBuildsSince = async (userId: string, since: Date, now = Date.now()) => {
   const [row] = await getDb()
     .select({ builds: count() })
     .from(referenceBuild)
@@ -177,7 +181,13 @@ export const countAgentBuildsSince = async (userId: string, since: Date) => {
         eq(referenceBuild.builder, "agent"),
         eq(referenceBuild.target, "account"),
         gte(referenceBuild.createdAt, since),
-        or(ne(referenceBuild.status, "failed"), isNotNull(referenceBuild.sessionId)),
+        or(
+          isNotNull(referenceBuild.sessionId),
+          and(
+            eq(referenceBuild.status, "queued"),
+            gte(referenceBuild.createdAt, new Date(now - QUEUED_NEVER_STARTS_AFTER_MS)),
+          ),
+        ),
       ),
     );
 

@@ -274,13 +274,23 @@ export const buildReference = async (owner: Publisher, id: string) => {
     throw notFound(id);
   }
 
-  if (!admin && (await countAgentBuildsSince(owner.id, startOfMonth())) >= AGENT_BUILDS_PER_MONTH) {
-    throw new ORPCError("FORBIDDEN", {
-      message: `The UICapsule agent builds ${AGENT_BUILDS_PER_MONTH} references per account a month. Build this one with your own agent over MCP.`,
-    });
+  const overQuota = `The UICapsule agent builds ${AGENT_BUILDS_PER_MONTH} references per account a month. Build this one with your own agent over MCP.`;
+
+  if (admin) {
+    await startAgentBuild(owner.id, id, "repository");
+
+    return await getReference(owner, id);
   }
 
-  await startAgentBuild(owner.id, id, admin ? "repository" : "account");
+  if ((await countAgentBuildsSince(owner.id, startOfMonth())) >= AGENT_BUILDS_PER_MONTH) {
+    throw new ORPCError("FORBIDDEN", { message: overQuota });
+  }
+
+  await startAgentBuild(owner.id, id, "account", async () =>
+    (await countAgentBuildsSince(owner.id, startOfMonth())) > AGENT_BUILDS_PER_MONTH
+      ? overQuota
+      : null,
+  );
 
   return await getReference(owner, id);
 };
