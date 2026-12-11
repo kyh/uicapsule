@@ -130,7 +130,15 @@ const ProfileAction = ({ onClick, children }: { onClick: () => void; children: R
 
 type SessionUser = NonNullable<ReturnType<typeof authClient.useSession>["data"]>["user"];
 
-const ProfileMenuItems = ({ user, onSignOut }: { user?: SessionUser; onSignOut: () => void }) => {
+const ProfileMenuItems = ({
+  user,
+  signedIn,
+  onSignOut,
+}: {
+  user?: SessionUser;
+  signedIn: boolean;
+  onSignOut: () => void;
+}) => {
   const { theme, setTheme } = useTheme();
 
   return (
@@ -190,7 +198,7 @@ const ProfileMenuItems = ({ user, onSignOut }: { user?: SessionUser; onSignOut: 
         <BookCheckIcon aria-hidden="true" className={menuItemIconClassName} />
         About
       </ProfileLink>
-      <ProfileLink href="/request">
+      <ProfileLink href={signedIn ? "/references/new" : "/request"}>
         <LightbulbIcon aria-hidden="true" className={menuItemIconClassName} />
         Request
       </ProfileLink>
@@ -251,7 +259,7 @@ const ProfileMenuItems = ({ user, onSignOut }: { user?: SessionUser; onSignOut: 
   );
 };
 
-const ProfileMenu = ({ user }: { user?: SessionUser }) => {
+const ProfileMenu = ({ user, signedIn = false }: { user?: SessionUser; signedIn?: boolean }) => {
   const router = useRouter();
   const [navValue, setNavValue] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -305,7 +313,7 @@ const ProfileMenu = ({ user }: { user?: SessionUser }) => {
             </NavigationMenuTrigger>
             <NavigationMenuContent className="w-40 p-1">
               <ProfileMenuProvider variant="nav" close={closeNav}>
-                <ProfileMenuItems user={user} onSignOut={handleSignOut} />
+                <ProfileMenuItems user={user} signedIn={signedIn} onSignOut={handleSignOut} />
               </ProfileMenuProvider>
             </NavigationMenuContent>
           </NavigationMenuItem>
@@ -331,7 +339,7 @@ const ProfileMenu = ({ user }: { user?: SessionUser }) => {
             <DrawerDescription>Settings options</DrawerDescription>
           </DrawerHeader>
           <ProfileMenuProvider variant="drawer" close={closeDrawer}>
-            <ProfileMenuItems user={user} onSignOut={handleSignOut} />
+            <ProfileMenuItems user={user} signedIn={signedIn} onSignOut={handleSignOut} />
           </ProfileMenuProvider>
         </DrawerContent>
       </Drawer>
@@ -340,9 +348,14 @@ const ProfileMenu = ({ user }: { user?: SessionUser }) => {
 };
 
 const SignedInProfileMenu = () => {
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending } = authClient.useSession();
+  const [firstLoadDone, setFirstLoadDone] = useState(false);
 
-  return <ProfileMenu user={session?.user} />;
+  if (!isPending && !firstLoadDone) {
+    setFirstLoadDone(true);
+  }
+
+  return <ProfileMenu user={session?.user} signedIn={!firstLoadDone || session !== null} />;
 };
 
 export const ProfileButton = ({ signedIn }: { signedIn: boolean }) =>

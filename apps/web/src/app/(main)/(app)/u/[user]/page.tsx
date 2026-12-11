@@ -52,7 +52,12 @@ const OwnerProfile = async ({ handle, owner }: { handle: string; owner: Publishe
   return (
     <>
       <ProfileHeader handle={handle}>
-        <Button size="sm" variant="outline" nativeButton={false} render={<Link href="/request" />}>
+        <Button
+          size="sm"
+          variant="outline"
+          nativeButton={false}
+          render={<Link href="/references/new" />}
+        >
           New reference
         </Button>
         <p className="text-muted-foreground w-full text-xs">
