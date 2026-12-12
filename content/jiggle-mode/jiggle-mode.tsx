@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { ComponentProps, FC } from "react";
+import { useMemo, createContext, use, useCallback, useEffect, useRef, useState } from "react";
+import type { RefObject, ComponentProps, FC } from "react";
+import { useRender } from "@base-ui/react/use-render";
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import {
   Activity,
   BookOpen,
@@ -237,7 +239,38 @@ const AppIcon: FC<{ app: AppItem }> = ({ app }) => (
   </div>
 );
 
+const JiggleModeContext = createContext<
+  | (Pick<
+      Required<JiggleModeProps>,
+      "hint" | "liftScale" | "showLabels" | "wobbleAngle" | "wobbleDuration"
+    > & {
+      apps: AppItem[];
+      cancelPress: () => void;
+      draggingId: string | null;
+      editing: boolean;
+      gridRef: RefObject<HTMLDivElement | null>;
+      jiggling: boolean;
+      removeApp: (id: string) => void;
+      reorderTo: (id: string, x: number, y: number) => void;
+      setDraggingId: (id: string | null) => void;
+      setEditing: (editing: boolean) => void;
+      startPress: () => void;
+    })
+  | null
+>(null);
+
+const useJiggleMode = () => {
+  const context = use(JiggleModeContext);
+
+  if (!context) {
+    throw new Error("JiggleMode parts must be used within JiggleMode.");
+  }
+
+  return context;
+};
+
 export const JiggleMode = ({
+  children,
   appCount = APPS.length,
   wallpaper = "#31234e",
   glowColors = DEFAULT_GLOW_COLORS,
@@ -326,78 +359,189 @@ export const JiggleMode = ({
     [order],
   );
 
-  const apps = order
-    .map((id) => APPS.find((app) => app.id === id))
-    .filter((app): app is AppItem => app !== undefined);
+  const apps = useMemo(
+    () =>
+      order
+        .map((id) => APPS.find((app) => app.id === id))
+        .filter((app): app is AppItem => app !== undefined),
+    [order],
+  );
+
+  const context = useMemo(
+    () => ({
+      apps,
+      cancelPress,
+      draggingId,
+      editing,
+      gridRef,
+      hint,
+      jiggling,
+      liftScale,
+      removeApp,
+      reorderTo,
+      setDraggingId,
+      setEditing,
+      showLabels,
+      startPress,
+      wobbleAngle,
+      wobbleDuration,
+    }),
+    [
+      apps,
+      cancelPress,
+      draggingId,
+      editing,
+      gridRef,
+      hint,
+      jiggling,
+      liftScale,
+      removeApp,
+      reorderTo,
+      setDraggingId,
+      setEditing,
+      showLabels,
+      startPress,
+      wobbleAngle,
+      wobbleDuration,
+    ],
+  );
 
   return (
     <div
+      {...props}
       data-slot="jiggle-mode"
       className={cn(
         "relative overflow-hidden w-[352px] h-[633px] text-white rounded-[38px] select-none",
         className,
       )}
-      {...props}
     >
-      <div aria-hidden className="absolute inset-0" style={{ backgroundColor: wallpaper }}>
-        {GLOWS.map((glow, index) => (
-          <div
-            key={glow.className}
-            className={cn("absolute rounded-full blur-2xl", glow.className)}
-            style={{
-              backgroundColor: `color-mix(in srgb, ${glowColors[index]} ${glow.strength}%, transparent)`,
-            }}
-          />
-        ))}
-      </div>
-
-      <div
-        className="absolute inset-0"
-        onPointerDown={() => {
-          wallpaperPressWhileEditingRef.current = editing;
-
-          if (!editing) {
-            startPress();
-          }
-        }}
-        onPointerUp={() => {
-          cancelPress();
-
-          if (wallpaperPressWhileEditingRef.current && (draggingId === null || draggingId === "")) {
-            setEditing(false);
-          }
-
-          wallpaperPressWhileEditingRef.current = false;
-        }}
-        onPointerLeave={() => {
-          cancelPress();
-          wallpaperPressWhileEditingRef.current = false;
-        }}
-      />
-
-      <div className="pointer-events-none relative flex h-[52px] items-center justify-between px-8 text-[14px] font-semibold text-white">
-        <span className="text-white/80">{editing ? "Move or remove" : hint}</span>
-        <AnimatePresence>
-          {editing && (
-            <motion.button
-              type="button"
-              key="done"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              onClick={() => {
-                setEditing(false);
-                setDraggingId(null);
+      <JiggleModeContext value={context}>
+        <div aria-hidden className="absolute inset-0" style={{ backgroundColor: wallpaper }}>
+          {GLOWS.map((glow, index) => (
+            <div
+              key={glow.className}
+              className={cn("absolute rounded-full blur-2xl", glow.className)}
+              style={{
+                backgroundColor: `color-mix(in srgb, ${glowColors[index]} ${glow.strength}%, transparent)`,
               }}
-              className="pointer-events-auto rounded-full bg-white/20 px-3.5 py-1 text-[13px] font-semibold text-white backdrop-blur-sm"
-            >
-              Done
-            </motion.button>
-          )}
-        </AnimatePresence>
-      </div>
+            />
+          ))}
+        </div>
 
-      <div ref={gridRef} className="relative mx-auto mt-3 grid w-[308px] grid-cols-4 gap-y-4">
+        <div
+          className="absolute inset-0"
+          onPointerDown={() => {
+            wallpaperPressWhileEditingRef.current = editing;
+
+            if (!editing) {
+              startPress();
+            }
+          }}
+          onPointerUp={() => {
+            cancelPress();
+
+            if (
+              wallpaperPressWhileEditingRef.current &&
+              (draggingId === null || draggingId === "")
+            ) {
+              setEditing(false);
+            }
+
+            wallpaperPressWhileEditingRef.current = false;
+          }}
+          onPointerLeave={() => {
+            cancelPress();
+            wallpaperPressWhileEditingRef.current = false;
+          }}
+        />
+
+        {children ?? (
+          <>
+            <JiggleModeToolbar />
+            <JiggleModeGrid />
+            {showDock && <JiggleModeDock />}
+          </>
+        )}
+      </JiggleModeContext>
+    </div>
+  );
+};
+
+export const JiggleModeToolbar = ({ className, children, ...props }: ComponentProps<"div">) => {
+  const { editing, hint, setEditing, setDraggingId } = useJiggleMode();
+
+  return (
+    <div
+      {...props}
+      data-slot="jiggle-mode-toolbar"
+      className={cn(
+        "pointer-events-none relative flex h-[52px] items-center justify-between px-8 text-[14px] font-semibold text-white",
+        className,
+      )}
+    >
+      {children ?? (
+        <>
+          <span className="text-white/80">{editing ? "Move or remove" : hint}</span>
+          <AnimatePresence>
+            {editing && (
+              <ButtonPrimitive
+                data-slot="jiggle-mode-done"
+                type="button"
+                key="done"
+                onClick={() => {
+                  setEditing(false);
+                  setDraggingId(null);
+                }}
+                className="pointer-events-auto rounded-full bg-white/20 px-3.5 py-1 text-[13px] font-semibold text-white backdrop-blur-sm"
+                render={
+                  <motion.button
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.8 }}
+                  />
+                }
+              >
+                Done
+              </ButtonPrimitive>
+            )}
+          </AnimatePresence>
+        </>
+      )}
+    </div>
+  );
+};
+
+export const JiggleModeGrid = ({
+  className,
+  ref,
+  render,
+  ...props
+}: Omit<useRender.ComponentProps<"div">, "children">) => {
+  const {
+    apps,
+    wobbleAngle,
+    draggingId,
+    editing,
+    startPress,
+    cancelPress,
+    setDraggingId,
+    reorderTo,
+    jiggling,
+    liftScale,
+    wobbleDuration,
+    removeApp,
+    showLabels,
+    gridRef,
+  } = useJiggleMode();
+
+  return useRender({
+    render,
+    ref: [gridRef, ref ?? null],
+    props: {
+      ...props,
+      "data-slot": "jiggle-mode-grid",
+      className: cn("relative mx-auto mt-3 grid w-[308px] grid-cols-4 gap-y-4", className),
+      children: (
         <AnimatePresence mode="popLayout">
           {apps.map((app) => {
             const seed = wobbleSeed(app.id);
@@ -465,14 +609,11 @@ export const JiggleMode = ({
                   <AppIcon app={app} />
                   <AnimatePresence>
                     {editing && draggingId !== app.id && (
-                      <motion.button
+                      <ButtonPrimitive
+                        data-slot="jiggle-mode-remove"
                         type="button"
                         key="remove"
                         aria-label={`Remove ${app.label}`}
-                        initial={{ opacity: 0, scale: 0 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0 }}
-                        transition={{ bounce: 0.4, duration: 0.3, type: "spring" }}
                         onClick={(event) => {
                           event.stopPropagation();
                           removeApp(app.id);
@@ -481,9 +622,17 @@ export const JiggleMode = ({
                           event.stopPropagation();
                         }}
                         className="absolute -top-1.5 -left-1.5 grid size-5 place-items-center rounded-full bg-neutral-200/95 text-neutral-700 shadow-md"
+                        render={
+                          <motion.button
+                            initial={{ opacity: 0, scale: 0 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0 }}
+                            transition={{ bounce: 0.4, duration: 0.3, type: "spring" }}
+                          />
+                        }
                       >
                         <Minus className="size-3.5" strokeWidth={3} />
-                      </motion.button>
+                      </ButtonPrimitive>
                     )}
                   </AnimatePresence>
                 </motion.div>
@@ -496,42 +645,52 @@ export const JiggleMode = ({
             );
           })}
         </AnimatePresence>
-      </div>
+      ),
+    },
+  });
+};
 
-      {showDock && (
-        <div className="absolute inset-x-3 bottom-3">
-          <div className="flex items-center justify-around rounded-[30px] bg-black/25 p-3 backdrop-blur-xl">
-            {DOCK.map((app) => {
-              const seed = wobbleSeed(app.id);
+export const JiggleModeDock = ({ className, children, ...props }: ComponentProps<"div">) => {
+  const { jiggling, wobbleAngle, wobbleDuration } = useJiggleMode();
 
-              return (
-                <motion.div
-                  key={app.id}
-                  animate={
-                    jiggling
-                      ? { rotate: [-wobbleAngle * (1 + seed / 2), wobbleAngle * (1 + seed / 2)] }
-                      : { rotate: 0 }
-                  }
-                  transition={
-                    jiggling
-                      ? {
-                          rotate: {
-                            duration: wobbleDuration + seed * 0.05,
-                            ease: "easeInOut",
-                            repeat: Infinity,
-                            repeatType: "mirror",
-                          },
-                        }
-                      : { rotate: { duration: 0.15 } }
-                  }
-                  whileTap={{ scale: 0.85 }}
-                  style={{ transformOrigin: "center 60%" }}
-                >
-                  <AppIcon app={app} />
-                </motion.div>
-              );
-            })}
-          </div>
+  return (
+    <div
+      {...props}
+      data-slot="jiggle-mode-dock"
+      className={cn("absolute inset-x-3 bottom-3", className)}
+    >
+      {children ?? (
+        <div className="flex items-center justify-around rounded-[30px] bg-black/25 p-3 backdrop-blur-xl">
+          {DOCK.map((app) => {
+            const seed = wobbleSeed(app.id);
+
+            return (
+              <motion.div
+                key={app.id}
+                animate={
+                  jiggling
+                    ? { rotate: [-wobbleAngle * (1 + seed / 2), wobbleAngle * (1 + seed / 2)] }
+                    : { rotate: 0 }
+                }
+                transition={
+                  jiggling
+                    ? {
+                        rotate: {
+                          duration: wobbleDuration + seed * 0.05,
+                          ease: "easeInOut",
+                          repeat: Infinity,
+                          repeatType: "mirror",
+                        },
+                      }
+                    : { rotate: { duration: 0.15 } }
+                }
+                whileTap={{ scale: 0.85 }}
+                style={{ transformOrigin: "center 60%" }}
+              >
+                <AppIcon app={app} />
+              </motion.div>
+            );
+          })}
         </div>
       )}
     </div>

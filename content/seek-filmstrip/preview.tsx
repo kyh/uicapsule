@@ -1,6 +1,11 @@
 "use client";
 
-import { SeekFilmstrip } from "./seek-filmstrip";
+import {
+  SeekFilmstrip,
+  SeekFilmstripViewport,
+  SeekFilmstripTimeline,
+  SeekFilmstripControls,
+} from "./seek-filmstrip";
 
 export const controls = {
   frameCount: {
@@ -123,7 +128,14 @@ const Preview = ({
         startTime={startHour / 24}
         stiffness={stiffness}
         title={title}
-      />
+      >
+        <SeekFilmstripViewport />
+        <div className="px-6 pt-4 pb-5">
+          <SeekFilmstripTimeline />
+
+          <SeekFilmstripControls />
+        </div>
+      </SeekFilmstrip>
     </div>
   </main>
 );

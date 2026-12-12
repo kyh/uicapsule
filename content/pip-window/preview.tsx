@@ -1,7 +1,7 @@
 "use client";
 
 import type { PipCorner } from "./pip-window";
-import { PipWindow } from "./pip-window";
+import { PipWindow, PipWindowBackdrop, PipWindowPlayer } from "./pip-window";
 
 export const controls = {
   momentum: {
@@ -131,7 +131,10 @@ const Preview = ({
         peek={peek}
         tuck={tuck}
         width={width}
-      />
+      >
+        <PipWindowBackdrop />
+        <PipWindowPlayer />
+      </PipWindow>
     </div>
   </main>
 );

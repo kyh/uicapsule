@@ -1,6 +1,11 @@
 "use client";
 
-import { AirdropRadar } from "./airdrop-radar";
+import {
+  AirdropRadar,
+  AirdropRadarDial,
+  AirdropRadarHeader,
+  AirdropRadarStatus,
+} from "./airdrop-radar";
 
 export const controls = {
   peopleCount: {
@@ -134,7 +139,11 @@ const Preview = ({
         sentColor={sentColor}
         sentHold={sentHold}
         title={title}
-      />
+      >
+        <AirdropRadarDial />
+        <AirdropRadarHeader />
+        <AirdropRadarStatus />
+      </AirdropRadar>
     </div>
   </main>
 );

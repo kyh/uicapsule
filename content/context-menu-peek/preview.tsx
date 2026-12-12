@@ -1,6 +1,10 @@
 "use client";
 
-import { ContextMenuPeek } from "./context-menu-peek";
+import {
+  ContextMenuPeek,
+  ContextMenuPeekContact,
+  ContextMenuPeekThread,
+} from "./context-menu-peek";
 
 export const controls = {
   longPressMs: {
@@ -116,7 +120,10 @@ const Preview = ({
         menuDuration={menuDuration}
         receivedColor={receivedColor}
         sentColor={sentColor}
-      />
+      >
+        <ContextMenuPeekContact />
+        <ContextMenuPeekThread />
+      </ContextMenuPeek>
     </div>
   </main>
 );

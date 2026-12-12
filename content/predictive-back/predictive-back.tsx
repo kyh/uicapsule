@@ -1,7 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useMemo, createContext, use, useRef, useState } from "react";
 import type { ComponentProps, PointerEvent } from "react";
+import type { MotionValue } from "motion/react";
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   animate,
@@ -80,7 +82,37 @@ export interface PredictiveBackProps {
   title?: string;
 }
 
+const PredictiveBackContext = createContext<
+  | (Pick<Required<PredictiveBackProps>, "accent" | "hint"> & {
+      album: (typeof records)[number];
+      albums: typeof records;
+      detailScale: MotionValue<number>;
+      homeDim: MotionValue<number>;
+      homeScale: MotionValue<number>;
+      homeX: MotionValue<number>;
+      lift: MotionValue<number>;
+      offset: MotionValue<number>;
+      screen: "detail" | "home";
+      selected: number;
+      setScreen: (screen: "detail" | "home") => void;
+      setSelected: (index: number) => void;
+      settle: (target: number, velocity: number) => void;
+    })
+  | null
+>(null);
+
+const usePredictiveBack = () => {
+  const context = use(PredictiveBackContext);
+
+  if (!context) {
+    throw new Error("PredictiveBack parts must be used within PredictiveBack.");
+  }
+
+  return context;
+};
+
 export const PredictiveBack = ({
+  children,
   accent = "#fd6331",
   arrow: showArrow = true,
   bounce = 0.15,
@@ -122,30 +154,33 @@ export const PredictiveBack = ({
   const arrowInk = useTransform(arrow, [commitAt - 1, commitAt], ["#ffffff", "#0b0c10"]);
   const arrowTop = useTransform(arrowY, (y) => y - ARROW_SIZE / 2);
 
-  const settle = (target: number, velocity: number) => {
-    const done = () => {
-      if (target === EXIT) {
-        setScreen("home");
+  const settle = useCallback(
+    (target: number, velocity: number) => {
+      const done = () => {
+        if (target === EXIT) {
+          setScreen("home");
+        }
+      };
+
+      if (reduced) {
+        offset.jump(target);
+        lift.jump(0);
+        done();
+
+        return;
       }
-    };
 
-    if (reduced) {
-      offset.jump(target);
-      lift.jump(0);
-      done();
-
-      return;
-    }
-
-    void animate(lift, 0, { bounce: 0, type: "spring", visualDuration: settleDuration * 0.83 });
-    void animate(offset, target, {
-      bounce: target === 0 ? bounce : 0,
-      onComplete: done,
-      type: "spring",
-      velocity,
-      visualDuration: settleDuration,
-    });
-  };
+      void animate(lift, 0, { bounce: 0, type: "spring", visualDuration: settleDuration * 0.83 });
+      void animate(offset, target, {
+        bounce: target === 0 ? bounce : 0,
+        onComplete: done,
+        type: "spring",
+        velocity,
+        visualDuration: settleDuration,
+      });
+    },
+    [reduced, offset, lift, bounce, settleDuration],
+  );
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -212,43 +247,133 @@ export const PredictiveBack = ({
 
   const [selected, setSelected] = useState(2);
 
-  const albums = records.map((record, n) =>
-    n === 2 ? { ...record, color: accent, name: title } : record,
+  const albums = useMemo(
+    () =>
+      records.map((record, n) => (n === 2 ? { ...record, color: accent, name: title } : record)),
+    [accent, title],
   );
 
-  const album = albums[selected] ?? { name: title, color: accent, artist: "The Shapes" };
+  const album = useMemo(
+    () => albums[selected] ?? { name: title, color: accent, artist: "The Shapes" },
+    [albums, selected, accent, title],
+  );
+
+  const context = useMemo(
+    () => ({
+      accent,
+      album,
+      albums,
+      detailScale,
+      hint,
+      homeDim,
+      homeScale,
+      homeX,
+      lift,
+      offset,
+      screen,
+      selected,
+      setScreen,
+      setSelected,
+      settle,
+    }),
+    [
+      accent,
+      album,
+      albums,
+      detailScale,
+      hint,
+      homeDim,
+      homeScale,
+      homeX,
+      lift,
+      offset,
+      screen,
+      selected,
+      setScreen,
+      setSelected,
+      settle,
+    ],
+  );
 
   return (
     <div
+      {...props}
       data-slot="predictive-back"
       className={cn(
         "relative overflow-hidden w-[380px] h-[520px] bg-black rounded-[24px] shadow-xl",
         className,
       )}
-      {...props}
     >
-      <div
-        className="absolute inset-0 touch-none select-none"
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={() => {
-          if (grabRef.current) {
-            grabRef.current = null;
-            arrow.jump(0);
-            settle(0, 0);
-          }
-        }}
-      >
-        <motion.div
-          aria-hidden={screen === "detail"}
-          style={{ scale: homeScale, x: homeX }}
-          className="absolute inset-0 bg-[#262521] p-6 text-[#fff9e5]"
-          inert={screen === "detail"}
+      <PredictiveBackContext value={context}>
+        <div
+          className="absolute inset-0 touch-none select-none"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={() => {
+            if (grabRef.current) {
+              grabRef.current = null;
+              arrow.jump(0);
+              settle(0, 0);
+            }
+          }}
         >
+          {children ?? (
+            <>
+              <PredictiveBackHome />
+              <PredictiveBackDetail />
+            </>
+          )}
+
+          {showArrow && (
+            <motion.div
+              aria-hidden="true"
+              style={{
+                backgroundColor: arrowFill,
+                color: arrowInk,
+                height: ARROW_SIZE,
+                opacity: arrowOpacity,
+                scale: arrowScale,
+                width: ARROW_SIZE,
+                x: arrowX,
+                y: arrowTop,
+              }}
+              className="pointer-events-none absolute top-0 left-0 z-40 grid place-items-center rounded-full shadow-lg shadow-black/40 backdrop-blur-md"
+            >
+              <ArrowLeft className="size-[18px]" />
+            </motion.div>
+          )}
+        </div>
+      </PredictiveBackContext>
+    </div>
+  );
+};
+
+export const PredictiveBackHome = ({
+  className,
+  children,
+  style,
+  ...props
+}: Omit<ComponentProps<typeof motion.div>, "children"> &
+  Pick<ComponentProps<"div">, "children">) => {
+  const { screen, homeScale, homeX, albums, setSelected, setScreen, settle, homeDim } =
+    usePredictiveBack();
+
+  return (
+    <motion.div
+      {...props}
+      data-slot="predictive-back-home"
+      aria-hidden={screen === "detail"}
+      style={{ scale: homeScale, x: homeX, ...style }}
+      className={cn("absolute inset-0 bg-[#262521] p-6 text-[#fff9e5]", className)}
+      inert={screen === "detail"}
+    >
+      {children ?? (
+        <>
           <h2 className="mb-4 text-4xl font-medium tracking-tight">On rotation</h2>
           {albums.map((record, n) => (
-            <button
+            <ButtonPrimitive
+              data-slot="predictive-back-item"
               key={record.artist}
               type="button"
               className="flex w-full items-center gap-4 border-t border-white/15 py-3 text-left hover:bg-white/5"
@@ -266,22 +391,44 @@ export const PredictiveBack = ({
                 <span className="block text-sm opacity-70">{record.artist}</span>
               </span>
               <ChevronRight />
-            </button>
+            </ButtonPrimitive>
           ))}
-          <motion.div
-            aria-hidden="true"
-            style={{ opacity: homeDim }}
-            className="pointer-events-none absolute inset-0 bg-black"
-          />
-        </motion.div>
+        </>
+      )}
+      <motion.div
+        aria-hidden="true"
+        style={{ opacity: homeDim }}
+        className="pointer-events-none absolute inset-0 bg-black"
+      />
+    </motion.div>
+  );
+};
 
-        <motion.article
-          aria-hidden={screen === "home"}
-          style={{ scale: detailScale, x: offset, y: lift }}
-          className="absolute inset-0 overflow-hidden rounded-[22px] bg-[#f8f4e5] p-6 text-[#181815] shadow-xl"
-          inert={screen === "home"}
-        >
-          <button
+export const PredictiveBackDetail = ({
+  className,
+  children,
+  style,
+  ...props
+}: ComponentProps<typeof motion.article>) => {
+  const { screen, detailScale, offset, lift, settle, selected, album, hint, accent } =
+    usePredictiveBack();
+
+  return (
+    <motion.article
+      {...props}
+      data-slot="predictive-back-detail"
+      aria-hidden={screen === "home"}
+      style={{ scale: detailScale, x: offset, y: lift, ...style }}
+      className={cn(
+        "absolute inset-0 overflow-hidden rounded-[22px] bg-[#f8f4e5] p-6 text-[#181815] shadow-xl",
+        className,
+      )}
+      inert={screen === "home"}
+    >
+      {children ?? (
+        <>
+          <ButtonPrimitive
+            data-slot="predictive-back-back"
             type="button"
             aria-label="Back"
             onClick={() => {
@@ -291,7 +438,7 @@ export const PredictiveBack = ({
           >
             <ChevronLeft size={18} />
             On rotation
-          </button>
+          </ButtonPrimitive>
           <div className="mt-5 aspect-square shadow-md">
             <Sleeve color={album.color} turn={selected} />
           </div>
@@ -302,27 +449,8 @@ export const PredictiveBack = ({
             className="absolute top-1/2 left-1 h-14 w-1 rounded-full"
             style={{ background: accent }}
           />
-        </motion.article>
-
-        {showArrow && (
-          <motion.div
-            aria-hidden="true"
-            style={{
-              backgroundColor: arrowFill,
-              color: arrowInk,
-              height: ARROW_SIZE,
-              opacity: arrowOpacity,
-              scale: arrowScale,
-              width: ARROW_SIZE,
-              x: arrowX,
-              y: arrowTop,
-            }}
-            className="pointer-events-none absolute top-0 left-0 z-40 grid place-items-center rounded-full shadow-lg shadow-black/40 backdrop-blur-md"
-          >
-            <ArrowLeft className="size-[18px]" />
-          </motion.div>
-        )}
-      </div>
-    </div>
+        </>
+      )}
+    </motion.article>
   );
 };

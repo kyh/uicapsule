@@ -1,6 +1,6 @@
 "use client";
 
-import { PredictiveBack } from "./predictive-back";
+import { PredictiveBack, PredictiveBackHome, PredictiveBackDetail } from "./predictive-back";
 
 export const controls = {
   commitAt: {
@@ -116,7 +116,10 @@ const Preview = ({
         peekScale={peekScale}
         settleDuration={settleDuration}
         title={title}
-      />
+      >
+        <PredictiveBackHome />
+        <PredictiveBackDetail />
+      </PredictiveBack>
     </div>
   </main>
 );

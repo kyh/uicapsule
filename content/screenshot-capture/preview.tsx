@@ -1,6 +1,10 @@
 "use client";
 
-import { ScreenshotCapture } from "./screenshot-capture";
+import {
+  ScreenshotCapture,
+  ScreenshotCaptureSurface,
+  ScreenshotCaptureTrigger,
+} from "./screenshot-capture";
 import type { ThumbnailCorner } from "./screenshot-capture";
 
 export const controls = {
@@ -114,7 +118,10 @@ const Preview = ({
         ringColor={ringColor}
         thumbScale={thumbScale}
         title={title}
-      />
+      >
+        <ScreenshotCaptureSurface />
+        <ScreenshotCaptureTrigger />
+      </ScreenshotCapture>
     </div>
   </main>
 );

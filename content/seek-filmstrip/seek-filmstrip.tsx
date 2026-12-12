@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, createContext, use, useEffect, useRef, useState } from "react";
 import type { ComponentProps, FC } from "react";
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/react";
 import type { Transition } from "motion/react";
 import { cn } from "cn";
@@ -238,7 +239,38 @@ export interface SeekFilmstripProps {
   damping?: number;
 }
 
+const SeekFilmstripContext = createContext<
+  | (Pick<
+      Required<SeekFilmstripProps>,
+      "accent" | "frameCount" | "previewWidth" | "scrubDim" | "title"
+    > & {
+      headT: number;
+      playedT: number;
+      playing: boolean;
+      previewHeight: number;
+      previewLeft: number;
+      scrubT: number | null;
+      scrubbing: boolean;
+      setPlayChoice: (playing: boolean) => void;
+      setPlayedT: (time: number) => void;
+      setScrubT: (time: number | null) => void;
+      spring: Transition;
+    })
+  | null
+>(null);
+
+const useSeekFilmstrip = () => {
+  const context = use(SeekFilmstripContext);
+
+  if (!context) {
+    throw new Error("SeekFilmstrip parts must be used within SeekFilmstrip.");
+  }
+
+  return context;
+};
+
 export const SeekFilmstrip = ({
+  children,
   title = "The crossing",
   loopSeconds = 48,
   frameCount = 12,
@@ -262,8 +294,6 @@ export const SeekFilmstrip = ({
 
   const [scrubT, setScrubT] = useState<number | null>(null);
   const scrubbing = scrubT !== null;
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const wasPlayingRef = useRef(false);
 
   useEffect(() => {
     if (!playing || scrubbing) {
@@ -287,6 +317,133 @@ export const SeekFilmstrip = ({
     };
   }, [loopSeconds, playing, scrubbing]);
 
+  const headT = scrubT ?? playedT;
+
+  const previewLeft = Math.min(
+    TRACK_WIDTH - previewWidth,
+    Math.max(0, headT * TRACK_WIDTH - previewWidth / 2),
+  );
+
+  const spring = useMemo<Transition>(
+    () => (reduced ? INSTANT : { damping, stiffness, type: "spring" }),
+    [reduced, damping, stiffness],
+  );
+
+  const context = useMemo(
+    () => ({
+      accent,
+      frameCount,
+      headT,
+      playedT,
+      playing,
+      previewHeight,
+      previewLeft,
+      previewWidth,
+      scrubDim,
+      scrubT,
+      scrubbing,
+      setPlayChoice,
+      setPlayedT,
+      setScrubT,
+      spring,
+      title,
+    }),
+    [
+      accent,
+      frameCount,
+      headT,
+      playedT,
+      playing,
+      previewHeight,
+      previewLeft,
+      previewWidth,
+      scrubDim,
+      scrubT,
+      scrubbing,
+      setPlayChoice,
+      setPlayedT,
+      setScrubT,
+      spring,
+      title,
+    ],
+  );
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div
+        {...props}
+        data-slot="seek-filmstrip"
+        className={cn("w-[720px] overflow-hidden rounded-lg select-none", className)}
+        style={{ backgroundColor: panelColor, ...style }}
+      >
+        <SeekFilmstripContext value={context}>
+          {children ?? (
+            <>
+              <SeekFilmstripViewport />
+              <div className="px-6 pt-4 pb-5">
+                <SeekFilmstripTimeline />
+
+                <SeekFilmstripControls />
+              </div>
+            </>
+          )}
+        </SeekFilmstripContext>
+      </div>
+    </MotionConfig>
+  );
+};
+
+export const SeekFilmstripViewport = ({ className, children, ...props }: ComponentProps<"div">) => {
+  const { headT, scrubbing, scrubDim, title } = useSeekFilmstrip();
+
+  return (
+    <div
+      {...props}
+      data-slot="seek-filmstrip-viewport"
+      className={cn("relative h-[330px]", className)}
+    >
+      {children ?? (
+        <>
+          <Frame t={headT} />
+          <motion.div
+            aria-hidden
+            animate={{ opacity: scrubbing ? scrubDim : 0 }}
+            className="pointer-events-none absolute inset-0 bg-black"
+          />
+          <div className="absolute top-4 left-5 text-[12px] font-medium text-white/85 drop-shadow">
+            {title}
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
+
+export const SeekFilmstripTimeline = ({
+  className,
+  style,
+  ...props
+}: Omit<ComponentProps<"div">, "children">) => {
+  const {
+    scrubT,
+    spring,
+    previewHeight,
+    previewLeft,
+    accent,
+    previewWidth,
+    playing,
+    setPlayChoice,
+    setPlayedT,
+    setScrubT,
+    frameCount,
+    headT,
+    playedT,
+    scrubbing,
+  } = useSeekFilmstrip();
+
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const wasPlayingRef = useRef(false);
+
   const tFromPointer = (clientX: number) => {
     const rect = trackRef.current?.getBoundingClientRect();
 
@@ -306,109 +463,97 @@ export const SeekFilmstrip = ({
     setPlayChoice(wasPlayingRef.current);
   };
 
-  const headT = scrubT ?? playedT;
+  return (
+    <div
+      {...props}
+      data-slot="seek-filmstrip-timeline"
+      className={cn("relative", className)}
+      style={{ width: TRACK_WIDTH, ...style }}
+    >
+      <AnimatePresence>
+        {scrubT !== null && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.94, y: 6 }}
+            transition={spring}
+            className="pointer-events-none absolute bottom-[calc(100%+10px)] z-10 origin-bottom overflow-hidden rounded-lg shadow-2xl shadow-black/70"
+            style={{
+              height: previewHeight,
+              left: previewLeft,
+              outline: `2px solid ${accent}`,
+              width: previewWidth,
+            }}
+          >
+            <Frame t={scrubT} />
+            <span className="absolute bottom-1.5 left-1/2 -translate-x-1/2 rounded bg-black/60 px-1.5 py-px text-[11px] font-medium text-white tabular-nums">
+              {timeLabel(scrubT)}
+            </span>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-  const previewLeft = Math.min(
-    TRACK_WIDTH - previewWidth,
-    Math.max(0, headT * TRACK_WIDTH - previewWidth / 2),
+      <div
+        ref={trackRef}
+        className="relative flex h-[44px] cursor-pointer touch-none items-center"
+        onPointerDown={(event) => {
+          event.currentTarget.setPointerCapture(event.pointerId);
+          wasPlayingRef.current = playing;
+          setPlayChoice(false);
+          setScrubT(tFromPointer(event.clientX));
+        }}
+        onPointerMove={(event) => {
+          if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+            setScrubT(tFromPointer(event.clientX));
+          }
+        }}
+        onPointerUp={(event) => {
+          endScrub(tFromPointer(event.clientX));
+        }}
+        onPointerCancel={() => {
+          endScrub(null);
+        }}
+      >
+        <Track
+          accent={accent}
+          frameCount={frameCount}
+          headT={headT}
+          playedT={playedT}
+          scrubbing={scrubbing}
+          spring={spring}
+        />
+      </div>
+    </div>
   );
+};
 
-  const spring: Transition = reduced ? INSTANT : { damping, stiffness, type: "spring" };
+export const SeekFilmstripControls = ({ className, children, ...props }: ComponentProps<"div">) => {
+  const { playedT, playing, setPlayChoice } = useSeekFilmstrip();
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div
-        data-slot="seek-filmstrip"
-        className={cn("w-[720px] overflow-hidden rounded-lg select-none", className)}
-        style={{ backgroundColor: panelColor, ...style }}
-        {...props}
-      >
-        <div className="relative h-[330px]">
-          <Frame t={headT} />
-          <motion.div
-            aria-hidden
-            animate={{ opacity: scrubbing ? scrubDim : 0 }}
-            className="pointer-events-none absolute inset-0 bg-black"
-          />
-          <div className="absolute top-4 left-5 text-[12px] font-medium text-white/85 drop-shadow">
-            {title}
-          </div>
-        </div>
-
-        <div className="px-6 pt-4 pb-5">
-          <div className="relative" style={{ width: TRACK_WIDTH }}>
-            <AnimatePresence>
-              {scrubT !== null && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.9, y: 8 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.94, y: 6 }}
-                  transition={spring}
-                  className="pointer-events-none absolute bottom-[calc(100%+10px)] z-10 origin-bottom overflow-hidden rounded-lg shadow-2xl shadow-black/70"
-                  style={{
-                    height: previewHeight,
-                    left: previewLeft,
-                    outline: `2px solid ${accent}`,
-                    width: previewWidth,
-                  }}
-                >
-                  <Frame t={scrubT} />
-                  <span className="absolute bottom-1.5 left-1/2 -translate-x-1/2 rounded bg-black/60 px-1.5 py-px text-[11px] font-medium text-white tabular-nums">
-                    {timeLabel(scrubT)}
-                  </span>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            <div
-              ref={trackRef}
-              className="relative flex h-[44px] cursor-pointer touch-none items-center"
-              onPointerDown={(event) => {
-                event.currentTarget.setPointerCapture(event.pointerId);
-                wasPlayingRef.current = playing;
-                setPlayChoice(false);
-                setScrubT(tFromPointer(event.clientX));
-              }}
-              onPointerMove={(event) => {
-                if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-                  setScrubT(tFromPointer(event.clientX));
-                }
-              }}
-              onPointerUp={(event) => {
-                endScrub(tFromPointer(event.clientX));
-              }}
-              onPointerCancel={() => {
-                endScrub(null);
-              }}
-            >
-              <Track
-                accent={accent}
-                frameCount={frameCount}
-                headT={headT}
-                playedT={playedT}
-                scrubbing={scrubbing}
-                spring={spring}
-              />
-            </div>
-          </div>
-
-          <div className="mt-2 flex items-center justify-between">
-            <span className="text-[12px] font-medium text-white/70 tabular-nums">
-              {timeLabel(playedT)}
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                setPlayChoice(!playing);
-              }}
-              className="rounded-full bg-white/10 px-4 py-1.5 text-[12px] font-medium text-white transition-colors hover:bg-white/15"
-            >
-              {playing ? "Pause" : "Play"}
-            </button>
-            <span className="text-[12px] text-white/75 tabular-nums">24:00</span>
-          </div>
-        </div>
-      </div>
-    </MotionConfig>
+    <div
+      {...props}
+      data-slot="seek-filmstrip-controls"
+      className={cn("mt-2 flex items-center justify-between", className)}
+    >
+      {children ?? (
+        <>
+          <span className="text-[12px] font-medium text-white/70 tabular-nums">
+            {timeLabel(playedT)}
+          </span>
+          <ButtonPrimitive
+            data-slot="seek-filmstrip-playback"
+            type="button"
+            onClick={() => {
+              setPlayChoice(!playing);
+            }}
+            className="rounded-full bg-white/10 px-4 py-1.5 text-[12px] font-medium text-white transition-colors hover:bg-white/15"
+          >
+            {playing ? "Pause" : "Play"}
+          </ButtonPrimitive>
+          <span className="text-[12px] text-white/75 tabular-nums">24:00</span>
+        </>
+      )}
+    </div>
   );
 };

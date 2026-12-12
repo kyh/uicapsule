@@ -1,7 +1,8 @@
 "use client";
 
-import { useReducer, useRef } from "react";
-import type { ComponentProps } from "react";
+import { useCallback, useMemo, createContext, use, useReducer, useRef } from "react";
+import type { RefObject, ComponentProps } from "react";
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { Search, Sparkles, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "cn";
@@ -199,7 +200,8 @@ const ResultSheet = ({ accent, bounce, item, light, onDone }: ResultSheetProps) 
         <p className="mt-0.5 text-[11px] text-white/40">{item.name} · Italian</p>
       </div>
     </div>
-    <button
+    <ButtonPrimitive
+      data-slot="circle-to-search-done"
       type="button"
       onClick={onDone}
       className="mt-3 w-full rounded-full py-2 text-[12px] font-semibold transition-[filter] hover:brightness-110"
@@ -209,7 +211,7 @@ const ResultSheet = ({ accent, bounce, item, light, onDone }: ResultSheetProps) 
       }}
     >
       Done
-    </button>
+    </ButtonPrimitive>
   </motion.div>
 );
 
@@ -221,11 +223,11 @@ interface SearchToggleProps {
 }
 
 const SearchToggle = ({ accent, active, light, onToggle }: SearchToggleProps) => (
-  <motion.button
+  <ButtonPrimitive
+    data-slot="circle-to-search-trigger"
     type="button"
     aria-pressed={active}
     onClick={onToggle}
-    whileTap={{ scale: 0.9 }}
     className={cn(
       "flex items-center gap-2 rounded-full px-4 py-2 text-[12px] font-medium backdrop-blur-md transition-colors",
       active ? "" : "bg-[#184396] text-white",
@@ -239,10 +241,11 @@ const SearchToggle = ({ accent, active, light, onToggle }: SearchToggleProps) =>
           }
         : undefined
     }
+    render={<motion.button whileTap={{ scale: 0.9 }} />}
   >
     {active ? <X className="size-3.5" /> : <Search className="size-3.5" />}
     {active ? "Exit search" : "Tap to search"}
-  </motion.button>
+  </ButtonPrimitive>
 );
 
 interface SearchState {
@@ -283,7 +286,30 @@ const searchReducer = (state: SearchState, action: SearchAction) => {
   }
 };
 
+const CircleToSearchContext = createContext<
+  | (Pick<Required<CircleToSearchProps>, "accent" | "subtitle" | "title"> & {
+      cardRefs: RefObject<Map<string, HTMLDivElement>>;
+      dispatch: (action: SearchAction) => void;
+      light: string;
+      match: Item | null;
+      reset: () => void;
+      searchMode: boolean;
+    })
+  | null
+>(null);
+
+const useCircleToSearch = () => {
+  const context = use(CircleToSearchContext);
+
+  if (!context) {
+    throw new Error("CircleToSearch parts must be used within CircleToSearch.");
+  }
+
+  return context;
+};
+
 export const CircleToSearch = ({
+  children,
   accent = "#7c86ff",
   dim = 0.35,
   pulseDuration = 2,
@@ -357,125 +383,168 @@ export const CircleToSearch = ({
     }
   };
 
-  const reset = () => {
+  const reset = useCallback(() => {
     drawingRef.current = false;
     pointsRef.current = [];
     dispatch({ type: "reset" });
-  };
+  }, []);
+
+  const context = useMemo(
+    () => ({ accent, cardRefs, dispatch, light, match, reset, searchMode, subtitle, title }),
+    [accent, cardRefs, dispatch, light, match, reset, searchMode, subtitle, title],
+  );
 
   return (
     <div
+      {...props}
       data-slot="circle-to-search"
       className={cn(
         "relative overflow-hidden w-[450px] h-[550px] bg-[#f1eadb] rounded-[22px] shadow-2xl",
         className,
       )}
-      {...props}
     >
-      <div ref={stageRef} className="absolute inset-0">
-        <div className="text-center text-[#184396]">
-          <h2 className="mt-3 font-serif text-[76px] leading-none font-black tracking-[-.08em] italic">
-            {title}
-          </h2>
-          <p className="text-sm font-medium">{subtitle}</p>
-          <div className="mx-auto grid w-[360px] grid-cols-2 gap-2">
-            {ITEMS.map((item) => (
-              <div
-                key={item.id}
-                ref={(node) => {
-                  if (node) {
-                    cardRefs.current.set(item.id, node);
-                  } else {
-                    cardRefs.current.delete(item.id);
-                  }
-                }}
-                className="h-[166px] rounded-full"
-                style={{ background: match?.id === item.id ? light : undefined }}
-              >
-                <Fruit item={item} />
-              </div>
-            ))}
-          </div>
-        </div>
-        <AnimatePresence>
+      <CircleToSearchContext value={context}>
+        <div ref={stageRef} className="absolute inset-0">
+          {children ?? (
+            <>
+              <CircleToSearchCatalog />
+              <CircleToSearchControls />
+            </>
+          )}
+          <AnimatePresence>
+            {searchMode && (
+              <SearchScrim key="mode" dim={dim} glow={light} pulseDuration={pulseDuration} />
+            )}
+          </AnimatePresence>
+
           {searchMode && (
-            <SearchScrim key="mode" dim={dim} glow={light} pulseDuration={pulseDuration} />
+            <div
+              className="absolute inset-0 z-20 cursor-crosshair touch-none"
+              onPointerDown={(event) => {
+                if (match) {
+                  return;
+                }
+
+                drawingRef.current = true;
+                event.currentTarget.setPointerCapture(event.pointerId);
+                const point = localPoint(event.clientX, event.clientY);
+
+                if (point) {
+                  pointsRef.current = [point];
+                  dispatch({ points: [point], type: "stroke" });
+                }
+              }}
+              onPointerMove={(event) => {
+                if (!drawingRef.current) {
+                  return;
+                }
+
+                const point = localPoint(event.clientX, event.clientY);
+
+                if (point) {
+                  pointsRef.current = [...pointsRef.current, point];
+                  dispatch({ points: pointsRef.current, type: "stroke" });
+                }
+              }}
+              onPointerUp={finishDraw}
+              onPointerCancel={reset}
+            >
+              <Lasso colors={strokeColors} glow={strokeGlow} points={points} width={strokeWidth} />
+            </div>
           )}
-        </AnimatePresence>
 
-        {searchMode && (
-          <div
-            className="absolute inset-0 z-20 cursor-crosshair touch-none"
-            onPointerDown={(event) => {
-              if (match) {
-                return;
-              }
+          <AnimatePresence>
+            {match && (
+              <ResultSheet
+                key="sheet"
+                accent={accent}
+                bounce={sheetBounce}
+                item={match}
+                light={light}
+                onDone={reset}
+              />
+            )}
+          </AnimatePresence>
 
-              drawingRef.current = true;
-              event.currentTarget.setPointerCapture(event.pointerId);
-              const point = localPoint(event.clientX, event.clientY);
-
-              if (point) {
-                pointsRef.current = [point];
-                dispatch({ points: [point], type: "stroke" });
-              }
-            }}
-            onPointerMove={(event) => {
-              if (!drawingRef.current) {
-                return;
-              }
-
-              const point = localPoint(event.clientX, event.clientY);
-
-              if (point) {
-                pointsRef.current = [...pointsRef.current, point];
-                dispatch({ points: pointsRef.current, type: "stroke" });
-              }
-            }}
-            onPointerUp={finishDraw}
-            onPointerCancel={reset}
-          >
-            <Lasso colors={strokeColors} glow={strokeGlow} points={points} width={strokeWidth} />
-          </div>
-        )}
-
-        <AnimatePresence>
-          {match && (
-            <ResultSheet
-              key="sheet"
-              accent={accent}
-              bounce={sheetBounce}
-              item={match}
-              light={light}
-              onDone={reset}
-            />
+          {searchMode && !match && (
+            <p
+              className="pointer-events-none absolute inset-x-0 bottom-[72px] mx-auto w-fit rounded-full bg-[#152044] px-3 py-1 z-20 text-center text-[12px] font-medium"
+              style={{ color: alpha(tint(accent, 40), 90) }}
+            >
+              {hint}
+            </p>
           )}
-        </AnimatePresence>
-
-        <div className="absolute inset-x-0 bottom-7 z-40 flex justify-center">
-          <SearchToggle
-            accent={accent}
-            active={searchMode}
-            light={light}
-            onToggle={() => {
-              if (searchMode) {
-                reset();
-              } else {
-                dispatch({ type: "enter" });
-              }
-            }}
-          />
         </div>
+      </CircleToSearchContext>
+    </div>
+  );
+};
 
-        {searchMode && !match && (
-          <p
-            className="pointer-events-none absolute inset-x-0 bottom-[72px] mx-auto w-fit rounded-full bg-[#152044] px-3 py-1 z-20 text-center text-[12px] font-medium"
-            style={{ color: alpha(tint(accent, 40), 90) }}
+export const CircleToSearchCatalog = ({
+  className,
+  ...props
+}: Omit<ComponentProps<"div">, "children">) => {
+  const { title, subtitle, cardRefs, match, light } = useCircleToSearch();
+
+  return (
+    <div
+      {...props}
+      data-slot="circle-to-search-catalog"
+      className={cn("text-center text-[#184396]", className)}
+    >
+      <h2 className="mt-3 font-serif text-[76px] leading-none font-black tracking-[-.08em] italic">
+        {title}
+      </h2>
+      <p className="text-sm font-medium">{subtitle}</p>
+      <div className="mx-auto grid w-[360px] grid-cols-2 gap-2">
+        {ITEMS.map((item) => (
+          <div
+            key={item.id}
+            ref={(node) => {
+              if (node) {
+                cardRefs.current.set(item.id, node);
+              } else {
+                cardRefs.current.delete(item.id);
+              }
+            }}
+            className="h-[166px] rounded-full"
+            style={{ background: match?.id === item.id ? light : undefined }}
           >
-            {hint}
-          </p>
-        )}
+            <Fruit item={item} />
+          </div>
+        ))}
       </div>
+    </div>
+  );
+};
+
+export const CircleToSearchControls = ({
+  className,
+  children,
+  ...props
+}: ComponentProps<"div">) => {
+  const { accent, searchMode, light, reset, dispatch } = useCircleToSearch();
+
+  return (
+    <div
+      {...props}
+      data-slot="circle-to-search-controls"
+      className={cn("absolute inset-x-0 bottom-7 z-40 flex justify-center", className)}
+    >
+      {children ?? (
+        <SearchToggle
+          accent={accent}
+          active={searchMode}
+          light={light}
+          onToggle={() => {
+            if (searchMode) {
+              reset();
+            } else {
+              dispatch({ type: "enter" });
+            }
+          }}
+        />
+      )}
     </div>
   );
 };

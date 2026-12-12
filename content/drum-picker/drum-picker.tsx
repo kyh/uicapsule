@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, createContext, use, useState } from "react";
 import type { ComponentProps, FC } from "react";
 import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } from "motion/react";
 import type { MotionValue } from "motion/react";
@@ -214,7 +214,38 @@ export interface DrumPickerProps extends ClockOptions, WheelOptions {
   textColor?: string;
 }
 
+const DrumPickerContext = createContext<
+  | (Pick<Required<DrumPickerProps>, "accent" | "fog" | "itemHeight" | "textColor" | "title"> & {
+      fogHeight: number;
+      hour: string;
+      hours: string[];
+      is12h: boolean;
+      minute: string;
+      minutes: string[];
+      period: string;
+      setHourIndex: (index: number) => void;
+      setMinuteIndex: (index: number) => void;
+      setPeriodIndex: (index: number) => void;
+      startHourIndex: number;
+      startMinuteIndex: number;
+      startPeriodIndex: number;
+      wheel: ReturnType<typeof resolveWheel>;
+    })
+  | null
+>(null);
+
+const useDrumPicker = () => {
+  const context = use(DrumPickerContext);
+
+  if (!context) {
+    throw new Error("DrumPicker parts must be used within DrumPicker.");
+  }
+
+  return context;
+};
+
 export const DrumPicker = ({
+  children,
   title = "Alarm",
   hint = "",
   fog = true,
@@ -255,91 +286,194 @@ export const DrumPicker = ({
   const { itemHeight } = wheel;
   const fogHeight = Math.round(itemHeight * wheel.visibleItems * FOG_RATIO);
 
+  const context = useMemo(
+    () => ({
+      accent,
+      fog,
+      fogHeight,
+      hour,
+      hours,
+      is12h,
+      itemHeight,
+      minute,
+      minutes,
+      period,
+      setHourIndex,
+      setMinuteIndex,
+      setPeriodIndex,
+      startHourIndex,
+      startMinuteIndex,
+      startPeriodIndex,
+      textColor,
+      title,
+      wheel,
+    }),
+    [
+      accent,
+      fog,
+      fogHeight,
+      hour,
+      hours,
+      is12h,
+      itemHeight,
+      minute,
+      minutes,
+      period,
+      setHourIndex,
+      setMinuteIndex,
+      setPeriodIndex,
+      startHourIndex,
+      startMinuteIndex,
+      startPeriodIndex,
+      textColor,
+      title,
+      wheel,
+    ],
+  );
+
   return (
     <div
+      {...props}
       data-slot="drum-picker"
       className={cn(
         "w-[360px] rounded-[34px] border border-black/20 px-6 pb-6 pt-4 shadow-[inset_0_2px_1px_white,inset_0_-6px_4px_#0002,0_2px_2px_#0004,0_18px_26px_-8px_#29292055] select-none",
         className,
       )}
       style={{ backgroundColor: surface, color: textColor, ...style }}
-      {...props}
     >
-      <div className="mb-3 flex items-center justify-between px-2 font-mono text-sm font-bold">
-        <span className="flex items-center gap-2">
-          <span
-            className="size-2 rounded-full"
-            style={{ background: accent, boxShadow: `0 0 6px ${accent}` }}
-          />
-          {title}
-        </span>
-        <output>
-          {hour}:{minute}
-          {period}
-        </output>
-      </div>
+      <DrumPickerContext value={context}>
+        {children ?? (
+          <>
+            <DrumPickerHeader />
+            <DrumPickerWheels />
+          </>
+        )}
+        {hint ? (
+          <p className="mt-4 text-center text-[11px]" style={{ color: tint(textColor, 30) }}>
+            {hint}
+          </p>
+        ) : null}
+      </DrumPickerContext>
+    </div>
+  );
+};
+
+export const DrumPickerHeader = ({ className, children, ...props }: ComponentProps<"div">) => {
+  const { title, accent, hour, minute, period } = useDrumPicker();
+
+  return (
+    <div
+      {...props}
+      data-slot="drum-picker-header"
+      className={cn(
+        "mb-3 flex items-center justify-between px-2 font-mono text-sm font-bold",
+        className,
+      )}
+    >
+      {children ?? (
+        <>
+          <span className="flex items-center gap-2">
+            <span
+              className="size-2 rounded-full"
+              style={{ background: accent, boxShadow: `0 0 6px ${accent}` }}
+            />
+            {title}
+          </span>
+          <output>
+            {hour}:{minute}
+            {period}
+          </output>
+        </>
+      )}
+    </div>
+  );
+};
+
+export const DrumPickerWheels = ({
+  className,
+  style,
+  ...props
+}: Omit<ComponentProps<"div">, "children">) => {
+  const {
+    textColor,
+    accent,
+    itemHeight,
+    hours,
+    startHourIndex,
+    setHourIndex,
+    minutes,
+    startMinuteIndex,
+    setMinuteIndex,
+    is12h,
+    startPeriodIndex,
+    setPeriodIndex,
+    wheel,
+    fog,
+    fogHeight,
+  } = useDrumPicker();
+
+  return (
+    <div
+      {...props}
+      data-slot="drum-picker-wheels"
+      className={cn(
+        "relative overflow-hidden rounded-[18px] border border-black/35 shadow-[inset_0_5px_8px_#0003,0_2px_0_#fff9]",
+        className,
+      )}
+      style={{ backgroundColor: tint(textColor, 6), ...style }}
+    >
       <div
-        className="relative overflow-hidden rounded-[18px] border border-black/35 shadow-[inset_0_5px_8px_#0003,0_2px_0_#fff9]"
-        style={{ backgroundColor: tint(textColor, 6) }}
-      >
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 border-y-2"
-          style={{ backgroundColor: tint(accent, 12), borderColor: accent, height: itemHeight + 6 }}
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 border-y-2"
+        style={{ backgroundColor: tint(accent, 12), borderColor: accent, height: itemHeight + 6 }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-y-0 left-2 w-3"
+        style={{
+          background: `repeating-linear-gradient(0deg,transparent 0 6px,${tint(textColor, 45)} 6px 7px)`,
+        }}
+      />
+      <div className="flex items-stretch justify-center gap-3 font-mono font-bold">
+        <Wheel
+          items={hours}
+          initialIndex={startHourIndex}
+          onChange={setHourIndex}
+          width="w-16"
+          align="center"
+          color={textColor}
+          {...wheel}
         />
+        <Wheel
+          items={minutes}
+          initialIndex={startMinuteIndex}
+          onChange={setMinuteIndex}
+          width="w-16"
+          align="center"
+          color={textColor}
+          {...wheel}
+        />
+        {is12h ? (
+          <Wheel
+            items={PERIODS}
+            initialIndex={startPeriodIndex}
+            onChange={setPeriodIndex}
+            width="w-16"
+            align="center"
+            color={textColor}
+            {...wheel}
+          />
+        ) : null}
+      </div>
+      {fog && (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-2 w-3"
+          className="pointer-events-none absolute inset-0"
           style={{
-            background: `repeating-linear-gradient(0deg,transparent 0 6px,${tint(textColor, 45)} 6px 7px)`,
+            background: `linear-gradient(#0004,transparent ${fogHeight}px,transparent calc(100% - ${fogHeight}px),#0004)`,
           }}
         />
-        <div className="flex items-stretch justify-center gap-3 font-mono font-bold">
-          <Wheel
-            items={hours}
-            initialIndex={startHourIndex}
-            onChange={setHourIndex}
-            width="w-16"
-            align="center"
-            color={textColor}
-            {...wheel}
-          />
-          <Wheel
-            items={minutes}
-            initialIndex={startMinuteIndex}
-            onChange={setMinuteIndex}
-            width="w-16"
-            align="center"
-            color={textColor}
-            {...wheel}
-          />
-          {is12h ? (
-            <Wheel
-              items={PERIODS}
-              initialIndex={startPeriodIndex}
-              onChange={setPeriodIndex}
-              width="w-16"
-              align="center"
-              color={textColor}
-              {...wheel}
-            />
-          ) : null}
-        </div>
-        {fog && (
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background: `linear-gradient(#0004,transparent ${fogHeight}px,transparent calc(100% - ${fogHeight}px),#0004)`,
-            }}
-          />
-        )}
-      </div>
-      {hint ? (
-        <p className="mt-4 text-center text-[11px]" style={{ color: tint(textColor, 30) }}>
-          {hint}
-        </p>
-      ) : null}
+      )}
     </div>
   );
 };

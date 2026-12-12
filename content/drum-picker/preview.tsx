@@ -1,6 +1,6 @@
 "use client";
 
-import { DrumPicker } from "./drum-picker";
+import { DrumPicker, DrumPickerHeader, DrumPickerWheels } from "./drum-picker";
 
 export const controls = {
   itemHeight: {
@@ -158,7 +158,10 @@ const Preview = ({
         textColor={textColor}
         title={title}
         hint={hint}
-      />
+      >
+        <DrumPickerHeader />
+        <DrumPickerWheels />
+      </DrumPicker>
     </div>
   </main>
 );

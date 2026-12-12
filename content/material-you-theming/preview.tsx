@@ -1,6 +1,13 @@
 "use client";
 
-import { MaterialYouTheming, WALLPAPERS } from "./material-you-theming";
+import {
+  MaterialYouTheming,
+  MaterialYouThemingSettings,
+  MaterialYouThemingTrack,
+  MaterialYouThemingMessage,
+  MaterialYouThemingWallpapers,
+  WALLPAPERS,
+} from "./material-you-theming";
 
 export const controls = {
   hueShift: {
@@ -94,7 +101,12 @@ const Preview = ({
           hue: (wallpaper.hue + hueShift) % 360,
           hueB: (wallpaper.hueB + hueShift) % 360,
         }))}
-      />
+      >
+        <MaterialYouThemingSettings />
+        <MaterialYouThemingTrack />
+        <MaterialYouThemingMessage />
+        <MaterialYouThemingWallpapers />
+      </MaterialYouTheming>
     </div>
   </main>
 );

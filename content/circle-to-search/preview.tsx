@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleToSearch } from "./circle-to-search";
+import { CircleToSearch, CircleToSearchCatalog, CircleToSearchControls } from "./circle-to-search";
 
 export const controls = {
   strokeStart: { default: "#a5b4fc", group: "Stroke", label: "Stroke start", type: "color" },
@@ -120,7 +120,10 @@ const Preview = ({
         strokeWidth={strokeWidth}
         subtitle={subtitle}
         title={title}
-      />
+      >
+        <CircleToSearchCatalog />
+        <CircleToSearchControls />
+      </CircleToSearch>
     </div>
   </main>
 );

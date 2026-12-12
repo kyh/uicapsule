@@ -1,9 +1,9 @@
 "use client";
 
-import { cn } from "cn";
-
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useMemo, createContext, use, useCallback, useEffect, useRef, useState } from "react";
 import type { ComponentProps, FC } from "react";
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
+import { cn } from "cn";
 import { Camera } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 
@@ -88,7 +88,33 @@ export interface ScreenshotCaptureProps {
   thumbScale?: number;
 }
 
+const ScreenshotCaptureContext = createContext<{
+  capture: () => void;
+  label: string;
+  eyebrow: string;
+  title: string;
+  shot: Shot | null;
+  setShot: (next: Shot | null) => void;
+  side: number;
+  thumbX: number;
+  thumbY: number;
+  thumbScale: number;
+  bounce: number;
+  ringColor: string;
+} | null>(null);
+
+const useScreenshotCapture = () => {
+  const context = use(ScreenshotCaptureContext);
+
+  if (!context) {
+    throw new Error("ScreenshotCapture parts must be used within ScreenshotCapture.");
+  }
+
+  return context;
+};
+
 export const ScreenshotCapture = ({
+  children,
   bounce = 0.22,
   corner = "left",
   eyebrow = "Alta Pusteria",
@@ -135,82 +161,164 @@ export const ScreenshotCapture = ({
     }, lingerMs);
   }, [lingerMs]);
 
+  const context = useMemo(
+    () => ({
+      capture,
+      label,
+      eyebrow,
+      title,
+      shot,
+      setShot,
+      side,
+      thumbX,
+      thumbY,
+      thumbScale,
+      bounce,
+      ringColor,
+    }),
+    [
+      capture,
+      label,
+      eyebrow,
+      title,
+      shot,
+      setShot,
+      side,
+      thumbX,
+      thumbY,
+      thumbScale,
+      bounce,
+      ringColor,
+    ],
+  );
+
   return (
     <MotionConfig reducedMotion="user">
       <div
+        {...props}
         data-slot="screenshot-capture"
         className={cn(
           "relative overflow-hidden w-[400px] h-[560px] rounded-xl shadow-2xl",
           className,
         )}
-        {...props}
       >
-        <Scene eyebrow={eyebrow} title={title} />
-
-        <AnimatePresence>
-          {flash && flashKey > 0 && (
-            <motion.div
-              key={flashKey}
-              aria-hidden
-              initial={{ opacity: 0.95 }}
-              animate={{ opacity: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.45, ease: "easeOut" }}
-              className="pointer-events-none absolute inset-0 z-30 bg-white"
-            />
+        <ScreenshotCaptureContext value={context}>
+          {children ?? (
+            <>
+              <ScreenshotCaptureSurface />
+              <ScreenshotCaptureTrigger />
+            </>
           )}
-        </AnimatePresence>
 
-        <AnimatePresence>
-          {shot && (
-            <motion.div
-              key={shot.id}
-              drag="x"
-              dragConstraints={{ left: thumbX, right: thumbX }}
-              dragElastic={side < 0 ? { left: 0.9, right: 0.05 } : { left: 0.05, right: 0.9 }}
-              onDragEnd={(_, info) => {
-                if (info.offset.x * side > DISMISS_OFFSET) {
-                  setShot(null);
-                }
-              }}
-              initial={{ borderRadius: 12, scale: 1, x: 0, y: 0 }}
-              animate={{ borderRadius: 14, scale: thumbScale, x: thumbX, y: thumbY }}
-              exit={{ opacity: 0, transition: { duration: 0.25, ease: "easeIn" }, x: side * 420 }}
-              transition={{ bounce, delay: 0.12, duration: 0.65, type: "spring" }}
-              style={{ boxShadow: `0 0 0 10px ${ringColor}, 0 25px 50px -12px rgb(0 0 0 / 0.8)` }}
-              className="absolute inset-0 z-20 cursor-grab overflow-hidden active:cursor-grabbing"
-            >
-              <Scene eyebrow={eyebrow} title={title} />
-            </motion.div>
-          )}
-        </AnimatePresence>
+          <AnimatePresence>
+            {flash && flashKey > 0 && (
+              <motion.div
+                key={flashKey}
+                aria-hidden
+                initial={{ opacity: 0.95 }}
+                animate={{ opacity: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.45, ease: "easeOut" }}
+                className="pointer-events-none absolute inset-0 z-30 bg-white"
+              />
+            )}
+          </AnimatePresence>
 
-        <div className="absolute inset-x-0 bottom-10 z-10 flex justify-center">
-          <motion.button
-            type="button"
-            onClick={capture}
-            whileTap={{ scale: 0.92 }}
-            className="flex items-center gap-2 rounded-full bg-white/12 px-4 py-2.5 text-[13px] font-medium text-white backdrop-blur-xl ring-1 ring-white/20 transition-colors hover:bg-white/20"
-          >
-            <Camera className="size-4" />
-            {label}
-          </motion.button>
-        </div>
-
-        <AnimatePresence>
-          {shot && hint !== "" && (
-            <motion.p
-              key="hint"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="pointer-events-none absolute inset-x-0 bottom-[100px] z-10 text-center text-xs text-white/75"
-            >
-              {hint}
-            </motion.p>
-          )}
-        </AnimatePresence>
+          <AnimatePresence>
+            {shot && hint !== "" && (
+              <motion.p
+                key="hint"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="pointer-events-none absolute inset-x-0 bottom-[100px] z-10 text-center text-xs text-white/75"
+              >
+                {hint}
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </ScreenshotCaptureContext>
       </div>
     </MotionConfig>
+  );
+};
+
+export const ScreenshotCaptureTrigger = ({
+  className,
+  children,
+  ...props
+}: ComponentProps<"button">) => {
+  const { capture, label } = useScreenshotCapture();
+
+  return (
+    <ButtonPrimitive
+      {...props}
+      data-slot="screenshot-capture-trigger"
+      type="button"
+      onClick={(event) => {
+        props.onClick?.(event);
+
+        if (!event.defaultPrevented) {
+          capture();
+        }
+      }}
+      className={cn(
+        "absolute bottom-10 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 rounded-full bg-white/12 px-4 py-2.5 text-[13px] font-medium text-white backdrop-blur-xl ring-1 ring-white/20 transition-colors hover:bg-white/20",
+        className,
+      )}
+      render={<motion.button whileTap={{ scale: 0.92 }} />}
+    >
+      {children ?? (
+        <>
+          <Camera className="size-4" />
+          {label}
+        </>
+      )}
+    </ButtonPrimitive>
+  );
+};
+
+export const ScreenshotCaptureSurface = ({
+  className,
+  children,
+  ...props
+}: ComponentProps<"div">) => {
+  const { eyebrow, title, shot, setShot, side, thumbX, thumbY, thumbScale, bounce, ringColor } =
+    useScreenshotCapture();
+
+  const content = children ?? <Scene eyebrow={eyebrow} title={title} />;
+
+  return (
+    <div
+      {...props}
+      data-slot="screenshot-capture-surface"
+      className={cn("absolute inset-0", className)}
+    >
+      {content}{" "}
+      <AnimatePresence>
+        {shot && (
+          <motion.div
+            key={shot.id}
+            data-slot="screenshot-capture-thumbnail"
+            drag="x"
+            dragConstraints={{ left: thumbX, right: thumbX }}
+            dragElastic={side < 0 ? { left: 0.9, right: 0.05 } : { left: 0.05, right: 0.9 }}
+            onDragEnd={(_, info) => {
+              if (info.offset.x * side > DISMISS_OFFSET) {
+                setShot(null);
+              }
+            }}
+            initial={{ borderRadius: 12, scale: 1, x: 0, y: 0 }}
+            animate={{ borderRadius: 14, scale: thumbScale, x: thumbX, y: thumbY }}
+            exit={{ opacity: 0, transition: { duration: 0.25, ease: "easeIn" }, x: side * 420 }}
+            transition={{ bounce, delay: 0.12, duration: 0.65, type: "spring" }}
+            style={{ boxShadow: `0 0 0 10px ${ringColor}, 0 25px 50px -12px rgb(0 0 0 / 0.8)` }}
+            className="absolute inset-0 z-20 cursor-grab overflow-hidden active:cursor-grabbing"
+          >
+            {content}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 };

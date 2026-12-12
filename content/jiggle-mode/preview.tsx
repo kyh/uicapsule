@@ -1,6 +1,6 @@
 "use client";
 
-import { JiggleMode } from "./jiggle-mode";
+import { JiggleMode, JiggleModeToolbar, JiggleModeGrid, JiggleModeDock } from "./jiggle-mode";
 
 export const controls = {
   wobbleAngle: {
@@ -104,12 +104,16 @@ const Preview = ({
         hint={hint}
         liftScale={liftScale}
         longPressMs={longPressMs}
-        showDock={showDock}
+
         showLabels={showLabels}
         wallpaper={wallpaper}
         wobbleAngle={wobbleAngle}
         wobbleDuration={wobbleDuration}
-      />
+      >
+        <JiggleModeToolbar />
+        <JiggleModeGrid />
+        {showDock && <JiggleModeDock />}
+      </JiggleMode>
     </div>
   </main>
 );
