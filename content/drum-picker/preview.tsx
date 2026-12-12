@@ -1,6 +1,6 @@
 "use client";
 
-import { DrumPicker } from "./drum-picker";
+import { DrumPicker, DrumPickerHeader, DrumPickerWheels } from "./drum-picker";
 
 export const controls = {
   itemHeight: {
@@ -88,12 +88,12 @@ export const controls = {
     step: 1,
     type: "number",
   },
-  accent: { default: "#ff637e", group: "Color", label: "Accent", type: "color" },
-  surface: { default: "#1d0b10", group: "Color", label: "Surface", type: "color" },
-  textColor: { default: "#ffffff", group: "Color", label: "Text", type: "color" },
+  accent: { default: "#ef481b", group: "Color", label: "Accent", type: "color" },
+  surface: { default: "#eae9df", group: "Color", label: "Surface", type: "color" },
+  textColor: { default: "#25251f", group: "Color", label: "Text", type: "color" },
   title: { default: "Alarm", group: "Copy", label: "Title", placeholder: "Alarm", type: "text" },
   hint: {
-    default: "Flick a wheel — it snaps to rest",
+    default: "",
     group: "Copy",
     label: "Hint",
     placeholder: "Hint text",
@@ -136,25 +136,33 @@ const Preview = ({
   title = controls.title.default,
   hint = controls.hint.default,
 }: Partial<PreviewProps>) => (
-  <main className="flex h-dvh items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_60%_45%_at_50%_100%,rgb(239_68_68/0.16)_0%,transparent_70%),radial-gradient(circle_at_50%_35%,#3a0b14_0%,#22060c_50%,#0f0306_100%)] p-5">
-    <DrumPicker
-      key={`${format}-${minuteStep}-${initialHour}-${initialMinute}-${itemHeight}`}
-      format={format}
-      minuteStep={Number(minuteStep)}
-      initialHour={initialHour}
-      initialMinute={initialMinute}
-      itemHeight={itemHeight}
-      visibleItems={visibleItems}
-      curvature={curvature}
-      glide={glide}
-      momentum={momentum}
-      fog={fog}
-      accent={accent}
-      surface={surface}
-      textColor={textColor}
-      title={title}
-      hint={hint}
-    />
+  <main
+    className="grid h-dvh place-items-center overflow-hidden bg-[#b9b8b2]"
+    style={{ gridTemplateColumns: "100%" }}
+  >
+    <div style={{ zoom: "min(1, tan(atan2(96vw, 370px)), tan(atan2(96dvh, 420px)))" }}>
+      <DrumPicker
+        key={`${format}-${minuteStep}-${initialHour}-${initialMinute}-${itemHeight}`}
+        format={format}
+        minuteStep={Number(minuteStep)}
+        initialHour={initialHour}
+        initialMinute={initialMinute}
+        itemHeight={itemHeight}
+        visibleItems={visibleItems}
+        curvature={curvature}
+        glide={glide}
+        momentum={momentum}
+        fog={fog}
+        accent={accent}
+        surface={surface}
+        textColor={textColor}
+        title={title}
+        hint={hint}
+      >
+        <DrumPickerHeader />
+        <DrumPickerWheels />
+      </DrumPicker>
+    </div>
   </main>
 );
 

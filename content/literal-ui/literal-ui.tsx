@@ -1,25 +1,24 @@
 "use client";
 
+import { useMemo, createContext, use, useEffect, useRef, useState } from "react";
+import type { RefObject, ComponentProps } from "react";
 import { Tabs } from "@base-ui/react/tabs";
 import { cva } from "class-variance-authority";
 import { cn } from "cn";
-import type { ComponentProps } from "react";
-import { useEffect, useRef, useState } from "react";
-
-import { MONO, mergeRefs } from "./literal-core";
+import { mergeRefs } from "./literal-core";
 import { PortalContext, PUNS, PunPage, TITLES, isPun } from "./literal-pages";
 import type { Pun } from "./literal-pages";
 import { LiteralToastProvider, LiteralToaster } from "./literal-toaster";
 
 const themeVariants = cva(
-  "@container/literal relative flex min-h-full flex-col bg-[var(--literal-bg)] text-[var(--literal-ink)] antialiased",
+  "@container/literal relative mx-auto flex w-full min-h-full bg-[repeating-linear-gradient(110deg,transparent_0_4px,#69361308_4px_5px)] flex-col bg-[var(--literal-bg)] text-[var(--literal-ink)] antialiased",
   {
     defaultVariants: { theme: "light" },
     variants: {
       theme: {
-        dark: "[--literal-bg:#111113] [--literal-canvas:#161618] [--literal-char-rim:#8a726a] [--literal-danger:#ff7a66] [--literal-dim-edge:#2c2c30] [--literal-dim:#3a3a3f] [--literal-dot:rgb(255_255_255/0.07)] [--literal-focus:#a1a1aa] [--literal-ghost:0.2] [--literal-ink:#f4f4f5] [--literal-line:rgb(255_255_255/0.1)] [--literal-muted:#9a9aa5] [--literal-shadow-tight:rgb(0_0_0/0.45)] [--literal-shadow:rgb(0_0_0/0.6)] [--literal-steam:#71717a] [--literal-surface:#1c1c1f] [color-scheme:dark]",
+        dark: "[--literal-bg:#2d2537] [--literal-canvas:#251e2b] [--literal-char-rim:#8a726a] [--literal-danger:#ff7a66] [--literal-dim-edge:#2c2c30] [--literal-dim:#3a3a3f] [--literal-dot:rgb(255_255_255/0.07)] [--literal-focus:#a1a1aa] [--literal-ghost:0.2] [--literal-ink:#f4f4f5] [--literal-line:rgb(255_255_255/0.1)] [--literal-muted:#9a9aa5] [--literal-shadow-tight:rgb(0_0_0/0.45)] [--literal-shadow:rgb(0_0_0/0.6)] [--literal-steam:#71717a] [--literal-surface:#1c1c1f] [color-scheme:dark]",
         light:
-          "[--literal-bg:#fbfbf9] [--literal-canvas:#f4f4f1] [--literal-danger:#c93a24] [--literal-dot:rgb(24_24_27/0.09)] [--literal-focus:#71717a] [--literal-ink:#18181b] [--literal-line:rgb(24_24_27/0.1)] [--literal-muted:#5f5f6a] [--literal-surface:#ffffff] [color-scheme:light]",
+          "[--literal-bg:#ffe6aa] [--literal-canvas:#fff8df] [--literal-danger:#c93a24] [--literal-dot:rgb(24_24_27/0.09)] [--literal-focus:#71717a] [--literal-ink:#38281d] [--literal-line:rgb(92_59_18/0.26)] [--literal-muted:#755037] [--literal-surface:#ffffff] [color-scheme:light]",
       },
     },
   },
@@ -79,13 +78,18 @@ const WIDE = 704;
 
 const IDLE_AFTER_TOUCH = 6000;
 
-const Mark = () => (
-  <svg viewBox="0 0 24 24" aria-hidden className="size-6">
-    <rect x={2} y={4} width={20} height={17} rx={6} fill="#DCAB68" />
-    <rect x={2} y={3} width={20} height={17} rx={6} fill="#EDC88C" />
-    <rect x={5} y={6} width={14} height={11} rx={4} fill="#FAF0DA" />
-  </svg>
-);
+const labels = {
+  toast: ["#ffb17f", "M3 11C-1 5 5 2 12 2S25 5 21 11V21H3Z"],
+  switch: ["#aae5ef", "M5 2H19V22H5ZM9 7H15V16H9Z"],
+  button: ["#f19aaa", "M2 12a10 10 0 1 1 20 0a10 10 0 0 1-20 0M9 9l6 6M15 9l-6 6"],
+  menu: ["#b1dc8b", "M2 10Q2 3 12 3Q22 3 22 10ZM2 14H22M2 17H22Q21 22 12 22Q3 22 2 17"],
+  cookie: ["#ffd96d", "M22 12A10 10 0 1 1 12 2Q11 7 16 7Q16 13 22 12ZM7 10h1m4 6h1m-5 1h1"],
+  spinner: [
+    "#c6bbf8",
+    "M7 9C4 -2 20 -2 17 9C30 12 20 27 12 18C3 26 -5 12 7 9ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
+  ],
+  container: ["#ffb6a7", "M2 5H22V19H2ZM7 8V16M12 8V16M17 8V16"],
+} as const;
 
 interface LiteralUiOwnProps {
   page?: Pun;
@@ -93,10 +97,26 @@ interface LiteralUiOwnProps {
   theme?: Theme;
 }
 
-type LiteralUiProps = Omit<ComponentProps<"div">, keyof LiteralUiOwnProps | "children"> &
-  LiteralUiOwnProps;
+type LiteralUiProps = Omit<ComponentProps<"div">, keyof LiteralUiOwnProps> & LiteralUiOwnProps;
+
+const LiteralUiContext = createContext<{
+  lights: boolean;
+  listRef: RefObject<HTMLDivElement | null>;
+  setLights: (value: boolean) => void;
+} | null>(null);
+
+const useLiteralUi = () => {
+  const context = use(LiteralUiContext);
+
+  if (!context) {
+    throw new Error("LiteralUi parts must be used within LiteralUi.");
+  }
+
+  return context;
+};
 
 const LiteralUi = ({
+  children,
   className,
   page = "toast",
   tour = true,
@@ -246,8 +266,11 @@ const LiteralUi = ({
     };
   }, [tour, current]);
 
+  const context = useMemo(() => ({ lights, listRef, setLights }), [lights, listRef, setLights]);
+
   return (
     <div
+      {...props}
       data-slot="literal-ui"
       data-theme={lights ? "light" : "dark"}
       data-driving={driving ? "" : undefined}
@@ -256,77 +279,39 @@ const LiteralUi = ({
         "[&[data-driving]_*:focus-visible]:outline-hidden",
         className,
       )}
-      {...props}
       ref={mergeRefs(rootRef, props.ref)}
     >
-      <LiteralToastProvider limit={3} timeout={4000}>
-        <PortalContext value={portal}>
-          <Tabs.Root
-            value={current}
-            orientation={wide ? "vertical" : "horizontal"}
-            onValueChange={(value) => {
-              if (isPun(value)) {
-                setCurrent(value);
-              }
-            }}
-            className="flex flex-1 flex-col @[44rem]/literal:grid @[44rem]/literal:grid-cols-[13rem_minmax(0,1fr)] @[44rem]/literal:grid-rows-[auto_1fr]"
-          >
-            <header className="flex h-13 items-center gap-2.5 border-b border-[var(--literal-line)] px-4 @[44rem]/literal:col-span-2 @[44rem]/literal:px-5">
-              <Mark />
-              <span className={cn(MONO, "text-sm font-semibold tracking-tight")}>literal/ui</span>
-              <span className="rounded-full border border-[var(--literal-line)] px-2 py-0.5 text-[11px] text-[var(--literal-muted)]">
-                v0.1
-              </span>
-              <span className="ml-auto hidden text-xs text-[var(--literal-muted)] @md/literal:inline">
-                Components, taken literally
-              </span>
-            </header>
-            <nav
-              aria-label="Components"
-              className="border-b border-[var(--literal-line)] @[44rem]/literal:border-r @[44rem]/literal:border-b-0"
+      <LiteralUiContext value={context}>
+        <LiteralToastProvider limit={3} timeout={4000}>
+          <PortalContext value={portal}>
+            <Tabs.Root
+              value={current}
+              orientation={wide ? "vertical" : "horizontal"}
+              onValueChange={(value) => {
+                if (isPun(value)) {
+                  setCurrent(value);
+                }
+              }}
+              className="mx-auto flex w-full max-w-[71rem] flex-1 flex-col p-2 @[44rem]/literal:grid @[44rem]/literal:grid-cols-[11rem_minmax(0,1fr)] @[44rem]/literal:grid-rows-[auto_1fr] @[44rem]/literal:p-6"
             >
-              <p className="hidden px-5 pt-6 pb-2 text-[11px] font-medium tracking-wider text-[var(--literal-muted)] uppercase @[44rem]/literal:block">
-                Components
-              </p>
-              <Tabs.List
-                ref={listRef}
-                className="relative flex gap-1 overflow-x-auto px-3 py-2 [scrollbar-width:none] [mask-image:linear-gradient(to_right,transparent,#000_0.75rem,#000_calc(100%-2rem),transparent)] @[44rem]/literal:[mask-image:none] @[44rem]/literal:flex-col @[44rem]/literal:overflow-visible @[44rem]/literal:py-0"
-              >
-                <Tabs.Indicator className="absolute top-0 left-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top) rounded-lg bg-[var(--literal-ink)]/[0.07] transition-[translate,width,height] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none" />
-                {PUNS.map((item) => (
-                  <Tabs.Tab
-                    key={item}
-                    value={item}
-                    data-value={item}
-                    className="relative shrink-0 rounded-lg px-3 py-1.5 text-left text-sm text-[var(--literal-muted)] outline-hidden transition-colors select-none hover:text-[var(--literal-ink)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-[var(--literal-focus)] data-active:font-medium data-active:text-[var(--literal-ink)]"
-                  >
-                    {TITLES[item]}
-                  </Tabs.Tab>
-                ))}
-              </Tabs.List>
-            </nav>
-            <main className="min-w-0">
-              {PUNS.map((item) => (
-                <Tabs.Panel
-                  key={item}
-                  value={item}
-                  tabIndex={-1}
-                  className="mx-auto w-full max-w-[54rem] px-4 pt-6 pb-24 outline-hidden @[44rem]/literal:px-10 @[44rem]/literal:pt-9"
-                >
-                  <PunPage pun={item} lights={lights} onLightsChange={setLights} />
-                </Tabs.Panel>
-              ))}
-            </main>
-          </Tabs.Root>
-        </PortalContext>
-        <div ref={setPortal} data-slot="literal-ui-portal" />
-        {portal !== null && (
-          <LiteralToaster
-            container={portal}
-            className="@[44rem]/literal:right-6 @[44rem]/literal:bottom-6 @[44rem]/literal:left-auto @[44rem]/literal:translate-x-0"
-          />
-        )}
-      </LiteralToastProvider>
+              {children ?? (
+                <>
+                  <LiteralUiHeader />
+                  <LiteralUiNavigation />
+                  <LiteralUiPages />
+                </>
+              )}
+            </Tabs.Root>
+          </PortalContext>
+          <div ref={setPortal} data-slot="literal-ui-portal" />
+          {portal !== null && (
+            <LiteralToaster
+              container={portal}
+              className="@[44rem]/literal:right-6 @[44rem]/literal:bottom-6 @[44rem]/literal:left-auto @[44rem]/literal:translate-x-0"
+            />
+          )}
+        </LiteralToastProvider>
+      </LiteralUiContext>
     </div>
   );
 };
@@ -334,3 +319,105 @@ const LiteralUi = ({
 export { LiteralUi };
 
 export type { LiteralUiProps };
+
+export const LiteralUiHeader = ({ className, children, ...props }: ComponentProps<"header">) => (
+  <header
+    {...props}
+    data-slot="literal-ui-header"
+    className={cn("flex items-center gap-4 px-3 py-4 @[44rem]/literal:col-span-2", className)}
+  >
+    {children ?? (
+      <>
+        <span className="-rotate-3 rounded-lg border-2 border-[#432613] bg-[#f8532f] px-3 py-1 font-serif text-3xl leading-none font-black tracking-tight text-[#fff7df] italic shadow-[2px_3px_0_#432613]">
+          literal/ui
+        </span>
+        <span className="rotate-1 text-sm font-bold">A field guide to components</span>
+      </>
+    )}
+  </header>
+);
+
+export const LiteralUiNavigation = ({
+  className,
+  ...props
+}: Omit<ComponentProps<"nav">, "children">) => {
+  const { listRef } = useLiteralUi();
+
+  return (
+    <nav
+      {...props}
+      data-slot="literal-ui-navigation"
+      aria-label="Components"
+      className={cn("@[44rem]/literal:pt-10", className)}
+    >
+      <Tabs.List
+        ref={listRef}
+        className="relative flex gap-2 overflow-x-auto px-2 py-3 [scrollbar-width:none] @[44rem]/literal:flex-col @[44rem]/literal:overflow-visible"
+      >
+        {PUNS.map((item) => (
+          <Tabs.Tab
+            key={item}
+            value={item}
+            data-value={item}
+            style={{ backgroundColor: labels[item][0] }}
+            className="relative flex shrink-0 cursor-pointer items-center gap-2 rounded-lg border-2 border-[#482e22] px-3 py-3 text-left text-sm font-bold text-[#392414] shadow-[0_3px_0_#482e22] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 data-active:-rotate-3 data-active:-translate-y-1 data-active:shadow-[0_5px_0_#482e22] motion-reduce:transition-none @[44rem]/literal:-mr-5 @[44rem]/literal:pl-5 @[44rem]/literal:data-active:-translate-x-4"
+          >
+            <svg
+              aria-hidden
+              viewBox="0 0 24 24"
+              className="size-6 -rotate-6"
+              fill="#fff6d9"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d={labels[item][1]} />
+            </svg>
+            {TITLES[item]}
+          </Tabs.Tab>
+        ))}
+      </Tabs.List>
+    </nav>
+  );
+};
+
+export const LiteralUiPages = ({
+  className,
+  ...props
+}: Omit<ComponentProps<"main">, "children">) => {
+  const { lights, setLights } = useLiteralUi();
+
+  return (
+    <main
+      {...props}
+      data-slot="literal-ui-pages"
+      className={cn(
+        "relative min-w-0 rounded-xl border-2 border-[#533425] bg-[var(--literal-canvas)] shadow-[0_4px_0_#d8c29a,0_6px_0_#533425,0_14px_28px_#52260825] @[44rem]/literal:pl-5",
+        className,
+      )}
+    >
+      <div
+        aria-hidden
+        className="absolute top-9 -left-3 hidden h-[calc(100%-4rem)] flex-col justify-around @[44rem]/literal:flex"
+      >
+        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+          <span
+            key={n}
+            className="h-3 w-8 rounded-full border border-[#432b20] bg-linear-to-b from-gray-400 via-white to-gray-700 shadow-[2px_2px_0_#432b20]"
+          />
+        ))}
+      </div>
+      {PUNS.map((item) => (
+        <Tabs.Panel
+          key={item}
+          value={item}
+          tabIndex={-1}
+          className="mx-auto w-full max-w-[54rem] px-4 pt-6 pb-24 outline-hidden @[44rem]/literal:px-10 @[44rem]/literal:pt-9"
+        >
+          <PunPage pun={item} lights={lights} onLightsChange={setLights} />
+        </Tabs.Panel>
+      ))}
+    </main>
+  );
+};

@@ -1,19 +1,7 @@
 "use client";
 
-import type { CSSProperties } from "react";
-
-import type { ClayTone } from "./phone-frame";
 import type { PipCorner } from "./pip-window";
-import { PipWindow } from "./pip-window";
-
-const backdrop: CSSProperties = {
-  background: [
-    "repeating-linear-gradient(0deg, rgb(255 255 255 / 0.018) 0 1px, transparent 1px 4px)",
-    "radial-gradient(ellipse 60% 45% at 50% 100%, rgb(46 120 116 / 0.35), transparent 75%)",
-    "radial-gradient(ellipse 45% 55% at 50% 40%, rgb(30 78 78 / 0.4), transparent 70%)",
-    "linear-gradient(180deg, #0a1c1d 0%, #07191a 45%, #031011 100%)",
-  ].join(", "),
-};
+import { PipWindow, PipWindowBackdrop, PipWindowPlayer } from "./pip-window";
 
 export const controls = {
   momentum: {
@@ -84,26 +72,10 @@ export const controls = {
     type: "number",
   },
   accent: { default: "#00d492", group: "Surface", label: "Speaking", type: "color" },
-  tone: {
-    default: "teal",
-    group: "Surface",
-    label: "Phone",
-    options: [
-      { label: "Teal", value: "teal" },
-      { label: "Graphite", value: "graphite" },
-      { label: "Slate", value: "slate" },
-      { label: "Moss", value: "moss" },
-      { label: "Plum", value: "plum" },
-      { label: "Espresso", value: "espresso" },
-      { label: "Ochre", value: "ochre" },
-      { label: "Terracotta", value: "terracotta" },
-    ],
-    type: "select",
-  },
-  name: { default: "Nova", group: "Copy", label: "Caller", placeholder: "Name", type: "text" },
-  initials: { default: "NV", group: "Copy", label: "Initials", placeholder: "NV", type: "text" },
+  name: { default: "Mochi", group: "Copy", label: "Caller", placeholder: "Name", type: "text" },
+  initials: { default: "M", group: "Copy", label: "Initials", placeholder: "M", type: "text" },
   hint: {
-    default: "Flick the call window · throw it off an edge to tuck it",
+    default: "Flick to a corner or tuck against an edge",
     group: "Copy",
     label: "Hint",
     placeholder: "Hint text",
@@ -122,7 +94,6 @@ interface PreviewProps {
   momentum: number;
   name: string;
   peek: number;
-  tone: ClayTone;
   tuck: boolean;
   width: number;
 }
@@ -138,27 +109,33 @@ const Preview = ({
   momentum = controls.momentum.default,
   name = controls.name.default,
   peek = controls.peek.default,
-  tone = controls.tone.default,
   tuck = controls.tuck.default,
   width = controls.width.default,
 }: Partial<PreviewProps>) => (
-  <main className="flex h-dvh items-center justify-center overflow-hidden p-5" style={backdrop}>
-    <PipWindow
-      key={defaultCorner}
-      accent={accent}
-      bounce={bounce}
-      defaultCorner={defaultCorner}
-      duration={duration}
-      hint={hint}
-      initials={initials}
-      margin={margin}
-      momentum={momentum}
-      name={name}
-      peek={peek}
-      tone={tone}
-      tuck={tuck}
-      width={width}
-    />
+  <main
+    className="grid h-dvh place-items-center overflow-hidden bg-[#e7e7f4]"
+    style={{ gridTemplateColumns: "100%" }}
+  >
+    <div style={{ zoom: "min(1, tan(atan2(96vw, 560px)), tan(atan2(96dvh, 400px)))" }}>
+      <PipWindow
+        key={defaultCorner}
+        accent={accent}
+        bounce={bounce}
+        defaultCorner={defaultCorner}
+        duration={duration}
+        hint={hint}
+        initials={initials}
+        margin={margin}
+        momentum={momentum}
+        name={name}
+        peek={peek}
+        tuck={tuck}
+        width={width}
+      >
+        <PipWindowBackdrop />
+        <PipWindowPlayer />
+      </PipWindow>
+    </div>
   </main>
 );
 

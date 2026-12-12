@@ -1,7 +1,11 @@
 "use client";
 
-import { AirdropRadar } from "./airdrop-radar";
-import type { ClayTone } from "./phone-frame";
+import {
+  AirdropRadar,
+  AirdropRadarDial,
+  AirdropRadarHeader,
+  AirdropRadarStatus,
+} from "./airdrop-radar";
 
 export const controls = {
   peopleCount: {
@@ -31,7 +35,7 @@ export const controls = {
     step: 0.1,
     type: "number",
   },
-  ringColor: { default: "#38bdf8", group: "Radar", label: "Accent", type: "color" },
+  ringColor: { default: "#75f8e0", group: "Radar", label: "Accent", type: "color" },
   photoCount: {
     default: 3,
     group: "Transfer",
@@ -82,23 +86,7 @@ export const controls = {
     placeholder: "KL",
     type: "text",
   },
-  tone: {
-    default: "slate",
-    group: "Phone",
-    label: "Phone",
-    options: [
-      { label: "Slate", value: "slate" },
-      { label: "Graphite", value: "graphite" },
-      { label: "Espresso", value: "espresso" },
-      { label: "Moss", value: "moss" },
-      { label: "Ochre", value: "ochre" },
-      { label: "Plum", value: "plum" },
-      { label: "Teal", value: "teal" },
-      { label: "Terracotta", value: "terracotta" },
-    ],
-    type: "select",
-  },
-  screenColor: { default: "#08101d", group: "Phone", label: "Screen", type: "color" },
+  screenColor: { default: "#06191e", group: "Radar surface", label: "Screen", type: "color" },
 } as const;
 
 interface PreviewProps {
@@ -115,7 +103,6 @@ interface PreviewProps {
   sentColor: string;
   sentHold: number;
   title: string;
-  tone: ClayTone;
 }
 
 const Preview = ({
@@ -132,25 +119,32 @@ const Preview = ({
   sentColor = controls.sentColor.default,
   sentHold = controls.sentHold.default,
   title = controls.title.default,
-  tone = controls.tone.default,
 }: Partial<PreviewProps>) => (
-  <main className="flex h-dvh items-center justify-center overflow-hidden bg-[repeating-radial-gradient(circle_at_50%_50%,transparent_0_139px,rgb(103_232_249/0.045)_139px_140px),radial-gradient(circle_at_50%_50%,rgb(34_211_238/0.16)_0%,transparent_38%),radial-gradient(ellipse_at_50%_40%,#0f1c38_0%,#081226_55%,#030712_100%)] p-5">
-    <AirdropRadar
-      hint={hint}
-      ownerInitials={ownerInitials}
-      peopleCount={peopleCount}
-      photoCount={photoCount}
-      pulseDuration={pulseDuration}
-      ringColor={ringColor}
-      ringCount={ringCount}
-      screenColor={screenColor}
-      sendDuration={sendDuration}
-      sendingColor={sendingColor}
-      sentColor={sentColor}
-      sentHold={sentHold}
-      title={title}
-      tone={tone}
-    />
+  <main
+    className="grid h-dvh place-items-center overflow-hidden "
+    style={{ backgroundColor: screenColor, gridTemplateColumns: "100%" }}
+  >
+    <div style={{ zoom: "min(1, tan(atan2(96vw, 520px)), tan(atan2(96dvh, 540px)))" }}>
+      <AirdropRadar
+        hint={hint}
+        ownerInitials={ownerInitials}
+        peopleCount={peopleCount}
+        photoCount={photoCount}
+        pulseDuration={pulseDuration}
+        ringColor={ringColor}
+        ringCount={ringCount}
+        screenColor={screenColor}
+        sendDuration={sendDuration}
+        sendingColor={sendingColor}
+        sentColor={sentColor}
+        sentHold={sentHold}
+        title={title}
+      >
+        <AirdropRadarDial />
+        <AirdropRadarHeader />
+        <AirdropRadarStatus />
+      </AirdropRadar>
+    </div>
   </main>
 );
 
