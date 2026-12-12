@@ -67,7 +67,7 @@ const nameFor = async (link: SharedLink, signedIn: boolean) => {
 };
 
 const savedAlready = async (link: SharedLink) => {
-  const references = await client.reference.list().catch(() => []);
+  const references = await client.reference.list();
 
   return references.find(
     (reference) =>
