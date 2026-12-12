@@ -248,7 +248,10 @@ Content is filesystem-driven; the web app never depends on content packages by n
 in `text`, and the page saves it through the same `saveReference` with no files, so the server's link
 import fills in media and author. It saves at once only when the browser opened the page
 (`Sec-Fetch-Site: none`, a share sheet or a Shortcut) or the site linked to it; from another site it
-waits for a tap. Saving drops the query from the address, so a reload can't save twice. Signed out,
+waits for a tap. Signed in, a link already among the account's references (`sameLink`: tracking,
+`www.`/`mobile.`, trailing slash and twitter.com/x.com ignored) opens that reference instead of saving
+again, and a new one opens on its page (`/ui/ref_<id>`); a visitor's request gets the receipt. Saving
+drops the query from the address, so a reload can't save twice. Signed out,
 Sign in carries the share to `/auth/login?next=` (`lib/next-path.ts`: a path on this site only), which
 returns there after the code, and the share saves into the account. With nothing shared it explains the
 iOS Shortcut that stands in for Safari's missing share target.

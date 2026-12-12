@@ -144,3 +144,29 @@ export const shareHref = (link: SharedLink) => {
 
   return `/share?${params.toString()}`;
 };
+
+const comparable = (value: string) => {
+  const url = parseLink(value);
+
+  if (url === null) {
+    return null;
+  }
+
+  const host = url.hostname.replace(/^(?:www|mobile)\./u, "");
+
+  url.hostname = host === "twitter.com" ? "x.com" : host;
+  url.protocol = "https:";
+  url.pathname = url.pathname.replace(/\/+$/u, "");
+
+  return url.href;
+};
+
+/**
+ * Whether two links name the same page, ignoring tracking parameters, `www.` and `mobile.`, a
+ * trailing slash, http against https and twitter.com against x.com.
+ */
+export const sameLink = (a: string, b: string) => {
+  const left = comparable(a);
+
+  return left !== null && left === comparable(b);
+};

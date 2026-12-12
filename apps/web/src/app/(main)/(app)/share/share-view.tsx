@@ -2,14 +2,16 @@
 
 import { useEffect, useEffectEvent, useReducer, useRef } from "react";
 import type { ReactNode } from "react";
+import { referenceSlug } from "@repo/contract/reference/reference-schema";
 import { saveReference } from "@repo/contract/reference/save-reference";
 import { Button } from "@repo/ui/components/button";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import { authClient } from "#/lib/auth-client.ts";
 import { siteConfig } from "#/lib/site-config.ts";
-import { shareHref } from "#/lib/share-target.ts";
+import { sameLink, shareHref } from "#/lib/share-target.ts";
 import type { SharedLink } from "#/lib/share-target.ts";
 import { client } from "#/orpc/react.tsx";
 
@@ -64,7 +66,23 @@ const nameFor = async (link: SharedLink, signedIn: boolean) => {
   return title === "" ? link.name : title.slice(0, 80);
 };
 
+const savedAlready = async (link: SharedLink) => {
+  const references = await client.reference.list().catch(() => []);
+
+  return references.find(
+    (reference) =>
+      reference.links.some((saved) => sameLink(saved, link.url)) ||
+      (reference.source !== null && sameLink(reference.source.url, link.url)),
+  );
+};
+
 const save = async (link: SharedLink, signedIn: boolean) => {
+  const existing = signedIn ? await savedAlready(link) : undefined;
+
+  if (existing !== undefined) {
+    return { id: existing.id, kind: "open" } as const;
+  }
+
   const name = await nameFor(link, signedIn);
 
   const { id, saved } = await saveReference(
@@ -72,16 +90,22 @@ const save = async (link: SharedLink, signedIn: boolean) => {
     { client },
   );
 
+  if (saved.savedTo === "account") {
+    return { id: saved.reference.id, kind: "open" } as const;
+  }
+
   return {
-    art: getRandomReceiptArt(),
-    attachments: 0,
-    filedAt: formatToday(),
-    id,
-    links: 1,
-    name,
-    saved:
-      saved.savedTo === "account" ? { to: "account" } : { issueUrl: saved.issueUrl, to: "github" },
-  } satisfies Filed;
+    filed: {
+      art: getRandomReceiptArt(),
+      attachments: 0,
+      filedAt: formatToday(),
+      id,
+      links: 1,
+      name,
+      saved: { issueUrl: saved.issueUrl, to: "github" },
+    } satisfies Filed,
+    kind: "filed",
+  } as const;
 };
 
 const LinkCard = ({ link }: { link: SharedLink }) => (
@@ -103,6 +127,7 @@ const LinkCard = ({ link }: { link: SharedLink }) => (
 
 const ShareSave = ({ link, saveAtOnce }: { link: SharedLink; saveAtOnce: boolean }) => {
   const reducedMotion = useReducedMotion();
+  const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   const signedIn = session !== null && session !== undefined;
   const [state, dispatch] = useReducer(reduce, { status: "ready" });
@@ -117,7 +142,15 @@ const ShareSave = ({ link, saveAtOnce }: { link: SharedLink; saveAtOnce: boolean
     window.history.replaceState(null, "", "/share");
 
     try {
-      dispatch({ filed: await save(link, signedIn), type: "saved" });
+      const result = await save(link, signedIn);
+
+      if (result.kind === "open") {
+        router.replace(`/ui/${referenceSlug(result.id)}`);
+
+        return;
+      }
+
+      dispatch({ filed: result.filed, type: "saved" });
     } catch (error) {
       dispatch({
         message: error instanceof Error ? error.message : "Couldn't save the link. Try again.",

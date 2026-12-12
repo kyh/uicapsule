@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { shareHref, shareSavesAtOnce, sharedLink } from "./share-target.ts";
+import { sameLink, shareHref, shareSavesAtOnce, sharedLink } from "./share-target.ts";
 
 test("takes the url parameter and the shared title", () => {
   assert.deepEqual(
@@ -77,4 +77,13 @@ test("shares a link again from its /share address", () => {
     sharedLink(Object.fromEntries(new URL(shareHref(link), "http://x").searchParams)),
     link,
   );
+});
+
+test("matches the same page across tracking, hosts and slashes", () => {
+  assert.ok(
+    sameLink("https://x.com/a/status/1", "http://mobile.twitter.com/a/status/1/?s=46&utm_source=x"),
+  );
+  assert.ok(sameLink("https://www.example.com/a#top", "https://example.com/a"));
+  assert.ok(!sameLink("https://example.com/a", "https://example.com/b"));
+  assert.ok(!sameLink("not a link", "not a link"));
 });
