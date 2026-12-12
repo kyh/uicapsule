@@ -6,41 +6,71 @@ import { Search, Sparkles, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "cn";
 
-import type { ClayTone } from "./phone-frame";
-import { PhoneFrame } from "./phone-frame";
-
-interface Item {
-  id: string;
-  name: string;
-  price: string;
-  hue: number;
-  result: string;
-}
-
-const ITEMS: Item[] = [
+const ITEMS = [
   {
-    hue: 38,
-    id: "lamp",
-    name: "Arc lamp",
-    price: "$249",
-    result: "Arne floor lamp · from $219 at 4 stores",
+    id: "pear",
+    name: "Pera",
+    result: "Abate Fetel pear",
+    color: "#b5bf37",
+    outline: "M76 33C58 33 62 65 40 93C-2 160 148 166 122 96C104 63 103 33 76 33",
   },
   {
-    hue: 20,
-    id: "chair",
-    name: "Lounge chair",
-    price: "$1,190",
-    result: "Teak lounge chair · $980–$1,320",
+    id: "cherry",
+    stem: "M40 96Q78 54 80 19Q99 68 100 89",
+    name: "Ciliegia",
+    result: "Moretta cherry",
+    color: "#af1845",
+    outline: "M71 85a31 31 0 1 0 1 1 M122 76a32 32 0 1 0 1 1",
   },
   {
-    hue: 150,
-    id: "vase",
-    name: "Stone vase",
-    price: "$89",
-    result: "Travertine vase · $74 at 9 stores",
+    id: "orange",
+    name: "Arancia",
+    result: "Tarocco blood orange",
+    color: "#ff6719",
+    outline: "M82 37a55 53 0 1 0 1 0",
   },
-  { hue: 260, id: "rug", name: "Wool rug", price: "$430", result: "Berber wool rug · from $389" },
+  {
+    id: "fig",
+    stem: "M97 35L104 17",
+    name: "Fico",
+    result: "Black mission fig",
+    color: "#55365e",
+    outline: "M95 25Q88 51 48 65C-12 91 56 168 110 132Q146 109 113 65Q100 51 102 28Z",
+  },
 ];
+
+type Item = (typeof ITEMS)[number];
+
+const Fruit = ({ item }: { item: Item }) => (
+  <svg viewBox="0 0 160 160" aria-label={item.name} className="size-full">
+    <path fill={item.color} d={item.outline} />
+    {item.id === "fig" && (
+      <path
+        fill="#ff9878"
+        stroke="#fff4bc"
+        strokeWidth="5"
+        d="M95 55C85 79 39 74 50 108C66 143 120 122 103 84Z"
+      />
+    )}
+    <path d={item.stem ?? "M80 46Q80 19 64 14"} stroke="#443626" strokeWidth="5" fill="none" />
+    <path
+      d={
+        item.id === "fig" ? "M103 25Q74 -5 33 30Q67 46 103 25" : "M78 32Q98 -5 139 19Q106 45 78 32"
+      }
+      fill="#137250"
+    />
+    {Array.from({ length: 36 }, (_, n) => n + 1).map((n) => (
+      <circle
+        key={n}
+        cx={35 + ((n * 37) % 92)}
+        cy={75 + ((n * 19) % 56)}
+        r="1.15"
+        fill="#27183b"
+        opacity=".23"
+      />
+    ))}
+  </svg>
+);
 
 interface Point {
   x: number;
@@ -61,7 +91,6 @@ export interface CircleToSearchProps {
   /** Blur radius in px of the lasso's glow. */
   strokeGlow?: number;
   strokeWidth?: number;
-  tone?: ClayTone;
   title?: string;
   subtitle?: string;
   hint?: string;
@@ -73,8 +102,6 @@ const alpha = (color: string, amount: number) =>
   `color-mix(in srgb, ${color} ${amount}%, transparent)`;
 
 const DEFAULT_STROKE = ["#a5b4fc", "#f0abfc", "#67e8f9"] as const;
-
-const swatch = (hue: number) => `linear-gradient(135deg, hsl(${hue} 35% 45%), hsl(${hue} 45% 22%))`;
 
 interface ScrimProps {
   dim: number;
@@ -96,7 +123,7 @@ const SearchScrim = ({ dim, glow, pulseDuration }: ScrimProps) => {
       <motion.div
         key={pulseDuration}
         aria-hidden
-        className="absolute inset-0 rounded-[50px]"
+        className="absolute inset-0 rounded-[22px]"
         style={{
           boxShadow: `inset 0 0 0 2px ${alpha(glow, 70)}, inset 0 0 28px ${alpha(glow, 45)}`,
         }}
@@ -164,10 +191,12 @@ const ResultSheet = ({ accent, bounce, item, light, onDone }: ResultSheetProps) 
       <Sparkles className="size-3.5" /> Circle to Search
     </div>
     <div className="mt-2.5 flex items-center gap-3">
-      <div className="size-12 shrink-0 rounded-xl" style={{ background: swatch(item.hue) }} />
+      <div className="size-12 shrink-0 rounded-xl">
+        <Fruit item={item} />
+      </div>
       <div className="min-w-0 flex-1">
         <p className="text-[13px] font-semibold text-white">{item.result}</p>
-        <p className="mt-0.5 text-[11px] text-white/40">Visual match · {item.name}</p>
+        <p className="mt-0.5 text-[11px] text-white/40">{item.name} · Italian</p>
       </div>
     </div>
     <button
@@ -199,12 +228,12 @@ const SearchToggle = ({ accent, active, light, onToggle }: SearchToggleProps) =>
     whileTap={{ scale: 0.9 }}
     className={cn(
       "flex items-center gap-2 rounded-full px-4 py-2 text-[12px] font-medium backdrop-blur-md transition-colors",
-      active ? "" : "bg-white/10 text-white/70 ring-1 ring-white/15",
+      active ? "" : "bg-[#184396] text-white",
     )}
     style={
       active
         ? {
-            backgroundColor: alpha(accent, 20),
+            backgroundColor: "#152044",
             boxShadow: `inset 0 0 0 1px ${alpha(light, 40)}`,
             color: tint(accent, 40),
           }
@@ -262,10 +291,9 @@ export const CircleToSearch = ({
   strokeColors = DEFAULT_STROKE,
   strokeGlow = 10,
   strokeWidth = 5,
-  tone = "plum",
-  title = "Autumn lookbook",
-  subtitle = "Editorial · 12 pieces",
-  hint = "Circle anything",
+  title = "Frutta",
+  subtitle = "Mercato di Bologna",
+  hint = "Circle a fruit",
   className,
   ...props
 }: CircleToSearchProps & Omit<ComponentProps<"div">, keyof CircleToSearchProps>) => {
@@ -330,23 +358,27 @@ export const CircleToSearch = ({
   };
 
   const reset = () => {
+    drawingRef.current = false;
     pointsRef.current = [];
     dispatch({ type: "reset" });
   };
 
   return (
-    <PhoneFrame
-      tone={tone}
-      screenClassName="bg-[#130f19]"
+    <div
       data-slot="circle-to-search"
-      className={className}
+      className={cn(
+        "relative overflow-hidden w-[450px] h-[550px] bg-[#f1eadb] rounded-[22px] shadow-2xl",
+        className,
+      )}
       {...props}
     >
       <div ref={stageRef} className="absolute inset-0">
-        <div className="px-5 pt-[60px]">
-          <p className="min-h-[30px] text-[20px] font-bold text-white">{title}</p>
-          <p className="min-h-[18px] text-[12px] text-white/40">{subtitle}</p>
-          <div className="mt-4 grid grid-cols-2 gap-3">
+        <div className="text-center text-[#184396]">
+          <h2 className="mt-3 font-serif text-[76px] leading-none font-black tracking-[-.08em] italic">
+            {title}
+          </h2>
+          <p className="text-sm font-medium">{subtitle}</p>
+          <div className="mx-auto grid w-[360px] grid-cols-2 gap-2">
             {ITEMS.map((item) => (
               <div
                 key={item.id}
@@ -357,27 +389,14 @@ export const CircleToSearch = ({
                     cardRefs.current.delete(item.id);
                   }
                 }}
-                className="overflow-hidden rounded-2xl ring-1 ring-white/[0.07] transition-shadow"
-                style={
-                  match?.id === item.id
-                    ? { boxShadow: `0 0 0 3px ${light}, 0 8px 40px ${alpha(accent, 35)}` }
-                    : undefined
-                }
+                className="h-[166px] rounded-full"
+                style={{ background: match?.id === item.id ? light : undefined }}
               >
-                <div className="h-[148px]" style={{ background: swatch(item.hue) }} />
-                <div className="bg-white/[0.04] px-3 py-2">
-                  <p className="text-[12px] font-semibold text-white">{item.name}</p>
-                  <p className="text-[11px] text-white/40">{item.price}</p>
-                </div>
+                <Fruit item={item} />
               </div>
             ))}
           </div>
-          <p className="mt-5 text-[12px] leading-relaxed text-white/45">
-            Warm woods, washed stone and low light — the pieces we keep reaching for once the
-            evenings draw in.
-          </p>
         </div>
-
         <AnimatePresence>
           {searchMode && (
             <SearchScrim key="mode" dim={dim} glow={light} pulseDuration={pulseDuration} />
@@ -414,7 +433,7 @@ export const CircleToSearch = ({
               }
             }}
             onPointerUp={finishDraw}
-            onPointerCancel={finishDraw}
+            onPointerCancel={reset}
           >
             <Lasso colors={strokeColors} glow={strokeGlow} points={points} width={strokeWidth} />
           </div>
@@ -450,13 +469,13 @@ export const CircleToSearch = ({
 
         {searchMode && !match && (
           <p
-            className="pointer-events-none absolute inset-x-0 bottom-[84px] z-20 text-center text-[12px] font-medium"
+            className="pointer-events-none absolute inset-x-0 bottom-[72px] mx-auto w-fit rounded-full bg-[#152044] px-3 py-1 z-20 text-center text-[12px] font-medium"
             style={{ color: alpha(tint(accent, 40), 90) }}
           >
             {hint}
           </p>
         )}
       </div>
-    </PhoneFrame>
+    </div>
   );
 };

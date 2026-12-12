@@ -6,9 +6,6 @@ import { Check, Wifi } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "cn";
 
-import { PhoneFrame } from "./phone-frame";
-import type { ClayTone } from "./phone-frame";
-
 interface Person {
   id: string;
   name: string;
@@ -24,32 +21,32 @@ const PEOPLE: Person[] = [
     id: "riley",
     initials: "RC",
     name: "Riley",
-    x: -72,
-    y: -372,
+    x: -110,
+    y: -108,
   },
   {
     gradient: "from-[#f0a58f] to-[#c76b52]",
     id: "nova",
     initials: "NV",
     name: "Nova",
-    x: 100,
-    y: -290,
+    x: 136,
+    y: -71,
   },
   {
     gradient: "from-[#a78bfa] to-[#7c3aed]",
     id: "mia",
     initials: "MT",
     name: "Mia",
-    x: 108,
-    y: -118,
+    x: 100,
+    y: 119,
   },
   {
     gradient: "from-[#34d399] to-[#059669]",
     id: "sam",
     initials: "SO",
     name: "Sam",
-    x: -96,
-    y: -186,
+    x: -137,
+    y: 79,
   },
 ];
 
@@ -88,7 +85,6 @@ interface AirdropRadarProps {
   ownerInitials?: string;
   title?: string;
   hint?: string;
-  tone?: ClayTone;
   screenColor?: string;
 }
 
@@ -96,7 +92,7 @@ export const AirdropRadar = ({
   peopleCount = PEOPLE.length,
   ringCount = 3,
   pulseDuration = 3.6,
-  ringColor = "#38bdf8",
+  ringColor = "#75f8e0",
   sendDuration = 1.9,
   sentHold = 2.2,
   sendingColor = "#0a84ff",
@@ -105,8 +101,7 @@ export const AirdropRadar = ({
   ownerInitials = "KL",
   title = "AirDrop",
   hint = "Tap someone to send",
-  tone = "slate",
-  screenColor = "#08101d",
+  screenColor = "#06191e",
   className,
   ...props
 }: AirdropRadarProps & Omit<ComponentProps<"div">, keyof AirdropRadarProps>) => {
@@ -145,15 +140,30 @@ export const AirdropRadar = ({
   );
 
   return (
-    <PhoneFrame
-      tone={tone}
-      screenClassName="bg-[#08101d]"
+    <div
       data-slot="airdrop-radar"
-      className={className}
+      className={cn("relative overflow-hidden w-[520px] h-[540px] text-white", className)}
       {...props}
     >
-      <div aria-hidden className="absolute inset-0" style={{ backgroundColor: screenColor }} />
-      <div className="absolute bottom-28 left-1/2 -translate-x-1/2">
+      <div
+        aria-hidden
+        className="absolute inset-0"
+        style={{ backgroundColor: screenColor, color: ringColor }}
+      >
+        <svg viewBox="-260 -270 520 540" className="size-full">
+          <g fill="none" stroke="currentColor" strokeOpacity=".24">
+            {[68, 113, 158, 203, 228].map((r) => (
+              <circle
+                key={r}
+                r={r}
+                strokeDasharray={r === 228 ? "1 5" : undefined}
+                strokeWidth={r === 228 ? 9 : 0.75}
+              />
+            ))}
+          </g>
+        </svg>
+      </div>
+      <div className="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2">
         {rings.map((ring) => (
           <motion.span
             key={`${ring}-${rings.length}-${pulseDuration}`}
@@ -169,7 +179,7 @@ export const AirdropRadar = ({
             animate={
               reduceMotion === true
                 ? { opacity: 0.4 - ring * ringSpread * 0.2, scale: 2.4 + ring * ringSpread * 4.8 }
-                : { opacity: [0.55, 0], scale: [1, 9] }
+                : { opacity: [0.55, 0], scale: [1, 6] }
             }
             transition={
               reduceMotion === true
@@ -254,7 +264,40 @@ export const AirdropRadar = ({
                         <Check className="size-6 text-white" strokeWidth={3} />
                       </motion.span>
                     ) : (
-                      person.initials
+                      <svg
+                        viewBox="0 0 52 52"
+                        aria-label={person.initials}
+                        className="size-full overflow-hidden rounded-full"
+                      >
+                        <circle cx="26" cy="54" r="21" fill="#faf6cf" />
+                        <rect
+                          x="12"
+                          y="10"
+                          width="28"
+                          height="32"
+                          rx="14"
+                          fill={["#ffdbbb", "#9c5943", "#edb697", "#df9662"][index]}
+                        />
+                        <path
+                          fill="#362738"
+                          d={
+                            [
+                              "M10 29Q4 1 29 5Q47 4 41 27L32 14Q26 23 12 20Z",
+                              "M11 29Q-1 14 12 10Q24 -4 35 6Q52 14 40 29L35 18Q25 24 15 17Z",
+                              "M6 42V22Q5 4 26 4Q48 5 46 42H37V20L25 14L15 23V42Z",
+                              "M12 22Q7 3 27 6Q45 7 40 25L36 17H16Z",
+                            ][index]
+                          }
+                        />
+                        <circle cx="21" cy="26" r="1.7" />
+                        <circle cx="32" cy="26" r="1.7" />
+                        <path
+                          d="M22 33Q26 37 31 32"
+                          fill="none"
+                          stroke="#351725"
+                          strokeWidth="1.8"
+                        />
+                      </svg>
                     )}
                   </span>
                 </span>
@@ -266,29 +309,25 @@ export const AirdropRadar = ({
           );
         })}
         <div className="relative grid size-20 place-items-center rounded-full bg-white/[0.06] ring-1 ring-white/15 backdrop-blur-xl">
-          <div className="grid size-14 place-items-center rounded-full bg-gradient-to-b from-[#8b93a3] to-[#5b6472] text-[16px] font-semibold text-white">
+          <div
+            className="grid size-14 place-items-center rounded-full border border-current font-mono text-[16px] font-semibold"
+            style={{ color: ringColor }}
+            aria-label="Sender"
+          >
             {ownerInitials.slice(0, 3)}
           </div>
         </div>
       </div>
-      <div className="absolute inset-x-0 top-0 flex items-center justify-between px-6 pt-[58px]">
-        <div>
-          <p className="text-[20px] font-bold text-white">{title}</p>
-          <p className="mt-0.5 text-[12px] text-white/45">
-            {send ? statusFor(send.phase, photoCount) : nearbyLabel(people.length)}
-          </p>
-        </div>
-        <span
-          className="grid size-9 place-items-center rounded-full bg-white/[0.08]"
-          style={{ color: ringColor }}
-        >
-          <Wifi className="size-4" />
-        </span>
+      <div className="absolute inset-x-0 top-0 flex justify-center items-center gap-2 text-sm font-medium">
+        <Wifi size={17} style={{ color: ringColor }} />
+        {title}
       </div>
-
-      <p className="pointer-events-none absolute inset-x-0 bottom-8 text-center text-[11px] text-white/30">
-        {hint}
+      <p
+        aria-live="polite"
+        className="absolute inset-x-0 bottom-0 text-center text-sm text-white/80"
+      >
+        {send ? statusFor(send.phase, photoCount) : hint || nearbyLabel(people.length)}
       </p>
-    </PhoneFrame>
+    </div>
   );
 };

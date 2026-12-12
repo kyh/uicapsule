@@ -3,13 +3,10 @@
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ComponentProps } from "react";
-import { ChevronLeft, Copy, Languages, Pin, Reply, Trash2, Video } from "lucide-react";
+import { Copy, Pin, Reply, Trash2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { cn } from "cn";
-
-import { PhoneFrame } from "./phone-frame";
-import type { ClayTone } from "./phone-frame";
 
 interface Message {
   id: string;
@@ -18,14 +15,11 @@ interface Message {
 }
 
 const MESSAGES: Message[] = [
-  { id: "m0a", sent: false, text: "Morning! Coffee later?" },
-  { id: "m0b", sent: true, text: "Always ☕️ 10 at the usual spot" },
-  { id: "m0c", sent: false, text: "Perfect. Also —" },
-  { id: "m1", sent: false, text: "Did you see the new capsule drop?" },
-  { id: "m2", sent: true, text: "The context menu one? Just tried it" },
-  { id: "m3", sent: false, text: "Hold any bubble — the whole thread melts away behind it" },
-  { id: "m4", sent: true, text: "That lift-then-blur timing is so satisfying" },
-  { id: "m5", sent: false, text: "Try holding this one 👀" },
+  { id: "a", sent: false, text: "I got the scans back!" },
+  { id: "b", sent: true, text: "Even the ones from the booth?" },
+  { id: "c", sent: false, text: "film" },
+  { id: "d", sent: true, text: "Ha, the last one" },
+  { id: "e", sent: false, text: "I’m framing it." },
 ];
 
 interface ActiveBubble {
@@ -43,7 +37,6 @@ interface MenuAction {
 const MENU_ACTIONS: MenuAction[] = [
   { icon: Reply, id: "reply", label: "Reply" },
   { icon: Copy, id: "copy", label: "Copy" },
-  { icon: Languages, id: "translate", label: "Translate" },
   { icon: Pin, id: "pin", label: "Pin" },
   { destructive: true, icon: Trash2, id: "delete", label: "Delete" },
 ];
@@ -63,7 +56,6 @@ export interface ContextMenuPeekProps {
   menuDuration?: number;
   sentColor?: string;
   receivedColor?: string;
-  tone?: ClayTone;
   contactName?: string;
   /** Hint shown while nothing is held; empty hides it. */
   hint?: string;
@@ -156,7 +148,7 @@ const MessageMenu = ({
                   style={{
                     transformOrigin: `${menuAbove ? "bottom" : "top"} ${sent ? "right" : "left"}`,
                   }}
-                  className="w-56 overflow-hidden rounded-2xl bg-[#1c1c20]/95 shadow-2xl shadow-black/60 ring-1 ring-white/10 outline-none backdrop-blur-xl"
+                  className="w-56 overflow-hidden rounded-2xl bg-white/95 shadow-[0_8px_36px_#1c163126] ring-1 ring-black/5 outline-none backdrop-blur-xl"
                 />
               }
             >
@@ -166,10 +158,10 @@ const MessageMenu = ({
                   data-slot="context-menu-peek-item"
                   onClick={onDismiss}
                   className={cn(
-                    "flex w-full items-center justify-between px-4 py-2.5 text-[14px] outline-none transition-colors hover:bg-white/5 data-highlighted:bg-white/5",
-                    action.destructive === true ? "text-red-400" : "text-white",
-                    index > 0 ? "border-t border-white/[0.07]" : "",
-                    action.destructive === true ? "border-t-[6px] border-black/40" : "",
+                    "flex w-full items-center justify-between px-4 py-2.5 text-[14px] outline-none transition-colors hover:bg-black/5 data-highlighted:bg-black/5",
+                    action.destructive === true ? "text-red-600" : "text-[#27232b]",
+                    index > 0 ? "border-t border-black/10" : "",
+                    action.destructive === true ? "border-t-[6px] border-black/5" : "",
                   )}
                 >
                   {action.label}
@@ -191,11 +183,10 @@ export const ContextMenuPeek = ({
   lift = 1.04,
   menuBounce = 0.3,
   menuDuration = 0.42,
-  sentColor = "#0a84ff",
-  receivedColor = "#26262a",
-  tone = "graphite",
-  contactName = "Kai Lambert",
-  hint = "Hold a bubble",
+  sentColor = "#4759d8",
+  receivedColor = "#e9e8e4",
+  contactName = "Mika",
+  hint = "Hold a message for options",
   className,
   ...props
 }: ContextMenuPeekProps & Omit<ComponentProps<"div">, keyof ContextMenuPeekProps>) => {
@@ -255,28 +246,20 @@ export const ContextMenuPeek = ({
 
   return (
     <MotionConfig reducedMotion="user">
-      <PhoneFrame
-        tone={tone}
-        screenClassName="bg-[#000000]"
+      <div
         data-slot="context-menu-peek"
-        className={className}
+        className={cn("relative h-[540px] w-[420px]", className)}
         {...props}
       >
-        <div className="relative z-10 flex items-center gap-3 border-b border-white/10 bg-[#0d0d0f]/90 px-4 pt-[54px] pb-3">
-          <ChevronLeft className="size-5 text-sky-400" />
-          <div className="grid size-9 place-items-center rounded-full bg-gradient-to-b from-[#8b93a3] to-[#5b6472] text-[13px] font-semibold text-white">
+        <div className="flex items-center gap-2 px-4 pt-20 text-sm font-medium text-[#605e67]">
+          <span className="grid size-9 place-items-center rounded-full bg-[#ffce80] text-[#602b00]">
             {initialsOf(contactName)}
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[14px] font-semibold text-white">{contactName}</p>
-            <p className="text-[11px] text-white/40">iMessage</p>
-          </div>
-          <Video className="size-5 text-sky-400" />
+          </span>
+          {contactName}
         </div>
-
         <div
           ref={threadRef}
-          className="absolute inset-x-0 top-[112px] bottom-[82px] flex flex-col justify-end gap-1.5 px-4 pb-3"
+          className="absolute inset-x-0 top-[76px] bottom-[64px] flex flex-col justify-end gap-2 px-4 pb-3"
         >
           {MESSAGES.map((message) => {
             const isActive = active?.id === message.id;
@@ -293,7 +276,27 @@ export const ContextMenuPeek = ({
                     registerWrap(message.id, node);
                   }}
                 >
-                  <motion.div
+                  <motion.button
+                    type="button"
+                    aria-haspopup="menu"
+                    aria-expanded={isActive}
+                    onClick={(event) => {
+                      if (event.detail === 0) {
+                        setActive({
+                          id: message.id,
+                          menuAbove: message.id === "e" || message.id === "d",
+                        });
+                      }
+                    }}
+                    onPointerCancel={cancelPress}
+                    onContextMenu={(event) => {
+                      event.preventDefault();
+                      cancelPress();
+                      setActive({
+                        id: message.id,
+                        menuAbove: message.id === "e" || message.id === "d",
+                      });
+                    }}
                     onPointerDown={(event) => {
                       startPress(message.id, event.currentTarget);
                     }}
@@ -307,12 +310,40 @@ export const ContextMenuPeek = ({
                         : { backgroundColor: receivedColor, color: receivedInk }
                     }
                     className={cn(
-                      "max-w-[220px] cursor-pointer rounded-[18px] px-3.5 py-2 text-[14px] leading-snug",
+                      "max-w-[292px] cursor-pointer rounded-[21px] text-left text-[16px] leading-snug select-none",
+                      message.sent ? "rounded-br-md" : "rounded-bl-md",
+                      message.id === "c" ? "p-1" : "px-4 py-2.5",
                       isActive ? "shadow-2xl shadow-black/60" : "",
                     )}
                   >
-                    {message.text}
-                  </motion.div>
+                    {message.id === "c" ? (
+                      <span
+                        aria-label="Photo booth strip"
+                        className="flex -rotate-3 gap-1 rounded-xl bg-[#232127] p-1.5"
+                      >
+                        {["#ffb6b6", "#c4b5ff", "#ffd482"].map((bg, n) => (
+                          <svg
+                            aria-hidden
+                            key={bg}
+                            viewBox="0 0 80 96"
+                            className="w-20 rounded-md"
+                            style={{ background: bg }}
+                          >
+                            <g transform={`rotate(${n * 18 - 20} 40 50)`}>
+                              <ellipse cx="40" cy="88" rx="26" ry="49" fill="#fff8df" />
+                              <path fill="#fff8df" d="M14 55L14 20L42 42L67 21L66 58Z" />
+                              <circle cx="30" cy="56" r="3" />
+                              <circle cx="51" cy="56" r="3" />
+                              <ellipse cx="40" cy="63" rx="5" ry={3 + n * 3} fill="#6c3636" />
+                              {n === 2 && <path stroke="#252327" strokeWidth="10" d="M20 55H60" />}
+                            </g>
+                          </svg>
+                        ))}
+                      </span>
+                    ) : (
+                      message.text
+                    )}
+                  </motion.button>
 
                   <MessageMenu
                     anchor={wraps[message.id] ?? null}
@@ -339,17 +370,11 @@ export const ContextMenuPeek = ({
               transition={{ duration: 0.3, ease: "easeOut" }}
               onClick={dismiss}
               onPointerDown={cancelPress}
-              style={{ backgroundColor: `rgb(0 0 0 / ${dim})` }}
-              className="absolute inset-0 z-30"
+              style={{ backgroundColor: `rgb(226 225 221 / ${dim})` }}
+              className="absolute -inset-20 z-30 [mask-image:radial-gradient(ellipse,black_50%,transparent_72%)]"
             />
           )}
         </AnimatePresence>
-
-        <div className="absolute inset-x-0 bottom-0 z-10 flex items-center gap-2 border-t border-white/10 bg-[#0d0d0f]/90 px-4 pt-2.5 pb-9">
-          <div className="h-9 flex-1 rounded-full bg-[#1c1c20] px-4 text-[13px] leading-9 text-white/35">
-            iMessage
-          </div>
-        </div>
 
         <AnimatePresence>
           {!active && hint !== "" && (
@@ -358,13 +383,13 @@ export const ContextMenuPeek = ({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1, transition: { delay: 1 } }}
               exit={{ opacity: 0 }}
-              className="pointer-events-none absolute inset-x-0 top-[124px] z-10 text-center text-[11px] text-white/30"
+              className="pointer-events-none absolute inset-x-0 bottom-8 z-10 text-center text-[11px] text-[#676560]"
             >
               {hint}
             </motion.p>
           )}
         </AnimatePresence>
-      </PhoneFrame>
+      </div>
     </MotionConfig>
   );
 };

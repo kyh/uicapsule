@@ -1,7 +1,6 @@
 "use client";
 
 import { CircleToSearch } from "./circle-to-search";
-import type { ClayTone } from "./phone-frame";
 
 export const controls = {
   strokeStart: { default: "#a5b4fc", group: "Stroke", label: "Stroke start", type: "color" },
@@ -35,22 +34,6 @@ export const controls = {
     step: 0.05,
     type: "number",
   },
-  tone: {
-    default: "plum",
-    group: "Surface",
-    label: "Shell",
-    options: [
-      { label: "Espresso", value: "espresso" },
-      { label: "Graphite", value: "graphite" },
-      { label: "Moss", value: "moss" },
-      { label: "Ochre", value: "ochre" },
-      { label: "Plum", value: "plum" },
-      { label: "Slate", value: "slate" },
-      { label: "Teal", value: "teal" },
-      { label: "Terracotta", value: "terracotta" },
-    ],
-    type: "select",
-  },
   pulseDuration: {
     default: 2,
     group: "Motion",
@@ -70,21 +53,21 @@ export const controls = {
     type: "number",
   },
   title: {
-    default: "Autumn lookbook",
+    default: "Frutta",
     group: "Copy",
     label: "Title",
     placeholder: "Page title",
     type: "text",
   },
   subtitle: {
-    default: "Editorial · 12 pieces",
+    default: "Mercato di Bologna",
     group: "Copy",
     label: "Subtitle",
     placeholder: "Page subtitle",
     type: "text",
   },
   hint: {
-    default: "Circle anything",
+    default: "Circle a fruit",
     group: "Copy",
     label: "Hint",
     placeholder: "Search prompt",
@@ -105,7 +88,6 @@ interface PreviewProps {
   strokeWidth: number;
   subtitle: string;
   title: string;
-  tone: ClayTone;
 }
 
 const Preview = ({
@@ -121,22 +103,25 @@ const Preview = ({
   strokeWidth = controls.strokeWidth.default,
   subtitle = controls.subtitle.default,
   title = controls.title.default,
-  tone = controls.tone.default,
 }: Partial<PreviewProps>) => (
-  <main className="flex h-dvh items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_120%_60%_at_50%_105%,#6b2458_0%,rgb(107_36_88/0)_65%),radial-gradient(ellipse_80%_50%_at_20%_0%,rgb(76_42_130/0.45)_0%,transparent_70%),linear-gradient(180deg,#120b1f_0%,#1f1230_50%,#2c1232_100%)] p-5">
-    <CircleToSearch
-      accent={accent}
-      dim={dim}
-      hint={hint}
-      pulseDuration={pulseDuration}
-      sheetBounce={sheetBounce}
-      strokeColors={[strokeStart, strokeMid, strokeEnd]}
-      strokeGlow={strokeGlow}
-      strokeWidth={strokeWidth}
-      subtitle={subtitle}
-      title={title}
-      tone={tone}
-    />
+  <main
+    className="grid h-dvh place-items-center overflow-hidden bg-[#172539]"
+    style={{ gridTemplateColumns: "100%" }}
+  >
+    <div style={{ zoom: "min(1, tan(atan2(96vw, 450px)), tan(atan2(96dvh, 550px)))" }}>
+      <CircleToSearch
+        accent={accent}
+        dim={dim}
+        hint={hint}
+        pulseDuration={pulseDuration}
+        sheetBounce={sheetBounce}
+        strokeColors={[strokeStart, strokeMid, strokeEnd]}
+        strokeGlow={strokeGlow}
+        strokeWidth={strokeWidth}
+        subtitle={subtitle}
+        title={title}
+      />
+    </div>
   </main>
 );
 

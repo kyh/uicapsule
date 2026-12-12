@@ -8,7 +8,7 @@ import { cn } from "cn";
 
 const noop = () => null;
 
-const TRACK_WIDTH = 572;
+const TRACK_WIDTH = 672;
 const INSTANT: Transition = { duration: 0 };
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
@@ -102,36 +102,53 @@ const Frame: FC<{ t: number }> = ({ t }) => {
         background: `linear-gradient(to bottom, ${sky.top} 0%, ${sky.horizon} 78%, ${sky.horizon} 100%)`,
       }}
     >
-      <div
-        className="absolute rounded-full"
-        style={{
-          aspectRatio: "1",
-          background: orb.day
-            ? "radial-gradient(circle, #fff7db 30%, #ffd76a 60%, transparent 72%)"
-            : "radial-gradient(circle, #e8edf5 38%, #b9c4d8 55%, transparent 66%)",
-          left: `${String(orb.x)}%`,
-          opacity: orb.day ? 1 : 0.9,
-          top: `${String(orb.y)}%`,
-          transform: "translate(-50%, -50%)",
-          width: "14%",
-        }}
-      />
-      <div
-        className="absolute inset-x-0 bottom-0 h-[46%]"
-        style={{
-          background: mixHex("#0a0f1e", "#31543c", sky.light),
-          clipPath:
-            "polygon(0 58%, 16% 30%, 34% 52%, 52% 18%, 70% 46%, 86% 28%, 100% 50%, 100% 100%, 0 100%)",
-        }}
-      />
-      <div
-        className="absolute inset-x-0 bottom-0 h-[30%]"
-        style={{
-          background: mixHex("#060a14", "#1d3527", sky.light),
-          clipPath:
-            "polygon(0 40%, 22% 68%, 40% 34%, 62% 66%, 80% 40%, 100% 62%, 100% 100%, 0 100%)",
-        }}
-      />
+      <svg className="size-full" viewBox="0 0 720 330" preserveAspectRatio="none" aria-hidden>
+        <circle cx={orb.x * 7.2} cy={orb.y * 3} r={orb.day ? 32 : 18} fill="#fff8e3" />
+        <g fill="white" opacity={1 - sky.light}>
+          {Array.from({ length: 55 }, (_, n) => n + 1).map((n) => (
+            <circle key={n} cx={(n * 113) % 720} cy={(n * n * 17) % 180} r="1" />
+          ))}
+        </g>
+        <path
+          fill={mixHex("#101630", "#7898ac", sky.light)}
+          d="M0 166L98 149L114 157L143 146L222 186L258 177L351 203L470 185L612 142L721 165V225H0Z"
+        />
+        <path
+          fill={mixHex("#080e21", "#395866", sky.light)}
+          d="M0 127L53 156L95 162L174 208L264 220L475 210L583 192L667 152L720 143V226H0Z"
+        />
+        <path fill={mixHex("#101539", "#2f849f", sky.light)} d="M0 216H720V330H0Z" />
+        <g fill={sky.horizon} opacity=".75">
+          {Array.from({ length: 26 }, (_, n) => n + 1).map((n) => (
+            <rect
+              key={n}
+              x={orb.x * 7.2 + Math.sin(n * 3 + t * 88) * 29 - n}
+              y={216 + n * 4}
+              width={17 + n}
+              height="2"
+            />
+          ))}
+        </g>
+        <g transform={`translate(${t * 900 - 90} ${255 + Math.sin(t * 48) * 2})`}>
+          <path fill="#161929" d="M-64 0H77L56 17H-53Z" />
+          <path fill="#e45b35" d="M-56 13H61L56 17H-53Z" />
+          <path fill="#f4dbc0" d="M-51 0V-26H8V-14H48V0Z" />
+          <path fill="#293342" d="M-42 -21H2V-14H-42ZM-47 -26V-47H-33V-26ZM27 -14V-62H30V-14Z" />
+          <path d="M-40 -38H-79M-47 -44H-98" stroke="white" strokeWidth="3" opacity=".4" />
+          <path
+            d="M-4 21H-132M-51 26H-185M-92 31H-211"
+            stroke="#fff"
+            strokeWidth="2"
+            opacity=".65"
+          />
+          <path d="M-38 -8H38" stroke="#fbbd5b" strokeWidth="5" strokeDasharray="6 5" />
+        </g>
+        <path fill="#080f19" d="M0 207L73 225L129 288L224 330H0ZM720 260L541 333H720Z" />
+        <path fill="#eee9d8" d="M30 220L37 131H54L62 224Z" />
+        <path fill="#b74737" d="M33 182H59L61 203H31ZM29 128L46 115L62 128ZM35 144H56V159H35Z" />
+        <path stroke="#1e2429" strokeWidth="5" d="M29 142H62M37 142V128M54 142V128" />
+        <path opacity={1 - sky.light} fill="#ffe8a3" d="M44 132L492 87V178Z" />
+      </svg>
     </div>
   );
 };
@@ -222,7 +239,7 @@ export interface SeekFilmstripProps {
 }
 
 export const SeekFilmstrip = ({
-  title = "One Day — timelapse",
+  title = "The crossing",
   loopSeconds = 48,
   frameCount = 12,
   previewWidth = 176,
@@ -230,7 +247,7 @@ export const SeekFilmstrip = ({
   autoplay = true,
   scrubDim = 0.3,
   accent = "#ffffff",
-  panelColor = "#0a1122",
+  panelColor = "#191c22",
   stiffness = 420,
   damping = 32,
   className,
@@ -302,15 +319,12 @@ export const SeekFilmstrip = ({
     <MotionConfig reducedMotion="user">
       <div
         data-slot="seek-filmstrip"
-        className={cn(
-          "w-[620px] overflow-hidden rounded-3xl shadow-2xl shadow-black/60 ring-1 ring-white/10 select-none",
-          className,
-        )}
+        className={cn("w-[720px] overflow-hidden rounded-lg select-none", className)}
         style={{ backgroundColor: panelColor, ...style }}
         {...props}
       >
-        <div className="relative h-[300px]">
-          <Frame t={playedT} />
+        <div className="relative h-[330px]">
+          <Frame t={headT} />
           <motion.div
             aria-hidden
             animate={{ opacity: scrubbing ? scrubDim : 0 }}
@@ -391,7 +405,7 @@ export const SeekFilmstrip = ({
             >
               {playing ? "Pause" : "Play"}
             </button>
-            <span className="text-[12px] text-white/35 tabular-nums">24:00</span>
+            <span className="text-[12px] text-white/75 tabular-nums">24:00</span>
           </div>
         </div>
       </div>

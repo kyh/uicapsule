@@ -939,40 +939,36 @@ const PunPage = (props: PunPageProps) => {
           </nav>
           <NameTag>{`Base UI ${DOCS[pun].base}`}</NameTag>
         </div>
-        <h1
-          className={cn(MONO, "text-[clamp(1.6rem,4.5cqw,2.25rem)] font-semibold tracking-tight")}
-        >
-          <span aria-hidden className="text-[var(--literal-muted)]">
-            {"<"}
-          </span>
+        <h1 className="w-fit -rotate-2 font-serif text-[clamp(3rem,7cqw,5rem)] leading-none font-black tracking-[-.06em] italic underline decoration-[#ff7954] decoration-wavy decoration-3 underline-offset-4">
           {TITLES[pun]}
-          <span aria-hidden className="text-[var(--literal-muted)]">
-            {" />"}
-          </span>
         </h1>
-        <p className="max-w-[46ch] text-[15px] leading-relaxed text-[var(--literal-muted)]">
+        <p className="mt-4 max-w-[54ch] text-[16px] leading-relaxed text-[var(--literal-muted)]">
           {DOCS[pun].lede}
         </p>
       </header>
       <section
         aria-label="Example"
-        className="@container flex min-h-[clamp(17rem,40cqw,21rem)] items-center justify-center rounded-2xl border border-[var(--literal-line)] bg-[var(--literal-canvas)] bg-[radial-gradient(var(--literal-dot)_1px,transparent_1px)] [background-size:16px_16px] px-4 py-8 @md:px-8"
+        className="@container relative flex min-h-[18rem] items-center justify-center rounded-sm border border-[var(--literal-line)] bg-[var(--literal-surface)] bg-[linear-gradient(#5b91bf22_1px,transparent_1px),linear-gradient(90deg,#5b91bf22_1px,transparent_1px)] [background-size:20px_20px] px-4 py-8 shadow-[1px_3px_5px_#44291124] before:absolute before:-top-2 before:-left-3 before:h-7 before:w-20 before:-rotate-12 before:bg-[#e6cb7a99] after:pointer-events-none after:absolute after:-right-3 after:-bottom-2 after:h-7 after:w-20 after:-rotate-12 after:bg-[#e6cb7a99] @md:px-8"
       >
         <Example {...props} />
       </section>
       <section aria-label="Usage" className="flex flex-col gap-2">
-        <h2 className="text-sm font-semibold">Usage</h2>
+        <h2 className="w-fit -rotate-1 bg-[#ffc648] px-2 font-serif text-xl font-black text-[#37281a] italic">
+          Recipe
+        </h2>
         <pre
           className={cn(
             MONO,
-            "rounded-xl border border-[var(--literal-line)] bg-[var(--literal-canvas)] px-4 py-3 text-[13px] leading-relaxed break-words whitespace-pre-wrap",
+            "border-y-2 border-dashed border-[var(--literal-line)] px-4 py-3 text-[13px] leading-relaxed break-words whitespace-pre-wrap",
           )}
         >
           <code>{USAGE[pun]}</code>
         </pre>
       </section>
       <section aria-label="API reference" className="@container flex flex-col gap-2">
-        <h2 className="text-sm font-semibold">API reference</h2>
+        <h2 className="w-fit rotate-1 bg-[#a5dcba] px-2 font-serif text-xl font-black text-[#37281a] italic">
+          Ingredients
+        </h2>
         <dl className="overflow-hidden rounded-xl border border-[var(--literal-line)] text-[13px]">
           {API[pun].map(([prop, type, fallback, detail]) => (
             <div

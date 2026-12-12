@@ -68,14 +68,14 @@ export const controls = {
     type: "number",
   },
   title: {
-    default: "One Day — timelapse",
+    default: "The crossing",
     group: "Style",
     label: "Title",
     placeholder: "Caption",
     type: "text",
   },
   accent: { default: "#ffffff", group: "Style", label: "Accent", type: "color" },
-  panelColor: { default: "#0a1122", group: "Style", label: "Panel", type: "color" },
+  panelColor: { default: "#191c22", group: "Style", label: "Panel", type: "color" },
 } as const;
 
 interface PreviewProps {
@@ -105,21 +105,26 @@ const Preview = ({
   stiffness = controls.stiffness.default,
   title = controls.title.default,
 }: Partial<PreviewProps>) => (
-  <main className="flex h-dvh items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_45%_70%_at_50%_-15%,rgb(147_197_253/0.16)_0%,transparent_70%),radial-gradient(ellipse_at_50%_50%,#0f1d3d_0%,#081330_50%,#030817_100%)] p-5">
-    <SeekFilmstrip
-      key={`${String(startHour)}-${String(autoplay)}`}
-      accent={accent}
-      autoplay={autoplay}
-      damping={damping}
-      frameCount={frameCount}
-      loopSeconds={loopSeconds}
-      panelColor={panelColor}
-      previewWidth={previewWidth}
-      scrubDim={scrubDim}
-      startTime={startHour / 24}
-      stiffness={stiffness}
-      title={title}
-    />
+  <main
+    className="grid h-dvh place-items-center overflow-hidden bg-[#090909]"
+    style={{ gridTemplateColumns: "100%" }}
+  >
+    <div style={{ zoom: "min(1, tan(atan2(96vw, 720px)), tan(atan2(96dvh, 450px)))" }}>
+      <SeekFilmstrip
+        key={`${String(startHour)}-${String(autoplay)}`}
+        accent={accent}
+        autoplay={autoplay}
+        damping={damping}
+        frameCount={frameCount}
+        loopSeconds={loopSeconds}
+        panelColor={panelColor}
+        previewWidth={previewWidth}
+        scrubDim={scrubDim}
+        startTime={startHour / 24}
+        stiffness={stiffness}
+        title={title}
+      />
+    </div>
   </main>
 );
 

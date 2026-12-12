@@ -1,8 +1,5 @@
 "use client";
 
-import type { CSSProperties } from "react";
-
-import type { ClayTone } from "./phone-frame";
 import { ScreenshotCapture } from "./screenshot-capture";
 import type { ThumbnailCorner } from "./screenshot-capture";
 
@@ -46,34 +43,18 @@ export const controls = {
   },
   flash: { default: true, group: "Motion", label: "Flash", type: "boolean" },
   ringColor: { default: "#ffffff", group: "Style", label: "Border", type: "color" },
-  tone: {
-    default: "espresso",
-    group: "Style",
-    label: "Phone",
-    options: [
-      { label: "Espresso", value: "espresso" },
-      { label: "Graphite", value: "graphite" },
-      { label: "Moss", value: "moss" },
-      { label: "Ochre", value: "ochre" },
-      { label: "Plum", value: "plum" },
-      { label: "Slate", value: "slate" },
-      { label: "Teal", value: "teal" },
-      { label: "Terracotta", value: "terracotta" },
-    ],
-    type: "select",
-  },
   eyebrow: {
-    default: "Golden hour",
+    default: "Alta Pusteria",
     group: "Copy",
     label: "Eyebrow",
-    placeholder: "Golden hour",
+    placeholder: "Alta Pusteria",
     type: "text",
   },
   title: {
-    default: "Dolomites, Italy",
+    default: "Dolomiti",
     group: "Copy",
     label: "Title",
-    placeholder: "Dolomites, Italy",
+    placeholder: "Dolomiti",
     type: "text",
   },
   label: {
@@ -84,7 +65,7 @@ export const controls = {
     type: "text",
   },
   hint: {
-    default: "Capture, then swipe the thumbnail away",
+    default: "Swipe the print away",
     group: "Copy",
     label: "Hint",
     placeholder: "Hint text",
@@ -103,16 +84,7 @@ interface PreviewProps {
   ringColor: string;
   thumbScale: number;
   title: string;
-  tone: ClayTone;
 }
-
-const backdrop: CSSProperties = {
-  background: [
-    "radial-gradient(ellipse 70% 38% at 50% 100%, rgb(214 120 96 / 0.42), transparent 72%)",
-    "radial-gradient(ellipse 60% 50% at 50% 78%, rgb(160 68 88 / 0.35), transparent 75%)",
-    "linear-gradient(180deg, #170c17 0%, #2a1224 45%, #4a1f30 80%, #5c2a32 100%)",
-  ].join(", "),
-};
 
 const Preview = ({
   bounce = controls.bounce.default,
@@ -125,22 +97,25 @@ const Preview = ({
   ringColor = controls.ringColor.default,
   thumbScale = controls.thumbScale.default,
   title = controls.title.default,
-  tone = controls.tone.default,
 }: Partial<PreviewProps>) => (
-  <main className="flex h-dvh items-center justify-center overflow-hidden p-5" style={backdrop}>
-    <ScreenshotCapture
-      bounce={bounce}
-      corner={corner}
-      eyebrow={eyebrow}
-      flash={flash}
-      hint={hint}
-      label={label}
-      lingerMs={linger * 1000}
-      ringColor={ringColor}
-      thumbScale={thumbScale}
-      title={title}
-      tone={tone}
-    />
+  <main
+    className="grid h-dvh place-items-center overflow-hidden bg-[#342e38]"
+    style={{ gridTemplateColumns: "100%" }}
+  >
+    <div style={{ zoom: "min(1, tan(atan2(96vw, 400px)), tan(atan2(96dvh, 560px)))" }}>
+      <ScreenshotCapture
+        bounce={bounce}
+        corner={corner}
+        eyebrow={eyebrow}
+        flash={flash}
+        hint={hint}
+        label={label}
+        lingerMs={linger * 1000}
+        ringColor={ringColor}
+        thumbScale={thumbScale}
+        title={title}
+      />
+    </div>
   </main>
 );
 

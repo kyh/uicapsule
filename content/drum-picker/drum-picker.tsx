@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { ComponentProps, FC } from "react";
-import { motion, useMotionValue, useMotionValueEvent, useTransform } from "motion/react";
+import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } from "motion/react";
 import type { MotionValue } from "motion/react";
 import { cn } from "cn";
 
@@ -19,7 +19,7 @@ const ALIGN_CLASS = {
 const PERIODS = ["AM", "PM"];
 const PERSPECTIVE = 780;
 const FOG_RATIO = 0.24;
-const FONT_RATIO = 0.553;
+const FONT_RATIO = 0.72;
 
 const tint = (color: string, percent: number) =>
   `color-mix(in srgb, ${color} ${percent}%, transparent)`;
@@ -111,8 +111,19 @@ const Wheel: FC<WheelProps> = ({
     onChange(clampIndex(Math.round(-value / itemHeight), items.length));
   });
 
+  const step = (direction: number) => {
+    const target = clampIndex(Math.round(-y.get() / itemHeight) + direction, items.length);
+    void animate(y, -target * itemHeight, { duration: 0.16 });
+  };
+
   return (
-    <div className={cn("relative", width)} style={{ height: wheelHeight }}>
+    <div
+      onWheel={(event) => {
+        step(Math.sign(event.deltaY));
+      }}
+      className={cn("relative", width)}
+      style={{ height: wheelHeight }}
+    >
       <div className="absolute inset-0 overflow-hidden" style={{ perspective: PERSPECTIVE }}>
         <motion.div
           drag="y"
@@ -205,11 +216,11 @@ export interface DrumPickerProps extends ClockOptions, WheelOptions {
 
 export const DrumPicker = ({
   title = "Alarm",
-  hint = "Flick a wheel — it snaps to rest",
+  hint = "",
   fog = true,
-  accent = "#ff637e",
-  surface = "#1d0b10",
-  textColor = "#ffffff",
+  accent = "#ef481b",
+  surface = "#eae9df",
+  textColor = "#25251f",
   format,
   minuteStep,
   initialHour,
@@ -248,56 +259,48 @@ export const DrumPicker = ({
     <div
       data-slot="drum-picker"
       className={cn(
-        "w-[340px] rounded-[32px] p-6 shadow-2xl shadow-black/60 ring-1 ring-white/10 select-none",
+        "w-[360px] rounded-[34px] border border-black/20 px-6 pb-6 pt-4 shadow-[inset_0_2px_1px_white,inset_0_-6px_4px_#0002,0_2px_2px_#0004,0_18px_26px_-8px_#29292055] select-none",
         className,
       )}
-      style={{ backgroundColor: surface, ...style }}
+      style={{ backgroundColor: surface, color: textColor, ...style }}
       {...props}
     >
-      <div className="flex items-baseline justify-between">
-        <p className="text-[17px] font-semibold" style={{ color: textColor }}>
+      <div className="mb-3 flex items-center justify-between px-2 font-mono text-sm font-bold">
+        <span className="flex items-center gap-2">
+          <span
+            className="size-2 rounded-full"
+            style={{ background: accent, boxShadow: `0 0 6px ${accent}` }}
+          />
           {title}
-        </p>
-        <p className="text-[13px] tabular-nums" style={{ color: tint(textColor, 40) }}>
+        </span>
+        <output>
           {hour}:{minute}
           {period}
-        </p>
+        </output>
       </div>
-
-      <div className="relative mt-4">
+      <div
+        className="relative overflow-hidden rounded-[18px] border border-black/35 shadow-[inset_0_5px_8px_#0003,0_2px_0_#fff9]"
+        style={{ backgroundColor: tint(textColor, 6) }}
+      >
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 rounded-xl"
-          style={{ backgroundColor: tint(accent, 10), height: itemHeight }}
+          className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 border-y-2"
+          style={{ backgroundColor: tint(accent, 12), borderColor: accent, height: itemHeight + 6 }}
         />
-        {fog ? (
-          <>
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 top-0 z-10"
-              style={{
-                background: `linear-gradient(to bottom, ${surface}, transparent)`,
-                height: fogHeight,
-              }}
-            />
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 bottom-0 z-10"
-              style={{
-                background: `linear-gradient(to top, ${surface}, transparent)`,
-                height: fogHeight,
-              }}
-            />
-          </>
-        ) : null}
-
-        <div className="flex items-stretch justify-center gap-1 px-6">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 left-2 w-3"
+          style={{
+            background: `repeating-linear-gradient(0deg,transparent 0 6px,${tint(textColor, 45)} 6px 7px)`,
+          }}
+        />
+        <div className="flex items-stretch justify-center gap-3 font-mono font-bold">
           <Wheel
             items={hours}
             initialIndex={startHourIndex}
             onChange={setHourIndex}
             width="w-16"
-            align={is12h ? "right" : "center"}
+            align="center"
             color={textColor}
             {...wheel}
           />
@@ -315,15 +318,23 @@ export const DrumPicker = ({
               items={PERIODS}
               initialIndex={startPeriodIndex}
               onChange={setPeriodIndex}
-              width="w-14"
-              align="left"
+              width="w-16"
+              align="center"
               color={textColor}
               {...wheel}
             />
           ) : null}
         </div>
+        {fog && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background: `linear-gradient(#0004,transparent ${fogHeight}px,transparent calc(100% - ${fogHeight}px),#0004)`,
+            }}
+          />
+        )}
       </div>
-
       {hint ? (
         <p className="mt-4 text-center text-[11px]" style={{ color: tint(textColor, 30) }}>
           {hint}

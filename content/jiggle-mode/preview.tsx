@@ -1,7 +1,6 @@
 "use client";
 
 import { JiggleMode } from "./jiggle-mode";
-import type { ClayTone } from "./phone-frame";
 
 export const controls = {
   wobbleAngle: {
@@ -58,26 +57,10 @@ export const controls = {
     placeholder: "No hint",
     type: "text",
   },
-  tone: {
-    default: "ochre",
-    group: "Color",
-    label: "Frame",
-    options: [
-      { label: "Ochre", value: "ochre" },
-      { label: "Espresso", value: "espresso" },
-      { label: "Graphite", value: "graphite" },
-      { label: "Moss", value: "moss" },
-      { label: "Plum", value: "plum" },
-      { label: "Slate", value: "slate" },
-      { label: "Teal", value: "teal" },
-      { label: "Terracotta", value: "terracotta" },
-    ],
-    type: "select",
-  },
-  wallpaper: { default: "#1a1209", group: "Color", label: "Wallpaper", type: "color" },
-  glowTop: { default: "#d97706", group: "Color", label: "Top glow", type: "color" },
-  glowRight: { default: "#ea580c", group: "Color", label: "Right glow", type: "color" },
-  glowBottom: { default: "#be185d", group: "Color", label: "Bottom glow", type: "color" },
+  wallpaper: { default: "#31234e", group: "Color", label: "Wallpaper", type: "color" },
+  glowTop: { default: "#7051ad", group: "Color", label: "Top glow", type: "color" },
+  glowRight: { default: "#5843a2", group: "Color", label: "Right glow", type: "color" },
+  glowBottom: { default: "#be67ac", group: "Color", label: "Bottom glow", type: "color" },
 } as const;
 
 interface PreviewProps {
@@ -90,7 +73,6 @@ interface PreviewProps {
   longPressMs: number;
   showDock: boolean;
   showLabels: boolean;
-  tone: ClayTone;
   wallpaper: string;
   wobbleAngle: number;
   wobbleDuration: number;
@@ -106,26 +88,29 @@ const Preview = ({
   longPressMs = controls.longPressMs.default,
   showDock = controls.showDock.default,
   showLabels = controls.showLabels.default,
-  tone = controls.tone.default,
   wallpaper = controls.wallpaper.default,
   wobbleAngle = controls.wobbleAngle.default,
   wobbleDuration = controls.wobbleDuration.default,
 }: Partial<PreviewProps>) => (
-  <main className="flex h-dvh items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_60%_70%_at_50%_45%,#6a4514_0%,#3a250b_45%,#1a1005_80%,#0f0903_100%)] p-5">
-    <JiggleMode
-      key={appCount}
-      appCount={appCount}
-      glowColors={[glowTop, glowRight, glowBottom]}
-      hint={hint}
-      liftScale={liftScale}
-      longPressMs={longPressMs}
-      showDock={showDock}
-      showLabels={showLabels}
-      tone={tone}
-      wallpaper={wallpaper}
-      wobbleAngle={wobbleAngle}
-      wobbleDuration={wobbleDuration}
-    />
+  <main
+    className="grid h-dvh place-items-center overflow-hidden bg-[#31234e]"
+    style={{ gridTemplateColumns: "100%" }}
+  >
+    <div style={{ zoom: "min(1, tan(atan2(96vw, 352px)), tan(atan2(96dvh, 670px)))" }}>
+      <JiggleMode
+        key={appCount}
+        appCount={appCount}
+        glowColors={[glowTop, glowRight, glowBottom]}
+        hint={hint}
+        liftScale={liftScale}
+        longPressMs={longPressMs}
+        showDock={showDock}
+        showLabels={showLabels}
+        wallpaper={wallpaper}
+        wobbleAngle={wobbleAngle}
+        wobbleDuration={wobbleDuration}
+      />
+    </div>
   </main>
 );
 

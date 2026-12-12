@@ -1,23 +1,11 @@
 "use client";
 
+import { cn } from "cn";
+
 import { useState } from "react";
 import type { ComponentProps } from "react";
-import {
-  Bluetooth,
-  Flashlight,
-  MapPin,
-  MessageCircle,
-  Moon,
-  Music2,
-  Plane,
-  SkipForward,
-  Wifi,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { motion } from "motion/react";
-
-import { PhoneFrame } from "./phone-frame";
-import type { ClayTone } from "./phone-frame";
+import { Wifi, Moon, Bluetooth, Plane, Music2, MessageCircle, Check } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 
 export interface Wallpaper {
   id: string;
@@ -36,36 +24,36 @@ export const WALLPAPERS: Wallpaper[] = [
 const tone = (hue: number, saturation: number, lightness: number, chroma: number) =>
   `hsl(${hue} ${Math.min(100, saturation * chroma)}% ${lightness}%)`;
 
-const paletteFor = (wallpaper: Wallpaper, chroma: number) => ({
-  accent: tone(wallpaper.hueB, 50, 70, chroma),
-  container: tone(wallpaper.hue, 32, 26, chroma),
-  muted: tone(wallpaper.hue, 16, 58, chroma),
-  onContainer: tone(wallpaper.hue, 55, 88, chroma),
-  onPrimary: tone(wallpaper.hue, 45, 14, chroma),
-  outline: tone(wallpaper.hue, 18, 32, chroma),
-  primary: tone(wallpaper.hue, 65, 78, chroma),
-  surface: tone(wallpaper.hue, 22, 10, chroma),
-  surfaceHigh: tone(wallpaper.hue, 20, 15, chroma),
-});
+const Bloom = ({ seed, chroma }: { seed: Wallpaper; chroma: number }) => {
+  const petals = 5 + Math.round(seed.hue / 55);
 
-const wallpaperGradient = (wallpaper: Wallpaper, chroma: number) =>
-  `linear-gradient(140deg, ${tone(wallpaper.hue, 60, 45, chroma)}, ${tone(wallpaper.hueB, 55, 30, chroma)} 60%, ${tone(wallpaper.hue, 40, 16, chroma)})`;
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 200 200"
+      className="size-full"
+      style={{ background: tone(seed.hue, 55, 82, chroma) }}
+    >
+      <circle cx="130" cy="130" r="103" fill={tone(seed.hueB, 60, 67, chroma)} />
+      <g transform="translate(88 94)">
+        {Array.from({ length: petals }, (_, n) => (360 * n) / petals).map((angle) => (
+          <ellipse
+            key={angle}
+            transform={`rotate(${angle + seed.hue})`}
+            cy="-52"
+            rx="31"
+            ry="62"
+            fill={tone(seed.hue, 62, 31, chroma)}
+          />
+        ))}
+        <circle r="34" fill={tone(seed.hueB, 90, 84, chroma)} />
+        <circle r="17" fill={tone(seed.hue, 60, 16, chroma)} />
+      </g>
+    </svg>
+  );
+};
 
-interface QuickTile {
-  icon: LucideIcon;
-  label: string;
-  on: boolean;
-}
-
-const QUICK_TILES: QuickTile[] = [
-  { icon: Wifi, label: "Internet", on: true },
-  { icon: Bluetooth, label: "Bluetooth", on: true },
-  { icon: Flashlight, label: "Torch", on: false },
-  { icon: Moon, label: "Bedtime", on: false },
-  { icon: MapPin, label: "Location", on: true },
-  { icon: Plane, label: "Airplane", on: false },
-];
-
+const tiles = [Wifi, Bluetooth, Moon, Plane];
 const FALLBACK_WALLPAPER: Wallpaper = { hue: 200, hueB: 160, id: "", name: "" };
 
 interface MaterialYouThemingProps {
@@ -78,7 +66,6 @@ interface MaterialYouThemingProps {
   messageFrom?: string;
   messageText?: string;
   time?: string;
-  tone?: ClayTone;
   trackArtist?: string;
   trackTitle?: string;
   /** Seed hues offered in the picker; the first starts active. */
@@ -87,15 +74,14 @@ interface MaterialYouThemingProps {
 
 export const MaterialYouTheming = ({
   chroma = 1,
-  date = "Mon, Jul 7 · Material You",
+  date = "Mon, Jul 7",
   duration = 0.7,
-  hint = "Pick a wallpaper — the whole system re-themes",
+  hint = "Choose a wallpaper",
   messageFrom = "Mia",
-  messageText = "That new wallpaper looks great on you",
+  messageText = "Meet at the greenhouse?",
   time = "9:41",
-  tone: frameTone = "moss",
   trackArtist = "Solenne",
-  trackTitle = "Night Drive",
+  trackTitle = "In Bloom",
   wallpapers = WALLPAPERS,
   className,
   ...props
@@ -107,173 +93,89 @@ export const MaterialYouTheming = ({
     wallpapers[0] ??
     FALLBACK_WALLPAPER;
 
-  const palette = paletteFor(active, chroma);
-  const themeTransition = `background-color ${duration}s ease, color ${duration}s ease, border-color ${duration}s ease`;
+  const reduce = useReducedMotion() ?? false;
+  const [enabled, setEnabled] = useState([true, true, false, false]);
+  const color = (light: number) => tone(active.hue, 56, light, chroma);
+  const transition = reduce ? "none" : `background-color ${duration}s, color ${duration}s`;
+  const ink = color(16);
 
   return (
-    <PhoneFrame tone={frameTone} data-slot="material-you-theming" className={className} {...props}>
-      <div
-        className="absolute inset-0 flex flex-col"
-        style={{ backgroundColor: palette.surface, transition: themeTransition }}
-      >
-        <motion.div
-          key={active.id}
-          initial={{ opacity: 0.4 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration }}
-          className="absolute inset-x-0 top-0 h-56"
-          style={{
-            background: wallpaperGradient(active, chroma),
-            maskImage: "linear-gradient(to bottom, black 30%, transparent)",
-          }}
-        />
-
-        <div className="relative px-6 pt-[60px]">
-          <p
-            className="text-[56px] leading-none font-medium tracking-tight"
-            style={{ color: palette.onContainer, transition: themeTransition }}
+    <div
+      data-slot="material-you-theming"
+      className={cn("w-[400px] rounded-[48px] p-4", className)}
+      style={{ color: ink, backgroundColor: color(94), transition }}
+      {...props}
+    >
+      <div className="grid grid-cols-2 gap-2">
+        <div className="relative overflow-hidden rounded-[38px]">
+          <motion.div
+            key={active.id}
+            initial={reduce ? false : { scale: 1.28, rotate: -18 }}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={{ duration }}
           >
-            {time}
-          </p>
-          <p
-            className="mt-1 text-[13px]"
-            style={{ color: palette.muted, transition: themeTransition }}
-          >
-            {date}
-          </p>
-        </div>
-        <div className="relative mt-6 grid grid-cols-2 gap-2.5 px-5">
-          {QUICK_TILES.map(({ icon: Icon, label, on }) => (
-            <div
-              key={label}
-              className="flex items-center gap-2.5 rounded-[24px] px-4 py-3.5"
-              style={{
-                backgroundColor: on ? palette.primary : palette.surfaceHigh,
-                color: on ? palette.onPrimary : palette.muted,
-                transition: themeTransition,
-              }}
-            >
-              <Icon className="size-4 shrink-0" />
-              <span className="truncate text-[12px] font-semibold">{label}</span>
-            </div>
-          ))}
+            <Bloom seed={active} chroma={chroma} />
+          </motion.div>
         </div>
         <div
-          className="relative mx-5 mt-2.5 flex items-center gap-3 rounded-[26px] p-4"
-          style={{ backgroundColor: palette.container, transition: themeTransition }}
+          className="flex flex-col items-center justify-center rounded-full"
+          style={{ backgroundColor: color(83), transition }}
         >
-          <div
-            className="grid size-11 shrink-0 place-items-center rounded-2xl"
+          <span className="text-[60px] leading-tight tracking-[-.08em]">{time}</span>
+          {date}
+        </div>
+        {tiles.map((Icon, n) => (
+          <button
+            key={Icon.displayName}
+            type="button"
+            aria-label={["Wi-Fi", "Bluetooth", "Bedtime", "Airplane mode"][n]}
+            aria-pressed={enabled[n]}
+            onClick={() => {
+              setEnabled(enabled.map((on, index) => (index === n ? !on : on)));
+            }}
+            className="grid h-14 place-items-center rounded-2xl aria-pressed:rounded-full"
             style={{
-              backgroundColor: palette.primary,
-              color: palette.onPrimary,
-              transition: themeTransition,
+              backgroundColor: enabled[n] === true ? color(30) : color(87),
+              color: enabled[n] === true ? color(97) : ink,
+              transition,
             }}
           >
-            <Music2 className="size-5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p
-              className="truncate text-[13px] font-semibold"
-              style={{ color: palette.onContainer, transition: themeTransition }}
-            >
-              {trackTitle}
-            </p>
-            <p
-              className="text-[11px]"
-              style={{ color: palette.muted, transition: themeTransition }}
-            >
-              {trackArtist}
-            </p>
-            <div
-              className="mt-2 h-1 w-full overflow-hidden rounded-full"
-              style={{ backgroundColor: palette.outline, transition: themeTransition }}
-            >
-              <div
-                className="h-full w-2/5 rounded-full"
-                style={{ backgroundColor: palette.accent, transition: themeTransition }}
-              />
-            </div>
-          </div>
-          <SkipForward className="size-5 shrink-0" style={{ color: palette.muted }} />
-        </div>
-        <div
-          className="relative mx-5 mt-2.5 flex items-center gap-3 rounded-[26px] px-4 py-3.5"
-          style={{ backgroundColor: palette.surfaceHigh, transition: themeTransition }}
-        >
-          <div
-            className="grid size-9 shrink-0 place-items-center rounded-full"
-            style={{
-              backgroundColor: palette.container,
-              color: palette.primary,
-              transition: themeTransition,
-            }}
-          >
-            <MessageCircle className="size-4" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p
-              className="truncate text-[12px] font-semibold"
-              style={{ color: palette.onContainer, transition: themeTransition }}
-            >
-              {messageFrom}
-            </p>
-            <p
-              className="truncate text-[11px]"
-              style={{ color: palette.muted, transition: themeTransition }}
-            >
-              {messageText}
-            </p>
-          </div>
-          <span
-            className="text-[10px]"
-            style={{ color: palette.muted, transition: themeTransition }}
-          >
-            now
-          </span>
-        </div>
-        <div className="relative mt-auto pb-8">
-          <p
-            className="px-6 text-[11px] font-medium"
-            style={{ color: palette.muted, transition: themeTransition }}
-          >
-            Wallpaper & style
-          </p>
-          <div className="mt-2.5 flex justify-center gap-3 px-5">
-            {wallpapers.map((wallpaper) => (
-              <motion.button
-                type="button"
-                key={wallpaper.id}
-                aria-label={`Use ${wallpaper.name} wallpaper`}
-                aria-pressed={wallpaper.id === active.id}
-                onClick={() => {
-                  setActiveId(wallpaper.id);
-                }}
-                whileTap={{ scale: 0.92 }}
-                animate={{ scale: wallpaper.id === active.id ? 1.06 : 1 }}
-                className="relative h-[116px] w-[62px] overflow-hidden rounded-2xl ring-2"
-                style={{
-                  background: wallpaperGradient(wallpaper, chroma),
-                  borderColor: "transparent",
-                  ...(wallpaper.id === active.id
-                    ? { boxShadow: `0 0 0 2px ${palette.surface}, 0 0 0 4px ${palette.primary}` }
-                    : { boxShadow: "none" }),
-                }}
-              >
-                <span className="absolute inset-x-0 bottom-1 text-center text-[9px] font-medium text-white/85">
-                  {wallpaper.name}
-                </span>
-              </motion.button>
-            ))}
-          </div>
-          <p
-            className="mt-3 text-center text-[11px]"
-            style={{ color: palette.muted, transition: themeTransition }}
-          >
-            {hint}
-          </p>
-        </div>
+            <Icon />
+          </button>
+        ))}
       </div>
-    </PhoneFrame>
+      <div
+        className="mt-2 flex gap-3 rounded-[30px] p-4 text-sm"
+        style={{ backgroundColor: tone(active.hueB, 55, 83, chroma), transition }}
+      >
+        <Music2 />
+        <strong className="flex-1 truncate">{trackTitle}</strong>
+        {trackArtist}
+      </div>
+      <div className="flex gap-2 px-3 py-4 text-sm">
+        <MessageCircle size={18} />
+        <strong>{messageFrom}</strong>
+        <span className="truncate">{messageText}</span>
+      </div>
+      <fieldset className="flex justify-center gap-3" aria-label={hint}>
+        {wallpapers.map((seed) => (
+          <button
+            key={seed.id}
+            type="button"
+            aria-label={seed.name}
+            aria-pressed={active === seed}
+            onClick={() => {
+              setActiveId(seed.id);
+            }}
+            className="relative size-14 overflow-hidden rounded-full aria-pressed:outline-2 aria-pressed:outline-offset-2"
+          >
+            <Bloom seed={seed} chroma={chroma} />
+            {seed === active && (
+              <Check className="absolute inset-0 m-auto rounded-full bg-white p-1" />
+            )}
+          </button>
+        ))}
+      </fieldset>
+    </div>
   );
 };

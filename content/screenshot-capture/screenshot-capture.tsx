@@ -1,13 +1,14 @@
 "use client";
 
+import { cn } from "cn";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ComponentProps, FC } from "react";
 import { Camera } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 
-import { PhoneFrame, SCREEN_HEIGHT, SCREEN_WIDTH } from "./phone-frame";
-import type { ClayTone } from "./phone-frame";
-
+const SCREEN_WIDTH = 400;
+const SCREEN_HEIGHT = 560;
 const THUMB_INSET = 17;
 const THUMB_BOTTOM = 30;
 const DISMISS_OFFSET = 40;
@@ -20,22 +21,43 @@ interface SceneProps {
 }
 
 const Scene: FC<SceneProps> = ({ eyebrow, title }) => (
-  <div className="absolute inset-0 overflow-hidden bg-[#1a0e1c]">
-    <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_18%,#fbbf24_0%,#f97316_18%,transparent_40%)]" />
-    <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_120%,#8a3350_0%,transparent_60%)]" />
-    <div
-      className="absolute bottom-0 left-[-30%] h-80 w-[90%] bg-[#3a2036]"
-      style={{ clipPath: "polygon(0 100%, 50% 0, 100% 100%)" }}
-    />
-    <div
-      className="absolute bottom-0 right-[-25%] h-64 w-[80%] bg-[#26142a]"
-      style={{ clipPath: "polygon(0 100%, 45% 8%, 100% 100%)" }}
-    />
-    <div className="absolute right-0 bottom-0 left-0 h-32 bg-gradient-to-t from-[#1a0e1c]/80 to-transparent" />
-    <p className="absolute top-[76px] left-6 text-[13px] font-medium text-white/60">{eyebrow}</p>
-    <p className="absolute top-[96px] left-6 text-[26px] font-semibold tracking-tight text-white">
-      {title}
-    </p>
+  <div className="absolute inset-0 overflow-hidden bg-[#ffe3b1] p-3 text-[#042f46]">
+    <svg aria-hidden viewBox="0 0 376 536" className="size-full bg-[#ffa582]">
+      <circle cx="253" cy="185" r="77" fill="#ffeaab" />
+      <path
+        fill="#df5640"
+        d="M0 257L57 214L115 242L148 191L198 227L270 175L316 208L376 160V540H0Z"
+      />
+      <path
+        fill="#fff3d0"
+        d="M0 291L66 189L84 191L87 227L106 207L115 148L144 146L155 215L198 180L217 201L243 285L306 241L376 315V540H0Z"
+      />
+      <path
+        fill="#276485"
+        d="M0 350L66 189L80 263L106 207L95 284L135 161L144 146L155 215L140 266L198 180L184 239L211 205L233 278L301 250L357 308L376 301V540H0Z"
+      />
+      <path fill="#103d54" d="M0 280L127 372L376 275V540H0Z" />
+      <path fill="#082837" d="M0 359Q160 428 376 332V540H0Z" />
+      {Array.from({ length: 41 }, (_, n) => n * 10).map((x) => (
+        <path
+          key={x}
+          transform={`translate(${x} ${391 + Math.sin(x / 80) * 36}) scale(${1 + Math.cos(x * 18) * 0.6})`}
+          fill="#082837"
+          d="M0 -60L-12 -20H-7L-17 5H17L7 -20H12Z"
+        />
+      ))}
+      <path d="M-10 350L396 182M-10 345L396 177" stroke="#092939" strokeWidth="2" />
+      <g transform="translate(272 233)">
+        <path d="M0 0V26" stroke="#092939" strokeWidth="4" />
+        <rect x="-24" y="20" width="48" height="38" rx="9" fill="#ff4726" />
+        <path d="M-20 26H20V41H-20Z" fill="#082837" />
+        <path d="M0 24V43" stroke="#ff4726" strokeWidth="3" />
+      </g>
+    </svg>
+    <div className="absolute inset-x-4 top-10 text-center">
+      <p className="text-sm font-semibold tracking-[.35em] uppercase">{eyebrow}</p>
+      <h2 className="text-[76px] leading-none font-black tracking-[-.07em]">{title}</h2>
+    </div>
   </div>
 );
 
@@ -52,7 +74,7 @@ export interface ScreenshotCaptureProps {
   eyebrow?: string;
   /** White flash on capture. */
   flash?: boolean;
-  /** Hint shown while no thumbnail is on screen; empty hides it. */
+  /** Hint shown while the thumbnail is on screen; empty hides it. */
   hint?: string;
   /** Copy on the capture button. */
   label?: string;
@@ -60,25 +82,23 @@ export interface ScreenshotCaptureProps {
   lingerMs?: number;
   /** Color of the thumbnail's border. */
   ringColor?: string;
-  /** Scene title on the phone screen. */
+  /** Travel poster title. */
   title?: string;
   /** Thumbnail size as a fraction of the screen. */
   thumbScale?: number;
-  tone?: ClayTone;
 }
 
 export const ScreenshotCapture = ({
   bounce = 0.22,
   corner = "left",
-  eyebrow = "Golden hour",
+  eyebrow = "Alta Pusteria",
   flash = true,
-  hint = "Capture, then swipe the thumbnail away",
+  hint = "Swipe the print away",
   label = "Screenshot",
   lingerMs = 4500,
   ringColor = "#ffffff",
-  title = "Dolomites, Italy",
+  title = "Dolomiti",
   thumbScale = 0.2,
-  tone = "espresso",
   className,
   ...props
 }: ScreenshotCaptureProps & Omit<ComponentProps<"div">, keyof ScreenshotCaptureProps>) => {
@@ -117,11 +137,12 @@ export const ScreenshotCapture = ({
 
   return (
     <MotionConfig reducedMotion="user">
-      <PhoneFrame
-        screenClassName="bg-[#1a0e1c]"
-        tone={tone}
+      <div
         data-slot="screenshot-capture"
-        className={className}
+        className={cn(
+          "relative overflow-hidden w-[400px] h-[560px] rounded-xl shadow-2xl",
+          className,
+        )}
         {...props}
       >
         <Scene eyebrow={eyebrow} title={title} />
@@ -145,15 +166,15 @@ export const ScreenshotCapture = ({
             <motion.div
               key={shot.id}
               drag="x"
-              dragConstraints={{ left: 0, right: 0 }}
+              dragConstraints={{ left: thumbX, right: thumbX }}
               dragElastic={side < 0 ? { left: 0.9, right: 0.05 } : { left: 0.05, right: 0.9 }}
               onDragEnd={(_, info) => {
                 if (info.offset.x * side > DISMISS_OFFSET) {
                   setShot(null);
                 }
               }}
-              initial={{ borderRadius: 50, scale: 1, x: 0, y: 0 }}
-              animate={{ borderRadius: 40, scale: thumbScale, x: thumbX, y: thumbY }}
+              initial={{ borderRadius: 12, scale: 1, x: 0, y: 0 }}
+              animate={{ borderRadius: 14, scale: thumbScale, x: thumbX, y: thumbY }}
               exit={{ opacity: 0, transition: { duration: 0.25, ease: "easeIn" }, x: side * 420 }}
               transition={{ bounce, delay: 0.12, duration: 0.65, type: "spring" }}
               style={{ boxShadow: `0 0 0 10px ${ringColor}, 0 25px 50px -12px rgb(0 0 0 / 0.8)` }}
@@ -177,19 +198,19 @@ export const ScreenshotCapture = ({
         </div>
 
         <AnimatePresence>
-          {!shot && hint !== "" && (
+          {shot && hint !== "" && (
             <motion.p
               key="hint"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="pointer-events-none absolute inset-x-0 bottom-[92px] z-10 text-center text-[11px] text-white/35"
+              className="pointer-events-none absolute inset-x-0 bottom-[100px] z-10 text-center text-xs text-white/75"
             >
               {hint}
             </motion.p>
           )}
         </AnimatePresence>
-      </PhoneFrame>
+      </div>
     </MotionConfig>
   );
 };
