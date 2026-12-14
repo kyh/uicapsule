@@ -1,23 +1,17 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 
 import { WireframeLoader } from "#/components/wireframe-loader.tsx";
-import { authClient } from "#/lib/auth-client.ts";
+import { useSessionCheck } from "#/lib/use-session-check.ts";
 
 import { RequestForm } from "../../request/request-form.tsx";
 
 /** The reference form for a signed-in account; signed out, it points to sign in or a request. */
 export const NewReferenceView = () => {
-  const { data: session, error, isPending } = authClient.useSession();
-  const [firstLoadDone, setFirstLoadDone] = useState(false);
+  const { data: session, error, checked } = useSessionCheck();
 
-  if (!isPending && !firstLoadDone) {
-    setFirstLoadDone(true);
-  }
-
-  if (!firstLoadDone) {
+  if (!checked) {
     return <WireframeLoader className="min-h-96 flex-1" />;
   }
 

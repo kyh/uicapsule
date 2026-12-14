@@ -46,6 +46,7 @@ import {
 import { Tabs, TabsIndicator, TabsList, TabsTrigger } from "@repo/ui/components/tabs";
 import { cn } from "cn";
 import { authClient } from "#/lib/auth-client.ts";
+import { useSessionCheck } from "#/lib/use-session-check.ts";
 
 const menuItemIconClassName = "text-muted-foreground size-4 group-hover:text-foreground transition";
 
@@ -348,14 +349,9 @@ const ProfileMenu = ({ user, signedIn = false }: { user?: SessionUser; signedIn?
 };
 
 const SignedInProfileMenu = () => {
-  const { data: session, isPending } = authClient.useSession();
-  const [firstLoadDone, setFirstLoadDone] = useState(false);
+  const { data: session, checked } = useSessionCheck();
 
-  if (!isPending && !firstLoadDone) {
-    setFirstLoadDone(true);
-  }
-
-  return <ProfileMenu user={session?.user} signedIn={!firstLoadDone || session !== null} />;
+  return <ProfileMenu user={session?.user} signedIn={!checked || session !== null} />;
 };
 
 export const ProfileButton = ({ signedIn }: { signedIn: boolean }) =>
