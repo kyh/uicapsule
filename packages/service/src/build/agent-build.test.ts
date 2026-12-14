@@ -13,6 +13,7 @@ import {
 } from "../reference/reference-store.ts";
 import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
 import { agentJson } from "./agent-json.ts";
+import { settleBuild } from "./settle-build.ts";
 import {
   agentReference,
   agentRecordPullRequest,
@@ -192,6 +193,24 @@ describe("agent builds", () => {
     assert.equal(await moveBuild(queued.id, "ready"), undefined);
     assert.equal((await moveBuild(queued.id, "failed", { error: "x" }))?.status, "failed");
     assert.equal(await moveBuild(queued.id, "building", { sessionId: "late" }), undefined);
+  });
+
+  test("a move that loses its race reports the stored outcome instead of its own", async () => {
+    const referenceId = await building("repository", "session-repo");
+    const [record] = (await findReference(referenceId))?.builds ?? [];
+    const id = record?.build.id ?? "";
+
+    await settleBuild(id, "failed", { error: "Too vague" });
+
+    await assert.rejects(
+      settleBuild(id, "ready", { pullRequestUrl: PULL }),
+      /already failed, so it can't become ready/u,
+    );
+
+    const [stored] = (await findReference(referenceId))?.builds ?? [];
+    assert.equal(stored?.build.status, "failed");
+    assert.equal(stored?.build.pullRequestUrl, null);
+    await assert.rejects(settleBuild("missing", "failed"), /no longer exists/u);
   });
 
   test("a queued build counts against the quota until it goes stale without a session", async () => {

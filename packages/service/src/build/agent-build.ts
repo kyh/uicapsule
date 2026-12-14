@@ -15,6 +15,7 @@ import { createUploads, publishBuild, startBuild } from "../component/component-
 import { findPublisher } from "../component/component-store.ts";
 import { agentJson } from "./agent-json.ts";
 import { startAgentSession } from "./agent-session.ts";
+import { settleBuild } from "./settle-build.ts";
 
 /** A pull request on the repository an admin's reference builds into: the only URL a build may record. */
 const REPOSITORY_PULL = /^https:\/\/github\.com\/kyh\/uicapsule\/pull\/\d+$/u;
@@ -57,7 +58,7 @@ export const startAgentBuild = async (
 
   try {
     const sessionId = await startAgentSession(openingMessage(referenceId, target));
-    await moveBuild(build.id, "building", { sessionId });
+    await settleBuild(build.id, "building", { sessionId });
   } catch (error) {
     await moveBuild(build.id, "failed", { error: START_FAILED });
     console.error("[agent-build] start failed", error);
@@ -157,9 +158,14 @@ export const agentRecordPullRequest = async (
     throw new Error("Pass the pull request's URL, https://github.com/kyh/uicapsule/pull/<number>.");
   }
 
-  await moveBuild(build.id, "ready", { pullRequestUrl: url });
+  const stored = await settleBuild(build.id, "ready", { pullRequestUrl: url });
 
-  return { buildId: build.id, pullRequestUrl: url, referenceId, status: "ready" as const };
+  return {
+    buildId: stored.id,
+    pullRequestUrl: stored.pullRequestUrl,
+    referenceId,
+    status: stored.status,
+  };
 };
 
 /**
@@ -203,7 +209,7 @@ export const agentPublish = async (
 /** Records why a build failed. A build that succeeds ends with `agentPublish` instead. */
 export const agentReportFailure = async (sessionId: string, referenceId: string, error: string) => {
   const { build } = await boundBuild(sessionId, referenceId);
-  await moveBuild(build.id, "failed", { error });
+  const stored = await settleBuild(build.id, "failed", { error });
 
-  return { buildId: build.id, referenceId, status: "failed" as const };
+  return { buildId: stored.id, error: stored.error, referenceId, status: stored.status };
 };

@@ -26,10 +26,20 @@ const withBuilds = async (rows: ReferenceRow[]) => {
   const builds =
     ids.length === 0 ? [] : await selectBuilds().where(inArray(referenceBuild.referenceId, ids));
 
-  return rows.map((row) => ({
-    builds: builds.filter((record) => record.build.referenceId === row.id),
-    reference: row,
-  }));
+  const byReference = new Map<string, BuildRecord[]>();
+
+  for (const record of builds) {
+    const key = record.build.referenceId ?? "";
+    const group = byReference.get(key);
+
+    if (group) {
+      group.push(record);
+    } else {
+      byReference.set(key, [record]);
+    }
+  }
+
+  return rows.map((row) => ({ builds: byReference.get(row.id) ?? [], reference: row }));
 };
 
 const one = async (rows: ReferenceRow[]) => {
@@ -141,6 +151,17 @@ export const moveBuild = async (
 /** Removes a build that was never admitted, so it leaves no trace on its reference. */
 export const deleteBuild = async (id: string) => {
   await getDb().delete(referenceBuild).where(eq(referenceBuild.id, id));
+};
+
+/** One build by its id. */
+export const findBuild = async (id: string) => {
+  const [row] = await getDb()
+    .select()
+    .from(referenceBuild)
+    .where(eq(referenceBuild.id, id))
+    .limit(1);
+
+  return row;
 };
 
 /** The build an agent session is bound to, if it is bound to one. */

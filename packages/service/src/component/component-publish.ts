@@ -12,11 +12,11 @@ import { ORPCError } from "@orpc/server";
 
 import type { OwnComponent } from "@repo/contract/component/component-contract";
 
+import { settleBuild } from "../build/settle-build.ts";
 import {
   findBuildOfComponent,
   findOwnReference,
   insertBuild,
-  moveBuild,
 } from "../reference/reference-store.ts";
 import { assetsUrl, deletePrefix } from "../storage/blob.ts";
 import { signedUploadUrl } from "../storage/upload.ts";
@@ -191,7 +191,7 @@ export const publishBuild = async (
   });
 
   if (agentBuildId !== undefined) {
-    await moveBuild(agentBuildId, "ready", { componentId: row.id });
+    await settleBuild(agentBuildId, "ready", { componentId: row.id });
   } else if (
     input.referenceId !== undefined &&
     !(await findBuildOfComponent(input.referenceId, row.id))
