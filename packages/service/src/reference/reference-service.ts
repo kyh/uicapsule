@@ -11,9 +11,11 @@ import {
 import type {
   CreateReferenceInput,
   PrepareReferenceInput,
+  SaveLinkInput,
   UpdateReferenceInput,
 } from "@repo/contract/reference/reference-schema";
-import type { SavedReference } from "@repo/contract/reference/reference-contract";
+import { linkFallbackName, linkKey } from "@repo/contract/reference/link-key";
+import type { LinkPreview, SavedReference } from "@repo/contract/reference/reference-contract";
 import { ORPCError } from "@orpc/server";
 
 import { startAgentBuild } from "../build/agent-build.ts";
@@ -29,8 +31,10 @@ import {
   countOwnReferences,
   deleteOwnReference,
   findOwnReference,
+  findOwnReferenceByLink,
   insertReference,
   listOwnReferences,
+  setOwnReferenceFiles,
   updateOwnReference,
 } from "./reference-store.ts";
 import { referenceSummary, referenceView } from "./reference-view.ts";
@@ -171,6 +175,94 @@ export const createReference = async (owner: Owner | null, input: CreateReferenc
     reference: await getReference(owner, row.id),
     savedTo: "account",
   } satisfies SavedReference;
+};
+
+const readLink = async (url: string) => {
+  try {
+    return await previewLink(url);
+  } catch (error) {
+    console.error("[reference] link read failed", error instanceof Error ? error.message : error);
+
+    return null;
+  }
+};
+
+const storeLinkMedia = async (userId: string, id: string, preview: LinkPreview) => {
+  try {
+    const media = await linkMedia(preview);
+
+    if (media) {
+      await putFile(referenceFileKey(userId, id, media.name), media.body, media.contentType);
+      await setOwnReferenceFiles(userId, id, [media.name]);
+    }
+  } catch (error) {
+    console.error("[reference] link import failed", error instanceof Error ? error.message : error);
+  }
+};
+
+/**
+ * Keeps a link in the account, once per page. The account's reference for the same page
+ * (`linkKey`) comes back as it is; otherwise a new one is named from the page when no name came
+ * with it, saved, and then given the page's video or image. The `(user, link_key)` unique index
+ * settles two saves of one page at once: the one that loses reads back the one that won.
+ */
+export const saveLink = async (owner: Owner, input: SaveLinkInput) => {
+  const key = linkKey(input.url);
+
+  if (key === null) {
+    throw new ORPCError("BAD_REQUEST", { message: "That isn't a web link" });
+  }
+
+  const existing = async () => {
+    const found = await findOwnReferenceByLink(owner.id, key);
+
+    return found ? { existing: true, reference: await getReference(owner, found.id) } : null;
+  };
+
+  const saved = await existing();
+
+  if (saved) {
+    return saved;
+  }
+
+  if (!isAdmin(owner) && (await countOwnReferences(owner.id)) >= REFERENCE_MAX_COUNT) {
+    throw new ORPCError("FORBIDDEN", {
+      message: `An account can keep up to ${REFERENCE_MAX_COUNT} references. Delete some first.`,
+    });
+  }
+
+  const preview = await readLink(input.url);
+  const title = preview?.title.trim().slice(0, 80) ?? "";
+  const given = input.name ?? "";
+  const name = [given, title].find((candidate) => candidate !== "") ?? linkFallbackName(input.url);
+
+  const row = await insertReference({
+    author: preview?.author ?? null,
+    description: input.description,
+    files: [],
+    id: newReferenceId(),
+    linkKey: key,
+    links: [input.url],
+    name,
+    tags: [],
+    userId: owner.id,
+  });
+
+  if (!row) {
+    const won = await existing();
+
+    if (won) {
+      return won;
+    }
+
+    throw new ORPCError("CONFLICT", { message: "This reference is already saved" });
+  }
+
+  if (preview) {
+    await storeLinkMedia(owner.id, row.id, preview);
+  }
+
+  return { existing: false, reference: await getReference(owner, row.id) };
 };
 
 /** Reads a link's page for the save form: its title, note, author and media. */

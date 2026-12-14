@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, index, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 import { user } from "./drizzle-schema-auth.ts";
 import { contentComponent } from "./drizzle-schema-component.ts";
@@ -8,6 +8,8 @@ import { contentComponent } from "./drizzle-schema-component.ts";
  * Something seen on a page and saved to be built: a screenshot, what the user wrote, its tags, who
  * made the original (`author`), and where it came from, with the picked element's computed `spec`. Every signed-in account's reference, the admin's included, is kept here; only a visitor's
  * is filed as a GitHub issue instead. Its files live in Blob under `references/<userId>/<id>/`.
+ * `linkKey` is set only on a link kept with `saveLink` (`@repo/contract/reference/link-key`), and is
+ * unique per account, so two shares of one page, however close together, keep one reference.
  */
 export const reference = sqliteTable(
   "reference",
@@ -20,6 +22,7 @@ export const reference = sqliteTable(
     files: text("files", { mode: "json" }).$type<string[]>().notNull(),
     html: text("html"),
     id: text("id").primaryKey(),
+    linkKey: text("link_key"),
     name: text("name").notNull(),
     pageUrl: text("page_url"),
     links: text("links", { mode: "json" }).$type<string[]>().notNull(),
@@ -30,7 +33,10 @@ export const reference = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
   },
-  (table) => [index("reference_user_created_idx").on(table.userId, table.createdAt)],
+  (table) => [
+    index("reference_user_created_idx").on(table.userId, table.createdAt),
+    uniqueIndex("reference_user_link_idx").on(table.userId, table.linkKey),
+  ],
 );
 
 /**

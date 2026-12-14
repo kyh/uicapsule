@@ -1,3 +1,5 @@
+import { linkFallbackName } from "@repo/contract/reference/link-key";
+
 /** What another app hands the share target, as `/share?title=&text=&url=` query values. */
 export type ShareParams = Record<string, string | string[] | undefined>;
 
@@ -23,8 +25,6 @@ const X_HOSTS = new Set([
   "x.com",
   "www.x.com",
 ]);
-
-const X_POST = /^\/(?<handle>\w{1,15})\/status\/\d+/u;
 
 const first = (value: string | string[] | undefined) =>
   (Array.isArray(value) ? value[0] : value)?.trim() ?? "";
@@ -87,14 +87,6 @@ const linksIn = (text: string) =>
 
 const withoutLinks = (text: string) => collapse(text.replaceAll(URL_IN_TEXT, " "));
 
-const fallbackName = (url: URL) => {
-  const handle = X_HOSTS.has(url.hostname) ? X_POST.exec(url.pathname)?.groups?.handle : undefined;
-
-  return handle === undefined
-    ? `Saved from ${url.hostname.replace(/^www\./u, "")}`
-    : `Post by @${handle}`;
-};
-
 /**
  * Reads what a share sheet sent. Apps disagree on where the link goes: some fill `url`, others
  * (X on Android among them) put it inside `text`, so the first web address anywhere wins. Tracking
@@ -115,7 +107,7 @@ export const sharedLink = (params: ShareParams) => {
   const name = titleName || note;
 
   return {
-    name: clip(name || fallbackName(url), NAME_MAX),
+    name: clip(name || linkFallbackName(url.href), NAME_MAX),
     named: name !== "",
     note: note !== "" && (titleName !== "" || note.length > NAME_MAX) ? clip(note, NOTE_MAX) : "",
     url: url.href,
@@ -143,30 +135,4 @@ export const shareHref = (link: SharedLink) => {
   }
 
   return `/share?${params.toString()}`;
-};
-
-const comparable = (value: string) => {
-  const url = parseLink(value);
-
-  if (url === null) {
-    return null;
-  }
-
-  const host = url.hostname.replace(/^(?:www|mobile)\./u, "");
-
-  url.hostname = host === "twitter.com" ? "x.com" : host;
-  url.protocol = "https:";
-  url.pathname = url.pathname.replace(/\/+$/u, "");
-
-  return url.href;
-};
-
-/**
- * Whether two links name the same page, ignoring tracking parameters, `www.` and `mobile.`, a
- * trailing slash, http against https and twitter.com against x.com.
- */
-export const sameLink = (a: string, b: string) => {
-  const left = comparable(a);
-
-  return left !== null && left === comparable(b);
 };

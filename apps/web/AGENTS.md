@@ -245,16 +245,17 @@ Content is filesystem-driven; the web app never depends on content packages by n
 
 `/share` is the installed app's share target (`app/manifest.ts`, GET `?title&text&url`): `sharedLink`
 (`lib/share-target.ts`) takes the first web address from any of the three, since X on Android puts it
-in `text`, and the page saves it through the same `saveReference` with no files, so the server's link
-import fills in media and author. It saves at once only when the browser opened the page
-(`Sec-Fetch-Site: none`, a share sheet or a Shortcut) or the site linked to it; from another site it
-waits for a tap. Signed in, a link already among the account's references (`sameLink`: tracking,
-`www.`/`mobile.`, trailing slash and twitter.com/x.com ignored) opens that reference instead of saving
-again, and a new one opens on its page (`/ui/ref_<id>`); a visitor's request gets the receipt. Saving
-drops the query from the address, so a reload can't save twice. Signed out,
-Sign in carries the share to `/auth/login?next=` (`lib/next-path.ts`: a path on this site only), which
-returns there after the code, and the share saves into the account. With nothing shared it explains the
-iOS Shortcut that stands in for Safari's missing share target.
+in `text`. Signed in, it calls `reference.saveLink`, a protected find-or-create: one reference per
+account and page, keyed by `linkKey` (`@repo/contract/reference/link-key`: https, no `www.`/`mobile.`,
+twitter.com as x.com, no trailing slash, fragment or tracking) under the `(user_id, link_key)` unique
+index, so two shares at once get the same id; a new one is named from the page and given its media,
+and the page opens on `/ui/ref_<id>`. Being protected, a lapsed session fails with Sign in rather than
+falling through to a public issue. It saves without a tap only when the browser opened the page
+(`Sec-Fetch-Site: none`, a share sheet or a Shortcut) or the site linked to it. Signed out, nothing is
+sent until a tap: Sign in (to `/auth/login?next=`, `lib/next-path.ts`, same-site only, which returns
+to the share) or File public request, which goes through `saveReference` to a `request` issue and
+shows the receipt. Saving drops the query from the address, so a reload can't save twice. With
+nothing shared it explains the iOS Shortcut that stands in for Safari's missing share target.
 
 Triage is manual: `kyh` labelling a `request` issue `ready` starts the **request builder** (issues
 filed by the site, with `.github/ISSUE_TEMPLATE/component-request.yml`, or by hand). `/admin`

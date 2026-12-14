@@ -8,10 +8,11 @@ import { Button } from "@repo/ui/components/button";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { z } from "zod";
 
 import { authClient } from "#/lib/auth-client.ts";
 import { siteConfig } from "#/lib/site-config.ts";
-import { sameLink, shareHref } from "#/lib/share-target.ts";
+import { shareHref } from "#/lib/share-target.ts";
 import type { SharedLink } from "#/lib/share-target.ts";
 import { client } from "#/orpc/react.tsx";
 
@@ -55,38 +56,21 @@ const reduce = (state: ShareState, action: ShareAction) => {
 const formatToday = () =>
   new Date().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
-const nameFor = async (link: SharedLink, signedIn: boolean) => {
-  if (link.named || !signedIn) {
-    return link.name;
-  }
+const SIGNED_OUT = "You're signed out now. Sign in to keep it in your references.";
 
-  const preview = await client.reference.preview({ url: link.url }).catch(() => null);
-  const title = preview?.title.trim() ?? "";
+const keepInAccount = async (link: SharedLink) => {
+  const { reference } = await client.reference.saveLink({
+    description: link.note,
+    name: link.named ? link.name : undefined,
+    url: link.url,
+  });
 
-  return title === "" ? link.name : title.slice(0, 80);
+  return { id: reference.id, kind: "open" } as const;
 };
 
-const savedAlready = async (link: SharedLink) => {
-  const references = await client.reference.list();
-
-  return references.find(
-    (reference) =>
-      reference.links.some((saved) => sameLink(saved, link.url)) ||
-      (reference.source !== null && sameLink(reference.source.url, link.url)),
-  );
-};
-
-const save = async (link: SharedLink, signedIn: boolean) => {
-  const existing = signedIn ? await savedAlready(link) : undefined;
-
-  if (existing !== undefined) {
-    return { id: existing.id, kind: "open" } as const;
-  }
-
-  const name = await nameFor(link, signedIn);
-
+const fileRequest = async (link: SharedLink) => {
   const { id, saved } = await saveReference(
-    { description: link.note, files: [], links: [link.url], name, tags: [] },
+    { description: link.note, files: [], links: [link.url], name: link.name, tags: [] },
     { client },
   );
 
@@ -101,12 +85,17 @@ const save = async (link: SharedLink, signedIn: boolean) => {
       filedAt: formatToday(),
       id,
       links: 1,
-      name,
+      name: link.name,
       saved: { issueUrl: saved.issueUrl, to: "github" },
     } satisfies Filed,
     kind: "filed",
   } as const;
 };
+
+const unauthorizedSchema = z.object({ code: z.literal("UNAUTHORIZED") });
+
+const failureOf = (error: Error) =>
+  unauthorizedSchema.safeParse(error).success ? SIGNED_OUT : error.message;
 
 const LinkCard = ({ link }: { link: SharedLink }) => (
   <div className="flex min-w-0 flex-col gap-1 rounded-md border p-4">
@@ -142,7 +131,7 @@ const ShareSave = ({ link, saveAtOnce }: { link: SharedLink; saveAtOnce: boolean
     window.history.replaceState(null, "", "/share");
 
     try {
-      const result = await save(link, signedIn);
+      const result = signedIn ? await keepInAccount(link) : await fileRequest(link);
 
       if (result.kind === "open") {
         router.replace(`/ui/${referenceSlug(result.id)}`);
@@ -153,7 +142,7 @@ const ShareSave = ({ link, saveAtOnce }: { link: SharedLink; saveAtOnce: boolean
       dispatch({ filed: result.filed, type: "saved" });
     } catch (error) {
       dispatch({
-        message: error instanceof Error ? error.message : "Couldn't save the link. Try again.",
+        message: error instanceof Error ? failureOf(error) : "Couldn't save the link. Try again.",
         type: "failed",
       });
     }
@@ -164,20 +153,20 @@ const ShareSave = ({ link, saveAtOnce }: { link: SharedLink; saveAtOnce: boolean
   });
 
   useEffect(() => {
-    if (saveAtOnce && !isPending && !started.current) {
+    if (saveAtOnce && signedIn && !started.current) {
       started.current = true;
       startAtOnce();
     }
-  }, [saveAtOnce, isPending]);
+  }, [saveAtOnce, signedIn]);
 
-  let buttonLabel = signedIn ? "Save reference" : "File request";
+  let buttonLabel = signedIn ? "Save reference" : "File public request";
 
   if (state.status === "failed") {
     buttonLabel = "Try again";
   }
 
   const waiting =
-    isPending || state.status === "saving" || (saveAtOnce && state.status === "ready");
+    isPending || state.status === "saving" || (saveAtOnce && signedIn && state.status === "ready");
 
   return (
     <AnimatePresence mode="wait" initial={false}>
@@ -194,7 +183,7 @@ const ShareSave = ({ link, saveAtOnce }: { link: SharedLink; saveAtOnce: boolean
           <p className="text-muted-foreground text-sm">
             {signedIn
               ? "It goes into your references, ready to build."
-              : "You're signed out, so it's filed as a public request. Sign in first to keep it in your own references instead."}
+              : "You're signed out. Sign in to keep it in your references, or file it as a public request anyone can read on GitHub."}
           </p>
           {state.status === "failed" ? (
             <p role="alert" className="text-destructive text-sm">
@@ -202,7 +191,16 @@ const ShareSave = ({ link, saveAtOnce }: { link: SharedLink; saveAtOnce: boolean
             </p>
           ) : null}
           <div className="flex flex-wrap items-center gap-3">
+            {isPending || (signedIn && state.status !== "failed") ? null : (
+              <Button
+                nativeButton={false}
+                render={<Link href={`/auth/login?next=${encodeURIComponent(shareHref(link))}`} />}
+              >
+                Sign in
+              </Button>
+            )}
             <Button
+              variant={signedIn || isPending ? "default" : "outline"}
               loading={waiting}
               onClick={() => {
                 void start();
@@ -210,15 +208,6 @@ const ShareSave = ({ link, saveAtOnce }: { link: SharedLink; saveAtOnce: boolean
             >
               {buttonLabel}
             </Button>
-            {signedIn || isPending ? null : (
-              <Button
-                variant="outline"
-                nativeButton={false}
-                render={<Link href={`/auth/login?next=${encodeURIComponent(shareHref(link))}`} />}
-              >
-                Sign in
-              </Button>
-            )}
           </div>
         </motion.div>
       )}
@@ -239,7 +228,7 @@ const ShareHelp = () => (
   <div className="flex max-w-xl flex-col gap-8">
     <p className="text-muted-foreground">
       Nothing came with this share. Send a link here from any app and it&apos;s saved to your
-      references, or filed as a request when you&apos;re signed out.
+      references. Signed out, you can file it as a public request instead.
     </p>
     <Step title="Android, Chrome and Edge">
       <p>
