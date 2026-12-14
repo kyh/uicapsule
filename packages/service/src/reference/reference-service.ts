@@ -21,11 +21,11 @@ import { waitUntil } from "@vercel/functions";
 import { startAgentBuild } from "../build/agent-build.ts";
 import { requireHandle } from "../component/component-publish.ts";
 import type { Publisher } from "../component/component-publish.ts";
-import { assetsUrl, deletePrefix, listPathnames, putFile } from "../storage/blob.ts";
+import { assetsUrl, deletePrefix, listPathnames } from "../storage/blob.ts";
 import { signedUploadUrl } from "../storage/upload.ts";
 import { spendAnonymousWrite } from "./anonymous-limit.ts";
 import { describeReference } from "./reference-describe.ts";
-import { filledValues } from "./reference-fill.ts";
+import { fillSet } from "./reference-fill.ts";
 import type { FillableRow } from "./reference-fill.ts";
 import { fileReferenceIssue } from "./reference-issue.ts";
 import {
@@ -45,6 +45,7 @@ import { pageSource } from "./sources/page-source.ts";
 import { readLink, sourceFor } from "./sources/read-link.ts";
 import { mediaFiles } from "./sources/source.ts";
 import type { SourceFile, SourcePost } from "./sources/source.ts";
+import { storeFiles } from "./store-files.ts";
 
 /** Who is saving: the signed-in account, from a session or an MCP access token. */
 export interface Owner {
@@ -116,22 +117,6 @@ interface Imported {
 const firstFilled = (...values: (string | null | undefined)[]) =>
   values.find((value) => value !== undefined && value !== null && value !== "") ?? "";
 
-const store = async (userId: string | null, id: string, files: SourceFile[]) => {
-  const results = await Promise.allSettled(
-    files.map(async (file) => {
-      await putFile(referenceFileKey(userId, id, file.name), file.body, file.contentType);
-    }),
-  );
-
-  const failed = results.find((result) => result.status === "rejected");
-
-  if (failed !== undefined) {
-    throw failed.reason;
-  }
-
-  return files;
-};
-
 const orNull = async <T>(what: string, work: () => Promise<T>) => {
   try {
     return await work();
@@ -187,7 +172,9 @@ const importFromLink = async (
       files = await pageMedia(post, link, maxBytes);
     }
 
-    return importedFrom(post, await store(userId, input.id, files), captured);
+    const stored = await storeFiles(files, (name) => referenceFileKey(userId, input.id, name));
+
+    return importedFrom(post, stored, captured);
   });
 };
 
@@ -407,19 +394,12 @@ const enrichReference = async (owner: Owner, input: CreateReferenceInput, saved:
 
   try {
     const fields = await completeFields(owner, input, imported);
-    const current = await findOwnReference(owner.id, input.id);
-
-    if (!current) {
-      await deletePrefix(referenceKey(owner.id, input.id));
-
-      return;
-    }
 
     await settle(
       owner,
       input.id,
       "ready",
-      filledValues({ ...current.reference, post: current.reference.post ?? null }, saved, {
+      fillSet(saved, {
         author: imported?.author ?? null,
         description: fields.description,
         files,

@@ -1,8 +1,12 @@
 import type { CapturedPost } from "@repo/contract/reference/captured-post";
+import { reference } from "@repo/db/drizzle-schema-reference";
+import { sql } from "drizzle-orm";
+import type { SQL } from "drizzle-orm";
+import type { AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 
 type Author = { name: string; url: string } | null;
 
-/** The fields of a saved row the background step may fill, as the row holds them now. */
+/** The fields of a reference the background step may fill, as its save inserted them. */
 export interface FillableRow {
   author: Author;
   description: string;
@@ -21,50 +25,65 @@ export interface Found {
   tags: string[];
 }
 
-interface FilledValues {
-  author?: { name: string; url: string };
-  description?: string;
+interface FillSet {
+  author?: SQL;
+  description?: SQL;
   files?: string[];
-  name?: string;
-  post?: CapturedPost;
-  tags?: string[];
+  name?: SQL;
+  post?: SQL;
+  tags?: SQL;
 }
 
+const unlessEdited = (column: AnySQLiteColumn, saved: string, found: string) =>
+  sql`CASE WHEN ${column} = ${saved} THEN ${found} ELSE ${column} END`;
+
+const whenEmpty = (column: AnySQLiteColumn, empty: SQL, found: string) =>
+  sql`CASE WHEN ${empty} THEN ${found} ELSE ${column} END`;
+
 /**
- * What a save's background step writes back: each field it found, only where the row still holds what
- * the save itself put there, so an edit the owner made while it ran is kept. `saved` is the row as
- * the save inserted it.
+ * What a save's background step writes back, as one update: each field it found, written only where
+ * the row, at the moment of the write, still holds what the save put there (a name or note), or
+ * nothing at all (tags, author, the post). The comparison runs inside the update itself, so an edit
+ * the owner makes at any point while the step runs is kept. `saved` is the row as the save inserted it.
  */
-export const filledValues = (current: FillableRow, saved: FillableRow, found: Found) => {
-  const values: FilledValues = {};
+export const fillSet = (saved: FillableRow, found: Found) => {
+  const set: FillSet = {};
 
-  if (current.name === saved.name && found.name !== "" && found.name !== current.name) {
-    values.name = found.name;
+  if (found.name !== "" && found.name !== saved.name) {
+    set.name = unlessEdited(reference.name, saved.name, found.name);
   }
 
-  if (
-    current.description === saved.description &&
-    found.description !== "" &&
-    found.description !== current.description
-  ) {
-    values.description = found.description;
+  if (found.description !== "" && found.description !== saved.description) {
+    set.description = unlessEdited(reference.description, saved.description, found.description);
   }
 
-  if (current.tags.length === 0 && found.tags.length > 0) {
-    values.tags = found.tags;
+  if (found.tags.length > 0) {
+    set.tags = whenEmpty(
+      reference.tags,
+      sql`json_array_length(${reference.tags}) = 0`,
+      JSON.stringify(found.tags),
+    );
   }
 
-  if (current.author === null && found.author !== null) {
-    values.author = found.author;
+  if (found.author !== null) {
+    set.author = whenEmpty(
+      reference.author,
+      sql`${reference.author} IS NULL`,
+      JSON.stringify(found.author),
+    );
   }
 
-  if (current.post === null && found.post !== null) {
-    values.post = found.post;
+  if (found.post !== null) {
+    set.post = whenEmpty(
+      reference.post,
+      sql`${reference.post} IS NULL`,
+      JSON.stringify(found.post),
+    );
   }
 
   if (found.files !== null && found.files.length > 0) {
-    values.files = found.files;
+    set.files = found.files;
   }
 
-  return values;
+  return set;
 };

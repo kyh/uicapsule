@@ -138,6 +138,41 @@ test("with no size cap, a video streams at its sharpest rendition and its still 
   assert.equal(streamed.byteLength, 50_000);
 });
 
+const image = (bytes: number) =>
+  new Response("i".repeat(bytes), {
+    headers: { "content-length": String(bytes), "content-type": "image/png" },
+  });
+
+test("images read whole share one memory budget, and one that no longer fits is left out", async () => {
+  const sizes = [40, 40, 30, 10];
+
+  const files = await mediaFiles(
+    {
+      media: sizes.map((_, index) => ({
+        height: null,
+        kind: "image" as const,
+        poster: null,
+        sources: [`https://cdn.example.com/${index}.png`],
+        width: null,
+      })),
+    },
+    null,
+    {
+      lookup,
+      memoryBytes: 100,
+      send: async (input) =>
+        await Promise.resolve(
+          image(sizes[Number(/(?<index>\d)\.png$/u.exec(urlOf(input))?.groups?.index)] ?? 0),
+        ),
+    },
+  );
+
+  assert.deepEqual(
+    files.map(({ name }) => name),
+    ["media-1.png", "media-2.png", "media-4.png"],
+  );
+});
+
 const page = (meta: string) => ({
   lookup,
   send: async () =>

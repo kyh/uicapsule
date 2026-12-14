@@ -1,7 +1,21 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { describe, test } from "node:test";
+import { user } from "@repo/db/drizzle-schema-auth";
+import { getDb } from "@repo/db/drizzle-client";
 
-import { filledValues } from "./reference-fill.ts";
+import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
+import { fillSet } from "./reference-fill.ts";
+import type { FillableRow } from "./reference-fill.ts";
+import {
+  findOwnReference,
+  insertReference,
+  moveReference,
+  updateOwnReference,
+} from "./reference-store.ts";
+
+const OWNER = "user-fill";
+
+const ID = "ref_fillfillfill1";
 
 const saved = {
   author: null,
@@ -9,7 +23,7 @@ const saved = {
   name: "Saved from x.com",
   post: null,
   tags: [],
-};
+} satisfies FillableRow;
 
 const found = {
   author: { name: "Ana", url: "https://x.com/ana" },
@@ -29,37 +43,79 @@ const found = {
   tags: ["tab-bar", "spring"],
 };
 
-test("the background step fills every field the save left as it was", () => {
-  assert.deepEqual(filledValues(saved, saved, found), {
-    author: found.author,
-    description: found.description,
-    files: found.files,
-    name: found.name,
-    post: found.post,
-    tags: found.tags,
+const enriching = async () => {
+  await getDb()
+    .insert(user)
+    .values({ email: "fill@example.com", id: OWNER, name: "Fill", username: "fill" });
+  await insertReference({
+    ...saved,
+    files: [],
+    id: ID,
+    links: ["https://x.com/ana/status/1"],
+    status: "enriching",
+    userId: OWNER,
   });
-});
+};
 
-test("an edit the owner made while it ran is kept", () => {
-  const edited = { ...saved, description: "mine", name: "My name", tags: ["mine"] };
-  const values = filledValues(edited, saved, found);
+const settled = async () => {
+  const row = await findOwnReference(OWNER, ID);
 
-  assert.equal(values.name, undefined);
-  assert.equal(values.description, undefined);
-  assert.equal(values.tags, undefined);
-  assert.deepEqual(values.files, found.files);
-});
+  return row?.reference;
+};
 
-test("nothing found leaves the row alone, uploads included", () => {
-  assert.deepEqual(
-    filledValues(saved, saved, {
-      author: null,
-      description: "",
-      files: null,
-      name: "",
-      post: null,
-      tags: [],
-    }),
-    {},
-  );
+describe("filling a reference's blanks", () => {
+  resetDatabaseBeforeEach();
+
+  test("fills every field the save left as it was", async () => {
+    await enriching();
+    await moveReference(OWNER, ID, { from: "enriching", to: "ready" }, fillSet(saved, found));
+
+    const row = await settled();
+
+    assert.equal(row?.status, "ready");
+    assert.equal(row?.name, found.name);
+    assert.equal(row?.description, found.description);
+    assert.deepEqual(row?.tags, found.tags);
+    assert.deepEqual(row?.author, found.author);
+    assert.deepEqual(row?.post, found.post);
+    assert.deepEqual(row?.files, found.files);
+  });
+
+  test("keeps an edit the owner made after the step worked out its values and before it wrote them", async () => {
+    await enriching();
+
+    const values = fillSet(saved, found);
+
+    await updateOwnReference(OWNER, ID, {
+      author: { name: "Me", url: "https://example.com/me" },
+      description: "my note",
+      name: "My name",
+      tags: ["mine"],
+    });
+    await moveReference(OWNER, ID, { from: "enriching", to: "ready" }, values);
+
+    const row = await settled();
+
+    assert.equal(row?.status, "ready");
+    assert.equal(row?.name, "My name");
+    assert.equal(row?.description, "my note");
+    assert.deepEqual(row?.tags, ["mine"]);
+    assert.deepEqual(row?.author, { name: "Me", url: "https://example.com/me" });
+    assert.deepEqual(row?.post, found.post);
+    assert.deepEqual(row?.files, found.files);
+  });
+
+  test("nothing found leaves the row alone, uploads included", () => {
+    assert.deepEqual(
+      fillSet(saved, {
+        author: null,
+        description: "",
+        files: null,
+        name: "",
+        post: null,
+        tags: [],
+      }),
+      {},
+    );
+  });
 });

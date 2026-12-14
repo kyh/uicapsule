@@ -5,6 +5,7 @@ import { contentComponent } from "@repo/db/drizzle-schema-component";
 import { canMoveReference } from "@repo/contract/reference/reference-schema";
 import type { ReferenceStatus } from "@repo/contract/reference/reference-schema";
 import { and, count, desc, eq, gte, isNotNull, ne, or } from "drizzle-orm";
+import type { SQLiteUpdateSetSource } from "drizzle-orm/sqlite-core";
 
 const withBuild = () =>
   getDb()
@@ -70,7 +71,8 @@ export const updateOwnReference = async (
 };
 
 /**
- * Moves a reference from one status to the next, writing `values` with it. It moves only a reference
+ * Moves a reference from one status to the next, writing `values` with it in the same update (a
+ * value can be SQL that reads the row as it is then). It moves only a reference
  * still in `from`, so no step is skipped or run twice; undefined when it didn't move (the reference is
  * gone, or already elsewhere).
  */
@@ -80,7 +82,7 @@ export const moveReference = async (
   { from, to }: { from: ReferenceStatus; to: ReferenceStatus },
   values: Partial<
     Pick<
-      typeof reference.$inferInsert,
+      SQLiteUpdateSetSource<typeof reference>,
       "author" | "description" | "files" | "name" | "post" | "tags"
     >
   > = {},
