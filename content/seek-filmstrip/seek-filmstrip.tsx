@@ -237,6 +237,10 @@ export interface SeekFilmstripProps {
   stiffness?: number;
   /** Spring damping for the track and playhead morph. */
   damping?: number;
+  response?:
+    | { stiffness: number; damping: number; mass: number }
+    | { visualDuration: number; bounce: number }
+    | { duration: number; ease: readonly [number, number, number, number] };
 }
 
 const SeekFilmstripContext = createContext<
@@ -282,6 +286,7 @@ export const SeekFilmstrip = ({
   panelColor = "#191c22",
   stiffness = 420,
   damping = 32,
+  response,
   className,
   style,
   ...props
@@ -324,10 +329,17 @@ export const SeekFilmstrip = ({
     Math.max(0, headT * TRACK_WIDTH - previewWidth / 2),
   );
 
-  const spring = useMemo<Transition>(
-    () => (reduced ? INSTANT : { damping, stiffness, type: "spring" }),
-    [reduced, damping, stiffness],
-  );
+  const spring = useMemo<Transition>(() => {
+    if (reduced) {
+      return INSTANT;
+    }
+
+    if (response && "ease" in response) {
+      return { duration: response.duration, ease: [...response.ease] };
+    }
+
+    return { ...(response ?? { damping, stiffness }), type: "spring" };
+  }, [reduced, damping, stiffness, response]);
 
   const context = useMemo(
     () => ({
