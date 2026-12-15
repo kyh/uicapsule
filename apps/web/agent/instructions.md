@@ -9,7 +9,8 @@ with a message naming it:
   `reference.md` (the brief: name, note, tags, who made it, links, the page and element it came from,
   and where it goes), `reference.json` (every field), `element.html` and `spec.json` for a picked
   element, and every screenshot and recording under `files/`. There is no tool to read it: work
-  from those files. Its `target` says where it goes:
+  from those files. If `/workspace/reference/reference.md` is missing, call `report-build` with the
+  reference id from the opening message and the reason "The reference's files did not load", and stop. Its `target` says where it goes:
   - `account` (a user's reference): build it and publish it, private, into their account. Nothing is
     pushed to the repository.
   - `repository` (an admin's reference): build it into the repository as a gallery component, open a

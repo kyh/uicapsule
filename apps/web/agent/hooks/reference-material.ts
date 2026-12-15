@@ -3,39 +3,66 @@ import { defineHook } from "eve/hooks";
 
 import { MATERIAL_MARKER, writeReferenceMaterial } from "../lib/reference-material.ts";
 
+const attempt = async <T>(step: string, run: () => Promise<T>) => {
+  try {
+    return { ok: true as const, value: await run() };
+  } catch (error) {
+    console.error(`[reference-material] ${step} failed`, error);
+
+    return { ok: false as const };
+  }
+};
+
 const LOAD_FAILED = "The reference could not be loaded into the agent's sandbox. Try again.";
 
 /**
  * Before a reference session's first model call, fills its sandbox with everything saved with the
  * reference: `reference/reference.md` (the brief), `reference.json`, the element's HTML and spec,
  * and every screenshot and recording under `reference/files/`. The agent works from those files;
- * there is no tool to read the reference, so when that fails the build is failed and the session
- * ends before any model call. Sessions that build no reference (issues, pull requests)
+ * there is no tool to read the reference, so when writing fails the build is failed and the session
+ * ends before any model call. A lookup that fails leaves the sandbox empty, and the agent reports
+ * the build failed (its instructions say so). Sessions that build no reference (issues, pull requests)
  * and sandboxes that already hold the material are left alone.
  */
 export default defineHook({
   events: {
     async "turn.started"(_event, ctx) {
-      try {
-        const material = await agentSessionReference(ctx.session.id);
+      const sessionId = ctx.session.id;
 
-        if (!material) {
-          return;
-        }
+      const lookup = await attempt("lookup", async () => await agentSessionReference(sessionId));
 
-        const sandbox = await ctx.getSandbox();
-
-        if ((await sandbox.readTextFile({ path: MATERIAL_MARKER })) !== null) {
-          return;
-        }
-
-        const written = await writeReferenceMaterial(sandbox, material);
-        console.info("[reference-material] wrote", { sessionId: ctx.session.id, ...written });
-      } catch (error) {
-        console.error("[reference-material] failed", error);
-        await agentFailSession(ctx.session.id, LOAD_FAILED);
-        ctx.end(LOAD_FAILED);
+      if (!lookup.ok || lookup.value === null) {
+        return;
       }
+
+      const material = lookup.value;
+
+      const sandbox = await ctx.getSandbox();
+
+      const marker = await attempt(
+        "marker check",
+        async () => await sandbox.readTextFile({ path: MATERIAL_MARKER }),
+      );
+
+      if (!marker.ok || marker.value !== null) {
+        return;
+      }
+
+      const written = await attempt(
+        "write",
+        async () => await writeReferenceMaterial(sandbox, material),
+      );
+
+      if (written.ok) {
+        console.info("[reference-material] wrote", { sessionId, ...written.value });
+
+        return;
+      }
+
+      ctx.end(LOAD_FAILED);
+      await attempt("failure record", async () => {
+        await agentFailSession(sessionId, LOAD_FAILED);
+      });
     },
   },
 });
