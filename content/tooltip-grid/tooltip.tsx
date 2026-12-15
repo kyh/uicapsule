@@ -18,6 +18,7 @@ import {
   useRole,
 } from "@floating-ui/react";
 import { AnimatePresence, motion } from "motion/react";
+import type { Transition } from "motion/react";
 
 import type { Placement } from "@floating-ui/react";
 import { cn } from "cn";
@@ -264,6 +265,7 @@ const TooltipLines = ({ color }: { color: string }) => {
 };
 
 interface BlockGrid {
+  transition: Transition;
   cols: number;
   rows: number;
   duration: number;
@@ -337,7 +339,7 @@ const TooltipBlocks = ({ grid }: { grid: BlockGrid }) => {
           exit={{ opacity: 0 }}
           transition={{
             delay: getDirectionalDelay(i, context.hoverDirection, grid),
-            duration: grid.duration,
+            ...grid.transition,
           }}
         />
       ))}
@@ -351,6 +353,7 @@ export const TooltipContent = ({
   cols = 11,
   rows = 8,
   blockDuration = 0.07,
+  blockTransition,
   panelColor = "#020617",
   guides = true,
   guideColor = "#334155",
@@ -363,6 +366,7 @@ export const TooltipContent = ({
   cols?: number;
   rows?: number;
   blockDuration?: number;
+  blockTransition?: Transition;
   panelColor?: string;
   guides?: boolean;
   guideColor?: string;
@@ -373,8 +377,13 @@ export const TooltipContent = ({
   const blockType = type === "block";
 
   const grid = useMemo<BlockGrid>(
-    () => ({ cols, duration: blockDuration, rows }),
-    [cols, rows, blockDuration],
+    () => ({
+      cols,
+      duration: blockDuration,
+      rows,
+      transition: blockTransition ?? { duration: blockDuration },
+    }),
+    [cols, rows, blockDuration, blockTransition],
   );
 
   const revealDelay = (blockDuration / 2) * rows;
@@ -391,7 +400,7 @@ export const TooltipContent = ({
         animate: { opacity: 1 },
         exit: { opacity: 0 },
         initial: { opacity: 0 },
-        transition: { duration: 0.23 },
+        transition: blockTransition ?? { duration: 0.23 },
       };
 
   const contentMotionProps = blockType

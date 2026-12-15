@@ -18,6 +18,13 @@ const cards = [
 ];
 
 export const controls = {
+  cover: {
+    type: "image",
+    label: "First card",
+    group: "Cards",
+    default: cards[0]?.src ?? "",
+    options: cards.map((card) => ({ label: card.alt, value: card.src })),
+  },
   cardCount: {
     default: 8,
     group: "Cards",
@@ -109,6 +116,7 @@ interface PreviewProps {
   autoplayInterval: number;
   background: string;
   cardCount: number;
+  cover: string;
   cardWidth: number;
   depth: number;
   perspective: number;
@@ -124,6 +132,7 @@ const Preview = ({
   autoplayInterval = controls.autoplayInterval.default,
   background = controls.background.default,
   cardCount = controls.cardCount.default,
+  cover = controls.cover.default,
   cardWidth = controls.cardWidth.default,
   depth = controls.depth.default,
   perspective = controls.perspective.default,
@@ -133,7 +142,22 @@ const Preview = ({
   smoothing = controls.smoothing.default,
   tilt = controls.tilt.default,
 }: Partial<PreviewProps>) => {
-  const shownCards = useMemo(() => cards.slice(0, cardCount), [cardCount]);
+  const shownCards = useMemo(() => {
+    const first = cards.find((card) => card.src === cover);
+
+    if (first) {
+      return [first, ...cards.filter((card) => card !== first)].slice(0, cardCount);
+    }
+
+    if (!cover) {
+      return cards.slice(0, cardCount);
+    }
+
+    return [
+      { alt: "Custom cover", href: "https://www.uicapsule.com", src: cover },
+      ...cards.slice(1, cardCount),
+    ];
+  }, [cardCount, cover]);
 
   return (
     <CardStack

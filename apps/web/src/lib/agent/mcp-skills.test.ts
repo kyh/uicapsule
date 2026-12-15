@@ -65,6 +65,16 @@ describe("mcp skills", () => {
     assert.match(extractTaste?.description ?? "", /^Turn any visual reference.*taste\/\.$/u);
   });
 
+  test("reads a description folded over indented lines as one line", () => {
+    const composition = skills.find((skill) => skill.name === "vercel-composition-patterns");
+
+    assert.match(
+      composition?.description ?? "",
+      /^React composition patterns that scale\. .* API changes\.$/u,
+    );
+    assert.doesNotMatch(composition?.description ?? "", /\n|\s{2}/u);
+  });
+
   test("every sibling a served skill links to is served too", () => {
     const served = new Set(
       skills.flatMap((skill) => skill.files.map((file) => skillUri(skill, file.path))),

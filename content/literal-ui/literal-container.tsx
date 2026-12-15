@@ -1,9 +1,9 @@
 "use client";
 
+import { Button } from "@base-ui/react/button";
 import { cn } from "cn";
 import { useReducedMotion } from "motion/react";
 import { useRef } from "react";
-import type { ComponentProps } from "react";
 
 import { OBJECT, usePress, useSvgIds } from "./literal-core";
 
@@ -21,8 +21,11 @@ interface ContainerOwnProps {
   size?: ContainerSize;
 }
 
-type LiteralContainerProps = Omit<ComponentProps<"button">, keyof ContainerOwnProps | "children"> &
-  ContainerOwnProps;
+type LiteralContainerProps = Omit<
+  Button.Props,
+  keyof ContainerOwnProps | "children" | "className"
+> &
+  ContainerOwnProps & { className?: string };
 
 const LiteralContainer = ({ className, size = "md", onClick, ...props }: LiteralContainerProps) => {
   const [scope, press, animate] = usePress();
@@ -69,8 +72,7 @@ const LiteralContainer = ({ className, size = "md", onClick, ...props }: Literal
   };
 
   return (
-    <button
-      type="button"
+    <Button
       data-slot="literal-container"
       data-size={size}
       aria-label={`Shipping container, ${size}`}
@@ -196,7 +198,7 @@ const LiteralContainer = ({ className, size = "md", onClick, ...props }: Literal
           </g>
         </svg>
       </span>
-    </button>
+    </Button>
   );
 };
 

@@ -1,448 +1,262 @@
 "use client";
 
+import { useMemo, createContext, use, useEffect, useRef, useState } from "react";
+import type { RefObject, ComponentProps } from "react";
+import { Tabs } from "@base-ui/react/tabs";
 import { cva } from "class-variance-authority";
-import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import type { ComponentProps, ReactNode } from "react";
-import { useEffect, useReducer, useRef, useState } from "react";
+import { mergeRefs } from "./literal-core";
+import { PortalContext, PUNS, PunPage, TITLES, isPun } from "./literal-pages";
+import type { Pun } from "./literal-pages";
+import { LiteralToastProvider, LiteralToaster } from "./literal-toaster";
 
-import { LiteralButton } from "./literal-button";
-import { LiteralContainer } from "./literal-container";
-import { LiteralCookie } from "./literal-cookie";
-import { MONO, mergeRefs } from "./literal-core";
-import { LiteralMenu } from "./literal-menu";
-import { LiteralSpinner } from "./literal-spinner";
-import { LiteralSwitch } from "./literal-switch";
-import { LiteralToast } from "./literal-toast";
-
-const PUNS = ["toast", "button", "menu", "cookie", "switch", "spinner", "container"] as const;
-
-type Pun = (typeof PUNS)[number];
-
-const TITLES = {
-  button: "Button",
-  container: "Container",
-  cookie: "Cookie",
-  menu: "Menu",
-  spinner: "Spinner",
-  switch: "Switch",
-  toast: "Toast",
-} satisfies Record<Pun, string>;
-
-const LABELS = {
-  button: ["primary", "secondary", "ghost"],
-  container: ["sm", "md", "lg"],
-  cookie: ["all", "necessary", "none"],
-  menu: ["hamburger", "kebab", "meatballs"],
-  spinner: ["slow", "normal", "fast"],
-  switch: ["on", "off", "disabled"],
-  toast: ["default", "success", "error"],
-} as const satisfies Record<Pun, readonly [string, string, string]>;
-
-const BEAT_BASE = 1.8;
-
-const BEATS = {
-  button: [
-    [0.3, 0],
-    [0.55, 1],
-    [0.8, 2],
-  ],
-  container: [
-    [0.3, 0],
-    [0.55, 1],
-    [0.8, 2],
-  ],
-  cookie: [
-    [0.3, 0],
-    [0.62, 0],
-    [0.95, 1],
-  ],
-  menu: [
-    [0.3, 0],
-    [0.55, 1],
-    [0.8, 2],
-  ],
-  spinner: [
-    [0.3, 0],
-    [0.75, 1],
-  ],
-  switch: [
-    [0.3, 1],
-    [0.62, 1],
-    [0.95, 2],
-  ],
-  toast: [
-    [0.3, 0],
-    [0.52, 1],
-    [0.74, 2],
-  ],
-} satisfies Record<Pun, readonly (readonly [number, number])[]>;
-
-const cardVariants = cva(
-  "@container flex w-full flex-col items-center justify-center text-[var(--literal-ink,#18181b)]",
+const themeVariants = cva(
+  "@container/literal relative mx-auto flex w-full min-h-full bg-[repeating-linear-gradient(110deg,transparent_0_4px,#69361308_4px_5px)] flex-col bg-[var(--literal-bg)] text-[var(--literal-ink)] antialiased",
   {
-    defaultVariants: { size: "md" },
+    defaultVariants: { theme: "light" },
     variants: {
-      size: {
-        lg: "gap-[clamp(1.75rem,4.5cqw,3.5rem)]",
-        md: "gap-[clamp(1.75rem,4cqw,3rem)]",
-        sm: "gap-5",
+      theme: {
+        dark: "[--literal-bg:#2d2537] [--literal-canvas:#251e2b] [--literal-char-rim:#8a726a] [--literal-danger:#ff7a66] [--literal-dim-edge:#2c2c30] [--literal-dim:#3a3a3f] [--literal-dot:rgb(255_255_255/0.07)] [--literal-focus:#a1a1aa] [--literal-ghost:0.2] [--literal-ink:#f4f4f5] [--literal-line:rgb(255_255_255/0.1)] [--literal-muted:#9a9aa5] [--literal-shadow-tight:rgb(0_0_0/0.45)] [--literal-shadow:rgb(0_0_0/0.6)] [--literal-steam:#71717a] [--literal-surface:#1c1c1f] [color-scheme:dark]",
+        light:
+          "[--literal-bg:#ffe6aa] [--literal-canvas:#fff8df] [--literal-danger:#c93a24] [--literal-dot:rgb(24_24_27/0.09)] [--literal-focus:#71717a] [--literal-ink:#38281d] [--literal-line:rgb(92_59_18/0.26)] [--literal-muted:#755037] [--literal-surface:#ffffff] [color-scheme:light]",
       },
     },
   },
 );
 
-const objectVariants = cva("", {
-  defaultVariants: { size: "md" },
-  variants: {
-    size: {
-      lg: "size-[min(30cqw,24rem,36dvh)]",
-      md: "size-[min(29cqw,19rem,32dvh)]",
-      sm: "size-[4.25rem]",
-    },
-  },
-});
+type Theme = "light" | "dark";
 
-const rowVariants = cva("grid w-fit auto-cols-fr grid-flow-col items-start justify-items-center", {
-  defaultVariants: { size: "md" },
-  variants: {
-    size: { lg: "gap-[3cqw]", md: "gap-[2.5cqw]", sm: "gap-[2cqw]" },
-  },
-});
-
-const labelVariants = cva(cn(MONO, "font-[450] text-[var(--literal-muted,#5f5f6a)]"), {
-  defaultVariants: { size: "md" },
-  variants: {
-    size: {
-      lg: "text-[clamp(0.8rem,2.7cqw,2rem)]",
-      md: "text-[clamp(0.8rem,2.4cqw,1.75rem)]",
-      sm: "text-xs",
-    },
-  },
-});
-
-const titleVariants = cva(cn(MONO, "font-semibold tracking-tight"), {
-  defaultVariants: { size: "md" },
-  variants: {
-    size: {
-      lg: "text-[clamp(1.75rem,6.5cqw,5rem)]",
-      md: "text-[clamp(1.75rem,5.5cqw,4.75rem)]",
-      sm: "text-xl",
-    },
-  },
-});
-
-type CardSize = NonNullable<VariantProps<typeof cardVariants>["size"]>;
-
-type SetLabel = (slot: number, label: string) => void;
-
-const SLOTS = {
-  button: (object: string) =>
-    LABELS.button.map((variant) => (
-      <LiteralButton key={variant} className={object} variant={variant} />
-    )),
-  container: (object: string) =>
-    LABELS.container.map((size) => <LiteralContainer key={size} className={object} size={size} />),
-  cookie: (object: string) =>
-    LABELS.cookie.map((variant) => (
-      <LiteralCookie key={variant} className={object} variant={variant} />
-    )),
-  menu: (object: string) =>
-    LABELS.menu.map((variant) => (
-      <LiteralMenu key={variant} className={object} variant={variant} />
-    )),
-  spinner: (object: string) =>
-    LABELS.spinner.map((speed) => <LiteralSpinner key={speed} className={object} speed={speed} />),
-  switch: (object: string, setLabel: SetLabel) => [
-    <LiteralSwitch
-      key="on"
-      aria-label="Light switch"
-      className={object}
-      defaultChecked
-      onCheckedChange={(on) => {
-        setLabel(0, on ? "on" : "off");
-      }}
-    />,
-    <LiteralSwitch
-      key="off"
-      aria-label="Spare light switch"
-      className={object}
-      onCheckedChange={(on) => {
-        setLabel(1, on ? "on" : "off");
-      }}
-    />,
-    <LiteralSwitch
-      key="disabled"
-      aria-label="Taped-over light switch"
-      className={object}
-      disabled
-    />,
+const TOUR = {
+  button: [
+    [400, '[data-tour="button-secondary"]'],
+    [1400, '[data-tour="button-primary"]'],
   ],
-  toast: (object: string) =>
-    LABELS.toast.map((variant) => (
-      <LiteralToast key={variant} className={object} variant={variant} />
-    )),
-} satisfies Record<Pun, (object: string, setLabel: SetLabel) => ReactNode[]>;
+  container: [
+    [500, '[data-tour="container-sm"]'],
+    [1300, '[data-tour="container-lg"]'],
+    [2100, '[data-tour="container-md"]'],
+  ],
+  cookie: [
+    [500, '[data-tour="cookie-necessary"]'],
+    [2200, '[data-tour="cookie-manage"]'],
+  ],
+  menu: [
+    [300, '[data-tour="menu-meatballs"]'],
+    [1500, '[data-slot="literal-menu-item"][data-label="Pause orders"]'],
+    [2000, '[data-tour="menu-hamburger"]'],
+    [3200, '[data-slot="literal-menu-item"][data-label="Desserts"]'],
+  ],
+  spinner: [
+    [300, '[data-tour="spinner-api"]'],
+    [700, '[data-tour="spinner-api"]'],
+    [1100, '[data-tour="spinner-api"]'],
+    [1500, '[data-tour="spinner-web"]'],
+  ],
+  switch: [
+    [400, '[data-tour="switch-lights"]'],
+    [1200, '[data-tour="switch-porch"]'],
+    [2100, '[data-tour="switch-lights"]'],
+  ],
+  toast: [
+    [300, '[data-tour="toast-default"]'],
+    [850, '[data-tour="toast-success"]'],
+    [1400, '[data-tour="toast-error"]'],
+  ],
+} satisfies Record<Pun, readonly (readonly [number, string])[]>;
 
-interface CardOwnProps {
-  pun: Pun;
-  size?: CardSize;
-  restock?: number;
-}
+const DWELL = {
+  button: 2800,
+  container: 3000,
+  cookie: 3400,
+  menu: 4200,
+  spinner: 4200,
+  switch: 3000,
+  toast: 2600,
+} satisfies Record<Pun, number>;
 
-type LiteralCardProps = Omit<ComponentProps<"figure">, keyof CardOwnProps | "children"> &
-  CardOwnProps;
-
-const CardRow = ({ pun, size }: { pun: Pun; size: CardSize }) => {
-  const [labels, setLabels] = useState<readonly string[]>(LABELS[pun]);
-  const reduce = useReducedMotion() === true;
-
-  const setLabel = (slot: number, label: string) => {
-    setLabels((current) => current.map((item, i) => (i === slot ? label : item)));
-  };
-
-  const slots = SLOTS[pun](objectVariants({ size }), setLabel);
-
-  return (
-    <div className={rowVariants({ size })}>
-      {slots.map((slot, i) => (
-        <div
-          key={LABELS[pun][i]}
-          data-literal-slot={i}
-          className={cn(
-            "flex flex-col items-center",
-            size === "sm" ? "gap-2" : "gap-[clamp(0.6rem,2cqw,1.5rem)]",
-          )}
-        >
-          {slot}
-          <span aria-hidden className={cn(labelVariants({ size }), "relative grid")}>
-            <AnimatePresence initial={false} mode="popLayout">
-              <motion.span
-                key={labels[i]}
-                className="col-start-1 row-start-1"
-                initial={reduce ? { opacity: 0 } : { filter: "blur(4px)", opacity: 0, y: 6 }}
-                animate={reduce ? { opacity: 1 } : { filter: "blur(0px)", opacity: 1, y: 0 }}
-                exit={reduce ? { opacity: 0 } : { filter: "blur(4px)", opacity: 0, y: -6 }}
-                transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-              >
-                {labels[i]}
-              </motion.span>
-            </AnimatePresence>
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-};
-
-const CardBody = ({ className, pun, size = "md", restock = 0, ...props }: LiteralCardProps) => (
-  <figure
-    data-slot="literal-card"
-    data-pun={pun}
-    className={cn(cardVariants({ size }), className)}
-    {...props}
-  >
-    <div className="grid">
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={restock}
-          data-restock={restock}
-          className="col-start-1 row-start-1 flex justify-center"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.14, ease: "easeOut" }}
-        >
-          <CardRow pun={pun} size={size} />
-        </motion.div>
-      </AnimatePresence>
-    </div>
-    <figcaption className={titleVariants({ size })}>
-      <span aria-hidden className="text-[var(--literal-muted,#5f5f6a)]">
-        {"<"}
-      </span>
-      {TITLES[pun]}
-      <span aria-hidden className="text-[var(--literal-muted,#5f5f6a)]">
-        {" />"}
-      </span>
-    </figcaption>
-  </figure>
-);
-
-const LiteralCard = (props: LiteralCardProps) => <CardBody key={props.pun} {...props} />;
-
-const themeVariants = cva("relative flex items-center justify-center overflow-hidden", {
-  defaultVariants: { theme: "light" },
-  variants: {
-    theme: {
-      dark: "bg-[#121214] [--literal-dim-edge:#2c2c30] [--literal-ghost:0.2] [--literal-steam:#71717a] [--literal-dim:#3a3a3f] [--literal-focus:#a1a1aa] [--literal-ink:#f4f4f5] [--literal-muted:#9a9aa5] [--literal-shadow-tight:rgb(0_0_0/0.45)] [--literal-shadow:rgb(0_0_0/0.6)]",
-      light:
-        "bg-[#fbfbf9] [--literal-focus:#71717a] [--literal-ink:#18181b] [--literal-muted:#5f5f6a]",
-    },
-  },
-});
-
-interface LiteralUiOwnProps {
-  view?: "stage" | "grid";
-  pun?: Pun;
-  tour?: boolean;
-  interval?: number;
-  size?: CardSize;
-  theme?: "light" | "dark";
-}
-
-type LiteralUiProps = Omit<ComponentProps<"div">, keyof LiteralUiOwnProps | "children"> &
-  LiteralUiOwnProps;
+const WIDE = 704;
 
 const IDLE_AFTER_TOUCH = 6000;
 
-interface TourState {
-  index: number;
-  visits: Record<Pun, number>;
+const labels = {
+  toast: ["#ffb17f", "M3 11C-1 5 5 2 12 2S25 5 21 11V21H3Z"],
+  switch: ["#aae5ef", "M5 2H19V22H5ZM9 7H15V16H9Z"],
+  button: ["#f19aaa", "M2 12a10 10 0 1 1 20 0a10 10 0 0 1-20 0M9 9l6 6M15 9l-6 6"],
+  menu: ["#b1dc8b", "M2 10Q2 3 12 3Q22 3 22 10ZM2 14H22M2 17H22Q21 22 12 22Q3 22 2 17"],
+  cookie: ["#ffd96d", "M22 12A10 10 0 1 1 12 2Q11 7 16 7Q16 13 22 12ZM7 10h1m4 6h1m-5 1h1"],
+  spinner: [
+    "#c6bbf8",
+    "M7 9C4 -2 20 -2 17 9C30 12 20 27 12 18C3 26 -5 12 7 9ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
+  ],
+  container: ["#ffb6a7", "M2 5H22V19H2ZM7 8V16M12 8V16M17 8V16"],
+} as const;
+
+interface LiteralUiOwnProps {
+  page?: Pun;
+  tour?: boolean;
+  theme?: Theme;
 }
 
-type TourAction = { type: "advance" } | { type: "jump"; pun: Pun } | { type: "replay" };
+type LiteralUiProps = Omit<ComponentProps<"div">, keyof LiteralUiOwnProps> & LiteralUiOwnProps;
 
-const tourReducer = (state: TourState, action: TourAction) => {
-  if (action.type === "jump") {
-    return {
-      index: PUNS.indexOf(action.pun),
-      visits: { ...state.visits, [action.pun]: state.visits[action.pun] + 1 },
-    };
+const LiteralUiContext = createContext<{
+  lights: boolean;
+  listRef: RefObject<HTMLDivElement | null>;
+  setLights: (value: boolean) => void;
+} | null>(null);
+
+const useLiteralUi = () => {
+  const context = use(LiteralUiContext);
+
+  if (!context) {
+    throw new Error("LiteralUi parts must be used within LiteralUi.");
   }
 
-  if (action.type === "replay") {
-    const here = PUNS[state.index] ?? "toast";
-
-    return { ...state, visits: { ...state.visits, [here]: state.visits[here] + 1 } };
-  }
-
-  const index = (state.index + 1) % PUNS.length;
-  const next = PUNS[index] ?? "toast";
-
-  return { index, visits: { ...state.visits, [next]: state.visits[next] + 1 } };
+  return context;
 };
 
-const NO_VISITS = {
-  button: 0,
-  container: 0,
-  cookie: 0,
-  menu: 0,
-  spinner: 0,
-  switch: 0,
-  toast: 0,
-} satisfies Record<Pun, number>;
-
 const LiteralUi = ({
+  children,
   className,
-  view = "stage",
-  pun = "toast",
+  page = "toast",
   tour = true,
-  interval = 1.8,
-  size = "md",
   theme = "light",
   ...props
 }: LiteralUiProps) => {
-  const [{ index, visits }, dispatch] = useReducer(tourReducer, {
-    index: PUNS.indexOf(pun),
-    visits: { ...NO_VISITS, [pun]: 1 },
-  });
-
-  const [shownPun, setShownPun] = useState(pun);
+  const [current, setCurrent] = useState<Pun>(page);
+  const [shownPage, setShownPage] = useState(page);
+  const [lights, setLights] = useState(theme === "light");
+  const [shownTheme, setShownTheme] = useState(theme);
+  const [shownTour, setShownTour] = useState(tour);
+  const [portal, setPortal] = useState<HTMLElement | null>(null);
+  const [wide, setWide] = useState(true);
+  const [driving, setDriving] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const touchedAt = useRef(Number.NEGATIVE_INFINITY);
-  const hovering = useRef(false);
-  const reduce = useReducedMotion() === true;
+  const keyboarding = useRef(false);
 
-  if (pun !== shownPun) {
-    setShownPun(pun);
-    dispatch({ pun, type: "jump" });
+  if (page !== shownPage) {
+    setShownPage(page);
+    setCurrent(page);
   }
 
-  const current = PUNS[index] ?? "toast";
-  const lap = (item: Pun) => Math.max(visits[item] - 1, 0);
+  if (theme !== shownTheme) {
+    setShownTheme(theme);
+    setLights(theme === "light");
+  }
+
+  if (tour !== shownTour) {
+    setShownTour(tour);
+
+    if (!tour) {
+      setCurrent(page);
+      setLights(theme === "light");
+      setDriving(false);
+    }
+  }
 
   useEffect(() => {
     const root = rootRef.current;
 
-    const touch = (event: Event) => {
+    const observer = new ResizeObserver(([entry]) => {
+      setWide((entry?.contentRect.width ?? WIDE) >= WIDE);
+    });
+
+    if (root !== null) {
+      observer.observe(root);
+    }
+
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    const list = listRef.current;
+    const tab = list?.querySelector(`[data-value="${current}"]`);
+
+    if (wide || list === null || !(tab instanceof HTMLElement)) {
+      return;
+    }
+
+    list.scrollTo({
+      behavior: "smooth",
+      left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2,
+    });
+  }, [current, wide]);
+
+  useEffect(() => {
+    const root = rootRef.current;
+
+    const pointer = (event: PointerEvent) => {
       if (event.isTrusted) {
+        touchedAt.current = performance.now();
+        keyboarding.current = false;
+        setDriving(false);
+      }
+    };
+
+    const key = (event: KeyboardEvent) => {
+      if (event.isTrusted) {
+        touchedAt.current = performance.now();
+        keyboarding.current = true;
+        setDriving(false);
+      }
+    };
+
+    const hover = (event: PointerEvent) => {
+      if (event.isTrusted && event.pointerType === "mouse") {
         touchedAt.current = performance.now();
       }
     };
 
-    const enter = (event: PointerEvent) => {
-      hovering.current =
-        event.isTrusted &&
-        event.pointerType === "mouse" &&
-        event.target instanceof Element &&
-        event.target.closest("[data-literal-slot]") !== null;
-    };
-
-    const leave = () => {
-      hovering.current = false;
-    };
-
-    root?.addEventListener("pointerdown", touch);
-    root?.addEventListener("keydown", touch);
-    root?.addEventListener("pointermove", enter);
-    root?.addEventListener("pointerleave", leave);
+    root?.addEventListener("pointerdown", pointer);
+    root?.addEventListener("pointermove", hover);
+    root?.addEventListener("keydown", key);
 
     return () => {
-      root?.removeEventListener("pointerdown", touch);
-      root?.removeEventListener("keydown", touch);
-      root?.removeEventListener("pointermove", enter);
-      root?.removeEventListener("pointerleave", leave);
+      root?.removeEventListener("pointerdown", pointer);
+      root?.removeEventListener("pointermove", hover);
+      root?.removeEventListener("keydown", key);
     };
   }, []);
 
   useEffect(() => {
     const timers: ReturnType<typeof setTimeout>[] = [];
-    const ms = interval * (reduce ? 2000 : 1000);
-    const fresh = Math.max(visits[current] - 1, 0);
 
-    const idle = () =>
-      !hovering.current &&
-      performance.now() - touchedAt.current > IDLE_AFTER_TOUCH &&
-      rootRef.current?.querySelector(":focus-visible") === null;
+    const idle = () => {
+      const root = rootRef.current;
+      const parked = keyboarding.current && root?.contains(document.activeElement) === true;
 
-    let missed = false;
+      return !parked && performance.now() - touchedAt.current > IDLE_AFTER_TOUCH;
+    };
 
-    const beat = (at: number, slot: number) =>
-      setTimeout(
-        () => {
-          if (!idle()) {
-            missed = true;
-
-            return;
-          }
-
-          const target = rootRef.current?.querySelector(
-            `[data-pun="${current}"] [data-restock="${fresh}"] [data-literal-slot="${slot}"]`,
-          )?.firstElementChild;
+    for (const [at, selector] of tour ? TOUR[current] : []) {
+      timers.push(
+        setTimeout(() => {
+          const target = idle() ? rootRef.current?.querySelector(selector) : null;
 
           if (target instanceof HTMLElement) {
-            target.click();
+            setDriving(true);
+            target.dispatchEvent(
+              new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1, view: window }),
+            );
           }
-        },
-        (at * ms) / BEAT_BASE,
+        }, at),
       );
+    }
 
     const advance = () => {
       if (idle()) {
-        dispatch({ type: missed ? "replay" : "advance" });
+        setCurrent((now) => PUNS[(PUNS.indexOf(now) + 1) % PUNS.length] ?? "toast");
       } else {
         timers.push(setTimeout(advance, 1000));
       }
     };
 
     if (tour) {
-      for (const [at, slot] of BEATS[current]) {
-        timers.push(beat(at, slot));
-      }
-
-      timers.push(setTimeout(advance, ms));
+      timers.push(setTimeout(advance, DWELL[current]));
     }
 
     return () => {
@@ -450,59 +264,160 @@ const LiteralUi = ({
         clearTimeout(timer);
       }
     };
-  }, [tour, interval, current, visits, reduce]);
+  }, [tour, current]);
+
+  const context = useMemo(() => ({ lights, listRef, setLights }), [lights, listRef, setLights]);
 
   return (
     <div
-      data-slot="literal-ui"
-      className={cn(themeVariants({ theme }), className)}
       {...props}
+      data-slot="literal-ui"
+      data-theme={lights ? "light" : "dark"}
+      data-driving={driving ? "" : undefined}
+      className={cn(
+        themeVariants({ theme: lights ? "light" : "dark" }),
+        "[&[data-driving]_*:focus-visible]:outline-hidden",
+        className,
+      )}
       ref={mergeRefs(rootRef, props.ref)}
     >
-      {view === "stage" ? (
-        <div className="grid w-full">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={current}
-              className="col-start-1 row-start-1 flex w-full items-center justify-center px-4"
-              initial={reduce ? { opacity: 0 } : { filter: "blur(6px)", opacity: 0, y: 8 }}
-              animate={reduce ? { opacity: 1 } : { filter: "blur(0px)", opacity: 1, y: 0 }}
-              exit={
-                reduce
-                  ? { opacity: 0, transition: { duration: 0.12 } }
-                  : {
-                      filter: "blur(4px)",
-                      opacity: 0,
-                      transition: { duration: 0.12, ease: "easeIn" },
-                      y: -6,
-                    }
-              }
-              transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
+      <LiteralUiContext value={context}>
+        <LiteralToastProvider limit={3} timeout={4000}>
+          <PortalContext value={portal}>
+            <Tabs.Root
+              value={current}
+              orientation={wide ? "vertical" : "horizontal"}
+              onValueChange={(value) => {
+                if (isPun(value)) {
+                  setCurrent(value);
+                }
+              }}
+              className="mx-auto flex w-full max-w-[71rem] flex-1 flex-col p-2 @[44rem]/literal:grid @[44rem]/literal:grid-cols-[11rem_minmax(0,1fr)] @[44rem]/literal:grid-rows-[auto_1fr] @[44rem]/literal:p-6"
             >
-              <LiteralCard pun={current} size={size} restock={lap(current)} />
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      ) : (
-        <div className="@container w-full max-w-[1180px] p-3 sm:p-6">
-          <div className="grid grid-cols-1 gap-3 @xl:grid-cols-2 @5xl:grid-cols-4">
-            {PUNS.map((item) => (
-              <LiteralCard
-                key={item}
-                pun={item}
-                restock={lap(item)}
-                size="sm"
-                data-active={tour && item === current ? "" : undefined}
-                className="rounded-3xl bg-[var(--literal-ink)]/[0.025] px-4 py-8 ring-1 last:@xl:col-span-2 ring-[var(--literal-ink)]/5 transition-[box-shadow,background-color] duration-300 data-active:bg-[var(--literal-ink)]/[0.06] data-active:ring-[var(--literal-ink)]/25"
-              />
-            ))}
-          </div>
-        </div>
-      )}
+              {children ?? (
+                <>
+                  <LiteralUiHeader />
+                  <LiteralUiNavigation />
+                  <LiteralUiPages />
+                </>
+              )}
+            </Tabs.Root>
+          </PortalContext>
+          <div ref={setPortal} data-slot="literal-ui-portal" />
+          {portal !== null && (
+            <LiteralToaster
+              container={portal}
+              className="@[44rem]/literal:right-6 @[44rem]/literal:bottom-6 @[44rem]/literal:left-auto @[44rem]/literal:translate-x-0"
+            />
+          )}
+        </LiteralToastProvider>
+      </LiteralUiContext>
     </div>
   );
 };
 
-export { LiteralCard, LiteralUi, PUNS };
+export { LiteralUi };
 
-export type { LiteralCardProps, LiteralUiProps, Pun };
+export type { LiteralUiProps };
+
+export const LiteralUiHeader = ({ className, children, ...props }: ComponentProps<"header">) => (
+  <header
+    {...props}
+    data-slot="literal-ui-header"
+    className={cn("flex items-center gap-4 px-3 py-4 @[44rem]/literal:col-span-2", className)}
+  >
+    {children ?? (
+      <>
+        <span className="-rotate-3 rounded-lg border-2 border-[#432613] bg-[#f8532f] px-3 py-1 font-serif text-3xl leading-none font-black tracking-tight text-[#fff7df] italic shadow-[2px_3px_0_#432613]">
+          literal/ui
+        </span>
+        <span className="rotate-1 text-sm font-bold">A field guide to components</span>
+      </>
+    )}
+  </header>
+);
+
+export const LiteralUiNavigation = ({
+  className,
+  ...props
+}: Omit<ComponentProps<"nav">, "children">) => {
+  const { listRef } = useLiteralUi();
+
+  return (
+    <nav
+      {...props}
+      data-slot="literal-ui-navigation"
+      aria-label="Components"
+      className={cn("@[44rem]/literal:pt-10", className)}
+    >
+      <Tabs.List
+        ref={listRef}
+        className="relative flex gap-2 overflow-x-auto px-2 py-3 [scrollbar-width:none] @[44rem]/literal:flex-col @[44rem]/literal:overflow-visible"
+      >
+        {PUNS.map((item) => (
+          <Tabs.Tab
+            key={item}
+            value={item}
+            data-value={item}
+            style={{ backgroundColor: labels[item][0] }}
+            className="relative flex shrink-0 cursor-pointer items-center gap-2 rounded-lg border-2 border-[#482e22] px-3 py-3 text-left text-sm font-bold text-[#392414] shadow-[0_3px_0_#482e22] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 data-active:-rotate-3 data-active:-translate-y-1 data-active:shadow-[0_5px_0_#482e22] motion-reduce:transition-none @[44rem]/literal:-mr-5 @[44rem]/literal:pl-5 @[44rem]/literal:data-active:-translate-x-4"
+          >
+            <svg
+              aria-hidden
+              viewBox="0 0 24 24"
+              className="size-6 -rotate-6"
+              fill="#fff6d9"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d={labels[item][1]} />
+            </svg>
+            {TITLES[item]}
+          </Tabs.Tab>
+        ))}
+      </Tabs.List>
+    </nav>
+  );
+};
+
+export const LiteralUiPages = ({
+  className,
+  ...props
+}: Omit<ComponentProps<"main">, "children">) => {
+  const { lights, setLights } = useLiteralUi();
+
+  return (
+    <main
+      {...props}
+      data-slot="literal-ui-pages"
+      className={cn(
+        "relative min-w-0 rounded-xl border-2 border-[#533425] bg-[var(--literal-canvas)] shadow-[0_4px_0_#d8c29a,0_6px_0_#533425,0_14px_28px_#52260825] @[44rem]/literal:pl-5",
+        className,
+      )}
+    >
+      <div
+        aria-hidden
+        className="absolute top-9 -left-3 hidden h-[calc(100%-4rem)] flex-col justify-around @[44rem]/literal:flex"
+      >
+        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+          <span
+            key={n}
+            className="h-3 w-8 rounded-full border border-[#432b20] bg-linear-to-b from-gray-400 via-white to-gray-700 shadow-[2px_2px_0_#432b20]"
+          />
+        ))}
+      </div>
+      {PUNS.map((item) => (
+        <Tabs.Panel
+          key={item}
+          value={item}
+          tabIndex={-1}
+          className="mx-auto w-full max-w-[54rem] px-4 pt-6 pb-24 outline-hidden @[44rem]/literal:px-10 @[44rem]/literal:pt-9"
+        >
+          <PunPage pun={item} lights={lights} onLightsChange={setLights} />
+        </Tabs.Panel>
+      ))}
+    </main>
+  );
+};

@@ -1,7 +1,10 @@
 "use client";
 
-import { ContextMenuPeek } from "./context-menu-peek";
-import type { ClayTone } from "./phone-frame";
+import {
+  ContextMenuPeek,
+  ContextMenuPeekContact,
+  ContextMenuPeekThread,
+} from "./context-menu-peek";
 
 export const controls = {
   longPressMs: {
@@ -58,33 +61,17 @@ export const controls = {
     step: 0.05,
     type: "number",
   },
-  sentColor: { default: "#0a84ff", group: "Color", label: "Sent bubble", type: "color" },
-  receivedColor: { default: "#26262a", group: "Color", label: "Received bubble", type: "color" },
-  tone: {
-    default: "graphite",
-    group: "Color",
-    label: "Phone tone",
-    options: [
-      { label: "Graphite", value: "graphite" },
-      { label: "Slate", value: "slate" },
-      { label: "Teal", value: "teal" },
-      { label: "Moss", value: "moss" },
-      { label: "Ochre", value: "ochre" },
-      { label: "Terracotta", value: "terracotta" },
-      { label: "Espresso", value: "espresso" },
-      { label: "Plum", value: "plum" },
-    ],
-    type: "select",
-  },
+  sentColor: { default: "#4759d8", group: "Color", label: "Sent bubble", type: "color" },
+  receivedColor: { default: "#e9e8e4", group: "Color", label: "Received bubble", type: "color" },
   contactName: {
-    default: "Kai Lambert",
+    default: "Mika",
     group: "Copy",
     label: "Contact",
     placeholder: "Contact name",
     type: "text",
   },
   hint: {
-    default: "Hold a bubble",
+    default: "Hold a message for options",
     group: "Copy",
     label: "Hint",
     placeholder: "Empty hides it",
@@ -103,7 +90,6 @@ interface PreviewProps {
   menuDuration: number;
   receivedColor: string;
   sentColor: string;
-  tone: ClayTone;
 }
 
 const Preview = ({
@@ -117,22 +103,28 @@ const Preview = ({
   menuDuration = controls.menuDuration.default,
   receivedColor = controls.receivedColor.default,
   sentColor = controls.sentColor.default,
-  tone = controls.tone.default,
 }: Partial<PreviewProps>) => (
-  <main className="flex h-dvh items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_70%_55%_at_50%_0%,rgb(148_163_184/0.14)_0%,transparent_70%),linear-gradient(180deg,#232830_0%,#171b21_55%,#0f1115_100%)] p-5">
-    <ContextMenuPeek
-      blur={blur}
-      contactName={contactName}
-      dim={dim}
-      hint={hint}
-      lift={lift}
-      longPressMs={longPressMs}
-      menuBounce={menuBounce}
-      menuDuration={menuDuration}
-      receivedColor={receivedColor}
-      sentColor={sentColor}
-      tone={tone}
-    />
+  <main
+    className="grid h-dvh place-items-center overflow-hidden bg-[#faf9f7]"
+    style={{ gridTemplateColumns: "100%" }}
+  >
+    <div style={{ zoom: "min(1, tan(atan2(96vw, 420px)), tan(atan2(96dvh, 540px)))" }}>
+      <ContextMenuPeek
+        blur={blur}
+        contactName={contactName}
+        dim={dim}
+        hint={hint}
+        lift={lift}
+        longPressMs={longPressMs}
+        menuBounce={menuBounce}
+        menuDuration={menuDuration}
+        receivedColor={receivedColor}
+        sentColor={sentColor}
+      >
+        <ContextMenuPeekContact />
+        <ContextMenuPeekThread />
+      </ContextMenuPeek>
+    </div>
   </main>
 );
 

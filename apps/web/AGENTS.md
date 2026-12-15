@@ -371,7 +371,7 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   the URI's version on a breaking change. It also serves skills over MCP's skills extension
   (`io.modelcontextprotocol/skills`, SEP-2640): `skills/list`/`skills/get` and a `skill://`
   resource per file. They are the top-level `skills/`, the vendored `emilkowalski/skills`,
-  `jakubkrehel/skills` and `ibelick/skills` entries `skills-lock.json` pins, read at runtime by
+  `jakubkrehel/skills`, `ibelick/skills`, `anthropics/skills` and `vercel-labs/agent-skills` entries `skills-lock.json` pins, read at runtime by
   `lib/content/skills-fs.ts` (every file, scripts included; an extension missing from its `MIME_TYPES` throws); `REPO_SKILLS` (`lib/agent/mcp-skills.ts`) names them for the site's
   pages, and a test holds it to exactly `skills/` and the lock. `.claude/skills/<name>` links to
   each, as in vibedgames, so dev agents and MCP clients load the same single copy; the rest of

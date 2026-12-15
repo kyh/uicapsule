@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, createContext, use, useEffect, useState } from "react";
 import type { ComponentProps } from "react";
-import { ChevronLeft, ChevronRight, Mic, Video } from "lucide-react";
+import { Button as ButtonPrimitive } from "@base-ui/react/button";
+import { ChevronLeft, ChevronRight, Video } from "lucide-react";
 import { motion, useAnimation, useReducedMotion } from "motion/react";
 import { cn } from "cn";
 
-import type { ClayTone } from "./phone-frame";
-import { PhoneFrame, SCREEN_HEIGHT, SCREEN_WIDTH } from "./phone-frame";
+const SCREEN_WIDTH = 560;
+const SCREEN_HEIGHT = 400;
 
 export type PipCorner = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 
@@ -35,12 +36,12 @@ const measure = (width: number, margin: number, peek: number) => {
   const height = Math.round((width * 2) / 3);
 
   return {
-    bottom: SCREEN_HEIGHT - height - 96,
+    bottom: SCREEN_HEIGHT - height - margin,
     height,
     left: margin,
     peek,
     right: SCREEN_WIDTH - width - margin,
-    top: margin + 46,
+    top: margin,
     width,
   } satisfies Geometry;
 };
@@ -140,14 +141,6 @@ const springFor = (placement: Placement, bounce: number, duration: number) => {
   };
 };
 
-const NOTES = [
-  ["Capsule roadmap", "45 components · 12 shipped"],
-  ["PiP physics", "Flick it — velocity picks the corner"],
-  ["Edge tuck", "Throw it off the side, tap the tab to bring it back"],
-  ["Cover videos", "record restart re-arms capture on the sized tab"],
-  ["Motion notes", "One spring config per size change"],
-];
-
 interface CallTileProps {
   accent: string;
   avatar: number;
@@ -158,20 +151,39 @@ interface CallTileProps {
 
 const CallTile = ({ accent, avatar, initials, name, reduced }: CallTileProps) => (
   <>
-    <div className="absolute inset-0 bg-gradient-to-br from-[#3f6a68] via-[#20393b] to-[#112022]" />
-    <motion.div
+    <div className="absolute inset-0 bg-[#ff985a]" />
+    <motion.svg
       aria-hidden
-      className="absolute -top-6 left-8 size-24 rounded-full bg-[#8cc2ba]/30 blur-xl"
-      animate={reduced ? undefined : { x: [0, 8, -4, 0], y: [0, 4, -2, 0] }}
-      transition={{ duration: 6, ease: "easeInOut", repeat: Infinity }}
-    />
-    <div
-      className="absolute top-1/2 left-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-gradient-to-b from-[#f0a58f] to-[#c76b52] font-semibold text-white"
-      style={{ fontSize: avatar * 0.3125, height: avatar, width: avatar }}
+      className="absolute inset-0 size-full"
+      viewBox="0 0 150 100"
+      animate={reduced ? undefined : { rotate: [-5, 6, -5], y: [0, 5, 0] }}
+      transition={{ duration: 4, repeat: Infinity }}
     >
-      {initials}
-    </div>
-    <div className="absolute bottom-1.5 left-2 flex max-w-[calc(100%-2rem)] items-center gap-1 text-white/80">
+      <ellipse cx="75" cy="110" rx="55" ry="70" fill="#7d5ec1" />
+      <path
+        fill="#fff0cd"
+        d="M38 53Q10 15 40 4L62 21Q75 18 91 21Q125 -10 122 30L112 57Q108 87 74 86Q36 84 38 53"
+      />
+      <path
+        fill="#533834"
+        d="M38 57Q5 11 39 4L58 22Q40 36 38 57M90 22Q146 -22 112 58Q107 38 90 22"
+      />
+      <circle cx="57" cy="45" r="4" />
+      <circle cx="93" cy="45" r="4" />
+      <motion.ellipse
+        cx="75"
+        cy="66"
+        rx="9"
+        fill="#472529"
+        animate={{ ry: reduced ? 4 : [3, 8, 5, 10, 3] }}
+        transition={{ duration: 1.25, repeat: Infinity }}
+      />
+      <ellipse cx="75" cy="55" rx="10" ry="7" fill="#261b19" />
+      <text x="75" y="100" textAnchor="middle" fill="#fff" fontSize={avatar * 0.22}>
+        {initials}
+      </text>
+    </motion.svg>
+    <div className="absolute bottom-1.5 left-2 flex max-w-[calc(100%-2rem)] items-center gap-1 rounded-md bg-black/60 px-1.5 py-0.5 text-white">
       <Video className="size-3 shrink-0" />
       <span className="truncate text-[10px] font-medium">{name}</span>
     </div>
@@ -217,7 +229,7 @@ export interface PipWindowProps {
   defaultCorner?: PipCorner;
   /** Spring duration of the corner snap, in seconds. */
   duration?: number;
-  /** Instruction line under the call bar. Empty hides it. */
+  /** Instruction line on the whiteboard. Empty hides it. */
   hint?: string;
   /** Avatar initials. */
   initials?: string;
@@ -229,31 +241,147 @@ export interface PipWindowProps {
   name?: string;
   /** Width of the tab left on screen when tucked, in px. */
   peek?: number;
-  /** Clay color of the phone shell. */
-  tone?: ClayTone;
   /** Whether throwing the window off a side edge tucks it. */
   tuck?: boolean;
   /** Window width in px; height follows at 3:2. */
   width?: number;
 }
 
+const PipWindowContext = createContext<Required<Omit<PipWindowProps, "hint">> | null>(null);
+
+const usePipWindow = () => {
+  const context = use(PipWindowContext);
+
+  if (!context) {
+    throw new Error("PipWindow parts must be used within PipWindow.");
+  }
+
+  return context;
+};
+
 export const PipWindow = ({
+  children,
   accent = "#00d492",
   bounce = 0.32,
   defaultCorner = "bottom-right",
   duration = 0.55,
-  hint = "Flick the call window · throw it off an edge to tuck it",
-  initials = "NV",
+  hint = "Flick to a corner or tuck against an edge",
+  initials = "M",
   margin = 14,
   momentum = 0.18,
-  name = "Nova",
+  name = "Mochi",
   peek = 26,
-  tone = "teal",
   tuck = true,
   width = 150,
   className,
   ...props
 }: PipWindowProps & Omit<ComponentProps<"div">, keyof PipWindowProps>) => {
+  const context = useMemo(
+    () => ({
+      accent,
+      bounce,
+      defaultCorner,
+      duration,
+      initials,
+      margin,
+      momentum,
+      name,
+      peek,
+      tuck,
+      width,
+    }),
+    [accent, bounce, defaultCorner, duration, initials, margin, momentum, name, peek, tuck, width],
+  );
+
+  return (
+    <div
+      {...props}
+      data-slot="pip-window"
+      className={cn(
+        "relative overflow-hidden w-[560px] h-[400px] rounded-2xl bg-[#fdfbf5] shadow-xl",
+        className,
+      )}
+    >
+      <PipWindowContext value={context}>
+        {children ?? (
+          <>
+            <PipWindowBackdrop />
+            <PipWindowPlayer />
+          </>
+        )}
+
+        {hint && (
+          <p className="pointer-events-none absolute inset-x-0 bottom-3 truncate px-6 text-center text-xs text-[#635282]">
+            {hint}
+          </p>
+        )}
+      </PipWindowContext>
+    </div>
+  );
+};
+
+export const PipWindowBackdrop = ({ className, children, ...props }: ComponentProps<"div">) => (
+  <div {...props} data-slot="pip-window-backdrop" className={cn("absolute inset-0", className)}>
+    {children ?? (
+      <>
+        <svg aria-hidden viewBox="0 0 560 400" className="absolute size-full">
+          <defs>
+            <pattern id="pip-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+              <circle cx="8" cy="8" r=".9" fill="#ded6da" />
+            </pattern>
+          </defs>
+          <rect width="560" height="400" fill="url(#pip-grid)" />
+          <g
+            stroke="#473855"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="3"
+            fill="none"
+          >
+            <path d="M86 123Q139 75 199 148L186 121M199 148L168 145M345 204Q405 215 440 152L420 163M440 152L439 174" />
+            <g transform="rotate(-7 270 200)">
+              <path d="M187 182L261 103L354 182H339V285H203V182Z" fill="#ffbd69" />
+              <path d="M239 285V234C239 183 302 183 302 234V285" fill="#534065" />
+              <path d="M176 180L261 93L369 181L360 193L261 114L186 194Z" fill="#ee795d" />
+              <path d="M185 286H355" />
+            </g>
+            <path
+              d="M90 252C65 229 55 266 73 268C55 287 88 306 95 277L145 264C160 285 179 252 161 248C183 228 146 213 144 239Z"
+              fill="white"
+            />
+          </g>
+        </svg>
+        <div className="absolute top-14 left-10 -rotate-6 font-serif text-2xl text-[#54455f] italic">
+          More shade?
+        </div>
+        <div className="absolute top-16 right-12 rotate-6 bg-[#e5d5fc] p-4 text-lg font-medium text-[#492c5e] shadow-sm">
+          Room for two
+        </div>
+      </>
+    )}
+  </div>
+);
+
+export const PipWindowPlayer = ({
+  className,
+  children,
+  style,
+  ...props
+}: ComponentProps<"button">) => {
+  const {
+    accent,
+    bounce,
+    defaultCorner,
+    duration,
+    initials,
+    margin,
+    momentum,
+    name,
+    peek,
+    tuck,
+    width,
+  } = usePipWindow();
+
   const controls = useAnimation();
 
   const [placement, setPlacement] = useState<Placement>({
@@ -285,38 +413,37 @@ export const PipWindow = ({
   };
 
   return (
-    <PhoneFrame
-      screenClassName="bg-[#0b1516]"
-      tone={tone}
-      data-slot="pip-window"
-      className={className}
+    <ButtonPrimitive
       {...props}
-    >
-      <div className="px-5 pt-[60px]">
-        <p className="text-[24px] font-bold text-white">Notes</p>
-        <div className="mt-4 space-y-2.5">
-          {NOTES.map(([title, body]) => (
-            <div key={title} className="rounded-2xl bg-white/[0.05] p-4 ring-1 ring-white/[0.05]">
-              <p className="text-[13px] font-semibold text-white/90">{title}</p>
-              <p className="mt-0.5 text-[12px] text-white/40">{body}</p>
-            </div>
-          ))}
-        </div>
-      </div>
+      data-slot="pip-window-player"
+      type="button"
+      aria-label={props["aria-label"] ?? (tucked ? "Restore call" : "Move call window")}
+      onClick={(event) => {
+        props.onClick?.(event);
 
-      <motion.div
-        drag
-        dragMomentum={false}
-        dragElastic={0.12}
-        initial={resolve(placement, geometry, tuck)}
-        animate={controls}
-        onDragEnd={(_, info) => {
-          settle(info.offset, info.velocity);
-        }}
-        onClick={untuck}
-        style={{ height: geometry.height, width: geometry.width }}
-        className="absolute top-0 left-0 cursor-grab overflow-hidden rounded-2xl shadow-2xl shadow-black/70 ring-1 ring-white/20 active:cursor-grabbing"
-      >
+        if (!event.defaultPrevented) {
+          untuck();
+        }
+      }}
+      style={{ height: geometry.height, width: geometry.width, ...style }}
+      className={cn(
+        "absolute top-0 left-0 cursor-grab overflow-hidden rounded-2xl shadow-2xl shadow-black/30 ring-1 ring-white/20 active:cursor-grabbing",
+        className,
+      )}
+      render={
+        <motion.button
+          drag
+          dragMomentum={false}
+          dragElastic={0.12}
+          initial={resolve(placement, geometry, tuck)}
+          animate={controls}
+          onDragEnd={(_, info) => {
+            settle(info.offset, info.velocity);
+          }}
+        />
+      }
+    >
+      {children ?? (
         <CallTile
           accent={accent}
           avatar={Math.round(geometry.height * 0.48)}
@@ -324,20 +451,8 @@ export const PipWindow = ({
           name={name}
           reduced={reduced}
         />
-        {tucked && <TuckTab side={tucked} />}
-      </motion.div>
-
-      {hint && (
-        <p className="pointer-events-none absolute inset-x-0 bottom-6 truncate px-6 text-center text-[11px] text-white/30">
-          {hint}
-        </p>
       )}
-
-      <div className="pointer-events-none absolute inset-x-16 bottom-12 flex items-center justify-center gap-4 rounded-full bg-white/[0.07] py-2.5 backdrop-blur-md ring-1 ring-white/10">
-        <Mic className="size-4 text-white/70" />
-        <Video className="size-4 text-white/70" />
-        <span className="size-4 rounded-full bg-red-500" />
-      </div>
-    </PhoneFrame>
+      {tucked && <TuckTab side={tucked} />}
+    </ButtonPrimitive>
   );
 };

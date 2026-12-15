@@ -1,5 +1,6 @@
 "use client";
 
+import { useLayoutEffect, useRef } from "react";
 import { BackgroundPixelStars, STAR_PALETTES } from "./background-pixel-stars";
 
 export const controls = {
@@ -42,23 +43,14 @@ export const controls = {
     step: 0.05,
     type: "number",
   },
-  minTwinklePeriod: {
-    default: 2,
-    group: "Twinkle",
-    label: "Twinkle min (s)",
-    max: 8,
+  twinklePeriod: {
+    default: [2, 4],
     min: 0.5,
-    step: 0.5,
-    type: "number",
-  },
-  maxTwinklePeriod: {
-    default: 4,
-    group: "Twinkle",
-    label: "Twinkle max (s)",
     max: 8,
-    min: 0.5,
     step: 0.5,
-    type: "number",
+    label: "Period (s)",
+    group: "Twinkle",
+    type: "range",
   },
   reshuffleInterval: {
     default: 5,
@@ -116,6 +108,14 @@ export const controls = {
   },
   shootingStarColor: { default: "#ffffff", group: "Meteors", label: "Meteor", type: "color" },
   trailColor: { default: "#b4f2ff", group: "Meteors", label: "Trail", type: "color" },
+  flight: {
+    default: "M 4 8 C 32 10 70 48 96 92",
+    label: "Flight path",
+    type: "path",
+    group: "Test meteor",
+  },
+  travel: { default: 0, duration: 2, label: "Travel", type: "progress", group: "Test meteor" },
+  trace: { type: "monitor", source: "travel", group: "Test meteor", label: "Travel history" },
   background: { default: "#000000", group: "Backdrop", label: "Background", type: "color" },
   texture: { default: true, group: "Backdrop", label: "Backdrop texture", type: "boolean" },
 } as const;
@@ -124,8 +124,9 @@ interface PreviewProps {
   background: string;
   density: number;
   fps: number;
-  maxTwinklePeriod: number;
-  minTwinklePeriod: number;
+  twinklePeriod: readonly [number, number];
+  flight: string;
+  travel: number;
   palette: keyof typeof STAR_PALETTES;
   pixelSize: number;
   reshuffleFraction: number;
@@ -142,12 +143,69 @@ interface PreviewProps {
 const textureImage =
   "url('https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com/background-pixel-stars/bg.png')";
 
+const TestMeteor = ({
+  flight,
+  travel,
+  shootingStarColor,
+  trailColor,
+  shootingStarPixelSize,
+}: Pick<
+  PreviewProps,
+  "flight" | "travel" | "shootingStarColor" | "trailColor" | "shootingStarPixelSize"
+>) => {
+  const path = useRef<SVGPathElement>(null);
+  const star = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const curve = path.current;
+
+    if (curve?.getAttribute("d") === flight && star.current) {
+      const point = curve.getPointAtLength(curve.getTotalLength() * travel);
+      star.current.style.left = `${point.x}%`;
+      star.current.style.top = `${point.y}%`;
+    }
+  }, [flight, travel]);
+
+  return (
+    <div className="pointer-events-none fixed inset-0">
+      <svg
+        className="absolute inset-0 size-full"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        aria-hidden
+      >
+        <path
+          ref={path}
+          d={flight}
+          fill="none"
+          stroke={trailColor}
+          pathLength="1"
+          strokeDasharray="0.12 1"
+          strokeDashoffset={0.12 - travel}
+          strokeWidth={shootingStarPixelSize}
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+      <div
+        ref={star}
+        className="absolute -translate-1/2"
+        style={{
+          background: shootingStarColor,
+          width: shootingStarPixelSize * 2,
+          height: shootingStarPixelSize * 2,
+          boxShadow: `0 0 8px ${trailColor}`,
+        }}
+      />
+    </div>
+  );
+};
+
 const Preview = ({
   background = controls.background.default,
   density = controls.density.default,
   fps = controls.fps.default,
-  maxTwinklePeriod = controls.maxTwinklePeriod.default,
-  minTwinklePeriod = controls.minTwinklePeriod.default,
+  twinklePeriod = controls.twinklePeriod.default,
+  flight = controls.flight.default,
+  travel = controls.travel.default,
   palette = controls.palette.default,
   pixelSize = controls.pixelSize.default,
   reshuffleFraction = controls.reshuffleFraction.default,
@@ -172,8 +230,8 @@ const Preview = ({
       colors={STAR_PALETTES[palette]}
       density={density}
       fps={fps}
-      maxTwinklePeriod={maxTwinklePeriod}
-      minTwinklePeriod={minTwinklePeriod}
+      maxTwinklePeriod={twinklePeriod[1]}
+      minTwinklePeriod={twinklePeriod[0]}
       pixelSize={pixelSize}
       reshuffleFraction={reshuffleFraction}
       reshuffleInterval={reshuffleInterval}
@@ -184,6 +242,15 @@ const Preview = ({
       trailColor={trailColor}
       twinkleProbability={twinkleProbability}
     />
+    {travel > 0 && (
+      <TestMeteor
+        flight={flight}
+        travel={travel}
+        shootingStarPixelSize={shootingStarPixelSize}
+        shootingStarColor={shootingStarColor}
+        trailColor={trailColor}
+      />
+    )}
   </div>
 );
 

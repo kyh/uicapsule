@@ -10,6 +10,7 @@ const MIME_TYPES = new Map([
   [".js", "text/javascript"],
   [".md", "text/markdown"],
   [".mjs", "text/javascript"],
+  [".txt", "text/plain"],
   [".yaml", "application/yaml"],
 ]);
 
@@ -28,11 +29,28 @@ const unquote = (value: string) =>
 
 const frontmatterField = (text: string, field: string) => {
   const block = /^---\n(?<body>[\s\S]*?)\n---\n/u.exec(text)?.groups?.body ?? "";
-  const line = block.split("\n").find((entry) => entry.startsWith(`${field}: `));
+  const lines = block.split("\n");
+  const start = lines.findIndex((entry) => entry === `${field}:` || entry.startsWith(`${field}: `));
 
-  const value = line?.slice(field.length + 2).trim();
+  if (start === -1) {
+    return null;
+  }
 
-  return value === undefined || value === "" ? null : unquote(value);
+  const continuation = lines.slice(start + 1);
+  const end = continuation.findIndex((entry) => !/^\s+\S/u.test(entry));
+
+  const value = [
+    lines[start]?.slice(field.length + 1),
+    ...continuation.slice(0, end === -1 ? undefined : end),
+  ]
+    .flatMap((part) => {
+      const trimmed = part?.trim() ?? "";
+
+      return trimmed === "" ? [] : [trimmed];
+    })
+    .join(" ");
+
+  return value === "" ? null : unquote(value);
 };
 
 const readSkillFiles = async (root: string) => {
