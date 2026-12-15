@@ -20,6 +20,7 @@ const monoFont = localFont({
 });
 
 export const metadata: Metadata = {
+  appleWebApp: { capable: true, title: siteConfig.shortName },
   applicationName: siteConfig.name,
   authors: [{ name: siteConfig.author.name, url: siteConfig.author.url }],
   category: "technology",
@@ -46,10 +47,6 @@ export const metadata: Metadata = {
       sizes: "180x180",
       url: `${siteConfig.url}/favicon/apple-touch-icon.png`,
     },
-    {
-      rel: "manifest",
-      url: `${siteConfig.url}/favicon/site.webmanifest`,
-    },
   ],
   keywords: [
     "React components",
@@ -68,9 +65,6 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     title: siteConfig.name,
     type: "website",
-  },
-  other: {
-    "apple-mobile-web-app-title": siteConfig.shortName,
   },
   publisher: siteConfig.name,
   title: {

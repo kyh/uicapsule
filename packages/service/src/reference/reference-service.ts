@@ -6,14 +6,17 @@ import {
   referenceContentType,
   referenceFileKey,
   referenceKey,
+  createReferenceSchema,
   newReferenceId,
 } from "@repo/contract/reference/reference-schema";
 import type {
   CreateReferenceInput,
   PrepareReferenceInput,
+  SaveLinkInput,
   UpdateReferenceInput,
 } from "@repo/contract/reference/reference-schema";
 import type { CapturedPost } from "@repo/contract/reference/captured-post";
+import { linkFallbackName, linkKey } from "@repo/contract/reference/link-key";
 import type { LinkPreview, SavedReference } from "@repo/contract/reference/reference-contract";
 import { ORPCError } from "@orpc/server";
 import { waitUntil } from "@vercel/functions";
@@ -34,6 +37,7 @@ import {
   deleteOwnReference,
   moveReference,
   findOwnReference,
+  findOwnReferenceByLink,
   insertReference,
   listOwnReferences,
   listOwnTags,
@@ -227,11 +231,7 @@ const fallbackName = (input: CreateReferenceInput, imported: Imported | null) =>
 
   const page = input.source?.url ?? input.links[0];
 
-  try {
-    return page === undefined ? "Untitled reference" : `Saved from ${new URL(page).hostname}`;
-  } catch {
-    return "Untitled reference";
-  }
+  return page === undefined ? "Untitled reference" : linkFallbackName(page);
 };
 
 const readUpload = async (userId: string, id: string, name: string) => {
@@ -419,7 +419,11 @@ const enrichReference = async (owner: Owner, input: CreateReferenceInput, saved:
   }
 };
 
-const saveForOwner = async (owner: Owner, input: CreateReferenceInput) => {
+const saveForOwner = async (
+  owner: Owner,
+  input: CreateReferenceInput,
+  key: string | null = null,
+) => {
   const { source } = input;
   const captured = capturedOf(input);
 
@@ -439,6 +443,7 @@ const saveForOwner = async (owner: Owner, input: CreateReferenceInput) => {
     status: enrich ? "saved" : "ready",
     html: source?.html ?? null,
     id: input.id,
+    linkKey: key,
     links: input.links,
     pageUrl: source?.url ?? null,
     selector: source?.selector ?? null,
@@ -447,7 +452,7 @@ const saveForOwner = async (owner: Owner, input: CreateReferenceInput) => {
   });
 
   if (!row) {
-    throw new ORPCError("CONFLICT", { message: "This reference is already saved" });
+    return null;
   }
 
   if (enrich) {
@@ -489,9 +494,17 @@ export const createReference = async (
     });
   }
 
-  return owner === null
-    ? await fileForVisitor(prefix, input, headers)
-    : await saveForOwner(owner, input);
+  if (owner === null) {
+    return await fileForVisitor(prefix, input, headers);
+  }
+
+  const saved = await saveForOwner(owner, input);
+
+  if (!saved) {
+    throw new ORPCError("CONFLICT", { message: "This reference is already saved" });
+  }
+
+  return saved;
 };
 
 const previewOf = (post: SourcePost) => {
@@ -506,6 +519,63 @@ const previewOf = (post: SourcePost) => {
     url: post.url,
     video: video?.sources[0] ?? null,
   } satisfies LinkPreview;
+};
+
+/**
+ * Keeps a link in the account, once per page. The account's reference for the same page
+ * (`linkKey`) comes back as it is; otherwise it is saved like any link-only reference, at once and
+ * `saved`, and the same background step as every other save brings its media, author and text and
+ * fills its blank name, note and tags. The `(user, link_key)` unique index settles two saves of one
+ * page at once: the one that loses reads back the one that won.
+ */
+export const saveLink = async (owner: Owner, input: SaveLinkInput) => {
+  const key = linkKey(input.url);
+
+  if (key === null) {
+    throw new ORPCError("BAD_REQUEST", { message: "That isn't a web link" });
+  }
+
+  const existing = async () => {
+    const found = await findOwnReferenceByLink(owner.id, key);
+
+    return found ? { existing: true, reference: await getReference(owner, found.id) } : null;
+  };
+
+  const saved = await existing();
+
+  if (saved) {
+    return saved;
+  }
+
+  if (!isAdmin(owner) && (await countOwnReferences(owner.id)) >= REFERENCE_MAX_COUNT) {
+    throw new ORPCError("FORBIDDEN", {
+      message: `An account can keep up to ${REFERENCE_MAX_COUNT} references. Delete some first.`,
+    });
+  }
+
+  const created = await saveForOwner(
+    owner,
+    createReferenceSchema.parse({
+      description: input.description,
+      files: [],
+      id: newReferenceId(),
+      links: [input.url],
+      name: input.name ?? "",
+    }),
+    key,
+  );
+
+  if (created) {
+    return { existing: false, reference: created.reference };
+  }
+
+  const won = await existing();
+
+  if (won) {
+    return won;
+  }
+
+  throw new ORPCError("CONFLICT", { message: "This reference is already saved" });
 };
 
 /** Reads a link for the save form, through its site's source: its title, note, author and media. */

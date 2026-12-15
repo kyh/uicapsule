@@ -9,6 +9,7 @@ import {
   createReferenceSchema,
   prepareReferenceSchema,
   previewLinkSchema,
+  saveLinkSchema,
   updateReferenceSchema,
 } from "./reference-schema.ts";
 
@@ -131,6 +132,13 @@ export const referenceContract = {
   prepare: publicBase
     .input(prepareReferenceSchema)
     .output(type<{ id: string; uploads: ReferenceFile[] }>()),
+  /**
+   * Keeps a link in the signed-in account, once per page: the reference already saved for it
+   * (`existing`), or a new one. Never files a request, so a lapsed session fails instead.
+   */
+  saveLink: protectedBase
+    .input(saveLinkSchema)
+    .output(type<{ existing: boolean; reference: Reference }>()),
   /** Deletes one of the account's references and its files. */
   remove: protectedBase.input(referenceRefSchema).output(type<{ id: string }>()),
 };

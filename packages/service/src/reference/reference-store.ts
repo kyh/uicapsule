@@ -61,6 +61,16 @@ export const insertReference = async (values: typeof reference.$inferInsert) => 
   return row;
 };
 
+export const findOwnReferenceByLink = async (userId: string, linkKey: string) => {
+  const [row] = await getDb()
+    .select({ id: reference.id })
+    .from(reference)
+    .where(and(eq(reference.userId, userId), eq(reference.linkKey, linkKey)))
+    .limit(1);
+
+  return row;
+};
+
 export const findReference = async (id: string) =>
   await one(await getDb().select().from(reference).where(eq(reference.id, id)).limit(1));
 
