@@ -10,10 +10,7 @@ export const controls = {
     default: 0,
     group: "Color",
     label: "Hue shift",
-    max: 360,
-    min: 0,
-    step: 1,
-    type: "number",
+    type: "angle",
   },
   background: { default: "#0a0a0a", group: "Color", type: "color" },
   speed: {

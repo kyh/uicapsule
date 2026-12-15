@@ -35,24 +35,13 @@ export const controls = {
     step: 0.05,
     type: "number",
   },
-  stiffness: {
-    default: 420,
-    group: "Spring",
-    label: "Stiffness",
-    max: 800,
-    min: 120,
-    step: 10,
-    type: "number",
+  response: {
+    type: "spring",
+    group: "Motion",
+    label: "Spring",
+    default: { stiffness: 420, damping: 32, mass: 1 },
   },
-  damping: {
-    default: 32,
-    group: "Spring",
-    label: "Damping",
-    max: 60,
-    min: 18,
-    step: 1,
-    type: "number",
-  },
+  restart: { type: "action", default: 0, group: "Playback", label: "Replay from start time" },
   autoplay: { default: true, group: "Playback", label: "Autoplay", type: "boolean" },
   loopSeconds: {
     default: 48,
@@ -86,28 +75,31 @@ export const controls = {
 interface PreviewProps {
   accent: string;
   autoplay: boolean;
-  damping: number;
+  response:
+    | { stiffness: number; damping: number; mass: number }
+    | { visualDuration: number; bounce: number }
+    | { duration: number; ease: readonly [number, number, number, number] };
   frameCount: number;
   loopSeconds: number;
   panelColor: string;
   previewWidth: number;
   scrubDim: number;
   startHour: number;
-  stiffness: number;
+  restart: number;
   title: string;
 }
 
 const Preview = ({
   accent = controls.accent.default,
   autoplay = controls.autoplay.default,
-  damping = controls.damping.default,
+  response = controls.response.default,
   frameCount = controls.frameCount.default,
   loopSeconds = controls.loopSeconds.default,
   panelColor = controls.panelColor.default,
   previewWidth = controls.previewWidth.default,
   scrubDim = controls.scrubDim.default,
   startHour = controls.startHour.default,
-  stiffness = controls.stiffness.default,
+  restart = controls.restart.default,
   title = controls.title.default,
 }: Partial<PreviewProps>) => (
   <main
@@ -116,17 +108,16 @@ const Preview = ({
   >
     <div style={{ zoom: "min(1, tan(atan2(96vw, 720px)), tan(atan2(96dvh, 450px)))" }}>
       <SeekFilmstrip
-        key={`${String(startHour)}-${String(autoplay)}`}
+        key={`${restart}-${String(startHour)}-${String(autoplay)}`}
         accent={accent}
         autoplay={autoplay}
-        damping={damping}
+        response={response}
         frameCount={frameCount}
         loopSeconds={loopSeconds}
         panelColor={panelColor}
         previewWidth={previewWidth}
         scrubDim={scrubDim}
         startTime={startHour / 24}
-        stiffness={stiffness}
         title={title}
       >
         <SeekFilmstripViewport />

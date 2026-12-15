@@ -79,3 +79,16 @@ test("the session of another slug reads as loading", () => {
 
   assert.deepEqual(livePropsFor("knob", session), { status: "loading" });
 });
+
+test("reset restores inputs without firing an action again", () => {
+  const replay = { default: 0, type: "action" } as const;
+
+  const session = run(
+    { type: "announce", slug: "film", controls: { ...controls, replay } },
+    { type: "set", name: "replay", value: 1 },
+    { type: "set", name: "size", value: 10 },
+    { type: "reset" },
+  );
+
+  assert.deepEqual(valuesOf(session), { size: 40, tone: "warm", replay: 1 });
+});

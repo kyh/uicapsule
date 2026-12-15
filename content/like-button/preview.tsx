@@ -44,6 +44,17 @@ export const controls = {
   idleColor: { default: "#99a1af", group: "Color", label: "Idle", type: "color" },
   ringFrom: { default: "#e5214a", group: "Color", label: "Ring start", type: "color" },
   ringTo: { default: "#cc8ef5", group: "Color", label: "Ring end", type: "color" },
+  placement: { group: "Button/Position", default: "center", type: "anchor" },
+  scale: {
+    group: "Button/Position",
+    default: [1, 1],
+    min: 0.5,
+    max: 2,
+    step: 0.05,
+    linked: true,
+    type: "vector",
+  },
+  offset: { type: "pad", group: "Button/Position", default: { x: 0, y: 0 } },
   count: {
     default: 0,
     group: "Button",
@@ -60,6 +71,9 @@ interface PreviewProps {
   burstRadius: number;
   color: string;
   count: number;
+  placement: string;
+  offset: { x: number; y: number };
+  scale: readonly [number, number];
   idleColor: string;
   particleCount: number;
   particles: "confetti" | "heart";
@@ -69,10 +83,21 @@ interface PreviewProps {
   speed: number;
 }
 
+const alignment = (placement: string, start: string, end: string) => {
+  if (placement.includes(start)) {
+    return "flex-start";
+  }
+
+  return placement.includes(end) ? "flex-end" : "center";
+};
+
 const Preview = ({
   burstRadius = controls.burstRadius.default,
   color = controls.color.default,
   count = controls.count.default,
+  placement = controls.placement.default,
+  offset = controls.offset.default,
+  scale = controls.scale.default,
   idleColor = controls.idleColor.default,
   particleCount = controls.particleCount.default,
   particles = controls.particles.default,
@@ -82,20 +107,32 @@ const Preview = ({
   speed = controls.speed.default,
 }: Partial<PreviewProps>) => (
   <div
-    className="flex h-screen items-center justify-center"
-    style={{ color: idleColor, fontSize: size }}
+    className="flex h-screen p-12"
+    style={{
+      color: idleColor,
+      fontSize: size,
+      justifyContent: alignment(placement, "left", "right"),
+      alignItems: alignment(placement, "top", "bottom"),
+    }}
   >
-    <LikeButton
-      burstRadius={burstRadius}
-      color={color}
-      count={count}
-      particleColors={particles === "heart" ? [{ from: color, to: ringTo }] : undefined}
-      particleCount={particleCount}
-      ringFrom={ringFrom}
-      ringTo={ringTo}
-      size={size}
-      speed={speed}
-    />
+    <div
+      style={{
+        transform: `translate(${offset.x * 40}px,${-offset.y * 40}px) scale(${scale.join(",")})`,
+        transformOrigin: placement,
+      }}
+    >
+      <LikeButton
+        burstRadius={burstRadius}
+        color={color}
+        count={count}
+        particleColors={particles === "heart" ? [{ from: color, to: ringTo }] : undefined}
+        particleCount={particleCount}
+        ringFrom={ringFrom}
+        ringTo={ringTo}
+        size={size}
+        speed={speed}
+      />
+    </div>
   </div>
 );
 
