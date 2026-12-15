@@ -71,7 +71,17 @@ export const reduceLiveProps = (session: LivePropsSession, action: LivePropsActi
     }
 
     case "reset": {
-      return withValues(session, (controls) => defaultControlValues(controls));
+      return withValues(session, (controls, current) => {
+        const values = defaultControlValues(controls);
+
+        for (const [key, control] of Object.entries(controls)) {
+          if (control.type === "action") {
+            values[key] = current[key] ?? 0;
+          }
+        }
+
+        return values;
+      });
     }
 
     default: {

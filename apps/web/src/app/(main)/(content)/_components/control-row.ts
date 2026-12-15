@@ -1,25 +1,15 @@
-/**
- * One control's row: its name in a left column, the control filling the right. Long names wrap
- * to a second line rather than squeezing the control.
- */
-export const PROP_ROW = "grid min-h-8 grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-3";
+/** Adjacent rows share a single rounded surface and hairline dividers. */
+export const ROW_GROUP =
+  "flex flex-col divide-y divide-foreground/6 overflow-hidden rounded-[8px] bg-muted";
 
-/** A control's name in the row's left column. */
-export const ROW_LABEL =
-  "line-clamp-2 text-[13px] leading-tight text-muted-foreground text-pretty break-words";
+export const PROP_ROW =
+  "flex h-9 min-w-0 items-center justify-between gap-3 px-2.5 text-[13px] font-medium text-foreground/70";
 
-/** The 32px rounded surface every control sits on, in the row's right column. */
-export const ROW_SURFACE = "h-8 rounded-md bg-muted";
+export const ROW_LABEL = "min-w-0 truncate";
 
-/**
- * A surface holding an editable field, highlighted and ringed while the field has keyboard focus.
- * A color swatch on the surface carries its own ring, so it does not ring the surface.
- */
-export const FIELD_SURFACE = `${ROW_SURFACE} flex min-w-0 items-center gap-2 px-2.5 transition-[background-color,box-shadow] duration-150 hover:bg-foreground/12 has-[input:not([type=color]):focus-visible]:bg-foreground/12 has-[input:not([type=color]):focus-visible]:ring-2 has-[input:not([type=color]):focus-visible]:ring-ring/50 has-[input:not([type=color]):focus-visible]:ring-inset`;
+export const FIELD_SURFACE = `${PROP_ROW} transition-[background-color,box-shadow] duration-150 hover:bg-foreground/5 focus-within:bg-foreground/5 has-[input:not([type=color]):focus-visible]:ring-2 has-[input:not([type=color]):focus-visible]:ring-ring/50 has-[input:not([type=color]):focus-visible]:ring-inset`;
 
-/** The borderless text a surface edits in place; the caret is the one accent mark at rest. */
 export const ROW_INPUT =
-  "min-w-0 flex-1 bg-transparent text-[13px] text-foreground caret-primary outline-none transition-colors duration-150 placeholder:text-muted-foreground";
+  "h-[26px] min-w-0 flex-1 bg-transparent text-right text-ellipsis outline-none transition-colors duration-150 focus:text-foreground placeholder:text-muted-foreground";
 
-/** Ease shared by everything in the panel that travels: pills, handles, fills. */
 export const TRAVEL_EASE = "ease-[cubic-bezier(0.23,1,0.32,1)]";

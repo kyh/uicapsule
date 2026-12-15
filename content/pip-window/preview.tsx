@@ -42,16 +42,11 @@ export const controls = {
     type: "number",
   },
   defaultCorner: {
-    default: "bottom-right",
-    group: "Layout",
+    type: "anchor",
     label: "Start corner",
-    options: [
-      { label: "Top left", value: "top-left" },
-      { label: "Top right", value: "top-right" },
-      { label: "Bottom left", value: "bottom-left" },
-      { label: "Bottom right", value: "bottom-right" },
-    ],
-    type: "select",
+    group: "Layout",
+    default: "bottom right",
+    options: ["top left", "top right", "bottom left", "bottom right"],
   },
   width: {
     default: 150,
@@ -83,10 +78,17 @@ export const controls = {
   },
 } as const;
 
+const corners = {
+  "top left": "top-left",
+  "top right": "top-right",
+  "bottom left": "bottom-left",
+  "bottom right": "bottom-right",
+} satisfies Record<string, PipCorner>;
+
 interface PreviewProps {
   accent: string;
   bounce: number;
-  defaultCorner: PipCorner;
+  defaultCorner: keyof typeof corners;
   duration: number;
   hint: string;
   initials: string;
@@ -121,7 +123,7 @@ const Preview = ({
         key={defaultCorner}
         accent={accent}
         bounce={bounce}
-        defaultCorner={defaultCorner}
+        defaultCorner={corners[defaultCorner]}
         duration={duration}
         hint={hint}
         initials={initials}
