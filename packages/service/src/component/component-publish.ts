@@ -12,6 +12,8 @@ import { ORPCError } from "@orpc/server";
 
 import type { OwnComponent } from "@repo/contract/component/component-contract";
 
+import { getDb } from "@repo/db/drizzle-client";
+
 import { settleBuild } from "../build/settle-build.ts";
 import {
   findBuildOfComponent,
@@ -149,10 +151,55 @@ export const createUploads = async (publisher: Publisher, input: CreateUploadInp
 };
 
 /**
+ * Writes a publish's component and its ready build in one transaction. If `agentBuildId` already
+ * ended (the agent reported a failure first), the conflict rolls the component back too.
+ */
+export const recordPublish = async (
+  publisherId: string,
+  input: Pick<PublishInput, "build" | "description" | "name" | "referenceId" | "slug" | "tags">,
+  agentBuildId?: string,
+) => {
+  await getDb().transaction(async (tx) => {
+    const row = await upsertComponent(
+      {
+        build: input.build,
+        referenceId: input.referenceId ?? null,
+        description: input.description,
+        name: input.name,
+        slug: input.slug,
+        tags: input.tags,
+        userId: publisherId,
+      },
+      tx,
+    );
+
+    if (agentBuildId !== undefined) {
+      await settleBuild(agentBuildId, "ready", { componentId: row.id }, tx);
+    } else if (
+      input.referenceId !== undefined &&
+      !(await findBuildOfComponent(input.referenceId, row.id, tx))
+    ) {
+      await insertBuild(
+        {
+          builder: "owner",
+          componentId: row.id,
+          referenceId: input.referenceId,
+          status: "ready",
+          target: "account",
+          userId: publisherId,
+        },
+        tx,
+      );
+    }
+  });
+};
+
+/**
  * Points the slug at a fully uploaded build, creating the component, private, on first publish.
  * Naming the reference it was built from records a ready build of that reference: the UICapsule
  * agent's own (`agentBuildId`, which this ends), or else a new one by the owner's agent, unless a
- * build of the reference already published this component.
+ * build of the reference already published this component. The component and its build are
+ * written together: an agent build that already ended leaves the component as it was.
  */
 export const publishBuild = async (
   publisher: Publisher,
@@ -180,31 +227,7 @@ export const publishBuild = async (
     });
   }
 
-  const row = await upsertComponent({
-    build: input.build,
-    referenceId: input.referenceId ?? null,
-    description: input.description,
-    name: input.name,
-    slug: input.slug,
-    tags: input.tags,
-    userId: publisher.id,
-  });
-
-  if (agentBuildId !== undefined) {
-    await settleBuild(agentBuildId, "ready", { componentId: row.id });
-  } else if (
-    input.referenceId !== undefined &&
-    !(await findBuildOfComponent(input.referenceId, row.id))
-  ) {
-    await insertBuild({
-      builder: "owner",
-      componentId: row.id,
-      referenceId: input.referenceId,
-      status: "ready",
-      target: "account",
-      userId: publisher.id,
-    });
-  }
+  await recordPublish(publisher.id, input, agentBuildId);
 
   return await componentView(handle, await ownRecord(publisher, input.slug));
 };

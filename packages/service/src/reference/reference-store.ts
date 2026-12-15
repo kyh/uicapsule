@@ -4,6 +4,7 @@ import type { BuildStatus } from "@repo/contract/reference/build-status";
 import { getDb } from "@repo/db/drizzle-client";
 import { reference, referenceBuild } from "@repo/db/drizzle-schema-reference";
 import { contentComponent } from "@repo/db/drizzle-schema-component";
+import type { DbExecutor } from "../db-executor.ts";
 import { and, count, desc, eq, gte, inArray, isNotNull, lt, lte, or } from "drizzle-orm";
 
 type ReferenceRow = typeof reference.$inferSelect;
@@ -110,8 +111,9 @@ export const insertBuild = async (
     "builder" | "referenceId" | "status" | "target" | "userId"
   > &
     Partial<Pick<typeof referenceBuild.$inferInsert, "componentId">>,
+  db: DbExecutor = getDb(),
 ) => {
-  const [row] = await getDb()
+  const [row] = await db
     .insert(referenceBuild)
     .values({ ...values, id: crypto.randomUUID() })
     .returning();
@@ -136,8 +138,9 @@ export const moveBuild = async (
       "componentId" | "error" | "pullRequestUrl" | "sessionId"
     >
   > = {},
+  db: DbExecutor = getDb(),
 ) => {
-  const [row] = await getDb()
+  const [row] = await db
     .update(referenceBuild)
     .set({ ...values, status, updatedAt: new Date() })
     .where(
@@ -154,12 +157,8 @@ export const deleteBuild = async (id: string) => {
 };
 
 /** One build by its id. */
-export const findBuild = async (id: string) => {
-  const [row] = await getDb()
-    .select()
-    .from(referenceBuild)
-    .where(eq(referenceBuild.id, id))
-    .limit(1);
+export const findBuild = async (id: string, db: DbExecutor = getDb()) => {
+  const [row] = await db.select().from(referenceBuild).where(eq(referenceBuild.id, id)).limit(1);
 
   return row;
 };
@@ -176,8 +175,12 @@ export const findBuildBySession = async (sessionId: string) => {
 };
 
 /** A build of `referenceId` that already published `componentId`, if one did. */
-export const findBuildOfComponent = async (referenceId: string, componentId: string) => {
-  const [row] = await getDb()
+export const findBuildOfComponent = async (
+  referenceId: string,
+  componentId: string,
+  db: DbExecutor = getDb(),
+) => {
+  const [row] = await db
     .select()
     .from(referenceBuild)
     .where(

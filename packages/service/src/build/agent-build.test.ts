@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { user } from "@repo/db/drizzle-schema-auth";
 import { getDb } from "@repo/db/drizzle-client";
+import { contentComponent } from "@repo/db/drizzle-schema-component";
 
 import {
   countAgentBuildsSince,
@@ -11,6 +12,7 @@ import {
   insertReference,
   moveBuild,
 } from "../reference/reference-store.ts";
+import { recordPublish } from "../component/component-publish.ts";
 import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
 import { agentJson } from "./agent-json.ts";
 import { settleBuild } from "./settle-build.ts";
@@ -211,6 +213,28 @@ describe("agent builds", () => {
     assert.equal(stored?.build.status, "failed");
     assert.equal(stored?.build.pullRequestUrl, null);
     await assert.rejects(settleBuild("missing", "failed"), /no longer exists/u);
+  });
+
+  test("publishing into a build that already failed leaves no component behind", async () => {
+    const referenceId = await building("account", "session-account");
+    const [record] = (await findReference(referenceId))?.builds ?? [];
+    const id = record?.build.id ?? "";
+    const input = {
+      build: "b1",
+      description: "",
+      name: "Dock",
+      referenceId,
+      slug: "dock",
+      tags: [],
+    };
+
+    await settleBuild(id, "failed", { error: "Gave up" });
+    await assert.rejects(recordPublish("user-account", input, id), /already failed/u);
+    assert.deepEqual(await getDb().select().from(contentComponent), []);
+
+    const [late] = (await findReference(referenceId))?.builds ?? [];
+    assert.equal(late?.build.status, "failed");
+    assert.equal(late?.build.componentId, null);
   });
 
   test("a queued build counts against the quota until it goes stale without a session", async () => {
