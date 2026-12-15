@@ -7,7 +7,7 @@ import { contentComponent } from "@repo/db/drizzle-schema-component";
 import { canMoveReference } from "@repo/contract/reference/reference-schema";
 import type { ReferenceStatus } from "@repo/contract/reference/reference-schema";
 import type { DbExecutor } from "../db-executor.ts";
-import { and, count, desc, eq, gte, inArray, isNotNull, lt, lte, ne, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNotNull, lt, lte, or, sql } from "drizzle-orm";
 import type { SQLiteUpdateSetSource } from "drizzle-orm/sqlite-core";
 
 type ReferenceRow = typeof reference.$inferSelect;

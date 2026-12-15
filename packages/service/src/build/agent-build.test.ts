@@ -19,7 +19,9 @@ import { settleBuild } from "./settle-build.ts";
 import {
   agentReference,
   agentRecordPullRequest,
+  agentFailSession,
   agentReportFailure,
+  agentSessionReference,
   agentStartPublish,
   sessionMayUseGitHub,
 } from "./agent-build.ts";
@@ -147,6 +149,35 @@ describe("agent builds", () => {
       agentRecordPullRequest("session-account", referenceId, PULL),
       /publish-build/u,
     );
+  });
+
+  test("a session reads the reference it builds, and nothing once the build ends", async () => {
+    const referenceId = await building("repository", "session-repo");
+
+    assert.equal(await agentSessionReference("issue-session"), null);
+
+    const read = await agentSessionReference("session-repo");
+    assert.ok(isPlainJson(read), "the sandbox material must be plain JSON");
+    assert.equal(read?.reference.id, referenceId);
+    assert.equal(read?.target, "repository");
+
+    await agentRecordPullRequest("session-repo", referenceId, PULL);
+    assert.equal(await agentSessionReference("session-repo"), null);
+  });
+
+  test("a session that can't load its reference fails its build, once", async () => {
+    const referenceId = await building("account", "session-account");
+
+    await agentFailSession("issue-session", "nope");
+    await agentFailSession("session-account", "No files.");
+
+    const [stored] = (await findReference(referenceId))?.builds ?? [];
+    assert.equal(stored?.build.status, "failed");
+    assert.equal(stored?.build.error, "No files.");
+
+    await agentFailSession("session-account", "Again.");
+    const [again] = (await findReference(referenceId))?.builds ?? [];
+    assert.equal(again?.build.error, "No files.");
   });
 
   test("only a session building into an account is kept off GitHub", async () => {

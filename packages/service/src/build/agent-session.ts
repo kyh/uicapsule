@@ -24,25 +24,53 @@ const agentHeaders = async (init?: Record<string, string>) => {
   return headers;
 };
 
-/** Starts a UICapsule agent session on this deployment's eve API and returns its id. */
-export const startAgentSession = async (message: string) => {
-  const headers = await agentHeaders({ "content-type": "application/json" });
+const postSession = async (path: string, body?: unknown) => {
+  const headers = await agentHeaders(
+    body === undefined ? undefined : { "content-type": "application/json" },
+  );
 
-  const response = await fetch(new URL("/eve/v1/session", canonicalOrigin()), {
-    body: JSON.stringify({ message }),
+  const response = await fetch(new URL(path, canonicalOrigin()), {
+    body: body === undefined ? undefined : JSON.stringify(body),
     headers,
     method: "POST",
     signal: AbortSignal.timeout(START_TIMEOUT_MS),
   });
 
-  const body: unknown = await response.json().catch(() => null);
-  const created = createdSchema.safeParse(body);
+  const parsed: unknown = await response.json().catch(() => null);
 
-  if (!response.ok || !created.success) {
-    throw new Error(`The agent did not start (${response.status}): ${JSON.stringify(body)}`);
+  return { body: parsed, response };
+};
+
+/**
+ * Starts a UICapsule agent session on this deployment's eve API and returns its id. The session is
+ * created empty, handed to `bind`, and only then sent `message`: whatever the first turn reads about
+ * the session (the reference it builds, the files its sandbox is given) is in place before it runs.
+ */
+export const startAgentSession = async (
+  message: string,
+  bind: (sessionId: string) => Promise<void>,
+) => {
+  const created = await postSession("/eve/v1/session");
+  const session = createdSchema.safeParse(created.body);
+
+  if (!created.response.ok || !session.success) {
+    throw new Error(
+      `The agent did not start (${created.response.status}): ${JSON.stringify(created.body)}`,
+    );
   }
 
-  return created.data.sessionId;
+  const { sessionId } = session.data;
+  await bind(sessionId);
+
+  const sent = await postSession(`/eve/v1/session/${encodeURIComponent(sessionId)}`, { message });
+
+  if (!sent.response.ok) {
+    throw new Error(
+      `The agent did not take its first message (${sent.response.status}): ${JSON.stringify(sent.body)}`,
+    );
+  }
+
+  return sessionId;
 };
 
 /**

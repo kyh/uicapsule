@@ -20,10 +20,15 @@ import { settleBuild } from "./settle-build.ts";
 /** A pull request on the repository an admin's reference builds into: the only URL a build may record. */
 const REPOSITORY_PULL = /^https:\/\/github\.com\/kyh\/uicapsule\/pull\/\d+$/u;
 
+/** Where the agent's sandbox holds everything saved with the reference it builds. */
+export const REFERENCE_MATERIAL_DIR = "reference";
+
 const openingMessage = (referenceId: string, target: BuildTarget) =>
-  target === "repository"
-    ? `Reference ${referenceId} is an admin's reference (target: repository). Build it into the repository and open a pull request.`
-    : `Reference ${referenceId} is one of its owner's references (target: account). Build it and publish it into their account.`;
+  `${
+    target === "repository"
+      ? `Reference ${referenceId} is an admin's reference (target: repository). Build it into the repository and open a pull request.`
+      : `Reference ${referenceId} is one of its owner's references (target: account). Build it and publish it into their account.`
+  } Everything saved with it is in /workspace/${REFERENCE_MATERIAL_DIR}/: start with reference.md.`;
 
 const START_FAILED = "The agent could not start. Try again.";
 
@@ -57,8 +62,9 @@ export const startAgentBuild = async (
   }
 
   try {
-    const sessionId = await startAgentSession(openingMessage(referenceId, target));
-    await settleBuild(build.id, "building", { sessionId });
+    await startAgentSession(openingMessage(referenceId, target), async (sessionId) => {
+      await settleBuild(build.id, "building", { sessionId });
+    });
   } catch (error) {
     await moveBuild(build.id, "failed", { error: START_FAILED });
     console.error("[agent-build] start failed", error);
@@ -138,6 +144,21 @@ export const agentReference = async (sessionId: string, referenceId: string) => 
 };
 
 /**
+ * The reference a session is building, read as `agentReference` reads it, or null when the session
+ * builds none (an issue's or a pull request's session), its build has ended, or its reference was
+ * deleted. The agent's sandbox is filled from it before the session's first turn.
+ */
+export const agentSessionReference = async (sessionId: string) => {
+  const build = await findBuildBySession(sessionId);
+
+  if (build?.status !== "building" || build.referenceId === null) {
+    return null;
+  }
+
+  return await agentReference(sessionId, build.referenceId);
+};
+
+/**
  * Records the pull request a `repository` build opened and marks the build ready. Only a pull
  * request on this repository is accepted.
  */
@@ -204,6 +225,18 @@ export const agentPublish = async (
   return agentJson(
     await publishBuild(await accountTarget(bound), { ...input, referenceId }, bound.build.id),
   );
+};
+
+/**
+ * Fails the build a session is working on, if it still is: for a failure outside the agent's own
+ * tools, such as its sandbox not getting the reference's files.
+ */
+export const agentFailSession = async (sessionId: string, error: string) => {
+  const build = await findBuildBySession(sessionId);
+
+  if (build?.status === "building") {
+    await settleBuild(build.id, "failed", { error });
+  }
 };
 
 /** Records why a build failed. A build that succeeds ends with `agentPublish` instead. */
