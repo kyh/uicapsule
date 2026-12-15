@@ -1,6 +1,6 @@
 "use client";
 
-import { LiteralUi } from "./literal-ui";
+import { LiteralUi, LiteralUiHeader, LiteralUiNavigation, LiteralUiPages } from "./literal-ui";
 import type { Pun } from "./literal-pages";
 
 export const controls = {
@@ -41,7 +41,11 @@ const Preview = ({
   tour = controls.tour.default,
   theme = controls.theme.default,
 }: Partial<PreviewProps>) => (
-  <LiteralUi className="min-h-dvh" page={page} tour={tour} theme={theme} />
+  <LiteralUi className="min-h-dvh" page={page} tour={tour} theme={theme}>
+    <LiteralUiHeader />
+    <LiteralUiNavigation />
+    <LiteralUiPages />
+  </LiteralUi>
 );
 
 export default Preview;

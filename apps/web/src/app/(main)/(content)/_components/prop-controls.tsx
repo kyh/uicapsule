@@ -1,7 +1,11 @@
 "use client";
 
-import { useId, useState } from "react";
+import { Popover, PopoverTrigger, PopoverContent } from "@repo/ui/components/popover";
+import { ColorPicker, PICKER } from "./color-picker.tsx";
+
+import { createContext, use, useId, useState } from "react";
 import { ChevronDownIcon, RotateCcwIcon } from "lucide-react";
+import { InputPrimitive } from "@repo/ui/components/input";
 import { Button } from "@repo/ui/components/button";
 import {
   Collapsible,
@@ -22,7 +26,6 @@ import {
   atDefaults,
   controlEntries,
   fitsSegmented,
-  fullHex,
   groupEntries,
   parseHexInput,
   selectOptions,
@@ -34,18 +37,22 @@ import {
   PROP_ROW,
   ROW_INPUT,
   ROW_LABEL,
-  ROW_SURFACE,
+  ROW_GROUP,
   TRAVEL_EASE,
 } from "./control-row.ts";
+import { ValueField } from "./value-field.tsx";
 import { ScrubSlider } from "./scrub-slider.tsx";
 import { SegmentedControl } from "./segmented-control.tsx";
 
-const PANEL_PADDING_X = 16;
+const PANEL_PADDING_X = 12;
 const ROW_GAP = 12;
+const ROW_INSET = 10;
+const SEGMENT_INSET = 4;
 const CONTROL_SHARE = 3 / 5;
 
 const NARROWEST_CONTROL = Math.floor(
-  (PANEL_BOUNDS.props.min - 2 * PANEL_PADDING_X - ROW_GAP) * CONTROL_SHARE,
+  (PANEL_BOUNDS.props.min - 2 * PANEL_PADDING_X - ROW_INSET - ROW_GAP - SEGMENT_INSET) *
+    CONTROL_SHARE,
 );
 
 const BOOLEAN_OPTIONS = [
@@ -72,7 +79,7 @@ const SegmentedRow = ({
 
   return (
     <div className={PROP_ROW}>
-      <span id={labelId} className={ROW_LABEL}>
+      <span id={labelId} className={ROW_LABEL} title={label}>
         {label}
       </span>
       <SegmentedControl labelId={labelId} options={options} value={value} onChange={onChange} />
@@ -100,41 +107,45 @@ const SelectField = ({ control, label, value, onChange }: FieldProps<"select">) 
   }
 
   return (
-    <div className={PROP_ROW}>
-      <span id={labelId} className={ROW_LABEL}>
-        {label}
-      </span>
-      <Select
-        items={options}
-        value={value}
-        onValueChange={(next) => {
-          if (next !== null) {
-            onChange(next);
-          }
-        }}
+    <Select
+      items={options}
+      value={value}
+      onValueChange={(next) => {
+        if (next !== null) {
+          onChange(next);
+        }
+      }}
+    >
+      <SelectTrigger
+        aria-labelledby={labelId}
+        className={cn(
+          PROP_ROW,
+          "hover:bg-foreground/5 data-popup-open:bg-foreground/10 dark:hover:bg-foreground/5 w-full gap-2 rounded-none border-0 bg-transparent py-0 shadow-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-inset dark:bg-transparent [&>svg]:transition-transform [&>svg]:duration-200 data-popup-open:[&>svg]:rotate-180",
+        )}
       >
-        <SelectTrigger
-          aria-labelledby={labelId}
-          className={cn(
-            ROW_SURFACE,
-            "hover:bg-foreground/12 focus-visible:bg-foreground/12 data-popup-open:bg-foreground/12 dark:bg-muted dark:hover:bg-foreground/12 focus-visible:ring-ring/50 w-full min-w-0 justify-between gap-1.5 border-0 py-0 pr-2 pl-2.5 text-[13px] shadow-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-inset [&>svg]:size-4 [&>svg]:opacity-50 [&>svg]:transition-transform [&>svg]:duration-200 data-popup-open:[&>svg]:rotate-180",
+        <span id={labelId} className="max-w-[48%] truncate" title={label}>
+          {label}
+        </span>
+        <SelectValue className="min-w-0 justify-end overflow-hidden text-right">
+          {(selected) => (
+            <span className="truncate">
+              {options.find((option) => option.value === selected)?.label}
+            </span>
           )}
-        >
-          <SelectValue className="text-foreground min-w-0 flex-1 truncate text-left" />
-        </SelectTrigger>
-        <SelectContent alignItemWithTrigger={false} className="p-1">
-          {options.map((option) => (
-            <SelectItem
-              key={option.value}
-              value={option.value}
-              className="text-foreground/70 focus:bg-muted focus:text-foreground data-selected:bg-muted data-selected:text-foreground min-h-8 rounded-sm py-1.5 pr-8 pl-2 text-[13px] transition-colors duration-150"
-            >
-              {option.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent alignItemWithTrigger={false} className="rounded-xl p-1">
+        {options.map((option) => (
+          <SelectItem
+            key={option.value}
+            value={option.value}
+            className="text-foreground/70 focus:bg-muted focus:text-foreground data-selected:bg-muted data-selected:text-foreground min-h-8 rounded-md py-1.5 pr-8 pl-2 text-[13px] transition-colors duration-150"
+          >
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 };
 
@@ -154,44 +165,47 @@ const ColorField = ({ label, value, onChange }: FieldProps<"color">) => {
   };
 
   return (
-    <div className={PROP_ROW}>
-      <label htmlFor={inputId} className={ROW_LABEL}>
+    <div className={cn(FIELD_SURFACE, "gap-2 pr-2")}>
+      <label htmlFor={inputId} className={ROW_LABEL} title={label}>
         {label}
       </label>
-      <div className={cn(FIELD_SURFACE, "pl-2")}>
-        <input
-          type="color"
-          aria-label={`${label} picker`}
-          value={fullHex(value)}
-          className="border-foreground/15 focus-visible:ring-ring/50 size-4.5 shrink-0 cursor-pointer appearance-none rounded-[4px] border bg-transparent p-0 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)] transition-transform duration-150 outline-none hover:scale-108 focus-visible:ring-2 [&::-moz-color-swatch]:rounded-[3px] [&::-moz-color-swatch]:border-0 [&::-webkit-color-swatch]:rounded-[3px] [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"
-          onChange={(event) => {
-            setDraft(null);
-            onChange(event.currentTarget.value);
-          }}
-        />
-        <input
-          id={inputId}
-          value={draft ?? value}
-          aria-invalid={invalid}
-          autoComplete="off"
-          spellCheck={false}
-          maxLength={7}
-          className={cn(ROW_INPUT, "aria-invalid:text-destructive uppercase tabular-nums")}
-          onChange={(event) => {
-            setDraft(event.currentTarget.value);
-          }}
-          onBlur={commit}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              commit();
-            }
+      <InputPrimitive
+        id={inputId}
+        value={draft ?? value}
+        aria-invalid={invalid}
+        autoComplete="off"
+        spellCheck={false}
+        maxLength={7}
+        className={cn(
+          ROW_INPUT,
+          "aria-invalid:text-destructive min-w-[8ch] text-xs uppercase tabular-nums",
+        )}
+        onChange={(event) => {
+          setDraft(event.currentTarget.value);
+        }}
+        onBlur={commit}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            commit();
+          }
 
-            if (event.key === "Escape") {
-              setDraft(null);
-            }
-          }}
+          if (event.key === "Escape") {
+            setDraft(null);
+          }
+        }}
+      />
+      <Popover>
+        <PopoverTrigger
+          aria-label={`${label} picker`}
+          className="size-5 shrink-0 cursor-pointer rounded-[5px] border border-foreground/10 transition-transform hover:scale-105"
+          style={{ backgroundColor: value }}
         />
-      </div>
+        <PopoverContent aria-label={label} align="end" className={PICKER}>
+          <div className={ROW_GROUP}>
+            <ColorPicker label={label} value={value} onChange={onChange} />
+          </div>
+        </PopoverContent>
+      </Popover>
     </div>
   );
 };
@@ -200,25 +214,25 @@ const TextField = ({ control, label, value, onChange }: FieldProps<"text">) => {
   const inputId = useId();
 
   return (
-    <div className={PROP_ROW}>
-      <label htmlFor={inputId} className={ROW_LABEL}>
+    <div className={FIELD_SURFACE}>
+      <label htmlFor={inputId} className={ROW_LABEL} title={label}>
         {label}
       </label>
-      <div className={FIELD_SURFACE}>
-        <input
-          id={inputId}
-          value={value}
-          placeholder={control.placeholder}
-          autoComplete="off"
-          className={ROW_INPUT}
-          onChange={(event) => {
-            onChange(event.currentTarget.value);
-          }}
-        />
-      </div>
+      <InputPrimitive
+        id={inputId}
+        value={value}
+        placeholder={control.placeholder}
+        autoComplete="off"
+        className={cn(ROW_INPUT, "min-w-[45%]")}
+        onChange={(event) => {
+          onChange(event.currentTarget.value);
+        }}
+      />
     </div>
   );
 };
+
+const ResetGeneration = createContext(0);
 
 const ControlField = ({
   entry,
@@ -227,31 +241,27 @@ const ControlField = ({
   entry: ControlEntry;
   onChange: (value: ControlValue) => void;
 }) => {
-  switch (entry.type) {
-    case "number": {
-      return <ScrubSlider {...entry} onChange={onChange} />;
-    }
-
-    case "boolean": {
-      return <BooleanField {...entry} onChange={onChange} />;
-    }
-
-    case "select": {
-      return <SelectField {...entry} onChange={onChange} />;
-    }
-
-    case "color": {
-      return <ColorField {...entry} onChange={onChange} />;
-    }
-
-    case "text": {
-      return <TextField {...entry} onChange={onChange} />;
-    }
-
-    default: {
-      return entry satisfies never;
-    }
+  if (entry.type === "number") {
+    return <ScrubSlider {...entry} onChange={onChange} />;
   }
+
+  if (entry.type === "boolean") {
+    return <BooleanField {...entry} onChange={onChange} />;
+  }
+
+  if (entry.type === "select") {
+    return <SelectField {...entry} onChange={onChange} />;
+  }
+
+  if (entry.type === "color") {
+    return <ColorField {...entry} onChange={onChange} />;
+  }
+
+  if (entry.type === "text") {
+    return <TextField {...entry} onChange={onChange} />;
+  }
+
+  return <ValueField key={use(ResetGeneration)} entry={entry} onChange={onChange} />;
 };
 
 const ControlRows = ({
@@ -271,52 +281,46 @@ const ControlRows = ({
     />
   ));
 
-const SECTION = "flex flex-col gap-1.5 border-b px-4 py-3";
-
-const NamedGroup = ({
+const Folder = ({
   group: { entries, name },
-  onChange,
-}: {
-  group: ControlGroup & { readonly name: string };
-  onChange: (name: string, value: ControlValue) => void;
-}) => (
-  <Collapsible defaultOpen className="flex flex-col border-b px-4 py-2">
-    <CollapsibleTrigger className="group/trigger text-foreground focus-visible:ring-ring/50 -mx-1 flex h-8 items-center justify-between rounded-sm px-1 text-[13px] font-medium outline-none focus-visible:ring-2">
-      {name}
-      <ChevronDownIcon
-        aria-hidden
-        className={cn(
-          "text-muted-foreground group-hover/trigger:text-foreground size-3.5 -rotate-90 transition-[rotate,color] duration-300 group-data-panel-open/trigger:rotate-0",
-          TRAVEL_EASE,
-        )}
-      />
-    </CollapsibleTrigger>
-    <CollapsibleContent
-      className={cn(
-        "h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-300 data-ending-style:h-0 data-starting-style:h-0",
-        TRAVEL_EASE,
-      )}
-    >
-      <div className="flex flex-col gap-1.5 pt-1 pb-1">
-        <ControlRows entries={entries} onChange={onChange} />
-      </div>
-    </CollapsibleContent>
-  </Collapsible>
-);
-
-const ControlGroupSection = ({
-  group,
+  depth,
   onChange,
 }: {
   group: ControlGroup;
+  depth: number;
   onChange: (name: string, value: ControlValue) => void;
 }) =>
-  group.name === null ? (
-    <div className={SECTION}>
-      <ControlRows entries={group.entries} onChange={onChange} />
+  name === null ? (
+    <div className={ROW_GROUP}>
+      <ControlRows entries={entries} onChange={onChange} />
     </div>
   ) : (
-    <NamedGroup group={{ ...group, name: group.name }} onChange={onChange} />
+    <Collapsible defaultOpen className="flex flex-col">
+      <CollapsibleTrigger className="group/trigger text-foreground/70 hover:text-foreground focus-visible:ring-ring/50 flex h-8 items-center justify-between rounded-md pl-0.5 pr-1 text-[13px] font-[550] tracking-[-0.01em] outline-none focus-visible:ring-2">
+        {name}
+        <ChevronDownIcon
+          aria-hidden
+          className={cn(
+            "text-muted-foreground group-hover/trigger:text-foreground size-3.5 -rotate-90 transition-[rotate,color] duration-300 group-data-panel-open/trigger:rotate-180",
+            TRAVEL_EASE,
+          )}
+        />
+      </CollapsibleTrigger>
+      <CollapsibleContent
+        className={cn(
+          "h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-300 data-ending-style:h-0 data-starting-style:h-0",
+          TRAVEL_EASE,
+        )}
+      >
+        <div
+          className={cn("flex flex-col gap-1", depth > 0 && "border-foreground/10 border-l pl-2")}
+        >
+          {groupEntries(entries, depth + 1).map((group, index) => (
+            <Folder key={group.name ?? index} group={group} depth={depth + 1} onChange={onChange} />
+          ))}
+        </div>
+      </CollapsibleContent>
+    </Collapsible>
   );
 
 interface PropControlsProps {
@@ -327,30 +331,36 @@ interface PropControlsProps {
 }
 
 /**
- * The editable list for a preview's `controls`, in declaration order: each run of one `group` a
- * section under a collapsible header, ruled off from the next, and controls declared without a
- * group a section with no header. Every row puts the control's name in a left column and the
- * control, 32px tall, in the right. Fully controlled by `values` (a missing or mistyped value shows
- * the control's default). Reset is disabled while every value is already its default, yet stays
- * focusable, so pressing it from the keyboard keeps focus in the panel.
+ * Consecutive controls sharing a group form a connected stack. Named stacks collapse.
+ * Reset stays focusable at defaults so keyboard focus remains in the panel.
  */
-export const PropControls = ({ controls, values, onChange, onReset }: PropControlsProps) => (
-  <div className="flex flex-col">
-    {groupEntries(controlEntries(controls, values)).map((group) => (
-      <ControlGroupSection key={group.name ?? ""} group={group} onChange={onChange} />
-    ))}
-    <div className="flex px-4 py-2">
-      <Button
-        variant="ghost"
-        size="sm"
-        className="text-muted-foreground hover:bg-foreground/8 hover:text-foreground active:bg-foreground/10 data-disabled:text-foreground/30 focus-visible:ring-ring/50 -ml-2 h-7 gap-1.5 rounded-md px-2 text-[12px] font-medium transition-colors duration-150 focus-visible:ring-2 active:not-aria-[haspopup]:scale-100 data-disabled:pointer-events-none [&_svg:not([class*='size-'])]:size-3"
-        disabled={atDefaults(controls, values)}
-        focusableWhenDisabled
-        onClick={onReset}
-      >
-        <RotateCcwIcon aria-hidden />
-        Reset
-      </Button>
-    </div>
-  </div>
-);
+export const PropControls = ({ controls, values, onChange, onReset }: PropControlsProps) => {
+  const [generation, setGeneration] = useState(0);
+  const entries = controlEntries(controls, values);
+
+  return (
+    <ResetGeneration value={generation}>
+      <div className="flex flex-col gap-[5px] p-3 tabular-nums">
+        {groupEntries(entries).map((group) => (
+          <Folder depth={0} key={group.name ?? ""} group={group} onChange={onChange} />
+        ))}
+        <div className="flex px-2 pt-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-muted-foreground hover:bg-foreground/8 hover:text-foreground active:bg-foreground/10 data-disabled:text-foreground/30 focus-visible:ring-ring/50 -ml-2 h-7 gap-1.5 rounded-md px-2 text-[12px] font-medium transition-colors duration-150 focus-visible:ring-2 active:not-aria-[haspopup]:scale-100 data-disabled:pointer-events-none [&_svg:not([class*='size-'])]:size-3"
+            disabled={atDefaults(entries)}
+            focusableWhenDisabled
+            onClick={() => {
+              setGeneration((v) => v + 1);
+              onReset();
+            }}
+          >
+            <RotateCcwIcon aria-hidden />
+            Reset
+          </Button>
+        </div>
+      </div>
+    </ResetGeneration>
+  );
+};

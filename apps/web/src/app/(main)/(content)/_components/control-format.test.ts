@@ -15,6 +15,7 @@ import {
   hashmarkRatios,
   humanizeName,
   keyedNumber,
+  nextAnchor,
   numberLargeStep,
   numberRatio,
   numberStep,
@@ -241,18 +242,18 @@ test("values sit at defaults when every one matches or is missing", () => {
     size: number(0, 10, 3),
   } as const;
 
-  assert.ok(atDefaults(controls, {}));
-  assert.ok(atDefaults(controls, { on: true, size: 3, stale: "x" }));
-  assert.ok(!atDefaults(controls, { size: 4 }));
-  assert.ok(atDefaults(controls, { on: "yes", size: false }));
+  assert.ok(atDefaults(controlEntries(controls, {})));
+  assert.ok(atDefaults(controlEntries(controls, { on: true, size: 3, stale: "x" })));
+  assert.ok(!atDefaults(controlEntries(controls, { size: 4 })));
+  assert.ok(atDefaults(controlEntries(controls, { on: "yes", size: false })));
 });
 
 test("colors sit at their default whatever their case or length", () => {
   const controls = { accent: { default: "#FF8800", type: "color" } } as const;
 
-  assert.ok(atDefaults(controls, { accent: "#ff8800" }));
-  assert.ok(atDefaults(controls, { accent: "#f80" }));
-  assert.ok(!atDefaults(controls, { accent: "#ff8801" }));
+  assert.ok(atDefaults(controlEntries(controls, { accent: "#ff8800" })));
+  assert.ok(atDefaults(controlEntries(controls, { accent: "#f80" })));
+  assert.ok(!atDefaults(controlEntries(controls, { accent: "#ff8801" })));
 });
 
 test("entries pair each control with a value of its own type, else its default", () => {
@@ -304,4 +305,50 @@ test("ungrouped controls form a single unnamed run", () => {
     groupEntries(controlEntries(controls, {})).map(({ entries, name }) => [name, entries.length]),
     [[null, 2]],
   );
+});
+
+test("reset compares coordinates by value and ignores read-only history", () => {
+  const controls = {
+    scale: { type: "vector", min: 0, max: 3, default: [1, 1] },
+    span: { type: "range", min: 0, max: 10, default: [1, 8] },
+    travel: { type: "progress", duration: 2, default: 0 },
+    chart: { type: "monitor", source: "travel" },
+  } as const;
+
+  assert.ok(atDefaults(controlEntries(controls, { scale: [1, 1], span: [1, 8] })));
+  assert.ok(!atDefaults(controlEntries(controls, { scale: [1, 2] })));
+  assert.ok(!atDefaults(controlEntries(controls, { span: [2, 8] })));
+  assert.equal(controlEntries(controls, { travel: 0.4 }).at(-1)?.value, 0.4);
+});
+
+test("anchor arrows follow the grid and skip disabled cells", () => {
+  assert.equal(nextAnchor("center", "ArrowRight"), "right");
+  assert.equal(
+    nextAnchor("bottom right", "ArrowUp", ["top left", "top right", "bottom left", "bottom right"]),
+    "top right",
+  );
+  assert.equal(nextAnchor("top", "ArrowRight", ["top", "right", "bottom", "left"]), "right");
+  assert.equal(nextAnchor("left", "ArrowLeft"), "left");
+  assert.equal(nextAnchor("center", "Tab"), null);
+});
+
+test("folders preserve declaration order at each depth and actions do not dirty the panel", () => {
+  const controls = {
+    position: { type: "pad", default: { x: 0, y: 0 }, group: "Button/Position" },
+    size: { type: "number", min: 1, max: 50, default: 5, group: "Button" },
+    replay: { type: "action", default: 0, group: "Preview" },
+  } as const;
+
+  const entries = controlEntries(controls, { position: { y: 0, x: 0 }, replay: 3 });
+  const groups = groupEntries(entries);
+  assert.deepEqual(
+    groups.map((g) => g.name),
+    ["Button", "Preview"],
+  );
+  assert.deepEqual(
+    groupEntries(groups[0]?.entries ?? [], 1).map((g) => g.name),
+    ["Position", null],
+  );
+  assert.ok(atDefaults(entries));
+  assert.ok(!atDefaults(controlEntries(controls, { position: { x: 0, y: -0.7 } })));
 });

@@ -99,3 +99,5 @@ const Button = ({
 };
 
 export { Button, buttonVariants };
+
+export { Button as ButtonPrimitive } from "@base-ui/react/button";

@@ -3,6 +3,8 @@
 import { useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import { createPortal } from "react-dom";
+import { InputPrimitive } from "@repo/ui/components/input";
+import { SliderPrimitive as Slider } from "@repo/ui/components/slider";
 import { cn } from "cn";
 
 import {
@@ -19,7 +21,7 @@ import {
   snapNumber,
 } from "./control-format.ts";
 import type { NumberControl } from "./control-format.ts";
-import { PROP_ROW, ROW_LABEL, ROW_SURFACE, TRAVEL_EASE } from "./control-row.ts";
+import { PROP_ROW, ROW_LABEL, TRAVEL_EASE } from "./control-row.ts";
 
 const CLICK_SLOP = 3;
 
@@ -120,6 +122,7 @@ export const ScrubSlider = ({ control, label, value, onChange }: ScrubSliderProp
   const labelId = useId();
   const rowRef = useRef<HTMLDivElement>(null);
   const rangeRef = useRef<HTMLInputElement>(null);
+  const labelRef = useRef<HTMLSpanElement>(null);
   const valueRef = useRef<HTMLSpanElement>(null);
   const draftRef = useRef<HTMLInputElement>(null);
   const gesture = useRef<Gesture | null>(null);
@@ -135,17 +138,17 @@ export const ScrubSlider = ({ control, label, value, onChange }: ScrubSliderProp
   const crowded = layout !== null && handleCrowdsText(ratio, layout);
 
   useLayoutEffect(() => {
-    const nodes = [rowRef.current, valueRef.current];
+    const nodes = [rowRef.current, valueRef.current, labelRef.current];
 
     const measure = () => {
-      const [row, valueNode] = nodes;
+      const [row, valueNode, labelNode] = nodes;
 
-      if (!row || !valueNode) {
+      if (!row || !valueNode || !labelNode) {
         return;
       }
 
       const next = {
-        labelEnd: 0,
+        labelEnd: labelNode.offsetLeft + labelNode.offsetWidth,
         valueStart: valueNode.offsetLeft,
         width: row.offsetWidth,
       } satisfies TrackLayout;
@@ -320,116 +323,119 @@ export const ScrubSlider = ({ control, label, value, onChange }: ScrubSliderProp
   };
 
   return (
-    <div className={PROP_ROW}>
-      <span id={labelId} className={ROW_LABEL}>
-        {label}
-      </span>
-      <div
-        ref={rowRef}
-        data-dragging={dragging || undefined}
-        className="group relative h-8 min-w-0 cursor-pointer touch-none select-none"
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={() => {
-          endGesture(true);
-        }}
-        onLostPointerCapture={() => {
-          endGesture(true);
-        }}
-      >
-        <input
-          ref={rangeRef}
-          type="range"
-          min={control.min}
-          max={control.max}
-          step={numberStep(control)}
-          value={value}
+    <Slider.Root
+      min={control.min}
+      max={control.max}
+      step={numberStep(control)}
+      value={value}
+      onValueChange={(next) => {
+        change(snapNumber(next, control));
+      }}
+      ref={rowRef}
+      data-dragging={dragging || undefined}
+      className={cn(PROP_ROW, "group relative cursor-pointer touch-none select-none")}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={() => {
+        endGesture(true);
+      }}
+      onLostPointerCapture={() => {
+        endGesture(true);
+      }}
+    >
+      <Slider.Control className="pointer-events-none absolute inset-0">
+        <Slider.Thumb
+          inputRef={rangeRef}
           tabIndex={editing ? -1 : 0}
           aria-labelledby={labelId}
           aria-valuetext={text}
-          className="sr-only"
-          onChange={(event) => {
-            change(snapNumber(Number(event.currentTarget.value), control));
-          }}
+          className="size-px opacity-0"
           onKeyDown={onRangeKeyDown}
         />
+      </Slider.Control>
+      <div
+        aria-hidden
+        className={cn(
+          "group-has-focus-visible:ring-ring/50 absolute inset-y-0 overflow-hidden group-has-focus-visible:ring-2 group-has-focus-visible:ring-inset",
+          !dragging && `transition-[left,right] duration-300 ${TRAVEL_EASE}`,
+        )}
+        style={{ left: Math.min(0, stretch), right: -Math.max(0, stretch) }}
+      >
+        {hashmarkRatios(control).map((mark) => (
+          <span
+            key={mark}
+            className="group-hover:bg-foreground/15 group-has-focus-visible:bg-foreground/15 group-data-dragging:bg-foreground/15 absolute top-1/2 h-2 w-px -translate-1/2 rounded-full bg-transparent transition-colors duration-200"
+            style={{ left: `${mark * 100}%` }}
+          />
+        ))}
         <div
-          aria-hidden
           className={cn(
-            ROW_SURFACE,
-            "group-has-focus-visible:ring-ring/50 absolute inset-y-0 overflow-hidden group-has-focus-visible:ring-2 group-has-focus-visible:ring-inset",
-            !dragging && `transition-[left,right] duration-300 ${TRAVEL_EASE}`,
+            "bg-foreground/11 absolute inset-y-0 left-0",
+            ACTIVE_FILL,
+            dragging
+              ? "transition-colors duration-150"
+              : `transition-[width,background-color] duration-200 ${TRAVEL_EASE}`,
           )}
-          style={{ left: Math.min(0, stretch), right: -Math.max(0, stretch) }}
-        >
-          {hashmarkRatios(control).map((mark) => (
-            <span
-              key={mark}
-              className="group-hover:bg-foreground/15 group-has-focus-visible:bg-foreground/15 group-data-dragging:bg-foreground/15 absolute top-1/2 h-2 w-px -translate-1/2 rounded-full bg-transparent transition-colors duration-200"
-              style={{ left: `${mark * 100}%` }}
-            />
-          ))}
-          <div
-            className={cn(
-              "bg-foreground/10 absolute inset-y-0 left-0",
-              ACTIVE_FILL,
-              dragging
-                ? "transition-colors duration-150"
-                : `transition-[width,background-color] duration-200 ${TRAVEL_EASE}`,
-            )}
-            style={{ width: `${ratio * 100}%` }}
-          />
-          <div
-            className={cn(
-              "bg-foreground group-has-focus-visible:bg-primary group-data-dragging:bg-primary absolute top-1/2 h-5 w-[3px] -translate-y-1/2 scale-x-25 rounded-full opacity-0",
-              "group-hover:scale-x-100 group-has-focus-visible:scale-x-100 group-data-dragging:scale-x-100",
-              crowded ? HANDLE_CROWDED : HANDLE_CLEAR,
-              dragging
-                ? `transition-[background-color,opacity,scale] duration-150 ${TRAVEL_EASE}`
-                : `transition-[left,background-color,opacity,scale] duration-200 ${TRAVEL_EASE}`,
-            )}
-            style={{ left: `max(5px, calc(${ratio * 100}% - 9px))` }}
-          />
-        </div>
-        <span
-          ref={valueRef}
-          aria-hidden
+          style={{ width: `${ratio * 100}%` }}
+        />
+        <div
           className={cn(
-            "text-foreground/70 hover:border-muted-foreground absolute top-1/2 right-2.5 translate-y-[calc(-50%_+_1px)] cursor-text border-b border-transparent pb-px text-[13px] tabular-nums transition-colors duration-150",
-            ACTIVE_TEXT,
-            editing && "invisible",
+            "bg-foreground group-has-focus-visible:bg-primary group-data-dragging:bg-primary absolute top-1/2 h-5 w-[3px] -translate-y-1/2 scale-x-25 rounded-full opacity-0",
+            "group-hover:scale-x-100 group-has-focus-visible:scale-x-100 group-data-dragging:scale-x-100",
+            crowded ? HANDLE_CROWDED : HANDLE_CLEAR,
+            dragging
+              ? `transition-[background-color,opacity,scale] duration-150 ${TRAVEL_EASE}`
+              : `transition-[left,background-color,opacity,scale] duration-200 ${TRAVEL_EASE}`,
           )}
+          style={{ left: `max(5px, calc(${ratio * 100}% - 9px))` }}
+        />
+      </div>
+      <span
+        ref={labelRef}
+        id={labelId}
+        title={label}
+        className={cn(ROW_LABEL, "relative transition-colors duration-150", ACTIVE_TEXT)}
+      >
+        {label}
+      </span>
+      <span
+        ref={valueRef}
+        aria-hidden
+        className={cn(
+          "hover:bg-foreground/10 relative -mr-[5px] min-w-[5ch] shrink-0 cursor-text rounded-[6px] px-[5px] py-1 text-right text-xs leading-[18px] transition-colors duration-150",
+          ACTIVE_TEXT,
+          editing && "invisible min-w-[9ch]",
+        )}
+        onPointerDown={(event) => {
+          event.stopPropagation();
+        }}
+        onClick={startEditing}
+      >
+        {text}
+      </span>
+      {dragging &&
+        createPortal(<div className="fixed inset-0 z-50 cursor-ew-resize" />, document.body)}
+      {mode.kind === "editing" && (
+        <InputPrimitive
+          ref={draftRef}
+          type="text"
+          inputMode="decimal"
+          aria-label={`${label} value`}
+          value={mode.draft}
+          autoComplete="off"
+          spellCheck={false}
+          className="text-foreground bg-foreground/10 absolute right-[5px] w-[9ch] rounded-[6px] px-[5px] py-1 text-right text-xs leading-[18px] outline-none"
+          onChange={(event) => {
+            dispatch({ draft: event.currentTarget.value, type: "edit" });
+          }}
+          onKeyDown={onDraftKeyDown}
+          onBlur={commitDraft}
           onPointerDown={(event) => {
             event.stopPropagation();
           }}
-          onClick={startEditing}
-        >
-          {text}
-        </span>
-        {dragging &&
-          createPortal(<div className="fixed inset-0 z-50 cursor-ew-resize" />, document.body)}
-        {mode.kind === "editing" && (
-          <input
-            ref={draftRef}
-            type="text"
-            inputMode="decimal"
-            aria-label={`${label} value`}
-            value={mode.draft}
-            autoComplete="off"
-            spellCheck={false}
-            className="text-foreground caret-primary border-muted-foreground absolute top-1/2 right-2.5 w-[7ch] translate-y-[calc(-50%_+_1px)] border-b bg-transparent pb-px text-right text-[13px] outline-none"
-            onChange={(event) => {
-              dispatch({ draft: event.currentTarget.value, type: "edit" });
-            }}
-            onKeyDown={onDraftKeyDown}
-            onBlur={commitDraft}
-            onPointerDown={(event) => {
-              event.stopPropagation();
-            }}
-          />
-        )}
-      </div>
-    </div>
+        />
+      )}
+    </Slider.Root>
   );
 };
