@@ -8,6 +8,7 @@
     "./admin/admin-contract": "./src/admin/admin-contract.ts",
     "./admin/admin-schema": "./src/admin/admin-schema.ts",
     "./reference/reference-contract": "./src/reference/reference-contract.ts",
+    "./reference/captured-post": "./src/reference/captured-post.ts",
     "./reference/element-spec": "./src/reference/element-spec.ts",
     "./reference/reference-schema": "./src/reference/reference-schema.ts",
     "./reference/reference-search": "./src/reference/reference-search.ts",

@@ -187,7 +187,7 @@ export const catalogTools = (viewer: Publisher | null) => ({
     .meta(
       mcp.tool({
         ...readCatalog("Get UI details"),
-        description: `Everything about one result of search_ui, by its id: all its metadata and its source. A gallery component comes with its install command, npm dependencies and the full source of every file it ships; a component an account published with the full source of every file too (a URL instead past 400KB) and its live preview. A reference (signed in, the user's own) comes with its note, tags, who made the original, links, the page it came from with the element's selector, HTML and spec when an element was picked, its build status and its files: screenshots come back as images to look at, a video as a URL with the screenshot as its still.`,
+        description: `Everything about one result of search_ui, by its id: all its metadata and its source. A gallery component comes with its install command, npm dependencies and the full source of every file it ships; a component an account published with the full source of every file too (a URL instead past 400KB) and its live preview. A reference (signed in, the user's own) comes with its note, tags, who made the original, links, the page it came from with the element's selector, HTML and spec when an element was picked, its build status and its files: screenshots come back as images to look at, a video as a URL to download and watch frame by frame, with the screenshot as its still.`,
       }),
     )
     .input(

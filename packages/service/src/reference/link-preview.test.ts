@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { fetchPublic, isPublicAddress, linkMedia, parseLinkPreview } from "./link-preview.ts";
+import { fetchPublic, isPublicAddress, parseLinkPreview } from "./link-preview.ts";
 
 const publicLookup = async () => await Promise.resolve([{ address: "93.184.216.34" }]);
 
@@ -119,49 +119,4 @@ test("a page's meta tags give its title, note, author and media", () => {
   assert.deepEqual(plain.author, { name: "Studio Lin", url: "https://x.com/lin" });
   assert.equal(plain.image, null);
   assert.equal(plain.video, null);
-});
-
-test("a link's media skips avatars and files of the wrong type", async () => {
-  const options = {
-    lookup: publicLookup,
-    send: async (...[input]: Parameters<typeof fetch>) => {
-      const url = input instanceof Request ? input.url : input.toString();
-
-      return await Promise.resolve(
-        url.endsWith(".png")
-          ? new Response("png-bytes", { headers: { "content-type": "image/png" } })
-          : new Response("<html>", { headers: { "content-type": "text/html" } }),
-      );
-    },
-  };
-
-  const media = await linkMedia(
-    {
-      author: null,
-      description: "",
-      image: "https://cdn.example.com/shot.png",
-      title: "",
-      url: "https://example.com",
-      video: "https://cdn.example.com/not-a-video.mp4",
-    },
-    options,
-  );
-
-  assert.equal(media?.name, "link.png");
-  assert.equal(media?.contentType, "image/png");
-
-  assert.equal(
-    await linkMedia(
-      {
-        author: null,
-        description: "",
-        image: "https://pbs.twimg.com/profile_images/1/a.png",
-        title: "",
-        url: "https://x.com",
-        video: null,
-      },
-      options,
-    ),
-    null,
-  );
 });

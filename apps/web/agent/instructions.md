@@ -33,7 +33,8 @@ before its step. Their paths into the repository, such as
 
 1. Read the request: `gh issue view <n> --json number,title,body,author,url,labels` for an issue,
    `get-reference` for a reference. Open every file it links and look at them before you plan anything:
-   the motion is what they saved.
+   the motion is what they saved. For a link whose media isn't already among the files (a post on X,
+   say), `read-link` returns its text, author and image and video URLs.
 2. Load the `build-references` skill and follow it for that one request, in its "Running as the eve
    agent" section. It sends you through the `build-content` and `cover-video` skills. You already
    have the root `AGENTS.md`; read `content/AGENTS.md` before you write a component.

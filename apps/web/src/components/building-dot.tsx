@@ -18,3 +18,16 @@ export const BuildingDot = ({ build }: { build?: ReferenceBuild | null }) => {
     </span>
   );
 };
+
+/**
+ * A reference still settling after its save, `saved` or `enriching` (its media arriving, its name and
+ * tags being picked),
+ * as a small grey dot beside its name that pulses like `BuildingDot`.
+ */
+export const SettlingDot = () => (
+  <span className="relative flex size-2 shrink-0" title="Filling in">
+    <span className="bg-muted-foreground/60 absolute inset-0 rounded-full opacity-75 motion-safe:animate-ping" />
+    <span className="bg-muted-foreground/60 relative size-2 rounded-full" />
+    <span className="sr-only">Filling in</span>
+  </span>
+);

@@ -2,7 +2,10 @@ import "server-only";
 import { getDb } from "@repo/db/drizzle-client";
 import { reference, referenceBuild } from "@repo/db/drizzle-schema-reference";
 import { contentComponent } from "@repo/db/drizzle-schema-component";
-import { and, count, desc, eq, gte, isNotNull, ne, or } from "drizzle-orm";
+import { canMoveReference } from "@repo/contract/reference/reference-schema";
+import type { ReferenceStatus } from "@repo/contract/reference/reference-schema";
+import { and, count, desc, eq, gte, isNotNull, ne, or, sql } from "drizzle-orm";
+import type { SQLiteUpdateSetSource } from "drizzle-orm/sqlite-core";
 
 const withBuild = () =>
   getDb()
@@ -43,15 +46,64 @@ export const findOwnReference = async (userId: string, id: string) => {
 export const listOwnReferences = async (userId: string) =>
   await withBuild().where(eq(reference.userId, userId)).orderBy(desc(reference.createdAt));
 
+/** Every reference's tags on an account, one list per reference. */
+export const listOwnTags = async (userId: string) => {
+  const rows = await getDb()
+    .select({ tags: reference.tags })
+    .from(reference)
+    .where(eq(reference.userId, userId));
+
+  return rows.map((row) => row.tags);
+};
+
+/**
+ * Changes an owner's reference, noting each field written in `edited`, so a save's background step
+ * still running never writes over it, even to put back a field the owner cleared.
+ */
 export const updateOwnReference = async (
   userId: string,
   id: string,
   values: Partial<Pick<typeof reference.$inferInsert, "author" | "description" | "name" | "tags">>,
 ) => {
+  const edited = JSON.stringify(Object.keys(values));
+
   const [row] = await getDb()
     .update(reference)
-    .set(values)
+    .set({
+      ...values,
+      edited: sql`(SELECT json_group_array(value) FROM (SELECT value FROM json_each(${reference.edited}) UNION SELECT value FROM json_each(${edited})))`,
+    })
     .where(and(eq(reference.userId, userId), eq(reference.id, id)))
+    .returning({ id: reference.id });
+
+  return row;
+};
+
+/**
+ * Moves a reference from one status to the next, writing `values` with it in the same update (a
+ * value can be SQL that reads the row as it is then). It moves only a reference
+ * still in `from`, so no step is skipped or run twice; undefined when it didn't move (the reference is
+ * gone, or already elsewhere).
+ */
+export const moveReference = async (
+  userId: string,
+  id: string,
+  { from, to }: { from: ReferenceStatus; to: ReferenceStatus },
+  values: Partial<
+    Pick<
+      SQLiteUpdateSetSource<typeof reference>,
+      "author" | "description" | "files" | "name" | "post" | "tags"
+    >
+  > = {},
+) => {
+  if (!canMoveReference(from, to)) {
+    throw new Error(`A reference can't move from ${from} to ${to}`);
+  }
+
+  const [row] = await getDb()
+    .update(reference)
+    .set({ ...values, status: to })
+    .where(and(eq(reference.userId, userId), eq(reference.id, id), eq(reference.status, from)))
     .returning({ id: reference.id });
 
   return row;
