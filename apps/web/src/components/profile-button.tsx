@@ -349,9 +349,9 @@ const ProfileMenu = ({ user, signedIn = false }: { user?: SessionUser; signedIn?
 };
 
 const SignedInProfileMenu = () => {
-  const { data: session, checked } = useSessionCheck();
+  const { data: session, signedOut } = useSessionCheck();
 
-  return <ProfileMenu user={session?.user} signedIn={!checked || session !== null} />;
+  return <ProfileMenu user={session?.user} signedIn={!signedOut} />;
 };
 
 export const ProfileButton = ({ signedIn }: { signedIn: boolean }) =>

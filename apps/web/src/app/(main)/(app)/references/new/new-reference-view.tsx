@@ -9,7 +9,7 @@ import { RequestForm } from "../../request/request-form.tsx";
 
 /** The reference form for a signed-in account; signed out, it points to sign in or a request. */
 export const NewReferenceView = () => {
-  const { data: session, error, checked } = useSessionCheck();
+  const { data: session, checked, signedOut } = useSessionCheck();
 
   if (!checked) {
     return <WireframeLoader className="min-h-96 flex-1" />;
@@ -19,7 +19,7 @@ export const NewReferenceView = () => {
     return <RequestForm />;
   }
 
-  if (error !== null && error.status !== 401) {
+  if (!signedOut) {
     return (
       <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-sm">
         Couldn&apos;t check that you&apos;re signed in. Reload the page to try again.
