@@ -14,3 +14,5 @@ const Input = ({ className, ...props }: InputPrimitive.Props) => (
 );
 
 export { Input };
+
+export { Input as InputPrimitive } from "@base-ui/react/input";

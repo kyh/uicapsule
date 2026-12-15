@@ -20,23 +20,20 @@ export const controls = {
     max: 24,
     min: 2,
     step: 1,
-    type: "number",
+    type: "stepper",
   },
-  rows: { default: 8, group: "Motion", max: 16, min: 2, step: 1, type: "number" },
-  stepMs: {
-    default: 70,
+  rows: { default: 8, group: "Motion", max: 16, min: 2, step: 1, type: "stepper" },
+  fade: {
+    type: "easing",
+    label: "Fade",
     group: "Motion",
-    label: "Block fade (ms)",
-    max: 200,
-    min: 20,
-    step: 5,
-    type: "number",
+    default: { duration: 0.07, ease: [0, 0, 0.58, 1] },
   },
   placement: {
     default: "top",
     group: "Tooltip",
     options: ["top", "right", "bottom", "left"],
-    type: "select",
+    type: "anchor",
   },
   width: { default: 200, group: "Tooltip", max: 400, min: 80, step: 10, type: "number" },
   aspectRatio: {
@@ -73,7 +70,10 @@ interface PreviewProps {
   panelColor: string;
   placement: "top" | "right" | "bottom" | "left";
   rows: number;
-  stepMs: number;
+  fade:
+    | { visualDuration: number; bounce: number }
+    | { stiffness: number; damping: number; mass: number }
+    | { duration: number; ease: readonly [number, number, number, number] };
   type: "block" | "default";
   width: number;
 }
@@ -88,7 +88,7 @@ const Preview = ({
   panelColor = controls.panelColor.default,
   placement = controls.placement.default,
   rows = controls.rows.default,
-  stepMs = controls.stepMs.default,
+  fade = controls.fade.default,
   type = controls.type.default,
   width = controls.width.default,
 }: Partial<PreviewProps>) => (
@@ -102,7 +102,12 @@ const Preview = ({
         type={type}
         cols={cols}
         rows={rows}
-        blockDuration={stepMs / 1000}
+        blockDuration={"duration" in fade ? fade.duration : controls.fade.default.duration}
+        blockTransition={
+          "ease" in fade
+            ? { duration: fade.duration, ease: [...fade.ease] }
+            : { ...fade, type: "spring" }
+        }
         panelColor={panelColor}
         guides={guides}
         guideColor={guideColor}

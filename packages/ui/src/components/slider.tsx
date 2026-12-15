@@ -55,3 +55,5 @@ const Slider = ({
 };
 
 export { Slider };
+
+export { Slider as SliderPrimitive } from "@base-ui/react/slider";

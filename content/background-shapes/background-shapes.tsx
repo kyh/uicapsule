@@ -72,8 +72,18 @@ const weightedGlyphs: CellConfig[] = glyphConfigs.flatMap((config) =>
 
 const blankCell: CellConfig = { glyph: BlankCell, weight: 0 };
 
-const pickCell = (blankWeight: number) => {
-  const roll = Math.random() * (weightedGlyphs.length + blankWeight);
+const randomAt = (seed: number | undefined, x: number, y: number, index: number) => {
+  if (seed === undefined) {
+    return Math.random();
+  }
+
+  const noise = Math.sin(seed * 13.37 + x * 12.9898 + y * 78.233 + index * 43.71) * 43_758.5453;
+
+  return noise - Math.floor(noise);
+};
+
+const pickCell = (blankWeight: number, random: number) => {
+  const roll = random * (weightedGlyphs.length + blankWeight);
 
   return roll < blankWeight
     ? blankCell
@@ -93,6 +103,7 @@ interface GridCellProps {
   minInterval: number;
   maxInterval: number;
   blankWeight: number;
+  seed?: number;
 }
 
 const GridCell = ({
@@ -104,17 +115,28 @@ const GridCell = ({
   minInterval,
   maxInterval,
   blankWeight,
+  seed,
 }: GridCellProps) => {
-  const [currentCell, setCurrentCell] = useState<CellConfig>(() => pickCell(blankWeight));
+  const [currentCell, setCurrentCell] = useState<CellConfig>(() =>
+    pickCell(blankWeight, randomAt(seed, x, y, 0)),
+  );
 
   useEffect(() => {
-    const getRandomInterval = () => Math.random() * (maxInterval - minInterval) + minInterval;
+    let index = 0;
+
+    const sample = () => {
+      index += 1;
+
+      return randomAt(seed, x, y, index);
+    };
+
+    const getRandomInterval = () => sample() * (maxInterval - minInterval) + minInterval;
 
     let timeoutId: ReturnType<typeof setTimeout>;
 
     const scheduleNext = () => {
       timeoutId = setTimeout(() => {
-        setCurrentCell(pickCell(blankWeight));
+        setCurrentCell(pickCell(blankWeight, sample()));
         scheduleNext();
       }, getRandomInterval());
     };
@@ -124,7 +146,7 @@ const GridCell = ({
     return () => {
       clearTimeout(timeoutId);
     };
-  }, [minInterval, maxInterval, blankWeight]);
+  }, [minInterval, maxInterval, blankWeight, seed, x, y]);
 
   const Glyph = currentCell.glyph;
 
@@ -148,6 +170,7 @@ interface BackgroundGlyphsProps {
   maxInterval?: number;
   /** Relative odds of an empty cell against the 8 weighted glyph slots. */
   blankWeight?: number;
+  seed?: number;
 }
 
 export const BackgroundGlyphs = ({
@@ -160,6 +183,7 @@ export const BackgroundGlyphs = ({
   minInterval = 1000,
   maxInterval = 5000,
   blankWeight = 5,
+  seed,
   ...props
 }: BackgroundGlyphsProps & Omit<ComponentProps<"svg">, keyof BackgroundGlyphsProps>) => {
   const borderSize = cellSize * 2;
@@ -175,7 +199,8 @@ export const BackgroundGlyphs = ({
 
         list.push(
           <GridCell
-            key={`left-${column}-${row}`}
+            seed={seed}
+            key={`${seed}-left-${column}-${row}`}
             x={x}
             y={y}
             size={cellSize}
@@ -186,7 +211,8 @@ export const BackgroundGlyphs = ({
             blankWeight={blankWeight}
           />,
           <GridCell
-            key={`right-${column}-${row}`}
+            seed={seed}
+            key={`${seed}-right-${column}-${row}`}
             x={width - cellSize - x}
             y={y}
             size={cellSize}
@@ -211,6 +237,7 @@ export const BackgroundGlyphs = ({
     minInterval,
     maxInterval,
     blankWeight,
+    seed,
   ]);
 
   return (

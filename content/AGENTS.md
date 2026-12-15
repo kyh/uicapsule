@@ -15,10 +15,33 @@
 - **Preview controls.** A `preview.tsx` may export `controls` beside its default `Preview`: an
   `as const` literal mapping prop name → descriptor (`number` with `min`/`max`/`step?`,
   `boolean`, `select` with `options` of strings or `{ value, label }`, `color` as hex, `text`
-  with `placeholder?`; every one has `default`, `label?` and `group?`). A preview with more
-  than eight controls sorts them into a few named groups (the panel renders a collapsible header
+  with `placeholder?`). Editable controls have `default`, `label?` and `group?`.
+  - `image` accepts an empty string or an HTTPS or root-relative default URL. Optional
+    `options` use the same labels as selects. Choosing a local file sends a data URL to the
+    preview. Clearing the selection sends an empty string.
+  - `pad` takes `{ x, y }` coordinates from −1 to 1 with positive Y pointing up.
+    `spring` takes either `{ visualDuration, bounce }` or `{ stiffness, damping, mass }`.
+    `easing` takes `{ duration, ease: [x1, y1, x2, y2] }` with durations in seconds. Both motion
+    editors can switch between all three shapes, so handle each in the preview.
+  - `action` starts at `default: 0`. Each press increments the prop. Use it as a React key
+    to replay a demo. Reset preserves the counter. Use a slash in a group name to nest
+    folders, e.g. `Button/Position`. Each folder and its children stay contiguous.
+  - `anchor` takes a CSS position such as `"top left"` or `"center"`. Limit the nine cells with
+    `options` for a side or corner picker. `angle` takes degrees from 0 through 360.
+  - `seed` and `stepper` take integer bounds (`min`, `max`). A stepper accepts an integer `step`.
+    `range` takes an ordered pair, `vector` takes two to four coordinates. Both use shared
+    `min`, `max` and optional `step`. Set `linked` to show a vector's link toggle and `labels`
+    for custom axis names.
+  - `gradient` takes a linear, radial (circle), or conic CSS gradient with two to eight ordered hex
+    stops including optional alpha, e.g. `linear-gradient(90deg, #000000 0%, #ffffff 100%)`. Use it as a background.
+  - `path` takes an SVG move followed by cubic segments on a 0–100 integer grid, e.g.
+    `M 5 10 C 30 20 60 70 95 90`. `progress` takes a fraction from 0 to 1, a `duration` in
+    seconds and optional `loop`. A read-only `monitor` names a numeric control as `source`
+    and has no default or corresponding preview prop.
+
+  A preview with more than eight controls sorts them into a few named groups (the panel renders a collapsible header
   per group); groups are all-or-none and each is declared as one contiguous run. `Preview` then receives one prop
-  per key, typed by hand since content can't import `@repo/*` or the app. Each prop is optional
+  per editable key, typed by hand since content can't import `@repo/*` or the app. Each prop is optional
   and defaults to `controls.<key>.default` (`({ hue = controls.hue.default }: Partial<PreviewProps>)`),
   because `preview.tsx` ships in the registry item and zip where nothing injects values.
   `typecheck:content` holds it to `ControlValues<typeof controls>` and to rendering with no
@@ -37,6 +60,7 @@
   controls in `uicapsule:ready`, and folds each `uicapsule:props` in with `mergeControlValues`
   (clamped, option-checked, hex-checked; unknown keys dropped). Without `controls` a preview
   stays zero-prop.
+
 - **Design systems** (element tag `design-systems`) are the one templated kind:
   `pnpm new:content <slug> --design-system` copies `scripts/templates/design-system/` (a
   starter showcase + component set, scoped to `.ds-<slug>`). Each entry then owns its whole
