@@ -226,6 +226,38 @@ const AuthorAndTags = ({
   </>
 );
 
+const CreditFields = ({
+  register,
+  errors,
+  filesRequest,
+}: Pick<RequestFieldsProps, "errors" | "filesRequest" | "register">) => (
+  <div className={cn("grid grid-cols-2 gap-3", !filesRequest && "hidden")}>
+    <Field>
+      <FieldLabel htmlFor="request-credit-name">Your name</FieldLabel>
+      <Input
+        id="request-credit-name"
+        placeholder="Optional"
+        autoComplete="name"
+        aria-invalid={errors.credit?.name ? true : undefined}
+        {...register("credit.name")}
+      />
+      <FieldError errors={errors.credit?.name ? [errors.credit.name] : undefined} />
+    </Field>
+    <Field>
+      <FieldLabel htmlFor="request-credit-url">Your link</FieldLabel>
+      <Input
+        id="request-credit-url"
+        placeholder="https://github.com/you"
+        autoComplete="url"
+        inputMode="url"
+        aria-invalid={errors.credit?.url ? true : undefined}
+        {...register("credit.url")}
+      />
+      <FieldError errors={errors.credit?.url ? [errors.credit.url] : undefined} />
+    </Field>
+  </div>
+);
+
 const RequestFields = ({
   register,
   errors,
@@ -274,31 +306,7 @@ const RequestFields = ({
       <FieldError errors={errors.links ? [errors.links] : undefined} />
     </Field>
     <AuthorAndTags register={register} errors={errors} filesRequest={filesRequest} />
-    <div className={cn("grid grid-cols-2 gap-3", !filesRequest && "hidden")}>
-      <Field>
-        <FieldLabel htmlFor="request-credit-name">Your name</FieldLabel>
-        <Input
-          id="request-credit-name"
-          placeholder="Optional"
-          autoComplete="name"
-          aria-invalid={errors.credit?.name ? true : undefined}
-          {...register("credit.name")}
-        />
-        <FieldError errors={errors.credit?.name ? [errors.credit.name] : undefined} />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor="request-credit-url">Your link</FieldLabel>
-        <Input
-          id="request-credit-url"
-          placeholder="https://github.com/you"
-          autoComplete="url"
-          inputMode="url"
-          aria-invalid={errors.credit?.url ? true : undefined}
-          {...register("credit.url")}
-        />
-        <FieldError errors={errors.credit?.url ? [errors.credit.url] : undefined} />
-      </Field>
-    </div>
+    <CreditFields register={register} errors={errors} filesRequest={filesRequest} />
     <Input
       type="text"
       tabIndex={-1}
