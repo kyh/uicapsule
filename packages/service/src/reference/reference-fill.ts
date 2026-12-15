@@ -34,32 +34,42 @@ interface FillSet {
   tags?: SQL;
 }
 
-const unlessEdited = (column: AnySQLiteColumn, saved: string, found: string) =>
-  sql`CASE WHEN ${column} = ${saved} THEN ${found} ELSE ${column} END`;
+const untouched = (field: string) =>
+  sql`${field} NOT IN (SELECT value FROM json_each(${reference.edited}))`;
 
-const whenEmpty = (column: AnySQLiteColumn, empty: SQL, found: string) =>
-  sql`CASE WHEN ${empty} THEN ${found} ELSE ${column} END`;
+const unlessEdited = (column: AnySQLiteColumn, field: string, saved: string, found: string) =>
+  sql`CASE WHEN ${column} = ${saved} AND ${untouched(field)} THEN ${found} ELSE ${column} END`;
+
+const whenEmpty = (column: AnySQLiteColumn, field: string, empty: SQL, found: string) =>
+  sql`CASE WHEN ${empty} AND ${untouched(field)} THEN ${found} ELSE ${column} END`;
 
 /**
  * What a save's background step writes back, as one update: each field it found, written only where
- * the row, at the moment of the write, still holds what the save put there (a name or note), or
- * nothing at all (tags, author, the post). The comparison runs inside the update itself, so an edit
- * the owner makes at any point while the step runs is kept. `saved` is the row as the save inserted it.
+ * the owner hasn't edited it (`edited`) and the row, at the moment of the write, still holds what the
+ * save put there (a name or note), or nothing at all (tags, author, the post). The check runs inside
+ * the update itself, so an edit the owner makes at any point while the step runs is kept, a field
+ * they cleared included. `saved` is the row as the save inserted it.
  */
 export const fillSet = (saved: FillableRow, found: Found) => {
   const set: FillSet = {};
 
   if (found.name !== "" && found.name !== saved.name) {
-    set.name = unlessEdited(reference.name, saved.name, found.name);
+    set.name = unlessEdited(reference.name, "name", saved.name, found.name);
   }
 
   if (found.description !== "" && found.description !== saved.description) {
-    set.description = unlessEdited(reference.description, saved.description, found.description);
+    set.description = unlessEdited(
+      reference.description,
+      "description",
+      saved.description,
+      found.description,
+    );
   }
 
   if (found.tags.length > 0) {
     set.tags = whenEmpty(
       reference.tags,
+      "tags",
       sql`json_array_length(${reference.tags}) = 0`,
       JSON.stringify(found.tags),
     );
@@ -68,6 +78,7 @@ export const fillSet = (saved: FillableRow, found: Found) => {
   if (found.author !== null) {
     set.author = whenEmpty(
       reference.author,
+      "author",
       sql`${reference.author} IS NULL`,
       JSON.stringify(found.author),
     );
@@ -76,6 +87,7 @@ export const fillSet = (saved: FillableRow, found: Found) => {
   if (found.post !== null) {
     set.post = whenEmpty(
       reference.post,
+      "post",
       sql`${reference.post} IS NULL`,
       JSON.stringify(found.post),
     );

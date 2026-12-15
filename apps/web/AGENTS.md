@@ -225,8 +225,10 @@ Content is filesystem-driven; the web app never depends on content packages by n
   whole, while images (read whole) share one 64 MiB budget per import, read one after another; when a
   site's own media all fail, the captured media and then the page's stand in. `storeFiles` keeps
   whichever files were written when one fails. The background step's write compares each field with
-  what the save put there inside the update itself (`reference-fill.ts`, SQL `CASE`), so an owner's
-  edit made at any moment meanwhile is kept. `reference.preview` gives the form the same read to prefill. A save that uploaded its
+  what the save put there inside the update itself (`reference-fill.ts`, SQL `CASE`), and skips any
+  field listed in `reference.edited` (every owner edit adds its fields there), so an owner's edit made
+  at any moment meanwhile is kept, a cleared field included. A streamed video's 240s limit counts from
+  its first read, since it sits unread while later items open. `reference.preview` gives the form the same read to prefill. A save that uploaded its
   own files never re-fetches media: it only reads the captured post, or a site's source (never a
   plain page), for the text and author when a field is blank. A visitor's request with only a link a site's source claims
   imports too (10MB cap, GitHub's attachment limit; one import per request `prepare` allows an

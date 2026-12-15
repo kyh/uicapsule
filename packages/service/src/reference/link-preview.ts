@@ -132,17 +132,24 @@ const readCapped = async (response: Response, limit: number) => {
 const contentTypeOf = (response: Response) =>
   response.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() ?? "";
 
+interface OpenOptions {
+  accept: string;
+  signal?: AbortSignal;
+  timeoutMs?: number;
+}
+
 /**
  * Opens a URL on the public internet and hands back its response unread: every hop, redirects
  * included, must resolve only to public addresses, so a saved link can't reach the server's own
- * network. The caller reads or streams the body, within `timeoutMs` from the first request.
+ * network. The caller reads or streams the body, within `timeoutMs` from the first request, or until
+ * its own `signal` aborts.
  */
 export const openPublic = async (
   href: string,
-  { accept, timeoutMs = TIMEOUT_MS }: { accept: string; timeoutMs?: number },
+  { accept, signal: given, timeoutMs = TIMEOUT_MS }: OpenOptions,
   { lookup = defaultLookup, send = fetch }: PublicFetch = {},
 ) => {
-  const signal = AbortSignal.timeout(timeoutMs);
+  const signal = given ?? AbortSignal.timeout(timeoutMs);
 
   const hop: (url: URL, left: number) => Promise<Response & { finalUrl: URL }> = async (
     url,

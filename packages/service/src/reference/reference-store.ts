@@ -4,7 +4,7 @@ import { reference, referenceBuild } from "@repo/db/drizzle-schema-reference";
 import { contentComponent } from "@repo/db/drizzle-schema-component";
 import { canMoveReference } from "@repo/contract/reference/reference-schema";
 import type { ReferenceStatus } from "@repo/contract/reference/reference-schema";
-import { and, count, desc, eq, gte, isNotNull, ne, or } from "drizzle-orm";
+import { and, count, desc, eq, gte, isNotNull, ne, or, sql } from "drizzle-orm";
 import type { SQLiteUpdateSetSource } from "drizzle-orm/sqlite-core";
 
 const withBuild = () =>
@@ -56,14 +56,23 @@ export const listOwnTags = async (userId: string) => {
   return rows.map((row) => row.tags);
 };
 
+/**
+ * Changes an owner's reference, noting each field written in `edited`, so a save's background step
+ * still running never writes over it, even to put back a field the owner cleared.
+ */
 export const updateOwnReference = async (
   userId: string,
   id: string,
   values: Partial<Pick<typeof reference.$inferInsert, "author" | "description" | "name" | "tags">>,
 ) => {
+  const edited = JSON.stringify(Object.keys(values));
+
   const [row] = await getDb()
     .update(reference)
-    .set(values)
+    .set({
+      ...values,
+      edited: sql`(SELECT json_group_array(value) FROM (SELECT value FROM json_each(${reference.edited}) UNION SELECT value FROM json_each(${edited})))`,
+    })
     .where(and(eq(reference.userId, userId), eq(reference.id, id)))
     .returning({ id: reference.id });
 

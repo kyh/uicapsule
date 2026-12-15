@@ -20,6 +20,7 @@ export const reference = sqliteTable(
       .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
       .notNull(),
     description: text("description").notNull(),
+    edited: text("edited", { mode: "json" }).$type<string[]>().default([]).notNull(),
     files: text("files", { mode: "json" }).$type<string[]>().notNull(),
     html: text("html"),
     id: text("id").primaryKey(),

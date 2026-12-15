@@ -105,6 +105,23 @@ describe("filling a reference's blanks", () => {
     assert.deepEqual(row?.files, found.files);
   });
 
+  test("keeps a field the owner cleared while the step ran", async () => {
+    await enriching();
+
+    const values = fillSet(saved, found);
+
+    await updateOwnReference(OWNER, ID, { author: found.author, tags: ["mine"] });
+    await updateOwnReference(OWNER, ID, { author: null, tags: [] });
+    await moveReference(OWNER, ID, { from: "enriching", to: "ready" }, values);
+
+    const row = await settled();
+
+    assert.equal(row?.author, null);
+    assert.deepEqual(row?.tags, []);
+    assert.equal(row?.name, found.name);
+    assert.equal(row?.description, found.description);
+  });
+
   test("nothing found leaves the row alone, uploads included", () => {
     assert.deepEqual(
       fillSet(saved, {

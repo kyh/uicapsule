@@ -64,12 +64,55 @@ const readWhole = async (source: string, limit: number, options?: PublicFetch) =
     : { body: file.body, contentType: file.contentType };
 };
 
-const openStream = async (source: string, options?: PublicFetch) => {
-  const opened = await openPublic(
-    source,
-    { accept: ACCEPT, timeoutMs: STREAM_TIMEOUT_MS },
-    options,
-  ).catch(() => null);
+interface Timer {
+  id?: ReturnType<typeof setTimeout>;
+}
+
+const timedFromFirstRead = (
+  body: ReadableStream<Uint8Array>,
+  abort: AbortController,
+  timeoutMs: number,
+) => {
+  const reader = body.getReader();
+  const timer: Timer = {};
+
+  return new ReadableStream<Uint8Array>(
+    {
+      cancel: async (reason) => {
+        clearTimeout(timer.id);
+        await reader.cancel(reason);
+      },
+      pull: async (controller) => {
+        timer.id ??= setTimeout(() => {
+          abort.abort(new Error("The video took too long to copy"));
+        }, timeoutMs);
+
+        const { done, value } = await reader.read();
+
+        if (done) {
+          clearTimeout(timer.id);
+          controller.close();
+        } else {
+          controller.enqueue(value);
+        }
+      },
+    },
+    { highWaterMark: 0 },
+  );
+};
+
+const openStream = async (source: string, timeoutMs: number, options?: PublicFetch) => {
+  const abort = new AbortController();
+
+  const opening = setTimeout(() => {
+    abort.abort(new Error("The video didn't answer in time"));
+  }, MEDIA_TIMEOUT_MS);
+
+  const opened = await openPublic(source, { accept: ACCEPT, signal: abort.signal }, options)
+    .catch(() => null)
+    .finally(() => {
+      clearTimeout(opening);
+    });
 
   if (opened === null) {
     return null;
@@ -83,24 +126,20 @@ const openStream = async (source: string, options?: PublicFetch) => {
     return null;
   }
 
-  return { body, contentType: opened.contentType };
+  return { body: timedFromFirstRead(body, abort, timeoutMs), contentType: opened.contentType };
 };
 
 const firstReadable: (
   sources: string[],
-  stream: boolean,
-  limit: number,
-  options?: PublicFetch,
-) => Promise<Opened | null> = async (sources, stream, limit, options) => {
+  read: (source: string) => Promise<Opened | null>,
+) => Promise<Opened | null> = async (sources, read) => {
   const [source, ...rest] = sources;
 
   if (source === undefined) {
     return null;
   }
 
-  const file = stream ? await openStream(source, options) : await readWhole(source, limit, options);
-
-  return file ?? (await firstReadable(rest, stream, limit, options));
+  return (await read(source)) ?? (await firstReadable(rest, read));
 };
 
 const named = (file: Opened, stem: string) => {
@@ -115,6 +154,13 @@ const sizeOf = (file: SourceFile) => (Buffer.isBuffer(file.body) ? file.body.byt
 
 interface MediaOptions extends PublicFetch {
   memoryBytes?: number;
+  streamTimeoutMs?: number;
+}
+
+interface Reading {
+  maxBytes: number | null;
+  options: PublicFetch;
+  streamTimeoutMs: number;
 }
 
 interface Read {
@@ -122,35 +168,29 @@ interface Read {
   left: number;
 }
 
-const readWholeWithin = async (
-  sources: string[],
-  maxBytes: number | null,
-  left: number,
-  options: PublicFetch,
-) => {
+const readWholeWithin = async (sources: string[], left: number, { maxBytes, options }: Reading) => {
   const limit = Math.min(maxBytes ?? left, left);
 
-  return limit > 0 ? await firstReadable(sources, false, limit, options) : null;
+  return limit > 0
+    ? await firstReadable(sources, async (source) => await readWhole(source, limit, options))
+    : null;
 };
 
-const readOne = async (
-  media: SourceMedia,
-  stem: string,
-  maxBytes: number | null,
-  left: number,
-  options: PublicFetch,
-) => {
+const readOne = async (media: SourceMedia, stem: string, left: number, reading: Reading) => {
   const main =
-    maxBytes === null && media.kind === "video"
-      ? await firstReadable(media.sources, true, 0, options)
-      : await readWholeWithin(media.sources, maxBytes, left, options);
+    reading.maxBytes === null && media.kind === "video"
+      ? await firstReadable(
+          media.sources,
+          async (source) => await openStream(source, reading.streamTimeoutMs, reading.options),
+        )
+      : await readWholeWithin(media.sources, left, reading);
 
   if (main) {
     return named(main, stem);
   }
 
   const poster =
-    media.poster === null ? null : await readWholeWithin([media.poster], maxBytes, left, options);
+    media.poster === null ? null : await readWholeWithin([media.poster], left, reading);
 
   return poster ? named(poster, stem) : null;
 };
@@ -158,29 +198,29 @@ const readOne = async (
 const readEach: (
   media: SourceMedia[],
   index: number,
-  maxBytes: number | null,
   read: Read,
-  options: PublicFetch,
-) => Promise<Read> = async (media, index, maxBytes, read, options) => {
+  reading: Reading,
+) => Promise<Read> = async (media, index, read, reading) => {
   const [first, ...rest] = media;
 
   if (first === undefined) {
     return read;
   }
 
-  const file = await readOne(first, `media-${index + 1}`, maxBytes, read.left, options);
+  const file = await readOne(first, `media-${index + 1}`, read.left, reading);
 
   const next =
     file === null ? read : { files: [...read.files, file], left: read.left - sizeOf(file) };
 
-  return await readEach(rest, index + 1, maxBytes, next, options);
+  return await readEach(rest, index + 1, next, reading);
 };
 
 /**
  * Downloads a post's media as files a reference can keep, in the post's order and four at most, one
  * after another. With a `maxBytes` cap, each is read whole at its best rendition under it, a video
  * falling back to its still when none fits. With no cap (`null`), a video streams at its best
- * rendition, to be written straight to storage without being held in memory, and an image is read
+ * rendition, to be written straight to storage without being held in memory (its `streamTimeoutMs`,
+ * 240s, counts from its first read, not from when it opened), and an image is read
  * whole. What is read whole shares one budget per import (`memoryBytes`, 64 MiB): each file is read
  * at its best rendition within what is left, and one that doesn't fit is left out. When every file
  * is a video, the first one's still comes first, as the save form does with a recording, so the
@@ -189,14 +229,19 @@ const readEach: (
 export const mediaFiles = async (
   post: Pick<SourcePost, "media">,
   maxBytes: number | null,
-  { memoryBytes = IMPORT_MEMORY_BYTES, ...options }: MediaOptions = {},
+  {
+    memoryBytes = IMPORT_MEMORY_BYTES,
+    streamTimeoutMs = STREAM_TIMEOUT_MS,
+    ...options
+  }: MediaOptions = {},
 ) => {
+  const reading = { maxBytes, options, streamTimeoutMs };
+
   const read = await readEach(
     post.media.slice(0, MAX_MEDIA),
     0,
-    maxBytes,
     { files: [], left: memoryBytes },
-    options,
+    reading,
   );
 
   const [first] = post.media;
@@ -210,7 +255,7 @@ export const mediaFiles = async (
     return read.files;
   }
 
-  const poster = await readWholeWithin([first.poster], maxBytes, read.left, options);
+  const poster = await readWholeWithin([first.poster], read.left, reading);
   const still = poster ? named(poster, "media-1-poster") : null;
 
   return still ? [still, ...read.files] : read.files;

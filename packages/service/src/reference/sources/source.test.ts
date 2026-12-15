@@ -138,6 +138,46 @@ test("with no size cap, a video streams at its sharpest rendition and its still 
   assert.equal(streamed.byteLength, 50_000);
 });
 
+const abortable = (bytes: number, signal: AbortSignal | null | undefined) => {
+  const body = new ReadableStream<Uint8Array>({
+    start: (controller) => {
+      signal?.addEventListener("abort", () => {
+        controller.error(signal.reason);
+      });
+    },
+    pull: (controller) => {
+      controller.enqueue(new Uint8Array(bytes));
+      controller.close();
+    },
+  });
+
+  return new Response(body, { headers: { "content-type": "video/mp4" } });
+};
+
+test("a streamed video's time limit starts when it is read, not when it opened", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+
+  const files = await mediaFiles(
+    { media: videoPost(1).media.map((media) => ({ ...media, poster: null })) },
+    null,
+    {
+      lookup,
+      send: async (_, init) => await Promise.resolve(abortable(500, init?.signal)),
+      streamTimeoutMs: 20_000,
+    },
+  );
+
+  const [clip] = files;
+
+  t.mock.timers.tick(60_000);
+
+  assert.ok(clip?.body instanceof ReadableStream);
+
+  const streamed = Buffer.from(await new Response(clip.body).arrayBuffer());
+
+  assert.equal(streamed.byteLength, 500);
+});
+
 const image = (bytes: number) =>
   new Response("i".repeat(bytes), {
     headers: { "content-length": String(bytes), "content-type": "image/png" },
