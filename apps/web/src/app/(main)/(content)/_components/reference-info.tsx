@@ -1,6 +1,7 @@
 "use client";
 
 import { ExternalLinkIcon } from "lucide-react";
+import { inFlightBuilds } from "@repo/contract/reference/build-status";
 import type { Reference } from "@repo/contract/reference/reference-contract";
 import { isSettling } from "@repo/contract/reference/reference-schema";
 import { Badge } from "@repo/ui/components/badge";
@@ -30,8 +31,8 @@ export const ReferenceInfo = ({ handle, reference }: { handle: string; reference
       <p className="text-muted-foreground text-xs font-medium">Reference</p>
       <div className="flex items-center gap-2">
         <h1 className="min-w-0 text-lg font-medium select-text">{reference.name}</h1>
-        {reference.build?.status === "building" ? <BuildingDot build={reference.build} /> : null}
-        {reference.build?.status !== "building" && isSettling(reference.status) ? (
+        {inFlightBuilds(reference.builds).length > 0 ? <BuildingDot /> : null}
+        {inFlightBuilds(reference.builds).length === 0 && isSettling(reference.status) ? (
           <SettlingDot />
         ) : null}
       </div>
@@ -48,9 +49,7 @@ export const ReferenceInfo = ({ handle, reference }: { handle: string; reference
     </header>
     <section className={SECTION_CLASS}>
       <h2 className="text-muted-foreground text-xs font-medium">Build this</h2>
-      {reference.build?.status === "building" && reference.build.sessionId !== null ? null : (
-        <p className="text-sm">{buildLabel(reference.build)}</p>
-      )}
+      <p className="text-sm">{buildLabel(reference.builds)}</p>
       <ReferenceBuildActions handle={handle} reference={reference} />
     </section>
     {reference.tags.length === 0 ? null : (

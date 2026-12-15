@@ -9,6 +9,7 @@ import { contentComponent } from "@repo/db/drizzle-schema-component";
 import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
 
+import type { DbExecutor } from "../db-executor.ts";
 import { listPathnames } from "../storage/blob.ts";
 
 /** The paths, relative to the build, of every file already uploaded for one build. */
@@ -36,16 +37,19 @@ export const findOwnComponent = async (userId: string, slug: string) => {
 };
 
 /** Creates the slug's component, private, or points it at a new build and new details. */
-export const upsertComponent = async (values: {
-  build: string;
-  referenceId: string | null;
-  description: string;
-  name: string;
-  slug: string;
-  tags: string[];
-  userId: string;
-}) => {
-  const [row] = await getDb()
+export const upsertComponent = async (
+  values: {
+    build: string;
+    referenceId: string | null;
+    description: string;
+    name: string;
+    slug: string;
+    tags: string[];
+    userId: string;
+  },
+  db: DbExecutor = getDb(),
+) => {
+  const [row] = await db
     .insert(contentComponent)
     .values({ ...values, id: crypto.randomUUID() })
     .onConflictDoUpdate({

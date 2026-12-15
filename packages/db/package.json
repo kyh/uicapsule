@@ -18,6 +18,8 @@
     "push:check": "pnpm with-env node src/check-push.ts",
     "push:test": "TURSO_DATABASE_URL=file:../../packages/db/test.db TURSO_AUTH_TOKEN= drizzle-kit push --force",
     "push:remote": "dotenv -e ../../.env.production.local -- sh -c 'drizzle-kit push --explain \"$@\" && printf \"Apply the plan above to PRODUCTION? Type yes: \" && read answer && [ \"$answer\" = yes ] && drizzle-kit push \"$@\"' push",
+    "stage:builds": "pnpm with-env node src/stage-reference-builds.ts",
+    "stage:builds:remote": "dotenv -e ../../.env.production.local -- node src/stage-reference-builds.ts",
     "with-env": "dotenv -e ../../.env --"
   },
   "dependencies": {
