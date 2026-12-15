@@ -19,10 +19,15 @@ import { startAgentSession } from "./agent-session.ts";
 /** A pull request on the repository an admin's reference builds into: the only URL a build may record. */
 const REPOSITORY_PULL = /^https:\/\/github\.com\/kyh\/uicapsule\/pull\/\d+$/u;
 
+/** Where the agent's sandbox holds everything saved with the reference it builds. */
+export const REFERENCE_MATERIAL_DIR = "reference";
+
 const openingMessage = (referenceId: string, target: BuildTarget) =>
-  target === "repository"
-    ? `Reference ${referenceId} is an admin's reference (target: repository). Build it into the repository and open a pull request.`
-    : `Reference ${referenceId} is one of its owner's references (target: account). Build it and publish it into their account.`;
+  `${
+    target === "repository"
+      ? `Reference ${referenceId} is an admin's reference (target: repository). Build it into the repository and open a pull request.`
+      : `Reference ${referenceId} is one of its owner's references (target: account). Build it and publish it into their account.`
+  } Everything saved with it is in /workspace/${REFERENCE_MATERIAL_DIR}/: start with reference.md.`;
 
 /**
  * Marks a reference building and starts the UICapsule agent on it. The session is bound to the reference,
@@ -33,7 +38,9 @@ export const startAgentBuild = async (referenceId: string, target: BuildTarget) 
   await saveBuild({ builder: "agent", referenceId, status: "building", target });
 
   try {
-    await bindSession(referenceId, await startAgentSession(openingMessage(referenceId, target)));
+    await startAgentSession(openingMessage(referenceId, target), (sessionId) =>
+      bindSession(referenceId, sessionId),
+    );
   } catch (error) {
     await saveBuild({
       builder: "agent",
@@ -103,6 +110,21 @@ export const agentReference = async (sessionId: string, referenceId: string) => 
     owner: { username: owner.username },
     target: "account" as const,
   });
+};
+
+/**
+ * The reference a session is building, read as `agentReference` reads it, or null when the session
+ * builds none (an issue's or a pull request's session) or its build has ended. The agent's sandbox is
+ * filled from it before the session's first turn.
+ */
+export const agentSessionReference = async (sessionId: string) => {
+  const build = await findBuildBySession(sessionId);
+
+  if (build?.status !== "building") {
+    return null;
+  }
+
+  return await agentReference(sessionId, build.referenceId);
 };
 
 /**

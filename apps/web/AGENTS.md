@@ -207,10 +207,16 @@ Content is filesystem-driven; the web app never depends on content packages by n
   capture in 1.5:1 tiles, six at most) by wrapping the registered tool's executor in the route.
 - **The request builder builds both** (`@repo/service/build/agent-build`). Build on a reference POSTs
   `/eve/v1/session` (`agent-session.ts`, Vercel OIDC on Vercel) and binds the session id to the
-  `reference_build` row, whose `target` says where it goes. A user's (3 a month,
-  `AGENT_BUILDS_PER_MONTH`, a username required) is `account`: the agent's tools (`get-reference`,
-  `start-publish`, `get-upload-urls`, `publish-build`, `report-build`) act only on the reference bound
-  to their own session and publish it, private, into its owner's account, and
+  `reference_build` row, whose `target` says where it goes. The session is created empty, bound, and
+  only then sent its first message, so the agent's `turn.started` hook (`agent/hooks/reference-material.ts`)
+  always finds the build: before the first model call it streams the reference's files from Blob into
+  the sandbox's `/workspace/reference/files/` and writes `reference.md` (the brief), `reference.json`,
+  `element.html` and `spec.json` beside them (`agent/lib/reference-material.ts`). The agent reads the
+  reference only from there, with `read_file` for images and ffmpeg for video frames: there is no
+  tool for it. A user's (3 a month,
+  `AGENT_BUILDS_PER_MONTH`, a username required) is `account`: the agent's tools (`start-publish`,
+  `get-upload-urls`, `publish-build`, `report-build`) act only on the reference bound to their own
+  session and publish it, private, into its owner's account, and
   `refresh-github-access` refuses the session, so it can never push. An admin's (no quota, no
   username needed) is `repository`: the agent clones the repo, builds it like a `ready` issue,
   opens a pull request and records it with `report-pull-request`, which marks the reference built; the
@@ -261,8 +267,8 @@ pushed is left alone. The App must receive `workflow_run` webhooks, which need A
 session runs the `build-references` skill (its "Running as the
 eve agent" section) in a Vercel Sandbox (`sandbox.ts`: eve's default image plus Node 26, pnpm,
 ffmpeg, jq, python3, agent-browser, the Vercel CLI and eve-code's `gh` (`installCodeTooling`),
-8 vCPUs; `VERCEL_EVE_GIT_SANDBOX_IMAGE` 404s on Vercel at eve 1.5.0). Its skills are every
-`.claude/skills/*` directory and every link there into `skills/`, which `scripts/sync-agent-skills.ts` copies into the gitignored
+8 vCPUs; `VERCEL_EVE_GIT_SANDBOX_IMAGE` 404s on Vercel at eve 1.5.0). Its skills are every skill in
+`.claude/skills/` (its own directories and the links into `skills/` and `.agents/skills/`), the full set a local run has, which `scripts/sync-agent-skills.ts` copies into the gitignored
 `apps/web/agent/skills/` before `eve build` and `next dev`, because eve's discovery rejects
 symlinked skill directories; a new skill reaches the agent on the next build. The channel checks
 the repo out (detached, depth 1) before every turn and its firewall rule carries `git`; that

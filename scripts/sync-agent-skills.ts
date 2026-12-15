@@ -1,4 +1,4 @@
-import { cpSync, readdirSync, readlinkSync, rmSync } from "node:fs";
+import { cpSync, existsSync, readdirSync, rmSync } from "node:fs";
 import path from "node:path";
 
 const SOURCE = path.join(import.meta.dirname, "../.claude/skills");
@@ -6,11 +6,8 @@ const TARGET = path.join(import.meta.dirname, "../apps/web/agent/skills");
 
 rmSync(TARGET, { force: true, recursive: true });
 
-const skills = readdirSync(SOURCE, { withFileTypes: true }).filter(
-  (entry) =>
-    entry.isDirectory() ||
-    (entry.isSymbolicLink() &&
-      readlinkSync(path.join(SOURCE, entry.name)).startsWith("../../skills/")),
+const skills = readdirSync(SOURCE, { withFileTypes: true }).filter((entry) =>
+  existsSync(path.join(SOURCE, entry.name, "SKILL.md")),
 );
 
 for (const skill of skills) {

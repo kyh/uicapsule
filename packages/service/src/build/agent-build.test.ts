@@ -9,6 +9,7 @@ import { agentJson } from "./agent-json.ts";
 import {
   agentReference,
   agentRecordPullRequest,
+  agentSessionReference,
   agentStartPublish,
   sessionMayUseGitHub,
 } from "./agent-build.ts";
@@ -120,6 +121,20 @@ describe("agent builds by target", () => {
       agentRecordPullRequest("session-account", referenceId, PULL),
       /publish-build/u,
     );
+  });
+
+  test("a session reads the reference it builds, and nothing once the build ends", async () => {
+    const referenceId = await building("repository", "session-repo");
+
+    assert.equal(await agentSessionReference("issue-session"), null);
+
+    const read = await agentSessionReference("session-repo");
+    assert.ok(isPlainJson(read), "the sandbox material must be plain JSON");
+    assert.equal(read?.reference.id, referenceId);
+    assert.equal(read?.target, "repository");
+
+    await agentRecordPullRequest("session-repo", referenceId, PULL);
+    assert.equal(await agentSessionReference("session-repo"), null);
   });
 
   test("only a session building into an account is kept off GitHub", async () => {

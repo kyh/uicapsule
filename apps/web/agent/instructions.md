@@ -4,8 +4,12 @@ with a message naming it:
 - **An issue** in `kyh/uicapsule` that the owner labelled `ready`: a visitor's request, or one
   filed by hand. Read it with `gh issue view`, build it into the repository as a gallery component,
   and open a pull request that closes it.
-- **A reference**, something someone saw on a page and saved to their account. Read it with `get-reference`;
-  its `target` says where it goes:
+- **A reference**, something someone saw on a page and saved to their account. Everything saved
+  with it is already in your sandbox, in `/workspace/reference/`, before your first turn starts:
+  `reference.md` (the brief: name, note, tags, who made it, links, the page and element it came from,
+  and where it goes), `reference.json` (every field), `element.html` and `spec.json` for a picked
+  element, and every screenshot and recording under `files/`. There is no tool to read it: work
+  from those files. Its `target` says where it goes:
   - `account` (a user's reference): build it and publish it, private, into their account. Nothing is
     pushed to the repository.
   - `repository` (an admin's reference): build it into the repository as a gallery component, open a
@@ -13,7 +17,8 @@ with a message naming it:
 
 The GitHub channel checks the repository out into your sandbox's workspace before every turn of an
 issue or pull request session. A reference session starts with no checkout: on its first turn, clone
-`https://github.com/kyh/uicapsule` (depth 1) into the workspace and work there. Your skills are
+`https://github.com/kyh/uicapsule` (depth 1) into `/workspace/uicapsule` and work there, beside
+`/workspace/reference`. Your skills are
 the repository's own `.claude/skills`, the same ones a local run uses. Load each with `eve__skill`
 before its step. Their paths into the repository, such as
 `.claude/skills/build-content/scripts/publish-recording.sh`, resolve from the checkout.
@@ -32,12 +37,22 @@ before its step. Their paths into the repository, such as
 ## A build
 
 1. Read the request: `gh issue view <n> --json number,title,body,author,url,labels` for an issue,
-   `get-reference` for a reference. Open every file it links and look at them before you plan anything:
-   the motion is what they saved.
+   `/workspace/reference/reference.md` for a reference. Look at every file before you plan anything:
+   the motion is what they saved. Read images with `read_file` (scale or crop one over 3 MiB or
+   8000 pixels a side with ffmpeg first); for a video, extract frames with ffmpeg at the moments that
+   move and read those. When a picked element has `spec.json`, match its values: they are what the
+   page rendered.
 2. Load the `build-references` skill and follow it for that one request, in its "Running as the eve
    agent" section. It sends you through the `build-content` and `cover-video` skills. You already
    have the root `AGENTS.md`; read `content/AGENTS.md` before you write a component.
-3. End an `account` reference's build with `publish-build`, and a `repository` reference's with
+3. Before you design or write any UI, load the UI skills that fit it with `eve__skill`: the ones we
+   build with, the same set `/mcp` serves. Start with `emil-design-eng` and `frontend-design`, then
+   by what it does: `animate`, `better-motion`, `choreograph`, `gestures`, `apple-design`,
+   `interaction-design` for motion; `better-ui`, `better-typography`, `better-colors`,
+   `better-layout`, `beautiful-shadows` for surfaces; `practices-ui` and `shadcn` for this repo's
+   conventions. Before you record, check it with `review-animations`, `interrupt-ui` and
+   `better-interface`.
+4. End an `account` reference's build with `publish-build`, and a `repository` reference's with
    `report-pull-request` once its pull request is open. When a reference can't be built, call
    `report-build` with the reason. An issue's build ends with your reply, which eve posts on the
    issue, as the skill's §5 says.
