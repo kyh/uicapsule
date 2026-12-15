@@ -1,9 +1,9 @@
 {
   "airdrop-radar": {
-    "cover": "airdrop-radar/airdrop-radar.20260926.mp4",
-    "duration": 13.17,
+    "cover": "airdrop-radar/airdrop-radar.20261212.mp4",
+    "duration": 10.08,
     "height": 900,
-    "uploadDate": "2026-09-25",
+    "uploadDate": "2026-12-12",
     "width": 1600
   },
   "ascii-renderer": {
@@ -49,10 +49,10 @@
     "width": 1600
   },
   "circle-to-search": {
-    "cover": "circle-to-search/circle-to-search.20260926.mp4",
-    "duration": 10.48,
+    "cover": "circle-to-search/circle-to-search.20261212.mp4",
+    "duration": 10.53,
     "height": 900,
-    "uploadDate": "2026-09-25",
+    "uploadDate": "2026-12-12",
     "width": 1600
   },
   "clementine": {
@@ -63,10 +63,10 @@
     "width": 1600
   },
   "context-menu-peek": {
-    "cover": "context-menu-peek/context-menu-peek.20260926.mp4",
-    "duration": 10.42,
+    "cover": "context-menu-peek/context-menu-peek.20261212.mp4",
+    "duration": 9.4,
     "height": 900,
-    "uploadDate": "2026-09-25",
+    "uploadDate": "2026-12-12",
     "width": 1600
   },
   "desktop-os": {
@@ -84,10 +84,10 @@
     "width": 1600
   },
   "drum-picker": {
-    "cover": "drum-picker/drum-picker.20260926.mp4",
-    "duration": 12.97,
+    "cover": "drum-picker/drum-picker.20261212.mp4",
+    "duration": 9.4,
     "height": 900,
-    "uploadDate": "2026-09-25",
+    "uploadDate": "2026-12-12",
     "width": 1600
   },
   "dynamic-ai-composer": {
@@ -196,10 +196,10 @@
     "width": 960
   },
   "jiggle-mode": {
-    "cover": "jiggle-mode/jiggle-mode.20260926.mp4",
-    "duration": 10.12,
+    "cover": "jiggle-mode/jiggle-mode.20261212.mp4",
+    "duration": 12.28,
     "height": 900,
-    "uploadDate": "2026-09-25",
+    "uploadDate": "2026-12-12",
     "width": 1600
   },
   "light-dark-toggle": {
@@ -231,10 +231,10 @@
     "width": 1600
   },
   "literal-ui": {
-    "cover": "literal-ui/literal-ui.20261209-slice.mp4",
-    "duration": 12.88,
+    "cover": "literal-ui/literal-ui.20261212.mp4",
+    "duration": 12.3,
     "height": 900,
-    "uploadDate": "2026-12-09",
+    "uploadDate": "2026-12-12",
     "width": 1600
   },
   "loaders": {
@@ -252,10 +252,10 @@
     "width": 1600
   },
   "material-you-theming": {
-    "cover": "material-you-theming/material-you-theming.20260926.mp4",
-    "duration": 13.65,
+    "cover": "material-you-theming/material-you-theming.20261212.mp4",
+    "duration": 9.35,
     "height": 900,
-    "uploadDate": "2026-09-25",
+    "uploadDate": "2026-12-12",
     "width": 1600
   },
   "paper-roll": {
@@ -280,10 +280,10 @@
     "width": 1600
   },
   "pip-window": {
-    "cover": "pip-window/pip-window.20260926.mp4",
-    "duration": 12.9,
+    "cover": "pip-window/pip-window.20261212.mp4",
+    "duration": 10.82,
     "height": 900,
-    "uploadDate": "2026-09-25",
+    "uploadDate": "2026-12-12",
     "width": 1600
   },
   "popup-book": {
@@ -294,10 +294,10 @@
     "width": 1600
   },
   "predictive-back": {
-    "cover": "predictive-back/predictive-back.20260926.mp4",
-    "duration": 14.58,
+    "cover": "predictive-back/predictive-back.20261212.mp4",
+    "duration": 11.9,
     "height": 900,
-    "uploadDate": "2026-09-25",
+    "uploadDate": "2026-12-12",
     "width": 1600
   },
   "radial-slider": {
@@ -322,17 +322,17 @@
     "width": 1600
   },
   "screenshot-capture": {
-    "cover": "screenshot-capture/screenshot-capture.20260926.mp4",
-    "duration": 13.2,
+    "cover": "screenshot-capture/screenshot-capture.20261212.mp4",
+    "duration": 9.73,
     "height": 900,
-    "uploadDate": "2026-09-25",
+    "uploadDate": "2026-12-12",
     "width": 1600
   },
   "seek-filmstrip": {
-    "cover": "seek-filmstrip/seek-filmstrip.20260926.mp4",
-    "duration": 13.8,
+    "cover": "seek-filmstrip/seek-filmstrip.20261212.mp4",
+    "duration": 13.9,
     "height": 900,
-    "uploadDate": "2026-09-25",
+    "uploadDate": "2026-12-12",
     "width": 1600
   },
   "sidebar": {

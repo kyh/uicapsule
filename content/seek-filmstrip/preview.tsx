@@ -1,6 +1,11 @@
 "use client";
 
-import { SeekFilmstrip } from "./seek-filmstrip";
+import {
+  SeekFilmstrip,
+  SeekFilmstripViewport,
+  SeekFilmstripTimeline,
+  SeekFilmstripControls,
+} from "./seek-filmstrip";
 
 export const controls = {
   frameCount: {
@@ -30,24 +35,13 @@ export const controls = {
     step: 0.05,
     type: "number",
   },
-  stiffness: {
-    default: 420,
-    group: "Spring",
-    label: "Stiffness",
-    max: 800,
-    min: 120,
-    step: 10,
-    type: "number",
+  response: {
+    type: "spring",
+    group: "Motion",
+    label: "Spring",
+    default: { stiffness: 420, damping: 32, mass: 1 },
   },
-  damping: {
-    default: 32,
-    group: "Spring",
-    label: "Damping",
-    max: 60,
-    min: 18,
-    step: 1,
-    type: "number",
-  },
+  restart: { type: "action", default: 0, group: "Playback", label: "Replay from start time" },
   autoplay: { default: true, group: "Playback", label: "Autoplay", type: "boolean" },
   loopSeconds: {
     default: 48,
@@ -68,58 +62,72 @@ export const controls = {
     type: "number",
   },
   title: {
-    default: "One Day — timelapse",
+    default: "The crossing",
     group: "Style",
     label: "Title",
     placeholder: "Caption",
     type: "text",
   },
   accent: { default: "#ffffff", group: "Style", label: "Accent", type: "color" },
-  panelColor: { default: "#0a1122", group: "Style", label: "Panel", type: "color" },
+  panelColor: { default: "#191c22", group: "Style", label: "Panel", type: "color" },
 } as const;
 
 interface PreviewProps {
   accent: string;
   autoplay: boolean;
-  damping: number;
+  response:
+    | { stiffness: number; damping: number; mass: number }
+    | { visualDuration: number; bounce: number }
+    | { duration: number; ease: readonly [number, number, number, number] };
   frameCount: number;
   loopSeconds: number;
   panelColor: string;
   previewWidth: number;
   scrubDim: number;
   startHour: number;
-  stiffness: number;
+  restart: number;
   title: string;
 }
 
 const Preview = ({
   accent = controls.accent.default,
   autoplay = controls.autoplay.default,
-  damping = controls.damping.default,
+  response = controls.response.default,
   frameCount = controls.frameCount.default,
   loopSeconds = controls.loopSeconds.default,
   panelColor = controls.panelColor.default,
   previewWidth = controls.previewWidth.default,
   scrubDim = controls.scrubDim.default,
   startHour = controls.startHour.default,
-  stiffness = controls.stiffness.default,
+  restart = controls.restart.default,
   title = controls.title.default,
 }: Partial<PreviewProps>) => (
-  <main className="flex h-dvh items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_45%_70%_at_50%_-15%,rgb(147_197_253/0.16)_0%,transparent_70%),radial-gradient(ellipse_at_50%_50%,#0f1d3d_0%,#081330_50%,#030817_100%)] p-5">
-    <SeekFilmstrip
-      key={`${String(startHour)}-${String(autoplay)}`}
-      accent={accent}
-      autoplay={autoplay}
-      damping={damping}
-      frameCount={frameCount}
-      loopSeconds={loopSeconds}
-      panelColor={panelColor}
-      previewWidth={previewWidth}
-      scrubDim={scrubDim}
-      startTime={startHour / 24}
-      stiffness={stiffness}
-      title={title}
-    />
+  <main
+    className="grid h-dvh place-items-center overflow-hidden bg-[#090909]"
+    style={{ gridTemplateColumns: "100%" }}
+  >
+    <div style={{ zoom: "min(1, tan(atan2(96vw, 720px)), tan(atan2(96dvh, 450px)))" }}>
+      <SeekFilmstrip
+        key={`${restart}-${String(startHour)}-${String(autoplay)}`}
+        accent={accent}
+        autoplay={autoplay}
+        response={response}
+        frameCount={frameCount}
+        loopSeconds={loopSeconds}
+        panelColor={panelColor}
+        previewWidth={previewWidth}
+        scrubDim={scrubDim}
+        startTime={startHour / 24}
+        title={title}
+      >
+        <SeekFilmstripViewport />
+        <div className="px-6 pt-4 pb-5">
+          <SeekFilmstripTimeline />
+
+          <SeekFilmstripControls />
+        </div>
+      </SeekFilmstrip>
+    </div>
   </main>
 );
 

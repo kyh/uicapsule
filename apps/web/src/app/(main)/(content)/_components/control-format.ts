@@ -1,5 +1,12 @@
 import * as z from "zod/mini";
 
+import {
+  ANCHORS,
+  isStructuredControl,
+  mergeControlValues,
+  padValue,
+  motionValue,
+} from "#/lib/preview-controls.ts";
 import type { ControlValue, PreviewControl, PreviewControls } from "#/lib/preview-controls.ts";
 
 type ControlOf<Type extends PreviewControl["type"]> = Extract<PreviewControl, { type: Type }>;
@@ -18,12 +25,18 @@ interface Entry<Type extends PreviewControl["type"], Value extends ControlValue>
 }
 
 /** One control ready to render: its descriptor, label and current value, typed together. */
-export type ControlEntry =
-  | Entry<"number", number>
-  | Entry<"boolean", boolean>
-  | Entry<"select", string>
-  | Entry<"color", string>
-  | Entry<"text", string>;
+export type ControlEntry = {
+  [Type in PreviewControl["type"]]: Entry<
+    Type,
+    Type extends "spring" | "easing"
+      ? z.output<typeof motionValue>
+      : Type extends "action"
+        ? number
+        : ControlOf<Type> extends { default: infer V extends ControlValue }
+          ? V
+          : number
+  >;
+}[PreviewControl["type"]];
 
 const ACRONYM = /^[A-Z\d]{2,}$/u;
 const HEX_DIGITS = /^(?:[\da-f]{3}|[\da-f]{6})$/iu;
@@ -266,7 +279,7 @@ export const parseHexInput = (input: string) => {
   return HEX_DIGITS.test(digits) ? `#${digits.toLowerCase()}` : null;
 };
 
-/** A hex color as `#rrggbb`, the only form `<input type="color">` accepts. */
+/** Expand shorthand hex colors and preserve any alpha channel. */
 export const fullHex = (hex: string) => {
   const digits = hex.replace(/^#/u, "").toLowerCase();
 
@@ -294,57 +307,88 @@ export const fitsSegmented = (options: readonly { readonly label: string }[], wi
   return options.length <= SEGMENT_MAX_OPTIONS && segments + SEGMENTED_CHROME_PX <= width;
 };
 
-const numberValue = z.number();
+type Position = (typeof ANCHORS)[number];
+
+const directions = new Map<string, readonly [number, number]>([
+  ["ArrowUp", [0, -1]],
+  ["ArrowDown", [0, 1]],
+  ["ArrowLeft", [-1, 0]],
+  ["ArrowRight", [1, 0]],
+] as const);
+
+/** Prefer a straight move across the grid, then the closest available diagonal. */
+export const nextAnchor = (
+  position: Position,
+  key: string,
+  options: readonly Position[] = ANCHORS,
+) => {
+  const direction = directions.get(key);
+
+  if (!direction) {
+    return null;
+  }
+
+  const [dx, dy] = direction;
+  const origin = ANCHORS.indexOf(position);
+  let best = position;
+  let distance = Infinity;
+
+  for (const candidate of options) {
+    const index = ANCHORS.indexOf(candidate);
+    const x = (index % 3) - (origin % 3);
+    const y = Math.floor(index / 3) - Math.floor(origin / 3);
+    const along = dx * x + dy * y;
+    const score = along + 3 * Math.abs(dx * y - dy * x);
+
+    if (along > 0 && score < distance) {
+      best = candidate;
+      distance = score;
+    }
+  }
+
+  return best;
+};
+
+const anchorValue = z.enum(ANCHORS);
+const pairValue = z.tuple([z.number(), z.number()]);
+const vectorValue = z.array(z.number());
+const numericValue = z.number();
+const textValue = z.string();
 const booleanValue = z.boolean();
-const stringValue = z.string();
 
-const controlEntry = (name: string, control: PreviewControl, value: ControlValue | undefined) => {
-  const base = { label: controlLabel(name, control), name };
+const makeEntry = <
+  T extends PreviewControl["type"],
+  C extends PreviewControl,
+  V extends ControlValue,
+>(
+  name: string,
+  control: C,
+  type: T,
+  value: V,
+) => ({
+  label: controlLabel(name, control),
+  name,
+  control,
+  type,
+  value,
+});
 
+const structuredEntry = (
+  name: string,
+  control: ControlOf<"pad" | "spring" | "easing">,
+  value: ControlValue | undefined,
+) => {
   switch (control.type) {
-    case "number": {
-      return {
-        ...base,
-        control,
-        type: control.type,
-        value: numberValue.safeParse(value).data ?? control.default,
-      } satisfies ControlEntry;
+    case "pad": {
+      return makeEntry(name, control, control.type, padValue.parse(value));
     }
 
-    case "boolean": {
-      return {
-        ...base,
-        control,
-        type: control.type,
-        value: booleanValue.safeParse(value).data ?? control.default,
-      } satisfies ControlEntry;
+    case "spring": {
+      return makeEntry(name, control, control.type, motionValue.parse(value));
     }
 
-    case "select": {
-      return {
-        ...base,
-        control,
-        type: control.type,
-        value: stringValue.safeParse(value).data ?? control.default,
-      } satisfies ControlEntry;
-    }
-
-    case "color": {
-      return {
-        ...base,
-        control,
-        type: control.type,
-        value: stringValue.safeParse(value).data ?? control.default,
-      } satisfies ControlEntry;
-    }
-
-    case "text": {
-      return {
-        ...base,
-        control,
-        type: control.type,
-        value: stringValue.safeParse(value).data ?? control.default,
-      } satisfies ControlEntry;
+    case "easing": {
+      return makeEntry(name, control, control.type, motionValue.parse(value));
     }
 
     default: {
@@ -353,17 +397,95 @@ const controlEntry = (name: string, control: PreviewControl, value: ControlValue
   }
 };
 
-/**
- * Each control paired with its label and value, in declaration order. A value missing from
- * `values`, or of the wrong type for its control, falls back to the control's default.
- */
+/** Values are validated with the same rules as the preview frame. */
 export const controlEntries = (
   controls: PreviewControls,
   values: Readonly<Record<string, ControlValue>>,
-) =>
-  Object.entries(controls).map<ControlEntry>(([name, control]) =>
-    controlEntry(name, control, values[name]),
-  );
+) => {
+  const valid = mergeControlValues(controls, {}, values);
+
+  return Object.entries(controls).map<ControlEntry>(([name, control]) => {
+    const value = valid[control.type === "monitor" ? control.source : name];
+
+    if (isStructuredControl(control)) {
+      return structuredEntry(name, control, value);
+    }
+
+    switch (control.type) {
+      case "image": {
+        return makeEntry(name, control, control.type, textValue.parse(value));
+      }
+
+      case "action": {
+        return makeEntry(name, control, control.type, numericValue.parse(value));
+      }
+
+      case "number": {
+        return makeEntry(name, control, control.type, numericValue.parse(value));
+      }
+
+      case "angle": {
+        return makeEntry(name, control, control.type, numericValue.parse(value));
+      }
+
+      case "seed": {
+        return makeEntry(name, control, control.type, numericValue.parse(value));
+      }
+
+      case "stepper": {
+        return makeEntry(name, control, control.type, numericValue.parse(value));
+      }
+
+      case "progress": {
+        return makeEntry(name, control, control.type, numericValue.parse(value));
+      }
+
+      case "monitor": {
+        return makeEntry(name, control, control.type, numericValue.parse(value));
+      }
+
+      case "text": {
+        return makeEntry(name, control, control.type, textValue.parse(value));
+      }
+
+      case "gradient": {
+        return makeEntry(name, control, control.type, textValue.parse(value));
+      }
+
+      case "color": {
+        return makeEntry(name, control, control.type, textValue.parse(value));
+      }
+
+      case "path": {
+        return makeEntry(name, control, control.type, textValue.parse(value));
+      }
+
+      case "select": {
+        return makeEntry(name, control, control.type, textValue.parse(value));
+      }
+
+      case "anchor": {
+        return makeEntry(name, control, control.type, anchorValue.parse(value));
+      }
+
+      case "boolean": {
+        return makeEntry(name, control, control.type, booleanValue.parse(value));
+      }
+
+      case "range": {
+        return makeEntry(name, control, control.type, pairValue.parse(value));
+      }
+
+      case "vector": {
+        return makeEntry(name, control, control.type, vectorValue.parse(value));
+      }
+
+      default: {
+        return control satisfies never;
+      }
+    }
+  });
+};
 
 /** A run of entries sharing one `group`; `name` is null for controls declared without one. */
 export interface ControlGroup {
@@ -375,11 +497,11 @@ export interface ControlGroup {
  * Entries split into runs of the same `group`, in declaration order. `previewControlsSchema`
  * keeps each group contiguous, so every name heads exactly one run.
  */
-export const groupEntries = (entries: readonly ControlEntry[]) => {
+export const groupEntries = (entries: readonly ControlEntry[], depth = 0) => {
   const groups: { entries: ControlEntry[]; name: string | null }[] = [];
 
   for (const entry of entries) {
-    const name = entry.control.group ?? null;
+    const name = entry.control.group?.split("/")[depth] ?? null;
     const last = groups.at(-1);
 
     if (last?.name === name) {
@@ -392,16 +514,28 @@ export const groupEntries = (entries: readonly ControlEntry[]) => {
   return groups satisfies readonly ControlGroup[];
 };
 
-const holdsDefault = (entry: ControlEntry) =>
-  entry.type === "color"
-    ? fullHex(entry.value) === fullHex(entry.control.default)
-    : entry.value === entry.control.default;
+const holdsDefault = (entry: ControlEntry) => {
+  if (entry.type === "monitor" || entry.type === "action") {
+    return true;
+  }
+
+  if (entry.type === "spring" || entry.type === "easing" || entry.type === "pad") {
+    return JSON.stringify(entry.value) === JSON.stringify(entry.control.default);
+  }
+
+  if (entry.type === "color") {
+    return fullHex(entry.value) === fullHex(entry.control.default);
+  }
+
+  if (entry.type === "range" || entry.type === "vector") {
+    return entry.value.every((v, index) => v === entry.control.default[index]);
+  }
+
+  return entry.value === entry.control.default;
+};
 
 /**
  * Whether every control shows its default: a missing or mistyped value counts as the default, as
  * its row shows it, and colors compare by the color they name, whatever their case or length.
  */
-export const atDefaults = (
-  controls: PreviewControls,
-  values: Readonly<Record<string, ControlValue>>,
-) => controlEntries(controls, values).every(holdsDefault);
+export const atDefaults = (entries: readonly ControlEntry[]) => entries.every(holdsDefault);
