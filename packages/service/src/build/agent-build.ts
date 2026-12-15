@@ -202,6 +202,18 @@ export const agentPublish = async (
     ),
   );
 
+/**
+ * Fails the build a session is working on, if it still is: for a failure outside the agent's own
+ * tools, such as its sandbox not getting the reference's files.
+ */
+export const agentFailSession = async (sessionId: string, error: string) => {
+  const build = await findBuildBySession(sessionId);
+
+  if (build?.status === "building") {
+    await agentReportFailure(sessionId, build.referenceId, error);
+  }
+};
+
 /** Records why a build failed. A build that succeeds ends with `agentPublish` instead. */
 export const agentReportFailure = async (sessionId: string, referenceId: string, error: string) => {
   const record = await boundReference(sessionId, referenceId);

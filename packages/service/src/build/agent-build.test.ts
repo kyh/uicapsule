@@ -9,6 +9,7 @@ import { agentJson } from "./agent-json.ts";
 import {
   agentReference,
   agentRecordPullRequest,
+  agentFailSession,
   agentSessionReference,
   agentStartPublish,
   sessionMayUseGitHub,
@@ -135,6 +136,20 @@ describe("agent builds by target", () => {
 
     await agentRecordPullRequest("session-repo", referenceId, PULL);
     assert.equal(await agentSessionReference("session-repo"), null);
+  });
+
+  test("a session that can't load its reference fails its build, once", async () => {
+    const referenceId = await building("account", "session-account");
+
+    await agentFailSession("issue-session", "nope");
+    await agentFailSession("session-account", "No files.");
+
+    const stored = await findReference(referenceId);
+    assert.equal(stored?.build?.status, "failed");
+    assert.equal(stored?.build?.error, "No files.");
+
+    await agentFailSession("session-account", "Again.");
+    assert.equal((await findReference(referenceId))?.build?.error, "No files.");
   });
 
   test("only a session building into an account is kept off GitHub", async () => {
