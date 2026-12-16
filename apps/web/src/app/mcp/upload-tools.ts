@@ -8,7 +8,7 @@ import {
 } from "@repo/contract/component/component-schema";
 import { prepareReferenceSchema, referenceSlug } from "@repo/contract/reference/reference-schema";
 import { createUploads, startBuild } from "@repo/service/component/component-publish";
-import type { Publisher } from "@repo/service/component/component-publish";
+import type { AccountHolder } from "@repo/service/account/account-holder";
 import { prepareReference } from "@repo/service/reference/reference-service";
 import { z } from "zod";
 
@@ -85,7 +85,7 @@ const requireSlug = (slug: string | undefined) => {
   return slug;
 };
 
-const reserveBuild = async (publisher: Publisher, input: UploadInput) => {
+const reserveBuild = async (publisher: AccountHolder, input: UploadInput) => {
   const slug = requireSlug(input.slug);
   const { assetBase, build } = await startBuild(publisher, slug, input.username);
 
@@ -98,7 +98,7 @@ const reserveBuild = async (publisher: Publisher, input: UploadInput) => {
   };
 };
 
-const componentUploads = async (publisher: Publisher, build: string, input: UploadInput) => {
+const componentUploads = async (publisher: AccountHolder, build: string, input: UploadInput) => {
   const upload = parsed(createUploadSchema, {
     build,
     files: input.files ?? [],
@@ -119,7 +119,7 @@ const componentUploads = async (publisher: Publisher, build: string, input: Uplo
   };
 };
 
-const referenceUploads = async (publisher: Publisher, input: UploadInput) => {
+const referenceUploads = async (publisher: AccountHolder, input: UploadInput) => {
   const files = (input.files ?? []).map((file) => ({ name: file.path, size: file.size }));
 
   const prepared = await prepareReference(
@@ -145,7 +145,7 @@ const referenceUploads = async (publisher: Publisher, input: UploadInput) => {
  * The one way files reach the account's storage, for a component build or a reference: signed upload
  * URLs, so file bytes never pass through a tool call.
  */
-export const uploadTools = (account: () => Publisher) => ({
+export const uploadTools = (account: () => AccountHolder) => ({
   get_ui_upload_urls: os
     .meta(
       mcp.tool({

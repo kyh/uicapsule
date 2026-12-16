@@ -2,14 +2,14 @@ import { mcp } from "@orpc/mcp";
 import { os } from "@orpc/server";
 import { publishSchema } from "@repo/contract/component/component-schema";
 import { publishBuild } from "@repo/service/component/component-publish";
-import type { Publisher } from "@repo/service/component/component-publish";
+import type { AccountHolder } from "@repo/service/account/account-holder";
 
 import { destroys, openWorld } from "#/lib/agent/mcp-annotations.ts";
 import { SIGN_IN_NOTE } from "#/lib/agent/mcp-publish.ts";
 import { signInRequired } from "#/lib/agent/mcp-sign-in.ts";
 
 /** Publishing, for the account `account` returns (it throws when nobody is signed in). */
-export const publishTools = (account: () => Publisher) => ({
+export const publishTools = (account: () => AccountHolder) => ({
   publish_ui: os
     .meta(
       mcp.tool({

@@ -2,7 +2,7 @@ import { mcp } from "@orpc/mcp";
 import { os } from "@orpc/server";
 import { updateReferenceSchema } from "@repo/contract/reference/reference-schema";
 import { changeVisibility, unpublish } from "@repo/service/component/component-publish";
-import type { Publisher } from "@repo/service/component/component-publish";
+import type { AccountHolder } from "@repo/service/account/account-holder";
 import { removeReference, updateReference } from "@repo/service/reference/reference-service";
 import { z } from "zod";
 
@@ -15,7 +15,7 @@ import { signInRequired } from "#/lib/agent/mcp-sign-in.ts";
 const ID_HELP =
   'The id field of a search_ui result: a reference\'s "ref_" id, or "@<username>/<slug>" for one of the account\'s own published components.';
 
-const ownTarget = (publisher: Publisher, id: string) => {
+const ownTarget = (publisher: AccountHolder, id: string) => {
   const target = parseEntryId(id);
 
   if (target.kind === "gallery") {
@@ -48,7 +48,7 @@ const updateInput = updateReferenceSchema.omit({ id: true }).extend({
 });
 
 /** Changing and removing the account's own UI, references and published components alike, by id. */
-export const editTools = (account: () => Publisher) => ({
+export const editTools = (account: () => AccountHolder) => ({
   delete_ui: os
     .meta(
       mcp.tool({

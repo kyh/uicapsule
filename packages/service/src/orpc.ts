@@ -37,18 +37,10 @@ export const optionalSession = builder
   });
 
 /** Pairs with `protectedBase` for admin procedures: an anonymous caller is UNAUTHORIZED, anyone else FORBIDDEN. */
-export const requireAdmin = builder
-  .$context<ORPCContext>()
-  .middleware(async ({ context, next }) => {
-    const session = await getAuth().api.getSession({ headers: context.headers });
+export const requireAdmin = requireSession.use(async ({ context, next }) => {
+  if (context.session.user.role !== "admin") {
+    throw new ORPCError("FORBIDDEN", { message: "Admins only" });
+  }
 
-    if (!session) {
-      throw new ORPCError("UNAUTHORIZED", { message: "Sign in as an admin" });
-    }
-
-    if (session.user.role !== "admin") {
-      throw new ORPCError("FORBIDDEN", { message: "Admins only" });
-    }
-
-    return await next({ context: { session } });
-  });
+  return await next();
+});

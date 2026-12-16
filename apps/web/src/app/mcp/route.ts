@@ -12,7 +12,7 @@ import { McpRegistrar } from "@orpc/mcp";
 import { galleryHtml } from "@repo/mcp-app";
 import { AUTH_ISSUER, MCP_RESOURCE } from "@repo/service/auth";
 import { clientAddress } from "@repo/service/hourly-allowance";
-import type { Publisher } from "@repo/service/component/component-publish";
+import type { AccountHolder } from "@repo/service/account/account-holder";
 import { accountForApp } from "@repo/service/user/account-service";
 import { z } from "zod";
 
@@ -121,7 +121,7 @@ const withImages = (tool: RegisteredTool | undefined) => {
   });
 };
 
-const createServer = async (publisher: Publisher | null, payer: string) => {
+const createServer = async (publisher: AccountHolder | null, payer: string) => {
   const server = new McpServer(
     { name: "uicapsule", version: "1.0.0" },
     {

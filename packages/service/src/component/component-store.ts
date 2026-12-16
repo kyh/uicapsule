@@ -10,6 +10,8 @@ import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import type { DbExecutor } from "../db-executor.ts";
+import { savedUpTo } from "../save-order.ts";
+import type { Saved } from "../save-order.ts";
 import { listPathnames } from "../storage/blob.ts";
 
 /** The paths, relative to the build, of every file already uploaded for one build. */
@@ -23,8 +25,19 @@ export const uploadedFiles = async (prefix: string) => {
 export const isCompleteBuild = (files: Set<string>) =>
   COMPONENT_REQUIRED_FILES.every((name) => files.has(name));
 
-export const countComponents = async (userId: string) =>
-  await getDb().$count(contentComponent, eq(contentComponent.userId, userId));
+/**
+ * An account's components, or with `upTo` only those created up to and including that one, by
+ * `createdAt` then `id`: a new one counted in order with those before it.
+ */
+export const countComponents = async (
+  userId: string,
+  { upTo }: { upTo?: Saved } = {},
+  db: DbExecutor = getDb(),
+) =>
+  await db.$count(
+    contentComponent,
+    and(eq(contentComponent.userId, userId), savedUpTo(contentComponent, upTo)),
+  );
 
 export const findOwnComponent = async (userId: string, slug: string) => {
   const [row] = await getDb()

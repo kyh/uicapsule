@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
+import { ORPCError } from "@orpc/server";
 import { user } from "@repo/db/drizzle-schema-auth";
 import { anonymousWrite, reference } from "@repo/db/drizzle-schema-reference";
 import { getDb } from "@repo/db/drizzle-client";
+import { eq } from "drizzle-orm";
 import {
   ANONYMOUS_REFERENCES_PER_HOUR,
   REFERENCE_MAX_COUNT,
@@ -17,14 +19,37 @@ import { createReference, prepareReference } from "./reference-service.ts";
 const headers = new Headers({ "x-real-ip": "203.0.113.9" });
 const visitor = { headers, kind: "visitor" } as const;
 
-const linkOnly = () =>
+const linkOnly = (link = "https://example.invalid/dial") =>
   createReferenceSchema.parse({
     description: "",
     files: [],
     id: newReferenceId(),
-    links: ["https://example.invalid/dial"],
+    links: [link],
     name: "Dial",
   });
+
+const noEnrich = { enrich: () => null };
+
+const fillAccount = async (id: string, role: string | null, kept: number) => {
+  await getDb()
+    .insert(user)
+    .values({ email: `${id}@example.com`, id, name: id, role });
+
+  await getDb()
+    .insert(reference)
+    .values(
+      Array.from({ length: kept }, (_, index) => ({
+        description: "",
+        files: [],
+        id: newReferenceId(),
+        links: [`https://example.invalid/${index}`],
+        name: `Kept ${index}`,
+        userId: id,
+      })),
+    );
+
+  return { id, role };
+};
 
 describe("createReference limits", () => {
   resetDatabaseBeforeEach();
@@ -48,22 +73,58 @@ describe("createReference limits", () => {
   });
 
   test("a full account's link-only save is refused, not kept past the cap", async () => {
-    const owner = { id: "user-full" };
-    await getDb().insert(user).values({ email: "full@example.com", id: owner.id, name: "Full" });
+    const owner = await fillAccount("user-full", null, REFERENCE_MAX_COUNT);
 
-    await getDb()
-      .insert(reference)
-      .values(
-        Array.from({ length: REFERENCE_MAX_COUNT }, (_, index) => ({
-          description: "",
-          files: [],
-          id: newReferenceId(),
-          links: [`https://example.invalid/${index}`],
-          name: `Kept ${index}`,
-          userId: owner.id,
-        })),
-      );
+    await assert.rejects(createReference(owner, linkOnly(), noEnrich), { code: "FORBIDDEN" });
+    assert.equal(await getDb().$count(reference), REFERENCE_MAX_COUNT);
+  });
 
-    await assert.rejects(createReference(owner, linkOnly()), { code: "FORBIDDEN" });
+  test("racing saves at the cap keep exactly the cap and refuse the rest", async () => {
+    const owner = await fillAccount("user-racing", null, REFERENCE_MAX_COUNT - 2);
+
+    const results = await Promise.allSettled(
+      Array.from(
+        { length: 5 },
+        async (_, index) =>
+          await createReference(owner, linkOnly(`https://example.invalid/race-${index}`), noEnrich),
+      ),
+    );
+
+    assert.equal(results.filter((result) => result.status === "fulfilled").length, 2);
+
+    for (const result of results) {
+      if (result.status === "rejected") {
+        assert.ok(result.reason instanceof ORPCError);
+        assert.equal(result.reason.code, "FORBIDDEN");
+      }
+    }
+
+    assert.equal(
+      await getDb().$count(reference, eq(reference.userId, owner.id)),
+      REFERENCE_MAX_COUNT,
+    );
+  });
+
+  test("the admin's account has no cap", async () => {
+    const admin = await fillAccount("user-admin", "admin", REFERENCE_MAX_COUNT);
+
+    const saved = await createReference(admin, linkOnly(), noEnrich);
+
+    assert.equal(saved.savedTo, "account");
+    assert.equal(await getDb().$count(reference), REFERENCE_MAX_COUNT + 1);
+  });
+
+  test("a full account's link-only save of a page it keeps returns that reference", async () => {
+    const owner = await fillAccount("user-kept", null, REFERENCE_MAX_COUNT - 1);
+    const first = await createReference(owner, linkOnly(), noEnrich);
+
+    const again = await createReference(
+      owner,
+      linkOnly("https://www.example.invalid/dial/"),
+      noEnrich,
+    );
+
+    assert.ok(first.savedTo === "account" && again.savedTo === "account");
+    assert.equal(again.reference.id, first.reference.id);
   });
 });

@@ -8,8 +8,11 @@ import { canMoveReference, SETTLING_STATUSES } from "@repo/contract/reference/re
 import type { ReferenceStatus } from "@repo/contract/reference/reference-schema";
 import { STALE_AFTER_MS } from "@repo/contract/reference/stale-after";
 import type { DbExecutor } from "../db-executor.ts";
-import { and, count, desc, eq, gte, inArray, isNotNull, lt, lte, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNotNull, lt, or, sql } from "drizzle-orm";
 import type { SQLiteUpdateSetSource } from "drizzle-orm/sqlite-core";
+
+import { savedUpTo } from "../save-order.ts";
+import type { Saved } from "../save-order.ts";
 
 type ReferenceRow = typeof reference.$inferSelect;
 
@@ -53,8 +56,12 @@ const one = async (rows: ReferenceRow[]) => {
   return record;
 };
 
-export const countOwnReferences = async (userId: string) =>
-  await getDb().$count(reference, eq(reference.userId, userId));
+/**
+ * An account's references, or with `upTo` only those saved up to and including that one: a save
+ * counted in order with the saves before it, so two at once can't both slip under a cap.
+ */
+export const countOwnReferences = async (userId: string, { upTo }: { upTo?: Saved } = {}) =>
+  await getDb().$count(reference, and(eq(reference.userId, userId), savedUpTo(reference, upTo)));
 
 /**
  * Saves a reference, or nothing when the account already keeps one for its page (`linkKey`): only
@@ -327,7 +334,7 @@ export const findBuildOfComponent = async (
 export const countAgentBuildsSince = async (
   userId: string,
   since: Date,
-  { upTo }: { upTo?: { createdAt: Date; id: string } } = {},
+  { upTo }: { upTo?: Saved } = {},
 ) => {
   const [row] = await getDb()
     .select({ builds: count() })
@@ -338,12 +345,7 @@ export const countAgentBuildsSince = async (
         eq(referenceBuild.builder, "agent"),
         eq(referenceBuild.target, "account"),
         gte(referenceBuild.createdAt, since),
-        upTo === undefined
-          ? undefined
-          : or(
-              lt(referenceBuild.createdAt, upTo.createdAt),
-              and(eq(referenceBuild.createdAt, upTo.createdAt), lte(referenceBuild.id, upTo.id)),
-            ),
+        savedUpTo(referenceBuild, upTo),
         or(isNotNull(referenceBuild.sessionId), eq(referenceBuild.status, "queued")),
       ),
     );
