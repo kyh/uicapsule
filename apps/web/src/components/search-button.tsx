@@ -131,6 +131,7 @@ interface Refinements {
   tags: string[];
   colors: string[];
   toggleTag: (tag: string) => void;
+  addColor: (color: string) => void;
   toggleColor: (color: string) => void;
 }
 
@@ -179,8 +180,22 @@ const Filters = ({
             type="color"
             aria-label="Custom color"
             className="absolute inset-0 size-full cursor-pointer opacity-0"
-            onChange={(event) => {
-              filters.toggleColor(event.target.value);
+            ref={(input) => {
+              const controller = new AbortController();
+
+              if (input) {
+                input.addEventListener(
+                  "change",
+                  () => {
+                    filters.addColor(input.value);
+                  },
+                  { signal: controller.signal },
+                );
+              }
+
+              return () => {
+                controller.abort();
+              };
             }}
           />
         </label>
@@ -308,6 +323,10 @@ const useFilters = () => {
   const screenshot = useScreenshot();
 
   const filters: Refinements = {
+    addColor: (color) => {
+      setOffset(0);
+      setColors((current) => (current.includes(color) ? current : [...current, color].slice(-5)));
+    },
     colors,
     tags,
     toggleColor: (color) => {

@@ -1,3 +1,4 @@
+import { readBody } from "@repo/service/read-body";
 import { getAllContent } from "#/lib/content/content-data.ts";
 import { galleryEntry, searchEntries } from "#/lib/agent/mcp-catalog.ts";
 import type { SearchInput } from "#/lib/search/query.ts";
@@ -34,11 +35,13 @@ export const POST = async (request: Request) => {
     return new Response(null, { status: 415 });
   }
 
-  if (Number(request.headers.get("content-length")) > 1_410_000) {
+  const body = await readBody(request, 1_410_000);
+
+  if (body === null) {
     return new Response(null, { status: 413 });
   }
 
-  const input = searchInput.safeParse(await request.json().catch(() => null));
+  const input = searchInput.safeParse(await new Response(body).json().catch(() => null));
 
   if (!input.success) {
     return new Response(null, { status: 400 });

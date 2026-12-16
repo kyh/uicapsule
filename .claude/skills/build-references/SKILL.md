@@ -21,8 +21,8 @@ A request comes from one of two places, and the opening message says which:
   made the original, links, and, when it came from a page, its address and the element's selector,
   HTML and `spec` (computed styles of the element and its children, the rules that change it on
   hover, focus or press, its keyframes, custom properties and fonts): match those values, they are
-  what the page actually rendered. `get-reference` returns
-  its `target`:
+  what the page actually rendered. The eve agent finds all of it in its sandbox, in
+  `/workspace/reference/` (below), and `reference.md` there names its `target`:
   - `account`, a user's reference: built into their account, never the repo.
   - `repository`, an admin's reference: built into a PR against the repo, like an issue, but with no
     issue to close; recorded on the reference with `report-pull-request`.
@@ -37,7 +37,13 @@ the agent, whose tools are bound to its session.
 
 - For an issue, eve checks the repo out (detached, depth 1) before every turn, and its firewall
   rule lets `git` fetch and push. A reference session has no checkout: clone
-  `https://github.com/kyh/uicapsule` (depth 1) into the workspace first. For an issue or a
+  `https://github.com/kyh/uicapsule` (depth 1) into `/workspace/uicapsule` first.
+- A reference session's sandbox already holds the reference, written before its first turn:
+  `/workspace/reference/reference.md` (the brief, with the reference id the build tools take),
+  `reference.json` (every field), `element.html` and `spec.json` for a picked element, and its
+  screenshots and recordings under `files/`. There is no tool to read a reference.
+- Load the UI skills that fit before you design (see the agent's instructions): they are the same
+  ones a local run and `/mcp` have. For an issue or a
   `repository` reference, `gh` and pushing need the `refresh-github-access` tool, at the start of every
   turn, after any long step, and on a 401/403; an `account` reference's session is refused it. From the
   second turn of an issue on, `git switch kyh/<slug>` first.
@@ -61,7 +67,7 @@ the agent, whose tools are bound to its session.
 
 ## 1. Read the request
 
-**A reference:** `get-reference` with the id from the opening message. The working name is the
+**A reference:** `/workspace/reference/reference.md`, then its other files. The working name is the
 reference's name, its note is the brief, its files, page and links are the source material. Its
 `target` picks the branch of §2: `repository` builds as "A PR", `account` as "A user's reference".
 
@@ -70,8 +76,14 @@ reference's name, its note is the brief, its files, page and links are the sourc
 working name, "What it does" is the brief, "Links" ("References" on older issues) and attached recordings are the source
 material.
 
-Either way, download and look at every file (`curl -o`, then Read images; for a video, extract
-frames with ffmpeg and Read them), and read every link that is readable. The component
+Either way, look at every file (a reference's are already in `/workspace/reference/files/`; an
+issue's you `curl -o`): Read images, scaling or cropping one over 3 MiB or 8000 pixels a side with
+ffmpeg first; for a video, extract frames with ffmpeg and Read them. Read every link that is
+readable. The `read-link` tool reads any link through its site's own reader (a post on X brings
+every photo and video, which its page's tags don't) or the page's tags, and returns its text,
+author and the URLs of its images and videos. A reference or issue saved from a link usually
+already carries them as files (`media-1.mp4`, `media-1-poster.jpg`, …; older ones `tweet-1.mp4`);
+call it when they're missing. The component
 must match what was asked for, not a generic cousin.
 
 ## 2. Build
@@ -92,7 +104,7 @@ Branch `kyh/<slug>`, open the PR as `build-content` says, with:
     is none or it says anonymous. Never fall back to the issue's author. An admin's reference has none.
 - PR body: one line at the top for the reviewer, "Requested in #<n>" with `Closes #<n>` on its
   own line before the recordings for an issue, or "Built from reference `<id>`: <name>" for a reference.
-  A reference's screenshots go in the body as images (their URLs from `get-reference`), so the reviewer
+  A reference's screenshots go in the body as images (their URLs from `reference.json`), so the reviewer
   sees what was saved.
 - Three variants with a video each (below), and the cover (§3).
 - End with §5.
@@ -183,7 +195,7 @@ must differ and show the climax beat. A lively-but-pointless loop is a failed co
 ## 5. Hand off and report
 
 **A reference** that can't be built: `report-build` with the reason. A `repository` reference whose PR is
-open: `report-pull-request` with its URL, which marks the reference built.
+open: `report-pull-request` with its URL, which marks this build of the reference ready.
 
 **An issue:** on success leave `building` on, since the PR's merge closes it. On failure (the
 reference can't be reproduced, or a done-gate line still fails after 2 attempts), run

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { profilePath } from "@repo/contract/component/component-schema";
+import { referenceBuildState } from "@repo/contract/reference/build-status";
 import type { ReferenceBuild, ReferenceSummary } from "@repo/contract/reference/reference-contract";
 import { referenceSlug } from "@repo/contract/reference/reference-schema";
 import { Button } from "@repo/ui/components/button";
@@ -19,10 +20,13 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { orpc } from "#/orpc/react.tsx";
 import { AgentSteps } from "./agent-steps.tsx";
 
-/** Where a reference stands, in a few words. */
-export const buildLabel = (build: ReferenceBuild | null) => {
-  if (build === null) {
-    return "Not built";
+type ReadyBuild = Extract<ReferenceBuild, { status: "ready" }>;
+
+const isReady = (build: ReferenceBuild): build is ReadyBuild => build.status === "ready";
+
+const buildOutcome = (build: ReferenceBuild) => {
+  if (build.status === "queued") {
+    return "Starting";
   }
 
   if (build.status === "building") {
@@ -34,6 +38,28 @@ export const buildLabel = (build: ReferenceBuild | null) => {
   }
 
   return build.target === "repository" ? "Pull request open" : "Built";
+};
+
+/** Where a reference stands across its builds, in a few words. */
+export const buildLabel = (builds: readonly ReferenceBuild[]) => {
+  const state = referenceBuildState(builds);
+  const [latest] = builds;
+
+  if (state === "saved" || latest === undefined) {
+    return "Not built";
+  }
+
+  if (state === "building") {
+    return "Building";
+  }
+
+  if (state === "failed") {
+    return buildOutcome(latest);
+  }
+
+  const ready = builds.filter(isReady);
+
+  return ready.length > 1 ? `Built ${ready.length} times` : buildOutcome(ready[0] ?? latest);
 };
 
 /** Refreshes every reference and component query after one changes. */
@@ -50,106 +76,91 @@ export const useInvalidateReferences = () => {
 
 const buildPrompt = (id: string) => `Build my UICapsule reference ${referenceSlug(id)}`;
 
-/** What a built reference became: its pull request, or its component on the profile. */
+const pullNumber = (url: string) => url.split("/").at(-1);
+
+/** What one or more ready builds became: their pull requests, or their components on the profile. */
 export const BuildLinks = ({
-  build,
+  builds,
   className,
   handle,
 }: {
-  build: ReferenceBuild | null;
+  builds: readonly ReferenceBuild[];
   className?: string;
   handle: string;
 }) => {
-  if (build?.status !== "built" || (build.pullRequestUrl === null && build.component === null)) {
+  const ready = builds
+    .filter(isReady)
+    .filter((build) => build.pullRequestUrl !== null || build.component !== null);
+
+  const many = ready.length > 1;
+
+  if (ready.length === 0) {
     return null;
   }
 
   return (
     <div className={cn("flex flex-wrap gap-2", className)}>
-      {build.pullRequestUrl === null ? null : (
-        <Button
-          size="sm"
-          variant="outline"
-          nativeButton={false}
-          render={<Link href={build.pullRequestUrl} rel="noreferrer" target="_blank" />}
-        >
-          View pull request
-        </Button>
+      {ready.map((build) =>
+        build.pullRequestUrl === null ? null : (
+          <Button
+            key={`${build.id}-pr`}
+            size="sm"
+            variant="outline"
+            nativeButton={false}
+            render={<Link href={build.pullRequestUrl} rel="noreferrer" target="_blank" />}
+          >
+            {many ? `Pull request #${pullNumber(build.pullRequestUrl)}` : "View pull request"}
+          </Button>
+        ),
       )}
-      {build.component ? (
-        <Button
-          size="sm"
-          variant="outline"
-          nativeButton={false}
-          render={<Link href={`${profilePath(handle)}#${build.component.slug}`} />}
-        >
-          View component
-        </Button>
-      ) : null}
+      {ready.map((build) =>
+        build.component ? (
+          <Button
+            key={`${build.id}-component`}
+            size="sm"
+            variant="outline"
+            nativeButton={false}
+            render={<Link href={`${profilePath(handle)}#${build.component.slug}`} />}
+          >
+            {many ? build.component.name : "View component"}
+          </Button>
+        ) : null,
+      )}
     </div>
   );
 };
 
-/**
- * A reference's way to become a component, where a component's install command would be: build it
- * with the UICapsule agent, whose steps stream in here while it works, or copy a prompt for your
- * own; once built, open what it became. A failed agent build keeps its steps to look back on.
- */
-export const ReferenceBuildActions = ({
+const startedAt = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
+
+const BuildItem = ({
+  build,
   handle,
-  reference,
+  onFinish,
+  referenceId,
 }: {
+  build: ReferenceBuild;
   handle: string;
-  reference: Pick<ReferenceSummary, "build" | "id">;
+  onFinish: () => Promise<void>;
+  referenceId: string;
 }) => {
-  const invalidate = useInvalidateReferences();
-  const build = useMutation(orpc.reference.build.mutationOptions({ onSettled: invalidate }));
-  const current = reference.build;
-
-  if (current?.status === "built") {
-    return <BuildLinks build={current} handle={handle} />;
-  }
-
-  if (current?.status === "building") {
-    return current.sessionId === null ? null : (
+  if (build.status === "building") {
+    return (
       <AgentSteps
-        key={current.sessionId}
-        referenceId={reference.id}
-        sessionId={current.sessionId}
-        onFinish={invalidate}
+        key={build.sessionId}
+        referenceId={referenceId}
+        sessionId={build.sessionId}
+        onFinish={onFinish}
       />
     );
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <ButtonGroup>
-        <Button
-          size="sm"
-          loading={build.isPending}
-          onClick={() => {
-            build.mutate({ id: reference.id });
-          }}
-        >
-          Build with agent
-        </Button>
-        <CopyButton
-          size="sm"
-          variant="outline"
-          label="Copy prompt for your agent"
-          value={buildPrompt(reference.id)}
-          onCopy={() => {
-            toast.success("Copied prompt", { description: "Paste it into your agent." });
-          }}
-          onError={() => {
-            toast.error("Failed to copy prompt to clipboard.");
-          }}
-        >
-          Copy prompt
-        </CopyButton>
-      </ButtonGroup>
-      {build.error ? <span className="text-destructive text-xs">{build.error.message}</span> : null}
-      {current?.status === "failed" && current.sessionId !== null ? (
+    <div className="flex flex-col gap-2">
+      <p className="text-muted-foreground text-xs">
+        {buildOutcome(build)} · {startedAt.format(build.createdAt)}
+      </p>
+      {build.status === "ready" ? <BuildLinks builds={[build]} handle={handle} /> : null}
+      {build.status === "failed" && build.sessionId !== null ? (
         <Collapsible>
           <CollapsibleTrigger className="text-muted-foreground hover:text-foreground text-xs underline decoration-dotted underline-offset-4 transition-colors">
             Show the agent&rsquo;s steps
@@ -158,12 +169,79 @@ export const ReferenceBuildActions = ({
             <AgentSteps
               className="pt-3"
               live={false}
-              referenceId={reference.id}
-              sessionId={current.sessionId}
+              referenceId={referenceId}
+              sessionId={build.sessionId}
             />
           </CollapsibleContent>
         </Collapsible>
       ) : null}
+    </div>
+  );
+};
+
+/**
+ * A reference's ways to become a component, where a component's install command would be: build it
+ * with the UICapsule agent or copy a prompt for your own, as many times as you like. Below, every
+ * build it has had, newest first: one under way streams its steps, a ready one opens what it
+ * became, and a failed one keeps its steps to look back on.
+ */
+export const ReferenceBuildActions = ({
+  handle,
+  reference,
+}: {
+  handle: string;
+  reference: Pick<ReferenceSummary, "builds" | "id">;
+}) => {
+  const invalidate = useInvalidateReferences();
+  const build = useMutation(orpc.reference.build.mutationOptions({ onSettled: invalidate }));
+  const { builds } = reference;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <ButtonGroup>
+          <Button
+            size="sm"
+            loading={build.isPending}
+            onClick={() => {
+              build.mutate({ id: reference.id });
+            }}
+          >
+            {builds.length === 0 ? "Build with agent" : "Build again"}
+          </Button>
+          <CopyButton
+            size="sm"
+            variant="outline"
+            label="Copy prompt for your agent"
+            value={buildPrompt(reference.id)}
+            onCopy={() => {
+              toast.success("Copied prompt", { description: "Paste it into your agent." });
+            }}
+            onError={() => {
+              toast.error("Failed to copy prompt to clipboard.");
+            }}
+          >
+            Copy prompt
+          </CopyButton>
+        </ButtonGroup>
+        {build.error ? (
+          <span className="text-destructive text-xs">{build.error.message}</span>
+        ) : null}
+      </div>
+      {builds.length === 0 ? null : (
+        <ol className="flex flex-col gap-4">
+          {builds.map((item) => (
+            <li key={item.id}>
+              <BuildItem
+                build={item}
+                handle={handle}
+                onFinish={invalidate}
+                referenceId={reference.id}
+              />
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   );
 };

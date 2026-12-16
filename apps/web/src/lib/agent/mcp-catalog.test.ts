@@ -50,14 +50,16 @@ const searchCatalog = (
 const reference = (id: string, name: string, createdAt: string, extra: Partial<Reference> = {}) =>
   ({
     author: null,
-    build: null,
+    builds: [],
     createdAt: new Date(createdAt),
     description: "",
     files: [],
     id,
     links: [],
     name,
+    post: null,
     source: null,
+    status: "ready",
     tags: [],
     ...extra,
   }) satisfies Reference;

@@ -15,7 +15,7 @@ export const publishTools = (account: () => Publisher) => ({
       mcp.tool({
         _meta: signInRequired,
         annotations: { ...destroys, ...openWorld, idempotentHint: true },
-        description: `${SIGN_IN_NOTE} Make a build uploaded with get_ui_upload_urls the live version of the slug, creating the component, private, on its first publish. It replaces the slug's previous build, which stays stored but no longer shows. Pass the reference id when you built it from one of the user's references: the reference is marked built.`,
+        description: `${SIGN_IN_NOTE} Make a build uploaded with get_ui_upload_urls the live version of the slug, creating the component, private, on its first publish. It replaces the slug's previous build, which stays stored but no longer shows. Pass the reference id when you built it from one of the user's references: it is recorded as a build of that reference, which can have many.`,
         title: "Publish UI",
       }),
     )

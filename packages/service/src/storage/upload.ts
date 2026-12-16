@@ -2,6 +2,7 @@ import "server-only";
 import { put } from "@vercel/blob";
 
 import { canonicalOrigin, getAuth } from "../auth/auth.ts";
+import { readBody } from "../read-body.ts";
 import { blobToken } from "./blob.ts";
 import { signUploadGrant, verifyUploadGrant } from "./upload-token.ts";
 import type { UploadGrant } from "./upload-token.ts";
@@ -24,43 +25,6 @@ export const signedUploadUrl = async (grant: Omit<UploadGrant, "expiresAt">) => 
 const answer = (status: number, message: string) =>
   Response.json({ error: message }, { headers: { "Cache-Control": "no-store" }, status });
 
-const readBody = async (request: Request, limit: number) => {
-  if (!request.body) {
-    return Buffer.alloc(0);
-  }
-
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-
-  const drain: (size: number) => Promise<boolean> = async (size) => {
-    const chunk: { done: boolean; value?: unknown } = await reader.read();
-
-    if (chunk.done) {
-      return true;
-    }
-
-    const { value } = chunk;
-
-    if (!(value instanceof Uint8Array)) {
-      throw new TypeError("The request body is not a byte stream");
-    }
-
-    const total = size + value.byteLength;
-
-    if (total > limit) {
-      await reader.cancel();
-
-      return false;
-    }
-
-    chunks.push(value);
-
-    return await drain(total);
-  };
-
-  return (await drain(0)) ? Buffer.concat(chunks) : null;
-};
-
 /**
  * Receives one file a signed upload URL grants: the token names the Blob key, type and most
  * bytes, so the uploader needs no session, and a file once written is never replaced.
@@ -72,10 +36,6 @@ export const receiveUpload = async (request: Request) => {
 
   if (!grant) {
     return answer(403, "This upload URL is invalid or has expired. Ask for new upload URLs.");
-  }
-
-  if (Number(request.headers.get("content-length") ?? 0) > grant.size) {
-    return answer(413, `This file may be at most ${grant.size} bytes.`);
   }
 
   const body = await readBody(request, grant.size);
