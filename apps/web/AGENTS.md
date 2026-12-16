@@ -285,7 +285,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   `/ui/ref_<id>`. Switching components is a native `history.pushState`, which Next folds into its
   router, so the slug is read from `usePathname` (Back and Forward included) and the iframe swaps
   without a route remount (`use-workspace-history.ts`). Every splitter, panels and the preview's
-  width alike, is one `useSplitter` (`use-splitter.ts`: pointer capture, keys, ARIA). Every panel starts collapsed; sizes and open state live in
+  width alike, is one `useSplitter` (`use-splitter.ts`, its math in `splitter.ts`: pointer capture, keys, ARIA). Every panel starts collapsed; sizes and open state live in
   `localStorage` (`panel-layout.ts`, a `useSyncExternalStore` store); an inline script applies
   them to CSS vars before first paint, so the server HTML stays default and hydration never
   mismatches. Drag a panel past half its minimum to collapse it. Open/close animates the grid
