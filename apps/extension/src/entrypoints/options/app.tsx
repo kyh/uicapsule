@@ -26,13 +26,33 @@ export const App = () => {
   const [preferences, setPreferences] = useState({ html: true, video: true });
 
   useEffect(() => {
-    const load = async () => {
-      setServiceUrl(await serviceUrlItem.getValue());
+    const checkAllSites = async () => {
       setAllSites(await browser.permissions.contains(ALL_SITES));
-      setPreferences(await preferencesItem.getValue());
     };
 
+    const load = async () => {
+      setServiceUrl(await serviceUrlItem.getValue());
+      setPreferences(await preferencesItem.getValue());
+      await checkAllSites();
+    };
+
+    const onPermissions = () => {
+      void checkAllSites();
+    };
+
+    const unwatchServiceUrl = serviceUrlItem.watch(setServiceUrl);
+    const unwatchPreferences = preferencesItem.watch(setPreferences);
+
+    browser.permissions.onAdded.addListener(onPermissions);
+    browser.permissions.onRemoved.addListener(onPermissions);
     void load();
+
+    return () => {
+      unwatchServiceUrl();
+      unwatchPreferences();
+      browser.permissions.onAdded.removeListener(onPermissions);
+      browser.permissions.onRemoved.removeListener(onPermissions);
+    };
   }, []);
 
   const save = async () => {
