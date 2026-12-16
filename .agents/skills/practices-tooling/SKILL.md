@@ -34,6 +34,7 @@ How this repo does it, and the public guide each choice follows. Each row is a c
 | Practice | Where | Upstream |
 | --- | --- | --- |
 | Every workspace tsconfig states `types`: `["node"]` where the program runs on Node, `[]` where it must not assume it. `@types/node` tracks the pinned Node major. | each `tsconfig.json`, `pnpm-workspace.yaml` | [TSConfig: types](https://www.typescriptlang.org/tsconfig/types.html) |
+| Every workspace tsconfig sets `incremental: false` over `@kyh/tsconfig`'s `incremental` + `tsBuildInfoFile`: TypeScript 7.0's incremental check keeps an unchanged file's old errors when a global declaration changes (`next typegen` rewriting `.next/types/routes.d.ts`, an `@types` bump), so a route added after a failing run still fails. Turbo caches the `typecheck` task's result instead; it has no outputs. Revisit when typescript-go rechecks on global changes. | each `tsconfig.json`, `turbo.json` | [TSConfig: incremental](https://www.typescriptlang.org/tsconfig/incremental.html), [Turborepo: caching](https://turborepo.dev/docs/crafting-your-repository/caching) |
 | The editor runs the TypeScript 7 native language server. | `.vscode/settings.json`, `.vscode/extensions.json` | [typescript-go](https://github.com/microsoft/typescript-go) |
 
 ## Node as the TypeScript runner

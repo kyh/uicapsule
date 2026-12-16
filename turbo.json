@@ -46,8 +46,7 @@
       "dependsOn": ["^topo"]
     },
     "typecheck": {
-      "dependsOn": ["^topo", "generate"],
-      "outputs": [".cache/tsbuildinfo.json"]
+      "dependsOn": ["^topo", "generate"]
     },
     "test": {
       "dependsOn": ["^topo"],
