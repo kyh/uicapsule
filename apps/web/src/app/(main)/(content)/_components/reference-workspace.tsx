@@ -4,35 +4,22 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ExternalLinkIcon, PanelLeftIcon } from "lucide-react";
+import { ExternalLinkIcon } from "lucide-react";
 import type { Reference, ReferenceFile } from "@repo/contract/reference/reference-contract";
 import { isSettling } from "@repo/contract/reference/reference-schema";
 import { Button } from "@repo/ui/components/button";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerHeader,
-  DrawerTitle,
-} from "@repo/ui/components/drawer";
 import { Tabs, TabsIndicator, TabsList, TabsTrigger } from "@repo/ui/components/tabs";
-import { useMediaQuery } from "@repo/ui/hooks/use-media-query";
 import { useQuery } from "@tanstack/react-query";
-import { cn } from "cn";
 
 import { WireframeLoader } from "#/components/wireframe-loader.tsx";
 import { authClient } from "#/lib/auth-client.ts";
 import { orpc } from "#/orpc/react.tsx";
-import { PanelHandle } from "./panel-handle.tsx";
-import { panelLayoutScript, usePanelLayout } from "./panel-layout.ts";
+import { usePanelLayout } from "./panel-layout.ts";
 import { ReferenceInfo } from "./reference-info.tsx";
 import { ToolbarButton } from "./toolbar-button.tsx";
+import { WorkspaceShell } from "./workspace-shell.tsx";
 
 const WORKSPACE_ID = "reference-workspace";
-
-const DESKTOP_QUERY = "(min-width: 768px)";
-
-const PANEL_EASE = "ease-[cubic-bezier(0.23,1,0.32,1)]";
 
 const OPEN_ORIGINAL = "Open where it was saved";
 
@@ -116,96 +103,32 @@ const Stage = ({ reference }: { reference: Reference }) => {
 };
 
 const ReferenceView = ({ handle, reference }: { handle: string; reference: Reference }) => {
-  const { layout, ref, setPanel, togglePanel } = usePanelLayout();
-  const isDesktop = useMediaQuery(DESKTOP_QUERY);
-  const [dragging, setDragging] = useState(false);
-  const [mobileInfoOpen, setMobileInfoOpen] = useState(false);
-  const infoOpen = isDesktop ? layout.info.open : mobileInfoOpen;
+  const panels = usePanelLayout();
   const original = reference.source?.url ?? reference.links[0];
-  const info = <ReferenceInfo handle={handle} reference={reference} />;
 
   return (
-    <>
-      <div
-        ref={ref}
-        id={WORKSPACE_ID}
-        suppressHydrationWarning
-        data-dragging={dragging || undefined}
-        className={cn(
-          "flex h-[calc(100dvh-(--spacing(16)))] flex-col border-t [--info-size:340px] [--info-w:340px] md:grid md:grid-cols-[var(--info-w)_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)] md:overflow-hidden",
-          "md:transition-[grid-template-columns] md:duration-300 motion-reduce:transition-none",
-          PANEL_EASE,
-          "data-dragging:select-none data-dragging:transition-none data-dragging:[&_*]:transition-none!",
-        )}
-      >
-        <aside aria-label="Reference details" className="relative hidden min-w-0 md:block">
-          <div inert={!layout.info.open} className="flex h-full justify-end overflow-hidden">
-            <div className="h-full w-(--info-size) shrink-0 overflow-y-auto border-r">{info}</div>
-          </div>
-          <PanelHandle
-            panel="info"
-            state={layout.info}
-            onChange={setPanel}
-            onDraggingChange={setDragging}
-            className="-right-1"
-          />
-        </aside>
-
-        <div className="flex min-w-0 flex-col max-md:contents md:min-h-0">
-          <div className="flex shrink-0 items-center gap-1 p-4">
-            <ToolbarButton
-              label={infoOpen ? "Hide details" : "Show details"}
-              pressed={infoOpen}
-              onClick={() => {
-                if (isDesktop) {
-                  togglePanel("info");
-                } else {
-                  setMobileInfoOpen((open) => !open);
-                }
-              }}
-            >
-              <PanelLeftIcon />
-            </ToolbarButton>
-            {original === undefined ? null : (
-              <ToolbarButton
-                label={OPEN_ORIGINAL}
-                className="ml-auto"
-                nativeButton={false}
-                render={
-                  <a href={original} target="_blank" rel="noreferrer" aria-label={OPEN_ORIGINAL} />
-                }
-              >
-                <ExternalLinkIcon />
-              </ToolbarButton>
-            )}
-          </div>
-          <div className="min-h-0 flex-1">
-            <Stage reference={reference} />
-          </div>
-        </div>
-      </div>
-      <Drawer
-        open={!isDesktop && mobileInfoOpen}
-        onOpenChange={(next) => {
-          if (!next) {
-            setMobileInfoOpen(false);
-          }
-        }}
-      >
-        <DrawerContent className="bg-background">
-          <DrawerHeader className="sr-only">
-            <DrawerTitle>Reference details</DrawerTitle>
-            <DrawerDescription>{reference.name}</DrawerDescription>
-          </DrawerHeader>
-          <div className="min-h-0 overflow-y-auto">{info}</div>
-        </DrawerContent>
-      </Drawer>
-      <div
-        hidden
-        // oxlint-disable-next-line react/no-danger -- inline script must run during HTML parsing so stored panel sizes apply before first paint
-        dangerouslySetInnerHTML={{ __html: `<script>${panelLayoutScript(WORKSPACE_ID)}</script>` }}
-      />
-    </>
+    <WorkspaceShell
+      id={WORKSPACE_ID}
+      panels={panels}
+      infoLabel="Reference details"
+      infoDescription={reference.name}
+      info={<ReferenceInfo handle={handle} reference={reference} />}
+      toolbarEnd={
+        original === undefined ? null : (
+          <ToolbarButton
+            label={OPEN_ORIGINAL}
+            nativeButton={false}
+            render={
+              <a href={original} target="_blank" rel="noreferrer" aria-label={OPEN_ORIGINAL} />
+            }
+          >
+            <ExternalLinkIcon />
+          </ToolbarButton>
+        )
+      }
+    >
+      <Stage reference={reference} />
+    </WorkspaceShell>
   );
 };
 

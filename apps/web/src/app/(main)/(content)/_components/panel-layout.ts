@@ -35,7 +35,7 @@ export type PanelState = z.infer<typeof panelStateSchema>;
 
 type PanelLayout = z.infer<typeof layoutSchema>;
 
-export const clampPanel = (id: PanelId, size: number) =>
+const clampPanel = (id: PanelId, size: number) =>
   Math.round(Math.min(PANEL_BOUNDS[id].max, Math.max(PANEL_BOUNDS[id].min, size)));
 
 const DEFAULT_LAYOUT: PanelLayout = {

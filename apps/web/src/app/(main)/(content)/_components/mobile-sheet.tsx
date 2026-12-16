@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import {
   Drawer,
   DrawerContent,
@@ -8,16 +9,16 @@ import {
   DrawerTitle,
 } from "@repo/ui/components/drawer";
 
-import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
-import { InfoPanel } from "./info-panel.tsx";
-
 interface MobileSheetProps {
   open: boolean;
-  active: ContentComponentSummary;
+  title: string;
+  description: string;
   onClose: () => void;
+  children: ReactNode;
 }
 
-export const MobileSheet = ({ open, active, onClose }: MobileSheetProps) => (
+/** The workspace's details panel on a phone: a drawer from the bottom. */
+export const MobileSheet = ({ open, title, description, onClose, children }: MobileSheetProps) => (
   <Drawer
     open={open}
     onOpenChange={(next) => {
@@ -28,12 +29,10 @@ export const MobileSheet = ({ open, active, onClose }: MobileSheetProps) => (
   >
     <DrawerContent className="bg-background">
       <DrawerHeader className="sr-only">
-        <DrawerTitle>Component details</DrawerTitle>
-        <DrawerDescription>{active.name}</DrawerDescription>
+        <DrawerTitle>{title}</DrawerTitle>
+        <DrawerDescription>{description}</DrawerDescription>
       </DrawerHeader>
-      <div className="min-h-0 overflow-y-auto">
-        <InfoPanel component={active} />
-      </div>
+      <div className="min-h-0 overflow-y-auto">{children}</div>
     </DrawerContent>
   </Drawer>
 );
