@@ -11,6 +11,10 @@ export const metadata: Metadata = {
 
 const messages = new Map([
   ["access_denied", "Access was denied, so the app wasn't connected."],
+  [
+    "email_not_verified",
+    "Your Claude account's email isn't verified yet. Verify it with Claude, or sign in with an email code instead.",
+  ],
   ["invalid_client", "The app that sent you here isn't registered, or its registration expired."],
   ["invalid_redirect", "The app asked to send you back to an address it didn't register."],
   ["invalid_request", "The app's sign-in request was missing something or out of date."],
