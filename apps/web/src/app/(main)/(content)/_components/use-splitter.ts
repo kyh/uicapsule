@@ -20,7 +20,7 @@ export interface SplitterGeometry extends SplitterBounds {
   readonly keys: { readonly grow: string; readonly shrink: string; readonly step: number };
 }
 
-export const clampSize = ({ min, max }: SplitterBounds, size: number) =>
+const clampSize = ({ min, max }: SplitterBounds, size: number) =>
   Math.round(Math.min(max, Math.max(min, size)));
 
 /**
