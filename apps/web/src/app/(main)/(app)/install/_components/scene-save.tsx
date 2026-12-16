@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { noop } from "#/lib/noop.ts";
+import { noop } from "@tanstack/react-query";
 import { ArrowUp, Check, X } from "lucide-react";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react";
 import { arrowHead } from "@repo/inspector/annotations";
