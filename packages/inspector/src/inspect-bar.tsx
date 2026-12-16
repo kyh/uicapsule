@@ -1,5 +1,7 @@
-import { useCallback, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+
+import { toolbarTarget } from "./toolbar-focus.ts";
 
 const Tip = ({ label, shortcut }: { label: string; shortcut?: string }) => (
   <span className="uic-tip" role="tooltip">
@@ -8,12 +10,69 @@ const Tip = ({ label, shortcut }: { label: string; shortcut?: string }) => (
   </span>
 );
 
-/** The floating bar at the bottom of the page. Hosts compose it from groups, tools and actions. */
-export const InspectBar = ({ children, label }: { children: ReactNode; label: string }) => (
-  <div aria-label={label} className="uic-bar uic-chrome" role="toolbar">
-    {children}
-  </div>
-);
+const toolsIn = (bar: HTMLElement) =>
+  [...bar.querySelectorAll("button")].filter(
+    (button) => !button.disabled && button.closest("[inert]") === null,
+  );
+
+const syncTabStop = (bar: HTMLElement, last: Element | null) => {
+  const tools = toolsIn(bar);
+
+  const stop =
+    tools.find((tool) => tool === last) ??
+    tools.find((tool) => tool.getAttribute("aria-pressed") === "true") ??
+    tools[0];
+
+  for (const tool of tools) {
+    tool.tabIndex = tool === stop ? 0 : -1;
+  }
+};
+
+/**
+ * The floating bar at the bottom of the page. Hosts compose it from groups, tools and actions.
+ * It is one Tab stop: arrows, Home and End move between its tools, and Tab comes back to the
+ * last one focused (or the active tool), as the WAI-ARIA toolbar pattern describes.
+ */
+export const InspectBar = ({ children, label }: { children: ReactNode; label: string }) => {
+  const bar = useRef<HTMLDivElement>(null);
+  const last = useRef<Element | null>(null);
+
+  useLayoutEffect(() => {
+    if (bar.current) {
+      syncTabStop(bar.current, last.current);
+    }
+  });
+
+  return (
+    // oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- a toolbar's focus lives on its tools (roving tabindex), never the container
+    <div
+      ref={bar}
+      aria-label={label}
+      aria-orientation="horizontal"
+      className="uic-bar uic-chrome"
+      role="toolbar"
+      onFocus={(event) => {
+        last.current = event.target;
+        syncTabStop(event.currentTarget, event.target);
+      }}
+      onKeyDown={(event) => {
+        const tools = toolsIn(event.currentTarget);
+        const from = event.target instanceof HTMLButtonElement ? tools.indexOf(event.target) : -1;
+
+        const target = toolbarTarget(event.key, from, tools.length);
+
+        if (target === null || event.altKey || event.ctrlKey || event.metaKey) {
+          return;
+        }
+
+        event.preventDefault();
+        tools[target]?.focus();
+      }}
+    >
+      {children}
+    </div>
+  );
+};
 
 /** A run of tools that belong together, like the capture tools or the annotate tools. */
 export const ToolGroup = ({ children, label }: { children: ReactNode; label: string }) => (

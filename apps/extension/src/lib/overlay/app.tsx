@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ArrowUp } from "lucide-react";
 import { AnnotationLayer, marksBox } from "@repo/inspector/annotation-layer";
@@ -14,9 +14,11 @@ import { useCaptureBar } from "@repo/inspector/use-capture-bar";
 
 import { decodeFile } from "../encoding.ts";
 import { capturePage } from "../page.ts";
-import type { Encoded, OverlayStart, Session } from "../messages.ts";
+import type { OverlayStart } from "../messages.ts";
+import { initialOverlay, reduceOverlay } from "./overlay-state.ts";
+import type { Run } from "./overlay-state.ts";
 import { SaveDialog } from "./save-dialog.tsx";
-import type { FieldErrors, Fields, VideoChip } from "./save-dialog.tsx";
+import type { Fields } from "./save-dialog.tsx";
 import {
   attachVideo,
   captureRect,
@@ -29,26 +31,6 @@ import {
 import type { Picked } from "./save-flow.ts";
 import { Toast } from "./toast.tsx";
 import type { ToastData } from "./toast.tsx";
-
-interface Filing {
-  busy: string | null;
-  errors: FieldErrors;
-  initial: Fields;
-  picked: Picked;
-  problem: string | null;
-  links: string[];
-  session: Session | null;
-  shot: Encoded;
-  url: string;
-  video: Encoded | null;
-  videoChip: VideoChip;
-}
-
-type Phase =
-  | { kind: "capturing"; page: boolean }
-  | { kind: "done" }
-  | { kind: "editing" }
-  | ({ kind: "dialog" } & Filing);
 
 const nextFrame = async () => {
   const frame = Promise.withResolvers<null>();
@@ -130,12 +112,12 @@ const shootPage = async () => {
  * the selection with its annotations, then a toast. Closing before saving keeps nothing.
  */
 export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: OverlayStart }) => {
-  const [phase, setPhase] = useState<Phase>({ kind: "editing" });
+  const [phase, dispatch] = useReducer(reduceOverlay, initialOverlay);
   const [toast, setToast] = useState<ToastData | null>(null);
-  const generation = useRef(0);
   const marks = useRef<HTMLDivElement>(null);
   const editing = phase.kind === "editing";
   const annotations = useAnnotations(editing);
+  const shotUrl = phase.kind === "dialog" ? phase.url : null;
 
   const capture = useCaptureBar({
     annotations,
@@ -148,8 +130,17 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
     },
   });
 
-  const updateFiling = (patch: Partial<Filing>) => {
-    setPhase((current) => (current.kind === "dialog" ? { ...current, ...patch } : current));
+  useEffect(
+    () => () => {
+      if (shotUrl !== null) {
+        URL.revokeObjectURL(shotUrl);
+      }
+    },
+    [shotUrl],
+  );
+
+  const refreshSession = async (run: Run) => {
+    dispatch({ run, session: await checkSession(), type: "session" });
   };
 
   const request = async (selection: Selection | null) => {
@@ -170,10 +161,9 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
       return;
     }
 
-    generation.current += 1;
-    const run = generation.current;
+    const run = Symbol("capture");
     flushSync(() => {
-      setPhase({ kind: "capturing", page: target.kind === "page" });
+      dispatch({ page: target.kind === "page", run, type: "capture" });
     });
     await nextFrame();
     await nextFrame();
@@ -181,7 +171,7 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
     const result = target.kind === "page" ? await shootPage() : await shootRect(rect);
 
     if (!result.ok) {
-      setPhase({ kind: "editing" });
+      dispatch({ run, type: "capture-failed" });
       setToast({ text: result.reason, title: "Couldn't capture this", tone: "error" });
 
       return;
@@ -189,50 +179,27 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
 
     const picked = pickedFrom(target, result.rect);
 
-    setPhase({
-      busy: null,
-      errors: {},
+    dispatch({
       initial: initialFields(picked),
-      kind: "dialog",
       picked,
-      problem: null,
-      links: [],
-      session: null,
+      run,
       shot: result.file,
+      type: "captured",
       url: URL.createObjectURL(decodeFile(result.file)),
-      video: null,
-      videoChip: null,
     });
 
     void refreshSession(run);
 
-    const video = await attachVideo(picked.element, (videoChip) => {
-      if (run === generation.current) {
-        updateFiling({
-          busy: videoChip?.state === "working" ? "Attaching video…" : null,
-          videoChip,
-        });
-      }
+    const video = await attachVideo(picked.element, (chip) => {
+      dispatch({ chip, run, type: "video-progress" });
     });
 
-    if (run === generation.current) {
-      updateFiling({ busy: null, links: video.links, video: video.video });
-    }
+    dispatch({ links: video.links, run, type: "video-done", video: video.video });
   };
-
-  const refreshSession = async (run: number) => {
-    const session = await checkSession();
-
-    if (run === generation.current) {
-      updateFiling({ session });
-    }
-  };
-
-  const signedOut = phase.kind === "dialog" && phase.session?.state !== "signed-in";
 
   const recheckSession = useEffectEvent(() => {
-    if (signedOut) {
-      void refreshSession(generation.current);
+    if (phase.kind === "dialog" && phase.session?.state !== "signed-in") {
+      void refreshSession(phase.run);
     }
   });
 
@@ -248,24 +215,13 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
     };
   }, []);
 
-  const backToPage = () => {
-    generation.current += 1;
-    setPhase((current) => {
-      if (current.kind === "dialog") {
-        URL.revokeObjectURL(current.url);
-      }
-
-      return { kind: "editing" };
-    });
-  };
-
   const submit = async (fields: Fields) => {
     if (phase.kind !== "dialog" || phase.busy !== null) {
       return;
     }
 
-    const run = generation.current;
-    updateFiling({ busy: "Saving…", problem: null });
+    const { run } = phase;
+    dispatch({ run, type: "saving" });
 
     const { draft, errors, ok } = await draftFor(
       fields,
@@ -275,19 +231,15 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
     );
 
     if (!ok) {
-      updateFiling({ busy: null, errors });
+      dispatch({ errors, run, type: "invalid" });
 
       return;
     }
 
     const saved = await saveDraft(draft, phase.video ? [phase.shot, phase.video] : [phase.shot]);
 
-    if (run !== generation.current) {
-      return;
-    }
-
     if (!saved.ok) {
-      updateFiling({ busy: null, errors: {}, problem: saved.reason });
+      dispatch({ problem: saved.reason, run, type: "save-failed" });
 
       if (saved.signedOut) {
         void refreshSession(run);
@@ -296,8 +248,7 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
       return;
     }
 
-    URL.revokeObjectURL(phase.url);
-    setPhase({ kind: "done" });
+    dispatch({ run, type: "saved" });
     setToast(
       saved.savedTo === "account"
         ? {
@@ -360,7 +311,9 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
           }}
           video={phase.videoChip}
           where={`${phase.picked.label} on ${location.host}`}
-          onCancel={backToPage}
+          onCancel={() => {
+            dispatch({ type: "cancel" });
+          }}
           onSubmit={(fields) => {
             void submit(fields);
           }}

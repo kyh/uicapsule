@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { Check, X } from "lucide-react";
 
 const TOAST_MS = 6000;
@@ -24,6 +24,7 @@ const DELAYS = {
 export const Toast = ({ onGone, toast }: { onGone: () => void; toast: ToastData }) => {
   const [stage, setStage] = useState<Stage>("shown");
   const delay = DELAYS[stage];
+  const gone = useEffectEvent(onGone);
 
   useEffect(() => {
     const timer =
@@ -31,7 +32,7 @@ export const Toast = ({ onGone, toast }: { onGone: () => void; toast: ToastData 
         ? undefined
         : setTimeout(() => {
             if (stage === "leaving") {
-              onGone();
+              gone();
             } else {
               setStage("leaving");
             }
@@ -40,7 +41,7 @@ export const Toast = ({ onGone, toast }: { onGone: () => void; toast: ToastData 
     return () => {
       clearTimeout(timer);
     };
-  }, [delay, onGone, stage]);
+  }, [delay, stage]);
 
   return (
     <output

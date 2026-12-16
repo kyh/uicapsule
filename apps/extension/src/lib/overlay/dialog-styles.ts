@@ -10,9 +10,9 @@ export const DIALOG_CSS = `
 .uic-inspector .btn[data-primary]:hover { background: var(--uic-accent-hover); }
 .uic-inspector .btn:disabled { opacity: 0.55; pointer-events: none; }
 
-.uic-inspector .backdrop { position: absolute; inset: 0; background: var(--uic-scrim); pointer-events: auto; animation: uic-fade 200ms ease-out both; }
+.uic-inspector .dialog::backdrop { background: var(--uic-scrim); animation: uic-fade 200ms ease-out both; }
 @keyframes uic-fade { from { opacity: 0; } }
-.uic-inspector .dialog { position: absolute; margin: 0; border: 0; inset: auto; top: 50%; left: 50%; translate: -50% -50%; display: flex; flex-direction: column; gap: 12px; width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; padding: 16px; border-radius: 16px; background: var(--uic-bg); color: var(--uic-fg); box-shadow: var(--uic-shadow); pointer-events: auto; animation: uic-dialog-in 250ms var(--uic-ease) both; }
+.uic-inspector .dialog { position: fixed; margin: 0; border: 0; inset: auto; top: 50%; left: 50%; translate: -50% -50%; display: flex; flex-direction: column; gap: 12px; width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; padding: 16px; border-radius: 16px; background: var(--uic-bg); color: var(--uic-fg); box-shadow: var(--uic-shadow); pointer-events: auto; animation: uic-dialog-in 250ms var(--uic-ease) both; }
 @keyframes uic-dialog-in { from { opacity: 0; scale: 0.96; filter: blur(2px); } }
 .uic-inspector .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .uic-inspector .dialog-title { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
