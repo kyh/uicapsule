@@ -124,6 +124,11 @@ export const REFERENCE_ID_PREFIX = "ref_";
 /** A reference's public id, as its URL `/ui/<id>`, `search_ui` and `get_ui_details` name it: `ref_` and its id. */
 export const referenceSlug = (id: string) => `${REFERENCE_ID_PREFIX}${id}`;
 
+/** A reference's id as it is stored: 16 lowercase hex characters, no `ref_` prefix. */
+export const bareReferenceIdSchema = z
+  .string()
+  .regex(/^[a-f0-9]{16}$/u, { message: "16 lowercase hex characters" });
+
 /**
  * A reference's id: 16 random hex characters the server hands out when a save starts. Taken with or
  * without its `ref_` prefix, and always stored and returned without it.
