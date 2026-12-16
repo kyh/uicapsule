@@ -31,8 +31,15 @@ const REFERENCE_MOVES = {
 export const canMoveReference = (from: ReferenceStatus, to: ReferenceStatus) =>
   REFERENCE_MOVES[from].some((next) => next === to);
 
+/** The statuses a reference is still on its way to `ready` in. */
+export const SETTLING_STATUSES = [
+  "saved",
+  "enriching",
+] as const satisfies readonly ReferenceStatus[];
+
 /** Whether a reference is still on its way to `ready`: saved, or enriching. */
-export const isSettling = (status: ReferenceStatus) => status === "saved" || status === "enriching";
+export const isSettling = (status: ReferenceStatus) =>
+  SETTLING_STATUSES.some((settling) => settling === status);
 
 /** Most references one account keeps. */
 export const REFERENCE_MAX_COUNT = 500;

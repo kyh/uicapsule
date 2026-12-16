@@ -6,17 +6,12 @@ import type {
 } from "@repo/contract/reference/reference-contract";
 import { capturedPostSchema } from "@repo/contract/reference/captured-post";
 import { elementSpecSchema } from "@repo/contract/reference/element-spec";
-import {
-  isSettling,
-  referenceContentType,
-  referenceFileKey,
-} from "@repo/contract/reference/reference-schema";
+import { referenceContentType, referenceFileKey } from "@repo/contract/reference/reference-schema";
 
 import { assetsUrl } from "../storage/blob.ts";
-import { QUEUED_NEVER_STARTS_AFTER_MS } from "./reference-store.ts";
 import type { BuildRecord, ReferenceRecord } from "./reference-store.ts";
 
-const buildView = ({ build, component }: BuildRecord, now: number) => {
+const buildView = ({ build, component }: BuildRecord) => {
   const { builder, createdAt, id, target } = build;
   const base = { builder, createdAt, id, target };
 
@@ -42,39 +37,23 @@ const buildView = ({ build, component }: BuildRecord, now: number) => {
     return { ...base, sessionId: build.sessionId, status: "building" } satisfies ReferenceBuild;
   }
 
-  if (now - createdAt.getTime() < QUEUED_NEVER_STARTS_AFTER_MS) {
-    return { ...base, status: "queued" } satisfies ReferenceBuild;
-  }
-
-  return {
-    ...base,
-    error: "The agent did not start. Try again.",
-    sessionId: null,
-    status: "failed",
-  } satisfies ReferenceBuild;
+  return { ...base, status: "queued" } satisfies ReferenceBuild;
 };
 
-const SETTLING_STALE_MS = 10 * 60 * 1000;
-
-const statusOf = ({ createdAt, status }: ReferenceRecord["reference"], now: number) =>
-  isSettling(status) && now - createdAt.getTime() > SETTLING_STALE_MS ? "failed" : status;
-
 /**
- * A reference as its owner and their agent read it, with every build it has had, newest first. One
- * still settling after ten minutes has failed, and a build still queued five minutes on never
- * started, and reads as failed.
+ * A reference as its owner and their agent read it, with every build it has had, newest first, as
+ * the database holds them: stranded rows are failed there (`failStranded`), not here.
  */
 export const referenceView = (record: ReferenceRecord) => {
   const { reference } = record;
   const base = assetsUrl();
-  const now = Date.now();
 
   const spec = elementSpecSchema.safeParse(reference.spec);
   const post = capturedPostSchema.safeParse(reference.post);
 
   return {
     author: reference.author ?? null,
-    builds: record.builds.map((build) => buildView(build, now)),
+    builds: record.builds.map(buildView),
     createdAt: reference.createdAt,
     description: reference.description,
     files: reference.files.map((name) => ({
@@ -95,7 +74,7 @@ export const referenceView = (record: ReferenceRecord) => {
             spec: spec.success ? spec.data : null,
             url: reference.pageUrl,
           },
-    status: statusOf(reference, now),
+    status: reference.status,
     tags: reference.tags,
   } satisfies Reference;
 };

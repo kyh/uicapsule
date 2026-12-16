@@ -190,7 +190,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   quota; `user_id` owns it). `status` is a one-way state machine, `queued` → `building` → `ready` |
   `failed` (`@repo/contract/reference/build-status`; `moveBuild` refuses any other move), builder
   `agent` | `owner`, target `account` | `repository`, `pull_request_url`. A reference reads as
-  saved / building / built / failed from all of its builds (`referenceBuildState`). Logic lives once in `@repo/service/reference/reference-service`; the oRPC router and the MCP
+  saved / building / built / failed from all of its builds (`referenceBuildState`). Logic lives once in `@repo/service/reference/reference-service` (an account's saves, reads and builds; beside it `reference-enrich.ts` the background step, `reference-import.ts` reading a link, `reference-visitor.ts` the issue path); the oRPC router and the MCP
   write tools (`save_ui` / `build_ui`, and `update_ui` / `delete_ui`, which take any of the account's own ids, with uploads
   through the shared `get_ui_upload_urls`) are thin wrappers; reading one is the shared `search_ui` / `get_ui_details` (below).
   **A reference is a component not built yet**, so it opens in the same workspace as `/ui/<slug>`:
@@ -209,7 +209,12 @@ Content is filesystem-driven; the web app never depends on content packages by n
   (`@vercel/functions`) starts the rest after the response, then `ready`, or `failed` when that step
   broke (a save with nothing to fill starts `ready`). `moveReference` only moves a row still in the
   state it expects, so no step is skipped or repeated. The feed and detail page show a grey dot and
-  poll while it settles; one still settling after ten minutes reads as `failed`. Builds are tracked
+  poll while it settles. Nothing else moves a row whose step died, so `failStranded`
+  (`reference-store.ts`) fails stranded rows in the database before an account's references, one
+  reference or its quota are read: one conditional update per table, by the bounds in
+  `@repo/contract/reference/stale-after` (a reference settling 10 minutes from its save, a build
+  `queued` 5 minutes or `building` 24 hours, the Vercel Sandbox's longest session, from when it
+  entered that state). The view renders the row as stored. Builds are tracked
   apart (`reference_build`). What the extension read off
   the page comes as `source.post` (`@repo/contract/reference/captured-post`: a site's post, or the
   page's `og:`/`twitter:`/`article:` tags; the extension's `lib/sources/`, X first) and is stored as
@@ -218,7 +223,10 @@ Content is filesystem-driven; the web app never depends on content packages by n
   `reference/sources/`: `read-link.ts` picks the first `LinkSource` (`source.ts`: `matches(url)` and
   `read(url)`, giving text, title, author and media URLs, downloading nothing) that claims it, else
   `page-source.ts`, and falls back to the page when a site's own reader fails. `page` reads any page
-  through `link-preview.ts` (every hop resolved and refused unless public, 1MB page cap, OpenGraph
+  through `link-preview.ts` (every hop resolved and refused unless public, and connected through `pinned-send.ts`, whose undici
+  dispatcher resolves again at connect and hands the socket only public addresses, so DNS
+  rebinding can't slip past the check; IPv6 carrying a private IPv4 (mapped, 6to4, Teredo) is
+  refused; 1MB page cap, OpenGraph
   and X's `Name (@handle) on X` title): its `og:video` with `og:image` as the still, else the image,
   never an avatar. `x-source.ts` reads X posts, whose page tags carry one poster frame: X's public
   embed endpoint (`cdn.syndication.twimg.com/tweet-result`, react-tweet's source, free, no key),
@@ -226,8 +234,9 @@ Content is filesystem-driven; the web app never depends on content packages by n
   passed over. A new site is one more `LinkSource` listed in `read-link.ts` (Pinterest is on hold,
   Kai). `mediaFiles` then stores every item (four at most; X brings a quoted post's when it has none)
   as `media-<n>.<ext>` with `media-1-poster.<ext>` first when all are videos. An account's import
-  has no size cap: a video streams from the source into Blob (`putFile` multipart) and is never held
-  whole, while images (read whole) share one 64 MiB budget per import, read one after another; when a
+  streams a video from the source into Blob (`putFile` multipart), never held whole, up to 100 MiB
+  (a rendition declaring more is passed over; one running past it errors its stream, so the
+  multipart upload never completes and nothing is kept), while images (read whole) share one 64 MiB budget per import, read one after another; when a
   site's own media all fail, the captured media and then the page's stand in. `storeFiles` keeps
   whichever files were written when one fails. The background step's write compares each field with
   what the save put there inside the update itself (`reference-fill.ts`, SQL `CASE`), and skips any
@@ -297,11 +306,15 @@ Content is filesystem-driven; the web app never depends on content packages by n
 in `text`. Signed in, it calls `reference.saveLink`, a protected find-or-create: one reference per
 account and page, keyed by `linkKey` (`@repo/contract/reference/link-key`: https, no `www.`/`mobile.`,
 twitter.com as x.com, no trailing slash, fragment or tracking) under the `(user_id, link_key)` unique
-index, so two shares at once get the same id; a new one is saved at once like any link-only
+index, so two shares at once get the same id. Every account save with only a link (no files, no
+picked element), from the extension, `/request` or `save_ui` too, takes the same key, so a page
+saved there and shared later is one reference; a new one is saved at once like any link-only
 reference, the same background step bringing its media and filling its name, and the page opens on
 `/ui/ref_<id>`. Being protected, a lapsed session fails with Sign in rather than
 falling through to a public issue. It saves without a tap only when the browser opened the page
-(`Sec-Fetch-Site: none`, a share sheet or a Shortcut) or the site linked to it. Signed out, nothing is
+(`Sec-Fetch-Site: none`, a share sheet or a Shortcut) or the site linked to it. A link tapped in a
+native app (Mail, Slack) also arrives as `none`, so an automatic save of a page not already kept
+lands with a toast offering Undo for 10 seconds, which deletes it through `reference.remove`. Signed out, nothing is
 sent until a tap: Sign in (to `/auth/login?next=`, `lib/next-path.ts`, same-site only, which returns
 to the share) or File public request, which goes through `saveReference` to a `request` issue and
 shows the receipt. Saving drops the query from the address, so a reload can't save twice. With

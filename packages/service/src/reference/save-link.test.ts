@@ -4,9 +4,25 @@ import { user } from "@repo/db/drizzle-schema-auth";
 import { getDb } from "@repo/db/drizzle-client";
 
 import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
-import { listReferences, saveLink } from "./reference-service.ts";
+import { STALE_AFTER_MS } from "@repo/contract/reference/stale-after";
+import { reference } from "@repo/db/drizzle-schema-reference";
+import { createReferenceSchema, newReferenceId } from "@repo/contract/reference/reference-schema";
+import { eq } from "drizzle-orm";
+
+import { createReference, getReference, listReferences, saveLink } from "./reference-service.ts";
+import { insertReference } from "./reference-store.ts";
 
 const owner = { id: "user-share" };
+
+const pick = (selector: string) =>
+  createReferenceSchema.parse({
+    description: "",
+    files: [],
+    id: newReferenceId(),
+    links: ["https://example.invalid/dock"],
+    name: "Dock",
+    source: { selector, url: "https://example.invalid/dock" },
+  });
 
 const withOwner = async () => {
   await getDb().insert(user).values({ email: "share@example.com", id: owner.id, name: "Share" });
@@ -57,5 +73,96 @@ describe("saveLink", () => {
 
     assert.equal(saved.reference.name, "Saved from example.invalid");
     assert.deepEqual(saved.reference.links, ["https://example.invalid/a"]);
+  });
+
+  test("a link saved without files is the reference a later share of the page finds", async () => {
+    await withOwner();
+
+    const saved = await createReference(
+      owner,
+      createReferenceSchema.parse({
+        description: "",
+        files: [],
+        id: newReferenceId(),
+        links: ["https://www.example.invalid/dock/?utm_source=feed"],
+        name: "Dock",
+      }),
+    );
+
+    assert.equal(saved.savedTo, "account");
+
+    const shared = await saveLink(owner, { description: "", url: "https://example.invalid/dock" });
+
+    assert.equal(shared.existing, true);
+    assert.equal(saved.savedTo === "account" ? saved.reference.id : "", shared.reference.id);
+
+    const again = await createReference(
+      owner,
+      createReferenceSchema.parse({
+        description: "",
+        files: [],
+        id: newReferenceId(),
+        links: ["https://example.invalid/dock"],
+        name: "",
+      }),
+    );
+
+    assert.equal(again.savedTo === "account" ? again.reference.id : "", shared.reference.id);
+    const kept = await listReferences(owner);
+
+    assert.equal(kept.length, 1);
+  });
+
+  test("two picked elements of one page stay two references", async () => {
+    await withOwner();
+
+    await createReference(owner, pick("#a"));
+    await createReference(owner, pick("#b"));
+
+    const kept = await listReferences(owner);
+
+    assert.equal(kept.length, 2);
+  });
+
+  test("saving one id twice is a conflict, not a silent no-op", async () => {
+    await withOwner();
+
+    const input = createReferenceSchema.parse({
+      description: "",
+      files: [],
+      id: newReferenceId(),
+      links: ["https://example.invalid/a"],
+      name: "A",
+    });
+
+    await createReference(owner, input);
+    await assert.rejects(
+      createReference(owner, { ...input, links: ["https://example.invalid/b"] }),
+      /already saved/u,
+    );
+  });
+
+  test("a save still settling ten minutes after it was saved is failed in the database", async () => {
+    await withOwner();
+
+    const id = newReferenceId();
+    const longAgo = new Date(Date.now() - STALE_AFTER_MS.settling - 60_000);
+
+    await insertReference({
+      createdAt: longAgo,
+      description: "",
+      files: [],
+      id,
+      links: ["https://example.invalid/stuck"],
+      name: "Stuck",
+      status: "enriching",
+      userId: owner.id,
+    });
+
+    const read = await getReference(owner, id);
+    const [row] = await getDb().select().from(reference).where(eq(reference.id, id));
+
+    assert.equal(read.status, "failed");
+    assert.equal(row?.status, "failed");
   });
 });

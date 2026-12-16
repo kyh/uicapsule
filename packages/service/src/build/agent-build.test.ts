@@ -3,10 +3,15 @@ import { describe, test } from "node:test";
 import { user } from "@repo/db/drizzle-schema-auth";
 import { getDb } from "@repo/db/drizzle-client";
 import { contentComponent } from "@repo/db/drizzle-schema-component";
+import { referenceBuild } from "@repo/db/drizzle-schema-reference";
+import { STALE_AFTER_MS } from "@repo/contract/reference/stale-after";
+import { eq } from "drizzle-orm";
 
 import {
   countAgentBuildsSince,
   deleteOwnReference,
+  failStranded,
+  findBuild,
   findReference,
   insertBuild,
   insertReference,
@@ -268,7 +273,7 @@ describe("agent builds", () => {
     assert.equal(late?.build.componentId, null);
   });
 
-  test("a queued build counts against the quota until it goes stale without a session", async () => {
+  test("a queued build counts against the quota until it fails, and a timed-out one still counts", async () => {
     await building("account", "session-account");
     const queued = await insertBuild({
       builder: "agent",
@@ -279,13 +284,40 @@ describe("agent builds", () => {
     });
 
     assert.equal(await countAgentBuildsSince("user-account", new Date(0)), 2);
-    assert.equal(
-      await countAgentBuildsSince("user-account", new Date(0), { now: Date.now() + 6 * 60 * 1000 }),
-      1,
+
+    await failStranded("user-account", Date.now() + STALE_AFTER_MS.queued + 1000);
+    assert.equal(await countAgentBuildsSince("user-account", new Date(0)), 1);
+    assert.equal((await findBuild(queued.id))?.status, "failed");
+
+    await failStranded("user-account", Date.now() + STALE_AFTER_MS.building + 1000);
+    const timedOut = (await findReference("a".repeat(16)))?.builds.find(
+      ({ build }) => build.sessionId === "session-account",
     );
 
-    await moveBuild(queued.id, "failed", { error: "Over quota" });
+    assert.equal(timedOut?.build.status, "failed");
+    assert.match(timedOut?.build.error ?? "", /timed out/u);
     assert.equal(await countAgentBuildsSince("user-account", new Date(0)), 1);
+  });
+
+  test("a stranded build is failed by how long it has been in its state, not its age", async () => {
+    await building("account", "session-account");
+    const late = await insertBuild({
+      builder: "agent",
+      referenceId: "a".repeat(16),
+      status: "queued",
+      target: "account",
+      userId: "user-account",
+    });
+    const longAgo = new Date(Date.now() - STALE_AFTER_MS.queued - 60_000);
+
+    await getDb()
+      .update(referenceBuild)
+      .set({ createdAt: longAgo, updatedAt: longAgo })
+      .where(eq(referenceBuild.id, late.id));
+    await moveBuild(late.id, "building", { sessionId: "session-late" });
+    await failStranded("user-account");
+
+    assert.equal((await findBuild(late.id))?.status, "building");
   });
 
   test("racing starts are admitted in order, so only the ones past the cap are refused", async () => {

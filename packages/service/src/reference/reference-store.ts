@@ -4,8 +4,9 @@ import type { BuildStatus } from "@repo/contract/reference/build-status";
 import { getDb } from "@repo/db/drizzle-client";
 import { reference, referenceBuild } from "@repo/db/drizzle-schema-reference";
 import { contentComponent } from "@repo/db/drizzle-schema-component";
-import { canMoveReference } from "@repo/contract/reference/reference-schema";
+import { canMoveReference, SETTLING_STATUSES } from "@repo/contract/reference/reference-schema";
 import type { ReferenceStatus } from "@repo/contract/reference/reference-schema";
+import { STALE_AFTER_MS } from "@repo/contract/reference/stale-after";
 import type { DbExecutor } from "../db-executor.ts";
 import { and, count, desc, eq, gte, inArray, isNotNull, lt, lte, or, sql } from "drizzle-orm";
 import type { SQLiteUpdateSetSource } from "drizzle-orm/sqlite-core";
@@ -55,8 +56,16 @@ const one = async (rows: ReferenceRow[]) => {
 export const countOwnReferences = async (userId: string) =>
   await getDb().$count(reference, eq(reference.userId, userId));
 
+/**
+ * Saves a reference, or nothing when the account already keeps one for its page (`linkKey`): only
+ * that conflict is absorbed, so any other still throws.
+ */
 export const insertReference = async (values: typeof reference.$inferInsert) => {
-  const [row] = await getDb().insert(reference).values(values).onConflictDoNothing().returning();
+  const [row] = await getDb()
+    .insert(reference)
+    .values(values)
+    .onConflictDoNothing({ target: [reference.userId, reference.linkKey] })
+    .returning();
 
   return row;
 };
@@ -130,13 +139,13 @@ export const updateOwnReference = async (
 /**
  * Moves a reference from one status to the next, writing `values` with it in the same update (a
  * value can be SQL that reads the row as it is then). It moves only a reference
- * still in `from`, so no step is skipped or run twice; undefined when it didn't move (the reference is
- * gone, or already elsewhere).
+ * still in `from` (or one of them), so no step is skipped or run twice; undefined when it didn't
+ * move (the reference is gone, or already elsewhere).
  */
 export const moveReference = async (
   userId: string,
   id: string,
-  { from, to }: { from: ReferenceStatus; to: ReferenceStatus },
+  { from, to }: { from: ReferenceStatus | readonly ReferenceStatus[]; to: ReferenceStatus },
   values: Partial<
     Pick<
       SQLiteUpdateSetSource<typeof reference>,
@@ -144,17 +153,72 @@ export const moveReference = async (
     >
   > = {},
 ) => {
-  if (!canMoveReference(from, to)) {
-    throw new Error(`A reference can't move from ${from} to ${to}`);
+  const froms = [from].flat();
+  const refused = froms.find((status) => !canMoveReference(status, to));
+
+  if (refused !== undefined) {
+    throw new Error(`A reference can't move from ${refused} to ${to}`);
   }
 
   const [row] = await getDb()
     .update(reference)
     .set({ ...values, status: to })
-    .where(and(eq(reference.userId, userId), eq(reference.id, id), eq(reference.status, from)))
+    .where(
+      and(eq(reference.userId, userId), eq(reference.id, id), inArray(reference.status, froms)),
+    )
     .returning({ id: reference.id });
 
   return row;
+};
+
+const QUEUED_TIMED_OUT = "The agent did not start. Try again.";
+
+const BUILDING_TIMED_OUT = "The build timed out: its agent stopped reporting. Try again.";
+
+/**
+ * Fails an account's stranded rows, so the database, the quota and the page agree: a reference
+ * still settling past `STALE_AFTER_MS.settling` from its save (its background step starts in that
+ * request, so the save is when it entered its state), and a build queued or building past its
+ * bound from when it entered that state (`updatedAt`). One conditional update per table, each the
+ * same compare-and-set a single move makes.
+ */
+export const failStranded = async (userId: string, now = Date.now()) => {
+  const db = getDb();
+
+  await Promise.all([
+    db
+      .update(reference)
+      .set({ status: "failed" })
+      .where(
+        and(
+          eq(reference.userId, userId),
+          inArray(reference.status, SETTLING_STATUSES),
+          lt(reference.createdAt, new Date(now - STALE_AFTER_MS.settling)),
+        ),
+      ),
+    db
+      .update(referenceBuild)
+      .set({
+        error: sql`CASE ${referenceBuild.status} WHEN 'queued' THEN ${QUEUED_TIMED_OUT} ELSE ${BUILDING_TIMED_OUT} END`,
+        status: "failed",
+        updatedAt: new Date(now),
+      })
+      .where(
+        and(
+          eq(referenceBuild.userId, userId),
+          or(
+            and(
+              eq(referenceBuild.status, "queued"),
+              lt(referenceBuild.updatedAt, new Date(now - STALE_AFTER_MS.queued)),
+            ),
+            and(
+              eq(referenceBuild.status, "building"),
+              lt(referenceBuild.updatedAt, new Date(now - STALE_AFTER_MS.building)),
+            ),
+          ),
+        ),
+      ),
+  ]);
 };
 
 export const deleteOwnReference = async (userId: string, id: string) => {
@@ -225,7 +289,7 @@ export const findBuild = async (id: string, db: DbExecutor = getDb()) => {
   return row;
 };
 
-/** The build an agent session is bound to, if it is bound to one. */
+/** The build an agent session is bound to, if it is bound to one: a session binds one build at most. */
 export const findBuildBySession = async (sessionId: string) => {
   const [row] = await getDb()
     .select()
@@ -253,19 +317,17 @@ export const findBuildOfComponent = async (
   return row;
 };
 
-/** How long a queued build may wait for its session before it counts as never started. */
-export const QUEUED_NEVER_STARTS_AFTER_MS = 5 * 60 * 1000;
-
 /**
  * Builds the UICapsule agent started into one account since `since`, its deleted references' builds
- * included: every build that got a session, and every one still queued that may yet get one. A start
- * that failed or went stale before a session existed costs nothing, and an admin's builds into the
- * repo are not the account's, so neither is counted.
+ * included: every build that got a session (a timed-out one too, since its sandbox ran), and every
+ * one still queued that may yet get one. A start that failed before a session existed costs
+ * nothing, and an admin's builds into the repo are not the account's, so neither is counted. Fail
+ * the account's stranded builds first (`failStranded`), or a queued one that never started counts.
  */
 export const countAgentBuildsSince = async (
   userId: string,
   since: Date,
-  { now = Date.now(), upTo }: { now?: number; upTo?: { createdAt: Date; id: string } } = {},
+  { upTo }: { upTo?: { createdAt: Date; id: string } } = {},
 ) => {
   const [row] = await getDb()
     .select({ builds: count() })
@@ -282,13 +344,7 @@ export const countAgentBuildsSince = async (
               lt(referenceBuild.createdAt, upTo.createdAt),
               and(eq(referenceBuild.createdAt, upTo.createdAt), lte(referenceBuild.id, upTo.id)),
             ),
-        or(
-          isNotNull(referenceBuild.sessionId),
-          and(
-            eq(referenceBuild.status, "queued"),
-            gte(referenceBuild.createdAt, new Date(now - QUEUED_NEVER_STARTS_AFTER_MS)),
-          ),
-        ),
+        or(isNotNull(referenceBuild.sessionId), eq(referenceBuild.status, "queued")),
       ),
     );
 

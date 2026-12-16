@@ -25,7 +25,8 @@ const upload = async (put: Fetch, url: string, contentType: string, file: File) 
 /**
  * Saves a reference the one way every client does: `reference.prepare` for an id and a signed URL per file,
  * a `PUT` of each file to its URL, then `reference.create`. Each file is stored under its own name, so
- * name them apart. Throws the API's error, or the upload route's message when a file is refused.
+ * name them apart. `id` is the reference the account kept, which for a link-only save of a page it
+ * already keeps is that one. Throws the API's error, or the upload route's message when a file is refused.
  */
 export const saveReference = async (
   reference: Omit<CreateReferenceRequest, "files" | "id"> & { files: File[] },
@@ -59,5 +60,5 @@ export const saveReference = async (
     id,
   });
 
-  return { id, saved };
+  return { id: saved.savedTo === "account" ? saved.reference.id : id, saved };
 };
