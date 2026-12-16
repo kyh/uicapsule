@@ -190,7 +190,6 @@ pnpm test             # node:test: packages, apps, then scripts
 
 pnpm db:push          # Push the Drizzle schema to the local database
 pnpm db:push-remote   # Production Turso: prints the plan, asks for a typed yes. Never from an agent
-pnpm db:stage-builds-remote  # One-time, before the push that gives builds their own id and owner (PR #280): backfills them. Never from an agent
 pnpm -F @repo/db push:check   # Fail unless a second push would change nothing
 pnpm sign-in-code     # Print a fresh sign-in code for dev@uicapsule.local (or the email given)
 pnpm set-role <email> admin  # Make an account the admin (:remote for production)

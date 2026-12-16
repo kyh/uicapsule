@@ -9,7 +9,6 @@
     "clean:workspaces": "turbo run clean",
     "db:push": "pnpm -F db push",
     "db:push-remote": "pnpm -F db push:remote",
-    "db:stage-builds-remote": "pnpm -F db stage:builds:remote",
     "dev": "turbo run dev --continue",
     "dev:web": "turbo run dev -F @repo/web...",
     "dev:extension": "pnpm -F @repo/extension dev",

@@ -7,8 +7,12 @@ import type { Client } from "@libsql/client";
  * `user_id` as nullable columns, gives each row a new id and its reference's owner, and renames the
  * old `built` status to `ready`. Session bindings, timestamps and quota history stay as they were.
  * Run it before the push; once the push has run it finds nothing to do.
+ *
+ * A one-off for #286. Run it once against production, then push, then delete it:
+ * `pnpm exec dotenv -e .env.production.local -- node packages/db/src/migrate-reference-builds.ts`,
+ * then `pnpm db:push-remote`. Delete it with its `knip.json` entry.
  */
-export const stageReferenceBuilds = async (client: Client) => {
+export const migrateReferenceBuilds = async (client: Client) => {
   const columns = await client.execute("select name from pragma_table_info('reference_build')");
 
   if (columns.rows.length === 0) {
@@ -67,6 +71,6 @@ if (import.meta.main) {
   const authToken = process.env.TURSO_AUTH_TOKEN;
   const client = createClient({ authToken: authToken === "" ? undefined : authToken, url });
 
-  console.log(JSON.stringify(await stageReferenceBuilds(client)));
+  console.log(JSON.stringify(await migrateReferenceBuilds(client)));
   client.close();
 }
