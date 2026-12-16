@@ -1,71 +1,21 @@
 import type { LinkPreview } from "@repo/contract/reference/reference-contract";
-import { lookup as dnsLookup } from "node:dns/promises";
-import { BlockList, isIP } from "node:net";
+import { isIP } from "node:net";
+
+import { pinnedSend, systemLookup } from "./pinned-send.ts";
+import type { PublicResponse, Send } from "./pinned-send.ts";
+import { isPublicAddress, notPublic, publicAddresses } from "./public-address.ts";
+import type { Lookup } from "./public-address.ts";
 
 const USER_AGENT = "Mozilla/5.0 (compatible; UICapsuleBot/1.0; +https://www.uicapsule.com)";
 const MAX_REDIRECTS = 4;
 const PAGE_MAX_BYTES = 1024 * 1024;
 const TIMEOUT_MS = 8000;
 
-const blocked = new BlockList();
-
-for (const [address, prefix] of [
-  ["0.0.0.0", 8],
-  ["10.0.0.0", 8],
-  ["100.64.0.0", 10],
-  ["127.0.0.0", 8],
-  ["169.254.0.0", 16],
-  ["172.16.0.0", 12],
-  ["192.0.0.0", 24],
-  ["192.0.2.0", 24],
-  ["192.168.0.0", 16],
-  ["198.18.0.0", 15],
-  ["198.51.100.0", 24],
-  ["203.0.113.0", 24],
-  ["224.0.0.0", 3],
-] satisfies [string, number][]) {
-  blocked.addSubnet(address, prefix, "ipv4");
-}
-
-for (const [address, prefix] of [
-  ["::", 128],
-  ["::1", 128],
-  ["64:ff9b::", 96],
-  ["100::", 64],
-  ["2001:db8::", 32],
-  ["fc00::", 7],
-  ["fe80::", 10],
-  ["ff00::", 8],
-] satisfies [string, number][]) {
-  blocked.addSubnet(address, prefix, "ipv6");
-}
-
-/** Whether an address is on the public internet: not loopback, private, link-local, reserved or multicast. */
-export const isPublicAddress = (address: string) => {
-  const family = isIP(address);
-
-  if (family === 4) {
-    return !blocked.check(address, "ipv4");
-  }
-
-  if (family !== 6) {
-    return false;
-  }
-
-  const mapped = /^::ffff:(?<v4>\d+\.\d+\.\d+\.\d+)$/iu.exec(address)?.groups?.v4;
-
-  return mapped === undefined ? !blocked.check(address, "ipv6") : !blocked.check(mapped, "ipv4");
-};
-
-type Lookup = (hostname: string) => Promise<{ address: string }[]>;
-
 /** What reading a public URL needs: `send` to request it and `lookup` to resolve its host. */
 export interface PublicFetch {
   lookup?: Lookup;
-  send?: typeof fetch;
+  send?: Send;
 }
-
-const defaultLookup: Lookup = async (hostname) => await dnsLookup(hostname, { all: true });
 
 const refuse = (message: string) => new Error(message);
 
@@ -79,14 +29,15 @@ const checkUrl = async (url: URL, lookup: Lookup) => {
   }
 
   const host = url.hostname.replaceAll(/^\[|\]$/gu, "");
-  const addresses = isIP(host) === 0 ? await lookup(host) : [{ address: host }];
 
-  if (addresses.length === 0 || !addresses.every(({ address }) => isPublicAddress(address))) {
-    throw refuse("This link doesn't point to a public site");
+  if (isIP(host) === 0) {
+    await publicAddresses(host, lookup);
+  } else if (!isPublicAddress(host)) {
+    throw notPublic();
   }
 };
 
-const readCapped = async (response: Response, limit: number) => {
+const readCapped = async (response: PublicResponse, limit: number) => {
   if (Number(response.headers.get("content-length") ?? 0) > limit) {
     await response.body?.cancel();
 
@@ -129,7 +80,7 @@ const readCapped = async (response: Response, limit: number) => {
   return (await drain(0)) ? Buffer.concat(chunks) : null;
 };
 
-const contentTypeOf = (response: Response) =>
+const contentTypeOf = (response: PublicResponse) =>
   response.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() ?? "";
 
 interface OpenOptions {
@@ -140,18 +91,19 @@ interface OpenOptions {
 
 /**
  * Opens a URL on the public internet and hands back its response unread: every hop, redirects
- * included, must resolve only to public addresses, so a saved link can't reach the server's own
- * network. The caller reads or streams the body, within `timeoutMs` from the first request, or until
- * its own `signal` aborts.
+ * included, must resolve only to public addresses, and the default sender connects only to the
+ * addresses it checked as it connects, so a saved link can't reach the server's own network. The
+ * caller reads or streams the body, within `timeoutMs` from the first request, or until its own
+ * `signal` aborts.
  */
 export const openPublic = async (
   href: string,
   { accept, signal: given, timeoutMs = TIMEOUT_MS }: OpenOptions,
-  { lookup = defaultLookup, send = fetch }: PublicFetch = {},
+  { lookup = systemLookup, send = pinnedSend }: PublicFetch = {},
 ) => {
   const signal = given ?? AbortSignal.timeout(timeoutMs);
 
-  const hop: (url: URL, left: number) => Promise<Response & { finalUrl: URL }> = async (
+  const hop: (url: URL, left: number) => Promise<{ response: PublicResponse; url: URL }> = async (
     url,
     left,
   ) => {
@@ -175,17 +127,17 @@ export const openPublic = async (
       return await hop(new URL(location, url), left - 1);
     }
 
-    return Object.assign(response, { finalUrl: url });
+    return { response, url };
   };
 
-  const response = await hop(new URL(href), MAX_REDIRECTS);
+  const { response, url } = await hop(new URL(href), MAX_REDIRECTS);
 
   if (!response.ok) {
     await response.body?.cancel();
     throw refuse(`The page answered ${response.status}`);
   }
 
-  return { contentType: contentTypeOf(response), response, url: response.finalUrl };
+  return { contentType: contentTypeOf(response), response, url };
 };
 
 /** Reads a URL on the public internet, as `openPublic` opens it, up to `limit` bytes. */

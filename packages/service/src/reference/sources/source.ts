@@ -2,6 +2,7 @@ import { referenceExtension, referenceFileKind } from "@repo/contract/reference/
 
 import { fetchPublic, openPublic } from "../link-preview.ts";
 import type { PublicFetch } from "../link-preview.ts";
+import type { PublicResponse } from "../pinned-send.ts";
 
 /** One image or video a source shows: where to read it, best first, and a still for a video. */
 export interface SourceMedia {
@@ -46,6 +47,8 @@ const STREAM_TIMEOUT_MS = 240_000;
 
 const IMPORT_MEMORY_BYTES = 64 * 1024 * 1024;
 
+const STREAM_MAX_BYTES = 100 * 1024 * 1024;
+
 const MAX_MEDIA = 4;
 
 const ACCEPT = "image/*,video/*";
@@ -68,13 +71,25 @@ interface Timer {
   id?: ReturnType<typeof setTimeout>;
 }
 
-const timedFromFirstRead = (
+interface StreamLimits {
+  maxBytes: number;
+  timeoutMs: number;
+}
+
+const declaredSize = (response: PublicResponse) => {
+  const length = Number(response.headers.get("content-length"));
+
+  return Number.isFinite(length) && length > 0 ? length : null;
+};
+
+const limitedFromFirstRead = (
   body: ReadableStream<Uint8Array>,
   abort: AbortController,
-  timeoutMs: number,
+  { maxBytes, timeoutMs }: StreamLimits,
 ) => {
   const reader = body.getReader();
   const timer: Timer = {};
+  let read = 0;
 
   return new ReadableStream<Uint8Array>(
     {
@@ -92,16 +107,31 @@ const timedFromFirstRead = (
         if (done) {
           clearTimeout(timer.id);
           controller.close();
-        } else {
-          controller.enqueue(value);
+
+          return;
         }
+
+        read += value.byteLength;
+
+        if (read > maxBytes) {
+          const tooBig = new Error(`The video is over ${maxBytes} bytes`);
+
+          clearTimeout(timer.id);
+          abort.abort(tooBig);
+          await reader.cancel(tooBig).catch(() => null);
+          controller.error(tooBig);
+
+          return;
+        }
+
+        controller.enqueue(value);
       },
     },
     { highWaterMark: 0 },
   );
 };
 
-const openStream = async (source: string, timeoutMs: number, options?: PublicFetch) => {
+const openStream = async (source: string, limits: StreamLimits, options?: PublicFetch) => {
   const abort = new AbortController();
 
   const opening = setTimeout(() => {
@@ -119,14 +149,19 @@ const openStream = async (source: string, timeoutMs: number, options?: PublicFet
   }
 
   const { body } = opened.response;
+  const size = declaredSize(opened.response);
 
-  if (body === null || referenceFileKind(opened.contentType) !== "video") {
+  if (
+    body === null ||
+    referenceFileKind(opened.contentType) !== "video" ||
+    (size !== null && size > limits.maxBytes)
+  ) {
     await body?.cancel();
 
     return null;
   }
 
-  return { body: timedFromFirstRead(body, abort, timeoutMs), contentType: opened.contentType };
+  return { body: limitedFromFirstRead(body, abort, limits), contentType: opened.contentType };
 };
 
 const firstReadable: (
@@ -154,13 +189,14 @@ const sizeOf = (file: SourceFile) => (Buffer.isBuffer(file.body) ? file.body.byt
 
 interface MediaOptions extends PublicFetch {
   memoryBytes?: number;
+  streamMaxBytes?: number;
   streamTimeoutMs?: number;
 }
 
 interface Reading {
   maxBytes: number | null;
   options: PublicFetch;
-  streamTimeoutMs: number;
+  stream: StreamLimits;
 }
 
 interface Read {
@@ -181,7 +217,7 @@ const readOne = async (media: SourceMedia, stem: string, left: number, reading: 
     reading.maxBytes === null && media.kind === "video"
       ? await firstReadable(
           media.sources,
-          async (source) => await openStream(source, reading.streamTimeoutMs, reading.options),
+          async (source) => await openStream(source, reading.stream, reading.options),
         )
       : await readWholeWithin(media.sources, left, reading);
 
@@ -220,7 +256,9 @@ const readEach: (
  * after another. With a `maxBytes` cap, each is read whole at its best rendition under it, a video
  * falling back to its still when none fits. With no cap (`null`), a video streams at its best
  * rendition, to be written straight to storage without being held in memory (its `streamTimeoutMs`,
- * 240s, counts from its first read, not from when it opened), and an image is read
+ * 240s, counts from its first read, not from when it opened), up to `streamMaxBytes` (100 MiB): a
+ * rendition that says it is larger is passed over like one that can't be read, and one that runs
+ * past it mid-copy errors its stream, so the upload never completes and keeps nothing. An image is read
  * whole. What is read whole shares one budget per import (`memoryBytes`, 64 MiB): each file is read
  * at its best rendition within what is left, and one that doesn't fit is left out. When every file
  * is a video, the first one's still comes first, as the save form does with a recording, so the
@@ -231,11 +269,16 @@ export const mediaFiles = async (
   maxBytes: number | null,
   {
     memoryBytes = IMPORT_MEMORY_BYTES,
+    streamMaxBytes = STREAM_MAX_BYTES,
     streamTimeoutMs = STREAM_TIMEOUT_MS,
     ...options
   }: MediaOptions = {},
 ) => {
-  const reading = { maxBytes, options, streamTimeoutMs };
+  const reading = {
+    maxBytes,
+    options,
+    stream: { maxBytes: streamMaxBytes, timeoutMs: streamTimeoutMs },
+  } satisfies Reading;
 
   const read = await readEach(
     post.media.slice(0, MAX_MEDIA),

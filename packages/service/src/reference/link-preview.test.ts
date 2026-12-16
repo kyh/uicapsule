@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { fetchPublic, isPublicAddress, parseLinkPreview } from "./link-preview.ts";
+import { fetchPublic, parseLinkPreview } from "./link-preview.ts";
+import { isPublicAddress } from "./public-address.ts";
 
 const publicLookup = async () => await Promise.resolve([{ address: "93.184.216.34" }]);
 
@@ -16,13 +17,28 @@ test("only public addresses pass", () => {
     "fd00::1",
     "fe80::1",
     "::ffff:127.0.0.1",
+    "::ffff:7f00:1",
+    "::ffff:a00:1",
+    "::127.0.0.1",
+    "2002:7f00:1::",
+    "2002:c0a8:101::1",
+    "2001:0:a00:1::1",
+    "2001:0:808:808::80ff:fefe",
+    "64:ff9b:1::a00:1",
     "0.0.0.0",
     "not an ip",
   ]) {
     assert.equal(isPublicAddress(address), false, address);
   }
 
-  for (const address of ["93.184.216.34", "2606:4700::6810:84e5", "::ffff:8.8.8.8"]) {
+  for (const address of [
+    "93.184.216.34",
+    "2606:4700::6810:84e5",
+    "::ffff:8.8.8.8",
+    "::ffff:808:808",
+    "2002:808:808::1",
+    "2001:0:808:808::f7f7:f7f7",
+  ]) {
     assert.equal(isPublicAddress(address), true, address);
   }
 });

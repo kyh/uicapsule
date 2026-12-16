@@ -244,3 +244,24 @@ test("a page shows its video with its image as the still, and never an avatar", 
 
   assert.deepEqual(avatar.media, []);
 });
+
+test("a streamed video passes over a rendition that says it is over the byte cap", async () => {
+  const files = await mediaFiles(videoPost(1), null, {
+    lookup,
+    send: async (input) => {
+      const url = urlOf(input);
+
+      return await Promise.resolve(
+        url.endsWith(".jpg") ? jpeg() : video(url.includes("big") ? 5000 : 800),
+      );
+    },
+    streamMaxBytes: 1000,
+  });
+
+  const clip = files.find((file) => file.name === "media-1.mp4");
+
+  assert.ok(clip?.body instanceof ReadableStream);
+  const streamed = await new Response(clip.body).arrayBuffer();
+
+  assert.equal(streamed.byteLength, 800);
+});

@@ -46,6 +46,7 @@
     "better-auth": "catalog:",
     "drizzle-orm": "catalog:",
     "server-only": "^0.0.1",
+    "undici": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
