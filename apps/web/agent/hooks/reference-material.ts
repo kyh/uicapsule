@@ -19,19 +19,36 @@ const LOAD_FAILED = "The reference could not be loaded into the agent's sandbox.
  * Before a reference session's first model call, fills its sandbox with everything saved with the
  * reference: `reference/reference.md` (the brief), `reference.json`, the element's HTML and spec,
  * and every screenshot and recording under `reference/files/`. The agent works from those files;
- * there is no tool to read the reference, so when writing fails the build is failed and the session
- * ends before any model call. A lookup or sandbox open that fails leaves the sandbox empty, and the agent reports
- * the build failed (its instructions say so). Sessions that build no reference (issues, pull requests)
- * and sandboxes that already hold the material are left alone.
+ * there is no tool to read the reference, so when the lookup, the sandbox open or the write fails,
+ * the build is failed and the session ends before any model call. A lookup that fails ends only a
+ * session that had a build to fail. Sessions that build no reference (issues, pull requests) and
+ * sandboxes that already hold the material are left alone.
  */
 export default defineHook({
   events: {
     async "turn.started"(_event, ctx) {
       const sessionId = ctx.session.id;
 
+      const fail = async () => {
+        const failed = await attempt(
+          "failure record",
+          async () => await agentFailSession(sessionId, LOAD_FAILED),
+        );
+
+        return failed.ok && failed.value;
+      };
+
       const lookup = await attempt("lookup", async () => await agentSessionReference(sessionId));
 
-      if (!lookup.ok || lookup.value === null) {
+      if (!lookup.ok) {
+        if (await fail()) {
+          ctx.end(LOAD_FAILED);
+        }
+
+        return;
+      }
+
+      if (lookup.value === null) {
         return;
       }
 
@@ -40,6 +57,9 @@ export default defineHook({
       const opened = await attempt("sandbox open", async () => await ctx.getSandbox());
 
       if (!opened.ok) {
+        ctx.end(LOAD_FAILED);
+        await fail();
+
         return;
       }
 
@@ -66,9 +86,7 @@ export default defineHook({
       }
 
       ctx.end(LOAD_FAILED);
-      await attempt("failure record", async () => {
-        await agentFailSession(sessionId, LOAD_FAILED);
-      });
+      await fail();
     },
   },
 });
