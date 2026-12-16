@@ -216,7 +216,7 @@ export const privacyPage: ProsePage = {
 
     h2("What we collect"),
     p(
-      '**Your account**: your email address, a display name taken from it (the part before the "@"), and the username you pick when you first publish. You sign in with a one-time code we email you; there is no password.',
+      '**Your account**: your email address, a display name taken from it (the part before the "@"), and the username you pick when you first publish. You sign in with a one-time code we email you, or with your Claude account; there is no password. Signing in with Claude gives us the name and email address on your Claude account, whether Anthropic verified that address, and an identifier for your Claude account that only UICapsule receives, never your Claude credentials.',
     ),
     p(
       "**Your references**: what you save from the extension, the site or your agent. That's screenshots, recordings, images and videos, the page address, what the page says about what you saved (from the extension: a post's text, author and media links, or the page's title, description and preview tags), your name for it, notes, tags and who made the original, and for a picked element its selector, HTML and styles. When you paste a link, our server fetches that public page once to fill in the title and media. For a link to a post on X, it reads the post's text, author, photos and videos from X's public embed service instead, or from FxTwitter (fxtwitter.com) when that fails, and keeps the media with your reference. Those services see the post's address, never who you are.",
@@ -252,7 +252,7 @@ export const privacyPage: ProsePage = {
 
     h2("Who helps us"),
     p(
-      "Vercel hosts the site, keeps its request logs, stores your files (Vercel Blob), runs Web Analytics, and runs the UICapsule agent in a sandbox. Turso hosts the database. Resend delivers sign-in codes. GitHub hosts our code and the public requests.",
+      "Vercel hosts the site, keeps its request logs, stores your files (Vercel Blob), runs Web Analytics, and runs the UICapsule agent in a sandbox. Turso hosts the database. Resend delivers sign-in codes. Anthropic signs you in when you choose Claude. GitHub hosts our code and the public requests.",
     ),
     p(
       "Anthropic powers the UICapsule agent, through Vercel AI Gateway. When you save a reference and leave its name, note or tags empty, Anthropic also receives its images, the text of the page or post it came from and your tags, to name, describe and tag it. When the agent builds a request we picked up, or a reference you asked it to build, Anthropic receives that request or reference: its text, links, credit, tags, page address, HTML, styles and files. Under its commercial terms, it doesn't train its models on them.",
@@ -329,7 +329,7 @@ export const termsPage: ProsePage = {
 
     h2("Your account"),
     p(
-      `You need to be at least 18 to use ${siteConfig.name}, and you don't need an account to browse or install. You sign in with a code we email you, so keep your email secure: you're responsible for what happens with your account. Tell us at ${EMAIL} if you think someone else is using it.`,
+      `You need to be at least 18 to use ${siteConfig.name}, and you don't need an account to browse or install. You sign in with a code we email you or with your Claude account, so keep both secure: you're responsible for what happens with your account. Tell us at ${EMAIL} if you think someone else is using it.`,
     ),
 
     h2("What you save"),
@@ -608,7 +608,7 @@ export const mcpGuide: InstallGuide = {
       title: "Is it free?",
     },
     {
-      text: "Only when your agent first publishes a component or works with your references for you. Your client opens a page where you sign in with a code we email you and allow the agent. Everything else on the server works without an account.",
+      text: "Only when your agent first publishes a component or works with your references for you. Your client opens a page where you sign in with a code we email you, or with Claude, and allow the agent. Everything else on the server works without an account.",
       title: "When do I need to sign in?",
     },
     {

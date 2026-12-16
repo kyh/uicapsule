@@ -42,6 +42,8 @@ A `200` plus a `better-auth.session_token` cookie means you are signed in: hand 
 
 Codes go out through Resend once `RESEND_API_KEY` and `AUTH_EMAIL_FROM` (a verified sender) are both set. Without both, outside production the mail, code included, goes to the server log; in production nothing is sent or logged, the first use of auth warns once, and sending a code is refused with `EMAIL_DISABLED` (`packages/service/src/auth/sign-in-code-email.ts`). Only `sign-in` codes are sent, so no password or verification flow is reachable. A code's sign-in checks the request's origin in the auth hook: better-auth checks it only when a code is asked for, so a foreign page holding a code could otherwise sign its visitor in.
 
+Sign in with Claude turns on once `CLAUDE_CLIENT_ID` and `CLAUDE_CLIENT_SECRET` are set (`packages/service/src/auth/claude-sign-in.ts`): Claude is a `genericOAuth` OpenID provider from Anthropic's discovery document, with its ID token checked against Anthropic's keys and nonce, and a callback without Claude's `iss` refused. When Claude's connector dialog sends a person to `/mcp`'s sign-in with `idp_hint=claude`, the authorize redirect keeps it in the signed query and `/auth/login` opens on Continue with Claude, with Use a different login under it; it never redirects on the hint alone, so the hint cannot loop, and the consent screen still names the client, the host it returns to and the account. Offline, the button reaches `auth.claude.com` and stops: a real sign-in needs a Claude account on the app's test users.
+
 ## Verify a change end-to-end
 
 Static gate (mirrors CI's `ci` job; run before every commit):
