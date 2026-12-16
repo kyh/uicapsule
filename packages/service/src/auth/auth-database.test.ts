@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, mock, test } from "node:test";
 import { getDb } from "@repo/db/drizzle-client";
-import { rateLimit, session, user } from "@repo/db/drizzle-schema-auth";
+import { rateLimit, session, user, verification } from "@repo/db/drizzle-schema-auth";
 import { eq } from "drizzle-orm";
 
 import { parseEnv } from "../env.ts";
@@ -114,5 +114,46 @@ describe("better-auth on the Drizzle adapter", () => {
 
     const rows = await getDb().select().from(rateLimit);
     assert.ok(rows.some((row) => row.key.includes("203.0.113.9")));
+  });
+
+  test("a sign-in code is stored only as its hash, and a minted one still signs in", async () => {
+    const auth = testAuth();
+    const email = "hashed@example.com";
+    const sent = await sendCode(auth, email);
+
+    const rows = await getDb().select().from(verification);
+    assert.equal(rows.length, 1);
+    assert.ok(rows.every(({ value }) => !value.includes(sent)));
+
+    const minted = await auth.api.createVerificationOTP({ body: { email, type: "sign-in" } });
+    const response = await auth.handler(signInRequest(email, minted));
+    assert.equal(response.status, 200);
+  });
+
+  test("public client registration allows 3 a minute per address", async () => {
+    const auth = testAuth();
+
+    const register = async () =>
+      await auth.handler(
+        new Request(`${ORIGIN}/api/auth/oauth2/register`, {
+          body: JSON.stringify({
+            client_name: "Limited",
+            redirect_uris: ["http://127.0.0.1:33418/callback"],
+            token_endpoint_auth_method: "none",
+          }),
+          headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.20" },
+          method: "POST",
+        }),
+      );
+
+    const first = await register();
+    const second = await register();
+    const third = await register();
+    const fourth = await register();
+
+    assert.deepEqual(
+      [first, second, third, fourth].map((response) => response.status === 429),
+      [false, false, false, true],
+    );
   });
 });

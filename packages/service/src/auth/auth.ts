@@ -79,6 +79,7 @@ export const authOptionsOf = (source: Env) => {
       emailOTP({
         generateOTP: reviewerCodeOf(reviewer),
         sendVerificationOTP: signInCodeSenderOf(signInCodeMode, source, reviewer),
+        storeOTP: "hashed",
       }),
       admin(),
       bearer(),
@@ -89,6 +90,7 @@ export const authOptionsOf = (source: Env) => {
         clientRegistrationDefaultApplicationType: "infer",
         consentPage: "/auth/consent",
         loginPage: "/auth/login",
+        rateLimit: { register: { max: 3, window: 60 } },
         resource: mcpResourceOf(source),
       }),
       cimd({ fetchClientMetadataResource, metadataProfile: "mcp-2026-07-28" }),
