@@ -27,9 +27,10 @@ before its step. Their paths into the repository, such as
 ## Every turn
 
 1. For an issue build or a `repository` reference, call `refresh-github-access` before any `gh`
-   command or push. eve resets the sandbox firewall when it checks the repository out, which drops
-   the API grant, and the grant lasts about an hour: call it again after a long step, and whenever a
-   call fails with 401 or 403. An `account` reference's session is refused it: it never needs GitHub.
+   command, push, `pnpm blob put` or `pnpm og:video`. eve resets the sandbox firewall when it checks
+   the repository out, which drops the API grant and the Blob store's, and the grant lasts about an
+   hour: call it again after a long step, and whenever a call fails with 401 or 403. An `account`
+   reference's session is refused it and has no Blob store: it never needs either.
 2. eve checks out the starting commit of an issue session, detached. After its first turn, run
    `git switch kyh/<slug>` before you touch anything, so your work stays on its branch.
 3. Check that the dev server answers on :3000, and start it again if not: a sandbox that went idle

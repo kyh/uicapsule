@@ -28,7 +28,7 @@ import {
   agentReportFailure,
   agentSessionReference,
   agentStartPublish,
-  sessionMayUseGitHub,
+  sessionMayHoldCredentials,
 } from "./agent-build.ts";
 
 const PULL = "https://github.com/kyh/uicapsule/pull/301";
@@ -196,13 +196,13 @@ describe("agent builds", () => {
     assert.equal(stored?.build.error, null);
   });
 
-  test("only a session building into an account is kept off GitHub", async () => {
+  test("only a session building into an account is kept from the credentials", async () => {
     await building("account", "session-account");
     await building("repository", "session-repo");
 
-    assert.equal(await sessionMayUseGitHub("session-account"), false);
-    assert.equal(await sessionMayUseGitHub("session-repo"), true);
-    assert.equal(await sessionMayUseGitHub("github-issue-session"), true);
+    assert.equal(await sessionMayHoldCredentials("session-account"), false);
+    assert.equal(await sessionMayHoldCredentials("session-repo"), true);
+    assert.equal(await sessionMayHoldCredentials("github-issue-session"), true);
   });
 
   test("a reference keeps every build, newest first, and each session acts only on its own", async () => {

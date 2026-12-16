@@ -1,3 +1,4 @@
+import { sessionMayHoldCredentials } from "@repo/service/build/agent-build";
 import { postUserAttachment } from "@repo/service/github/github-upload";
 import { defineTool } from "eve/tools";
 import path from "node:path";
@@ -9,7 +10,7 @@ const MAX_VIDEO_BYTES = 10 * 1024 * 1024;
 
 export default defineTool({
   description:
-    "Upload an .mp4 from the sandbox to GitHub's attachment store for kyh/uicapsule and get its URL. Put the URL on a line of its own in a pull request body and GitHub shows it as a video player. At most 10 MB, h264.",
+    "Upload an .mp4 from the sandbox to GitHub's attachment store for kyh/uicapsule and get its URL. Put the URL on a line of its own in a pull request body and GitHub shows it as a video player. At most 10 MB, h264. Refused in a session building an `account` reference.",
   inputSchema: z.object({
     path: z
       .string()
@@ -21,6 +22,12 @@ export default defineTool({
     complete: (input) => `Uploaded ${input.path.split("/").at(-1) ?? input.path}`,
   },
   async execute(input, ctx) {
+    if (!(await sessionMayHoldCredentials(ctx.session.id))) {
+      throw new Error(
+        "This session builds a reference into its owner's account: it never posts to GitHub.",
+      );
+    }
+
     const token = process.env.GITHUB_ISSUES_TOKEN;
 
     if (token === undefined || token === "") {

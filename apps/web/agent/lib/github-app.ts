@@ -2,6 +2,9 @@ import type { SandboxNetworkPolicy } from "eve/sandbox";
 import { createSign } from "node:crypto";
 import { z } from "zod";
 
+import type { BlobAccess } from "./blob-access.ts";
+
+import { sandboxNetworkPolicy } from "./blob-access.ts";
 import { AGENT_REPOSITORY } from "./github-trigger.ts";
 
 const API = "https://api.github.com";
@@ -96,10 +99,12 @@ export const mintRepositoryToken = async () => {
 };
 
 /**
- * Lets every host through and adds the token at the sandbox firewall for git (github.com,
- * codeload) and the API (`gh`), so the token itself never enters the sandbox.
+ * The sandbox's policy (`sandboxNetworkPolicy`, the Blob store's credential included when `blob`
+ * carries it) plus the token at the sandbox firewall for git (github.com, codeload) and the API
+ * (`gh`), so the token itself never enters the sandbox. It replaces the whole live policy, so it
+ * keeps the Blob rule the sandbox opened with.
  */
-export const githubNetworkPolicy = (token: string) => {
+export const githubNetworkPolicy = (token: string, blob: BlobAccess) => {
   const basic = [
     {
       transform: [
@@ -114,7 +119,7 @@ export const githubNetworkPolicy = (token: string) => {
 
   return {
     allow: {
-      "*": [],
+      ...sandboxNetworkPolicy(blob).allow,
       "api.github.com": [{ transform: [{ headers: { authorization: `Bearer ${token}` } }] }],
       "codeload.github.com": basic,
       "github.com": basic,

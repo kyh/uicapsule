@@ -3,6 +3,7 @@ import { createVerify, generateKeyPairSync } from "node:crypto";
 import { describe, test } from "node:test";
 import { z } from "zod";
 
+import { blobAccess } from "./blob-access.ts";
 import { createAppJwt, githubNetworkPolicy } from "./github-app.ts";
 
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
@@ -40,7 +41,7 @@ describe("createAppJwt", () => {
 
 describe("githubNetworkPolicy", () => {
   test("adds the token for git and the API and lets other hosts through untouched", () => {
-    const policy = githubNetworkPolicy("t0k");
+    const policy = githubNetworkPolicy("t0k", null);
     const basic = `Basic ${Buffer.from("x-access-token:t0k").toString("base64")}`;
 
     assert.deepEqual(policy.allow["*"], []);
@@ -50,5 +51,16 @@ describe("githubNetworkPolicy", () => {
     assert.deepEqual(policy.allow["api.github.com"], [
       { transform: [{ headers: { authorization: "Bearer t0k" } }] },
     ]);
+    assert.equal(Object.hasOwn(policy.allow, "blob.vercel-storage.com"), false);
+  });
+
+  test("keeps the Blob store's credential the sandbox opened with", () => {
+    const blob = blobAccess("vercel_blob_rw_Store1_s3cret");
+    const policy = githubNetworkPolicy("t0k", blob);
+
+    assert.deepEqual(
+      policy.allow["blob.vercel-storage.com"],
+      blob?.allow["blob.vercel-storage.com"],
+    );
   });
 });

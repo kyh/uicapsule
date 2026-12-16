@@ -190,11 +190,13 @@ export const agentRecordPullRequest = async (
 };
 
 /**
- * Whether an agent session may have GitHub access. A session building a reference into its owner's
- * account never pushes, so it gets none; every other session (a repository build, or one the
- * GitHub channel started on an issue or pull request) may.
+ * Whether an agent session may be given the deployment's credentials: GitHub access and the assets
+ * Blob store. A session building a reference into its owner's account works from someone else's
+ * text, never pushes and uploads only through signed URLs, so it gets none; every other session (a
+ * repository build, or one the GitHub channel started on an issue or pull request) may. A reference
+ * session is bound to its build before its first message, so it never reads as unbound.
  */
-export const sessionMayUseGitHub = async (sessionId: string) =>
+export const sessionMayHoldCredentials = async (sessionId: string) =>
   (await findBuildBySession(sessionId))?.target !== "account";
 
 /** Starts a build in the reference owner's account: its id and asset base. */
