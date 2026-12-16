@@ -10,6 +10,8 @@ import {
   publishedEntry,
   referenceEntry,
   searchEntries,
+  searchResultSchema,
+  uiDetailsSchema,
 } from "./mcp-catalog.ts";
 
 import type { Reference } from "@repo/contract/reference/reference-contract";
@@ -173,6 +175,18 @@ describe("searchEntries across components and references", () => {
       result.results.map((entry) => entry.kind),
       ["reference", "component", "component", "component", "component"],
     );
+  });
+
+  test("matches search_ui's declared output schema", () => {
+    const found = searchEntries(entries, { limit: 10 });
+
+    assert.ok(searchResultSchema.safeParse({ ...found, signedIn: false }).success);
+  });
+
+  test("gives every kind of result what get_ui_details declares", () => {
+    for (const entry of entries) {
+      assert.ok(uiDetailsSchema.safeParse(entry).success, entry.id);
+    }
   });
 });
 

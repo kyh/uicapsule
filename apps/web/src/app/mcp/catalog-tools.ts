@@ -19,6 +19,8 @@ import {
   publishedId,
   referenceEntry,
   searchEntries,
+  searchResultSchema,
+  uiDetailsSchema,
 } from "#/lib/agent/mcp-catalog.ts";
 import type { SearchQuery } from "#/lib/agent/mcp-catalog.ts";
 import { toolError } from "#/lib/agent/mcp-guidance.ts";
@@ -245,6 +247,7 @@ export const catalogTools = (viewer: Publisher | null, payer: string) => ({
           ),
       }),
     )
+    .output(uiDetailsSchema)
     .handler(async ({ input: { id } }) => {
       const target = parseEntryId(id);
 
@@ -268,6 +271,7 @@ export const catalogTools = (viewer: Publisher | null, payer: string) => ({
       }),
     )
     .input(searchUiInput)
+    .output(searchResultSchema)
     .handler(async ({ input }) => {
       const visual = hasGalleryFilter(input);
 
