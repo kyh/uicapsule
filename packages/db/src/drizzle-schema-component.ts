@@ -1,7 +1,7 @@
-import { sql } from "drizzle-orm";
 import { sqliteTable, text, integer, index, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 import { user } from "./drizzle-schema-auth.ts";
+import { nowMs } from "./now-ms.ts";
 
 /**
  * A content component a user published: its slug on their account, the build it serves, and who
@@ -13,19 +13,14 @@ export const contentComponent = sqliteTable(
   {
     build: text("build").notNull(),
     referenceId: text("reference_id"),
-    createdAt: integer("created_at", { mode: "timestamp_ms" })
-      .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
-      .notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).default(nowMs()).notNull(),
     description: text("description").notNull().default(""),
     id: text("id").primaryKey(),
     name: text("name").notNull(),
     slug: text("slug").notNull(),
-    tags: text("tags", { mode: "json" })
-      .$type<string[]>()
-      .notNull()
-      .default(sql`'[]'`),
+    tags: text("tags", { mode: "json" }).$type<string[]>().default([]).notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp_ms" })
-      .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
+      .default(nowMs())
       .$onUpdate(() => new Date())
       .notNull(),
     userId: text("user_id")
