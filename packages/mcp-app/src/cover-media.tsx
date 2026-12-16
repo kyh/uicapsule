@@ -1,39 +1,17 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+import { useInView } from "@repo/ui/hooks/use-in-view";
+import { useReducedMotion } from "@repo/ui/hooks/use-reduced-motion";
+import { useVideoPlayback } from "@repo/ui/hooks/use-video-playback";
 import { cn } from "cn";
 
-import { useInView } from "./use-in-view.ts";
-import { useReducedMotion } from "./use-reduced-motion.ts";
-
 import type { GalleryCover } from "./gallery-schema.ts";
-
-const play = async (video: HTMLVideoElement) => {
-  try {
-    await video.play();
-  } catch (error) {
-    if (!(error instanceof DOMException)) {
-      throw error;
-    }
-  }
-};
 
 const CoverVideo = ({ poster, url }: { poster: string; url: string }) => {
   const { inView, ref } = useInView<HTMLDivElement>();
   const videoRef = useRef<HTMLVideoElement>(null);
   const playable = !useReducedMotion();
 
-  useEffect(() => {
-    const video = videoRef.current;
-
-    if (video === null) {
-      return;
-    }
-
-    if (inView) {
-      void play(video);
-    } else {
-      video.pause();
-    }
-  }, [inView]);
+  useVideoPlayback(videoRef, inView && playable);
 
   return (
     <div ref={ref} className="absolute inset-0">

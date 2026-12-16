@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useApp, useDocumentTheme, useHostStyles } from "@modelcontextprotocol/ext-apps/react";
 import type { App, McpUiHostContext } from "@modelcontextprotocol/ext-apps/react";
 import { Button } from "@repo/ui/components/button";
@@ -57,6 +57,22 @@ const ResultsBody = ({
   return <GalleryGrid entries={results.results} onOpen={onOpen} />;
 };
 
+const searchResults = async (app: App, kind: SearchArguments["kind"], query: string) => {
+  try {
+    return toResults(
+      await app.callServerTool({
+        arguments: { kind, limit: SEARCH_LIMIT, query },
+        name: "search_ui",
+      }),
+    );
+  } catch (error) {
+    return {
+      message: error instanceof Error ? error.message : String(error),
+      status: "error",
+    } satisfies Results;
+  }
+};
+
 interface GalleryProps {
   app: App;
   context: McpUiHostContext | undefined;
@@ -69,23 +85,18 @@ interface GalleryProps {
 const Gallery = ({ app, context, initialQuery, kind, results, setResults }: GalleryProps) => {
   const [query, setQuery] = useState(initialQuery);
   const [view, setView] = useState<View>({ kind: "grid" });
+  const latestSearch = useRef<symbol | null>(null);
 
   const search = async (text: string) => {
+    const token = Symbol(text);
+    latestSearch.current = token;
     setView({ kind: "grid" });
     setResults({ status: "loading" });
 
-    try {
-      const result = await app.callServerTool({
-        arguments: { kind, limit: SEARCH_LIMIT, query: text },
-        name: "search_ui",
-      });
+    const found = await searchResults(app, kind, text);
 
-      setResults(toResults(result));
-    } catch (error) {
-      setResults({
-        message: error instanceof Error ? error.message : String(error),
-        status: "error",
-      });
+    if (latestSearch.current === token) {
+      setResults(found);
     }
   };
 
