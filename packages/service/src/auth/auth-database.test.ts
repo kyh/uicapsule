@@ -107,14 +107,13 @@ describe("better-auth on the Drizzle adapter", () => {
   test("a sign-in code is stored only as its hash, and a minted one still signs in", async () => {
     const auth = testAuth();
     const email = "hashed@example.com";
-    const sent = await sendCode(auth, email);
+    const code = await mintCode(auth, email);
 
     const rows = await getDb().select().from(verification);
     assert.equal(rows.length, 1);
-    assert.ok(rows.every(({ value }) => !value.includes(sent)));
+    assert.ok(rows.every(({ value }) => !value.includes(code)));
 
-    const minted = await auth.api.createVerificationOTP({ body: { email, type: "sign-in" } });
-    const response = await auth.handler(signInRequest(email, minted));
+    const response = await auth.handler(signInRequest(email, code));
     assert.equal(response.status, 200);
   });
 

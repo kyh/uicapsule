@@ -16,7 +16,7 @@ import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts"
 import { spendAnonymousWrite } from "./anonymous-limit.ts";
 import { createReference, prepareReference } from "./reference-service.ts";
 
-const headers = new Headers({ "x-real-ip": "203.0.113.9" });
+const headers = new Headers();
 const visitor = { headers, kind: "visitor" } as const;
 
 const linkOnly = (link = "https://example.invalid/dial") =>
