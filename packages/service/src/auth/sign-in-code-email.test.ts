@@ -27,33 +27,58 @@ test("sign-in codes send once Resend and a sender are set, and otherwise log out
   assert.match(SIGN_IN_CODE_OFF_WARNING, /AUTH_EMAIL_FROM/u);
 });
 
-test("the development sender logs the code instead of calling Resend", async (t) => {
-  const info = t.mock.method(console, "info");
+const collectingLog = () => {
+  const logged: string[] = [];
 
-  await signInCodeSenderOf("log", {})({ email: "dev@example.com", otp: "482913", type: "sign-in" });
-  const logged = JSON.stringify(info.mock.calls);
-  assert.ok(logged.includes("dev@example.com"));
-  assert.ok(logged.includes("482913"));
+  return {
+    log: (message: string) => {
+      logged.push(message);
+    },
+    logged,
+  };
+};
+
+test("the development sender logs the code instead of calling Resend", async () => {
+  const { log, logged } = collectingLog();
+
+  await signInCodeSenderOf("log", {}, undefined, { log })({
+    email: "dev@example.com",
+    otp: "482913",
+    type: "sign-in",
+  });
+  const [message] = logged;
+  assert.equal(logged.length, 1);
+  assert.ok(message !== undefined);
+  assert.match(message, /dev@example\.com/u);
+  assert.match(message, /482913/u);
 });
 
-test("the sender sends sign-in codes only", async (t) => {
-  const info = t.mock.method(console, "info");
+test("the sender sends sign-in codes only", async () => {
+  const { log, logged } = collectingLog();
 
   await Promise.all(
     (["email-verification", "forget-password", "change-email"] as const).map(async (type) => {
-      await signInCodeSenderOf("log", {})({ email: "dev@example.com", otp: "482913", type });
+      await signInCodeSenderOf("log", {}, undefined, { log })({
+        email: "dev@example.com",
+        otp: "482913",
+        type,
+      });
     }),
   );
 
-  assert.equal(info.mock.callCount(), 0);
+  assert.deepEqual(logged, []);
 });
 
-test("without email configuration, the sender sends nothing", async (t) => {
-  const info = t.mock.method(console, "info");
+test("without email configuration, the sender sends nothing", async () => {
+  const { log, logged } = collectingLog();
 
-  await signInCodeSenderOf("off", {})({ email: "dev@example.com", otp: "482913", type: "sign-in" });
+  await signInCodeSenderOf("off", {}, undefined, { log })({
+    email: "dev@example.com",
+    otp: "482913",
+    type: "sign-in",
+  });
 
-  assert.equal(info.mock.callCount(), 0);
+  assert.deepEqual(logged, []);
 });
 
 test("code delivery reports provider and network failures", async () => {

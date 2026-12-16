@@ -36,8 +36,11 @@ export const signInCodeModeOf = (
 export const SIGN_IN_CODE_OFF_WARNING =
   "This deployment sends no email (RESEND_API_KEY or AUTH_EMAIL_FROM is unset): sign-in by email code is refused.";
 
-const logSignInCodeEmail = (to: string, otp: string) => {
-  console.info(
+/** Where the development sender writes a code it would have emailed. */
+export type SignInCodeLog = (message: string) => void;
+
+const logSignInCodeEmail = (to: string, otp: string, log: SignInCodeLog) => {
+  log(
     `[sign-in-code] RESEND_API_KEY or AUTH_EMAIL_FROM not set — logging instead of sending\nto: ${to}\n${codeText(otp)}`,
   );
 };
@@ -85,10 +88,16 @@ export const sendSignInCodeEmail = async (
 
 /**
  * The `emailOTP` sender: sends sign-in codes only, and never the reviewer's fixed one;
- * `guardSignInCodes` stops them first when the deployment sends no email.
+ * `guardSignInCodes` stops them first when the deployment sends no email. In `log` mode the code
+ * goes to `log` (`console.info` by default).
  */
 export const signInCodeSenderOf =
-  (mode: SignInCodeMode, settings: SignInCodeSettings, reviewer?: ReviewerSignIn) =>
+  (
+    mode: SignInCodeMode,
+    settings: SignInCodeSettings,
+    reviewer?: ReviewerSignIn,
+    { log = console.info }: { log?: SignInCodeLog | undefined } = {},
+  ) =>
   async ({ email, otp, type }: SignInCodeRequest) => {
     if (type !== "sign-in" || isReviewer(reviewer, email)) {
       return;
@@ -99,7 +108,7 @@ export const signInCodeSenderOf =
     }
 
     if (mode === "log") {
-      logSignInCodeEmail(email, otp);
+      logSignInCodeEmail(email, otp, log);
 
       return;
     }

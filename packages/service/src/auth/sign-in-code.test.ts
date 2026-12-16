@@ -91,20 +91,30 @@ test("a wrong code does not sign in", async () => {
   );
 });
 
-test("without email configuration, development logs the code", async (t) => {
-  const info = t.mock.method(console, "info");
+test("without email configuration, development logs the code", async () => {
+  const logged: string[] = [];
+
+  const loggingOptions = authOptionsOf(parseEnv({}), {
+    log: (message) => {
+      logged.push(message);
+    },
+  });
 
   const testAuth = betterAuth({
     ...options,
     database: memoryAdapter({ account: [], session: [], user: [], verification: [] }),
+    plugins: loggingOptions.plugins.filter((plugin) => plugin.id === "email-otp"),
   });
 
   await testAuth.api.sendVerificationOTP({
     body: { email: "logged@example.com", type: "sign-in" },
   });
-  const logged = JSON.stringify(info.mock.calls);
-  assert.ok(logged.includes("logged@example.com"));
-  assert.match(logged, /sign-in code is \d{6}/u);
+
+  const [message] = logged;
+  assert.equal(logged.length, 1);
+  assert.ok(message !== undefined);
+  assert.match(message, /logged@example\.com/u);
+  assert.match(message, /sign-in code is \d{6}/u);
 });
 
 test("a deployment that sends no email refuses to send a code", async () => {

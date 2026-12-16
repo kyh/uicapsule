@@ -30,13 +30,17 @@ import {
   signInCodeModeOf,
   signInCodeSenderOf,
 } from "./sign-in-code-email.ts";
+import type { SignInCodeLog } from "./sign-in-code-email.ts";
 
 const authIssuerOf = (source: Env) => `${canonicalOriginOf(source)}/api/auth`;
 
 const mcpResourceOf = (source: Env) => `${canonicalOriginOf(source)}/mcp`;
 
-/** better-auth's options for an environment, apart from the database, which `createAuth` adds. */
-export const authOptionsOf = (source: Env) => {
+/**
+ * better-auth's options for an environment, apart from the database, which `createAuth` adds.
+ * `log` receives the sign-in codes a deployment without email logs instead of sending.
+ */
+export const authOptionsOf = (source: Env, { log }: { log?: SignInCodeLog } = {}) => {
   const signInCodeMode = signInCodeModeOf(source, source.NODE_ENV === "production");
   const reviewer = reviewerSignInOf(source.REVIEWER_EMAIL, source.REVIEWER_CODE);
   const claudeSignIn = claudeSignInOf(source);
@@ -78,7 +82,7 @@ export const authOptionsOf = (source: Env) => {
     plugins: [
       emailOTP({
         generateOTP: reviewerCodeOf(reviewer),
-        sendVerificationOTP: signInCodeSenderOf(signInCodeMode, source, reviewer),
+        sendVerificationOTP: signInCodeSenderOf(signInCodeMode, source, reviewer, { log }),
         storeOTP: "hashed",
       }),
       admin(),
