@@ -46,7 +46,7 @@ Sign in with Claude turns on once `CLAUDE_CLIENT_ID` and `CLAUDE_CLIENT_SECRET` 
 
 ## Verify a change end-to-end
 
-Static gate (mirrors CI's `ci` job; run before every commit):
+Static gate (CI's `ci` job, plus the build its `smoke` job runs; run before every commit):
 
 ```sh
 pnpm verify           # typecheck · lint · format · knip · test · build

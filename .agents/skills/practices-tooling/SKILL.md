@@ -15,7 +15,8 @@ How this repo does it, and the public guide each choice follows. Each row is a c
 
 | Practice | Where | Upstream |
 | --- | --- | --- |
-| One default catalog holds every version two or more workspaces share. `catalogPrune` drops an entry no manifest uses. | `pnpm-workspace.yaml` | [Settings: catalogPrune](https://pnpm.io/settings/other#catalogprune) |
+| One default catalog holds every version two or more workspaces share, under `catalog.entries`; `catalog.unused: prune` drops an entry no manifest uses. | `pnpm-workspace.yaml` | [Settings: catalog.entries and catalog.unused](https://pnpm.io/settings/other#catalogentries-and-catalogunused) |
+| An optional dependency the repo never needs is removed with an `overrides` entry `"<pkg>:optional": "-"`, not `ignoredOptionalDependencies`, which pnpm 13 drops. | `pnpm-workspace.yaml` | [Settings: overrides](https://pnpm.io/settings/dependency-resolution#overrides) |
 | Releases wait 24 hours. The age is set explicitly, which makes it strict: pnpm fails rather than fall back to a too-new version. | `pnpm-workspace.yaml` | [Settings: minimumReleaseAgeStrict](https://pnpm.io/settings/dependency-resolution#minimumreleaseagestrict) |
 | An exception is an exact version under `minimumReleaseAgeExclude`. `minimumReleaseAgeExcludePrune` removes it once it has aged in. | `pnpm-workspace.yaml` | [Settings: minimumReleaseAgeExcludePrune](https://pnpm.io/settings/dependency-resolution#minimumreleaseageexcludeprune) |
 
@@ -33,6 +34,7 @@ How this repo does it, and the public guide each choice follows. Each row is a c
 | Practice | Where | Upstream |
 | --- | --- | --- |
 | Every workspace tsconfig states `types`: `["node"]` where the program runs on Node, `[]` where it must not assume it. `@types/node` tracks the pinned Node major. | each `tsconfig.json`, `pnpm-workspace.yaml` | [TSConfig: types](https://www.typescriptlang.org/tsconfig/types.html) |
+| Every workspace tsconfig sets `incremental: false` over `@kyh/tsconfig`'s `incremental` + `tsBuildInfoFile`: TypeScript 7.0's incremental check keeps an unchanged file's old errors when a global declaration changes (`next typegen` rewriting `.next/types/routes.d.ts`, an `@types` bump), so a route added after a failing run still fails. Turbo caches the `typecheck` task's result instead; it has no outputs. Revisit when typescript-go rechecks on global changes. | each `tsconfig.json`, `turbo.json` | [TSConfig: incremental](https://www.typescriptlang.org/tsconfig/incremental.html), [Turborepo: caching](https://turborepo.dev/docs/crafting-your-repository/caching) |
 | The editor runs the TypeScript 7 native language server. | `.vscode/settings.json`, `.vscode/extensions.json` | [typescript-go](https://github.com/microsoft/typescript-go) |
 
 ## Node as the TypeScript runner
@@ -62,6 +64,7 @@ How this repo does it, and the public guide each choice follows. Each row is a c
 | Practice | Where | Upstream |
 | --- | --- | --- |
 | `pnpm knip` is a gate in `verify` and CI: unused files, exports and dependencies fail. `content/*` is left out (the app reads it off the filesystem, never by import); an export only generated code calls is tagged `@public`. | `knip.json`, root `package.json` | [knip: getting started](https://knip.dev/overview/getting-started) |
+| knip's catalog issue types are excluded: knip reads only the flat `catalog` map, not `catalog.entries`, and pnpm already prunes unused entries (`catalog.unused: prune`) and fails an install on an unresolved `catalog:` reference. Drop the exclusion once knip reads `catalog.entries`. | `knip.json` | [knip: catalogs](https://knip.dev/features/catalogs) |
 
 ## GitHub Actions
 
@@ -70,6 +73,7 @@ How this repo does it, and the public guide each choice follows. Each row is a c
 | CI runs with a read-only token (`permissions: contents: read`). | `.github/workflows/ci.yml` | [Workflow syntax: permissions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions) |
 | Checkout does not persist credentials; no CI step pushes, and the Claude action sets its own. | `.github/workflows/*.yml` | [actions/checkout](https://github.com/actions/checkout) |
 | Actions are referenced by full semver tag and locked to their commits, transitive ones included, in `actions.lock`. After adding, removing or bumping a `uses:`, run `gh actions-lock` (extension `github/gh-actions-lock`) and commit the lockfile. Bumps are by hand; there is no Dependabot, so CI's `lockfile` job (the extension's `verify` action) fails a push or PR whose lockfile is out of step. | `.github/workflows/*.yml`, `.github/workflows/actions.lock` | [Workflow dependency lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles), [Lock workflow dependencies](https://docs.github.com/en/actions/how-tos/secure-your-work/lock-workflow-dependencies), [gh-actions-lock: verify in CI](https://github.com/github/gh-actions-lock) |
+| The web app builds once per run, in `smoke`, which then starts it; `ci` runs the static checks beside it. Values both jobs read sit in the workflow-level `env`, a job's own in its `env`. | `.github/workflows/ci.yml` | [Workflow syntax: env](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#env) |
 | `pnpm/setup` gets no `runtime` input: it installs the newest release in the `devEngines.runtime` range (`26.x`, the current LTS), not the lockfile's. | `.github/workflows/*.yml` | [pnpm/setup](https://github.com/pnpm/setup) |
 
 ## Agent instructions

@@ -1,6 +1,7 @@
 {
   "extends": "@kyh/tsconfig/dom.json",
   "compilerOptions": {
+    "incremental": false,
     "jsx": "react-jsx",
     "types": ["node"],
     "allowImportingTsExtensions": true,
