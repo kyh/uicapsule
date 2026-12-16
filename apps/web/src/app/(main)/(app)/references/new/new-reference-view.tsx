@@ -29,7 +29,10 @@ export const NewReferenceView = () => {
 
   return (
     <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-sm">
-      <Link className="underline" href="/auth/login">
+      <Link
+        className="underline"
+        href={`/auth/login?next=${encodeURIComponent("/references/new")}`}
+      >
         Sign in
       </Link>{" "}
       to save references, or{" "}
