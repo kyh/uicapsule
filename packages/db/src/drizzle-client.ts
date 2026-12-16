@@ -13,6 +13,7 @@ const createDb = () => {
   }
 
   const authToken = process.env.TURSO_AUTH_TOKEN;
+
   const client = createClient({
     authToken: authToken === "" ? undefined : authToken,
     timeout: BUSY_TIMEOUT_MS,
