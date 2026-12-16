@@ -64,6 +64,7 @@ How this repo does it, and the public guide each choice follows. Each row is a c
 | Practice | Where | Upstream |
 | --- | --- | --- |
 | `pnpm knip` is a gate in `verify` and CI: unused files, exports and dependencies fail. `content/*` is left out (the app reads it off the filesystem, never by import); an export only generated code calls is tagged `@public`. | `knip.json`, root `package.json` | [knip: getting started](https://knip.dev/overview/getting-started) |
+| knip's catalog issue types are excluded: knip reads only the flat `catalog` map, not `catalog.entries`, and pnpm already prunes unused entries (`catalog.unused: prune`) and fails an install on an unresolved `catalog:` reference. Drop the exclusion once knip reads `catalog.entries`. | `knip.json` | [knip: catalogs](https://knip.dev/features/catalogs) |
 
 ## GitHub Actions
 
