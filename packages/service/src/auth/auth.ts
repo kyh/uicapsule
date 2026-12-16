@@ -6,7 +6,8 @@ import { betterAuth } from "better-auth";
 import type { BetterAuthOptions } from "better-auth";
 // WARNING: keep the relations-v2 entry; the default adapter reads db._.fullSchema, which drizzle 1.0 removed.
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
-import { admin, bearer, emailOTP, jwt, username } from "better-auth/plugins";
+import { createAuthMiddleware } from "better-auth/api";
+import { admin, bearer, emailOTP, genericOAuth, jwt, username } from "better-auth/plugins";
 import { cimd } from "@better-auth/cimd";
 import { fetchClientMetadataResource } from "@better-auth/cimd/node";
 import { mcp } from "@better-auth/mcp";
@@ -15,6 +16,7 @@ import { deleteAccountFiles } from "../account/account-files.ts";
 import { env } from "../env.ts";
 import type { Env } from "../env.ts";
 import { baseUrlOf, canonicalOriginOf } from "./base-url.ts";
+import { claudeSignInOf, requireClaudeIssuer } from "./claude-sign-in.ts";
 import { clientIpOptionsOf } from "./client-ip.ts";
 import { reviewerCodeOf, reviewerSignInOf } from "./reviewer-sign-in.ts";
 import { lockUsername, usernameFieldSchema } from "./username-lock.ts";
@@ -33,6 +35,8 @@ const mcpResourceOf = (source: Env) => `${canonicalOriginOf(source)}/mcp`;
 export const authOptionsOf = (source: Env) => {
   const signInCodeMode = signInCodeModeOf(source, source.NODE_ENV === "production");
   const reviewer = reviewerSignInOf(source.REVIEWER_EMAIL, source.REVIEWER_CODE);
+  const claudeSignIn = claudeSignInOf(source);
+  const guardCodes = guardSignInCodes(signInCodeMode, reviewer);
 
   return {
     advanced: { ipAddress: clientIpOptionsOf(source) },
@@ -60,7 +64,12 @@ export const authOptionsOf = (source: Env) => {
       },
     },
     disabledPaths: ["/token"],
-    hooks: { before: guardSignInCodes(signInCodeMode, reviewer) },
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        await requireClaudeIssuer(ctx);
+        await guardCodes(ctx);
+      }),
+    },
     onAPIError: { errorURL: "/auth/error" },
     plugins: [
       emailOTP({
@@ -79,6 +88,7 @@ export const authOptionsOf = (source: Env) => {
         resource: mcpResourceOf(source),
       }),
       cimd({ fetchClientMetadataResource, metadataProfile: "mcp-2026-07-28" }),
+      genericOAuth({ config: claudeSignIn === null ? [] : [claudeSignIn] }),
       username({
         displayUsername: false,
         maxUsernameLength: 39,
@@ -128,6 +138,9 @@ export const canonicalOrigin = () => canonicalOriginOf(env);
 
 /** The issuer of every JWT, pinned so a token minted through any of a deployment's hosts verifies. */
 export const AUTH_ISSUER = authIssuerOf(env);
+
+/** Whether sign-in offers Claude: only once the app has a Claude client. */
+export const CLAUDE_SIGN_IN = claudeSignInOf(env) !== null;
 
 /** The MCP server: the protected resource every MCP access token is bound to, for publishing. */
 export const MCP_RESOURCE = mcpResourceOf(env);

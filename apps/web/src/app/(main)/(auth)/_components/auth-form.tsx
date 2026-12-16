@@ -1,7 +1,7 @@
 "use client";
 
 import { useReducer, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@repo/ui/components/button";
 import { Field, FieldError, FieldLabel } from "@repo/ui/components/field";
@@ -12,9 +12,11 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { authClient } from "#/lib/auth-client.ts";
+import { claudeFailureOf, signInEntryOf } from "#/lib/claude-sign-in.ts";
 import { nextPath } from "#/lib/next-path.ts";
 
 import { AuthPanel, authAsideClassName } from "./auth-panel.tsx";
+import { ClaudeButton } from "./claude-button.tsx";
 
 const CODE_LENGTH = 6;
 
@@ -48,6 +50,7 @@ const sendCode = async (email: string) => {
 };
 
 type FlowState =
+  | { readonly step: "claude" }
   | { readonly step: "email" }
   | {
       readonly step: "code";
@@ -265,18 +268,104 @@ const CodeStep = ({
   );
 };
 
-/** The emailed-code sign-in, which also signs a new address up. */
-export const AuthFlow = () => {
-  const [state, dispatch] = useReducer(reduceFlow, { step: "email" });
+const useClaudeSignIn = () => {
+  const [redirecting, setRedirecting] = useState(false);
+  const [failure, setFailure] = useState<string | undefined>(undefined);
+
+  const signIn = async () => {
+    setRedirecting(true);
+    setFailure(undefined);
+
+    try {
+      const { error } = await authClient.signIn.social({
+        callbackURL: nextPath(window.location.search, window.location.origin) ?? "/",
+        errorCallbackURL: `${window.location.pathname}${window.location.search}`,
+        provider: "claude",
+      });
+
+      if (error) {
+        setRedirecting(false);
+        setFailure(error.message ?? "Unable to reach Claude. Try again.");
+      }
+    } catch {
+      setRedirecting(false);
+      setFailure("Unable to connect. Try again.");
+    }
+  };
+
+  return { failure, redirecting, signIn };
+};
+
+const ClaudeChoice = ({ failure }: { failure: string | null }) => {
+  const claude = useClaudeSignIn();
+  const shown = claude.failure ?? failure ?? undefined;
+
+  return (
+    <div className="flex flex-col gap-2">
+      <ClaudeButton
+        className="w-full"
+        redirecting={claude.redirecting}
+        onClick={() => {
+          void claude.signIn();
+        }}
+      />
+      <FieldError
+        className="text-center"
+        errors={shown === undefined ? undefined : [{ message: shown }]}
+      />
+    </div>
+  );
+};
+
+/** The emailed-code sign-in, which also signs a new address up, with Claude beside it when the app has a Claude client. */
+export const AuthFlow = ({ claude }: { claude: boolean }) => {
+  const search = useSearchParams().toString();
+  const [state, dispatch] = useReducer(reduceFlow, { step: signInEntryOf(search, claude) });
+  const claudeFailure = claudeFailureOf(search);
+
+  if (state.step === "claude") {
+    return (
+      <AuthPanel
+        title="Continue to UICapsule with Claude"
+        lead="Sign in to UICapsule, or create your account, with your Claude account."
+        asides={
+          <Button
+            variant="link"
+            type="button"
+            className={authAsideClassName}
+            onClick={() => {
+              dispatch({ type: "back" });
+            }}
+          >
+            Use a different login
+          </Button>
+        }
+      >
+        <ClaudeChoice failure={claudeFailure} />
+      </AuthPanel>
+    );
+  }
 
   if (state.step === "email") {
     return (
       <AuthPanel title="Log in" titleHidden>
-        <EmailStep
-          onSent={(email) => {
-            dispatch({ email, type: "sent" });
-          }}
-        />
+        <div className="flex flex-col gap-4">
+          {claude ? (
+            <>
+              <ClaudeChoice failure={claudeFailure} />
+              <div className="text-muted-foreground flex items-center gap-3 text-xs">
+                <span className="bg-border h-px flex-1" />
+                or
+                <span className="bg-border h-px flex-1" />
+              </div>
+            </>
+          ) : null}
+          <EmailStep
+            onSent={(email) => {
+              dispatch({ email, type: "sent" });
+            }}
+          />
+        </div>
       </AuthPanel>
     );
   }

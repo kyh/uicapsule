@@ -8,6 +8,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { authClient } from "#/lib/auth-client.ts";
+import { redirectHostOf } from "#/lib/redirect-host.ts";
 
 import { AuthPanel, authAsideClassName } from "./auth-panel.tsx";
 
@@ -36,6 +37,7 @@ export const ConsentForm = () => {
   const params = useSearchParams();
   const clientId = params.get("client_id") ?? "";
   const grants = grantsOf((params.get("scope") ?? "").split(" "));
+  const redirectHost = redirectHostOf(params.get("redirect_uri"));
   const { data: session } = authClient.useSession();
 
   const { data: clientName } = useQuery({
@@ -83,6 +85,13 @@ export const ConsentForm = () => {
       lead={
         <>
           {clientName ?? "It"} will act for {handle ?? "you"} over MCP.
+          {redirectHost === null ? null : (
+            <>
+              {" "}
+              Allowing sends you back to{" "}
+              <span className="text-foreground wrap-anywhere">{redirectHost}</span>.
+            </>
+          )}
         </>
       }
       asides={

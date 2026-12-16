@@ -24,6 +24,9 @@ const configSchema = z.object({
 
   BLOB_READ_WRITE_TOKEN: optionalText,
 
+  CLAUDE_CLIENT_ID: optionalText,
+  CLAUDE_CLIENT_SECRET: optionalText,
+
   GITHUB_ISSUES_TOKEN: optionalText,
 
   NEXT_PUBLIC_ASSETS_URL: origin,
