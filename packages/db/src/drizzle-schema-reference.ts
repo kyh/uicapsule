@@ -13,9 +13,9 @@ const BUILD_STATUSES = ["queued", "building", "ready", "failed"] as const;
  * what the page said about itself (`post`). `status` is where it is after its save: `saved`, `enriching`
  * while a background step fetches its media and fills its blank fields, then `ready` or `failed`. Every signed-in account's reference, the admin's included, is
  * kept here; only a visitor's is filed as a GitHub issue instead. Its files live in Blob under
- * `references/<userId>/<id>/`. `linkKey` is set only on a link kept with `saveLink`
- * (`@repo/contract/reference/link-key`), and is unique per account, so two shares of one page,
- * however close together, keep one reference.
+ * `references/<userId>/<id>/`. `linkKey` is set on every save with only a link (no files, no
+ * picked element; `@repo/contract/reference/link-key`), and is unique per account, so two shares
+ * of one page, however close together, keep one reference.
  */
 export const reference = sqliteTable(
   "reference",
@@ -57,7 +57,8 @@ export const reference = sqliteTable(
  * not rows). `userId` owns it, so it outlives a deleted reference and still counts against the
  * monthly quota.
  *
- * `status` moves `queued` (row made, agent session not started) → `building` (session bound) →
+ * `status` moves `queued` (row made, agent session not started) → `building` (session bound; one
+ * session binds one build, so `session_id` is unique) →
  * `ready` or `failed`, and never back: see `@repo/contract/reference/build-status`. A build the
  * owner's own agent publishes is `ready` from the start. `builder` is who builds it: the UICapsule
  * agent or the owner's own agent. `target` is where it goes: the owner's account (`componentId`
@@ -93,7 +94,7 @@ export const referenceBuild = sqliteTable(
   },
   (table) => [
     index("reference_build_reference_idx").on(table.referenceId, table.createdAt),
-    index("reference_build_session_idx").on(table.sessionId),
+    uniqueIndex("reference_build_session_idx").on(table.sessionId),
     index("reference_build_user_created_idx").on(table.userId, table.createdAt),
   ],
 );
