@@ -14,6 +14,8 @@ import type { OwnComponent } from "@repo/contract/component/component-contract";
 
 import { getDb } from "@repo/db/drizzle-client";
 
+import { hasUsername, requireUsername } from "../account/account-holder.ts";
+import type { AccountHolder } from "../account/account-holder.ts";
 import { settleBuild } from "../build/settle-build.ts";
 import {
   findBuildOfComponent,
@@ -38,32 +40,17 @@ import { previewUrl } from "./preview-key.ts";
 
 const MAX_COMPONENTS_PER_USER = 100;
 
-/** Who is publishing: the signed-in account, from a session or an MCP access token. */
-export interface Publisher {
-  id: string;
-  role?: string | null | undefined;
-  username?: string | null | undefined;
-}
-
-/** The account's username, which its components live under; refused until one is picked. */
-export const requireHandle = (username: string | null | undefined) => {
-  if (username === undefined || username === null || username === "") {
-    throw new ORPCError("PRECONDITION_FAILED", {
-      message: "Pick a username first: it is the /u/<username> your components live under",
-    });
-  }
-
-  return username;
-};
+const overQuota = () =>
+  new ORPCError("FORBIDDEN", {
+    message: `An account can publish up to ${MAX_COMPONENTS_PER_USER} components`,
+  });
 
 const assertQuota = async (userId: string, slug: string) => {
   if (
     !(await findOwnComponent(userId, slug)) &&
     (await countComponents(userId)) >= MAX_COMPONENTS_PER_USER
   ) {
-    throw new ORPCError("FORBIDDEN", {
-      message: `An account can publish up to ${MAX_COMPONENTS_PER_USER} components`,
-    });
+    throw overQuota();
   }
 };
 
@@ -83,7 +70,7 @@ export const componentView = async (handle: string, component: ComponentRecord) 
     visibility: component.visibility,
   }) satisfies OwnComponent;
 
-const ownRecord = async (publisher: Publisher, slug: string) => {
+const ownRecord = async (publisher: AccountHolder, slug: string) => {
   const record = await findOwnComponent(publisher.id, slug);
 
   if (!record) {
@@ -93,14 +80,8 @@ const ownRecord = async (publisher: Publisher, slug: string) => {
   return record;
 };
 
-const withUsername = async (publisher: Publisher, username: string | undefined) => {
-  if (
-    (publisher.username !== undefined &&
-      publisher.username !== null &&
-      publisher.username !== "") ||
-    username === undefined ||
-    username === ""
-  ) {
+const withUsername = async (publisher: AccountHolder, username: string | undefined) => {
+  if (hasUsername(publisher) || username === undefined || username === "") {
     return publisher;
   }
 
@@ -119,9 +100,8 @@ const withUsername = async (publisher: Publisher, username: string | undefined) 
  * Starts a build: checks the account may publish the slug, and names the build's public URL. An
  * account with no username yet claims `username` first, since every URL it publishes names one.
  */
-export const startBuild = async (publisher: Publisher, slug: string, username?: string) => {
-  const claimed = await withUsername(publisher, username);
-  requireHandle(claimed.username);
+export const startBuild = async (publisher: AccountHolder, slug: string, username?: string) => {
+  requireUsername(await withUsername(publisher, username));
   await assertQuota(publisher.id, slug);
   const build = newComponentBuild();
 
@@ -129,8 +109,8 @@ export const startBuild = async (publisher: Publisher, slug: string, username?: 
 };
 
 /** One signed upload URL per file of the build, skipping files already uploaded. */
-export const createUploads = async (publisher: Publisher, input: CreateUploadInput) => {
-  requireHandle(publisher.username);
+export const createUploads = async (publisher: AccountHolder, input: CreateUploadInput) => {
+  requireUsername(publisher);
   await assertQuota(publisher.id, input.slug);
 
   const buildKey = componentBuildKey(publisher.id, input.slug, input.build);
@@ -152,7 +132,9 @@ export const createUploads = async (publisher: Publisher, input: CreateUploadInp
 
 /**
  * Writes a publish's component and its ready build in one transaction. If `agentBuildId` already
- * ended (the agent reported a failure first), the conflict rolls the component back too.
+ * ended (the agent reported a failure first), the conflict rolls the component back too. A
+ * component past the account's cap, counted in order with the ones created before it, is refused
+ * and rolled back the same way, so two first publishes at once can't both slip under it.
  */
 export const recordPublish = async (
   publisherId: string,
@@ -172,6 +154,10 @@ export const recordPublish = async (
       },
       tx,
     );
+
+    if ((await countComponents(publisherId, { upTo: row }, tx)) > MAX_COMPONENTS_PER_USER) {
+      throw overQuota();
+    }
 
     if (agentBuildId !== undefined) {
       await settleBuild(agentBuildId, "ready", { componentId: row.id }, tx);
@@ -202,11 +188,12 @@ export const recordPublish = async (
  * written together: an agent build that already ended leaves the component as it was.
  */
 export const publishBuild = async (
-  publisher: Publisher,
+  publisher: AccountHolder,
   input: PublishInput,
   agentBuildId?: string,
+  { listFiles = uploadedFiles }: { listFiles?: typeof uploadedFiles } = {},
 ) => {
-  const handle = requireHandle(publisher.username);
+  const handle = requireUsername(publisher);
   await assertQuota(publisher.id, input.slug);
 
   if (
@@ -218,7 +205,7 @@ export const publishBuild = async (
     });
   }
 
-  const files = await uploadedFiles(componentBuildKey(publisher.id, input.slug, input.build));
+  const files = await listFiles(componentBuildKey(publisher.id, input.slug, input.build));
 
   if (!isCompleteBuild(files)) {
     throw new ORPCError("PRECONDITION_FAILED", {
@@ -233,25 +220,25 @@ export const publishBuild = async (
 };
 
 /** The account's content components, newest first; none until it has a username to publish under. */
-export const listPublished = async (publisher: Publisher) => {
-  const handle = publisher.username ?? "";
-
-  if (handle === "") {
+export const listPublished = async (publisher: AccountHolder) => {
+  if (!hasUsername(publisher)) {
     return [];
   }
 
   const records = await listOwnComponents(publisher.id);
 
-  return await Promise.all(records.map(async (record) => await componentView(handle, record)));
+  return await Promise.all(
+    records.map(async (record) => await componentView(publisher.username, record)),
+  );
 };
 
 /** Makes a component public or private. */
 export const changeVisibility = async (
-  publisher: Publisher,
+  publisher: AccountHolder,
   slug: string,
   visibility: "private" | "public",
 ) => {
-  const handle = requireHandle(publisher.username);
+  const handle = requireUsername(publisher);
   const record = await ownRecord(publisher, slug);
   await setVisibility(record.id, visibility);
 
@@ -259,12 +246,16 @@ export const changeVisibility = async (
 };
 
 /** Takes a component down, then deletes every build of it, the live one included. */
-export const unpublish = async (publisher: Publisher, slug: string) => {
+export const unpublish = async (
+  publisher: AccountHolder,
+  slug: string,
+  { deleteFiles = deletePrefix }: { deleteFiles?: (prefix: string) => Promise<void> } = {},
+) => {
   if (!(await deleteOwnComponent(publisher.id, slug))) {
     throw new ORPCError("NOT_FOUND", { message: `No published component named ${slug}` });
   }
 
-  await deletePrefix(componentSlugKey(publisher.id, slug));
+  await deleteFiles(componentSlugKey(publisher.id, slug));
 
   return { slug };
 };

@@ -11,7 +11,7 @@ export const REFERENCE_MAX_FILES = 3;
 /** Under Vercel's 4.5MB function body limit, since every file is uploaded through the site. */
 export const REFERENCE_MAX_FILE_BYTES = 4 * 1024 * 1024;
 
-const REFERENCE_STATUSES = ["saved", "enriching", "ready", "failed"] as const;
+export const REFERENCE_STATUSES = ["saved", "enriching", "ready", "failed"] as const;
 
 /**
  * Where a saved reference is after its save, as a state machine: `saved` (the row is in), `enriching`

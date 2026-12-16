@@ -5,14 +5,14 @@ import {
   createReferenceSchema,
 } from "@repo/contract/reference/reference-schema";
 import { buildReference, createReference } from "@repo/service/reference/reference-service";
-import type { Publisher } from "@repo/service/component/component-publish";
+import type { AccountHolder } from "@repo/service/account/account-holder";
 
 import { openWorld, writes } from "#/lib/agent/mcp-annotations.ts";
 import { SIGN_IN_NOTE } from "#/lib/agent/mcp-publish.ts";
 import { signInRequired } from "#/lib/agent/mcp-sign-in.ts";
 
 /** Saving and agent-building references, for the account `account` returns (it throws when nobody is signed in). */
-export const referenceTools = (account: () => Publisher) => ({
+export const referenceTools = (account: () => AccountHolder) => ({
   build_ui: os
     .meta(
       mcp.tool({

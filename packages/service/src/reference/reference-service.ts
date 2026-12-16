@@ -1,6 +1,5 @@
 import "server-only";
 import {
-  AGENT_BUILDS_PER_MONTH,
   ANONYMOUS_REFERENCES_PER_HOUR,
   REFERENCE_MAX_COUNT,
   referenceContentType,
@@ -20,9 +19,10 @@ import type { LinkPreview, SavedReference } from "@repo/contract/reference/refer
 import { ORPCError } from "@orpc/server";
 import { waitUntil } from "@vercel/functions";
 
+import { isAdmin, requireUsername } from "../account/account-holder.ts";
+import type { AccountHolder } from "../account/account-holder.ts";
 import { startAgentBuild } from "../build/agent-build.ts";
-import { requireHandle } from "../component/component-publish.ts";
-import type { Publisher } from "../component/component-publish.ts";
+import { admitAgentBuild, requireAgentBuildLeft } from "../build/build-quota.ts";
 import { deletePrefix, listPathnames } from "../storage/blob.ts";
 import { signedUploadUrl } from "../storage/upload.ts";
 import { spendAnonymousWrite } from "./anonymous-limit.ts";
@@ -30,7 +30,6 @@ import { enrichReference, needsEnriching } from "./reference-enrich.ts";
 import type { FillableRow } from "./reference-fill.ts";
 import { capturedOf, fallbackName, firstFilled } from "./reference-import.ts";
 import {
-  countAgentBuildsSince,
   countOwnReferences,
   deleteOwnReference,
   failStranded,
@@ -45,47 +44,39 @@ import { fileForVisitor } from "./reference-visitor.ts";
 import { readLink } from "./sources/read-link.ts";
 import type { SourcePost } from "./sources/source.ts";
 
-/** Who is saving: the signed-in account, from a session or an MCP access token. */
-export interface Owner {
-  id: string;
-  role?: string | null | undefined;
-}
-
 /** Who is saving without an account: a visitor, known only by its request's headers. */
 export interface Visitor {
   readonly headers: Headers;
   readonly kind: "visitor";
 }
 
-const isVisitor = (saver: Owner | Visitor): saver is Visitor =>
+const isVisitor = (saver: AccountHolder | Visitor): saver is Visitor =>
   "kind" in saver && saver.kind === "visitor";
-
-const isAdmin = (owner: Owner) => owner.role === "admin";
 
 const notFound = (id: string) =>
   new ORPCError("NOT_FOUND", { message: `No reference ${id} on this account` });
 
-const startOfMonth = (now = new Date()) =>
-  new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+const accountFull = () =>
+  new ORPCError("FORBIDDEN", {
+    message: `An account can keep up to ${REFERENCE_MAX_COUNT} references. Delete some first.`,
+  });
 
-const requireRoom = async (owner: Owner) => {
+const requireRoom = async (owner: AccountHolder) => {
   if (!isAdmin(owner) && (await countOwnReferences(owner.id)) >= REFERENCE_MAX_COUNT) {
-    throw new ORPCError("FORBIDDEN", {
-      message: `An account can keep up to ${REFERENCE_MAX_COUNT} references. Delete some first.`,
-    });
+    throw accountFull();
   }
 };
 
-/** How many builds the UICapsule agent has left for an account this month, and when that resets. */
-export const agentBuildsLeft = async (userId: string, now = new Date()) => {
-  await failStranded(userId, now.getTime());
-  const used = await countAgentBuildsSince(userId, startOfMonth(now));
+const admitSaved = async (owner: AccountHolder, row: { createdAt: Date; id: string }) => {
+  if (
+    isAdmin(owner) ||
+    (await countOwnReferences(owner.id, { upTo: row })) <= REFERENCE_MAX_COUNT
+  ) {
+    return;
+  }
 
-  return {
-    left: Math.max(0, AGENT_BUILDS_PER_MONTH - used),
-    perMonth: AGENT_BUILDS_PER_MONTH,
-    resetsAt: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)),
-  };
+  await deleteOwnReference(owner.id, row.id);
+  throw accountFull();
 };
 
 /**
@@ -94,7 +85,7 @@ export const agentBuildsLeft = async (userId: string, now = new Date()) => {
  * `createReference`, which it can reach without this step.
  */
 export const prepareReference = async (
-  owner: Owner | null,
+  owner: AccountHolder | null,
   input: PrepareReferenceInput,
   headers: Headers,
 ) => {
@@ -118,7 +109,7 @@ export const prepareReference = async (
   return { id, uploads };
 };
 
-const readReference = async (owner: Owner, id: string) => {
+const readReference = async (owner: AccountHolder, id: string) => {
   const row = await findOwnReference(owner.id, id);
 
   if (!row) {
@@ -150,7 +141,14 @@ const insertOwn = async (values: Parameters<typeof insertReference>[0]) => {
   }
 };
 
-const saveForOwner = async (owner: Owner, input: CreateReferenceInput) => {
+/** Starts a save's background step, which outlives the request that saved it. */
+export type Enrich = (userId: string, input: CreateReferenceInput, saved: FillableRow) => void;
+
+const enrichInBackground: Enrich = (userId, input, saved) => {
+  waitUntil(enrichReference(userId, input, saved));
+};
+
+const saveForOwner = async (owner: AccountHolder, input: CreateReferenceInput, enrich: Enrich) => {
   const { source } = input;
   const captured = capturedOf(input);
   const key = pageKeyOf(input);
@@ -163,12 +161,12 @@ const saveForOwner = async (owner: Owner, input: CreateReferenceInput) => {
     tags: input.tags,
   } satisfies FillableRow;
 
-  const enrich = needsEnriching(input);
+  const enriching = needsEnriching(input);
 
   const row = await insertOwn({
     ...saved,
     files: input.files,
-    status: enrich ? "saved" : "ready",
+    status: enriching ? "saved" : "ready",
     html: source?.html ?? null,
     id: input.id,
     linkKey: key,
@@ -180,8 +178,10 @@ const saveForOwner = async (owner: Owner, input: CreateReferenceInput) => {
   });
 
   if (row) {
-    if (enrich) {
-      waitUntil(enrichReference(owner.id, input, saved));
+    await admitSaved(owner, row);
+
+    if (enriching) {
+      enrich(owner.id, input, saved);
     }
 
     return { existing: false, reference: await readReference(owner, row.id) };
@@ -207,9 +207,14 @@ const saveForOwner = async (owner: Owner, input: CreateReferenceInput) => {
  * first. A link-only save (no files, no picked element) is kept once per page (`linkKey`, settled
  * by the `(user, link_key)` unique index even for two saves at once), so one of a page the account
  * already keeps returns that reference, as `saveLink` does; two captures of one page stay two. A
- * visitor's request is filed once its media is in, since its issue carries it.
+ * visitor's request is filed once its media is in, since its issue carries it. An account at its
+ * cap is refused, the check made after the row is written so racing saves can't overshoot it.
  */
-export const createReference = async (saver: Owner | Visitor, input: CreateReferenceInput) => {
+export const createReference = async (
+  saver: AccountHolder | Visitor,
+  input: CreateReferenceInput,
+  { enrich = enrichInBackground }: { enrich?: Enrich } = {},
+) => {
   if (isVisitor(saver) && input.website !== undefined && input.website !== "") {
     return { issueUrl: "", savedTo: "github" } satisfies SavedReference;
   }
@@ -232,8 +237,7 @@ export const createReference = async (saver: Owner | Visitor, input: CreateRefer
     return await fileForVisitor(prefix, input, saver.headers);
   }
 
-  await requireRoom(saver);
-  const { reference } = await saveForOwner(saver, input);
+  const { reference } = await saveForOwner(saver, input, enrich);
 
   return { reference, savedTo: "account" } satisfies SavedReference;
 };
@@ -258,7 +262,11 @@ const previewOf = (post: SourcePost) => {
  * reference, at once and `saved`, and the same background step as every other save brings its
  * media, author and text and fills its blank name, note and tags.
  */
-export const saveLink = async (owner: Owner, input: SaveLinkInput) => {
+export const saveLink = async (
+  owner: AccountHolder,
+  input: SaveLinkInput,
+  { enrich = enrichInBackground }: { enrich?: Enrich } = {},
+) => {
   const key = linkKey(input.url);
 
   if (key === null) {
@@ -271,8 +279,6 @@ export const saveLink = async (owner: Owner, input: SaveLinkInput) => {
     return { existing: true, reference: await readReference(owner, found.id) };
   }
 
-  await requireRoom(owner);
-
   return await saveForOwner(
     owner,
     createReferenceSchema.parse({
@@ -282,6 +288,7 @@ export const saveLink = async (owner: Owner, input: SaveLinkInput) => {
       links: [input.url],
       name: input.name ?? "",
     }),
+    enrich,
   );
 };
 
@@ -300,7 +307,7 @@ export const previewReferenceLink = async (url: string) => {
 };
 
 /** Changes a reference's name, note, author or tags; a field left out stays as it is. */
-export const updateReference = async (owner: Owner, input: UpdateReferenceInput) => {
+export const updateReference = async (owner: AccountHolder, input: UpdateReferenceInput) => {
   const { author, description, id, name, tags } = input;
 
   const values: Parameters<typeof updateOwnReference>[2] = {};
@@ -333,7 +340,7 @@ export const updateReference = async (owner: Owner, input: UpdateReferenceInput)
 };
 
 /** The account's references, newest first, with its stranded saves and builds failed first. */
-export const listReferences = async (owner: Owner) => {
+export const listReferences = async (owner: AccountHolder) => {
   await failStranded(owner.id);
   const rows = await listOwnReferences(owner.id);
 
@@ -341,26 +348,30 @@ export const listReferences = async (owner: Owner) => {
 };
 
 /** The account's references, newest first, as light as a list needs them. */
-export const listReferenceSummaries = async (owner: Owner) => {
+export const listReferenceSummaries = async (owner: AccountHolder) => {
   const references = await listReferences(owner);
 
   return references.map(referenceSummary);
 };
 
 /** One of the account's references, with its stranded saves and builds failed first. */
-export const getReference = async (owner: Owner, id: string) => {
+export const getReference = async (owner: AccountHolder, id: string) => {
   await failStranded(owner.id);
 
   return await readReference(owner, id);
 };
 
 /** Deletes a reference's row, then its files. */
-export const removeReference = async (owner: Owner, id: string) => {
+export const removeReference = async (
+  owner: AccountHolder,
+  id: string,
+  { deleteFiles = deletePrefix }: { deleteFiles?: (prefix: string) => Promise<void> } = {},
+) => {
   if (!(await deleteOwnReference(owner.id, id))) {
     throw notFound(id);
   }
 
-  await deletePrefix(referenceKey(owner.id, id));
+  await deleteFiles(referenceKey(owner.id, id));
 
   return { id };
 };
@@ -371,39 +382,27 @@ export const removeReference = async (owner: Owner, id: string) => {
  * within its monthly quota; an admin's builds into a pull request on the repo, with no quota and
  * no username needed, since nothing is published to the account.
  */
-export const buildReference = async (owner: Publisher, id: string) => {
+export const buildReference = async (
+  owner: AccountHolder,
+  id: string,
+  { start = startAgentBuild }: { start?: typeof startAgentBuild } = {},
+) => {
   const admin = isAdmin(owner);
 
   if (!admin) {
-    requireHandle(owner.username);
+    requireUsername(owner);
   }
 
-  const row = await findOwnReference(owner.id, id);
-
-  if (!row) {
+  if (!(await findOwnReference(owner.id, id))) {
     throw notFound(id);
   }
 
-  const overQuota = `The UICapsule agent builds ${AGENT_BUILDS_PER_MONTH} references per account a month. Build this one with your own agent over MCP.`;
-
   if (admin) {
-    await startAgentBuild(owner.id, id, "repository");
-
-    return await getReference(owner, id);
+    await start(owner.id, id, "repository");
+  } else {
+    await requireAgentBuildLeft(owner.id);
+    await start(owner.id, id, "account", admitAgentBuild(owner.id));
   }
 
-  await failStranded(owner.id);
-
-  if ((await countAgentBuildsSince(owner.id, startOfMonth())) >= AGENT_BUILDS_PER_MONTH) {
-    throw new ORPCError("FORBIDDEN", { message: overQuota });
-  }
-
-  await startAgentBuild(owner.id, id, "account", async (build) =>
-    (await countAgentBuildsSince(owner.id, startOfMonth(), { upTo: build })) >
-    AGENT_BUILDS_PER_MONTH
-      ? overQuota
-      : null,
-  );
-
-  return await readReference(owner, id);
+  return await getReference(owner, id);
 };

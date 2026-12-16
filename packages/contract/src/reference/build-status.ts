@@ -1,4 +1,4 @@
-const BUILD_STATUSES = ["queued", "building", "ready", "failed"] as const;
+export const BUILD_STATUSES = ["queued", "building", "ready", "failed"] as const;
 
 /**
  * A build's life: `queued` when it is asked for, `building` once an agent session is working on it,

@@ -9,6 +9,7 @@
     "./search": "./src/search.ts",
     "./search/testing": "./src/search-testing.ts",
     ".": "./src/index.ts",
+    "./account/account-holder": "./src/account/account-holder.ts",
     "./auth": "./src/auth/auth.ts",
     "./build/agent-build": "./src/build/agent-build.ts",
     "./build/build-stream": "./src/build/build-stream.ts",

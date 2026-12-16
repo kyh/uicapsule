@@ -1,11 +1,14 @@
-import { sql } from "drizzle-orm";
 import { sqliteTable, text, integer, index, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 import { user } from "./drizzle-schema-auth.ts";
+import { nowMs } from "./now-ms.ts";
 import { contentComponent } from "./drizzle-schema-component.ts";
 
-// WARNING: keep in step with BUILD_STATUSES in @repo/contract/reference/build-status (db can't import contract).
+// WARNING: keep in step with BUILD_STATUSES in @repo/contract/reference/build-status (db can't import contract); status-enums.test.ts in @repo/service fails on drift.
 const BUILD_STATUSES = ["queued", "building", "ready", "failed"] as const;
+
+// WARNING: keep in step with REFERENCE_STATUSES in @repo/contract/reference/reference-schema (db can't import contract); status-enums.test.ts in @repo/service fails on drift.
+const REFERENCE_STATUSES = ["saved", "enriching", "ready", "failed"] as const;
 
 /**
  * Something seen on a page and saved to be built: a screenshot, what the user wrote, its tags, who
@@ -21,9 +24,7 @@ export const reference = sqliteTable(
   "reference",
   {
     author: text("author", { mode: "json" }).$type<{ name: string; url: string }>(),
-    createdAt: integer("created_at", { mode: "timestamp_ms" })
-      .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
-      .notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).default(nowMs()).notNull(),
     description: text("description").notNull(),
     edited: text("edited", { mode: "json" }).$type<string[]>().default([]).notNull(),
     files: text("files", { mode: "json" }).$type<string[]>().notNull(),
@@ -36,9 +37,7 @@ export const reference = sqliteTable(
     links: text("links", { mode: "json" }).$type<string[]>().notNull(),
     selector: text("selector"),
     spec: text("spec", { mode: "json" }).$type<object>(),
-    status: text("status", { enum: ["saved", "enriching", "ready", "failed"] })
-      .default("ready")
-      .notNull(),
+    status: text("status", { enum: REFERENCE_STATUSES }).default("ready").notNull(),
     tags: text("tags", { mode: "json" }).$type<string[]>().default([]).notNull(),
     userId: text("user_id")
       .notNull()
@@ -72,9 +71,7 @@ export const referenceBuild = sqliteTable(
     componentId: text("component_id").references(() => contentComponent.id, {
       onDelete: "set null",
     }),
-    createdAt: integer("created_at", { mode: "timestamp_ms" })
-      .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
-      .notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).default(nowMs()).notNull(),
     error: text("error"),
     id: text("id").primaryKey(),
     pullRequestUrl: text("pull_request_url"),
@@ -85,7 +82,7 @@ export const referenceBuild = sqliteTable(
       .default("account")
       .notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp_ms" })
-      .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
+      .default(nowMs())
       .$onUpdate(() => new Date())
       .notNull(),
     userId: text("user_id")

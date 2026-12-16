@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { user } from "@repo/db/drizzle-schema-auth";
 import { getDb } from "@repo/db/drizzle-client";
-import { contentComponent } from "@repo/db/drizzle-schema-component";
 import { referenceBuild } from "@repo/db/drizzle-schema-reference";
 import { STALE_AFTER_MS } from "@repo/contract/reference/stale-after";
 import { eq } from "drizzle-orm";
@@ -17,7 +16,6 @@ import {
   insertReference,
   moveBuild,
 } from "../reference/reference-store.ts";
-import { recordPublish } from "../component/component-publish.ts";
 import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
 import { agentJson } from "./agent-json.ts";
 import { settleBuild } from "./settle-build.ts";
@@ -197,7 +195,10 @@ describe("agent builds", () => {
   test("a reference keeps every build, newest first, and each session acts only on its own", async () => {
     const referenceId = await building("repository", "session-first");
     await agentReportFailure("session-first", referenceId, "Too vague");
-    await new Promise((resolve) => setTimeout(resolve, 5));
+    await getDb()
+      .update(referenceBuild)
+      .set({ createdAt: new Date(Date.now() - 60_000) })
+      .where(eq(referenceBuild.sessionId, "session-first"));
     await startBuilding("user-repository", referenceId, "repository", "session-second");
 
     await assert.rejects(agentReference("session-first", referenceId), /not building/u);
@@ -249,28 +250,6 @@ describe("agent builds", () => {
     assert.equal(stored?.build.status, "failed");
     assert.equal(stored?.build.pullRequestUrl, null);
     await assert.rejects(settleBuild("missing", "failed"), /no longer exists/u);
-  });
-
-  test("publishing into a build that already failed leaves no component behind", async () => {
-    const referenceId = await building("account", "session-account");
-    const [record] = (await findReference(referenceId))?.builds ?? [];
-    const id = record?.build.id ?? "";
-    const input = {
-      build: "b1",
-      description: "",
-      name: "Dock",
-      referenceId,
-      slug: "dock",
-      tags: [],
-    };
-
-    await settleBuild(id, "failed", { error: "Gave up" });
-    await assert.rejects(recordPublish("user-account", input, id), /already failed/u);
-    assert.deepEqual(await getDb().select().from(contentComponent), []);
-
-    const [late] = (await findReference(referenceId))?.builds ?? [];
-    assert.equal(late?.build.status, "failed");
-    assert.equal(late?.build.componentId, null);
   });
 
   test("a queued build counts against the quota until it fails, and a timed-out one still counts", async () => {

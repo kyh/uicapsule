@@ -3,7 +3,7 @@ import { referenceSlug } from "@repo/contract/reference/reference-schema";
 import { os } from "@orpc/server";
 import { getReference, listReferences } from "@repo/service/reference/reference-service";
 import { visibleComponent, visibleComponents } from "@repo/service/component/component-showcase";
-import type { Publisher } from "@repo/service/component/component-publish";
+import type { AccountHolder } from "@repo/service/account/account-holder";
 import { track } from "@vercel/analytics/server";
 import { after } from "next/server";
 import { z } from "zod";
@@ -87,7 +87,7 @@ const readCatalog = (title: string) => ({
 const NOT_FOUND_ADVICE =
   "Call search_ui with what it does or looks like, then call get_ui_details with an id it returns.";
 
-const publishedFor = async (viewer: Publisher | null) => {
+const publishedFor = async (viewer: AccountHolder | null) => {
   try {
     const components = await visibleComponents(viewer?.id ?? null);
 
@@ -99,7 +99,7 @@ const publishedFor = async (viewer: Publisher | null) => {
   }
 };
 
-const accountEntries = async (viewer: Publisher | null, kind: SearchQuery["kind"]) => {
+const accountEntries = async (viewer: AccountHolder | null, kind: SearchQuery["kind"]) => {
   const [published, references] = await Promise.all([
     kind === "reference" ? [] : publishedFor(viewer),
     kind === "component" || viewer === null
@@ -110,7 +110,7 @@ const accountEntries = async (viewer: Publisher | null, kind: SearchQuery["kind"
   return [...published, ...references];
 };
 
-const ownSearchable = async (viewer: Publisher | null, kind: SearchQuery["kind"]) => {
+const ownSearchable = async (viewer: AccountHolder | null, kind: SearchQuery["kind"]) => {
   if (viewer === null) {
     throw toolError(
       "UNAUTHORIZED",
@@ -126,7 +126,7 @@ const ownSearchable = async (viewer: Publisher | null, kind: SearchQuery["kind"]
   );
 };
 
-const searchGuidance = (found: number, viewer: Publisher | null, kind: SearchQuery["kind"]) => {
+const searchGuidance = (found: number, viewer: AccountHolder | null, kind: SearchQuery["kind"]) => {
   if (found > 0) {
     return viewer === null && kind === undefined
       ? "Signed out, so the user's own references and private components were not searched."
@@ -177,7 +177,7 @@ const sourceFiles = async (source: { key: string; path: string }[]) => {
   return total > SOURCE_MAX_BYTES ? files.map((file) => ({ ...file, content: null })) : files;
 };
 
-const publishedDetail = async (handle: string, slug: string, viewer: Publisher | null) => {
+const publishedDetail = async (handle: string, slug: string, viewer: AccountHolder | null) => {
   const component = await visibleComponent(handle, slug, viewer?.id ?? null);
 
   if (!component) {
@@ -200,7 +200,7 @@ const publishedDetail = async (handle: string, slug: string, viewer: Publisher |
   };
 };
 
-const referenceDetail = async (id: string, viewer: Publisher | null) => {
+const referenceDetail = async (id: string, viewer: AccountHolder | null) => {
   if (viewer === null) {
     throw toolError(
       "UNAUTHORIZED",
@@ -227,7 +227,7 @@ const referenceDetail = async (id: string, viewer: Publisher | null) => {
  * answer anyone; signed in (`viewer`), they also reach the viewer's own references and private
  * components, and nobody else's. `payer` is who `search_ui`'s paid searches count against.
  */
-export const catalogTools = (viewer: Publisher | null, payer: string) => ({
+export const catalogTools = (viewer: AccountHolder | null, payer: string) => ({
   get_ui_details: os
     .meta(
       mcp.tool({

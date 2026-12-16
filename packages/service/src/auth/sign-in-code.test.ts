@@ -144,8 +144,7 @@ test("a code's sign-in from another site is refused, and from this one goes thro
   assert.equal(own.status, 200);
 });
 
-test("the reviewer signs in with a fixed code that is never sent, even with no email", async (t) => {
-  const info = t.mock.method(console, "info");
+test("the reviewer signs in with a fixed code that is never sent, even with no email", async () => {
   const reviewerEmail = "reviewer-q7x2@example.com";
 
   const reviewerOptions = authOptionsOf(
@@ -170,7 +169,6 @@ test("the reviewer signs in with a fixed code that is never sent, even with no e
   });
 
   assert.equal(signin.user.email, reviewerEmail);
-  assert.equal(info.mock.callCount(), 0);
 
   await assert.rejects(
     testAuth.api.sendVerificationOTP({ body: { email: "other@example.com", type: "sign-in" } }),

@@ -7,7 +7,7 @@ import { handleSchema } from "@repo/contract/component/component-schema";
 import { AGENT_BUILDS_PER_MONTH } from "@repo/contract/reference/reference-schema";
 import { getAuth } from "@repo/service/auth";
 import { listPublished } from "@repo/service/component/component-publish";
-import type { Publisher } from "@repo/service/component/component-publish";
+import type { AccountHolder } from "@repo/service/account/account-holder";
 import { publicComponents } from "@repo/service/component/component-showcase";
 import { listReferenceSummaries } from "@repo/service/reference/reference-service";
 import { Button } from "@repo/ui/components/button";
@@ -41,7 +41,7 @@ const ProfileHeader = ({ children, handle }: { children?: ReactNode; handle: str
   </header>
 );
 
-const OwnerProfile = async ({ handle, owner }: { handle: string; owner: Publisher }) => {
+const OwnerProfile = async ({ handle, owner }: { handle: string; owner: AccountHolder }) => {
   const admin = owner.role === "admin";
 
   const [components, references] = await Promise.all([

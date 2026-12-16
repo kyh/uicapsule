@@ -2,17 +2,13 @@ import "server-only";
 import type { Account } from "@repo/contract/user/user-contract";
 import { ORPCError } from "@orpc/server";
 
+import type { AccountHolder } from "../account/account-holder.ts";
+import { agentBuildsLeft } from "../build/build-quota.ts";
 import { findPublisher } from "../component/component-store.ts";
-import { agentBuildsLeft } from "../reference/reference-service.ts";
 import { allowsApp, deleteAppGrant, listConnectedApps } from "./account-store.ts";
 
-interface AccountUser {
-  id: string;
-  username?: string | null | undefined;
-}
-
 /** The settings page's view of an account. */
-export const getAccount = async (owner: AccountUser) => {
+export const getAccount = async (owner: AccountHolder) => {
   const [builds, apps] = await Promise.all([
     agentBuildsLeft(owner.id),
     listConnectedApps(owner.id),
@@ -26,7 +22,7 @@ export const getAccount = async (owner: AccountUser) => {
 };
 
 /** Withdraws an app's access to an account. */
-export const revokeApp = async (owner: AccountUser, clientId: string) => {
+export const revokeApp = async (owner: AccountHolder, clientId: string) => {
   if (!(await deleteAppGrant(owner.id, clientId))) {
     throw new ORPCError("NOT_FOUND", { message: "That app isn't connected to your account" });
   }

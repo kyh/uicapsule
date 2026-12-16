@@ -1,5 +1,5 @@
 import { ORPCError } from "@orpc/server";
-import type { Publisher } from "@repo/service/component/component-publish";
+import type { AccountHolder } from "@repo/service/account/account-holder";
 import { referenceIdSchema } from "@repo/contract/reference/reference-schema";
 import { z } from "zod";
 
@@ -13,7 +13,7 @@ import { uploadTools } from "./upload-tools.ts";
  * nobody. A call without an account is refused, but the route answers one without a token with a
  * sign-in challenge before it ever reaches a handler.
  */
-export const accountTools = (signedIn: Publisher | null) => {
+export const accountTools = (signedIn: AccountHolder | null) => {
   const account = () => {
     if (!signedIn) {
       throw new ORPCError("UNAUTHORIZED", { message: "Sign in to use your account." });
