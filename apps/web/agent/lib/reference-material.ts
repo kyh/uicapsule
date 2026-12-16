@@ -146,8 +146,10 @@ export const materialTextFiles = (material: ReferenceMaterial, failed: readonly 
 
 type MaterialSandbox = Pick<SandboxSession, "writeFile" | "writeTextFile">;
 
+const DOWNLOAD_TIMEOUT_MS = 120_000;
+
 const download = async (sandbox: MaterialSandbox, url: string, path: string) => {
-  const response = await fetch(url);
+  const response = await fetch(url, { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) });
 
   if (!response.ok || !response.body) {
     throw new Error(`HTTP ${response.status}`);
