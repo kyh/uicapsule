@@ -15,7 +15,8 @@ How this repo does it, and the public guide each choice follows. Each row is a c
 
 | Practice | Where | Upstream |
 | --- | --- | --- |
-| One default catalog holds every version two or more workspaces share. `catalogPrune` drops an entry no manifest uses. | `pnpm-workspace.yaml` | [Settings: catalogPrune](https://pnpm.io/settings/other#catalogprune) |
+| One default catalog holds every version two or more workspaces share, under `catalog.entries`; `catalog.unused: prune` drops an entry no manifest uses. | `pnpm-workspace.yaml` | [Settings: catalog.entries and catalog.unused](https://pnpm.io/settings/other#catalogentries-and-catalogunused) |
+| An optional dependency the repo never needs is removed with an `overrides` entry `"<pkg>:optional": "-"`, not `ignoredOptionalDependencies`, which pnpm 13 drops. | `pnpm-workspace.yaml` | [Settings: overrides](https://pnpm.io/settings/dependency-resolution#overrides) |
 | Releases wait 24 hours. The age is set explicitly, which makes it strict: pnpm fails rather than fall back to a too-new version. | `pnpm-workspace.yaml` | [Settings: minimumReleaseAgeStrict](https://pnpm.io/settings/dependency-resolution#minimumreleaseagestrict) |
 | An exception is an exact version under `minimumReleaseAgeExclude`. `minimumReleaseAgeExcludePrune` removes it once it has aged in. | `pnpm-workspace.yaml` | [Settings: minimumReleaseAgeExcludePrune](https://pnpm.io/settings/dependency-resolution#minimumreleaseageexcludeprune) |
 
