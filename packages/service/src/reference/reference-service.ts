@@ -51,6 +51,15 @@ export interface Owner {
   role?: string | null | undefined;
 }
 
+/** Who is saving without an account: a visitor, known only by its request's headers. */
+export interface Visitor {
+  readonly headers: Headers;
+  readonly kind: "visitor";
+}
+
+const isVisitor = (saver: Owner | Visitor): saver is Visitor =>
+  "kind" in saver && saver.kind === "visitor";
+
 const isAdmin = (owner: Owner) => owner.role === "admin";
 
 const notFound = (id: string) =>
@@ -79,15 +88,21 @@ export const agentBuildsLeft = async (userId: string, now = new Date()) => {
   };
 };
 
-/** Starts a save: checks the owner's quota or the anonymous allowance, then hands out an id and URLs. */
+/**
+ * Starts a save: checks the owner's quota, then hands out an id and URLs. A visitor's save spends
+ * its allowance here only when it has files to upload; one without files spends it in
+ * `createReference`, which it can reach without this step.
+ */
 export const prepareReference = async (
   owner: Owner | null,
   input: PrepareReferenceInput,
   headers: Headers,
 ) => {
-  await (owner === null
-    ? spendAnonymousWrite(headers, ANONYMOUS_REFERENCES_PER_HOUR)
-    : requireRoom(owner));
+  if (owner !== null) {
+    await requireRoom(owner);
+  } else if (input.files.length > 0) {
+    await spendAnonymousWrite(headers, ANONYMOUS_REFERENCES_PER_HOUR);
+  }
 
   const id = newReferenceId();
 
@@ -194,16 +209,12 @@ const saveForOwner = async (owner: Owner, input: CreateReferenceInput) => {
  * already keeps returns that reference, as `saveLink` does; two captures of one page stay two. A
  * visitor's request is filed once its media is in, since its issue carries it.
  */
-export const createReference = async (
-  owner: Owner | null,
-  input: CreateReferenceInput,
-  headers?: Headers,
-) => {
-  if (owner === null && input.website !== undefined && input.website !== "") {
+export const createReference = async (saver: Owner | Visitor, input: CreateReferenceInput) => {
+  if (isVisitor(saver) && input.website !== undefined && input.website !== "") {
     return { issueUrl: "", savedTo: "github" } satisfies SavedReference;
   }
 
-  const prefix = referenceKey(owner?.id ?? null, input.id);
+  const prefix = referenceKey(isVisitor(saver) ? null : saver.id, input.id);
   const stored = new Set(input.files.length === 0 ? [] : await listPathnames(prefix));
   const missing = input.files.filter((name) => !stored.has(`${prefix}/${name}`));
 
@@ -213,11 +224,16 @@ export const createReference = async (
     });
   }
 
-  if (owner === null) {
-    return await fileForVisitor(prefix, input, headers);
+  if (isVisitor(saver)) {
+    if (input.files.length === 0) {
+      await spendAnonymousWrite(saver.headers, ANONYMOUS_REFERENCES_PER_HOUR);
+    }
+
+    return await fileForVisitor(prefix, input, saver.headers);
   }
 
-  const { reference } = await saveForOwner(owner, input);
+  await requireRoom(saver);
+  const { reference } = await saveForOwner(saver, input);
 
   return { reference, savedTo: "account" } satisfies SavedReference;
 };

@@ -11,11 +11,10 @@ import { sourceFor } from "./sources/read-link.ts";
 
 const ISSUE_IMPORT_BYTES = 10 * 1024 * 1024;
 
-const importForVisitor = async (input: CreateReferenceInput, headers: Headers | undefined) => {
+const importForVisitor = async (input: CreateReferenceInput, headers: Headers) => {
   const [link] = input.links;
 
   if (
-    headers === undefined ||
     input.files.length > 0 ||
     link === undefined ||
     (sourceFor(link)?.name ?? "page") === "page"
@@ -49,7 +48,7 @@ const fileWithImports = async (prefix: string, request: CreateReferenceInput) =>
 export const fileForVisitor = async (
   prefix: string,
   input: CreateReferenceInput,
-  headers: Headers | undefined,
+  headers: Headers,
 ) => {
   const imported = await importForVisitor(input, headers);
   const captured = capturedOf(input);
