@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, mock, test } from "node:test";
+import { describe, test } from "node:test";
 import { getDb } from "@repo/db/drizzle-client";
 import { rateLimit, session, user } from "@repo/db/drizzle-schema-auth";
 import { eq } from "drizzle-orm";
@@ -19,20 +19,8 @@ const testAuth = () =>
     getDb(),
   );
 
-const sendCode = async (auth: ReturnType<typeof testAuth>, email: string) => {
-  const info = mock.method(console, "info", () => null);
-
-  try {
-    await auth.api.sendVerificationOTP({ body: { email, type: "sign-in" } });
-  } finally {
-    info.mock.restore();
-  }
-
-  const otp = /sign-in code is (?<otp>\d{6})/u.exec(JSON.stringify(info.mock.calls))?.groups?.otp;
-  assert.ok(otp !== undefined, "the development sender logs the code");
-
-  return otp;
-};
+const mintCode = async (auth: ReturnType<typeof testAuth>, email: string) =>
+  await auth.api.createVerificationOTP({ body: { email, type: "sign-in" } });
 
 const signInRequest = (email: string, otp: string) =>
   new Request(`${ORIGIN}/api/auth/sign-in/email-otp`, {
@@ -52,7 +40,7 @@ describe("better-auth on the Drizzle adapter", () => {
     const auth = testAuth();
     const email = "stored@example.com";
 
-    const response = await auth.handler(signInRequest(email, await sendCode(auth, email)));
+    const response = await auth.handler(signInRequest(email, await mintCode(auth, email)));
     assert.equal(response.status, 200);
 
     const [stored] = await getDb().select().from(user).where(eq(user.email, email));
@@ -83,11 +71,11 @@ describe("better-auth on the Drizzle adapter", () => {
     const email = "again@example.com";
 
     const first = await auth.api.signInEmailOTP({
-      body: { email, otp: await sendCode(auth, email) },
+      body: { email, otp: await mintCode(auth, email) },
     });
 
     const second = await auth.api.signInEmailOTP({
-      body: { email, otp: await sendCode(auth, email) },
+      body: { email, otp: await mintCode(auth, email) },
     });
 
     assert.equal(second.user.id, first.user.id);

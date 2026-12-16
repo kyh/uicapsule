@@ -154,13 +154,21 @@ const abortable = (bytes: number, signal: AbortSignal | null | undefined) => {
   return new Response(body, { headers: { "content-type": "video/mp4" } });
 };
 
-test("a streamed video's time limit starts when it is read, not when it opened", async (t) => {
-  t.mock.timers.enable({ apis: ["setTimeout"] });
+test("a streamed video's time limit starts when it is read, not when it opened", async () => {
+  const deadlines: { controller: AbortController; ms: number }[] = [];
+
+  const deadline = (ms: number) => {
+    const controller = new AbortController();
+    deadlines.push({ controller, ms });
+
+    return controller.signal;
+  };
 
   const files = await mediaFiles(
     { media: videoPost(1).media.map((media) => ({ ...media, poster: null })) },
     null,
     {
+      deadline,
       lookup,
       send: async (_, init) => await Promise.resolve(abortable(500, init?.signal)),
       streamTimeoutMs: 20_000,
@@ -169,13 +177,58 @@ test("a streamed video's time limit starts when it is read, not when it opened",
 
   const [clip] = files;
 
-  t.mock.timers.tick(60_000);
+  assert.deepEqual(
+    deadlines.map(({ ms }) => ms),
+    [60_000],
+    "only the opening deadline runs before the first read",
+  );
+
+  for (const { controller } of deadlines) {
+    controller.abort();
+  }
 
   assert.ok(clip?.body instanceof ReadableStream);
 
   const streamed = Buffer.from(await new Response(clip.body).arrayBuffer());
 
   assert.equal(streamed.byteLength, 500);
+  assert.deepEqual(
+    deadlines.map(({ ms }) => ms),
+    [60_000, 20_000],
+  );
+});
+
+const stalled = (signal: AbortSignal | null | undefined) =>
+  new Response(
+    new ReadableStream<Uint8Array>({
+      start: (controller) => {
+        signal?.addEventListener("abort", () => {
+          controller.error(signal.reason);
+        });
+      },
+    }),
+    { headers: { "content-type": "video/mp4" } },
+  );
+
+test("a streamed video that runs past its time limit errors its stream", async () => {
+  const expired = new AbortController();
+  expired.abort();
+
+  const files = await mediaFiles(
+    { media: videoPost(1).media.map((media) => ({ ...media, poster: null })) },
+    null,
+    {
+      deadline: (ms) => (ms === 20_000 ? expired.signal : new AbortController().signal),
+      lookup,
+      send: async (_, init) => await Promise.resolve(stalled(init?.signal)),
+      streamTimeoutMs: 20_000,
+    },
+  );
+
+  const [clip] = files;
+  assert.ok(clip?.body instanceof ReadableStream);
+
+  await assert.rejects(new Response(clip.body).arrayBuffer(), /took too long to copy/u);
 });
 
 const image = (bytes: number) =>

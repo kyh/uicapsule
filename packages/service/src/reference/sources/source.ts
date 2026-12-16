@@ -67,11 +67,28 @@ const readWhole = async (source: string, limit: number, options?: PublicFetch) =
     : { body: file.body, contentType: file.contentType };
 };
 
+type Deadline = (ms: number) => AbortSignal;
+
+const afterMs: Deadline = (ms) => AbortSignal.timeout(ms);
+
+const onAbort = (signal: AbortSignal, expire: () => void) => {
+  if (signal.aborted) {
+    expire();
+  }
+
+  signal.addEventListener("abort", expire, { once: true });
+
+  return () => {
+    signal.removeEventListener("abort", expire);
+  };
+};
+
 interface Timer {
-  id?: ReturnType<typeof setTimeout>;
+  stop?: () => void;
 }
 
 interface StreamLimits {
+  deadline: Deadline;
   maxBytes: number;
   timeoutMs: number;
 }
@@ -85,27 +102,31 @@ const declaredSize = (response: PublicResponse) => {
 const limitedFromFirstRead = (
   body: ReadableStream<Uint8Array>,
   abort: AbortController,
-  { maxBytes, timeoutMs }: StreamLimits,
+  { deadline, maxBytes, timeoutMs }: StreamLimits,
 ) => {
   const reader = body.getReader();
   const timer: Timer = {};
   let read = 0;
 
+  const stopTimer = () => {
+    timer.stop?.();
+  };
+
   return new ReadableStream<Uint8Array>(
     {
       cancel: async (reason) => {
-        clearTimeout(timer.id);
+        stopTimer();
         await reader.cancel(reason);
       },
       pull: async (controller) => {
-        timer.id ??= setTimeout(() => {
+        timer.stop ??= onAbort(deadline(timeoutMs), () => {
           abort.abort(new Error("The video took too long to copy"));
-        }, timeoutMs);
+        });
 
         const { done, value } = await reader.read();
 
         if (done) {
-          clearTimeout(timer.id);
+          stopTimer();
           controller.close();
 
           return;
@@ -116,7 +137,7 @@ const limitedFromFirstRead = (
         if (read > maxBytes) {
           const tooBig = new Error(`The video is over ${maxBytes} bytes`);
 
-          clearTimeout(timer.id);
+          stopTimer();
           abort.abort(tooBig);
           await reader.cancel(tooBig).catch(() => null);
           controller.error(tooBig);
@@ -134,15 +155,13 @@ const limitedFromFirstRead = (
 const openStream = async (source: string, limits: StreamLimits, options?: PublicFetch) => {
   const abort = new AbortController();
 
-  const opening = setTimeout(() => {
+  const stopOpening = onAbort(limits.deadline(MEDIA_TIMEOUT_MS), () => {
     abort.abort(new Error("The video didn't answer in time"));
-  }, MEDIA_TIMEOUT_MS);
+  });
 
   const opened = await openPublic(source, { accept: ACCEPT, signal: abort.signal }, options)
     .catch(() => null)
-    .finally(() => {
-      clearTimeout(opening);
-    });
+    .finally(stopOpening);
 
   if (opened === null) {
     return null;
@@ -188,6 +207,7 @@ const isVideo = (file: SourceFile) => file.contentType.startsWith("video/");
 const sizeOf = (file: SourceFile) => (Buffer.isBuffer(file.body) ? file.body.byteLength : 0);
 
 interface MediaOptions extends PublicFetch {
+  deadline?: Deadline;
   memoryBytes?: number;
   streamMaxBytes?: number;
   streamTimeoutMs?: number;
@@ -268,6 +288,7 @@ export const mediaFiles = async (
   post: Pick<SourcePost, "media">,
   maxBytes: number | null,
   {
+    deadline = afterMs,
     memoryBytes = IMPORT_MEMORY_BYTES,
     streamMaxBytes = STREAM_MAX_BYTES,
     streamTimeoutMs = STREAM_TIMEOUT_MS,
@@ -277,7 +298,7 @@ export const mediaFiles = async (
   const reading = {
     maxBytes,
     options,
-    stream: { maxBytes: streamMaxBytes, timeoutMs: streamTimeoutMs },
+    stream: { deadline, maxBytes: streamMaxBytes, timeoutMs: streamTimeoutMs },
   } satisfies Reading;
 
   const read = await readEach(
