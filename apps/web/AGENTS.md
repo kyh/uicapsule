@@ -194,7 +194,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   write tools (`save_ui` / `build_ui`, and `update_ui` / `delete_ui`, which take any of the account's own ids, with uploads
   through the shared `get_ui_upload_urls`) are thin wrappers; reading one is the shared `search_ui` / `get_ui_details` (below).
   **A reference is a component not built yet**, so it opens in the same workspace as `/ui/<slug>`:
-  the same URL, `/ui/ref_<id>` (`_components/reference-workspace.tsx`, client-rendered for its owner only,
+  the same URL, `/ui/ref_<id>` (`_components/reference-workspace.tsx`, read on the server for its owner only (signed out goes to `/auth/login`), then kept fresh by the client query,
   `noindex`) shows the capture where the live preview would be, `ReferenceInfo` beside it, and
   Build this (`components/reference-build.tsx`, shared with the profile feed) where the install
   command would be. Publishing with the reference id is what turns it into that component.

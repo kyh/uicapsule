@@ -11,8 +11,6 @@ import { Button } from "@repo/ui/components/button";
 import { Tabs, TabsIndicator, TabsList, TabsTrigger } from "@repo/ui/components/tabs";
 import { useQuery } from "@tanstack/react-query";
 
-import { WireframeLoader } from "#/components/wireframe-loader.tsx";
-import { authClient } from "#/lib/auth-client.ts";
 import { orpc } from "#/orpc/react.tsx";
 import { usePanelLayout } from "./panel-layout.ts";
 import { ReferenceInfo } from "./reference-info.tsx";
@@ -138,15 +136,24 @@ const Notice = ({ children }: { children: ReactNode }) => (
   </div>
 );
 
-const Loading = () => (
-  <div className="h-[calc(100dvh-(--spacing(16)))] border-t p-3">
-    <WireframeLoader className="h-full w-full" />
-  </div>
-);
+interface ReferenceWorkspaceProps {
+  id: string;
+  handle: string;
+  /** The reference as the page read it for the signed-in account; `null` when it has none by this id. */
+  initialData: Reference | null;
+}
 
-const SignedInReference = ({ handle, id }: { handle: string; id: string }) => {
+/**
+ * One saved reference in the same workspace as a component's detail page: its capture where the
+ * live preview would be, its details beside it, and Build this where the install command would be.
+ * References are private, so the page reads it for the signed-in account; this keeps it fresh,
+ * polling while it settles.
+ */
+export const ReferenceWorkspace = ({ id, handle, initialData }: ReferenceWorkspaceProps) => {
   const reference = useQuery(
     orpc.reference.get.queryOptions({
+      enabled: initialData !== null,
+      initialData: initialData ?? undefined,
       input: { id },
       refetchInterval: (query) =>
         query.state.data !== undefined && isSettling(query.state.data.status)
@@ -155,11 +162,7 @@ const SignedInReference = ({ handle, id }: { handle: string; id: string }) => {
     }),
   );
 
-  if (reference.isPending) {
-    return <Loading />;
-  }
-
-  if (reference.isError) {
+  if (initialData === null || reference.isError) {
     return (
       <Notice>
         <h1 className="text-lg font-medium">Reference not found</h1>
@@ -174,34 +177,5 @@ const SignedInReference = ({ handle, id }: { handle: string; id: string }) => {
     );
   }
 
-  return <ReferenceView handle={handle} reference={reference.data} />;
-};
-
-/**
- * One saved reference in the same workspace as a component's detail page: its capture where the
- * live preview would be, its details beside it, and Build this where the install command would be.
- * References are private, so it only renders for the account that saved it.
- */
-export const ReferenceWorkspace = ({ id }: { id: string }) => {
-  const { data: session, isPending } = authClient.useSession();
-
-  if (isPending) {
-    return <Loading />;
-  }
-
-  if (!session) {
-    return (
-      <Notice>
-        <h1 className="text-lg font-medium">Sign in to see this reference</h1>
-        <p className="text-muted-foreground text-sm">
-          References are private to the account that saved them.
-        </p>
-        <Button nativeButton={false} render={<Link href="/auth/login" />}>
-          Sign in
-        </Button>
-      </Notice>
-    );
-  }
-
-  return <SignedInReference handle={session.user.username ?? ""} id={id} />;
+  return <ReferenceView handle={handle} reference={reference.data ?? initialData} />;
 };
