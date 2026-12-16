@@ -1,19 +1,18 @@
 "use client";
 
 import { useIndexedTags } from "#/lib/search/use-indexed-tags.ts";
+import { pageSize, useFilters, useResults } from "#/lib/search/use-search.ts";
 
 import { closedSearch, reduceSearch } from "./search-state.ts";
+import { SearchFilters } from "./search-filters.tsx";
+import { SearchResultCard } from "./search-result-card.tsx";
+import { chip, iconButton } from "./search-styles.ts";
 import { useReducer, useMemo, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
-import { z } from "zod";
-import Image from "next/image";
-import Link from "next/link";
 import {
-  BoxIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   ImagePlusIcon,
-  PipetteIcon,
   SearchIcon,
   SlidersHorizontalIcon,
   XIcon,
@@ -26,362 +25,8 @@ import {
   DialogTitle,
 } from "@repo/ui/components/dialog";
 import { cn } from "cn";
-import { discoveryGroups, elementSlugs, tagLabel } from "#/lib/content/content-categories.ts";
-import type { SearchEntry, SearchMenu } from "#/lib/content/content-data.ts";
-
-const pageSize = 12;
-
-const swatches = [
-  "#171717",
-  "#909090",
-  "#ffffff",
-  "#ee4545",
-  "#f58d30",
-  "#f5d642",
-  "#4cba66",
-  "#11b9c5",
-  "#3478f6",
-  "#9756db",
-  "#f668ad",
-];
-
-const chip =
-  "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition hover:bg-muted focus-visible:ring-2 aria-pressed:bg-foreground aria-pressed:text-background";
-
-const iconButton =
-  "inline-flex size-8 shrink-0 items-center justify-center rounded-full hover:bg-muted focus-within:ring-2 disabled:opacity-35";
-
-const fetchResults = async (body: string, signal: AbortSignal, quick: boolean) => {
-  const response = await fetch(quick ? "/api/search?quick" : "/api/search", {
-    body,
-    headers: { "Content-Type": "application/json" },
-    method: "POST",
-    signal,
-  });
-
-  if (!response.ok) {
-    throw new Error("Search failed");
-  }
-
-  const entries = z
-    .array(
-      z.object({
-        name: z.string(),
-        slug: z.string(),
-        tags: z.array(z.string()),
-        colors: z.array(z.string()).optional(),
-        preview: z.url().optional(),
-      }),
-    )
-    .parse(await response.json());
-
-  return { entries, refine: response.headers.get("X-Search-Refine") === "1" };
-};
-
-const useResults = (body: string) => {
-  const [result, setResult] = useState<{
-    body: string;
-    entries: SearchEntry[];
-    error?: boolean;
-    pending: boolean;
-  }>();
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    const run = async () => {
-      const { signal } = controller;
-      const first = await fetchResults(body, signal, true).catch(() => null);
-
-      if (signal.aborted) {
-        return;
-      }
-
-      if (!first) {
-        setResult({ body, entries: [], error: true, pending: false });
-
-        return;
-      }
-
-      setResult({ body, entries: first.entries, pending: first.refine });
-
-      if (first.refine) {
-        const next = await fetchResults(body, signal, false).catch(() => first);
-
-        if (!signal.aborted) {
-          setResult({ body, entries: next.entries, pending: false });
-        }
-      }
-    };
-
-    const timer = setTimeout(() => {
-      void run();
-    }, 200);
-
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [body]);
-
-  return result?.body === body ? result : undefined;
-};
-
-interface Refinements {
-  tags: string[];
-  colors: string[];
-  toggleTag: (tag: string) => void;
-  addColor: (color: string) => void;
-  toggleColor: (color: string) => void;
-}
-
-const Palette = ({
-  colors,
-  options,
-  toggleColor,
-}: { options: string[] } & Pick<Refinements, "colors" | "toggleColor">) => (
-  <div className="flex flex-wrap items-center gap-0.5">
-    {options.map((color) => (
-      <button
-        key={color}
-        type="button"
-        aria-label={`Filter by ${color}`}
-        title={color}
-        aria-pressed={colors.includes(color)}
-        onClick={() => {
-          toggleColor(color);
-        }}
-        className="group grid size-6 place-items-center rounded-full focus-visible:ring-2"
-      >
-        <span
-          className="size-4 rounded-full border border-black/10 transition-transform group-aria-pressed:ring-1 group-aria-pressed:ring-foreground group-aria-pressed:ring-offset-2 group-hover:scale-115"
-          style={{ backgroundColor: color }}
-        />
-      </button>
-    ))}
-  </div>
-);
-
-const Filters = ({
-  tagCounts,
-  filters,
-}: {
-  tagCounts: SearchMenu["tagCounts"];
-  filters: Refinements;
-}) => (
-  <div className="space-y-5 p-4">
-    <fieldset>
-      <legend className="mb-2 text-sm font-medium">Palette</legend>
-      <div className="flex flex-wrap items-center gap-1">
-        <Palette {...filters} options={swatches} />
-        <label className={cn(iconButton, "relative border")}>
-          <PipetteIcon className="size-4" />
-          <input
-            type="color"
-            aria-label="Custom color"
-            className="absolute inset-0 size-full cursor-pointer opacity-0"
-            ref={(input) => {
-              const controller = new AbortController();
-
-              if (input) {
-                input.addEventListener(
-                  "change",
-                  () => {
-                    filters.addColor(input.value);
-                  },
-                  { signal: controller.signal },
-                );
-              }
-
-              return () => {
-                controller.abort();
-              };
-            }}
-          />
-        </label>
-      </div>
-    </fieldset>
-    {discoveryGroups.map((group) => (
-      <fieldset key={group.label}>
-        <legend className="mb-2 text-sm font-medium">{group.label}</legend>
-        <div className="flex flex-wrap gap-1.5">
-          {group.options
-            .filter((option) => Boolean(tagCounts[option.slug]))
-            .map(({ slug, name }) => (
-              <button
-                type="button"
-                key={slug}
-                aria-pressed={filters.tags.includes(slug)}
-                className={chip}
-                onClick={() => {
-                  filters.toggleTag(slug);
-                }}
-              >
-                {name}
-                <span className="text-[10px] tabular-nums opacity-60">{tagCounts[slug]}</span>
-              </button>
-            ))}
-        </div>
-      </fieldset>
-    ))}
-  </div>
-);
-
-const ResultCard = ({
-  entry,
-  filters,
-  close,
-}: {
-  entry: SearchEntry;
-  filters: Refinements;
-  close: () => void;
-}) => (
-  <article className="min-w-0">
-    <Link
-      data-result
-      href={`/ui/${entry.slug}`}
-      onNavigate={close}
-      className="group block rounded-lg focus-visible:ring-2"
-    >
-      <div className="bg-muted relative grid aspect-[4/3] place-items-center overflow-hidden rounded-lg border">
-        {entry.preview === undefined ? (
-          <BoxIcon className="text-muted-foreground size-6" />
-        ) : (
-          <Image
-            alt=""
-            src={entry.preview}
-            fill
-            unoptimized
-            className="object-cover motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-105"
-          />
-        )}
-      </div>
-      <h3 className="mt-2 truncate text-sm font-medium">{entry.name}</h3>
-    </Link>
-    <div className="text-muted-foreground mt-0.5 flex flex-wrap gap-x-2 text-xs">
-      {entry.tags.slice(0, 3).map((tag) => (
-        <button
-          type="button"
-          key={tag}
-          className="hover:text-foreground hover:underline aria-pressed:underline"
-          aria-pressed={filters.tags.includes(tag)}
-          onClick={() => {
-            filters.toggleTag(tag);
-          }}
-        >
-          {tagLabel(tag)}
-        </button>
-      ))}
-    </div>
-    {entry.colors && <Palette {...filters} options={entry.colors} />}
-  </article>
-);
-
-const toggle = (values: string[], value: string) =>
-  values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
-
-const useScreenshot = () => {
-  const [image, setImage] = useState("");
-  const [error, setError] = useState("");
-  const reader = useRef<FileReader | null>(null);
-  useEffect(() => () => reader.current?.abort(), []);
-
-  const choose = (file?: File) => {
-    reader.current?.abort();
-    setError("");
-    setImage("");
-
-    if (!file) {
-      return;
-    }
-
-    if (file.size > 1_000_000) {
-      setError("Choose a PNG, JPEG or WebP under 1 MB.");
-
-      return;
-    }
-
-    const next = new FileReader();
-    reader.current = next;
-    next.addEventListener("load", () => {
-      setImage(z.string().parse(next.result));
-    });
-    next.addEventListener("error", () => {
-      setError("Could not open this image.");
-    });
-    next.readAsDataURL(file);
-  };
-
-  return { choose, error, image };
-};
-
-const useFilters = () => {
-  const [tags, setTags] = useState<string[]>([]);
-  const [colors, setColors] = useState<string[]>([]);
-  const [query, setQuery] = useState("");
-  const [offset, setOffset] = useState(0);
-  const screenshot = useScreenshot();
-
-  const filters: Refinements = {
-    addColor: (color) => {
-      setOffset(0);
-      setColors((current) => (current.includes(color) ? current : [...current, color].slice(-5)));
-    },
-    colors,
-    tags,
-    toggleColor: (color) => {
-      setOffset(0);
-      setColors((current) => toggle(current, color).slice(-5));
-    },
-    toggleTag: (tag) => {
-      setOffset(0);
-      setTags((current) =>
-        elementSlugs.has(tag) && !current.includes(tag)
-          ? [...current.filter((t) => !elementSlugs.has(t)), tag]
-          : toggle(current, tag),
-      );
-    },
-  };
-
-  const choose = (file?: File) => {
-    setOffset(0);
-    screenshot.choose(file);
-  };
-
-  const update = (text: string) => {
-    setOffset(0);
-    setQuery(text);
-  };
-
-  const reset = () => {
-    setColors([]);
-    setTags([]);
-    update("");
-    choose();
-  };
-
-  const body = JSON.stringify({
-    colors,
-    image: screenshot.image || undefined,
-    limit: pageSize + 1,
-    offset,
-    query: query.trim(),
-    tags,
-  });
-
-  return {
-    body,
-    choose,
-    error: screenshot.error,
-    filters,
-    image: screenshot.image,
-    offset,
-    query,
-    reset,
-    setOffset,
-    update,
-  };
-};
+import { tagLabel } from "#/lib/content/content-categories.ts";
+import type { SearchMenu } from "#/lib/content/content-data.ts";
 
 const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) => {
   const extras = useIndexedTags();
@@ -528,7 +173,7 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
             !expanded && "hidden",
           )}
         >
-          <Filters filters={filters} tagCounts={tagCounts} />
+          <SearchFilters filters={filters} tagCounts={tagCounts} />
           <button
             type="button"
             className="bg-foreground text-background sticky bottom-3 mx-auto mb-3 block rounded-full px-5 py-2 text-sm md:hidden"
@@ -576,7 +221,7 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
           </div>
           <div ref={grid} className="grid grid-cols-2 gap-x-3 gap-y-5 lg:grid-cols-3">
             {entries.slice(0, pageSize).map((entry) => (
-              <ResultCard key={entry.slug} entry={entry} filters={filters} close={close} />
+              <SearchResultCard key={entry.slug} entry={entry} filters={filters} close={close} />
             ))}
           </div>
           {result && !result.pending && !entries.length && (
