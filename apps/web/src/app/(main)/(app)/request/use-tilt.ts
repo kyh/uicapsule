@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import type { RefObject } from "react";
 import { useMotionTemplate, useMotionValue, useSpring, useTransform } from "motion/react";
-import { noop } from "@tanstack/react-query";
+import { noop } from "#/lib/noop.ts";
 
 export const TILT = {
   max: 7,

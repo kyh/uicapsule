@@ -27,7 +27,7 @@ import { ReceiptSpec, ReceiptSpecNotes } from "./receipt-spec.tsx";
 import type { ReceiptLayout } from "./receipt-spec.tsx";
 import { useTearStub } from "./use-tear-stub.ts";
 import { TILT, useTilt } from "./use-tilt.ts";
-import { noop } from "@tanstack/react-query";
+import { noop } from "#/lib/noop.ts";
 
 export interface Filed {
   art: ReceiptArtVariant;
