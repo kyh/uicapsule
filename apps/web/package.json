@@ -53,7 +53,6 @@
     "react-hook-form": "^7.93.0",
     "sharp": "0.35.6",
     "shiki": "^4.6.1",
-    "web-haptics": "^0.0.6",
     "zod": "catalog:"
   },
   "devDependencies": {

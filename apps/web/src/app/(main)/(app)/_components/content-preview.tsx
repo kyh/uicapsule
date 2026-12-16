@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge } from "@repo/ui/components/badge";
-import { useWebHaptics } from "web-haptics/react";
+import { triggerHaptic } from "@repo/ui/lib/haptics";
 
 import type { Cover } from "#/lib/assets.ts";
 import { elementBadge } from "#/lib/content/content-categories.ts";
@@ -18,7 +18,6 @@ interface ContentPreviewProps {
 }
 
 export const ContentPreview = ({ slug, name, index, tags, isNew, cover }: ContentPreviewProps) => {
-  const { trigger } = useWebHaptics();
   const badge = elementBadge(tags);
 
   return (
@@ -26,7 +25,7 @@ export const ContentPreview = ({ slug, name, index, tags, isNew, cover }: Conten
       className="bg-background rule-t group flex flex-col justify-between gap-3 p-4 text-lg transition-colors before:-top-px hover:bg-[color-mix(in_srgb,var(--primary)_5%,var(--background))]"
       href={`/ui/${slug}`}
       onClick={() => {
-        void trigger("selection");
+        void triggerHaptic("selection");
       }}
     >
       <div className="grid">
