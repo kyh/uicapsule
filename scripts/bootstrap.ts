@@ -42,7 +42,7 @@ const ensureLocalDatabase = () => {
   if (!url.startsWith("file:")) {
     throw new Error(
       `TURSO_DATABASE_URL is ${url}, not a local file. Bootstrap only sets up a local ` +
-        `database; point .env at ${LOCAL_DATABASE_URL}, or run pnpm db:push yourself if you mean it.`,
+        `database; point .env at ${LOCAL_DATABASE_URL}, or run pnpm db:migrate yourself if you mean it.`,
     );
   }
 
@@ -122,8 +122,8 @@ const main = defineCommand({
     try {
       createEnv();
       ensureLocalDatabase();
-      exec("pnpm db:push");
-      consola.success("schema pushed");
+      exec("pnpm db:migrate");
+      consola.success("migrations applied");
       checkAgentTooling();
       consola.ready("pnpm dev:web → http://localhost:3000");
     } catch (error) {

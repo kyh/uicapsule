@@ -54,10 +54,10 @@
       "cache": false
     },
     "@repo/service#test": {
-      "dependsOn": ["^topo", "@repo/db#push:test"],
+      "dependsOn": ["^topo", "@repo/db#migrate:test"],
       "cache": false
     },
-    "@repo/db#push:test": {
+    "@repo/db#migrate:test": {
       "cache": false
     },
     "clean": {
