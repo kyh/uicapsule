@@ -1,11 +1,9 @@
 import { Suspense } from "react";
 import type { ReactNode } from "react";
-import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { handleSchema } from "@repo/contract/component/component-schema";
 import { AGENT_BUILDS_PER_MONTH } from "@repo/contract/reference/reference-schema";
-import { getAuth } from "@repo/service/auth";
 import { listPublished } from "@repo/service/component/component-publish";
 import type { Publisher } from "@repo/service/component/component-publish";
 import { publicComponents } from "@repo/service/component/component-showcase";
@@ -14,6 +12,7 @@ import { Button } from "@repo/ui/components/button";
 
 import { WireframeLoader } from "#/components/wireframe-loader.tsx";
 import { canonicalAlternates } from "#/lib/agent/page-metadata.ts";
+import { pageSession } from "#/lib/page-session.ts";
 
 import { OwnerFeed } from "./owner-feed.tsx";
 import { PublicFeed } from "./public-feed.tsx";
@@ -106,10 +105,7 @@ const Profile = async ({ params }: ProfileProps) => {
     notFound();
   }
 
-  const session = await getAuth().api.getSession({
-    headers: await headers(),
-    query: { disableRefresh: true },
-  });
+  const session = await pageSession();
 
   return session?.user.username === handle.data ? (
     <OwnerProfile handle={handle.data} owner={session.user} />

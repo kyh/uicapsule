@@ -15,3 +15,6 @@ export const nextPath = (search: string, origin: string) => {
 
   return url.origin === origin ? url.href : null;
 };
+
+/** The sign-in page, sending the visitor back to `path` (a path on this site) once signed in. */
+export const loginHref = (path: string) => `/auth/login?next=${encodeURIComponent(path)}`;

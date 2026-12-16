@@ -1,10 +1,20 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 
-import { NewReferenceView } from "./new-reference-view.tsx";
+import { WireframeLoader } from "#/components/wireframe-loader.tsx";
+import { requirePageSession } from "#/lib/page-session.ts";
+
+import { RequestForm } from "../../request/request-form.tsx";
 
 export const metadata: Metadata = {
   robots: { follow: false, index: false },
   title: "New reference",
+};
+
+const NewReference = async () => {
+  await requirePageSession("/references/new");
+
+  return <RequestForm />;
 };
 
 const Page = () => (
@@ -12,7 +22,9 @@ const Page = () => (
     <h1 className="rule-t rule-b py-4 text-3xl leading-snug tracking-tight lg:text-4xl">
       New reference
     </h1>
-    <NewReferenceView />
+    <Suspense fallback={<WireframeLoader className="min-h-96 flex-1" />}>
+      <NewReference />
+    </Suspense>
   </main>
 );
 

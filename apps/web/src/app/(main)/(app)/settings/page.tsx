@@ -1,10 +1,20 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
+import { getAccount } from "@repo/service/user/account-service";
 
-import { SettingsView } from "./settings-view.tsx";
+import { requirePageSession } from "#/lib/page-session.ts";
+
+import { SettingsLoader, SettingsView } from "./settings-view.tsx";
 
 export const metadata: Metadata = {
   robots: { follow: false, index: false },
   title: "Settings",
+};
+
+const Settings = async () => {
+  const { user } = await requirePageSession("/settings");
+
+  return <SettingsView initialAccount={await getAccount(user)} />;
 };
 
 const Page = () => (
@@ -12,7 +22,9 @@ const Page = () => (
     <h1 className="rule-t rule-b py-4 text-3xl leading-snug tracking-tight lg:text-4xl">
       Settings
     </h1>
-    <SettingsView />
+    <Suspense fallback={<SettingsLoader />}>
+      <Settings />
+    </Suspense>
   </main>
 );
 

@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { ConnectedApp } from "@repo/contract/user/user-contract";
+import type { Account, ConnectedApp } from "@repo/contract/user/user-contract";
 import { alertDialog } from "@repo/ui/components/alert-dialog";
 import { Button } from "@repo/ui/components/button";
 import { toast } from "@repo/ui/components/toast";
@@ -131,7 +131,7 @@ const APPS_DESCRIPTION =
 
 const DELETE_DESCRIPTION = "Removes your account and everything in it, files included.";
 
-const SettingsLoader = () => (
+export const SettingsLoader = () => (
   <>
     <Section title="Username" description={USERNAME_DESCRIPTION}>
       <WireframeLoader className="h-5 w-24" />
@@ -148,13 +148,10 @@ const SettingsLoader = () => (
   </>
 );
 
-const Settings = ({ onClaimed }: { onClaimed: () => void }) => {
-  const account = useQuery(orpc.user.account.queryOptions());
-
-  if (account.data === undefined) {
-    return <SettingsLoader />;
-  }
-
+/** The signed-in account's settings, starting from the account the server read. */
+export const SettingsView = ({ initialAccount }: { initialAccount: Account }) => {
+  const session = authClient.useSession();
+  const account = useQuery(orpc.user.account.queryOptions({ initialData: initialAccount }));
   const { apps, builds, username } = account.data;
 
   return (
@@ -163,7 +160,7 @@ const Settings = ({ onClaimed }: { onClaimed: () => void }) => {
         {username === null ? (
           <ClaimUsername
             onClaimed={() => {
-              onClaimed();
+              void session.refetch();
               void account.refetch();
             }}
           />
@@ -202,32 +199,5 @@ const Settings = ({ onClaimed }: { onClaimed: () => void }) => {
         <DeleteAccount />
       </Section>
     </>
-  );
-};
-
-export const SettingsView = () => {
-  const { data: session, isPending, refetch } = authClient.useSession();
-
-  if (isPending) {
-    return <SettingsLoader />;
-  }
-
-  if (!session) {
-    return (
-      <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-sm">
-        <Link className="underline" href="/auth/login">
-          Sign in
-        </Link>{" "}
-        to see your settings.
-      </p>
-    );
-  }
-
-  return (
-    <Settings
-      onClaimed={() => {
-        void refetch();
-      }}
-    />
   );
 };

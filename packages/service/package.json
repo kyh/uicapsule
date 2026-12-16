@@ -19,7 +19,9 @@
     "./component/component-publish": "./src/component/component-publish.ts",
     "./component/preview-key": "./src/component/preview-key.ts",
     "./component/component-showcase": "./src/component/component-showcase.ts",
-    "./user/account-service": "./src/user/account-service.ts"
+    "./user/account-service": "./src/user/account-service.ts",
+    "./admin/admin-service": "./src/admin/admin-service.ts",
+    "./github/github-issue": "./src/github/github-issue.ts"
   },
   "scripts": {
     "clean": "git clean -xdf .cache .turbo node_modules",
