@@ -21,6 +21,14 @@ const claudeCallbackSchema = z.object({ iss: z.literal(CLAUDE_ISSUER) });
 export const claudeEmailVerifiedOf = (profile: GenericOAuthUserInfo) =>
   verifiedClaudeEmailSchema.safeParse(profile).success;
 
+/**
+ * The user a Claude profile signs in as: its address only when Claude verified it and it is ASCII.
+ * Without one better-auth refuses the sign-in (`email_not_found`), so no account is made on, or
+ * linked by, an address nobody proved.
+ */
+export const claudeUserOf = (profile: GenericOAuthUserInfo) =>
+  claudeEmailVerifiedOf(profile) ? { emailVerified: true } : { email: "", emailVerified: false };
+
 /** Sign-in with Claude as an OpenID provider, or null while the app has no Claude client. */
 export const claudeSignInOf = (source: {
   CLAUDE_CLIENT_ID?: string | undefined;
@@ -37,7 +45,7 @@ export const claudeSignInOf = (source: {
     clientId,
     clientSecret,
     discoveryUrl: `${CLAUDE_ISSUER}/.well-known/openid-configuration`,
-    mapProfileToUser: (profile) => ({ emailVerified: claudeEmailVerifiedOf(profile) }),
+    mapProfileToUser: claudeUserOf,
     name: "Claude",
     pkce: true,
     providerId: CLAUDE_PROVIDER_ID,
