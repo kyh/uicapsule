@@ -24,11 +24,11 @@ test("an allowance runs out per client and bucket, and stores no address", async
   assert.ok(keys.every(({ key }) => !key.includes("203.0.113.7") && !key.includes("198.51")));
 });
 
-test("the client is the edge's address, else the first forwarded one", () => {
-  assert.equal(clientAddress(new Headers({ "x-real-ip": "203.0.113.7" })), "203.0.113.7");
-  assert.equal(
-    clientAddress(new Headers({ "x-forwarded-for": "198.51.100.1, 10.0.0.1" })),
-    "198.51.100.1",
+test("the client is the address better-auth's rate limits trust, never a header anyone can set", () => {
+  assert.equal(clientAddress(new Headers({ "x-forwarded-for": "198.51.100.1" })), "198.51.100.1");
+  assert.notEqual(
+    clientAddress(new Headers({ "x-forwarded-for": "203.0.113.7, 198.51.100.1" })),
+    "203.0.113.7",
   );
-  assert.equal(clientAddress(new Headers()), "local");
+  assert.notEqual(clientAddress(new Headers({ "x-real-ip": "203.0.113.7" })), "203.0.113.7");
 });

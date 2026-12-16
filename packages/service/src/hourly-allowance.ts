@@ -5,12 +5,13 @@ import { createHmac } from "node:crypto";
 import { lt, sql } from "drizzle-orm";
 
 import { getAuth } from "./auth/auth.ts";
+import { clientAddressOf } from "./auth/client-ip.ts";
+import { env } from "./env.ts";
 
 const HOUR_MS = 60 * 60 * 1000;
 
-/** The caller's address as Vercel's edge reports it, or `local` with no proxy in front. */
-export const clientAddress = (headers: Headers) =>
-  headers.get("x-real-ip") ?? headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+/** The caller's address, by the rule better-auth's rate limits use (`clientAddressOf`). */
+export const clientAddress = (headers: Headers) => clientAddressOf(env, headers);
 
 /**
  * Counts one use of `bucket` against the client's hourly allowance and says whether it was within
