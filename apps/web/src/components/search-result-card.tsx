@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BoxIcon } from "lucide-react";
+import { Toggle } from "@repo/ui/components/toggle";
 
 import { tagLabel } from "#/lib/content/content-categories.ts";
 import type { SearchEntry } from "#/lib/content/content-data.ts";
@@ -41,17 +42,16 @@ export const SearchResultCard = ({
     </Link>
     <div className="text-muted-foreground mt-0.5 flex flex-wrap gap-x-2 text-xs">
       {entry.tags.slice(0, 3).map((tag) => (
-        <button
-          type="button"
+        <Toggle
           key={tag}
           className="hover:text-foreground hover:underline aria-pressed:underline"
-          aria-pressed={filters.tags.includes(tag)}
-          onClick={() => {
+          pressed={filters.tags.includes(tag)}
+          onPressedChange={() => {
             filters.toggleTag(tag);
           }}
         >
           {tagLabel(tag)}
-        </button>
+        </Toggle>
       ))}
     </div>
     {entry.colors && <SearchPalette {...filters} options={entry.colors} />}
