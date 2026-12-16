@@ -100,7 +100,7 @@ const CELL_TONE = {
   error: "border-destructive/50 bg-input/40 text-destructive",
   idle: "border-input bg-input/40 text-foreground",
   selected: "border-input bg-primary/25 text-foreground",
-  success: "border-emerald-500/60 bg-emerald-500/10 text-emerald-500",
+  success: "border-success/60 bg-success/10 text-success",
   verifying:
     "border-primary/60 bg-input/40 text-foreground animate-[otp-glow_1.2s_ease-in-out_infinite] motion-reduce:animate-none motion-reduce:shadow-[0_0_12px_1px_color-mix(in_oklab,var(--primary)_35%,transparent)]",
 } satisfies Record<"idle" | "active" | "selected" | VerifyState, string>;
@@ -110,7 +110,7 @@ const JOINED_TONE = {
   error: "bg-destructive/5 text-destructive",
   idle: "text-foreground",
   selected: "bg-foreground/10 text-foreground",
-  success: "bg-emerald-500/10 text-emerald-500",
+  success: "bg-success/10 text-success",
   verifying:
     "text-foreground animate-[otp-glow-inset_1.2s_ease-in-out_infinite] motion-reduce:animate-none motion-reduce:shadow-[inset_0_0_12px_1px_color-mix(in_oklab,var(--foreground)_25%,transparent)]",
 } satisfies Record<"idle" | "active" | "selected" | VerifyState, string>;

@@ -44,7 +44,7 @@
 }
 
 @utility agent-step-in {
-  animation: agent-step-in 360ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation: agent-step-in 360ms var(--ease-out-quint) both;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;

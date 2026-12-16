@@ -126,7 +126,7 @@ const ToastItem = ({
       })}
       className={cn(
         "pointer-events-auto absolute inset-x-0 bottom-0 z-[calc(100-var(--toast-index))] mx-auto w-fit origin-bottom cursor-grab rounded-[18px] bg-popover text-sm text-popover-foreground shadow-toast outline-hidden select-none active:cursor-grabbing",
-        "transition-[transform,opacity,width,height] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:duration-200",
+        "transition-[transform,opacity,width,height] duration-300 ease-drawer data-ending-style:duration-200",
         "[--enter-scale:1] [--enter-y:0px] data-ending-style:[--enter-scale:0.96] data-ending-style:[--enter-y:8px] data-starting-style:[--enter-scale:0.98] data-starting-style:[--enter-y:8px]",
         "[--depth-scale:calc(1-var(--toast-index)*0.03)] [--depth-y:calc(var(--toast-index)*-10px)] data-expanded:[--depth-scale:1] data-expanded:[--depth-y:calc(var(--toast-offset-y)*-1-var(--toast-index)*8px)]",
         "transform-[translate(var(--toast-swipe-movement-x),calc(var(--toast-swipe-movement-y)+var(--depth-y)+var(--enter-y)))_scale(calc(var(--depth-scale)*var(--enter-scale)))]",

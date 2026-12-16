@@ -77,7 +77,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .wireframe[data-active="true"] {
     & > .wireframe-frame {
-      animation: wireframe-trace 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+      animation: wireframe-trace 700ms var(--ease-out-expo) backwards;
     }
 
     & > .wireframe-heads {

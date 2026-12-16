@@ -286,7 +286,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   `localStorage` (`panel-layout.ts`, a `useSyncExternalStore` store); an inline script applies
   them to CSS vars before first paint, so the server HTML stays default and hydration never
   mismatches. Drag a panel past half its minimum to collapse it. Open/close animates the grid
-  track (300ms, `cubic-bezier(0.23,1,0.32,1)`) while content keeps its `--*-size` width, and
+  track (300ms, `ease-out-quint`) while content keeps its `--*-size` width, and
   `data-dragging` turns transitions off so a drag tracks the pointer 1:1. Copy buttons are
   `@repo/ui` `CopyButton` (which `CodeBlockCopyButton` wraps), so the icon swap stays the same everywhere;
   a field that copies on a click anywhere (the install box) builds on its `useCopyToClipboard` and

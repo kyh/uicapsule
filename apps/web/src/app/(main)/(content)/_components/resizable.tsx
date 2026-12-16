@@ -92,7 +92,7 @@ const ResizeHandle = ({
     >
       <span
         aria-hidden
-        className="bg-muted-foreground/25 group-hover:bg-primary group-focus-visible:bg-primary group-data-dragging:bg-primary h-16 w-1 scale-y-50 rounded-full transition-[scale,background-color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-y-100 group-focus-visible:scale-y-100 group-data-dragging:scale-y-100 motion-reduce:transition-none"
+        className="bg-muted-foreground/25 group-hover:bg-primary group-focus-visible:bg-primary group-data-dragging:bg-primary h-16 w-1 scale-y-50 rounded-full transition-[scale,background-color] duration-300 ease-out-quint group-hover:scale-y-100 group-focus-visible:scale-y-100 group-data-dragging:scale-y-100 motion-reduce:transition-none"
       />
     </div>
   );

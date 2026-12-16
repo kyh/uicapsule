@@ -109,7 +109,7 @@
 
   .footer-mark[data-seen="true"] {
     & .footer-mark-drawing {
-      animation: wireframe-trace 1800ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+      animation: wireframe-trace 1800ms var(--ease-out-expo) backwards;
     }
 
     & .footer-mark-probe {
