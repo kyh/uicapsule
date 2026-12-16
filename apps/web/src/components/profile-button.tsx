@@ -263,7 +263,7 @@ const MobileDrawer = ({ user, signedIn }: ProfileMenuProps) => {
           <DrawerTitle>Account</DrawerTitle>
           <DrawerDescription>Your account, the site and its theme</DrawerDescription>
         </DrawerHeader>
-        <nav aria-label="Account" className="flex flex-col p-1">
+        <nav aria-label="Account" className="flex flex-col">
           {user && <Identity user={user} />}
           {profileSections(user, signedIn).map((section, index) => (
             <Fragment key={section[0]?.href}>
