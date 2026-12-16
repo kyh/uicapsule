@@ -3,6 +3,8 @@ import { drizzle } from "drizzle-orm/libsql";
 
 import { relations } from "./drizzle-relations.ts";
 
+const BUSY_TIMEOUT_MS = 5000;
+
 const createDb = () => {
   const url = process.env.TURSO_DATABASE_URL;
 
@@ -11,7 +13,11 @@ const createDb = () => {
   }
 
   const authToken = process.env.TURSO_AUTH_TOKEN;
-  const client = createClient({ authToken: authToken === "" ? undefined : authToken, url });
+  const client = createClient({
+    authToken: authToken === "" ? undefined : authToken,
+    timeout: BUSY_TIMEOUT_MS,
+    url,
+  });
 
   return drizzle({ client, relations });
 };
