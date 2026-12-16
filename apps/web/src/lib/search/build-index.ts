@@ -29,20 +29,36 @@ if (!components.length) {
 
 const existing = await catalogSearch().digests();
 
-const loadPreview = async (cover: string) => {
+const fetchStill = async (cover: string, method: "GET" | "HEAD") => {
   const response = await fetch(assetUrl(coverStillKey(cover)), {
+    method,
     signal: AbortSignal.timeout(20_000),
   });
 
-  if (!response.ok) {
-    throw new Error(`Failed to load cover ${cover} (HTTP ${response.status})`);
+  if (response.status === 404) {
+    return null;
   }
 
-  return await describeImage(Buffer.from(await response.arrayBuffer()));
+  if (!response.ok) {
+    throw new Error(`Failed to load cover still for ${cover} (HTTP ${response.status})`);
+  }
+
+  return response;
+};
+
+const loadPreview = async (cover: string) => {
+  const response = await fetchStill(cover, "GET");
+
+  return response === null
+    ? undefined
+    : await describeImage(Buffer.from(await response.arrayBuffer()));
 };
 
 const prepare = async (component: ContentComponentSummary) => {
   const signals = component.type === "local" ? sourceTags(await readSourceFiles(component)) : [];
+
+  const stillMissing =
+    component.cover !== undefined && (await fetchStill(component.cover, "HEAD")) === null;
 
   const digest = createHash("sha256")
     .update(
@@ -53,6 +69,7 @@ const prepare = async (component: ContentComponentSummary) => {
         component,
         visionEnabled(),
         gatewayEnabled() ? [embeddingModel, visionModel] : null,
+        ...(stillMissing ? ["still-missing"] : []),
       ]),
     )
 
@@ -62,7 +79,13 @@ const prepare = async (component: ContentComponentSummary) => {
     return null;
   }
 
-  const preview = component.cover === undefined ? undefined : await loadPreview(component.cover);
+  if (stillMissing) {
+    process.stderr.write(`${component.slug}: no cover still, indexed by text only.\n`);
+  }
+
+  const preview =
+    component.cover === undefined || stillMissing ? undefined : await loadPreview(component.cover);
+
   const text = [component.name, component.description, ...component.tags, ...signals].join(" ");
   const details = await analyze(text, preview?.jpeg, "index");
 
