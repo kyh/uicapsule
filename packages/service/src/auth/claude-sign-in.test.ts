@@ -2,22 +2,36 @@ import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { describe, test } from "node:test";
 import { betterAuth } from "better-auth";
-import type { GenericOAuthUserInfo } from "better-auth/plugins";
 import { genericOAuth } from "better-auth/plugins";
 
+import { parseEnv } from "../env.ts";
+import { authOptionsOf } from "./auth.ts";
 import {
   CLAUDE_ISSUER,
   CLAUDE_PROVIDER_ID,
-  claudeEmailVerifiedOf,
   claudeSignInOf,
-  claudeUserOf,
+  refuseUnprovedClaudeEmail,
   requireClaudeIssuer,
 } from "./claude-sign-in.ts";
 
 const BASE_URL = "http://localhost:3000";
 
-const profileOf = (claims: { email?: string; email_verified?: boolean | string }) =>
-  ({ emailVerified: false, ...claims }) satisfies GenericOAuthUserInfo;
+interface ClaudeClaims {
+  email?: string;
+  email_verified?: boolean | string;
+}
+
+const refusalOf = (profile: ClaudeClaims | undefined) =>
+  refuseUnprovedClaudeEmail({
+    source: {
+      action: "create-user",
+      method: "oauth",
+      oauth: {
+        profile: profile === undefined ? undefined : { ...profile },
+        providerId: CLAUDE_PROVIDER_ID,
+      },
+    },
+  })?.error;
 
 const authWithClaude = () =>
   betterAuth({
@@ -64,31 +78,40 @@ describe("sign-in with Claude", () => {
     assert.deepEqual(config?.scopes, ["openid", "email", "profile"]);
   });
 
-  test("trusts an address only when Claude verified it and it folds case one way", () => {
+  test("refuses a Claude profile unless Claude verified an address that folds case one way", () => {
+    assert.equal(refusalOf({ email: "Kai@Example.com", email_verified: true }), undefined);
+    assert.equal(refusalOf({ email: "kai@example.com" }), "email_not_verified");
     assert.equal(
-      claudeEmailVerifiedOf(profileOf({ email: "Kai@Example.com", email_verified: true })),
-      true,
-    );
-    assert.equal(claudeEmailVerifiedOf(profileOf({ email: "kai@example.com" })), false);
-    assert.equal(
-      claudeEmailVerifiedOf(profileOf({ email: "kai@example.com", email_verified: "true" })),
-      false,
+      refusalOf({ email: "kai@example.com", email_verified: "true" }),
+      "email_not_verified",
     );
     assert.equal(
-      claudeEmailVerifiedOf(profileOf({ email: "Kai@example.com", email_verified: true })),
-      false,
+      refusalOf({ email: "\u212Aai@example.com", email_verified: true }),
+      "email_not_verified",
     );
-    assert.equal(claudeEmailVerifiedOf(profileOf({ email_verified: true })), false);
+    assert.equal(refusalOf({ email_verified: true }), "email_not_verified");
+    assert.equal(refusalOf(undefined), "email_not_verified");
   });
 
-  test("signs in only on a verified address, so an unproved one makes and links no account", () => {
-    assert.deepEqual(claudeUserOf(profileOf({ email: "kai@example.com", email_verified: true })), {
-      emailVerified: true,
-    });
-    assert.deepEqual(claudeUserOf(profileOf({ email: "kai@example.com" })), {
-      email: "",
-      emailVerified: false,
-    });
+  test("leaves every other sign-in method alone", () => {
+    assert.equal(
+      refuseUnprovedClaudeEmail({ source: { action: "create-user", method: "email-otp" } }),
+      undefined,
+    );
+    assert.equal(
+      refuseUnprovedClaudeEmail({
+        source: { action: "create-user", method: "oauth", oauth: { providerId: "github" } },
+      }),
+      undefined,
+    );
+  });
+
+  test("is the app's user-info gate", () => {
+    const options = authOptionsOf(
+      parseEnv({ BETTER_AUTH_SECRET: "uicapsule-claude-sign-in-test-secret-0000" }),
+    );
+
+    assert.equal(options.user.validateUserInfo, refuseUnprovedClaudeEmail);
   });
 
   test("keeps every other sign-in up when Claude's discovery document can't be read", async () => {
