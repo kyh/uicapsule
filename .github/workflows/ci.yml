@@ -77,11 +77,12 @@ jobs:
 
       - run: touch .env
 
-      - name: Migrate
-        run: pnpm db:migrate
+      - name: Push schema
+        run: pnpm db:push
 
-      - name: Check migrations match the schema
-        run: pnpm -F @repo/db migrate:check
+      # A push-only schema has no migration history to diff, so prove a second push is a no-op.
+      - name: Check push is idempotent
+        run: pnpm -F @repo/db push:check
 
       - name: Build
         run: pnpm build

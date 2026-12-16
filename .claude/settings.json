@@ -10,21 +10,14 @@
       "Bash(pnpm lint:*)",
       "Bash(pnpm format:*)",
       "Bash(pnpm build:*)",
-      "Bash(pnpm db:migrate)",
-      "Bash(pnpm db:generate)",
+      "Bash(pnpm db:push)",
       "Bash(pnpm new:content:*)",
       "Bash(pnpm check:content:*)",
       "Bash(agent-browser:*)",
       "Bash(pnpm bootstrap:*)",
       "Bash(pnpm dev:*)"
     ],
-    "deny": [
-      "Bash(*migrate-remote*)",
-      "Bash(*migrate:remote*)",
-      "Bash(*push-remote*)",
-      "Bash(*push:remote*)",
-      "Read(.env.production*)"
-    ]
+    "deny": ["Bash(*push-remote*)", "Bash(*push:remote*)", "Read(.env.production*)"]
   },
   "hooks": {
     "SessionStart": [

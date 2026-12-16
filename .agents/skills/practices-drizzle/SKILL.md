@@ -1,6 +1,6 @@
 ---
 name: practices-drizzle
-description: How this repo does Drizzle and the public docs each convention follows (the schema flow and the Turso connection). Use before changing the database schema, the drizzle config, the client or the migrations, so the change follows the current upstream guide.
+description: How this repo does Drizzle and the public docs each convention follows (the schema flow and the Turso connection). Use before changing the database schema, the drizzle config, the client or the push scripts, so the change follows the current upstream guide.
 ---
 
 # Drizzle practices
@@ -15,13 +15,10 @@ How this repo does it, and the public guide each choice follows. Each row is a c
 
 | Practice | Where | Upstream |
 | --- | --- | --- |
-| **Migrations option 3: generate, then `drizzle-kit migrate`.** The TypeScript schema is the source of truth; `drizzle-kit generate` writes each change as a folder under `packages/db/drizzle/` (`migration.sql` + `snapshot.json`), and `drizzle-kit migrate` runs the folders a database hasn't recorded in `__drizzle_migrations`. Generate, not push, because Drizzle's guide picks it for production and review workflows, and because push has no place for a data move: on SQLite it can only delete rows to add a `NOT NULL` column. | `packages/db/drizzle/`, `pnpm db:generate`, `pnpm db:migrate` | [Migrations](https://orm.drizzle.team/docs/migrations), [drizzle-kit generate](https://orm.drizzle.team/docs/drizzle-kit-generate), [drizzle-kit migrate](https://orm.drizzle.team/docs/drizzle-kit-migrate) |
-| A data move (a backfill, a new required column on rows that exist, a renamed enum value) is SQL written into the generated `migration.sql` before any database runs it, marked `-- Hand-edited:`; one the diff doesn't produce at all goes in `drizzle-kit generate --custom`. `snapshot.json` is never edited, and a migration a database has run is never changed. | `packages/db/drizzle/*/migration.sql` | [Custom migrations](https://orm.drizzle.team/docs/kit-custom-migrations) |
-| The first migration, `baseline`, is the schema main had when the repo moved off push, hand-edited to `IF NOT EXISTS`, so production (built by push) records it with no change and runs only what follows. Drizzle's own way to adopt migrations on a live database, `pull --init`, writes its migration from the database and so can't record one already in the repo. | `packages/db/drizzle/*_baseline` | [drizzle-kit pull](https://orm.drizzle.team/docs/drizzle-kit-pull) |
-| Production migrates only after a typed `yes`, and agents are denied the command. | `packages/db` `migrate:remote` | [drizzle-kit migrate](https://orm.drizzle.team/docs/drizzle-kit-migrate) |
-| CI migrates an empty database, then proves the folder is sound (`check`) and matches the schema (`generate --explain` plans nothing), through the `check` and `generate` functions `drizzle-kit/cli` exports. | `packages/db/src/check-migrations.ts`, `.github/workflows/ci.yml` | [drizzle-kit check](https://orm.drizzle.team/docs/drizzle-kit-check), [drizzle-kit generate](https://orm.drizzle.team/docs/drizzle-kit-generate) |
-| GitHub collapses `snapshot.json` in review (`linguist-generated`): every SQLite snapshot holds the whole schema, and `migration.sql` is what a reviewer reads. | `.gitattributes` | drizzle-kit's bundled migrations guide (`drizzle-kit skills`) |
-| `drizzle.config.ts` uses `dialect: "turso"`, writes migrations to `./drizzle`, and refuses to load without `TURSO_DATABASE_URL`. | `packages/db/drizzle.config.ts` | [drizzle-kit migrate](https://orm.drizzle.team/docs/drizzle-kit-migrate) |
+| **Migrations option 2: codebase first, push.** The TypeScript schema is the source of truth and `drizzle-kit push` applies it. No migration files exist. | `packages/db/src/drizzle-schema-auth.ts`, `pnpm db:push` | [Migrations](https://orm.drizzle.team/docs/migrations) |
+| A production push prints its plan first (`push --explain`, a dry run) and applies only after a typed `yes`. Arguments pass through to both runs: push cannot tell a rename from a drop and a create, and without a TTY it stops with `missing_hints` and prints the `--hints '<json>'` to add (a rename, or a create for a column added beside one). | `packages/db` `push:remote` | [drizzle-kit push](https://orm.drizzle.team/docs/drizzle-kit-push) |
+| CI pushes to an empty database, then proves a second push would change nothing. Push has no history to diff, so idempotence is the check. The check is the documented dry run (`explain`), called through the `push` function the package exports from `drizzle-kit/cli`; the page documents the flag, the export rests on the package's own types. | `packages/db/src/check-push.ts`, `.github/workflows/ci.yml` | [drizzle-kit push](https://orm.drizzle.team/docs/drizzle-kit-push) |
+| `drizzle.config.ts` uses `dialect: "turso"` and refuses to load without `TURSO_DATABASE_URL`. | `packages/db/drizzle.config.ts` | [drizzle-kit push](https://orm.drizzle.team/docs/drizzle-kit-push) |
 
 ## Connection
 

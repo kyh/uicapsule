@@ -114,7 +114,7 @@ const signIn = async () => {
   if (!response.ok) {
     fail(
       `sign-in as ${EMAIL} failed: ${await describeResponse(response)}. ` +
-        "Is the database up and pushed? (pnpm db:migrate)",
+        "Is the database up and pushed? (pnpm db:push)",
     );
   }
 
