@@ -190,11 +190,13 @@ export const agentRecordPullRequest = async (
 };
 
 /**
- * Whether an agent session may have GitHub access. A session building a reference into its owner's
- * account never pushes, so it gets none; every other session (a repository build, or one the
- * GitHub channel started on an issue or pull request) may.
+ * Whether an agent session may be given the deployment's credentials: GitHub access and the assets
+ * Blob store. A session building a reference into its owner's account works from someone else's
+ * text, never pushes and uploads only through signed URLs, so it gets none; every other session (a
+ * repository build, or one the GitHub channel started on an issue or pull request) may. A reference
+ * session is bound to its build before its first message, so it never reads as unbound.
  */
-export const sessionMayUseGitHub = async (sessionId: string) =>
+export const sessionMayHoldCredentials = async (sessionId: string) =>
   (await findBuildBySession(sessionId))?.target !== "account";
 
 /** Starts a build in the reference owner's account: its id and asset base. */
@@ -229,14 +231,18 @@ export const agentPublish = async (
 
 /**
  * Fails the build a session is working on, if it still is: for a failure outside the agent's own
- * tools, such as its sandbox not getting the reference's files.
+ * tools, such as its sandbox not getting the reference's files or its turn ending without a result.
+ * A session with no build, or whose build already ended (even in a race with this call), is left
+ * alone. Returns whether a build was failed.
  */
 export const agentFailSession = async (sessionId: string, error: string) => {
   const build = await findBuildBySession(sessionId);
 
-  if (build?.status === "building") {
-    await settleBuild(build.id, "failed", { error });
+  if (build?.status !== "building") {
+    return false;
   }
+
+  return (await moveBuild(build.id, "failed", { error })) !== undefined;
 };
 
 /** Records why a build failed. A build that succeeds ends with `agentPublish` instead. */

@@ -354,8 +354,24 @@ extension is not mounted: its `pr` skill opens drafts. Agent PRs carry three var
 posts it to GitHub's user-attachments store with `GITHUB_ISSUES_TOKEN`
 (`@repo/service/github/github-upload`, without `server-only`, which would throw outside Next), so that token never enters the sandbox either. Local runs keep the GIF
 on `kyh/pr-preview-assets`.
-`BLOB_READ_WRITE_TOKEN` does enter the sandbox, because `pnpm blob put` and `og:video` need
-it. `EVE_BASE_URL` in the sandbox stops its own `next dev` from booting a nested agent. CI builds
+`BLOB_READ_WRITE_TOKEN` never enters the sandbox either. An `account` build runs on text someone
+else wrote and uploads only through the signed URLs its tools return, so its sandbox gets no Blob
+credential at all: the selector (`sandbox.ts`) asks `sessionMayHoldCredentials` (no `account`
+build bound to the session) when it opens. Any other session (a `repository` build, an issue or
+pull request), whose `pnpm blob put` and `og:video` need the store, gets a placeholder token for
+the same store and `VERCEL_BLOB_API_URL=https://blob.vercel-storage.com`, and the firewall adds the
+real token to requests for that host alone (`agent/lib/blob-access.ts`, the pattern
+`.claude/hooks/cloud-session.sh` uses). A checkout's firewall reset drops that rule, so
+`githubNetworkPolicy` carries it again and `refresh-github-access` restores both; `attach-video`
+is refused to an `account` session too. Egress is otherwise open (`"*"`): the agent installs from
+npm, clones the public repo, loads fonts and downloads whatever a reference links to (`read-link`
+returns media on any host), and an allow-list could not name those hosts ahead of time. With no
+credential in the sandbox, open egress carries nothing to exfiltrate but the reference itself. The
+sandbox installs the pnpm the root `package.json` `packageManager` names. A turn or session that
+ends with its reference build still `building` fails the build at once
+(`agent/hooks/unfinished-build.ts`, through `agentFailSession`, a no-op once the build is `ready`
+or `failed`): a reference session gets one message, so nothing finishes it later, and
+`failStranded` would otherwise wait out the 24 hours. `EVE_BASE_URL` in the sandbox stops its own `next dev` from booting a nested agent. CI builds
 with `--skip-sandbox-prewarm` (no Vercel credentials); only Vercel builds prepare the sandbox
 snapshot. The skill still drains open `ready` issues locally.
 

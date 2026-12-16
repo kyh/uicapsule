@@ -1,7 +1,8 @@
-import { sessionMayUseGitHub } from "@repo/service/build/agent-build";
+import { sessionMayHoldCredentials } from "@repo/service/build/agent-build";
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 
+import { blobAccess } from "../lib/blob-access.ts";
 import { githubNetworkPolicy, mintRepositoryToken } from "../lib/github-app.ts";
 import { environment } from "../sandbox.ts";
 
@@ -11,7 +12,7 @@ export default defineTool({
   inputSchema: z.object({}),
   label: { start: () => "Refresh GitHub access", complete: () => "Refreshed GitHub access" },
   async execute(_input, ctx) {
-    if (!(await sessionMayUseGitHub(ctx.session.id))) {
+    if (!(await sessionMayHoldCredentials(ctx.session.id))) {
       throw new Error(
         "This session builds a reference into its owner's account: it never pushes to GitHub.",
       );
@@ -20,7 +21,9 @@ export default defineTool({
     const { expiresAt, token } = await mintRepositoryToken();
     const sandbox = await ctx.getSandbox(environment);
 
-    await sandbox.setNetworkPolicy(githubNetworkPolicy(token));
+    await sandbox.setNetworkPolicy(
+      githubNetworkPolicy(token, blobAccess(process.env.BLOB_READ_WRITE_TOKEN ?? "")),
+    );
 
     return { expiresAt, repository: "kyh/uicapsule" };
   },

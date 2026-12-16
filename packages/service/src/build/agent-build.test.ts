@@ -26,7 +26,7 @@ import {
   agentReportFailure,
   agentSessionReference,
   agentStartPublish,
-  sessionMayUseGitHub,
+  sessionMayHoldCredentials,
 } from "./agent-build.ts";
 
 const PULL = "https://github.com/kyh/uicapsule/pull/301";
@@ -171,25 +171,36 @@ describe("agent builds", () => {
   test("a session that can't load its reference fails its build, once", async () => {
     const referenceId = await building("account", "session-account");
 
-    await agentFailSession("issue-session", "nope");
-    await agentFailSession("session-account", "No files.");
+    assert.equal(await agentFailSession("issue-session", "nope"), false);
+    assert.equal(await agentFailSession("session-account", "No files."), true);
 
     const [stored] = (await findReference(referenceId))?.builds ?? [];
     assert.equal(stored?.build.status, "failed");
     assert.equal(stored?.build.error, "No files.");
 
-    await agentFailSession("session-account", "Again.");
+    assert.equal(await agentFailSession("session-account", "Again."), false);
     const [again] = (await findReference(referenceId))?.builds ?? [];
     assert.equal(again?.build.error, "No files.");
   });
 
-  test("only a session building into an account is kept off GitHub", async () => {
+  test("a turn that ends after the build was recorded leaves the result alone", async () => {
+    const referenceId = await building("repository", "session-repo");
+    await agentRecordPullRequest("session-repo", referenceId, PULL);
+
+    assert.equal(await agentFailSession("session-repo", "The turn failed."), false);
+
+    const [stored] = (await findReference(referenceId))?.builds ?? [];
+    assert.equal(stored?.build.status, "ready");
+    assert.equal(stored?.build.error, null);
+  });
+
+  test("only a session building into an account is kept from the credentials", async () => {
     await building("account", "session-account");
     await building("repository", "session-repo");
 
-    assert.equal(await sessionMayUseGitHub("session-account"), false);
-    assert.equal(await sessionMayUseGitHub("session-repo"), true);
-    assert.equal(await sessionMayUseGitHub("github-issue-session"), true);
+    assert.equal(await sessionMayHoldCredentials("session-account"), false);
+    assert.equal(await sessionMayHoldCredentials("session-repo"), true);
+    assert.equal(await sessionMayHoldCredentials("github-issue-session"), true);
   });
 
   test("a reference keeps every build, newest first, and each session acts only on its own", async () => {
