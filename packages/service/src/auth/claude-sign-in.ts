@@ -1,4 +1,5 @@
-import type { GenericOAuthConfig, GenericOAuthUserInfo } from "better-auth/plugins";
+import type { ValidateUserInfoResult, ValidateUserInfoSource } from "better-auth";
+import type { GenericOAuthConfig } from "better-auth/plugins";
 import { createAuthMiddleware } from "better-auth/api";
 import { z } from "zod";
 
@@ -14,20 +15,22 @@ const verifiedClaudeEmailSchema = z.object({
 
 const claudeCallbackSchema = z.object({ iss: z.literal(CLAUDE_ISSUER) });
 
-/**
- * Claude's own word that it checked the address, and only for an address whose case folds the
- * same in every lookup, since Claude's guide matches accounts by lowercasing A to Z alone.
- */
-export const claudeEmailVerifiedOf = (profile: GenericOAuthUserInfo) =>
-  verifiedClaudeEmailSchema.safeParse(profile).success;
+const UNPROVED_EMAIL = {
+  error: "email_not_verified",
+  errorDescription: "Claude has not verified this email address.",
+} satisfies ValidateUserInfoResult;
 
 /**
- * The user a Claude profile signs in as: its address only when Claude verified it and it is ASCII.
- * Without one better-auth refuses the sign-in (`email_not_found`), so no account is made on, or
- * linked by, an address nobody proved.
+ * better-auth's `user.validateUserInfo`: refuses a Claude sign-in, sign-up or link unless Claude
+ * verified the address and it is ASCII, whose case folds the same in every lookup (Claude's guide
+ * matches accounts by lowercasing A to Z alone). So no account is made on, or linked by, an address
+ * nobody proved.
  */
-export const claudeUserOf = (profile: GenericOAuthUserInfo) =>
-  claudeEmailVerifiedOf(profile) ? { emailVerified: true } : { email: "", emailVerified: false };
+export const refuseUnprovedClaudeEmail = ({ source }: { source: ValidateUserInfoSource }) =>
+  source.oauth?.providerId === CLAUDE_PROVIDER_ID &&
+  !verifiedClaudeEmailSchema.safeParse(source.oauth.profile).success
+    ? UNPROVED_EMAIL
+    : undefined;
 
 /** Sign-in with Claude as an OpenID provider, or null while the app has no Claude client. */
 export const claudeSignInOf = (source: {
@@ -45,7 +48,6 @@ export const claudeSignInOf = (source: {
     clientId,
     clientSecret,
     discoveryUrl: `${CLAUDE_ISSUER}/.well-known/openid-configuration`,
-    mapProfileToUser: claudeUserOf,
     name: "Claude",
     pkce: true,
     providerId: CLAUDE_PROVIDER_ID,

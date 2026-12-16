@@ -16,7 +16,11 @@ import { deleteAccountFiles } from "../account/account-files.ts";
 import { env } from "../env.ts";
 import type { Env } from "../env.ts";
 import { baseUrlOf, canonicalOriginOf } from "./base-url.ts";
-import { claudeSignInOf, requireClaudeIssuer } from "./claude-sign-in.ts";
+import {
+  claudeSignInOf,
+  refuseUnprovedClaudeEmail,
+  requireClaudeIssuer,
+} from "./claude-sign-in.ts";
 import { clientIpOptionsOf } from "./client-ip.ts";
 import { reviewerCodeOf, reviewerSignInOf } from "./reviewer-sign-in.ts";
 import { lockUsername, usernameFieldSchema } from "./username-lock.ts";
@@ -103,7 +107,7 @@ export const authOptionsOf = (source: Env) => {
       window: 60,
     },
     secret: source.BETTER_AUTH_SECRET,
-    user: { deleteUser: { enabled: true } },
+    user: { deleteUser: { enabled: true }, validateUserInfo: refuseUnprovedClaudeEmail },
   } satisfies BetterAuthOptions;
 };
 
