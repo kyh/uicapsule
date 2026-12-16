@@ -14,8 +14,8 @@ import { inspectorCss } from "@repo/inspector/styles";
 import { isTyping, useAnnotations } from "@repo/inspector/use-annotations";
 import { useCaptureBar } from "@repo/inspector/use-capture-bar";
 
-import { mcpInspectPrompt } from "../agent/inspect-prompt.ts";
-import type { InspectPick } from "../agent/inspect-prompt.ts";
+import { mcpInspectPrompt } from "./inspect-prompt.ts";
+import type { InspectPick } from "./inspect-prompt.ts";
 
 interface InspectorOptions {
   name: string;

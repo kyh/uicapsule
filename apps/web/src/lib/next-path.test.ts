@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { nextPath } from "./next-path.ts";
+import { loginHref, nextPath } from "./next-path.ts";
 
 const ORIGIN = "https://www.uicapsule.com";
 
@@ -26,4 +26,13 @@ test("refuses anything that leaves the site, and no next", () => {
   }
 
   assert.equal(nextPath("", ORIGIN), null);
+});
+
+test("loginHref carries a path that nextPath hands back", () => {
+  const href = loginHref("/share?url=https://x.example/a&b=1");
+
+  assert.equal(
+    nextPath(new URL(href, ORIGIN).search, ORIGIN),
+    `${ORIGIN}/share?url=https://x.example/a&b=1`,
+  );
 });

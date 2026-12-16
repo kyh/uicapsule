@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { isAllowedOrigin } from "./request-origin.ts";
+import { isAllowedOrigin, refuseCrossOrigin } from "./request-origin.ts";
 
 const EXTENSION = "chrome-extension://gndnanbepebpjjifhogmdlabbpddfgml";
 
@@ -27,4 +27,13 @@ test("allows only the extension origins listed, matched exactly", () => {
   assert.ok(!isAllowedOrigin(from(EXTENSION), ""));
   assert.ok(!isAllowedOrigin(from(EXTENSION), undefined));
   assert.ok(!isAllowedOrigin(from("chrome-extension://gndnanbe"), listed));
+});
+
+test("refuseCrossOrigin answers 403 for a refused origin and nothing otherwise", async () => {
+  assert.equal(refuseCrossOrigin(from("http://localhost:3000"), ""), null);
+
+  const refused = refuseCrossOrigin(from("http://localhost:3398"), "");
+
+  assert.equal(refused?.status, 403);
+  assert.equal(await refused?.text(), "Cross-origin request blocked.");
 });

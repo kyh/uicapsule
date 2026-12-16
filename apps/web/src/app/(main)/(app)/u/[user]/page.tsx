@@ -1,11 +1,9 @@
 import { Suspense } from "react";
 import type { ReactNode } from "react";
-import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { handleSchema } from "@repo/contract/component/component-schema";
 import { AGENT_BUILDS_PER_MONTH } from "@repo/contract/reference/reference-schema";
-import { getAuth } from "@repo/service/auth";
 import { listPublished } from "@repo/service/component/component-publish";
 import type { AccountHolder } from "@repo/service/account/account-holder";
 import { publicComponents } from "@repo/service/component/component-showcase";
@@ -14,6 +12,7 @@ import { Button } from "@repo/ui/components/button";
 
 import { WireframeLoader } from "#/components/wireframe-loader.tsx";
 import { canonicalAlternates } from "#/lib/agent/page-metadata.ts";
+import { pageSession } from "#/lib/page-session.ts";
 
 import { OwnerFeed } from "./owner-feed.tsx";
 import { PublicFeed } from "./public-feed.tsx";
@@ -84,16 +83,14 @@ const OwnerProfile = async ({ handle, owner }: { handle: string; owner: AccountH
 const PublicProfile = async ({ handle }: { handle: string }) => {
   const components = await publicComponents(handle);
 
+  if (components.length === 0) {
+    notFound();
+  }
+
   return (
     <>
       <ProfileHeader handle={handle} />
-      {components.length === 0 ? (
-        <p className="rule-t text-muted-foreground flex flex-1 items-center justify-center p-6">
-          Nothing public yet.
-        </p>
-      ) : (
-        <PublicFeed components={components} />
-      )}
+      <PublicFeed components={components} />
     </>
   );
 };
@@ -106,10 +103,7 @@ const Profile = async ({ params }: ProfileProps) => {
     notFound();
   }
 
-  const session = await getAuth().api.getSession({
-    headers: await headers(),
-    query: { disableRefresh: true },
-  });
+  const session = await pageSession();
 
   return session?.user.username === handle.data ? (
     <OwnerProfile handle={handle.data} owner={session.user} />

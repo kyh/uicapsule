@@ -78,7 +78,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   values in; ready with its controls, inspect copied, close and failed out; all zod-parsed), never `contentDocument`.
   Inspect runs inside the frame: the runtime lazy-loads `lib/content/preview-inspector.tsx`, the
   extension's bar (`@repo/inspector`, in a shadow root) whose action is Copy prompt. The frame
-  builds the prompt (`lib/agent/inspect-prompt.ts`: `get_ui_details` plus the pick and each
+  builds the prompt (`lib/content/inspect-prompt.ts`: `get_ui_details` plus the pick and each
   annotation with the element it lands on) from the name, slug and site origin the inspect message
   carries, and writes the clipboard itself, inside the click or Enter, since a copy relayed to the
   site would have lost the gesture; the site only shows the toast. The site focuses the

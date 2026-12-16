@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import type { OwnComponent } from "@repo/contract/component/component-contract";
 import type { RequestIssue } from "@repo/contract/reference/reference-contract";
 import { Badge } from "@repo/ui/components/badge";
@@ -8,7 +8,6 @@ import { Button } from "@repo/ui/components/button";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 
-import { authClient } from "#/lib/auth-client.ts";
 import { WireframeLoader } from "#/components/wireframe-loader.tsx";
 import { orpc } from "#/orpc/react.tsx";
 
@@ -159,40 +158,46 @@ const AllComponents = ({ components }: { components: OwnComponent[] }) =>
     </section>
   );
 
-const Dashboard = () => {
-  const requests = useQuery(orpc.admin.requests.queryOptions());
-  const components = useQuery(orpc.admin.components.queryOptions());
-
-  if (requests.isPending || components.isPending) {
-    return <WireframeLoader className="flex-1" />;
+const Loaded = <T,>({
+  children,
+  data,
+  error,
+}: {
+  children: (data: T) => ReactElement;
+  data: T | undefined;
+  error: Error | null;
+}) => {
+  if (error) {
+    return <Empty>{error.message}</Empty>;
   }
+
+  return data === undefined ? <WireframeLoader className="h-40" /> : children(data);
+};
+
+/** The admin's dashboard, starting from what the server read; a list it couldn't read loads here. */
+export const AdminView = ({
+  initialComponents,
+  initialRequests,
+}: {
+  initialComponents: OwnComponent[] | undefined;
+  initialRequests: RequestIssue[] | undefined;
+}) => {
+  const requests = useQuery(orpc.admin.requests.queryOptions({ initialData: initialRequests }));
+
+  const components = useQuery(
+    orpc.admin.components.queryOptions({ initialData: initialComponents }),
+  );
 
   return (
     <div className="flex flex-col gap-12">
-      {requests.error ? (
-        <Empty>{requests.error.message}</Empty>
-      ) : (
-        <OpenRequests requests={requests.data} />
-      )}
-      {components.error ? (
-        <Empty>{components.error.message}</Empty>
-      ) : (
-        <AllComponents components={components.data} />
-      )}
+      <Loaded data={requests.data} error={requests.error}>
+        {(data) => <OpenRequests requests={data} />}
+      </Loaded>
+      <Loaded data={components.data} error={components.error}>
+        {(data) => <AllComponents components={data} />}
+      </Loaded>
     </div>
   );
 };
 
-export const AdminView = () => {
-  const { data: session, error, isPending } = authClient.useSession();
-
-  if (isPending) {
-    return <WireframeLoader className="flex-1" />;
-  }
-
-  if (error) {
-    return <Empty>Your session could not be checked. Reload to try again.</Empty>;
-  }
-
-  return session?.user.role === "admin" ? <Dashboard /> : <Empty>Admins only.</Empty>;
-};
+export const AdminsOnly = () => <Empty>Admins only.</Empty>;

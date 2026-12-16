@@ -2,6 +2,7 @@ import { referenceBuildState } from "@repo/contract/reference/build-status";
 import { componentSlugSchema, handleSchema } from "@repo/contract/component/component-schema";
 import type { Reference, ReferenceFile } from "@repo/contract/reference/reference-contract";
 import { referenceIdSchema, referenceSlug } from "@repo/contract/reference/reference-schema";
+import { galleryResultSchema } from "@repo/mcp-app/gallery-schema";
 import type {
   ComponentEntry,
   GalleryCover,
@@ -9,6 +10,7 @@ import type {
   GalleryResult,
   ReferenceEntry,
 } from "@repo/mcp-app/gallery-schema";
+import { z } from "zod";
 
 import { assetUrl, resolveCover } from "#/lib/assets.ts";
 import { coverStillKey } from "#/lib/content/content-schema.ts";
@@ -109,6 +111,26 @@ export const referenceEntry = (reference: Reference) =>
   }) satisfies ReferenceEntry;
 
 type Entry = GalleryEntry & { addedAt: string };
+
+/** `search_ui`'s output: the gallery view's result, with the total matched and a hint for the model. */
+export const searchResultSchema = galleryResultSchema.extend({
+  guidance: z.string().optional(),
+  signedIn: z.boolean(),
+  total: z.number().int().nonnegative(),
+});
+
+/**
+ * `get_ui_details`'s output: what every kind of result shares. Each kind carries more (a
+ * component its files and install command, a reference its builds and files), so it is open.
+ */
+export const uiDetailsSchema = z.looseObject({
+  description: z.string(),
+  id: z.string(),
+  kind: z.enum(["component", "reference"]),
+  name: z.string(),
+  tags: z.array(z.string()),
+  url: z.url(),
+});
 
 export interface SearchQuery {
   kind?: GalleryEntry["kind"];

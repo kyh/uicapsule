@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { z } from "zod";
 
 import { authClient } from "#/lib/auth-client.ts";
+import { loginHref } from "#/lib/next-path.ts";
 import { siteConfig } from "#/lib/site-config.ts";
 import { shareHref } from "#/lib/share-target.ts";
 import type { SharedLink } from "#/lib/share-target.ts";
@@ -221,10 +222,7 @@ const ShareSave = ({ link, saveAtOnce }: { link: SharedLink; saveAtOnce: boolean
           ) : null}
           <div className="flex flex-wrap items-center gap-3">
             {isPending || (signedIn && state.status !== "failed") ? null : (
-              <Button
-                nativeButton={false}
-                render={<Link href={`/auth/login?next=${encodeURIComponent(shareHref(link))}`} />}
-              >
+              <Button nativeButton={false} render={<Link href={loginHref(shareHref(link))} />}>
                 Sign in
               </Button>
             )}

@@ -3,7 +3,7 @@ import { appRouter, createORPCContext } from "@repo/service";
 import { ORPCError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
 
-import { isAllowedOrigin } from "#/lib/request-origin.ts";
+import { refuseCrossOrigin } from "#/lib/request-origin.ts";
 
 /** A reference's background step runs within this, which is why a reference still settling after ten minutes reads as failed. */
 export const maxDuration = 300;
@@ -25,8 +25,10 @@ const handler = new RPCHandler(appRouter, {
 });
 
 const handleRequest = async (req: NextRequest) => {
-  if (!isAllowedOrigin(req)) {
-    return new Response("Cross-origin request blocked.", { status: 403 });
+  const refused = refuseCrossOrigin(req);
+
+  if (refused) {
+    return refused;
   }
 
   const { response } = await handler.handle(req, {
