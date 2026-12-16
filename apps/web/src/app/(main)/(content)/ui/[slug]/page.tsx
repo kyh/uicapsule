@@ -1,13 +1,11 @@
 import { Suspense } from "react";
-import { headers } from "next/headers";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { ORPCError } from "@orpc/server";
 import {
   REFERENCE_ID_PREFIX,
   referenceIdSchema,
   referenceSlug,
 } from "@repo/contract/reference/reference-schema";
-import { getAuth } from "@repo/service/auth";
 import { getReference } from "@repo/service/reference/reference-service";
 
 import { ComponentWorkspace } from "#/app/(main)/(content)/_components/component-workspace.tsx";
@@ -25,6 +23,7 @@ import {
 } from "#/lib/agent/page-metadata.ts";
 import { buildComponentGraph } from "#/lib/agent/structured-data.ts";
 import { getAllContent } from "#/lib/content/content-data.ts";
+import { requirePageSession } from "#/lib/page-session.ts";
 import { componentVideo } from "#/lib/content/social-video.ts";
 
 import type { Metadata } from "next";
@@ -87,14 +86,7 @@ const readOwnReference = async (owner: { id: string }, id: string) => {
 };
 
 const SavedReference = async ({ id }: { id: string }) => {
-  const session = await getAuth().api.getSession({
-    headers: await headers(),
-    query: { disableRefresh: true },
-  });
-
-  if (!session) {
-    redirect(`/auth/login?next=${encodeURIComponent(`/ui/${referenceSlug(id)}`)}`);
-  }
+  const session = await requirePageSession(`/ui/${referenceSlug(id)}`);
 
   return (
     <ReferenceWorkspace
