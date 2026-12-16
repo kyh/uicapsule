@@ -16,7 +16,8 @@ export const clientAddress = (headers: Headers) => clientAddressOf(env, headers)
 /**
  * Counts one use of `bucket` against the client's hourly allowance and says whether it was within
  * it. The client is kept only as an HMAC under the auth secret, and every earlier hour's counts are
- * dropped on the way, so no address outlives the hour it was counted in.
+ * dropped by the first use counted in a later hour, so no address outlives the hour it was counted
+ * in, and the sweep runs once per client, bucket and hour rather than on every use.
  */
 export const spendHourlyAllowance = async ({
   bucket,
@@ -33,8 +34,6 @@ export const spendHourlyAllowance = async ({
   const windowStart = new Date(Math.floor(Date.now() / HOUR_MS) * HOUR_MS);
   const key = `${bucket}:${id}:${windowStart.getTime()}`;
 
-  await getDb().delete(anonymousWrite).where(lt(anonymousWrite.windowStart, windowStart));
-
   const [row] = await getDb()
     .insert(anonymousWrite)
     .values({ count: 1, key, windowStart })
@@ -44,5 +43,11 @@ export const spendHourlyAllowance = async ({
     })
     .returning({ count: anonymousWrite.count });
 
-  return (row?.count ?? 0) <= perHour;
+  const count = row?.count ?? 0;
+
+  if (count === 1) {
+    await getDb().delete(anonymousWrite).where(lt(anonymousWrite.windowStart, windowStart));
+  }
+
+  return count <= perHour;
 };

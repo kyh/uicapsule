@@ -24,6 +24,19 @@ test("an allowance runs out per client and bucket, and stores no address", async
   assert.ok(keys.every(({ key }) => !key.includes("203.0.113.7") && !key.includes("198.51")));
 });
 
+test("the first use counted in a new hour drops every earlier hour's counts", async () => {
+  const earlier = new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000 - 3_600_000);
+  await getDb()
+    .insert(anonymousWrite)
+    .values({ count: 5, key: `search:old:${earlier.getTime()}`, windowStart: earlier });
+
+  assert.equal(await spend("search", "203.0.113.7"), true);
+
+  const keys = await getDb().select({ key: anonymousWrite.key }).from(anonymousWrite);
+  assert.equal(keys.length, 1);
+  assert.ok(keys.every(({ key }) => !key.includes(String(earlier.getTime()))));
+});
+
 test("the client is the address better-auth's rate limits trust, never a header anyone can set", () => {
   assert.equal(clientAddress(new Headers({ "x-forwarded-for": "198.51.100.1" })), "198.51.100.1");
   assert.notEqual(
