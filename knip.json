@@ -18,6 +18,10 @@
       "entry": ["src/lib/content/preview-runtime.ts", "src/lib/content/component-boot.ts"],
       "ignoreDependencies": ["@tailwindcss/postcss", "tailwindcss"]
     },
+    "packages/db": {
+      "entry": ["src/migrate-reference-builds.ts"],
+      "includeEntryExports": false
+    },
     "packages/mcp-app": {
       "ignoreDependencies": ["tailwindcss"]
     },

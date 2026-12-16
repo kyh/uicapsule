@@ -24,7 +24,7 @@ import {
   MAX_REFERENCE_LINKS,
 } from "@repo/contract/reference/reference-schema";
 import type { ReferenceFileKind } from "@repo/contract/reference/reference-schema";
-import type { LinkPreview } from "@repo/contract/reference/reference-contract";
+import type { LinkPreview, SavedReference } from "@repo/contract/reference/reference-contract";
 import { saveReference } from "@repo/contract/reference/save-reference";
 import { cn } from "cn";
 import { UploadIcon, XIcon } from "lucide-react";
@@ -61,6 +61,7 @@ const formSchema = referenceFieldsSchema
         .max(500)
         .refine((url) => !url || z.url().safeParse(url).success, { message: "A full URL" }),
     }),
+    name: z.string().trim().max(80),
     tags: z.string().refine((value) => referenceTagsSchema.safeParse(splitTags(value)).success, {
       message: "Up to 10 tags, each with a letter or digit, under 32 characters",
     }),
@@ -217,11 +218,44 @@ const AuthorAndTags = ({
         {...register("tags")}
       />
       <FieldDescription className="text-xs">
-        Comma separated. Your agent can search your references by tag.
+        Comma separated. Left blank, they&apos;re picked from what you save. Your agent can search
+        your references by tag.
       </FieldDescription>
       <FieldError errors={errors.tags ? [errors.tags] : undefined} />
     </Field>
   </>
+);
+
+const CreditFields = ({
+  register,
+  errors,
+  filesRequest,
+}: Pick<RequestFieldsProps, "errors" | "filesRequest" | "register">) => (
+  <div className={cn("grid grid-cols-2 gap-3", !filesRequest && "hidden")}>
+    <Field>
+      <FieldLabel htmlFor="request-credit-name">Your name</FieldLabel>
+      <Input
+        id="request-credit-name"
+        placeholder="Optional"
+        autoComplete="name"
+        aria-invalid={errors.credit?.name ? true : undefined}
+        {...register("credit.name")}
+      />
+      <FieldError errors={errors.credit?.name ? [errors.credit.name] : undefined} />
+    </Field>
+    <Field>
+      <FieldLabel htmlFor="request-credit-url">Your link</FieldLabel>
+      <Input
+        id="request-credit-url"
+        placeholder="https://github.com/you"
+        autoComplete="url"
+        inputMode="url"
+        aria-invalid={errors.credit?.url ? true : undefined}
+        {...register("credit.url")}
+      />
+      <FieldError errors={errors.credit?.url ? [errors.credit.url] : undefined} />
+    </Field>
+  </div>
 );
 
 const RequestFields = ({
@@ -237,7 +271,7 @@ const RequestFields = ({
       <FieldLabel htmlFor="request-name">Name</FieldLabel>
       <Input
         id="request-name"
-        placeholder="Shutter button"
+        placeholder={filesRequest ? "Shutter button" : "Optional. Named from what you save"}
         autoComplete="off"
         aria-invalid={errors.name ? true : undefined}
         {...register("name")}
@@ -253,7 +287,7 @@ const RequestFields = ({
         aria-invalid={errors.description ? true : undefined}
         {...register("description")}
       />
-      <FieldDescription className="text-xs">
+      <FieldDescription className={cn("text-xs", !filesRequest && "hidden")}>
         The best entries import an interaction from outside the web and read from motion alone. A
         nicer dropdown won&apos;t make it.
       </FieldDescription>
@@ -272,31 +306,7 @@ const RequestFields = ({
       <FieldError errors={errors.links ? [errors.links] : undefined} />
     </Field>
     <AuthorAndTags register={register} errors={errors} filesRequest={filesRequest} />
-    <div className={cn("grid grid-cols-2 gap-3", !filesRequest && "hidden")}>
-      <Field>
-        <FieldLabel htmlFor="request-credit-name">Your name</FieldLabel>
-        <Input
-          id="request-credit-name"
-          placeholder="Optional"
-          autoComplete="name"
-          aria-invalid={errors.credit?.name ? true : undefined}
-          {...register("credit.name")}
-        />
-        <FieldError errors={errors.credit?.name ? [errors.credit.name] : undefined} />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor="request-credit-url">Your link</FieldLabel>
-        <Input
-          id="request-credit-url"
-          placeholder="https://github.com/you"
-          autoComplete="url"
-          inputMode="url"
-          aria-invalid={errors.credit?.url ? true : undefined}
-          {...register("credit.url")}
-        />
-        <FieldError errors={errors.credit?.url ? [errors.credit.url] : undefined} />
-      </Field>
-    </div>
+    <CreditFields register={register} errors={errors} filesRequest={filesRequest} />
     <Input
       type="text"
       tabIndex={-1}
@@ -369,6 +379,16 @@ const useLinkPreview = (
   };
 
   return { hint, read };
+};
+
+const receiptName = (saved: SavedReference, typed: string) => {
+  if (typed !== "") {
+    return typed;
+  }
+
+  return saved.savedTo === "account" && saved.reference.status === "ready"
+    ? saved.reference.name
+    : "Named for you";
 };
 
 const filesToSave = async (kept: Attachment[]) => {
@@ -508,7 +528,7 @@ export const RequestForm = ({ className }: { className?: string }) => {
         filedAt: formatToday(),
         id,
         links: links.length,
-        name: values.name,
+        name: receiptName(saved, values.name),
         saved:
           saved.savedTo === "account"
             ? { to: "account" }

@@ -4,69 +4,103 @@ import type { BuildTarget } from "@repo/contract/reference/reference-contract";
 import { ORPCError } from "@orpc/server";
 
 import {
-  bindSession,
+  deleteBuild,
   findBuildBySession,
   findReference,
-  saveBuild,
+  insertBuild,
+  moveBuild,
 } from "../reference/reference-store.ts";
-import type { ReferenceRecord } from "../reference/reference-store.ts";
 import { referenceView } from "../reference/reference-view.ts";
 import { createUploads, publishBuild, startBuild } from "../component/component-publish.ts";
 import { findPublisher } from "../component/component-store.ts";
 import { agentJson } from "./agent-json.ts";
 import { startAgentSession } from "./agent-session.ts";
+import { settleBuild } from "./settle-build.ts";
 
 /** A pull request on the repository an admin's reference builds into: the only URL a build may record. */
 const REPOSITORY_PULL = /^https:\/\/github\.com\/kyh\/uicapsule\/pull\/\d+$/u;
 
+/** Where the agent's sandbox holds everything saved with the reference it builds. */
+export const REFERENCE_MATERIAL_DIR = "reference";
+
 const openingMessage = (referenceId: string, target: BuildTarget) =>
-  target === "repository"
-    ? `Reference ${referenceId} is an admin's reference (target: repository). Build it into the repository and open a pull request.`
-    : `Reference ${referenceId} is one of its owner's references (target: account). Build it and publish it into their account.`;
+  `${
+    target === "repository"
+      ? `Reference ${referenceId} is an admin's reference (target: repository). Build it into the repository and open a pull request.`
+      : `Reference ${referenceId} is one of its owner's references (target: account). Build it and publish it into their account.`
+  } Everything saved with it is in /workspace/${REFERENCE_MATERIAL_DIR}/: start with reference.md.`;
+
+const START_FAILED = "The agent could not start. Try again.";
 
 /**
- * Marks a reference building and starts the UICapsule agent on it. The session is bound to the reference,
- * so the agent's tools act on this reference and nothing else: an `account` build publishes into its
- * owner's account; a `repository` build (an admin's reference) opens a pull request on the repo.
+ * Starts a new build of a reference with the UICapsule agent: queued, then building once its session
+ * is bound to it, so the agent's tools act on this build and nothing else. An `account` build
+ * publishes into its owner's account; a `repository` build (an admin's reference) opens a pull
+ * request on the repo. `admit`, asked with the queued build once it exists, may refuse it with a
+ * message, and the build is removed: two starts at once can't both slip under a quota. Returns the
+ * build's id.
  */
-export const startAgentBuild = async (referenceId: string, target: BuildTarget) => {
-  await saveBuild({ builder: "agent", referenceId, status: "building", target });
+export const startAgentBuild = async (
+  userId: string,
+  referenceId: string,
+  target: BuildTarget,
+  admit: (build: { createdAt: Date; id: string }) => Promise<string | null> = async () => null,
+) => {
+  const build = await insertBuild({
+    builder: "agent",
+    referenceId,
+    status: "queued",
+    target,
+    userId,
+  });
+
+  const refused = await admit(build);
+
+  if (refused !== null) {
+    await deleteBuild(build.id);
+    throw new ORPCError("FORBIDDEN", { message: refused });
+  }
 
   try {
-    await bindSession(referenceId, await startAgentSession(openingMessage(referenceId, target)));
+    await startAgentSession(openingMessage(referenceId, target), async (sessionId) => {
+      await settleBuild(build.id, "building", { sessionId });
+    });
   } catch (error) {
-    await saveBuild({
-      builder: "agent",
-      referenceId,
-      error: "The agent could not start. Try again.",
-      status: "failed",
-      target,
-    });
+    await moveBuild(build.id, "failed", { error: START_FAILED });
     console.error("[agent-build] start failed", error);
-    throw new ORPCError("SERVICE_UNAVAILABLE", {
-      message: "The agent could not start. Try again.",
-    });
+    throw new ORPCError("SERVICE_UNAVAILABLE", { message: START_FAILED });
   }
+
+  return build.id;
 };
 
 /**
- * The reference this agent session is building. Every agent tool goes through here: a session may
- * act only on the reference it was started for, and only while that reference is building.
+ * The build this agent session is working on, and its reference. Every agent tool goes through
+ * here: a session may act only on the build it was started for, only while that build is building,
+ * and only on that build's reference.
  */
-const boundReference = async (sessionId: string, referenceId: string) => {
-  const record = await findReference(referenceId);
+const boundBuild = async (sessionId: string, referenceId: string) => {
+  const build = await findBuildBySession(sessionId);
 
-  if (record?.build?.sessionId !== sessionId || record.build.status !== "building") {
+  if (build?.referenceId !== referenceId || build.status !== "building") {
     throw new Error(
       `This session is not building reference ${referenceId}. If the build just started, try again in a few seconds.`,
     );
   }
 
-  return record;
+  const record = await findReference(referenceId);
+
+  if (!record) {
+    throw new Error(`Reference ${referenceId} was deleted while it was being built.`);
+  }
+
+  return { build, record };
 };
 
-const accountTarget = async (record: ReferenceRecord) => {
-  if (record.build?.target !== "account") {
+type Bound = Awaited<ReturnType<typeof boundBuild>>;
+
+const accountTarget = async ({ build, record }: Bound) => {
+  if (build.target !== "account") {
     throw new Error(
       "This reference builds into the repository: open a pull request and record it with report-pull-request. Nothing is published to an account.",
     );
@@ -83,30 +117,49 @@ const accountTarget = async (record: ReferenceRecord) => {
 
 /**
  * The reference an agent session is building and where it goes: an `account` build with the username
- * it publishes under, or a `repository` build, which opens a pull request instead.
+ * it publishes under, or a `repository` build, which opens a pull request instead. Its `builds` show
+ * what earlier builds made, so a new one can publish under a slug of its own.
  */
 export const agentReference = async (sessionId: string, referenceId: string) => {
-  const record = await boundReference(sessionId, referenceId);
+  const bound = await boundBuild(sessionId, referenceId);
+  const reference = referenceView(bound.record);
 
-  if (record.build?.target === "repository") {
+  if (bound.build.target === "repository") {
     return agentJson({
-      reference: referenceView(record),
+      buildId: bound.build.id,
       owner: null,
+      reference,
       target: "repository" as const,
     });
   }
 
-  const owner = await accountTarget(record);
+  const owner = await accountTarget(bound);
 
   return agentJson({
-    reference: referenceView(record),
+    buildId: bound.build.id,
     owner: { username: owner.username },
+    reference,
     target: "account" as const,
   });
 };
 
 /**
- * Records the pull request a `repository` build opened and marks the reference built. Only a pull
+ * The reference a session is building, read as `agentReference` reads it, or null when the session
+ * builds none (an issue's or a pull request's session), its build has ended, or its reference was
+ * deleted. The agent's sandbox is filled from it before the session's first turn.
+ */
+export const agentSessionReference = async (sessionId: string) => {
+  const build = await findBuildBySession(sessionId);
+
+  if (build?.status !== "building" || build.referenceId === null) {
+    return null;
+  }
+
+  return await agentReference(sessionId, build.referenceId);
+};
+
+/**
+ * Records the pull request a `repository` build opened and marks the build ready. Only a pull
  * request on this repository is accepted.
  */
 export const agentRecordPullRequest = async (
@@ -114,9 +167,9 @@ export const agentRecordPullRequest = async (
   referenceId: string,
   url: string,
 ) => {
-  const record = await boundReference(sessionId, referenceId);
+  const { build } = await boundBuild(sessionId, referenceId);
 
-  if (record.build?.target !== "repository") {
+  if (build.target !== "repository") {
     throw new Error(
       "This reference builds into its owner's account: finish it with publish-build.",
     );
@@ -126,16 +179,14 @@ export const agentRecordPullRequest = async (
     throw new Error("Pass the pull request's URL, https://github.com/kyh/uicapsule/pull/<number>.");
   }
 
-  await saveBuild({
-    builder: "agent",
-    referenceId,
-    pullRequestUrl: url,
-    sessionId,
-    status: "built",
-    target: "repository",
-  });
+  const stored = await settleBuild(build.id, "ready", { pullRequestUrl: url });
 
-  return { referenceId, pullRequestUrl: url, status: "built" as const };
+  return {
+    buildId: stored.id,
+    pullRequestUrl: stored.pullRequestUrl,
+    referenceId,
+    status: stored.status,
+  };
 };
 
 /**
@@ -148,9 +199,7 @@ export const sessionMayUseGitHub = async (sessionId: string) =>
 
 /** Starts a build in the reference owner's account: its id and asset base. */
 export const agentStartPublish = async (sessionId: string, referenceId: string, slug: string) =>
-  agentJson(
-    await startBuild(await accountTarget(await boundReference(sessionId, referenceId)), slug),
-  );
+  agentJson(await startBuild(await accountTarget(await boundBuild(sessionId, referenceId)), slug));
 
 /** Signed upload URLs for a build in the reference owner's account. */
 export const agentUploadUrls = async (
@@ -159,38 +208,41 @@ export const agentUploadUrls = async (
   input: CreateUploadInput,
 ) =>
   agentJson(
-    await createUploads(await accountTarget(await boundReference(sessionId, referenceId)), input),
+    await createUploads(await accountTarget(await boundBuild(sessionId, referenceId)), input),
   );
 
 /**
- * Publishes the build into the reference owner's account, privately, and marks the reference built.
+ * Publishes into the reference owner's account, privately, and marks this session's build ready.
  * The build keeps its session, so the page streaming its steps can finish reading them.
  */
 export const agentPublish = async (
   sessionId: string,
   referenceId: string,
   input: Omit<PublishInput, "referenceId">,
-) =>
-  agentJson(
-    await publishBuild(
-      await accountTarget(await boundReference(sessionId, referenceId)),
-      { ...input, referenceId },
-      "agent",
-      sessionId,
-    ),
+) => {
+  const bound = await boundBuild(sessionId, referenceId);
+
+  return agentJson(
+    await publishBuild(await accountTarget(bound), { ...input, referenceId }, bound.build.id),
   );
+};
+
+/**
+ * Fails the build a session is working on, if it still is: for a failure outside the agent's own
+ * tools, such as its sandbox not getting the reference's files.
+ */
+export const agentFailSession = async (sessionId: string, error: string) => {
+  const build = await findBuildBySession(sessionId);
+
+  if (build?.status === "building") {
+    await settleBuild(build.id, "failed", { error });
+  }
+};
 
 /** Records why a build failed. A build that succeeds ends with `agentPublish` instead. */
 export const agentReportFailure = async (sessionId: string, referenceId: string, error: string) => {
-  const record = await boundReference(sessionId, referenceId);
-  await saveBuild({
-    builder: "agent",
-    referenceId,
-    error,
-    sessionId,
-    status: "failed",
-    target: record.build?.target ?? "account",
-  });
+  const { build } = await boundBuild(sessionId, referenceId);
+  const stored = await settleBuild(build.id, "failed", { error });
 
-  return { referenceId, status: "failed" as const };
+  return { buildId: stored.id, error: stored.error, referenceId, status: stored.status };
 };

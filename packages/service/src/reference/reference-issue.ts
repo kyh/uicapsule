@@ -37,15 +37,28 @@ const copyToGitHub = async (prefix: string, name: string, token: string) => {
   return posted.url;
 };
 
+const copyIfPossible = async (prefix: string, name: string, token: string) => {
+  try {
+    return await copyToGitHub(prefix, name, token);
+  } catch {
+    return null;
+  }
+};
+
 /**
  * Files a visitor's reference as a `request` issue: copies the files uploaded under
  * `prefix` into GitHub's attachment store, so the issue shows them inline, files the issue, then
- * deletes the uploads, since the issue is now the only record.
+ * deletes the uploads, since the issue is now the only record. A file the server imported from a
+ * link (`imported`) that GitHub won't take is left out rather than failing the request, which
+ * still carries the link; a visitor's own upload that fails stops it.
  */
 export const fileReferenceIssue = async (
   prefix: string,
   { author, credit, description, files, name, links, source, tags }: CreateReferenceInput,
-  access: GitHubAccess = githubAccessFromEnv,
+  {
+    access = githubAccessFromEnv,
+    imported = false,
+  }: { access?: GitHubAccess; imported?: boolean } = {},
 ) => {
   const { token } = access;
 
@@ -55,9 +68,15 @@ export const fileReferenceIssue = async (
     });
   }
 
-  const attachments = await Promise.all(
-    files.map(async (file) => await copyToGitHub(prefix, file, token)),
+  const copied = await Promise.all(
+    files.map(async (file) =>
+      imported
+        ? await copyIfPossible(prefix, file, token)
+        : await copyToGitHub(prefix, file, token),
+    ),
   );
+
+  const attachments = copied.filter((url) => url !== null);
 
   const issue = await createRequestIssue(
     { attachments, author, credit, description, name, links, source, tags },

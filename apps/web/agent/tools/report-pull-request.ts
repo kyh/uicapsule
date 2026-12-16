@@ -4,7 +4,7 @@ import { z } from "zod";
 
 export default defineTool({
   description:
-    "For a `repository` reference only (an admin's): record the pull request you opened for it, which marks the reference built and links the pull request from the reference. This ends the build; reply with the pull request URL.",
+    "For a `repository` reference only (an admin's): record the pull request you opened for it, which marks this build ready and links the pull request from the reference. This ends the build; reply with the pull request URL.",
   inputSchema: z.object({
     referenceId: z.string().regex(/^[a-f0-9]{16}$/u),
     url: z.url().describe("The pull request's URL, https://github.com/kyh/uicapsule/pull/<number>"),

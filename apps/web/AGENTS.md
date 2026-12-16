@@ -14,6 +14,7 @@ The Next.js app, the request builder agent it serves, and the machine-readable s
 | `/api/content/<slug>`     | source payload behind the docked code panel                           |
 | `/about`, `/request`      | static page; reference form → your references, or a GitHub issue      |
 | `/settings`, `/admin`     | account; every component (admin only)                                 |
+| `/share`                  | share target: a shared link → your references, or a GitHub issue      |
 | `/u/<user>[/<slug>]`      | a profile (its owner's references too); a published content component |
 | `/ui/ref_<id>`            | one of your references, in the same workspace, with Build this        |
 | `/contact`, `/privacy`    | prose pages (trust anchors)                                           |
@@ -184,8 +185,12 @@ Content is filesystem-driven; the web app never depends on content packages by n
   into GitHub's user-attachments store with `GITHUB_ISSUES_TOKEN` so the issue shows it inline,
   `github/github-issue.ts` files it with mentions neutralized, then the Blob uploads are deleted),
   and returns its URL. A reference needs a file or a link. Blob is public, so a file URL is unguessable rather than protected.
-  `reference_build` (1:1, `building` | `built` | `failed`, builder `agent` | `owner`, target `account` |
-  `repository`, `pull_request_url`) is where a reference stands. Logic lives once in `@repo/service/reference/reference-service`; the oRPC router and the MCP
+  `reference_build` rows are a reference's builds, as many as it has had (its own `id`; `reference_id`
+  optional and `set null` on delete, so a build outlives its reference and still counts against the
+  quota; `user_id` owns it). `status` is a one-way state machine, `queued` → `building` → `ready` |
+  `failed` (`@repo/contract/reference/build-status`; `moveBuild` refuses any other move), builder
+  `agent` | `owner`, target `account` | `repository`, `pull_request_url`. A reference reads as
+  saved / building / built / failed from all of its builds (`referenceBuildState`). Logic lives once in `@repo/service/reference/reference-service`; the oRPC router and the MCP
   write tools (`save_ui` / `build_ui`, and `update_ui` / `delete_ui`, which take any of the account's own ids, with uploads
   through the shared `get_ui_upload_urls`) are thin wrappers; reading one is the shared `search_ui` / `get_ui_details` (below).
   **A reference is a component not built yet**, so it opens in the same workspace as `/ui/<slug>`:
@@ -199,21 +204,66 @@ Content is filesystem-driven; the web app never depends on content packages by n
   readable stylesheet rules that change them on hover/focus/press, their keyframes, custom properties
   and fonts, under 48KB), read in the page by the extension's `lib/spec.ts`. The profile feed ranks
   with `matchReferences` (`reference-search.ts`, pure) over the account's references (at most 500, so
-  in memory). Saved with links and no files, `createReference` reads the
-  first link (`link-preview.ts`: every hop resolved and refused unless public, 1MB page cap, OpenGraph
-  and X's `Name (@handle) on X` title) and stores its video or image (not an avatar) as `link.<ext>`;
-  `reference.preview` gives the form the same read to prefill. `get_ui_details` of a reference over MCP appends the
+  in memory). An account's save returns at once, and its `status` is a state machine
+  (`ReferenceStatus` in `reference-schema.ts`): `saved`, then `enriching` once `waitUntil`
+  (`@vercel/functions`) starts the rest after the response, then `ready`, or `failed` when that step
+  broke (a save with nothing to fill starts `ready`). `moveReference` only moves a row still in the
+  state it expects, so no step is skipped or repeated. The feed and detail page show a grey dot and
+  poll while it settles; one still settling after ten minutes reads as `failed`. Builds are tracked
+  apart (`reference_build`). What the extension read off
+  the page comes as `source.post` (`@repo/contract/reference/captured-post`: a site's post, or the
+  page's `og:`/`twitter:`/`article:` tags; the extension's `lib/sources/`, X first) and is stored as
+  the row's `post`; its text, title and author fill blanks before anything is fetched. Saved with
+  links and no files, the first link is read through
+  `reference/sources/`: `read-link.ts` picks the first `LinkSource` (`source.ts`: `matches(url)` and
+  `read(url)`, giving text, title, author and media URLs, downloading nothing) that claims it, else
+  `page-source.ts`, and falls back to the page when a site's own reader fails. `page` reads any page
+  through `link-preview.ts` (every hop resolved and refused unless public, 1MB page cap, OpenGraph
+  and X's `Name (@handle) on X` title): its `og:video` with `og:image` as the still, else the image,
+  never an avatar. `x-source.ts` reads X posts, whose page tags carry one poster frame: X's public
+  embed endpoint (`cdn.syndication.twimg.com/tweet-result`, react-tweet's source, free, no key),
+  then FxTwitter's API. The paid X API (about $0.005 a read) and yt-dlp (a Python binary) were
+  passed over. A new site is one more `LinkSource` listed in `read-link.ts` (Pinterest is on hold,
+  Kai). `mediaFiles` then stores every item (four at most; X brings a quoted post's when it has none)
+  as `media-<n>.<ext>` with `media-1-poster.<ext>` first when all are videos. An account's import
+  has no size cap: a video streams from the source into Blob (`putFile` multipart) and is never held
+  whole, while images (read whole) share one 64 MiB budget per import, read one after another; when a
+  site's own media all fail, the captured media and then the page's stand in. `storeFiles` keeps
+  whichever files were written when one fails. The background step's write compares each field with
+  what the save put there inside the update itself (`reference-fill.ts`, SQL `CASE`), and skips any
+  field listed in `reference.edited` (every owner edit adds its fields there), so an owner's edit made
+  at any moment meanwhile is kept, a cleared field included. A streamed video's 240s limit counts from
+  its first read, since it sits unread while later items open. `reference.preview` gives the form the same read to prefill. A save that uploaded its
+  own files never re-fetches media: it only reads the captured post, or a site's source (never a
+  plain page), for the text and author when a field is blank. A visitor's request with only a link a site's source claims
+  imports too (10MB cap, GitHub's attachment limit; one import per request `prepare` allows an
+  hour), so the issue carries the media. The agent's `read-link` tool reads any link for a request that
+  lacks its files. Every signed-in save then fills its empty name, note and tags in
+  `createReference` itself, so the extension, the form, the share sheet and `save_ui` all get it:
+  `reference-describe.ts` sends the stills (imported ones, else the uploads read back from Blob,
+  four at most), the source's title and text, the picked HTML and the account's existing tags to
+  `anthropic/claude-haiku-5.5` through AI Gateway (OIDC on Vercel, no key) for one structured
+  answer, 15s timeout, fail-open: the source's title and text, or "Saved from <host>", stand in.
+  One call, not an eve agent: metadata needs one look, not tools or a sandbox, and a save can't
+  wait minutes. A field the user filled is never replaced; visitors' requests skip the model. `get_ui_details` of a reference over MCP appends the
   screenshots as image blocks (`lib/agent/mcp-reference-images.ts`, sharp: WebP, 1200px wide, a tall
   capture in 1.5:1 tiles, six at most) by wrapping the registered tool's executor in the route.
 - **The request builder builds both** (`@repo/service/build/agent-build`). Build on a reference POSTs
-  `/eve/v1/session` (`agent-session.ts`, Vercel OIDC on Vercel) and binds the session id to the
-  `reference_build` row, whose `target` says where it goes. A user's (3 a month,
-  `AGENT_BUILDS_PER_MONTH`, a username required) is `account`: the agent's tools (`get-reference`,
-  `start-publish`, `get-upload-urls`, `publish-build`, `report-build`) act only on the reference bound
-  to their own session and publish it, private, into its owner's account, and
+  `/eve/v1/session` (`agent-session.ts`, Vercel OIDC on Vercel) for a new `queued` build. The
+  session is created empty, bound to the build (`building`), whose `target` says where it goes, and
+  only then sent its first message, so the agent's `turn.started` hook (`agent/hooks/reference-material.ts`)
+  always finds the build: before the first model call it streams the reference's files from Blob into
+  the sandbox's `/workspace/reference/files/` and writes `reference.md` (the brief), `reference.json`,
+  `element.html` and `spec.json` beside them (`agent/lib/reference-material.ts`). The agent reads the
+  reference only from there, with `read_file` for images and ffmpeg for video frames: there is no
+  tool for it. Building again starts another build beside the earlier ones, each its own component
+  or pull request. A user's (3 a month, `AGENT_BUILDS_PER_MONTH`, a username required) is
+  `account`: the agent's tools (`start-publish`, `get-upload-urls`, `publish-build`, `report-build`)
+  act only on the build bound to their own session, and its reference, and publish it, private,
+  into its owner's account, and
   `refresh-github-access` refuses the session, so it can never push. An admin's (no quota, no
   username needed) is `repository`: the agent clones the repo, builds it like a `ready` issue,
-  opens a pull request and records it with `report-pull-request`, which marks the reference built; the
+  opens a pull request and records it with `report-pull-request`, which marks the build ready; the
   account tools refuse it. A user can always build with their own agent over MCP instead, which
   publishes into the account whoever they are. A `request` issue builds into a pull request when
   `kyh` labels it `ready` (below). `pnpm set-role <email> admin`
@@ -242,6 +292,21 @@ Content is filesystem-driven; the web app never depends on content packages by n
 (the admin too), it saves to the account's references (`reference.prepare` → `PUT` →
 `reference.create`, the same calls the extension and `save_ui` make).
 
+`/share` is the installed app's share target (`app/manifest.ts`, GET `?title&text&url`): `sharedLink`
+(`lib/share-target.ts`) takes the first web address from any of the three, since X on Android puts it
+in `text`. Signed in, it calls `reference.saveLink`, a protected find-or-create: one reference per
+account and page, keyed by `linkKey` (`@repo/contract/reference/link-key`: https, no `www.`/`mobile.`,
+twitter.com as x.com, no trailing slash, fragment or tracking) under the `(user_id, link_key)` unique
+index, so two shares at once get the same id; a new one is saved at once like any link-only
+reference, the same background step bringing its media and filling its name, and the page opens on
+`/ui/ref_<id>`. Being protected, a lapsed session fails with Sign in rather than
+falling through to a public issue. It saves without a tap only when the browser opened the page
+(`Sec-Fetch-Site: none`, a share sheet or a Shortcut) or the site linked to it. Signed out, nothing is
+sent until a tap: Sign in (to `/auth/login?next=`, `lib/next-path.ts`, same-site only, which returns
+to the share) or File public request, which goes through `saveReference` to a `request` issue and
+shows the receipt. Saving drops the query from the address, so a reload can't save twice. With
+nothing shared it explains the iOS Shortcut that stands in for Safari's missing share target.
+
 Triage is manual: `kyh` labelling a `request` issue `ready` starts the **request builder** (issues
 filed by the site, with `.github/ISSUE_TEMPLATE/component-request.yml`, or by hand). `/admin`
 lists the open ones; Archive comments "Closed by admin" and closes one as not planned (`archiveRequest`, refused while building), and Mark ready (`admin.markReady` → `markRequestReady`) adds the
@@ -261,8 +326,8 @@ pushed is left alone. The App must receive `workflow_run` webhooks, which need A
 session runs the `build-references` skill (its "Running as the
 eve agent" section) in a Vercel Sandbox (`sandbox.ts`: eve's default image plus Node 26, pnpm,
 ffmpeg, jq, python3, agent-browser, the Vercel CLI and eve-code's `gh` (`installCodeTooling`),
-8 vCPUs; `VERCEL_EVE_GIT_SANDBOX_IMAGE` 404s on Vercel at eve 1.5.0). Its skills are every
-`.claude/skills/*` directory and every link there into `skills/`, which `scripts/sync-agent-skills.ts` copies into the gitignored
+8 vCPUs; `VERCEL_EVE_GIT_SANDBOX_IMAGE` 404s on Vercel at eve 1.5.0). Its skills are every skill in
+`.claude/skills/` (its own directories and the links into `skills/` and `.agents/skills/`), the full set a local run has, which `scripts/sync-agent-skills.ts` copies into the gitignored
 `apps/web/agent/skills/` before `eve build` and `next dev`, because eve's discovery rejects
 symlinked skill directories; a new skill reaches the agent on the next build. The channel checks
 the repo out (detached, depth 1) before every turn and its firewall rule carries `git`; that

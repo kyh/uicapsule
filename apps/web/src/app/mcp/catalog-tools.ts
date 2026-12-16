@@ -167,10 +167,9 @@ const referenceDetail = async (id: string, viewer: Publisher | null) => {
 
   return {
     ...reference,
-    guidance:
-      reference.build?.status === "built"
-        ? "Already built: its component is named in build. Build it again only if the person asks."
-        : "Not built yet. To build it: look at every file and the element spec, build it as a component, then publish it with the publishing tools, passing this id to publish_ui.",
+    guidance: reference.builds.some((build) => build.status === "ready")
+      ? "Already built: builds names what each build became. Build it again only if the person asks, as a new component under a slug of its own."
+      : "Not built yet. To build it: look at every file and the element spec, build it as a component, then publish it with the publishing tools, passing this id to publish_ui.",
     id: referenceSlug(reference.id),
     kind: "reference" as const,
     url: referenceEntry(reference).url,
@@ -187,7 +186,7 @@ export const catalogTools = (viewer: Publisher | null) => ({
     .meta(
       mcp.tool({
         ...readCatalog("Get UI details"),
-        description: `Everything about one result of search_ui, by its id: all its metadata and its source. A gallery component comes with its install command, npm dependencies and the full source of every file it ships; a component an account published with the full source of every file too (a URL instead past 400KB) and its live preview. A reference (signed in, the user's own) comes with its note, tags, who made the original, links, the page it came from with the element's selector, HTML and spec when an element was picked, its build status and its files: screenshots come back as images to look at, a video as a URL with the screenshot as its still.`,
+        description: `Everything about one result of search_ui, by its id: all its metadata and its source. A gallery component comes with its install command, npm dependencies and the full source of every file it ships; a component an account published with the full source of every file too (a URL instead past 400KB) and its live preview. A reference (signed in, the user's own) comes with its note, tags, who made the original, links, the page it came from with the element's selector, HTML and spec when an element was picked, its build status and its files: screenshots come back as images to look at, a video as a URL to download and watch frame by frame, with the screenshot as its still.`,
       }),
     )
     .input(
