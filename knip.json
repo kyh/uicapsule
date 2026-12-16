@@ -16,7 +16,12 @@
     },
     "apps/web": {
       "entry": ["src/lib/content/preview-runtime.ts", "src/lib/content/component-boot.ts"],
-      "ignoreDependencies": ["@tailwindcss/postcss", "tailwindcss"]
+      "ignoreDependencies": [
+        "@tailwindcss/postcss",
+        "@vercel/cli-config",
+        "@vercel/cli-exec",
+        "tailwindcss"
+      ]
     },
     "packages/mcp-app": {
       "ignoreDependencies": ["tailwindcss"]

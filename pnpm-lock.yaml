@@ -505,6 +505,12 @@ importers:
       '@vercel/analytics':
         specifier: ^2.0.1
         version: 2.0.1(next@16.5.1(@babel/core@7.29.17)(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@vercel/cli-config':
+        specifier: 0.5.0
+        version: 0.5.0
+      '@vercel/cli-exec':
+        specifier: 1.1.0
+        version: 1.1.0
       '@vercel/oidc':
         specifier: ^5.0.2
         version: 5.0.2
