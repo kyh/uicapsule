@@ -14,6 +14,8 @@ import { insertReference } from "./reference-store.ts";
 
 const owner = { id: "user-share" };
 
+const noEnrich = { enrich: () => null };
+
 const pick = (selector: string) =>
   createReferenceSchema.parse({
     description: "",
@@ -35,8 +37,12 @@ describe("saveLink", () => {
     await withOwner();
 
     const [first, second] = await Promise.all([
-      saveLink(owner, { description: "", url: "https://example.invalid/dock?utm_source=x" }),
-      saveLink(owner, { description: "", url: "http://www.example.invalid/dock/" }),
+      saveLink(
+        owner,
+        { description: "", url: "https://example.invalid/dock?utm_source=x" },
+        noEnrich,
+      ),
+      saveLink(owner, { description: "", url: "http://www.example.invalid/dock/" }, noEnrich),
     ]);
 
     assert.equal(first.reference.id, second.reference.id);
@@ -50,16 +56,24 @@ describe("saveLink", () => {
   test("a later share of the same page returns the saved reference", async () => {
     await withOwner();
 
-    const saved = await saveLink(owner, {
-      description: "springy",
-      name: "Dock",
-      url: "https://example.invalid/dock",
-    });
+    const saved = await saveLink(
+      owner,
+      {
+        description: "springy",
+        name: "Dock",
+        url: "https://example.invalid/dock",
+      },
+      noEnrich,
+    );
 
-    const again = await saveLink(owner, {
-      description: "",
-      url: "https://example.invalid/dock#top",
-    });
+    const again = await saveLink(
+      owner,
+      {
+        description: "",
+        url: "https://example.invalid/dock#top",
+      },
+      noEnrich,
+    );
 
     assert.equal(again.existing, true);
     assert.equal(again.reference.id, saved.reference.id);
@@ -69,7 +83,11 @@ describe("saveLink", () => {
   test("names a link from its address when the page can't be read", async () => {
     await withOwner();
 
-    const saved = await saveLink(owner, { description: "", url: "https://example.invalid/a" });
+    const saved = await saveLink(
+      owner,
+      { description: "", url: "https://example.invalid/a" },
+      noEnrich,
+    );
 
     assert.equal(saved.reference.name, "Saved from example.invalid");
     assert.deepEqual(saved.reference.links, ["https://example.invalid/a"]);
@@ -91,7 +109,11 @@ describe("saveLink", () => {
 
     assert.equal(saved.savedTo, "account");
 
-    const shared = await saveLink(owner, { description: "", url: "https://example.invalid/dock" });
+    const shared = await saveLink(
+      owner,
+      { description: "", url: "https://example.invalid/dock" },
+      noEnrich,
+    );
 
     assert.equal(shared.existing, true);
     assert.equal(saved.savedTo === "account" ? saved.reference.id : "", shared.reference.id);
@@ -116,8 +138,8 @@ describe("saveLink", () => {
   test("two picked elements of one page stay two references", async () => {
     await withOwner();
 
-    await createReference(owner, pick("#a"));
-    await createReference(owner, pick("#b"));
+    await createReference(owner, pick("#a"), noEnrich);
+    await createReference(owner, pick("#b"), noEnrich);
 
     const kept = await listReferences(owner);
 
@@ -135,9 +157,9 @@ describe("saveLink", () => {
       name: "A",
     });
 
-    await createReference(owner, input);
+    await createReference(owner, input, noEnrich);
     await assert.rejects(
-      createReference(owner, { ...input, links: ["https://example.invalid/b"] }),
+      createReference(owner, { ...input, links: ["https://example.invalid/b"] }, noEnrich),
       /already saved/u,
     );
   });
