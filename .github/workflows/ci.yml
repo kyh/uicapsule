@@ -8,6 +8,13 @@ on:
 permissions:
   contents: read
 
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+  TURSO_DATABASE_URL: file:../../packages/db/local.db
+  TURSO_AUTH_TOKEN: ""
+  BETTER_AUTH_SECRET: uicapsule-ci-only-secret
+  NEXT_PUBLIC_ASSETS_URL: https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -16,12 +23,6 @@ jobs:
   ci:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      TURBO_TELEMETRY_DISABLED: 1
-      TURSO_DATABASE_URL: file:../../packages/db/local.db
-      TURSO_AUTH_TOKEN: ""
-      BETTER_AUTH_SECRET: uicapsule-ci-only-secret-for-static-checks
-      NEXT_PUBLIC_ASSETS_URL: https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com
     steps:
       - uses: actions/checkout@v6.1.0
         with:
@@ -30,9 +31,6 @@ jobs:
       - uses: pnpm/setup@v2.1.0
         with:
           cache: true
-
-      # the web build runs through `dotenv -e ../../.env`, which exits non-zero on a missing file
-      - run: touch .env
 
       - name: Typecheck
         run: pnpm typecheck
@@ -49,22 +47,14 @@ jobs:
       - name: Test
         run: pnpm test
 
-      - name: Build
-        run: pnpm build
-
-  # The runtime gate. `ci` proves the code compiles and units behave; this proves the app boots,
-  # serves the gallery, and signs someone in by a code minted in a fresh local SQLite file, the way
-  # kyh/init's smoke does. Runs beside `ci`, at the cost of building web a second time.
+  # The build and the runtime gate. `ci` proves the code compiles and units behave; this builds once,
+  # then proves the app boots, serves the gallery, and signs someone in by a code minted in a fresh
+  # local SQLite file, the way kyh/init's smoke does. Runs beside `ci`.
   smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      TURBO_TELEMETRY_DISABLED: 1
-      TURSO_DATABASE_URL: file:../../packages/db/local.db
-      TURSO_AUTH_TOKEN: ""
-      BETTER_AUTH_SECRET: uicapsule-ci-only-secret-for-the-smoke
       BETTER_AUTH_URL: http://localhost:3000
-      NEXT_PUBLIC_ASSETS_URL: https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com
       PORT: 3000
     steps:
       - uses: actions/checkout@v6.1.0
@@ -75,6 +65,7 @@ jobs:
         with:
           cache: true
 
+      # the web build runs through `dotenv -e ../../.env`, which exits non-zero on a missing file
       - run: touch .env
 
       - name: Push schema
