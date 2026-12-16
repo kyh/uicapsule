@@ -20,3 +20,9 @@ export const isAllowedOrigin = (
 
   return parseOrigins(extensionOrigins).includes(origin);
 };
+
+/** The 403 for a request `isAllowedOrigin` refuses, or null when it may go on. */
+export const refuseCrossOrigin = (request: Request, extensionOrigins?: string) =>
+  isAllowedOrigin(request, extensionOrigins)
+    ? null
+    : new Response("Cross-origin request blocked.", { status: 403 });

@@ -1,21 +1,24 @@
 import { connection } from "next/server";
 import { catalogSearch } from "@repo/service/search";
 
-import { isAllowedOrigin } from "#/lib/request-origin.ts";
+import { refuseCrossOrigin } from "#/lib/request-origin.ts";
 
 export const GET = async (request: Request) => {
-  if (!isAllowedOrigin(request)) {
-    return new Response("Cross-origin request blocked.", { status: 403 });
+  const refused = refuseCrossOrigin(request);
+
+  if (refused) {
+    return refused;
   }
 
   await connection();
 
-  return Response.json(
-    await catalogSearch()
-      .additionalTags()
-      .catch(() => ({})),
-    {
+  try {
+    return Response.json(await catalogSearch().additionalTags(), {
       headers: { "Cache-Control": "public, max-age=60" },
-    },
-  );
+    });
+  } catch (error) {
+    console.error("Indexed tags unavailable", error);
+
+    return new Response(null, { headers: { "Cache-Control": "no-store" }, status: 503 });
+  }
 };
