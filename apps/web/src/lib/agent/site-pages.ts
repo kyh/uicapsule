@@ -231,7 +231,7 @@ export const privacyPage: ProsePage = {
       "**Your agent's access**: when you connect Claude, ChatGPT, Cursor or another MCP client, the authorization it holds, and the UICapsule agent builds you start, to apply the monthly limit.",
     ),
     p(
-      "**Technical data**: the IP address and browser each sign-in session started from; the logs our hosting keeps to run and protect the service (such as IP address, browser and time of a request); and short-lived counters that limit sign-in attempts and anonymous requests. The counter for anonymous requests keeps only a one-way hash of your IP address.",
+      "**Technical data**: the IP address and browser each sign-in session started from; the logs our hosting keeps to run and protect the service (such as IP address, browser and time of a request); and short-lived counters that limit sign-in attempts, anonymous requests and AI searches. The counters for anonymous requests and AI searches keep only a one-way hash of your IP address, or of your account when an agent searches signed in.",
     ),
 
     p(
@@ -271,7 +271,7 @@ export const privacyPage: ProsePage = {
 
     h2("How long we keep it"),
     p(
-      "Your account and everything in it stay until you delete them. Deleting your account in Settings erases your profile, sessions, connected apps, references and published components, and deletes their files. A session record goes when you sign out. Sign-in codes expire after five minutes, rate-limit counters after a minute, and anonymous request counters after an hour.",
+      "Your account and everything in it stay until you delete them. Deleting your account in Settings erases your profile, sessions, connected apps, references and published components, and deletes their files. A session record goes when you sign out. Sign-in codes expire after five minutes, rate-limit counters after a minute, and anonymous request and AI search counters after an hour.",
     ),
     p(
       "Files you attach to a request leave our storage once its GitHub issue is filed. The issue stays until we edit or delete it, and a credit on a component we built stays in the repository's history. Hosting logs are kept for a short period, and Web Analytics forgets the hash it counts a visitor by after 24 hours.",

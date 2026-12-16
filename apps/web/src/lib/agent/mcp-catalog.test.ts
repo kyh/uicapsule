@@ -5,6 +5,7 @@ import { galleryResultSchema } from "@repo/mcp-app/gallery-schema";
 
 import {
   galleryEntry,
+  mergeSearch,
   parseEntryId,
   publishedEntry,
   referenceEntry,
@@ -252,15 +253,44 @@ describe("parseEntryId", () => {
   });
 });
 
-test("gallery similarity preserves semantic hits alongside lexical account matches", () => {
-  const entries = [...catalog.map(galleryEntry), publishedEntry(published("audio", "private"))];
+describe("mergeSearch", () => {
+  const account = [
+    publishedEntry(published("audio", "private")),
+    referenceEntry(reference("0123456789abcdef", "Audio picker", "2026-03-01")),
+  ];
 
-  const found = searchEntries(
-    entries,
-    { limit: 10, query: "audio" },
-    new Map([["ios-volume-slider", 0.5]]),
+  const indexed = ["card-stack", "ios-volume-slider"].map((slug) =>
+    galleryEntry(catalog.find((item) => item.slug === slug) ?? assert.fail()),
   );
 
-  assert.deepEqual(ids(found), ["@maker/audio", "ios-volume-slider"]);
-  assert.equal(found.total, 2);
+  test("puts the account's text matches first, then the gallery in the index's order", () => {
+    const found = mergeSearch(indexed, account, { limit: 10, query: "audio" });
+
+    assert.deepEqual(ids(found), [
+      "ref_0123456789abcdef",
+      "@maker/audio",
+      "card-stack",
+      "ios-volume-slider",
+    ]);
+    assert.equal(found.total, 4);
+  });
+
+  test("never lets an account entry's word score reorder the gallery", () => {
+    assert.deepEqual(ids(mergeSearch(indexed, [], { limit: 10, query: "slider" })), [
+      "card-stack",
+      "ios-volume-slider",
+    ]);
+  });
+
+  test("with no query, merges both newest first and keeps the gallery's own order", () => {
+    const later = galleryEntry({ ...(catalog[0] ?? assert.fail()), addedAt: "2026-02-15" });
+
+    assert.deepEqual(ids(mergeSearch([later, ...indexed], account, { limit: 10 })), [
+      "ref_0123456789abcdef",
+      "volume-knob",
+      "@maker/audio",
+      "card-stack",
+      "ios-volume-slider",
+    ]);
+  });
 });

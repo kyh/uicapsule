@@ -1,19 +1,15 @@
+import { spendHourlyAllowance } from "@repo/service/hourly-allowance";
 import { catalogSearch } from "@repo/service/search";
 import { z } from "zod";
 import { contentMetaSchema, coverStillKey } from "../content/content-schema.ts";
 import { assetUrl } from "../assets.ts";
 
-import {
-  gatewayEnabled,
-  analyze,
-  embed,
-  embeddingModel,
-  judge,
-  visionEnabled,
-} from "./providers.ts";
+import { gateway } from "./gateway.ts";
+import { embeddingModel } from "./providers.ts";
 import { rewrite } from "./query.ts";
 import { describeImage, fromHex } from "./visual.ts";
 
+import type { Gateway } from "./providers.ts";
 import type { SearchInput } from "./query.ts";
 
 export class InvalidImageError extends Error {
@@ -35,9 +31,9 @@ const componentSchema = contentMetaSchema.and(
   }),
 );
 
-const defaults = { analyze, embed, judge };
-
-type Providers = Pick<typeof defaults, "embed" | "judge"> & { analyze?: typeof analyze };
+type Providers = Pick<Gateway, "embed" | "judge" | "rerankImages"> & {
+  analyze?: Gateway["analyze"];
+};
 
 const enrich = async (input: SearchInput, image: string | undefined, providers: Providers) => {
   const plan = rewrite(input);
@@ -74,19 +70,20 @@ const enrich = async (input: SearchInput, image: string | undefined, providers: 
 const local = {
   embed: async () => await Promise.resolve([]),
   judge: async () => await Promise.resolve([]),
-};
+  rerankImages: false,
+} satisfies Providers;
 
 export const retrieve = async (
   store: ReturnType<typeof catalogSearch>,
   input: SearchInput,
-  providers: Providers = defaults,
+  providers: Providers,
 ) => {
   const image = await decodeImage(input.image);
   const { plan, embedding, intent } = await enrich(input, image?.jpeg, providers);
 
   const rerank =
     providers !== local &&
-    (intent !== "" || (image !== undefined && visionEnabled())) &&
+    (intent !== "" || (image !== undefined && providers.rerankImages)) &&
     input.offset < 12;
 
   const start = rerank ? 0 : input.offset;
@@ -111,7 +108,7 @@ export const retrieve = async (
   if (rerank && ranked.length > 1) {
     const top = ranked.slice(0, 12);
 
-    const previews = visionEnabled()
+    const previews = providers.rerankImages
       ? await store.previews(top.map((row) => row.component.slug))
       : undefined;
 
@@ -155,12 +152,36 @@ export const retrieve = async (
     }));
 };
 
-export const search = async (input: SearchInput, quick = false) => {
+const PAID_SEARCHES_PER_HOUR = 100;
+
+/** Whether a search would call the Gateway: only a query or a screenshot does. */
+export const billable = (input: Pick<SearchInput, "image" | "query">) =>
+  gateway.enabled() && (Boolean(input.query) || input.image !== undefined);
+
+/**
+ * Searches the index, or answers `null` before its first sync. A billable search spends one of
+ * `payer`'s paid searches for the hour; once they are spent it runs on local signals only and
+ * `limited` says so. With no payer it is always local: the web's quick pass.
+ */
+export const search = async (input: SearchInput, payer: string | null) => {
   const store = catalogSearch();
 
   if (!(await store.ready().catch(() => false))) {
     return null;
   }
 
-  return await retrieve(store, input, quick || !gatewayEnabled() ? local : defaults);
+  const billed = payer !== null && billable(input);
+
+  const paid =
+    billed &&
+    (await spendHourlyAllowance({
+      bucket: "search",
+      client: payer,
+      perHour: PAID_SEARCHES_PER_HOUR,
+    }));
+
+  return {
+    limited: billed && !paid,
+    results: await retrieve(store, input, paid ? gateway : local),
+  };
 };

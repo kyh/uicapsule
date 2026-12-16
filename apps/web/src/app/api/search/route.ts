@@ -1,10 +1,11 @@
+import { clientAddress } from "@repo/service/hourly-allowance";
 import { readBody } from "@repo/service/read-body";
 import { getAllContent } from "#/lib/content/content-data.ts";
 import { galleryEntry, searchEntries } from "#/lib/agent/mcp-catalog.ts";
 import type { SearchInput } from "#/lib/search/query.ts";
-import { gatewayEnabled } from "#/lib/search/providers.ts";
+import { isAllowedOrigin } from "#/lib/request-origin.ts";
 import { searchInput } from "#/lib/search/query.ts";
-import { InvalidImageError, search } from "#/lib/search/service.ts";
+import { InvalidImageError, billable, search } from "#/lib/search/service.ts";
 
 const fallback = async (input: SearchInput) => {
   if (input.image !== undefined || (input.colors?.length ?? 0) > 0) {
@@ -31,6 +32,10 @@ const fallback = async (input: SearchInput) => {
 };
 
 export const POST = async (request: Request) => {
+  if (!isAllowedOrigin(request)) {
+    return new Response("Cross-origin request blocked.", { status: 403 });
+  }
+
   if (request.headers.get("content-type")?.startsWith("application/json") !== true) {
     return new Response(null, { status: 415 });
   }
@@ -49,12 +54,9 @@ export const POST = async (request: Request) => {
 
   try {
     const quick = new URL(request.url).searchParams.has("quick");
-    const indexed = await search(input.data, quick);
-    const results = indexed ?? (await fallback(input.data));
-
-    const canRefine = Boolean(
-      indexed && gatewayEnabled() && (Boolean(input.data.query) || input.data.image !== undefined),
-    );
+    const indexed = await search(input.data, quick ? null : clientAddress(request.headers));
+    const results = indexed?.results ?? (await fallback(input.data));
+    const refine = quick && indexed !== null && billable(input.data);
 
     return Response.json(
       results.map(({ name, slug, tags, preview, colors }) => ({
@@ -65,7 +67,11 @@ export const POST = async (request: Request) => {
         tags,
       })),
       {
-        headers: { "Cache-Control": "no-store", "X-Search-Refine": quick && canRefine ? "1" : "0" },
+        headers: {
+          "Cache-Control": "no-store",
+          "X-Search-Limited": indexed?.limited === true ? "1" : "0",
+          "X-Search-Refine": refine ? "1" : "0",
+        },
       },
     );
   } catch (error) {

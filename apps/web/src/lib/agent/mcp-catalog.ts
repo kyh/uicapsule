@@ -148,41 +148,75 @@ const tokenScore = (entry: GalleryEntry, token: string) => {
   return `${entry.description} ${more}`.toLowerCase().includes(token) ? 1 : 0;
 };
 
+const matches = (entry: Entry, { kind, tags = [] }: SearchQuery) =>
+  (kind === undefined || entry.kind === kind) && tags.every((tag) => entry.tags.includes(tag));
+
+const newestFirst = (a: Entry, b: Entry) => Date.parse(b.addedAt) - Date.parse(a.addedAt);
+
+const tokensOf = (query = "") => query.toLowerCase().split(/\s+/u).filter(Boolean);
+
+const rankEntries = (entries: Entry[], search: SearchQuery) => {
+  const tokens = tokensOf(search.query);
+  const kept = entries.filter((entry) => matches(entry, search)).toSorted(newestFirst);
+
+  if (tokens.length === 0) {
+    return kept;
+  }
+
+  return kept
+    .flatMap((entry) => {
+      const score = tokens.reduce((sum, token) => sum + tokenScore(entry, token), 0);
+
+      return score > 0 ? [{ entry, score }] : [];
+    })
+    .toSorted((a, b) => b.score - a.score)
+    .map(({ entry }) => entry);
+};
+
 /**
  * Tokens are OR'd and summed rather than AND'd: an agent's query is a description of intent
  * ("rotary dial knob"), and one missing synonym should rank a result lower, not drop it. With no
  * query, or between equal scores, results are newest first across every kind.
  */
-export const searchEntries = (
-  entries: Entry[],
-  { kind, limit, query = "", tags = [] }: SearchQuery,
-  galleryScores?: ReadonlyMap<string, number>,
-) => {
-  const tokens = query.toLowerCase().split(/\s+/u).filter(Boolean);
+export const searchEntries = (entries: Entry[], search: SearchQuery) => {
+  const ranked = rankEntries(entries, search);
 
-  const kept = entries
-    .filter((entry) => kind === undefined || entry.kind === kind)
-    .filter((entry) => tags.every((tag) => entry.tags.includes(tag)))
-    .toSorted((a, b) => Date.parse(b.addedAt) - Date.parse(a.addedAt));
+  return { results: ranked.slice(0, search.limit), total: ranked.length } satisfies GalleryResult;
+};
+
+const mergeNewestFirst = (left: Entry[], right: Entry[]) => {
+  const merged: Entry[] = [];
+  const rest = { left: [...left], right: [...right] };
+
+  while (rest.left.length > 0 || rest.right.length > 0) {
+    const [a] = rest.left;
+    const [b] = rest.right;
+    const takeLeft = b === undefined || (a !== undefined && newestFirst(a, b) <= 0);
+    const next = (takeLeft ? rest.left : rest.right).shift();
+
+    if (next !== undefined) {
+      merged.push(next);
+    }
+  }
+
+  return merged;
+};
+
+/**
+ * Combines gallery results the search index ranked with account entries ranked here by their
+ * words. The two rankers' scores are not comparable, so they never meet: with a query, the
+ * account's matches come first, then the gallery's, each in its own ranker's order (account
+ * entries qualify only by a literal match, while the index returns near matches for everything,
+ * so the other way round would bury them); with none, both are newest first and merge by date.
+ */
+export const mergeSearch = (indexed: Entry[], account: Entry[], search: SearchQuery) => {
+  const gallery = indexed.filter((entry) => matches(entry, search));
+  const own = rankEntries(account, search);
 
   const ranked =
-    tokens.length === 0 && (galleryScores?.size ?? 0) === 0
-      ? kept
-      : kept
-          .flatMap((entry) => {
-            const relevance = galleryScores?.get(entry.id);
+    tokensOf(search.query).length > 0 ? [...own, ...gallery] : mergeNewestFirst(own, gallery);
 
-            const score =
-              relevance === undefined
-                ? tokens.reduce((sum, token) => sum + tokenScore(entry, token), 0)
-                : relevance * Math.max(1, tokens.length) * 3;
-
-            return score > 0 || tokens.length === 0 ? [{ entry, score }] : [];
-          })
-          .toSorted((a, b) => b.score - a.score)
-          .map(({ entry }) => entry);
-
-  return { results: ranked.slice(0, limit), total: ranked.length } satisfies GalleryResult;
+  return { results: ranked.slice(0, search.limit), total: ranked.length } satisfies GalleryResult;
 };
 
 export const serverInstructions = [

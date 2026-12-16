@@ -5,14 +5,8 @@ import { discoveryTags, deriveAdditionalTags, sourceTags } from "../content/disc
 import { catalogSearch } from "@repo/service/search";
 import { discoverySlugs } from "../content/content-categories.ts";
 import { readContentIndex, readSourceFiles } from "../content/content-fs.ts";
-import {
-  gatewayEnabled,
-  analyze,
-  embed,
-  embeddingModel,
-  visionModel,
-  visionEnabled,
-} from "./providers.ts";
+import { gateway } from "./gateway.ts";
+import { embeddingModel, visionModel } from "./providers.ts";
 import { describeImage } from "./visual.ts";
 import type { ContentComponentSummary } from "../content/content-schema.ts";
 
@@ -67,8 +61,8 @@ const prepare = async (component: ContentComponentSummary) => {
         discoverySlugs,
         signals,
         component,
-        visionEnabled(),
-        gatewayEnabled() ? [embeddingModel, visionModel] : null,
+        gateway.rerankImages,
+        gateway.enabled() ? [embeddingModel, visionModel] : null,
         ...(stillMissing ? ["still-missing"] : []),
       ]),
     )
@@ -87,7 +81,7 @@ const prepare = async (component: ContentComponentSummary) => {
     component.cover === undefined || stillMissing ? undefined : await loadPreview(component.cover);
 
   const text = [component.name, component.description, ...component.tags, ...signals].join(" ");
-  const details = await analyze(text, preview?.jpeg, "index");
+  const details = await gateway.analyze(text, preview?.jpeg, "index");
 
   const description = details
     ? [details.description, ...details.tags, ...details.colors].join(" ")
@@ -104,14 +98,27 @@ const prepare = async (component: ContentComponentSummary) => {
 };
 
 let updated = 0;
+const failed: string[] = [];
 
 const syncBatch: (i: number) => Promise<void> = async (i) => {
   if (i >= components.length) {
     return;
   }
 
-  const batch = await Promise.all(components.slice(i, i + 4).map(prepare));
-  const changed = batch.filter((item) => item !== null);
+  const slice = components.slice(i, i + 4);
+  const settled = await Promise.allSettled(slice.map(prepare));
+
+  const changed = settled.flatMap((result, position) => {
+    if (result.status === "fulfilled") {
+      return result.value === null ? [] : [result.value];
+    }
+
+    const slug = slice[position]?.slug ?? "unknown";
+    failed.push(slug);
+    process.stderr.write(`${slug}: ${String(result.reason)}\n`);
+
+    return [];
+  });
 
   if (!changed.length) {
     await syncBatch(i + 4);
@@ -119,7 +126,7 @@ const syncBatch: (i: number) => Promise<void> = async (i) => {
     return;
   }
 
-  const vectors = await embed(changed.map((item) => item.text));
+  const vectors = await gateway.embed(changed.map((item) => item.text));
   await catalogSearch().write(
     changed.map(({ additionalTags, component, digest, preview, description }, position) => ({
       additionalTags,
@@ -129,7 +136,7 @@ const syncBatch: (i: number) => Promise<void> = async (i) => {
       digest,
       embedding: vectors[position],
       embeddingModel: vectors[position] ? embeddingModel : undefined,
-      jpeg: visionEnabled() ? preview?.jpeg : undefined,
+      jpeg: gateway.rerankImages ? preview?.jpeg : undefined,
       visual: preview?.visual,
     })),
   );
@@ -138,6 +145,13 @@ const syncBatch: (i: number) => Promise<void> = async (i) => {
 };
 
 await syncBatch(0);
+
+if (failed.length) {
+  process.stderr.write(
+    `Turso search: ${updated} updated; failed ${failed.join(", ")}. Rerun to retry them; nothing was pruned.\n`,
+  );
+  process.exit(1);
+}
 
 const live = new Set(components.map((c) => c.slug));
 const stale = [...existing.keys()].filter((slug) => !live.has(slug));

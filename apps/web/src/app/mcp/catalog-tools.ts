@@ -13,6 +13,7 @@ import { galleryToolMeta } from "#/lib/agent/mcp-app.ts";
 import {
   componentDetail,
   galleryEntry,
+  mergeSearch,
   parseEntryId,
   publishedEntry,
   publishedId,
@@ -51,7 +52,31 @@ const staticGallery = async (skip: boolean) => {
 const hasGalleryFilter = (input: { image?: string; colors?: string[]; installable?: boolean }) =>
   input.image !== undefined || (input.colors?.length ?? 0) > 0 || input.installable !== undefined;
 
-const SEARCH_MAX = 100;
+const searchUiInput = searchInput.omit({ offset: true }).extend({
+  kind: z
+    .enum(["component", "reference"])
+    .optional()
+    .describe(
+      "Only components (built, installable or published) or only references (the user's saved ones; asks them to sign in). Omit it for both.",
+    ),
+  limit: searchInput.shape.limit.describe("Most results to return."),
+  mineOnly: z
+    .boolean()
+    .optional()
+    .describe(
+      "Only the account's own UI: its references and the components it published, private ones included, each with its visibility. Asks the user to sign in.",
+    ),
+  query: searchInput.shape.query.describe(
+    'Free text describing what it does or looks like, e.g. "rotary dial" or "ios volume slider". Gallery search uses AI through Vercel AI Gateway when enabled. Image, color and installability filters search only the curated gallery. Account entries use text and tag matching. Omit it to list newest first.',
+  ),
+  tags: z
+    .array(z.string().trim().toLowerCase().min(1).max(40))
+    .max(10)
+    .optional()
+    .describe(
+      `Only results that carry every one of these tags. Gallery tags: ${discoverySlugs.join(", ")}. References carry the user's own tags.`,
+    ),
+});
 
 const readCatalog = (title: string) => ({
   _meta: signInOptional,
@@ -200,9 +225,9 @@ const referenceDetail = async (id: string, viewer: Publisher | null) => {
 /**
  * The read side, one tool per action across components and references: `search_ui` and `get_ui_details`. Both
  * answer anyone; signed in (`viewer`), they also reach the viewer's own references and private
- * components, and nobody else's.
+ * components, and nobody else's. `payer` is who `search_ui`'s paid searches count against.
  */
-export const catalogTools = (viewer: Publisher | null) => ({
+export const catalogTools = (viewer: Publisher | null, payer: string) => ({
   get_ui_details: os
     .meta(
       mcp.tool({
@@ -242,47 +267,7 @@ export const catalogTools = (viewer: Publisher | null) => ({
         description: `Search ${siteConfig.name} by what a component does or looks like: gallery components and components accounts published, and, signed in, the user's own references (components they saved and haven't built yet) and private components. Each result is tagged component or reference. Pass mineOnly for only the account's own UI. An empty query lists everything, newest first. Hosts that render MCP Apps show the results as a browsable gallery.`,
       }),
     )
-    .input(
-      z.object({
-        colors: searchInput.shape.colors,
-        image: searchInput.shape.image,
-        installable: searchInput.shape.installable,
-        kind: z
-          .enum(["component", "reference"])
-          .optional()
-          .describe(
-            "Only components (built, installable or published) or only references (the user's saved ones; asks them to sign in). Omit it for both.",
-          ),
-        limit: z
-          .number()
-          .int()
-          .min(1)
-          .max(SEARCH_MAX)
-          .default(20)
-          .describe(`Most results to return, from 1 to ${SEARCH_MAX}. Defaults to 20.`),
-        mineOnly: z
-          .boolean()
-          .optional()
-          .describe(
-            "Only the account's own UI: its references and the components it published, private ones included, each with its visibility. Asks the user to sign in.",
-          ),
-        query: z
-          .string()
-          .trim()
-          .max(200)
-          .optional()
-          .describe(
-            'Free text describing what it does or looks like, e.g. "rotary dial" or "ios volume slider". Gallery search uses AI through Vercel AI Gateway when enabled. Image, color and installability filters search only the curated gallery. Account entries use text and tag matching. Omit it to list newest first.',
-          ),
-        tags: z
-          .array(z.string().trim().toLowerCase().min(1).max(40))
-          .max(10)
-          .optional()
-          .describe(
-            `Only results that carry every one of these tags. Gallery tags: ${discoverySlugs.join(", ")}. References carry the user's own tags.`,
-          ),
-      }),
-    )
+    .input(searchUiInput)
     .handler(async ({ input }) => {
       const visual = hasGalleryFilter(input);
 
@@ -301,19 +286,14 @@ export const catalogTools = (viewer: Publisher | null) => ({
         : await (input.mineOnly === true ? ownSearchable : accountEntries)(viewer, input.kind);
 
       const indexed = accountOnly
-        ? undefined
-        : await search({ ...input, offset: 0 }).catch(invalidSearch);
+        ? null
+        : await search({ ...input, offset: 0 }, payer).catch(invalidSearch);
 
-      const gallery = indexed?.map(galleryEntry) ?? (await staticGallery(visual || accountOnly));
-      const scores = indexed?.map<[string, number]>(({ slug, score }) => [slug, score]);
+      const found = indexed
+        ? mergeSearch(indexed.results.map(galleryEntry), entries, input)
+        : searchEntries([...(await staticGallery(visual || accountOnly)), ...entries], input);
 
-      const found = searchEntries(
-        [...gallery, ...entries],
-        input,
-        scores ? new Map(scores) : undefined,
-      );
-
-      found.total += (indexed?.[0]?.total ?? 0) - (indexed?.length ?? 0);
+      found.total += (indexed?.results[0]?.total ?? 0) - (indexed?.results.length ?? 0);
 
       after(async () => {
         await track("mcp_search", {

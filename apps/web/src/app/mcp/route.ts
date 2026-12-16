@@ -11,6 +11,7 @@ import type { RegisteredTool } from "@modelcontextprotocol/server";
 import { McpRegistrar } from "@orpc/mcp";
 import { galleryHtml } from "@repo/mcp-app";
 import { AUTH_ISSUER, MCP_RESOURCE } from "@repo/service/auth";
+import { clientAddress } from "@repo/service/hourly-allowance";
 import type { Publisher } from "@repo/service/component/component-publish";
 import { accountForApp } from "@repo/service/user/account-service";
 import { z } from "zod";
@@ -120,7 +121,7 @@ const withImages = (tool: RegisteredTool | undefined) => {
   });
 };
 
-const createServer = async (publisher: Publisher | null) => {
+const createServer = async (publisher: Publisher | null, payer: string) => {
   const server = new McpServer(
     { name: "uicapsule", version: "1.0.0" },
     {
@@ -129,7 +130,9 @@ const createServer = async (publisher: Publisher | null) => {
     },
   );
 
-  const catalog = await new McpRegistrar(catalogTools(publisher), interceptors).register(server);
+  const catalog = await new McpRegistrar(catalogTools(publisher, payer), interceptors).register(
+    server,
+  );
 
   await new McpRegistrar(accountTools(publisher), interceptors).register(server);
 
@@ -142,7 +145,10 @@ const createServer = async (publisher: Publisher | null) => {
 
 const tokenClaims = z.object({ azp: z.string().min(1), sub: z.string().min(1) });
 
-const anonymous = createMcpHandler(async () => await createServer(null));
+const anonymous = createMcpHandler(
+  async ({ requestInfo }) =>
+    await createServer(null, clientAddress(requestInfo?.headers ?? new Headers())),
+);
 
 const signedIn = createMcpProtectedRequestHandler(
   { audience: MCP_RESOURCE, issuer: AUTH_ISSUER, jwksUrl: `${AUTH_ISSUER}/jwks` },
@@ -160,7 +166,9 @@ const signedIn = createMcpProtectedRequestHandler(
       );
     }
 
-    return await createMcpHandler(async () => await createServer(publisher)).fetch(request);
+    return await createMcpHandler(
+      async () => await createServer(publisher, `user:${publisher.id}`),
+    ).fetch(request);
   },
 );
 

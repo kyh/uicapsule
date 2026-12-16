@@ -5,7 +5,7 @@ const parseOrigins = (value: string | undefined) =>
     .filter(Boolean);
 
 /**
- * Whether a POST may reach a procedure: no Origin (not a browser), the app's own origin, or a
+ * Whether a request may reach oRPC or search: no Origin (not a browser), the app's own origin, or a
  * browser-extension origin listed in `EXTENSION_ORIGINS`.
  */
 export const isAllowedOrigin = (

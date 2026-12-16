@@ -1,158 +1,174 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { analyze, embed, embeddingModel, judge, visionModel } from "./providers.ts";
+import { createGateway, embeddingModel, visionModel } from "./providers.ts";
 
-test("OpenAI describes images and rewrites queries before embedding only text", async (t) => {
-  const previous = process.env.AI_GATEWAY_API_KEY;
-  process.env.AI_GATEWAY_API_KEY = "fixture-key";
-  t.after(() => {
-    if (previous === undefined) {
-      delete process.env.AI_GATEWAY_API_KEY;
-    } else {
-      process.env.AI_GATEWAY_API_KEY = previous;
-    }
-  });
-  const calls: string[] = [];
+interface Call {
+  authorization: string | null;
+  body: string;
+  url: string;
+}
+
+const recorder = (reply: (call: Call) => Response) => {
+  const calls: Call[] = [];
+
+  const fetch = async (input: string | URL | Request, init?: RequestInit) => {
+    const call = {
+      authorization: new Headers(init?.headers).get("Authorization"),
+      body: await new Response(init?.body).text(),
+      url: input instanceof Request ? input.url : input.toString(),
+    };
+
+    calls.push(call);
+
+    return reply(call);
+  };
+
+  return { calls, fetch };
+};
+
+test("OpenAI describes images and rewrites queries before embedding only text", async () => {
   const screenshot = "data:image/jpeg;base64,YQ==";
   const expected = { colors: ["#ee1122"], description: "Red volume dial", tags: ["sliders"] };
 
-  const mock = t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
-    const requestBody = await new Response(init.body).text();
-    const body = requestBody;
-    calls.push(url);
-    assert.equal(new Headers(init.headers).get("Authorization"), "Bearer fixture-key");
+  const { calls, fetch } = recorder(({ url }) =>
+    url === "https://ai-gateway.vercel.sh/v1/responses"
+      ? Response.json({
+          output: [
+            { type: "reasoning" },
+            { content: [{ text: JSON.stringify(expected), type: "output_text" }], type: "message" },
+          ],
+        })
+      : Response.json({
+          data: [1, 0].map((index) => ({
+            embedding: Array.from({ length: 256 }, () => index),
+            index,
+          })),
+        }),
+  );
 
-    if (url === "https://ai-gateway.vercel.sh/v1/responses") {
-      assert.ok(body.includes(`"model":"openai/${visionModel}"`));
-      assert.ok(body.includes('"store":false'));
-      assert.ok(body.includes('"type":"json_schema"'));
+  const gateway = createGateway({ fetch, rerankImages: false, token: () => "fixture-key" });
 
-      if (calls.length === 1) {
-        assert.ok(body.includes(screenshot));
-        assert.ok(body.includes('"effort":"low"'));
-      } else {
-        assert.ok(body.includes('"effort":"none"'));
-      }
+  assert.deepEqual(await gateway.analyze("Turn a dial", screenshot, "index"), expected);
+  assert.deepEqual(await gateway.analyze("like a stereo"), expected);
 
-      return Response.json({
-        output: [
-          { type: "reasoning" },
-          { content: [{ text: JSON.stringify(expected), type: "output_text" }], type: "message" },
-        ],
-      });
-    }
+  const vectors = await gateway.embed([expected.description, "Knob"]);
 
-    assert.equal(url, "https://ai-gateway.vercel.sh/v1/embeddings");
-    assert.deepEqual(JSON.parse(body), {
-      dimensions: 256,
-      encoding_format: "float",
-      input: [expected.description, "Knob"],
-      model: `openai/${embeddingModel}`,
-    });
-
-    return Response.json({
-      data: [1, 0].map((index) => ({
-        embedding: Array.from({ length: 256 }, () => index),
-        index,
-      })),
-    });
-  });
-
-  assert.deepEqual(await analyze("Turn a dial", screenshot, "index"), expected);
-  assert.deepEqual(await analyze("like a stereo"), expected);
-  const vectors = await embed([expected.description, "Knob"]);
   assert.deepEqual(
     vectors.map((row) => row[0]),
     [0, 1],
   );
-  assert.equal(mock.mock.callCount(), 3);
+
+  const [indexing, querying, embedding] = calls;
+
+  if (indexing === undefined || querying === undefined || embedding === undefined) {
+    assert.fail("expected three Gateway calls");
+  }
+
+  assert.equal(calls.length, 3);
+  assert.ok(calls.every((call) => call.authorization === "Bearer fixture-key"));
+
+  for (const call of [indexing, querying]) {
+    assert.equal(call.url, "https://ai-gateway.vercel.sh/v1/responses");
+    assert.ok(call.body.includes(`"model":"openai/${visionModel}"`));
+    assert.ok(call.body.includes('"store":false'));
+    assert.ok(call.body.includes('"type":"json_schema"'));
+  }
+
+  assert.ok(indexing.body.includes(screenshot));
+  assert.ok(indexing.body.includes('"effort":"low"'));
+  assert.ok(querying.body.includes('"effort":"none"'));
+  assert.equal(embedding.url, "https://ai-gateway.vercel.sh/v1/embeddings");
+  assert.deepEqual(JSON.parse(embedding.body), {
+    dimensions: 256,
+    encoding_format: "float",
+    input: [expected.description, "Knob"],
+    model: `openai/${embeddingModel}`,
+  });
 });
 
-test("Decisions batches scores by name and keeps reference and candidate images separate", async (t) => {
-  const original = process.env;
-  process.env = { ...original, AI_GATEWAY_API_KEY: "test-key", SEARCH_RERANK_IMAGES: "false" };
-  t.after(() => {
-    process.env = original;
-  });
-  const reference = "data:image/jpeg;base64,YQ==";
-  const preview = "data:image/jpeg;base64,Yg==";
+const candidates = ["Dial", "Slider"].map((name) => ({
+  colorMatch: 0.5,
+  description: "Volume control",
+  name,
+  preview: "data:image/jpeg;base64,Yg==",
+  tags: ["controls"],
+  visualSimilarity: 0.8,
+}));
 
-  const candidates = ["Dial", "Slider"].map((name) => ({
-    colorMatch: 0.5,
-    description: "Volume control",
-    name,
-    preview,
-    tags: ["controls"],
-    visualSimilarity: 0.8,
-  }));
+const reference = "data:image/jpeg;base64,YQ==";
+const first = { name: "item0", score: 0, type: "score" };
+const second = { name: "item1", score: 3.75, type: "score" };
 
-  const first = { name: "item0", score: 0, type: "score" };
-  const second = { name: "item1", score: 3.75, type: "score" };
-  let answers = [second, first];
-  const requests: string[] = [];
-  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
-    const requestBody = await new Response(init.body).text();
-    assert.equal(url, "https://ai-gateway.vercel.sh/v1/decisions");
-    assert.equal(new Headers(init.headers).get("Authorization"), "Bearer test-key");
-    requests.push(requestBody);
+test("Decisions batches scores by name and keeps images out unless reranking with them", async () => {
+  const { calls, fetch } = recorder(() => Response.json({ answers: [second, first] }));
+  const gateway = createGateway({ fetch, rerankImages: false, token: () => "test-key" });
 
-    return Response.json({ answers });
-  });
-  assert.deepEqual(await judge("volume", candidates, reference), [0, 3.75]);
-  const text = requests[0] ?? assert.fail();
-  assert.ok(!text.includes("data:image"));
-  assert.equal(requests.length, 1);
-  process.env.SEARCH_RERANK_IMAGES = "true";
-  assert.deepEqual(await judge("volume", candidates, reference), [0, 3.75]);
-  const request = requests[1] ?? assert.fail();
+  assert.deepEqual(await gateway.judge("volume", candidates, reference), [0, 3.75]);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0]?.url, "https://ai-gateway.vercel.sh/v1/decisions");
+  assert.equal(calls[0].authorization, "Bearer test-key");
+  assert.ok(!calls[0].body.includes("data:image"));
+});
+
+test("Decisions with images keeps the reference and each candidate's preview apart", async () => {
+  const { calls, fetch } = recorder(() => Response.json({ answers: [second, first] }));
+  const gateway = createGateway({ fetch, rerankImages: true, token: () => "test-key" });
+
+  assert.deepEqual(await gateway.judge("volume", candidates, reference), [0, 3.75]);
+
+  const request = calls[0]?.body ?? assert.fail();
+  const preview = candidates[0]?.preview ?? assert.fail();
+
   assert.ok(request.includes('"model":"openai/gpt-6-luna-decisions"'));
   assert.ok(request.includes('"type":"score"'));
-  assert.ok(request.includes(reference));
-  assert.ok(request.includes(preview));
   assert.ok(request.indexOf(reference) < request.indexOf('"questions"'));
   assert.ok(request.indexOf(preview) > request.indexOf('"questions"'));
+});
 
-  const malformedAnswers = [
+test("Decisions answers nothing for a malformed reply, and nothing is sent without a token", async () => {
+  const [missing, duplicate, outOfRange, refusal] = [
     [first],
     [first, first],
     [first, { ...second, score: 5 }],
     [first, { ...second, type: "refusal" }],
   ];
 
-  const verify = async (index: number) => {
-    answers = malformedAnswers[index] ?? assert.fail();
-    assert.deepEqual(await judge("volume", candidates), []);
+  let answers = missing;
+  const { calls, fetch } = recorder(() => Response.json({ answers }));
+  let token = "test-key";
+  const gateway = createGateway({ fetch, rerankImages: false, token: () => token });
+
+  const verify = async (reply: typeof answers) => {
+    answers = reply;
+    assert.deepEqual(await gateway.judge("volume", candidates), []);
   };
 
-  await verify(0);
-  await verify(1);
-  await verify(2);
-  await verify(3);
+  await verify(missing);
+  await verify(duplicate);
+  await verify(outOfRange);
+  await verify(refusal);
 
-  delete process.env.AI_GATEWAY_API_KEY;
-  delete process.env.VERCEL_OIDC_TOKEN;
-  assert.deepEqual(await judge("volume", candidates), []);
-  assert.equal(requests.length, 6);
+  token = "";
+  assert.equal(gateway.enabled(), false);
+  assert.deepEqual(await gateway.judge("volume", candidates), []);
+  assert.equal(calls.length, 4);
 });
 
-test("deployment OIDC is resolved for each Gateway call", async (t) => {
-  const original = process.env;
-  process.env = { ...original, AI_GATEWAY_API_KEY: "", VERCEL_OIDC_TOKEN: "first" };
-  t.after(() => {
-    process.env = original;
-  });
-  const headers: string[] = [];
-  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
-    await new Response(init.body).text();
-    assert.equal(url, "https://ai-gateway.vercel.sh/v1/embeddings");
-    headers.push(new Headers(init.headers).get("Authorization") ?? "");
+test("the token is read for each Gateway call", async () => {
+  const { calls, fetch } = recorder(() =>
+    Response.json({ data: [{ embedding: Array.from({ length: 256 }, () => 0), index: 0 }] }),
+  );
 
-    return Response.json({ data: [{ embedding: Array.from({ length: 256 }, () => 0), index: 0 }] });
-  });
-  await embed(["dial"]);
-  process.env.VERCEL_OIDC_TOKEN = "second";
-  await embed(["slider"]);
-  delete process.env.VERCEL_OIDC_TOKEN;
-  assert.deepEqual(await embed(["offline"]), []);
-  assert.deepEqual(headers, ["Bearer first", "Bearer second"]);
+  const tokens = ["first", "second", ""];
+  const gateway = createGateway({ fetch, rerankImages: false, token: () => tokens[0] ?? "" });
+
+  await gateway.embed(["dial"]);
+  tokens.shift();
+  await gateway.embed(["slider"]);
+  tokens.shift();
+  assert.deepEqual(await gateway.embed(["offline"]), []);
+  assert.deepEqual(
+    calls.map((call) => call.authorization),
+    ["Bearer first", "Bearer second"],
+  );
 });

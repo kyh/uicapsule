@@ -42,6 +42,7 @@ const fail = async () => await Promise.reject(new Error("unavailable"));
 const offline = {
   embed: async () => await Promise.resolve([]),
   judge: async () => await Promise.resolve([]),
+  rerankImages: false,
 };
 
 const select = await testSearchStore();
@@ -182,6 +183,7 @@ test("semantic retrieval and batch judging respect the SQL candidate set and pag
   const calls: number[] = [];
 
   const results = await retrieve(lookup, input, {
+    ...offline,
     embed: async () =>
       await Promise.resolve([Array.from({ length: 256 }, (_, i) => Number(i === 0))]),
     judge: async (_query, candidates) => {
@@ -200,7 +202,7 @@ test("semantic retrieval and batch judging respect the SQL candidate set and pag
   const fallback = await retrieve(
     lookup,
     { ...input, query: "slider" },
-    { embed: fail, judge: fail },
+    { ...offline, embed: fail, judge: fail },
   );
 
   assert.deepEqual(slugs(fallback), ["ios-volume-slider"]);
