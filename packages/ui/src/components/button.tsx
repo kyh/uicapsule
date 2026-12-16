@@ -3,9 +3,9 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
-import { useWebHaptics } from "web-haptics/react";
 
 import { Spinner } from "#/components/spinner.tsx";
+import { triggerHaptic } from "#/lib/haptics.ts";
 import { cn } from "cn";
 
 const buttonVariants = cva(
@@ -69,34 +69,30 @@ const Button = ({
   children,
   onClick,
   ...props
-}: ButtonProps) => {
-  const { trigger } = useWebHaptics();
-
-  return (
-    <ButtonPrimitive
-      data-slot="button"
-      className={cn(buttonVariants({ className, loading, size, variant }))}
-      disabled={loading === true || disabled}
-      focusableWhenDisabled={loading}
-      aria-busy={loading === true || undefined}
-      onClick={(event) => {
-        void trigger(variant === "destructive" ? "warning" : "selection");
-        onClick?.(event);
-      }}
-      {...props}
-    >
-      {loading === true && (
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-0 grid place-items-center rounded-full"
-        >
-          <Spinner className="size-4" />
-        </span>
-      )}
-      {children}
-    </ButtonPrimitive>
-  );
-};
+}: ButtonProps) => (
+  <ButtonPrimitive
+    data-slot="button"
+    className={cn(buttonVariants({ className, loading, size, variant }))}
+    disabled={loading === true || disabled}
+    focusableWhenDisabled={loading}
+    aria-busy={loading === true || undefined}
+    onClick={(event) => {
+      void triggerHaptic(variant === "destructive" ? "warning" : "selection");
+      onClick?.(event);
+    }}
+    {...props}
+  >
+    {loading === true && (
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 grid place-items-center rounded-full"
+      >
+        <Spinner className="size-4" />
+      </span>
+    )}
+    {children}
+  </ButtonPrimitive>
+);
 
 export { Button, buttonVariants };
 

@@ -5,7 +5,7 @@ import type { Ref } from "react";
 import Image from "next/image";
 import { useReducedMotion } from "motion/react";
 import { cn } from "cn";
-import { noop } from "@tanstack/react-query";
+import { noop } from "#/lib/noop.ts";
 
 import { WireframeLoader } from "#/components/wireframe-loader.tsx";
 import { PREVIEW_ALLOW, PREVIEW_SANDBOX } from "#/lib/preview-protocol.ts";
