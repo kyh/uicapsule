@@ -2,77 +2,7 @@
 
 import type { HTMLAttributes, ReactNode } from "react";
 import type { BundledLanguage, CodeOptionsMultipleThemes, SpecialLanguage } from "shiki";
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import {
-  SiAstro,
-  SiBiome,
-  SiBower,
-  SiBun,
-  SiC,
-  SiCircleci,
-  SiCoffeescript,
-  SiCplusplus,
-  SiCss,
-  SiCssmodules,
-  SiDart,
-  SiDocker,
-  SiDocusaurus,
-  SiDotenv,
-  SiEditorconfig,
-  SiEslint,
-  SiGatsby,
-  SiGitignoredotio,
-  SiGnubash,
-  SiGo,
-  SiGraphql,
-  SiGrunt,
-  SiGulp,
-  SiHandlebarsdotjs,
-  SiHtml5,
-  SiJavascript,
-  SiJest,
-  SiJson,
-  SiLess,
-  SiMarkdown,
-  SiMdx,
-  SiMintlify,
-  SiMocha,
-  SiMysql,
-  SiNextdotjs,
-  SiPerl,
-  SiPhp,
-  SiPostcss,
-  SiPrettier,
-  SiPrisma,
-  SiPug,
-  SiPython,
-  SiR,
-  SiReact,
-  SiReadme,
-  SiRedis,
-  SiRemix,
-  SiRive,
-  SiRollupdotjs,
-  SiRuby,
-  SiSanity,
-  SiSass,
-  SiScala,
-  SiSentry,
-  SiShadcnui,
-  SiStorybook,
-  SiStylelint,
-  SiSublimetext,
-  SiSvelte,
-  SiSvg,
-  SiSwift,
-  SiTailwindcss,
-  SiToml,
-  SiTypescript,
-  SiVercel,
-  SiVite,
-  SiVuedotjs,
-  SiWebassembly,
-} from "@icons-pack/react-simple-icons";
+import { createContext, use, useEffect, useMemo, useState } from "react";
 import {
   transformerNotationDiff,
   transformerNotationErrorLevel,
@@ -85,6 +15,7 @@ import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { codeToHast } from "shiki";
 
 import type { IconType } from "@icons-pack/react-simple-icons";
+import { filenamePatterns } from "./code-block-icons.ts";
 import { CopyButton } from "./copy-button.tsx";
 import type { CopyButtonProps } from "./copy-button.tsx";
 import { useControllableState } from "#/hooks/use-controllable-state.ts";
@@ -93,82 +24,6 @@ import { cn } from "cn";
 const noop = () => null;
 
 export type { BundledLanguage, SpecialLanguage } from "shiki";
-
-const filenameIconMap = {
-  ".env": SiDotenv,
-  "*.astro": SiAstro,
-  "biome.json": SiBiome,
-  ".bowerrc": SiBower,
-  "bun.lockb": SiBun,
-  "*.c": SiC,
-  "*.cpp": SiCplusplus,
-  ".circleci/config.yml": SiCircleci,
-  "*.coffee": SiCoffeescript,
-  "*.module.css": SiCssmodules,
-  "*.css": SiCss,
-  "*.dart": SiDart,
-  Dockerfile: SiDocker,
-  "docusaurus.config.js": SiDocusaurus,
-  ".editorconfig": SiEditorconfig,
-  ".eslintrc": SiEslint,
-  "eslint.config.*": SiEslint,
-  "gatsby-config.*": SiGatsby,
-  ".gitignore": SiGitignoredotio,
-  "*.go": SiGo,
-  "*.graphql": SiGraphql,
-  "*.sh": SiGnubash,
-  "Gruntfile.*": SiGrunt,
-  "gulpfile.*": SiGulp,
-  "*.hbs": SiHandlebarsdotjs,
-  "*.html": SiHtml5,
-  "*.js": SiJavascript,
-  "*.json": SiJson,
-  "*.test.js": SiJest,
-  "*.less": SiLess,
-  "*.md": SiMarkdown,
-  "*.mdx": SiMdx,
-  "mintlify.json": SiMintlify,
-  "mocha.opts": SiMocha,
-  "*.mustache": SiHandlebarsdotjs,
-  "*.sql": SiMysql,
-  "next.config.*": SiNextdotjs,
-  "*.pl": SiPerl,
-  "*.php": SiPhp,
-  "postcss.config.*": SiPostcss,
-  "prettier.config.*": SiPrettier,
-  "*.prisma": SiPrisma,
-  "*.pug": SiPug,
-  "*.py": SiPython,
-  "*.r": SiR,
-  "*.rb": SiRuby,
-  "*.jsx": SiReact,
-  "*.tsx": SiReact,
-  "readme.md": SiReadme,
-  "*.rdb": SiRedis,
-  "remix.config.*": SiRemix,
-  "*.riv": SiRive,
-  "rollup.config.*": SiRollupdotjs,
-  "sanity.config.*": SiSanity,
-  "*.sass": SiSass,
-  "*.scss": SiSass,
-  "*.sc": SiScala,
-  "*.scala": SiScala,
-  "sentry.client.config.*": SiSentry,
-  "components.json": SiShadcnui,
-  "storybook.config.*": SiStorybook,
-  "stylelint.config.*": SiStylelint,
-  ".sublime-settings": SiSublimetext,
-  "*.svelte": SiSvelte,
-  "*.svg": SiSvg,
-  "*.swift": SiSwift,
-  "tailwind.config.*": SiTailwindcss,
-  "*.toml": SiToml,
-  "*.ts": SiTypescript,
-  "vercel.json": SiVercel,
-  "vite.config.*": SiVite,
-  "*.vue": SiVuedotjs,
-  "*.wasm": SiWebassembly,
-};
 
 const lineNumberClassNames = cn(
   "[&_code]:[counter-reset:line]",
@@ -337,7 +192,7 @@ export type CodeBlockFilesProps = Omit<HTMLAttributes<HTMLDivElement>, "children
 };
 
 export const CodeBlockFiles = ({ className, children, ...props }: CodeBlockFilesProps) => {
-  const { data } = useContext(CodeBlockContext);
+  const { data } = use(CodeBlockContext);
 
   return (
     <div className={cn("flex grow flex-row items-center gap-2", className)} {...props}>
@@ -359,18 +214,9 @@ export const CodeBlockFilename = ({
   children,
   ...props
 }: CodeBlockFilenameProps) => {
-  const { value: activeValue } = useContext(CodeBlockContext);
+  const { value: activeValue } = use(CodeBlockContext);
 
-  const defaultIcon = Object.entries(filenameIconMap).find(([pattern]) => {
-    const regex = new RegExp(
-      `^${pattern.replaceAll("\\", "\\\\").replaceAll(".", "\\.").replaceAll("*", ".*")}$`,
-      "u",
-    );
-
-    return regex.test(children);
-  })?.[1];
-
-  const Icon = icon ?? defaultIcon;
+  const Icon = icon ?? filenamePatterns.find(([pattern]) => pattern.test(children))?.[1];
 
   if (value !== activeValue) {
     return null;
@@ -393,7 +239,7 @@ export const CodeBlockFilename = ({
 export type CodeBlockCopyButtonProps = Omit<CopyButtonProps, "value">;
 
 export const CodeBlockCopyButton = ({ ...props }: CodeBlockCopyButtonProps) => {
-  const { data, value } = useContext(CodeBlockContext);
+  const { data, value } = use(CodeBlockContext);
   const code = data.find((item) => item.language === value)?.code;
 
   return <CopyButton label="Copy code" value={code} {...props} />;
@@ -422,7 +268,7 @@ export type CodeBlockBodyProps = Omit<HTMLAttributes<HTMLDivElement>, "children"
 };
 
 export const CodeBlockBody = ({ children, ...props }: CodeBlockBodyProps) => {
-  const { data } = useContext(CodeBlockContext);
+  const { data } = use(CodeBlockContext);
 
   return <div {...props}>{data.map(children)}</div>;
 };
@@ -439,7 +285,7 @@ export const CodeBlockItem = ({
   value,
   ...props
 }: CodeBlockItemProps) => {
-  const { value: activeValue } = useContext(CodeBlockContext);
+  const { value: activeValue } = use(CodeBlockContext);
 
   if (value !== activeValue) {
     return null;

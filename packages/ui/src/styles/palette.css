@@ -1,5 +1,11 @@
 /* The product's own palette. theme.css keeps the one gallery previews and their recorded covers
    compile with, so recoloring the site never recolors a component. */
+@theme {
+  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
 @theme inline {
   --color-info: var(--info);
   --color-success: var(--success);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useState } from "react";
-import { noop } from "@tanstack/react-query";
+import { noop } from "#/lib/noop.ts";
 
 import type { ControlValue, PreviewControls } from "#/lib/preview-controls.ts";
 import { parseFrameMessage } from "#/lib/preview-protocol.ts";

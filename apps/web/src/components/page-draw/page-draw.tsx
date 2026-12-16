@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import type { ReactNode } from "react";
-import { noop } from "@tanstack/react-query";
+import { noop } from "#/lib/noop.ts";
 
 import { startPageDraw } from "./start.ts";
 

@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { useMediaQuery } from "@repo/ui/hooks/use-media-query";
-import { noop } from "@tanstack/react-query";
+import { noop } from "#/lib/noop.ts";
 import { cn } from "cn";
 
 import { dealColumns } from "#/lib/masonry.ts";

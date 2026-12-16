@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { ArrowUpRightIcon, CheckIcon, ChevronDownIcon, CopyIcon } from "lucide-react";
 import { Button, buttonVariants } from "@repo/ui/components/button";
 import {
@@ -11,45 +10,23 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@repo/ui/components/dropdown-menu";
+import { useCopyToClipboard } from "@repo/ui/components/copy-button";
 import { toast } from "@repo/ui/components/toast";
 
 import type { GuideInstall } from "#/lib/agent/site-pages.ts";
-import { noop } from "@tanstack/react-query";
 
-const useCopy = (label: string, value: string) => {
-  const [copied, setCopied] = useState(false);
+const copyFailed = (label: string) => (error: Error) => {
+  console.error(`Failed to copy "${label}":`, error);
+  toast.error("Couldn't copy to the clipboard.");
+};
 
-  useEffect(() => {
-    if (!copied) {
-      return noop;
-    }
-
-    const timeout = setTimeout(() => {
-      setCopied(false);
-    }, 2000);
-
-    return () => {
-      clearTimeout(timeout);
-    };
-  }, [copied]);
-
-  const write = async () => {
-    try {
-      await navigator.clipboard.writeText(value);
-    } catch (error) {
-      console.error(`Failed to copy "${label}":`, error);
-      toast.error("Couldn't copy to the clipboard.");
-
-      return;
-    }
-
-    setCopied(true);
-  };
+const useCopy = (label: string, value: string, onCopy?: () => void) => {
+  const { copy, isCopied } = useCopyToClipboard({ onCopy, onError: copyFailed(label), value });
 
   return {
-    copied,
+    copied: isCopied,
     copy: () => {
-      void write();
+      void copy();
     },
   };
 };
@@ -107,19 +84,6 @@ const MenuText = ({ install }: { install: GuideInstall }) => (
 
 const menuItemClassName = "items-center gap-4 px-3 py-2";
 
-const copyToClipboard = async (title: string, label: string, value: string) => {
-  try {
-    await navigator.clipboard.writeText(value);
-  } catch (error) {
-    console.error(`Failed to copy "${label}":`, error);
-    toast.error("Couldn't copy to the clipboard.");
-
-    return;
-  }
-
-  toast.success(`${title}: copied.`);
-};
-
 const CopyMenuItem = ({
   install,
   label,
@@ -128,18 +92,18 @@ const CopyMenuItem = ({
   install: GuideInstall;
   label: string;
   value: string;
-}) => (
-  <DropdownMenuItem
-    className={menuItemClassName}
-    aria-label={label}
-    onClick={() => {
-      void copyToClipboard(install.title, label, value);
-    }}
-  >
-    <MenuText install={install} />
-    <CopyIcon aria-hidden="true" className="text-muted-foreground" />
-  </DropdownMenuItem>
-);
+}) => {
+  const { copy } = useCopy(label, value, () => {
+    toast.success(`${install.title}: copied.`);
+  });
+
+  return (
+    <DropdownMenuItem className={menuItemClassName} aria-label={label} onClick={copy}>
+      <MenuText install={install} />
+      <CopyIcon aria-hidden="true" className="text-muted-foreground" />
+    </DropdownMenuItem>
+  );
+};
 
 /**
  * Every install behind one button: hover opens it with a pointer, a tap opens it on touch. Store

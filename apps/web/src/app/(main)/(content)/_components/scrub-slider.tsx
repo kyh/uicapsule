@@ -21,7 +21,7 @@ import {
   snapNumber,
 } from "./control-format.ts";
 import type { NumberControl } from "./control-format.ts";
-import { PROP_ROW, ROW_LABEL, TRAVEL_EASE } from "./control-row.ts";
+import { PROP_ROW, ROW_LABEL } from "./control-row.ts";
 
 const CLICK_SLOP = 3;
 
@@ -358,7 +358,7 @@ export const ScrubSlider = ({ control, label, value, onChange }: ScrubSliderProp
         aria-hidden
         className={cn(
           "group-has-focus-visible:ring-ring/50 absolute inset-y-0 overflow-hidden group-has-focus-visible:ring-2 group-has-focus-visible:ring-inset",
-          !dragging && `transition-[left,right] duration-300 ${TRAVEL_EASE}`,
+          !dragging && "transition-[left,right] duration-300 ease-out-quint",
         )}
         style={{ left: Math.min(0, stretch), right: -Math.max(0, stretch) }}
       >
@@ -375,7 +375,7 @@ export const ScrubSlider = ({ control, label, value, onChange }: ScrubSliderProp
             ACTIVE_FILL,
             dragging
               ? "transition-colors duration-150"
-              : `transition-[width,background-color] duration-200 ${TRAVEL_EASE}`,
+              : "transition-[width,background-color] duration-200 ease-out-quint",
           )}
           style={{ width: `${ratio * 100}%` }}
         />
@@ -385,8 +385,8 @@ export const ScrubSlider = ({ control, label, value, onChange }: ScrubSliderProp
             "group-hover:scale-x-100 group-has-focus-visible:scale-x-100 group-data-dragging:scale-x-100",
             crowded ? HANDLE_CROWDED : HANDLE_CLEAR,
             dragging
-              ? `transition-[background-color,opacity,scale] duration-150 ${TRAVEL_EASE}`
-              : `transition-[left,background-color,opacity,scale] duration-200 ${TRAVEL_EASE}`,
+              ? "transition-[background-color,opacity,scale] duration-150 ease-out-quint"
+              : "transition-[left,background-color,opacity,scale] duration-200 ease-out-quint",
           )}
           style={{ left: `max(5px, calc(${ratio * 100}% - 9px))` }}
         />

@@ -1,3 +1,5 @@
+import { Toggle } from "@repo/ui/components/toggle";
+
 import type { Refinements } from "#/lib/search/use-search.ts";
 
 export const SearchPalette = ({
@@ -7,13 +9,12 @@ export const SearchPalette = ({
 }: { options: string[] } & Pick<Refinements, "colors" | "toggleColor">) => (
   <div className="flex flex-wrap items-center gap-0.5">
     {options.map((color) => (
-      <button
+      <Toggle
         key={color}
-        type="button"
         aria-label={`Filter by ${color}`}
         title={color}
-        aria-pressed={colors.includes(color)}
-        onClick={() => {
+        pressed={colors.includes(color)}
+        onPressedChange={() => {
           toggleColor(color);
         }}
         className="group grid size-6 place-items-center rounded-full focus-visible:ring-2"
@@ -22,7 +23,7 @@ export const SearchPalette = ({
           className="size-4 rounded-full border border-black/10 transition-transform group-aria-pressed:ring-1 group-aria-pressed:ring-foreground group-aria-pressed:ring-offset-2 group-hover:scale-115"
           style={{ backgroundColor: color }}
         />
-      </button>
+      </Toggle>
     ))}
   </div>
 );

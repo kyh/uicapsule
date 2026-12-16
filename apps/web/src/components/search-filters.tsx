@@ -1,12 +1,13 @@
 import { PipetteIcon } from "lucide-react";
-import { cn } from "cn";
+import { buttonVariants } from "@repo/ui/components/button";
+import { Toggle } from "@repo/ui/components/toggle";
 
 import { discoveryGroups } from "#/lib/content/content-categories.ts";
 import type { SearchMenu } from "#/lib/content/content-data.ts";
 import type { Refinements } from "#/lib/search/use-search.ts";
 
 import { SearchPalette } from "./search-palette.tsx";
-import { chip, iconButton } from "./search-styles.ts";
+import { chip } from "./search-styles.ts";
 
 const swatches = [
   "#171717",
@@ -34,7 +35,13 @@ export const SearchFilters = ({
       <legend className="mb-2 text-sm font-medium">Palette</legend>
       <div className="flex flex-wrap items-center gap-1">
         <SearchPalette {...filters} options={swatches} />
-        <label className={cn(iconButton, "relative border")}>
+        <label
+          className={buttonVariants({
+            className: "relative border",
+            size: "icon-sm",
+            variant: "ghost",
+          })}
+        >
           <PipetteIcon className="size-4" />
           <input
             type="color"
@@ -68,18 +75,17 @@ export const SearchFilters = ({
           {group.options
             .filter((option) => Boolean(tagCounts[option.slug]))
             .map(({ slug, name }) => (
-              <button
-                type="button"
+              <Toggle
                 key={slug}
-                aria-pressed={filters.tags.includes(slug)}
+                pressed={filters.tags.includes(slug)}
                 className={chip}
-                onClick={() => {
+                onPressedChange={() => {
                   filters.toggleTag(slug);
                 }}
               >
                 {name}
                 <span className="text-[10px] tabular-nums opacity-60">{tagCounts[slug]}</span>
-              </button>
+              </Toggle>
             ))}
         </div>
       </fieldset>

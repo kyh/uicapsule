@@ -6,7 +6,7 @@ import { pageSize, useFilters, useResults } from "#/lib/search/use-search.ts";
 import { closedSearch, reduceSearch } from "./search-state.ts";
 import { SearchFilters } from "./search-filters.tsx";
 import { SearchResultCard } from "./search-result-card.tsx";
-import { chip, iconButton } from "./search-styles.ts";
+import { chip } from "./search-styles.ts";
 import { useReducer, useMemo, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import {
@@ -24,6 +24,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@repo/ui/components/dialog";
+import { Badge } from "@repo/ui/components/badge";
+import { Button, buttonVariants } from "@repo/ui/components/button";
 import { cn } from "cn";
 import { tagLabel } from "#/lib/content/content-categories.ts";
 import type { SearchMenu } from "#/lib/content/content-data.ts";
@@ -86,7 +88,10 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
           placeholder="Search by look, motion or function…"
           className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none"
         />
-        <label className={cn(iconButton, "relative")} title="Search by screenshot">
+        <label
+          className={buttonVariants({ className: "relative", size: "icon-sm", variant: "ghost" })}
+          title="Search by screenshot"
+        >
           <ImagePlusIcon className="size-5" />
           <input
             type="file"
@@ -99,17 +104,18 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
             }}
           />
         </label>
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon-sm"
           aria-label="Filters"
           aria-expanded={expanded}
-          className={cn(iconButton, "md:hidden")}
+          className="md:hidden"
           onClick={() => {
             setExpanded(!expanded);
           }}
         >
-          <SlidersHorizontalIcon className="size-4" />
-        </button>
+          <SlidersHorizontalIcon />
+        </Button>
       </div>
       {error && (
         <p role="alert" className="text-destructive px-4 py-2 text-xs">
@@ -119,51 +125,70 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
       {!browsing && (
         <div className="flex max-h-28 flex-wrap items-center gap-1.5 overflow-y-auto border-b px-4 py-2">
           {image && (
-            <button
-              type="button"
+            <Badge
+              variant="outline"
               className={chip}
-              onClick={() => {
-                choose();
-              }}
+              render={
+                <button
+                  type="button"
+                  aria-label="Remove the screenshot"
+                  onClick={() => {
+                    choose();
+                  }}
+                />
+              }
             >
               Screenshot
-              <XIcon className="size-3" />
-            </button>
+              <XIcon />
+            </Badge>
           )}
           {filters.colors.map((color) => (
-            <button
+            <Badge
               key={color}
-              type="button"
+              variant="outline"
               className={chip}
-              onClick={() => {
-                filters.toggleColor(color);
-              }}
+              render={
+                <button
+                  type="button"
+                  aria-label={`Remove ${color}`}
+                  onClick={() => {
+                    filters.toggleColor(color);
+                  }}
+                />
+              }
             >
               <span className="size-3 rounded-full border" style={{ backgroundColor: color }} />
               {color}
-              <XIcon className="size-3" />
-            </button>
+              <XIcon />
+            </Badge>
           ))}
           {filters.tags.map((tag) => (
-            <button
+            <Badge
               key={tag}
-              type="button"
+              variant="outline"
               className={chip}
-              onClick={() => {
-                filters.toggleTag(tag);
-              }}
+              render={
+                <button
+                  type="button"
+                  aria-label={`Remove ${tagLabel(tag)}`}
+                  onClick={() => {
+                    filters.toggleTag(tag);
+                  }}
+                />
+              }
             >
               {tagLabel(tag)}
-              <XIcon className="size-3" />
-            </button>
+              <XIcon />
+            </Badge>
           ))}
-          <button
-            className="text-muted-foreground hover:text-foreground ml-auto text-xs"
-            type="button"
+          <Button
+            variant="ghost"
+            size="xs"
+            className="text-muted-foreground ml-auto font-normal"
             onClick={reset}
           >
             Clear all
-          </button>
+          </Button>
         </div>
       )}
       <div className="flex min-h-0 flex-1">
@@ -174,15 +199,14 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
           )}
         >
           <SearchFilters filters={filters} tagCounts={tagCounts} />
-          <button
-            type="button"
-            className="bg-foreground text-background sticky bottom-3 mx-auto mb-3 block rounded-full px-5 py-2 text-sm md:hidden"
+          <Button
+            className="sticky bottom-3 mx-auto mb-3 flex px-5 md:hidden"
             onClick={() => {
               setExpanded(false);
             }}
           >
             Show results
-          </button>
+          </Button>
         </aside>
         <section
           className={cn("min-w-0 flex-1 overflow-y-auto p-4 md:block", expanded && "hidden")}
@@ -194,29 +218,29 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
             </h2>
             <div className="text-muted-foreground flex items-center gap-1 text-xs">
               {(!result || result.pending) && <output>Searching…</output>}
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 aria-label="Previous page"
                 disabled={!offset}
-                className={iconButton}
                 onClick={() => {
                   setOffset(offset - pageSize);
                 }}
               >
-                <ChevronLeftIcon className="size-4" />
-              </button>
+                <ChevronLeftIcon />
+              </Button>
               <span>{offset / pageSize + 1}</span>
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 aria-label="Next page"
                 disabled={entries.length <= pageSize}
-                className={iconButton}
                 onClick={() => {
                   setOffset(offset + pageSize);
                 }}
               >
-                <ChevronRightIcon className="size-4" />
-              </button>
+                <ChevronRightIcon />
+              </Button>
             </div>
           </div>
           <div ref={grid} className="grid grid-cols-2 gap-x-3 gap-y-5 lg:grid-cols-3">
@@ -262,20 +286,20 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchMenu }) =
 
   return (
     <>
-      <button
-        type="button"
+      <Button
+        variant="secondary"
         aria-expanded={open}
-        className="border-input bg-muted flex h-9 w-full items-center gap-2 rounded-full border px-3 shadow-xs transition"
+        className="border-input w-full justify-start gap-2 border px-3 font-normal shadow-xs active:not-aria-[haspopup]:scale-100"
         onClick={() => {
           setOpen(true);
         }}
       >
-        <SearchIcon className="text-muted-foreground size-4" />
-        <span className="text-muted-foreground text-sm">Search</span>
+        <SearchIcon className="text-muted-foreground" />
+        <span className="text-muted-foreground">Search</span>
         <kbd className="bg-background text-muted-foreground ml-auto rounded border px-1 font-sans text-xs">
           ⌘K
         </kbd>
-      </button>
+      </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="flex h-[min(84dvh,740px)] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl">
           <DialogHeader className="sr-only">

@@ -3,8 +3,6 @@
 import { useState } from "react";
 import { RadioGroup, RadioGroupItem } from "@repo/ui/components/radio-group";
 
-import { TRAVEL_EASE } from "./control-row.ts";
-
 interface SegmentedControlProps {
   labelId: string;
   options: readonly { readonly label: string; readonly value: string }[];
@@ -37,7 +35,7 @@ export const SegmentedControl = ({ labelId, options, value, onChange }: Segmente
     <div className="relative -mr-1.5 shrink-0">
       <span
         aria-hidden
-        className={`bg-foreground/10 dark:bg-foreground/12 absolute inset-y-0.5 left-0.5 rounded-[6px] transition-transform duration-200 ${TRAVEL_EASE}`}
+        className="bg-foreground/10 dark:bg-foreground/12 absolute inset-y-0.5 left-0.5 rounded-[6px] transition-transform duration-200 ease-out-quint"
         style={{
           transform: `translateX(${index * 100}%)`,
           width: `calc((100% - 4px) / ${options.length})`,

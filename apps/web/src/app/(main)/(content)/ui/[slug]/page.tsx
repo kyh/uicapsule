@@ -1,6 +1,14 @@
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
-import { REFERENCE_ID_PREFIX, referenceIdSchema } from "@repo/contract/reference/reference-schema";
+import { headers } from "next/headers";
+import { notFound, redirect } from "next/navigation";
+import { ORPCError } from "@orpc/server";
+import {
+  REFERENCE_ID_PREFIX,
+  referenceIdSchema,
+  referenceSlug,
+} from "@repo/contract/reference/reference-schema";
+import { getAuth } from "@repo/service/auth";
+import { getReference } from "@repo/service/reference/reference-service";
 
 import { ComponentWorkspace } from "#/app/(main)/(content)/_components/component-workspace.tsx";
 import { readInstallTab } from "#/app/(main)/(content)/_components/install-tab-cookie.ts";
@@ -66,6 +74,37 @@ export const generateMetadata = async ({ params }: Props) => {
   } satisfies Metadata;
 };
 
+const readOwnReference = async (owner: { id: string }, id: string) => {
+  try {
+    return await getReference(owner, id);
+  } catch (error) {
+    if (error instanceof ORPCError && error.code === "NOT_FOUND") {
+      return null;
+    }
+
+    throw error;
+  }
+};
+
+const SavedReference = async ({ id }: { id: string }) => {
+  const session = await getAuth().api.getSession({
+    headers: await headers(),
+    query: { disableRefresh: true },
+  });
+
+  if (!session) {
+    redirect(`/auth/login?next=${encodeURIComponent(`/ui/${referenceSlug(id)}`)}`);
+  }
+
+  return (
+    <ReferenceWorkspace
+      id={id}
+      handle={session.user.username ?? ""}
+      initialData={await readOwnReference(session.user, id)}
+    />
+  );
+};
+
 const Content = async ({ params }: Props) => {
   const { slug } = await params;
 
@@ -76,7 +115,7 @@ const Content = async ({ params }: Props) => {
       notFound();
     }
 
-    return <ReferenceWorkspace id={reference.data} />;
+    return <SavedReference id={reference.data} />;
   }
 
   const feed = await getAllContent();

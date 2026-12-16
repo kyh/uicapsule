@@ -32,14 +32,7 @@ import {
 } from "./control-format.ts";
 import type { ControlEntry, ControlGroup } from "./control-format.ts";
 import { PANEL_BOUNDS } from "./panel-layout.ts";
-import {
-  FIELD_SURFACE,
-  PROP_ROW,
-  ROW_INPUT,
-  ROW_LABEL,
-  ROW_GROUP,
-  TRAVEL_EASE,
-} from "./control-row.ts";
+import { FIELD_SURFACE, PROP_ROW, ROW_INPUT, ROW_LABEL, ROW_GROUP } from "./control-row.ts";
 import { ValueField } from "./value-field.tsx";
 import { ScrubSlider } from "./scrub-slider.tsx";
 import { SegmentedControl } from "./segmented-control.tsx";
@@ -301,15 +294,13 @@ const Folder = ({
         <ChevronDownIcon
           aria-hidden
           className={cn(
-            "text-muted-foreground group-hover/trigger:text-foreground size-3.5 -rotate-90 transition-[rotate,color] duration-300 group-data-panel-open/trigger:rotate-180",
-            TRAVEL_EASE,
+            "text-muted-foreground group-hover/trigger:text-foreground size-3.5 -rotate-90 transition-[rotate,color] duration-300 ease-out-quint group-data-panel-open/trigger:rotate-180",
           )}
         />
       </CollapsibleTrigger>
       <CollapsibleContent
         className={cn(
-          "h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-300 data-ending-style:h-0 data-starting-style:h-0",
-          TRAVEL_EASE,
+          "h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-300 data-ending-style:h-0 data-starting-style:h-0 ease-out-quint",
         )}
       >
         <div

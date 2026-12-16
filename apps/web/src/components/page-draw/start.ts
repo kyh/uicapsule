@@ -1,4 +1,4 @@
-import { noop } from "@tanstack/react-query";
+import { noop } from "#/lib/noop.ts";
 
 import { headerBottom, measurePage } from "./measure.ts";
 import type { Part } from "./measure.ts";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { noop } from "@tanstack/react-query";
+import { noop } from "#/lib/noop.ts";
 
 type Point = readonly [x: number, y: number];
 

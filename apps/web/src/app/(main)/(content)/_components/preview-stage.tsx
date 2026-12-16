@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useEffect, useEffectEvent, useState } from "react";
-import { noop } from "@tanstack/react-query";
+import { noop } from "#/lib/noop.ts";
 import { toast } from "@repo/ui/components/toast";
 
 import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";

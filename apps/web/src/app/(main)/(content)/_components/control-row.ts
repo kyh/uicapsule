@@ -11,5 +11,3 @@ export const FIELD_SURFACE = `${PROP_ROW} transition-[background-color,box-shado
 
 export const ROW_INPUT =
   "h-[26px] min-w-0 flex-1 bg-transparent text-right text-ellipsis outline-none transition-colors duration-150 focus:text-foreground placeholder:text-muted-foreground";
-
-export const TRAVEL_EASE = "ease-[cubic-bezier(0.23,1,0.32,1)]";
