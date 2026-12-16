@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { referenceSlug } from "@repo/contract/reference/reference-schema";
 import { saveReference } from "@repo/contract/reference/save-reference";
 import { Button } from "@repo/ui/components/button";
+import { toast } from "@repo/ui/components/toast";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -59,13 +60,35 @@ const formatToday = () =>
 const SIGNED_OUT = "You're signed out now. Sign in to keep it in your references.";
 
 const keepInAccount = async (link: SharedLink) => {
-  const { reference } = await client.reference.saveLink({
+  const { existing, reference } = await client.reference.saveLink({
     description: link.note,
     name: link.named ? link.name : undefined,
     url: link.url,
   });
 
-  return { id: reference.id, kind: "open" } as const;
+  return { existing, id: reference.id, kind: "open" } as const;
+};
+
+const UNDO_WINDOW_MS = 10_000;
+
+const offerUndo = (id: string, leave: () => void) => {
+  toast.success("Saved to your references", {
+    action: {
+      label: "Undo",
+      onClick: () => {
+        void (async () => {
+          try {
+            await client.reference.remove({ id });
+            leave();
+            toast("Removed from your references");
+          } catch (error) {
+            toast.error(error instanceof Error ? error.message : "Couldn't undo. Try again.");
+          }
+        })();
+      },
+    },
+    duration: UNDO_WINDOW_MS,
+  });
 };
 
 const fileRequest = async (link: SharedLink) => {
@@ -75,7 +98,7 @@ const fileRequest = async (link: SharedLink) => {
   );
 
   if (saved.savedTo === "account") {
-    return { id: saved.reference.id, kind: "open" } as const;
+    return { existing: true, id: saved.reference.id, kind: "open" } as const;
   }
 
   return {
@@ -122,7 +145,7 @@ const ShareSave = ({ link, saveAtOnce }: { link: SharedLink; saveAtOnce: boolean
   const [state, dispatch] = useReducer(reduce, { status: "ready" });
   const started = useRef(false);
 
-  const start = async () => {
+  const start = async ({ automatic }: { automatic: boolean }) => {
     if (state.status === "saving") {
       return;
     }
@@ -135,6 +158,12 @@ const ShareSave = ({ link, saveAtOnce }: { link: SharedLink; saveAtOnce: boolean
 
       if (result.kind === "open") {
         router.replace(`/ui/${referenceSlug(result.id)}`);
+
+        if (automatic && !result.existing) {
+          offerUndo(result.id, () => {
+            router.replace("/");
+          });
+        }
 
         return;
       }
@@ -149,7 +178,7 @@ const ShareSave = ({ link, saveAtOnce }: { link: SharedLink; saveAtOnce: boolean
   };
 
   const startAtOnce = useEffectEvent(() => {
-    void start();
+    void start({ automatic: true });
   });
 
   useEffect(() => {
@@ -203,7 +232,7 @@ const ShareSave = ({ link, saveAtOnce }: { link: SharedLink; saveAtOnce: boolean
               variant={signedIn || isPending ? "default" : "outline"}
               loading={waiting}
               onClick={() => {
-                void start();
+                void start({ automatic: false });
               }}
             >
               {buttonLabel}

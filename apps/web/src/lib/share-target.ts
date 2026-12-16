@@ -117,7 +117,8 @@ export const sharedLink = (params: ShareParams) => {
 /**
  * Whether a share may save without a tap: only when the browser itself opened the page (a share
  * sheet, a shortcut, a typed address) or the site linked to it. A link on another site arrives as
- * `cross-site` and waits for the tap, so no page can save or file on a visitor's behalf.
+ * `cross-site` and waits for the tap, so no page can save or file on a visitor's behalf. A link
+ * tapped in a native app (Mail, Slack) arrives as `none` too, so a save made this way offers Undo.
  */
 export const shareSavesAtOnce = (secFetchSite: string | null) =>
   secFetchSite === "none" || secFetchSite === "same-origin";

@@ -19,18 +19,35 @@ interface ToastOptions {
   description?: ReactNode;
   /** Milliseconds before auto-dismiss. `0` keeps the toast until closed. */
   duration?: number;
+  /** A button beside the title, such as Undo. The toast closes once it is pressed. */
+  action?: { label: ReactNode; onClick: () => void };
 }
 
 const manager = ToastPrimitive.createToastManager();
 
-const add = (type: ToastType, title: ReactNode, options?: ToastOptions) =>
-  manager.add({
+const add = (type: ToastType, title: ReactNode, options?: ToastOptions) => {
+  const { action } = options ?? {};
+
+  const id = manager.add({
+    actionProps:
+      action === undefined
+        ? undefined
+        : {
+            children: action.label,
+            onClick: () => {
+              manager.close(id);
+              action.onClick();
+            },
+          },
     description: options?.description,
     id: options?.id,
     timeout: options?.duration,
     title,
     type,
   });
+
+  return id;
+};
 
 const toast = Object.assign(
   (title: ReactNode, options?: ToastOptions) => add("default", title, options),
@@ -76,7 +93,7 @@ const ToastItem = ({
   toast: Toast;
   width: number | undefined;
 }) => {
-  const { description, id, type } = toastObject;
+  const { actionProps, description, id, type } = toastObject;
   const icon = isToastType(type) ? TYPE_ICONS[type] : null;
   const detailed = Boolean(description);
 
@@ -137,6 +154,9 @@ const ToastItem = ({
             <ToastPrimitive.Title className={cn("py-2", detailed && "font-bold")} />
             <ToastPrimitive.Description className="text-muted-foreground -mt-1.5 pb-2.25 text-pretty" />
           </div>
+          {actionProps === undefined ? null : (
+            <ToastPrimitive.Action className="text-foreground -mr-2 h-9 shrink-0 cursor-pointer rounded-full px-2 font-medium hover:bg-foreground/8 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none" />
+          )}
         </div>
       </ToastPrimitive.Content>
     </ToastPrimitive.Root>
