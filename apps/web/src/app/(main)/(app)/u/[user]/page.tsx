@@ -83,16 +83,14 @@ const OwnerProfile = async ({ handle, owner }: { handle: string; owner: Publishe
 const PublicProfile = async ({ handle }: { handle: string }) => {
   const components = await publicComponents(handle);
 
+  if (components.length === 0) {
+    notFound();
+  }
+
   return (
     <>
       <ProfileHeader handle={handle} />
-      {components.length === 0 ? (
-        <p className="rule-t text-muted-foreground flex flex-1 items-center justify-center p-6">
-          Nothing public yet.
-        </p>
-      ) : (
-        <PublicFeed components={components} />
-      )}
+      <PublicFeed components={components} />
     </>
   );
 };
