@@ -1,0 +1,47 @@
+import "server-only";
+import { getDb } from "@repo/db/drizzle-client";
+import { anonymousWrite } from "@repo/db/drizzle-schema-reference";
+import { createHmac } from "node:crypto";
+import { lt, sql } from "drizzle-orm";
+
+import { getAuth } from "./auth/auth.ts";
+
+const HOUR_MS = 60 * 60 * 1000;
+
+/** The caller's address as Vercel's edge reports it, or `local` with no proxy in front. */
+export const clientAddress = (headers: Headers) =>
+  headers.get("x-real-ip") ?? headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+
+/**
+ * Counts one use of `bucket` against the client's hourly allowance and says whether it was within
+ * it. The client is kept only as an HMAC under the auth secret, and every earlier hour's counts are
+ * dropped on the way, so no address outlives the hour it was counted in.
+ */
+export const spendHourlyAllowance = async ({
+  bucket,
+  client,
+  perHour,
+}: {
+  bucket: "reference" | "search";
+  client: string;
+  perHour: number;
+}) => {
+  const { secret } = await getAuth().$context;
+
+  const id = createHmac("sha256", `anonymous:${secret}`).update(client).digest("base64url");
+  const windowStart = new Date(Math.floor(Date.now() / HOUR_MS) * HOUR_MS);
+  const key = `${bucket}:${id}:${windowStart.getTime()}`;
+
+  await getDb().delete(anonymousWrite).where(lt(anonymousWrite.windowStart, windowStart));
+
+  const [row] = await getDb()
+    .insert(anonymousWrite)
+    .values({ count: 1, key, windowStart })
+    .onConflictDoUpdate({
+      set: { count: sql`${anonymousWrite.count} + 1` },
+      target: anonymousWrite.key,
+    })
+    .returning({ count: anonymousWrite.count });
+
+  return (row?.count ?? 0) <= perHour;
+};

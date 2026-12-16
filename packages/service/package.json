@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./read-body": "./src/read-body.ts",
+    "./hourly-allowance": "./src/hourly-allowance.ts",
     "./search": "./src/search.ts",
     "./search/testing": "./src/search-testing.ts",
     ".": "./src/index.ts",
