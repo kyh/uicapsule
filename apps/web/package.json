@@ -14,6 +14,7 @@
     "start": "pnpm with-env next start",
     "test": "GITHUB_ISSUES_TOKEN= NEXT_PUBLIC_ASSETS_URL=https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com TURSO_DATABASE_URL=file:../../packages/db/local.db node --conditions=react-server --test 'src/**/*.test.ts' 'agent/lib/**/*.test.ts'",
     "typecheck": "tsc --noEmit",
+    "index:search": "pnpm with-env node src/lib/search/build-index.ts",
     "with-env": "dotenv -e ../../.env --"
   },
   "dependencies": {
@@ -34,6 +35,7 @@
     "@repo/ui": "workspace:^",
     "@tanstack/react-query": "catalog:",
     "@vercel/analytics": "^2.0.1",
+    "@vercel/oidc": "^5.0.2",
     "ai": "catalog:",
     "better-auth": "catalog:",
     "cn": "catalog:",

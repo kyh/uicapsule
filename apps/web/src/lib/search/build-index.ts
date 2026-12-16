@@ -1,0 +1,135 @@
+import { createHash } from "node:crypto";
+import { assetUrl } from "../assets.ts";
+import { coverStillKey } from "../content/content-schema.ts";
+import { discoveryTags, deriveAdditionalTags, sourceTags } from "../content/discovery-tags.ts";
+import { catalogSearch } from "@repo/service/search";
+import { discoverySlugs } from "../content/content-categories.ts";
+import { readContentIndex, readSourceFiles } from "../content/content-fs.ts";
+import {
+  gatewayEnabled,
+  analyze,
+  embed,
+  embeddingModel,
+  visionModel,
+  visionEnabled,
+} from "./providers.ts";
+import { describeImage } from "./visual.ts";
+import type { ContentComponentSummary } from "../content/content-schema.ts";
+
+const catalog = await readContentIndex();
+
+const components = catalog.map((item) => ({
+  ...item,
+  tags: discoveryTags(item),
+}));
+
+if (!components.length) {
+  throw new Error("Refusing to sync an empty component catalog.");
+}
+
+const existing = await catalogSearch().digests();
+
+const loadPreview = async (cover: string) => {
+  const response = await fetch(assetUrl(coverStillKey(cover)), {
+    signal: AbortSignal.timeout(20_000),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to load cover ${cover} (HTTP ${response.status})`);
+  }
+
+  return await describeImage(Buffer.from(await response.arrayBuffer()));
+};
+
+const prepare = async (component: ContentComponentSummary) => {
+  const signals = component.type === "local" ? sourceTags(await readSourceFiles(component)) : [];
+
+  const digest = createHash("sha256")
+    .update(
+      JSON.stringify([
+        "v5",
+        discoverySlugs,
+        signals,
+        component,
+        visionEnabled(),
+        gatewayEnabled() ? [embeddingModel, visionModel] : null,
+      ]),
+    )
+
+    .digest("hex");
+
+  if (process.env.SEARCH_REBUILD !== "true" && existing.get(component.slug) === digest) {
+    return null;
+  }
+
+  const preview = component.cover === undefined ? undefined : await loadPreview(component.cover);
+  const text = [component.name, component.description, ...component.tags, ...signals].join(" ");
+  const details = await analyze(text, preview?.jpeg, "index");
+
+  const description = details
+    ? [details.description, ...details.tags, ...details.colors].join(" ")
+    : "";
+
+  return {
+    additionalTags: deriveAdditionalTags(component.tags, signals, details?.tags ?? []),
+    component,
+    description,
+    digest,
+    preview,
+    text: [text, description].join(" ").trim(),
+  };
+};
+
+let updated = 0;
+
+const syncBatch: (i: number) => Promise<void> = async (i) => {
+  if (i >= components.length) {
+    return;
+  }
+
+  const batch = await Promise.all(components.slice(i, i + 4).map(prepare));
+  const changed = batch.filter((item) => item !== null);
+
+  if (!changed.length) {
+    await syncBatch(i + 4);
+
+    return;
+  }
+
+  const vectors = await embed(changed.map((item) => item.text));
+  await catalogSearch().write(
+    changed.map(({ additionalTags, component, digest, preview, description }, position) => ({
+      additionalTags,
+      colors: preview?.colors,
+      component,
+      description,
+      digest,
+      embedding: vectors[position],
+      embeddingModel: vectors[position] ? embeddingModel : undefined,
+      jpeg: visionEnabled() ? preview?.jpeg : undefined,
+      visual: preview?.visual,
+    })),
+  );
+  updated += changed.length;
+  await syncBatch(i + 4);
+};
+
+await syncBatch(0);
+
+const live = new Set(components.map((c) => c.slug));
+const stale = [...existing.keys()].filter((slug) => !live.has(slug));
+
+const prune: (i: number) => Promise<void> = async (i) => {
+  if (i >= stale.length) {
+    return;
+  }
+
+  await catalogSearch().remove(stale.slice(i, i + 100));
+  await prune(i + 100);
+};
+
+await prune(0);
+
+process.stdout.write(
+  `Turso search: ${components.length} components, ${updated} updated, ${stale.length} removed.\n`,
+);

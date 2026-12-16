@@ -1,0 +1,57 @@
+name: Index component search
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "content/**"
+      - "apps/web/src/lib/assets.ts"
+      - "apps/web/src/lib/content/**"
+      - "apps/web/src/lib/search/build-index.ts"
+      - "apps/web/src/lib/search/providers.ts"
+      - "apps/web/src/lib/search/visual.ts"
+      - "packages/service/src/search.ts"
+  workflow_dispatch:
+    inputs:
+      rebuild:
+        description: Regenerate every description and embedding (incurs AI Gateway costs)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  index:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    concurrency:
+      group: production-search-index
+      cancel-in-progress: false
+    steps:
+      # A queued run or retry must never prune components added since its original push.
+      - uses: actions/checkout@v6.1.0
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: pnpm/setup@v2.1.0
+        with:
+          cache: true
+
+      - name: Sync components to Turso
+        env:
+          NEXT_PUBLIC_ASSETS_URL: https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
+          SEARCH_RERANK_IMAGES: ${{ vars.SEARCH_RERANK_IMAGES || 'false' }}
+          SEARCH_REBUILD: ${{ inputs.rebuild || false }}
+        run: |
+          # Missing credentials must never replace production embeddings with a local-only index.
+          : "${TURSO_DATABASE_URL:?Missing TURSO_DATABASE_URL secret}"
+          : "${TURSO_AUTH_TOKEN:?Missing TURSO_AUTH_TOKEN secret}"
+          : "${AI_GATEWAY_API_KEY:?Missing AI_GATEWAY_API_KEY secret}"
+          touch .env
+          pnpm index:search

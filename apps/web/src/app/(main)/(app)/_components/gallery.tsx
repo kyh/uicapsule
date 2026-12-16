@@ -1,15 +1,12 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useMemo, useEffect, useState } from "react";
+import { useIndexedTags } from "#/lib/search/use-indexed-tags.ts";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@repo/ui/components/button";
 
-import {
-  contentElements,
-  contentStyles,
-  parseGalleryFilter,
-} from "#/lib/content/content-categories.ts";
+import { discoveryGroups, parseGalleryFilter } from "#/lib/content/content-categories.ts";
 import type { ContentFilter, GalleryFilter } from "#/lib/content/content-categories.ts";
 import { countFilters, DEFAULT_GALLERY_FILTER, filterGallery } from "#/lib/content/gallery.ts";
 import type { GalleryCard } from "#/lib/content/gallery.ts";
@@ -36,20 +33,13 @@ const facetsFor = (cards: GalleryCard[], filter: GalleryFilter) => {
       searchable: false,
       trailing: true,
     },
-    {
-      key: "element",
-      label: "Components",
+    ...discoveryGroups.map<Facet>(({ key, label, options }) => ({
+      key,
+      label,
       mode: "multi",
-      options: withCounts(contentElements, counts.elements),
+      options: withCounts(options, counts),
       searchable: true,
-    },
-    {
-      key: "style",
-      label: "Styles",
-      mode: "multi",
-      options: withCounts(contentStyles, counts.styles),
-      searchable: true,
-    },
+    })),
   ] satisfies Facet[];
 };
 
@@ -64,7 +54,19 @@ const UrlFilter = ({ onChange }: { onChange: (filter: GalleryFilter) => void }) 
   return null;
 };
 
-export const Gallery = ({ cards }: { cards: GalleryCard[] }) => {
+export const Gallery = ({ cards: original }: { cards: GalleryCard[] }) => {
+  const extras = useIndexedTags();
+
+  const cards = useMemo(
+    () =>
+      original.map((card) =>
+        extras[card.slug]
+          ? { ...card, tags: [...new Set([...card.tags, ...(extras[card.slug] ?? [])])] }
+          : card,
+      ),
+    [original, extras],
+  );
+
   const [filter, setFilter] = useState(DEFAULT_GALLERY_FILTER);
   const visible = filterGallery(cards, filter);
 

@@ -155,6 +155,7 @@ const tokenScore = (entry: GalleryEntry, token: string) => {
 export const searchEntries = (
   entries: Entry[],
   { kind, limit, query = "", tags = [] }: SearchQuery,
+  galleryScores?: ReadonlyMap<string, number>,
 ) => {
   const tokens = query.toLowerCase().split(/\s+/u).filter(Boolean);
 
@@ -164,13 +165,18 @@ export const searchEntries = (
     .toSorted((a, b) => Date.parse(b.addedAt) - Date.parse(a.addedAt));
 
   const ranked =
-    tokens.length === 0
+    tokens.length === 0 && (galleryScores?.size ?? 0) === 0
       ? kept
       : kept
           .flatMap((entry) => {
-            const score = tokens.reduce((sum, token) => sum + tokenScore(entry, token), 0);
+            const relevance = galleryScores?.get(entry.id);
 
-            return score > 0 ? [{ entry, score }] : [];
+            const score =
+              relevance === undefined
+                ? tokens.reduce((sum, token) => sum + tokenScore(entry, token), 0)
+                : relevance * Math.max(1, tokens.length) * 3;
+
+            return score > 0 || tokens.length === 0 ? [{ entry, score }] : [];
           })
           .toSorted((a, b) => b.score - a.score)
           .map(({ entry }) => entry);

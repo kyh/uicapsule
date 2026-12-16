@@ -1,3 +1,5 @@
+import type { GalleryCard } from "./gallery.ts";
+import { discoveryTags } from "./discovery-tags.ts";
 import { cacheLife } from "next/cache";
 
 import { resolveCover } from "../assets.ts";
@@ -14,7 +16,9 @@ export const getAllContent = async () => {
   "use cache";
   cacheLife("max");
 
-  return await readContentIndex();
+  const all = await readContentIndex();
+
+  return all.map((item) => ({ ...item, tags: discoveryTags(item) }));
 };
 
 export const getLocalSlugs = async () => {
@@ -45,24 +49,32 @@ export const getGalleryCards = async () => {
   }));
 };
 
-export interface SearchEntry {
-  slug: string;
-  name: string;
-  description: string;
-  tags: string[];
+export type SearchEntry = Pick<GalleryCard, "name" | "slug" | "tags"> & {
+  preview?: string;
+  colors?: string[];
+};
+
+export interface SearchMenu {
+  trending: SearchEntry[];
+  tagCounts: Record<string, number>;
 }
 
 export const getSearchEntries = async () => {
   "use cache";
   cacheLife("max");
   const all = await getAllContent();
+  const tagCounts: Record<string, number> = {};
 
-  return all.map((component) => ({
-    description: component.description,
-    name: component.name,
-    slug: component.slug,
-    tags: component.tags,
-  }));
+  for (const item of all) {
+    for (const tag of item.tags) {
+      tagCounts[tag] = (tagCounts[tag] ?? 0) + 1;
+    }
+  }
+
+  return {
+    tagCounts,
+    trending: all.slice(0, 8).map(({ name, slug, tags }) => ({ name, slug, tags })),
+  };
 };
 
 export const getSourceFiles = async (slug: string) => {

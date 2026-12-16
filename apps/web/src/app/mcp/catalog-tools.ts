@@ -23,11 +23,33 @@ import type { SearchQuery } from "#/lib/agent/mcp-catalog.ts";
 import { toolError } from "#/lib/agent/mcp-guidance.ts";
 import { signInOptional } from "#/lib/agent/mcp-sign-in.ts";
 import { assetUrl } from "#/lib/assets.ts";
-import { contentElements, contentStyles } from "#/lib/content/content-categories.ts";
+import { discoverySlugs } from "#/lib/content/content-categories.ts";
 import { getAllContent, getShadcnRegistryItem } from "#/lib/content/content-data.ts";
 import { siteConfig } from "#/lib/site-config.ts";
 
-const slugList = (filters: { slug: string }[]) => filters.map((filter) => filter.slug).join(", ");
+import { searchInput } from "#/lib/search/query.ts";
+import { search, InvalidImageError } from "#/lib/search/service.ts";
+
+const invalidSearch = (error: Error) => {
+  if (error instanceof InvalidImageError) {
+    throw toolError("BAD_REQUEST", error.message, "Choose a smaller PNG, JPEG or WebP.");
+  }
+
+  throw error;
+};
+
+const staticGallery = async (skip: boolean) => {
+  if (skip) {
+    return [];
+  }
+
+  const all = await getAllContent();
+
+  return all.map(galleryEntry);
+};
+
+const hasGalleryFilter = (input: { image?: string; colors?: string[]; installable?: boolean }) =>
+  input.image !== undefined || (input.colors?.length ?? 0) > 0 || input.installable !== undefined;
 
 const SEARCH_MAX = 100;
 
@@ -52,16 +74,15 @@ const publishedFor = async (viewer: Publisher | null) => {
   }
 };
 
-const allSearchable = async (viewer: Publisher | null, kind: SearchQuery["kind"]) => {
-  const [gallery, published, references] = await Promise.all([
-    kind === "reference" ? [] : getAllContent().then((all) => all.map(galleryEntry)),
+const accountEntries = async (viewer: Publisher | null, kind: SearchQuery["kind"]) => {
+  const [published, references] = await Promise.all([
     kind === "reference" ? [] : publishedFor(viewer),
     kind === "component" || viewer === null
       ? []
       : listReferences(viewer).then((all) => all.map(referenceEntry)),
   ]);
 
-  return [...gallery, ...published, ...references];
+  return [...published, ...references];
 };
 
 const ownSearchable = async (viewer: Publisher | null, kind: SearchQuery["kind"]) => {
@@ -73,7 +94,7 @@ const ownSearchable = async (viewer: Publisher | null, kind: SearchQuery["kind"]
     );
   }
 
-  const entries = await allSearchable(viewer, kind);
+  const entries = await accountEntries(viewer, kind);
 
   return entries.filter(
     (entry) => entry.kind === "reference" || (entry.by !== null && entry.by === viewer.username),
@@ -224,6 +245,9 @@ export const catalogTools = (viewer: Publisher | null) => ({
     )
     .input(
       z.object({
+        colors: searchInput.shape.colors,
+        image: searchInput.shape.image,
+        installable: searchInput.shape.installable,
         kind: z
           .enum(["component", "reference"])
           .optional()
@@ -249,29 +273,53 @@ export const catalogTools = (viewer: Publisher | null) => ({
           .max(200)
           .optional()
           .describe(
-            'Free text describing what it does or looks like, e.g. "rotary dial" or "ios volume slider". Each word is matched against names, ids, tags, authors, sites and descriptions, and results rank by how many words match; one matching none is left out. Omit it to list newest first.',
+            'Free text describing what it does or looks like, e.g. "rotary dial" or "ios volume slider". Gallery search uses AI through Vercel AI Gateway when enabled. Image, color and installability filters search only the curated gallery. Account entries use text and tag matching. Omit it to list newest first.',
           ),
         tags: z
           .array(z.string().trim().toLowerCase().min(1).max(40))
           .max(10)
           .optional()
           .describe(
-            `Only results that carry every one of these tags. Gallery kind tags: ${slugList(contentElements)}. Gallery style tags: ${slugList(contentStyles)}. References carry the user's own tags.`,
+            `Only results that carry every one of these tags. Gallery tags: ${discoverySlugs.join(", ")}. References carry the user's own tags.`,
           ),
       }),
     )
     .handler(async ({ input }) => {
-      const entries =
-        input.mineOnly === true
-          ? await ownSearchable(viewer, input.kind)
-          : await allSearchable(viewer, input.kind);
+      const visual = hasGalleryFilter(input);
 
-      const found = searchEntries(entries, input);
+      const accountOnly = input.mineOnly === true || input.kind === "reference";
+
+      if (visual && accountOnly) {
+        throw toolError(
+          "BAD_REQUEST",
+          "Visual and installation filters apply to gallery components.",
+          "Remove those filters to search account entries.",
+        );
+      }
+
+      const entries = visual
+        ? []
+        : await (input.mineOnly === true ? ownSearchable : accountEntries)(viewer, input.kind);
+
+      const indexed = accountOnly
+        ? undefined
+        : await search({ ...input, offset: 0 }).catch(invalidSearch);
+
+      const gallery = indexed?.map(galleryEntry) ?? (await staticGallery(visual || accountOnly));
+      const scores = indexed?.map<[string, number]>(({ slug, score }) => [slug, score]);
+
+      const found = searchEntries(
+        [...gallery, ...entries],
+        input,
+        scores ? new Map(scores) : undefined,
+      );
+
+      found.total += (indexed?.[0]?.total ?? 0) - (indexed?.length ?? 0);
 
       after(async () => {
         await track("mcp_search", {
           kind: input.kind ?? "",
-          query: input.query?.slice(0, 100) ?? "",
+          hasImage: Boolean(input.image),
           results: found.results.length,
           signedIn: viewer !== null,
           tags: input.tags?.join(",") ?? "",

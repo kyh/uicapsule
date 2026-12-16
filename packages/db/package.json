@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./search-testing": "./src/search-testing.ts",
+    "./drizzle-schema-search": "./src/drizzle-schema-search.ts",
     "./drizzle-client": "./src/drizzle-client.ts",
     "./drizzle-schema-auth": "./src/drizzle-schema-auth.ts",
     "./drizzle-schema-reference": "./src/drizzle-schema-reference.ts",

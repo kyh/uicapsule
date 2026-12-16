@@ -1,6 +1,5 @@
-import { elementSlugs, styleSlugs } from "./content-categories.ts";
-import type { GalleryFilter } from "./content-categories.ts";
-
+import { discoveryGroups, parseGalleryFilter } from "./content-categories.ts";
+import type { DiscoveryKey, GalleryFilter } from "./content-categories.ts";
 import type { Cover } from "#/lib/assets.ts";
 
 export interface GalleryCard {
@@ -12,40 +11,46 @@ export interface GalleryCard {
   cover?: Cover;
 }
 
-export const DEFAULT_GALLERY_FILTER: GalleryFilter = { elements: [], styles: [], view: "recent" };
+export const DEFAULT_GALLERY_FILTER = parseGalleryFilter(() => null);
 
-const matchesFilter = ({ tags }: GalleryCard, filter: GalleryFilter) => {
-  const matchesAxis = (selection: string[]) =>
-    selection.length === 0 || selection.some((slug) => tags.includes(slug));
-
-  return matchesAxis(filter.elements) && matchesAxis(filter.styles);
-};
-
-const visibleCards = (cards: GalleryCard[], filter: GalleryFilter) =>
-  cards.filter((card) => matchesFilter(card, filter));
+const matches = (card: GalleryCard, selected: string[]) =>
+  !selected.length || selected.some((slug) => card.tags.includes(slug));
 
 export const filterGallery = (cards: GalleryCard[], filter: GalleryFilter) => {
-  const visible = visibleCards(cards, filter);
+  const visible = cards.filter((card) =>
+    discoveryGroups.every(({ key }) => matches(card, filter[key])),
+  );
 
   return filter.view === "recommended"
     ? visible.toSorted((a, b) => Number(b.featured) - Number(a.featured))
     : visible;
 };
 
-export const countFilters = (cards: GalleryCard[], filter: GalleryFilter) => {
-  const countBy = (
-    slugs: ReadonlySet<string>,
-    withSlug: (slug: string) => Partial<GalleryFilter>,
-  ) =>
-    Object.fromEntries(
-      [...slugs].map((slug) => [
-        slug,
-        visibleCards(cards, { ...filter, ...withSlug(slug) }).length,
-      ]),
-    );
+const axes = new Map<string, DiscoveryKey>();
 
-  return {
-    elements: countBy(elementSlugs, (slug) => ({ elements: [slug] })),
-    styles: countBy(styleSlugs, (slug) => ({ styles: [slug] })),
-  };
+for (const { key, options } of discoveryGroups) {
+  for (const { slug } of options) {
+    axes.set(slug, key);
+  }
+}
+
+export const countFilters = (cards: GalleryCard[], filter: GalleryFilter) => {
+  const counts: Record<string, number> = {};
+  const active = discoveryGroups.filter(({ key }) => filter[key].length);
+
+  for (const card of cards) {
+    const missed = active.filter(({ key }) => !matches(card, filter[key]));
+
+    if (missed.length > 1) {
+      continue;
+    }
+
+    for (const tag of card.tags) {
+      if (!missed.length || axes.get(tag) === missed[0]?.key) {
+        counts[tag] = (counts[tag] ?? 0) + 1;
+      }
+    }
+  }
+
+  return counts;
 };

@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./search": "./src/search.ts",
+    "./search/testing": "./src/search-testing.ts",
     ".": "./src/index.ts",
     "./auth": "./src/auth/auth.ts",
     "./build/agent-build": "./src/build/agent-build.ts",

@@ -1,5 +1,5 @@
 /** Which list the search dialog shows before anything is typed. */
-export type SearchView = "trending" | "element" | "style";
+type SearchView = "trending" | "element" | "style";
 
 /** The search dialog: closed, or open with what is typed and the list being browsed. */
 export type SearchState =
