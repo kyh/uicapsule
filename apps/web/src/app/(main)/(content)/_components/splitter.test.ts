@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { dragSize, keySize } from "./use-splitter.ts";
-import type { SplitterGeometry } from "./use-splitter.ts";
+import { dragSize, keySize } from "./splitter.ts";
+import type { SplitterGeometry } from "./splitter.ts";
 
 const props = {
   axis: "x",

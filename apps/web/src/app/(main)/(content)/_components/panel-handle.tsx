@@ -8,7 +8,7 @@ import { cn } from "cn";
 import { PANEL_BOUNDS } from "./panel-layout.ts";
 import type { PanelId, PanelState } from "./panel-layout.ts";
 import { useSplitter } from "./use-splitter.ts";
-import type { SplitterGeometry } from "./use-splitter.ts";
+import type { SplitterGeometry } from "./splitter.ts";
 
 const GRIP_SPRING = { damping: 49, mass: 1, stiffness: 600 };
 const GRIP_HALF = 16;
