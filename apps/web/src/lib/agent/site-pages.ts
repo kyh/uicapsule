@@ -195,7 +195,7 @@ export const contactPage: ProsePage = {
   title: "Contact",
 };
 
-const LEGAL_DATE = "December 9, 2026";
+const LEGAL_DATE = "December 16, 2026";
 const EMAIL = `[${siteConfig.email}](mailto:${siteConfig.email})`;
 const LICENSE_URL = `${siteConfig.repository}/blob/main/LICENSE`;
 
@@ -234,9 +234,12 @@ export const privacyPage: ProsePage = {
       "**Technical data**: the IP address and browser each sign-in session started from; the logs our hosting keeps to run and protect the service (such as IP address, browser and time of a request); and short-lived counters that limit sign-in attempts and anonymous requests. The counter for anonymous requests keeps only a one-way hash of your IP address.",
     ),
 
+    p(
+      "When you search the gallery on the site or through an agent, we receive the words you type and any screenshot you select. When AI search is enabled, OpenAI processes the query, resized screenshot and public component information through Vercel AI Gateway to find and rank matches. We don’t add your search screenshots to the index or analytics. Your saved references and private components stay out of AI search.",
+    ),
     h2("What we don't do"),
     p(
-      "We don't sell your data, show ads or use advertising trackers. We use Vercel Web Analytics to count page views, without cookies and without a profile that follows you across sites. When an agent searches the gallery or opens a component through our MCP server, we record what it searched for or opened, whether it was signed in, and how many results it got, as an analytics event, so we know what people look for.",
+      "We don't sell your data, show ads or use advertising trackers. We use Vercel Web Analytics to count page views, without cookies and without a profile that follows you across sites. When an agent searches the gallery or opens a component through our MCP server, we record the filters used or the component opened, whether it was signed in, and how many results it got, as an analytics event, so we know what people look for.",
     ),
     p(
       "Your references are private: nobody else can list or search them. Their files sit at long, random addresses with no password, so anyone you give one of those addresses to can open that file. A component you publish stays private until you make it public.",
@@ -609,7 +612,7 @@ export const mcpGuide: InstallGuide = {
       title: "When do I need to sign in?",
     },
     {
-      text: "The search text and the components looked up are recorded as anonymous analytics events, so we can see what people look for. The [Privacy Policy](/privacy) has the details.",
+      text: "Search counts and the components looked up are recorded as anonymous analytics events, so we can see what people look for. The [Privacy Policy](/privacy) has the details.",
       title: "What does it record?",
     },
     {

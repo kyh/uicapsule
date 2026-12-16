@@ -251,3 +251,16 @@ describe("parseEntryId", () => {
     });
   });
 });
+
+test("gallery similarity preserves semantic hits alongside lexical account matches", () => {
+  const entries = [...catalog.map(galleryEntry), publishedEntry(published("audio", "private"))];
+
+  const found = searchEntries(
+    entries,
+    { limit: 10, query: "audio" },
+    new Map([["ios-volume-slider", 0.5]]),
+  );
+
+  assert.deepEqual(ids(found), ["@maker/audio", "ios-volume-slider"]);
+  assert.equal(found.total, 2);
+});

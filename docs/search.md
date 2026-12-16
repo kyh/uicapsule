@@ -1,0 +1,66 @@
+# Component discovery
+
+The web command menu and MCP `search_ui` share gallery retrieval and ranking in `apps/web/src/lib/search`. Both query the public gallery through `@repo/service/search` and the existing Drizzle client. The web API exposes a smaller result shape. MCP retains installation instructions and links.
+
+## Indexing
+
+Use Node 26. Search uses the same `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` as authentication. The Drizzle schema in `packages/db/src/drizzle-schema-search.ts` adds `search_component` for metadata and vectors, `search_tag` for filters, `search_color` for weighted palettes and `search_preview` for optional reranking thumbnails.
+
+Run these commands from the repository root with a local file database. Indexing downloads public cover stills from the configured Blob origin.
+
+```sh
+pnpm bootstrap --yes
+pnpm index:search
+pnpm dev:web
+```
+
+For a release, apply the additive schema through the existing database release process before enabling the new routes. Run `pnpm index:search` from the complete release checkout against the matching Turso database. Run it again whenever content, covers or indexing configuration change. Avoid concurrent syncs to one database. Builds and dev startup do not write to Turso, so a preview build cannot overwrite the shared catalog. Web and MCP reads reflect committed updates without restarting the server.
+
+For each new component, supply metadata and upload the JPEG still alongside the Blob cover, using the same key with a `.jpg` extension. If you replace the bytes under an unchanged key, use the manual rebuild option. Describe motion and gestures in the description. Search uses the still for visual matching, so the description is particularly important for motion. Items without a still remain searchable by text.
+
+The sync validates the catalog and compares hashes stored in Turso. Each hash covers metadata including the cover key, detected source tags, taxonomy, model IDs, preview configuration and feature format version. Bump the version in `build-index.ts` when changing how features are generated. Each batch of up to four changed components and its related rows is written in one transaction. If a sync fails, rerun it to resume. Earlier batches stay committed. The sync removes obsolete slugs only after all writes succeed. It never edits account tables.
+
+## Automatic indexing
+
+The **Index component search** GitHub Action runs on pushes to `main` that change content, cover keys or indexing code. It validates the catalog, updates changed records and removes deleted components. Runs are serialized and always check out the latest `main`, including retries. Pull requests do not write to Turso.
+
+Before the first run, apply the search schema to the existing Turso database and configure GitHub Actions repository secrets `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` and `AI_GATEWAY_API_KEY`. Missing credentials fail the job before it writes. Set the repository variable `SEARCH_RERANK_IMAGES` to match the deployed app (defaults to `false`). The workflow never applies schema changes.
+
+For initial setup, configuration changes or recovery, run **Index component search** from GitHub Actions on `main`. Leave the rebuild option unchecked to resume by digest. Check it only to regenerate all descriptions and embeddings, which bills the entire catalog through AI Gateway.
+
+## Browsing
+
+The gallery supports `element`, `pattern`, `style`, `topic`, `interaction`, `motion`, `material`, `platform` and `technique` URL parameters. Any selection within a group matches. Across groups all groups must match. For example, `/?pattern=sliders&interaction=drag&motion=spring&platform=ios` shows draggable iOS sliders with spring motion. Old topic links for drag, iOS and Android still work. The search dialog and MCP require every explicitly selected tag. In free text, matching more inferred tags improves rank. Select swatches on a result to explore its palette.
+
+Authors can add slugs from `content-categories.ts` to `meta.json`. The loader also derives tags from names and descriptions. During sync, local source patterns identify gestures, motion and rendering techniques. Only the resulting labels enter the indexing prompt. OpenAI can add controlled tags using the metadata and preview. Component type remains author-defined and technique requires metadata or source evidence. Platform describes the design being emulated. The gallery and search menu fetch extra tags from `/api/search/tags` with a one-minute cache. Without that endpoint the static gallery still supports metadata-based filters.
+
+## Querying
+
+Send JSON to `POST /api/search`. For MCP, omit `offset` and pass the other arguments to `search_ui`. Account components and references use text and tag matching. Only the curated gallery supports image, color and installability filters. The server excludes account entries from AI ranking. Before the initial sync, the static catalog provides text and tag search.
+
+```json
+{
+  "query": "a rotary dial that springs into place",
+  "tags": ["controls"],
+  "colors": ["#2463eb"],
+  "installable": true,
+  "limit": 12,
+  "offset": 0
+}
+```
+
+All fields are optional. The default page size is 20 and the maximum is 100. Supply `image` as a JPEG, PNG or WebP data URL up to 1 MB and 16 megapixels. Remote URLs are rejected. Search screenshots are processed in memory. Avoid sending sensitive screenshots.
+
+SQL requires every explicit tag and matches installability. The initial rewrite extracts named and hex colors, tag preferences, keywords and synonyms. When configured, OpenAI refines the description and supplies additional soft tag and palette preferences. Explicit colors override parsed colors. Text and visual scores combine with weighted OKLab palette distances. Without Gateway credentials, image similarity compares an 8 by 8 grid of OKLab samples. Empty searches preserve catalog order.
+
+Turso scores the filtered candidates using native `vector_distance_cos` on 256-dimensional embeddings and `vector_distance_l2` on flattened preview grids. These are exact comparisons. Only the requested page and any required reranking candidates return to the server. Results include a preview and up to five sampled palette colors. The web menu requests matches without external providers first using `?quick`, then asks for refined results if configured.
+
+## Vercel AI Gateway
+
+All model calls use [Vercel AI Gateway](https://vercel.com/docs/ai-gateway). On Vercel, the app uses the deployment OIDC token when no explicit Gateway key is configured. For GitHub Actions and local semantic search, set the server-only `AI_GATEWAY_API_KEY`. Both routes are public. Set usage budgets and deployment rate limits before enabling paid calls.
+
+- `AI_GATEWAY_API_KEY` enables GPT-6 Luna via the Responses API for index descriptions, screenshot understanding and query rewriting. The service sends text and resized images with `store: false`. It embeds the resulting text using `text-embedding-3-small` with 256 dimensions. Run `pnpm index:search` with the key set before serving semantic queries. The sync replaces outdated vectors and query scoring ignores incompatible model versions. A sync without credentials builds a local-only index.
+- The [Gateway Decisions endpoint](https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-decisions) uses `openai/gpt-6-luna-decisions` to score up to 12 candidates before pagination. One request includes the query and candidate metadata. We match answers by name and add a bounded relevance bonus. A refusal, missing score, duplicate answer or timeout preserves the original ranking.
+- `SEARCH_RERANK_IMAGES=true` enables visual reranking. Run `pnpm index:search` after changing this flag to refresh the 320 px previews. Decisions receives a shared reference screenshot when supplied and one preview per candidate when available. With this flag off, screenshot understanding during the initial OpenAI rewrite still runs when the key is configured.
+
+Query-time failures fall back to the remaining signals. Verify with `pnpm -F @repo/web test` and `pnpm verify`. The search tests use isolated in-memory libSQL with the Drizzle schema, generated image fixtures and injected provider responses.

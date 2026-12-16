@@ -10,6 +10,9 @@ workflows:
     '.github/workflows/claude.yml':
         - 'actions/checkout@v6.1.0'
         - 'anthropics/claude-code-action@v1.0.289'
+    '.github/workflows/index-search.yml':
+        - 'actions/checkout@v6.1.0'
+        - 'pnpm/setup@v2.1.0'
 dependencies:
     'actions/checkout@v6.1.0':
         ref: 'v6.1.0'

@@ -29,7 +29,7 @@ import { cn } from "cn";
 import { ChevronDownIcon, SearchIcon } from "lucide-react";
 
 import { galleryParams } from "#/lib/content/content-categories.ts";
-import type { GalleryFilter } from "#/lib/content/content-categories.ts";
+import type { DiscoveryKey, GalleryFilter } from "#/lib/content/content-categories.ts";
 
 interface FacetOption {
   name: string;
@@ -38,7 +38,7 @@ interface FacetOption {
 }
 
 export interface Facet {
-  key: "view" | "element" | "style";
+  key: "view" | DiscoveryKey;
   label: string;
   mode: "single" | "multi";
   searchable: boolean;
@@ -59,12 +59,8 @@ interface FacetRow {
 }
 
 const selectionFor = (filter: GalleryFilter, key: Facet["key"]) => {
-  if (key === "element") {
-    return new Set(filter.elements);
-  }
-
-  if (key === "style") {
-    return new Set(filter.styles);
+  if (key !== "view") {
+    return new Set(filter[key]);
   }
 
   return new Set(filter.view === "recent" ? [] : [filter.view]);
@@ -205,6 +201,7 @@ const FacetList = ({
             data-empty={option.count === 0 || undefined}
           >
             <Checkbox
+              disabled={option.count === 0 && !checked.has(option.slug)}
               checked={checked.has(option.slug)}
               onCheckedChange={() => {
                 toggle(option.slug);

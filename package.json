@@ -20,6 +20,7 @@
     "format:fix": "oxfmt --write",
     "new:content": "node scripts/new-content.ts",
     "check:content": "node scripts/check-content.ts",
+    "index:search": "pnpm check:content && pnpm -F @repo/web index:search",
     "build:previews": "node scripts/build-previews.ts",
     "dev:previews": "node scripts/build-previews.ts --dev",
     "publish:component": "node scripts/publish-component.ts",

@@ -14,6 +14,7 @@ Bootstrap is idempotent and never prompts with `--yes` (or without a TTY). It wr
 - `.env` is **required**: `apps/web`'s `dev` and `build` both run through `dotenv -e ../../.env --`, so a clone without it fails outright.
 - `TURSO_AUTH_TOKEN` stays empty locally: a `file:` database takes no token. The relative `file:../../packages/db/local.db` resolves from each workspace that opens it (all sit two levels down).
 - **Auth's origin must match the port.** Outside Vercel, better-auth's `baseURL` is `BETTER_AUTH_URL`, else `http://localhost:3000` (`packages/service/src/auth/base-url.ts`), so a fallback to 3001 makes every browser sign-in 403 silently. For another port, set `BETTER_AUTH_URL` to that origin and start Next on the matching port. Vercel uses its deployment origin.
+- Run `pnpm index:search` after bootstrap to enable indexed gallery search. Route model calls through Vercel AI Gateway. See `docs/search.md` for configuration and the GitHub Actions sync.
 - The gallery itself is entirely public. Only `/auth/*` needs the database, so `pnpm dev:web` alone is enough to work on content, the grid, or the detail page.
 
 Liveness: `curl -s -o /dev/null -w '%{http_code}' localhost:3000/` → `200`.
