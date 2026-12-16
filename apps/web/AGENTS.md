@@ -366,7 +366,8 @@ real token to requests for that host alone (`agent/lib/blob-access.ts`, the patt
 is refused to an `account` session too. Egress is otherwise open (`"*"`): the agent installs from
 npm, clones the public repo, loads fonts and downloads whatever a reference links to (`read-link`
 returns media on any host), and an allow-list could not name those hosts ahead of time. With no
-credential in the sandbox, open egress carries nothing to exfiltrate but the reference itself. A turn or session that
+credential in the sandbox, open egress carries nothing to exfiltrate but the reference itself. The
+sandbox installs the pnpm the root `package.json` `packageManager` names. A turn or session that
 ends with its reference build still `building` fails the build at once
 (`agent/hooks/unfinished-build.ts`, through `agentFailSession`, a no-op once the build is `ready`
 or `failed`): a reference session gets one message, so nothing finishes it later, and

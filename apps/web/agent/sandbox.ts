@@ -4,14 +4,20 @@ import { defineSandbox } from "eve/sandbox";
 import { VercelSandbox } from "eve/sandbox/vercel";
 import { z } from "zod";
 
+import rootPackage from "../../../package.json" with { type: "json" };
 import { blobAccess, sandboxNetworkPolicy } from "./lib/blob-access.ts";
+
+const PNPM = z
+  .object({ packageManager: z.string().regex(/^pnpm@\d+\.\d+\.\d+(?:\+\S+)?$/u) })
+  .transform(({ packageManager }) => packageManager.replace(/\+\S+$/u, ""))
+  .parse(rootPackage);
 
 const TOOLING = [
   "sudo apt-get update -q",
   "sudo apt-get install -y -q ffmpeg jq python3",
   "sudo npm install -g n",
   "sudo n 26",
-  "sudo npm install -g pnpm@12.23.0 agent-browser@0.43.0",
+  `sudo npm install -g ${PNPM} agent-browser@0.43.0`,
   "agent-browser install --with-deps",
   "node --version | grep -q '^v26\\.'",
   "ffmpeg -version",
