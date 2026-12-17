@@ -1,20 +1,7 @@
 import { type } from "@orpc/contract";
 
 import { protectedBase } from "../base.ts";
-import {
-  componentRefSchema,
-  createUploadSchema,
-  prepareSchema,
-  publishSchema,
-  setVisibilitySchema,
-} from "./component-schema.ts";
-
-/** One file of a build and the signed URL it is PUT to. */
-interface UploadSlot {
-  contentType: string;
-  path: string;
-  url: string;
-}
+import { componentRefSchema, setVisibilitySchema } from "./component-schema.ts";
 
 /** A content component as its owner sees it. `previewUrl` opens even while it is private. */
 export interface OwnComponent {
@@ -32,17 +19,8 @@ export interface OwnComponent {
 }
 
 export const componentContract = {
-  /** Signed upload URLs for a build's files. Files already uploaded for this build are skipped. */
-  createUpload: protectedBase.input(createUploadSchema).output(type<{ uploads: UploadSlot[] }>()),
   /** The signed-in user's content components, newest first. */
   list: protectedBase.output(type<OwnComponent[]>()),
-  /**
-   * Checks the account may publish this slug, and starts a build: its id, and the public URL its
-   * files will live under, which the bundler needs as its asset base before it builds.
-   */
-  prepare: protectedBase.input(prepareSchema).output(type<{ assetBase: string; build: string }>()),
-  /** Points the slug at an uploaded build, creating the component, private, on first publish. */
-  publish: protectedBase.input(publishSchema).output(type<OwnComponent>()),
   /** Makes a component public or private. */
   setVisibility: protectedBase.input(setVisibilitySchema).output(type<OwnComponent>()),
   /** Takes the component down and deletes every build of it. */

@@ -7,7 +7,7 @@ import type { BetterAuthOptions } from "better-auth";
 // WARNING: keep the relations-v2 entry; the default adapter reads db._.fullSchema, which drizzle 1.0 removed.
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import { createAuthMiddleware } from "better-auth/api";
-import { admin, bearer, emailOTP, genericOAuth, jwt, username } from "better-auth/plugins";
+import { admin, emailOTP, genericOAuth, jwt, username } from "better-auth/plugins";
 import { cimd } from "@better-auth/cimd";
 import { fetchClientMetadataResource } from "@better-auth/cimd/node";
 import { mcp } from "@better-auth/mcp";
@@ -86,7 +86,6 @@ export const authOptionsOf = (source: Env, { log }: { log?: SignInCodeLog } = {}
         storeOTP: "hashed",
       }),
       admin(),
-      bearer(),
       jwt({ disableSettingJwtHeader: true, jwt: { issuer: authIssuerOf(source) } }),
       mcp({
         allowDynamicClientRegistration: true,

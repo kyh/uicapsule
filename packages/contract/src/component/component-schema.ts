@@ -152,8 +152,6 @@ export const setVisibilitySchema = z.object({
   visibility: visibilitySchema,
 });
 
-export const prepareSchema = z.object({ slug: componentSlugSchema });
-
 /** A fresh build id. */
 export const newComponentBuild = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) =>

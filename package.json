@@ -23,7 +23,7 @@
     "index:search": "pnpm check:content && pnpm -F @repo/web index:search",
     "build:previews": "node scripts/build-previews.ts",
     "dev:previews": "node scripts/build-previews.ts --dev",
-    "publish:component": "node scripts/publish-component.ts",
+    "bundle:component": "node scripts/bundle-component.ts",
     "check:agent-endpoints": "node scripts/check-agent-endpoints.ts",
     "smoke": "node scripts/smoke.ts",
     "delete-account": "pnpm --silent -F @repo/service delete-account",

@@ -142,7 +142,7 @@ Nothing is committed or pushed, and there is no cover. Build in `content/<slug>`
 as for a PR, with one variant: the best reading of the reference. Then:
 
 1. `start-publish` with the reference id and the slug → `build` and `assetBase`.
-2. `pnpm publish:component content/<slug> --slug <slug> --name "<name>" --asset-base <assetBase> --out /tmp/dist`
+2. `pnpm bundle:component content/<slug> --asset-base <assetBase> --out /tmp/dist`
    bundles it and copies its source into `/tmp/dist/source/`.
 3. `get-upload-urls` with every file under `/tmp/dist` (paths relative to it, with sizes), then run
    each returned `curl` from `/tmp/dist`.

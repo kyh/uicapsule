@@ -119,12 +119,12 @@ Content is filesystem-driven; the web app never depends on content packages by n
     (`buildComponentRuntime`), with `_runtime/boot.js` (`lib/content/component-boot.ts`) importing the entry
     named in `<meta name="uicapsule-entry">` and handing it to `startPreview`, and `_runtime/base.css`
     (theme + preflight). So a user bundle carries no React and every published frame shares one copy.
-  - **Flow**: `component.prepare` / `get_ui_upload_urls` with a slug (quota, server-generated build id, `assetBase`) →
-    `component.createUpload` / `get_ui_upload_urls` with the build and files (one signed URL per file not already stored) → `PUT`
-    each file → `component.publish` / `publish_ui` (checks every file is in Blob, upserts the
-    row, marks its reference built). `setVisibility` / `update_ui` with `visibility` flips it public or
-    private. Logic lives once in `@repo/service/component/component-publish`; the oRPC router and the MCP route
-    are thin wrappers. A signed URL is `/api/upload?token=<grant>.<HMAC>` (`service/src/storage/`,
+  - **Flow** (MCP tool / agent tool): `get_ui_upload_urls` / `start-publish` with a slug (quota, server-generated build id, `assetBase`) →
+    `get_ui_upload_urls` / `get-upload-urls` with the build and files (one signed URL per file not already stored) → `PUT`
+    each file → `publish_ui` / `publish-build` (checks every file is in Blob, upserts the
+    row, marks its reference built). `component.setVisibility` / `update_ui` with `visibility` flips it public or
+    private. Logic lives once in `@repo/service/component/component-publish`; oRPC carries only the owner's
+    `list`, `setVisibility` and `unpublish`, and every caller is a thin wrapper. A signed URL is `/api/upload?token=<grant>.<HMAC>` (`service/src/storage/`,
     shared with references: `signedUploadUrl`, `upload-token.ts` keyed off the auth secret), pinning pathname, content type and size for 15 minutes; the route
     streams the body with a size cap and `put`s it with `allowOverwrite: false`, so a build is
     immutable (409 on a second write). Uploads pass through our function rather than Blob client
@@ -168,9 +168,8 @@ Content is filesystem-driven; the web app never depends on content packages by n
   - The frame route reads Turso on every request and lets the CDN cache a hit for 60s; a miss is
     never cached, so a fresh publish shows at once. `renderComponentShell` adds `script-src <shell
     origin> <bundle origin> <inline hashes>` to the sandbox CSP, so a published bundle can't load
-    code from anywhere else. `pnpm publish:component` is the same flow over oRPC for a person with a
-    session token (better-auth `bearer`, admitted by `/api/orpc`'s Origin guard because it sends no
-    Origin).
+    code from anywhere else. Publishing goes through MCP or the agent only: `pnpm bundle:component`
+    builds the files and holds no credentials.
   - **Read side.** `@repo/service/component/component-showcase` is the public view: a profile's
     public components and one public component with its source keys.
     Pages under `app/(main)/(app)/u/` read it directly, like the frame route reads the store.
