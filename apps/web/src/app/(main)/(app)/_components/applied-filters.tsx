@@ -1,25 +1,14 @@
 "use client";
 
-import { ImageIcon, ListFilterIcon, XIcon } from "lucide-react";
+import { ImageIcon, XIcon } from "lucide-react";
 import { Button, buttonVariants } from "@repo/ui/components/button";
 import { ButtonGroup } from "@repo/ui/components/button-group";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@repo/ui/components/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@repo/ui/components/popover";
 
 import { requestSearch } from "#/components/search-request.ts";
 import { tagLabel } from "#/lib/content/content-categories.ts";
-import { filterColumn, withFilter, withoutFilters } from "#/lib/content/gallery-filters.ts";
-import type {
-  FilterColumn,
-  GalleryFilter,
-  GalleryFilterItem,
-} from "#/lib/content/gallery-filters.ts";
+import { filterColumn, withFilter } from "#/lib/content/gallery-filters.ts";
+import type { GalleryFilter, GalleryFilterItem } from "#/lib/content/gallery-filters.ts";
 import { FacetList, useGalleryNavigation } from "./filter-bar.tsx";
 import type { Facet } from "./filter-bar.tsx";
 
@@ -28,8 +17,6 @@ const segment = buttonVariants({
   size: "sm",
   variant: "outline",
 });
-
-const muted = "text-muted-foreground font-normal";
 
 const valuesOf = (item: GalleryFilterItem) =>
   Array.isArray(item.value) ? item.value : [item.value];
@@ -65,55 +52,12 @@ const ValueLabel = ({ item }: { item: GalleryFilterItem }) => {
     );
   }
 
+  const names = values.length > 2 ? `${values.length} selected` : values.map(tagLabel).join(", ");
+
   return (
     <span className="max-w-48 truncate">
-      {values.length > 2 ? `${values.length} selected` : values.map(tagLabel).join(", ")}
+      {item.operator === "notInArray" ? `Not ${names}` : names}
     </span>
-  );
-};
-
-const OperatorSegment = ({
-  column,
-  item,
-  filter,
-}: {
-  column: FilterColumn;
-  item: GalleryFilterItem;
-  filter: GalleryFilter;
-}) => {
-  const navigate = useGalleryNavigation();
-  const current = column.operators.find((option) => option.value === item.operator);
-
-  if (column.operators.length < 2) {
-    return <span className={`${segment} ${muted}`}>{current?.label}</span>;
-  }
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={<Button variant="outline" size="sm" className={`shrink-0 ${muted}`} />}
-      >
-        {current?.label}
-      </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-auto">
-        <DropdownMenuRadioGroup
-          value={item.operator}
-          onValueChange={(value) => {
-            const operator = column.operators.find((option) => option.value === value);
-
-            if (operator) {
-              navigate(withFilter(filter, item.id, valuesOf(item), operator.value));
-            }
-          }}
-        >
-          {column.operators.map((option) => (
-            <DropdownMenuRadioItem key={option.value} value={option.value} closeOnClick>
-              {option.label}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
   );
 };
 
@@ -165,7 +109,6 @@ const AppliedFilter = ({
   return (
     <ButtonGroup className="shrink-0" aria-label={`${column.label} filter`}>
       <span className={segment}>{column.label}</span>
-      <OperatorSegment column={column} item={item} filter={filter} />
       <ValueSegment item={item} filter={filter} facet={facet} />
       <Button
         variant="outline"
@@ -181,36 +124,13 @@ const AppliedFilter = ({
   );
 };
 
-/** The applied filters as chips, `field | operator | value | ×`, after tablecn's filter list, then clear-all and the button that adds filters. */
-export const AppliedFilters = ({ filter, facets }: { filter: GalleryFilter; facets: Facet[] }) => {
-  const navigate = useGalleryNavigation();
-
-  return (
-    <>
-      {filter.filters.map((item) => (
-        <AppliedFilter
-          key={item.filterId}
-          item={item}
-          filter={filter}
-          facet={facets.find((facet) => facet.key === item.id)}
-        />
-      ))}
-      {filter.filters.length > 0 && (
-        <Button
-          variant="outline"
-          size="icon-sm"
-          aria-label="Clear all filters"
-          onClick={() => {
-            navigate(withoutFilters(filter));
-          }}
-        >
-          <XIcon />
-        </Button>
-      )}
-      <Button variant="outline" size="sm" className="shrink-0" onClick={requestSearch}>
-        <ListFilterIcon data-icon="inline-start" />
-        Filter
-      </Button>
-    </>
-  );
-};
+/** The applied filters as chips, `field | value | ×`, after tablecn's filter list. */
+export const AppliedFilters = ({ filter, facets }: { filter: GalleryFilter; facets: Facet[] }) =>
+  filter.filters.map((item) => (
+    <AppliedFilter
+      key={item.filterId}
+      item={item}
+      filter={filter}
+      facet={facets.find((facet) => facet.key === item.id)}
+    />
+  ));

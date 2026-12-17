@@ -238,12 +238,6 @@ export const withFilter = (
   } satisfies GalleryFilter;
 };
 
-export const withoutFilters = (filter: GalleryFilter, ids?: ReadonlySet<FilterColumnId>) =>
-  ({
-    ...filter,
-    filters: ids ? filter.filters.filter((item) => !ids.has(item.id)) : [],
-  }) satisfies GalleryFilter;
-
 export const isSearching = (filter: GalleryFilter) =>
   filter.filters.some((item) => SEARCH_COLUMNS.has(item.id));
 
