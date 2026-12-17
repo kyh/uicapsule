@@ -140,7 +140,7 @@ const ValueSegment = ({
         <ValueLabel item={item} />
       </PopoverTrigger>
       <PopoverContent align="start" className="w-64 gap-0 p-0">
-        <FacetList facet={facet} filter={filter} query="" />
+        <FacetList facet={facet} filter={filter} operator={item.operator} query="" />
       </PopoverContent>
     </Popover>
   );

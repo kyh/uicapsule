@@ -31,7 +31,7 @@ import { ChevronDownIcon, SearchIcon, SlidersHorizontalIcon } from "lucide-react
 import { requestSearch } from "#/components/search-request.ts";
 import type { DiscoveryKey } from "#/lib/content/content-categories.ts";
 import { filterValues, galleryParams, withFilter } from "#/lib/content/gallery-filters.ts";
-import type { GalleryFilter } from "#/lib/content/gallery-filters.ts";
+import type { FilterOperator, GalleryFilter } from "#/lib/content/gallery-filters.ts";
 
 interface FacetOption {
   name: string;
@@ -60,9 +60,13 @@ interface FacetRow {
   count?: number;
 }
 
-const selectionFor = (filter: GalleryFilter, key: Facet["key"]) => {
+const selectionFor = (
+  filter: GalleryFilter,
+  key: Facet["key"],
+  operator: FilterOperator = "inArray",
+) => {
   if (key !== "view") {
-    return new Set(filterValues(filter, key));
+    return new Set(filterValues(filter, key, operator));
   }
 
   return new Set(filter.view === "recent" ? [] : [filter.view]);
@@ -149,13 +153,15 @@ export const FacetList = ({
   filter,
   query,
   onNavigate,
+  operator = "inArray",
 }: {
   facet: Facet;
   filter: GalleryFilter;
   query: string;
   onNavigate?: () => void;
+  operator?: FilterOperator;
 }) => {
-  const selected = selectionFor(filter, facet.key);
+  const selected = selectionFor(filter, facet.key, operator);
   const navigate = useGalleryNavigation();
   const [, startTransition] = useTransition();
   const [checked, setChecked] = useOptimistic(selected);
@@ -176,7 +182,7 @@ export const FacetList = ({
         setChecked(next);
 
         if (facet.key !== "view") {
-          navigate(withFilter(filter, facet.key, [...next]));
+          navigate(withFilter(filter, facet.key, [...next], operator));
         }
       });
     };

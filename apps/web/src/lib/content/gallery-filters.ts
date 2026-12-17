@@ -135,7 +135,11 @@ const splitOperator = (column: FilterColumn, param: string) => {
 const parseColumnFilter = (column: FilterColumn, param: string) => {
   const { operator, raw } = splitOperator(column, param);
 
-  return itemFor(column, operator, column.variant === "select" ? raw.split(",") : [raw]);
+  return itemFor(
+    column,
+    operator,
+    column.variant === "select" ? raw.split(",").map((value) => value.trim()) : [raw],
+  );
 };
 
 const serializeColumnFilter = (item: GalleryFilterItem) => {
@@ -202,8 +206,15 @@ export const galleryParams = (filter: GalleryFilter) => {
 const filterItem = (filter: GalleryFilter, id: FilterColumnId) =>
   filter.filters.find((item) => item.id === id);
 
-export const filterValues = (filter: GalleryFilter, id: FilterColumnId) =>
-  asList(filterItem(filter, id)?.value ?? []);
+export const filterValues = (
+  filter: GalleryFilter,
+  id: FilterColumnId,
+  operator?: FilterOperator,
+) => {
+  const item = filterItem(filter, id);
+
+  return item && (!operator || item.operator === operator) ? asList(item.value) : [];
+};
 
 /** The filter with one column set to `values`, keeping its operator unless one is given. Empty values remove the column. */
 export const withFilter = (

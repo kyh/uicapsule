@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  filterValues,
   galleryParams,
   includedTags,
   parseGalleryFilter,
@@ -160,4 +161,17 @@ test("search tags land in their own groups and keep exclusions elsewhere", () =>
     "q=dial&element=controls&pattern=not.in.buttons&style=minimal",
   );
   assert.deepEqual(includedTags(filter), ["controls", "minimal"]);
+});
+
+test("list values are trimmed, and exclusions never read as inclusions", () => {
+  const params = new URLSearchParams("color=EE4545, 3478f6&style=not.in.minimal, silly");
+  const filter = parseGalleryFilter((key) => params.get(key));
+
+  assert.deepEqual(filterValues(filter, "color"), ["ee4545", "3478f6"]);
+  assert.deepEqual(filterValues(filter, "style", "notInArray"), ["minimal", "silly"]);
+  assert.deepEqual(filterValues(filter, "style", "inArray"), []);
+  assert.equal(
+    galleryParams(withFilter(filter, "style", ["silly"], "inArray")).get("style"),
+    "silly",
+  );
 });
