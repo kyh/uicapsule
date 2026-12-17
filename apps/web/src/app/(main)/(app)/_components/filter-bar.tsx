@@ -349,7 +349,9 @@ export const FilterBar = ({
         }}
       >
         <NavigationMenuList render={<div />} className="gap-2">
-          {facets.map((facet) => replace?.get(facet.key) ?? trigger(facet))}
+          {facets.map((facet) =>
+            facet.key === openKey ? trigger(facet) : (replace?.get(facet.key) ?? trigger(facet)),
+          )}
         </NavigationMenuList>
         <NavigationMenuPortal>
           <NavigationMenuPositioner>

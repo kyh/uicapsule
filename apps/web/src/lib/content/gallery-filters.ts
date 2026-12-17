@@ -162,11 +162,12 @@ export const parseGalleryFilter = (get: (key: string) => string | null | undefin
     const parsed = parseColumnFilter(column, get(column.id) ?? "");
 
     const moved =
-      legacy.length && column.variant === "select" && column.id !== "topic" && column.id !== "color"
-        ? itemFor(column, parsed?.operator ?? "inArray", [
-            ...asList(parsed?.value ?? []),
-            ...legacy,
-          ])
+      legacy.length &&
+      column.variant === "select" &&
+      column.id !== "topic" &&
+      column.id !== "color" &&
+      parsed?.operator !== "notInArray"
+        ? itemFor(column, "inArray", [...asList(parsed?.value ?? []), ...legacy])
         : parsed;
 
     return moved ? [moved] : [];

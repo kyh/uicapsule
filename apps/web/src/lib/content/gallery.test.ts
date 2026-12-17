@@ -175,3 +175,10 @@ test("list values are trimmed, and exclusions never read as inclusions", () => {
     "silly",
   );
 });
+
+test("legacy topics never join an exclusion", () => {
+  const params = new URLSearchParams("topic=ios&platform=not.in.web");
+  const filter = parseGalleryFilter((key) => params.get(key));
+
+  assert.deepEqual(filterValues(filter, "platform", "notInArray"), ["web"]);
+});
