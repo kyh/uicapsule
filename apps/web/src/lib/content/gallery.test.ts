@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { galleryParams, parseGalleryFilter } from "./content-categories.ts";
+import { galleryParams, parseGalleryFilter, selectedTags, withTags } from "./content-categories.ts";
 import { countFilters, DEFAULT_GALLERY_FILTER, filterGallery } from "./gallery.ts";
 import type { GalleryCard } from "./gallery.ts";
 
@@ -99,4 +99,26 @@ test("legacy topics migrate and all five discovery groups intersect", () => {
     ["a"],
   );
   assert.equal(countFilters(examples, filter).canvas, 1);
+});
+
+test("an applied search round-trips through the URL", () => {
+  const params = new URLSearchParams(
+    "q=+rotary+dial+&color=EE4545,bogus,3478f6&image=1&style=minimal",
+  );
+
+  const filter = parseGalleryFilter((key) => params.get(key));
+  assert.equal(filter.query, "rotary dial");
+  assert.deepEqual(filter.colors, ["#ee4545", "#3478f6"]);
+  assert.equal(filter.image, true);
+  assert.equal(
+    galleryParams(filter).toString(),
+    "q=rotary+dial&color=ee4545%2C3478f6&image=1&style=minimal",
+  );
+});
+
+test("search tags land in their own groups", () => {
+  const filter = withTags(DEFAULT_GALLERY_FILTER, ["minimal", "controls", "bogus"]);
+  assert.deepEqual(filter.element, ["controls"]);
+  assert.deepEqual(filter.style, ["minimal"]);
+  assert.deepEqual(selectedTags(filter), ["controls", "minimal"]);
 });

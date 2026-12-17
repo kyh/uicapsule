@@ -125,7 +125,39 @@ export const tagLabel = (slug: string) => labels.get(slug) ?? slug;
 
 type GalleryView = "recent" | "recommended";
 
-export type GalleryFilter = Record<DiscoveryKey, string[]> & { view: GalleryView };
+/** What the search panel applied: typed words, colors as #rrggbb, and whether a screenshot is held in this tab. */
+interface GallerySearch {
+  query: string;
+  colors: string[];
+  image: boolean;
+}
+
+export type GalleryFilter = Record<DiscoveryKey, string[]> & { view: GalleryView } & GallerySearch;
+
+const hex = /^[0-9a-f]{6}$/u;
+
+const groupOf = new Map(
+  discoveryGroups.flatMap(({ key, slugs }) =>
+    [...slugs].map<[string, DiscoveryKey]>((slug) => [slug, key]),
+  ),
+);
+
+/** The filter with its discovery tags replaced by `tags`, each put in its own group. Unknown tags are dropped. */
+export const withTags = (filter: GalleryFilter, tags: readonly string[]) => {
+  const next = { ...filter };
+
+  for (const { key } of discoveryGroups) {
+    next[key] = tags.filter((tag) => groupOf.get(tag) === key).toSorted();
+  }
+
+  return next;
+};
+
+export const selectedTags = (filter: GalleryFilter) =>
+  discoveryGroups.flatMap(({ key }) => filter[key]);
+
+export const isSearching = (filter: GalleryFilter) =>
+  filter.query !== "" || filter.colors.length > 0 || filter.image;
 
 export const parseGalleryFilter = (get: (key: string) => string | null | undefined) => {
   const filter: GalleryFilter = {
@@ -139,6 +171,16 @@ export const parseGalleryFilter = (get: (key: string) => string | null | undefin
     technique: [],
     topic: [],
     view: get("view") === "recommended" ? "recommended" : "recent",
+    query: (get("q") ?? "").trim().slice(0, 400),
+    colors: [
+      ...new Set(
+        (get("color") ?? "")
+          .toLowerCase()
+          .split(",")
+          .flatMap((value) => (hex.test(value.trim()) ? [`#${value.trim()}`] : [])),
+      ),
+    ].slice(0, 5),
+    image: get("image") === "1",
   };
 
   const legacy = (get("topic") ?? "")
@@ -163,6 +205,18 @@ export const parseGalleryFilter = (get: (key: string) => string | null | undefin
 
 export const galleryParams = (filter: GalleryFilter) => {
   const params = new URLSearchParams();
+
+  if (filter.query) {
+    params.set("q", filter.query);
+  }
+
+  if (filter.colors.length) {
+    params.set("color", filter.colors.map((color) => color.slice(1)).join(","));
+  }
+
+  if (filter.image) {
+    params.set("image", "1");
+  }
 
   if (filter.view !== "recent") {
     params.set("view", filter.view);

@@ -3,13 +3,32 @@ import { z } from "zod";
 
 import { elementSlugs } from "../content/content-categories.ts";
 
-import type { SearchEntry } from "../content/content-data.ts";
+const SCREENSHOT_KEY = "uicapsule:search-screenshot";
 
-export const pageSize = 12;
+const session = () => {
+  try {
+    return sessionStorage;
+  } catch {
+    return null;
+  }
+};
 
-const SEARCH_DELAY_MS = 200;
+/** Keeps an applied screenshot for this tab; its data URL is too big for the address. */
+export const storeScreenshot = (image: string) => {
+  try {
+    if (image) {
+      session()?.setItem(SCREENSHOT_KEY, image);
+    } else {
+      session()?.removeItem(SCREENSHOT_KEY);
+    }
+  } catch (error) {
+    console.warn("Could not keep the screenshot for this tab.", error);
+  }
+};
 
-const fetchResults = async (body: string, signal: AbortSignal) => {
+export const readScreenshot = () => session()?.getItem(SCREENSHOT_KEY) ?? "";
+
+const fetchSlugs = async (body: string, signal: AbortSignal) => {
   const response = await fetch("/api/search", {
     body,
     headers: { "Content-Type": "application/json" },
@@ -22,49 +41,42 @@ const fetchResults = async (body: string, signal: AbortSignal) => {
   }
 
   return z
-    .array(
-      z.object({
-        name: z.string(),
-        slug: z.string(),
-        tags: z.array(z.string()),
-        colors: z.array(z.string()).optional(),
-        preview: z.url().optional(),
-      }),
-    )
-    .parse(await response.json());
+    .array(z.object({ slug: z.string() }))
+    .parse(await response.json())
+    .map(({ slug }) => slug);
 };
 
-/** Results soon after typing pauses. New input aborts the request in flight. */
-export const useResults = (body: string) => {
-  const [result, setResult] = useState<{
-    body: string;
-    entries: SearchEntry[];
-    error?: boolean;
-  }>();
+/** Ranked slugs for an applied search. Keeps the last answer while the next is `pending`; undefined before the first. */
+export const useSearchRanking = (search: { query: string; colors: string[]; image: boolean }) => {
+  const body = JSON.stringify({
+    colors: search.colors,
+    image: search.image ? readScreenshot() || undefined : undefined,
+    limit: 100,
+    query: search.query,
+  });
+
+  const [result, setResult] = useState<{ body: string; slugs: string[]; error: boolean }>();
 
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
 
     const run = async () => {
-      const entries = await fetchResults(body, signal).catch(() => null);
+      const slugs = await fetchSlugs(body, signal).catch(() => null);
 
       if (!signal.aborted) {
-        setResult({ body, entries: entries ?? [], error: entries === null });
+        setResult({ body, error: slugs === null, slugs: slugs ?? [] });
       }
     };
 
-    const timer = setTimeout(() => {
-      void run();
-    }, SEARCH_DELAY_MS);
+    void run();
 
     return () => {
-      clearTimeout(timer);
       controller.abort();
     };
   }, [body]);
 
-  return result?.body === body ? result : undefined;
+  return result && { ...result, pending: result.body !== body };
 };
 
 export interface Refinements {
@@ -78,8 +90,8 @@ export interface Refinements {
 const toggle = (values: string[], value: string) =>
   values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
 
-const useScreenshot = () => {
-  const [image, setImage] = useState("");
+const useScreenshot = (initial: string) => {
+  const [image, setImage] = useState(initial);
   const [error, setError] = useState("");
   const reader = useRef<FileReader | null>(null);
   useEffect(() => () => reader.current?.abort(), []);
@@ -113,26 +125,27 @@ const useScreenshot = () => {
   return { choose, error, image };
 };
 
-export const useFilters = () => {
-  const [tags, setTags] = useState<string[]>([]);
-  const [colors, setColors] = useState<string[]>([]);
-  const [query, setQuery] = useState("");
-  const [offset, setOffset] = useState(0);
-  const screenshot = useScreenshot();
+export const useFilters = (initial: {
+  query: string;
+  tags: string[];
+  colors: string[];
+  image: string;
+}) => {
+  const [tags, setTags] = useState(initial.tags);
+  const [colors, setColors] = useState(initial.colors);
+  const [query, setQuery] = useState(initial.query);
+  const screenshot = useScreenshot(initial.image);
 
   const filters: Refinements = {
     addColor: (color) => {
-      setOffset(0);
       setColors((current) => (current.includes(color) ? current : [...current, color].slice(-5)));
     },
     colors,
     tags,
     toggleColor: (color) => {
-      setOffset(0);
       setColors((current) => toggle(current, color).slice(-5));
     },
     toggleTag: (tag) => {
-      setOffset(0);
       setTags((current) =>
         elementSlugs.has(tag) && !current.includes(tag)
           ? [...current.filter((t) => !elementSlugs.has(t)), tag]
@@ -141,42 +154,20 @@ export const useFilters = () => {
     },
   };
 
-  const choose = (file?: File) => {
-    setOffset(0);
-    screenshot.choose(file);
-  };
-
-  const update = (text: string) => {
-    setOffset(0);
-    setQuery(text);
-  };
-
   const reset = () => {
     setColors([]);
     setTags([]);
-    update("");
-    choose();
+    setQuery("");
+    screenshot.choose();
   };
 
-  const body = JSON.stringify({
-    colors,
-    image: screenshot.image || undefined,
-    limit: pageSize + 1,
-    offset,
-    query: query.trim(),
-    tags,
-  });
-
   return {
-    body,
-    choose,
+    choose: screenshot.choose,
     error: screenshot.error,
     filters,
     image: screenshot.image,
-    offset,
     query,
     reset,
-    setOffset,
-    update,
+    update: setQuery,
   };
 };

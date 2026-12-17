@@ -26,10 +26,11 @@ import {
 } from "@repo/ui/components/navigation-menu";
 import { RadioGroup, RadioGroupItem } from "@repo/ui/components/radio-group";
 import { cn } from "cn";
-import { ChevronDownIcon, SearchIcon, SlidersHorizontalIcon } from "lucide-react";
+import { ChevronDownIcon, SearchIcon, SlidersHorizontalIcon, XIcon } from "lucide-react";
+import { ButtonGroup } from "@repo/ui/components/button-group";
 
-import { requestSearchFilters } from "#/components/search-request.ts";
-import { galleryParams } from "#/lib/content/content-categories.ts";
+import { requestSearch } from "#/components/search-request.ts";
+import { galleryParams, isSearching } from "#/lib/content/content-categories.ts";
 import type { DiscoveryKey, GalleryFilter } from "#/lib/content/content-categories.ts";
 
 interface FacetOption {
@@ -301,6 +302,49 @@ const FacetDrawer = ({ facet, filter }: { facet: Facet; filter: GalleryFilter })
   );
 };
 
+const searchLabel = (filter: GalleryFilter) => {
+  if (filter.query) {
+    return `“${filter.query}”`;
+  }
+
+  return filter.image ? "Screenshot" : "Colors";
+};
+
+const SearchChip = ({ filter }: { filter: GalleryFilter }) => {
+  const { navigate } = useFilterNavigation(filter);
+
+  return (
+    <ButtonGroup className="shrink-0">
+      <Button variant="outline" size="sm" className="bg-muted max-w-48" onClick={requestSearch}>
+        <SearchIcon data-icon="inline-start" />
+        <span className="truncate">{searchLabel(filter)}</span>
+        {filter.colors.map((color) => (
+          <span
+            key={color}
+            className="size-3 shrink-0 rounded-full border"
+            style={{ backgroundColor: color }}
+          />
+        ))}
+      </Button>
+      <Button
+        variant="outline"
+        size="icon-sm"
+        className="bg-muted"
+        aria-label="Clear search"
+        onClick={() => {
+          navigate((params) => {
+            params.delete("q");
+            params.delete("color");
+            params.delete("image");
+          });
+        }}
+      >
+        <XIcon />
+      </Button>
+    </ButtonGroup>
+  );
+};
+
 export const FilterBar = ({ facets, filter }: { facets: Facet[]; filter: GalleryFilter }) => {
   const [query, setQuery] = useState("");
   const [openKey, setOpenKey] = useState<Facet["key"] | null>(null);
@@ -337,8 +381,10 @@ export const FilterBar = ({ facets, filter }: { facets: Facet[]; filter: Gallery
 
   const drawer = (facet: Facet) => <FacetDrawer key={facet.key} facet={facet} filter={filter} />;
 
+  const search = isSearching(filter) && <SearchChip filter={filter} />;
+
   const more = (
-    <Button variant="outline" size="sm" className="shrink-0" onClick={requestSearchFilters}>
+    <Button variant="outline" size="sm" className="shrink-0" onClick={requestSearch}>
       More
     </Button>
   );
@@ -354,6 +400,7 @@ export const FilterBar = ({ facets, filter }: { facets: Facet[]; filter: Gallery
         }}
       >
         <NavigationMenuList render={<div />} className="gap-2">
+          {search}
           {leading.map(trigger)}
           {more}
           <div className="ml-auto flex items-center gap-3">{trailing.map(trigger)}</div>
@@ -370,10 +417,11 @@ export const FilterBar = ({ facets, filter }: { facets: Facet[]; filter: Gallery
         </NavigationMenuPortal>
       </NavigationMenu>
       <div className="flex w-full items-center gap-2 md:hidden">
-        <Button variant="outline" size="sm" className="shrink-0" onClick={requestSearchFilters}>
+        <Button variant="outline" size="sm" className="shrink-0" onClick={requestSearch}>
           <SlidersHorizontalIcon data-icon="inline-start" />
           Filters
         </Button>
+        {search}
         {leading.flatMap((facet) => (selectedFor(facet).size > 0 ? [drawer(facet)] : []))}
         <div className="ml-auto flex items-center gap-3">{trailing.map(drawer)}</div>
       </div>

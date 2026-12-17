@@ -6,7 +6,12 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@repo/ui/components/button";
 
-import { discoveryGroups, parseGalleryFilter } from "#/lib/content/content-categories.ts";
+import {
+  discoveryGroups,
+  isSearching,
+  parseGalleryFilter,
+} from "#/lib/content/content-categories.ts";
+import { useSearchRanking } from "#/lib/search/use-search.ts";
 import type {
   ContentFilter,
   DiscoveryKey,
@@ -26,19 +31,21 @@ const withCounts = (options: ContentFilter[], counts: Record<string, number>) =>
 
 const pinnedFacets = new Set<DiscoveryKey>(["element", "style"]);
 
+const sortFacet = {
+  defaultOption: { name: "Recently added" },
+  key: "view",
+  label: "Recently added",
+  mode: "single",
+  options: [{ name: "Recommended", slug: "recommended" }],
+  searchable: false,
+  trailing: true,
+} satisfies Facet;
+
 const facetsFor = (cards: GalleryCard[], filter: GalleryFilter) => {
   const counts = countFilters(cards, filter);
 
   return [
-    {
-      defaultOption: { name: "Recently added" },
-      key: "view",
-      label: "Recently added",
-      mode: "single",
-      options: [{ name: "Recommended", slug: "recommended" }],
-      searchable: false,
-      trailing: true,
-    },
+    ...(isSearching(filter) ? [] : [sortFacet]),
     ...discoveryGroups.flatMap<Facet>(({ key, label, options }) =>
       pinnedFacets.has(key) || filter[key].length > 0
         ? [
@@ -66,40 +73,49 @@ const UrlFilter = ({ onChange }: { onChange: (filter: GalleryFilter) => void }) 
   return null;
 };
 
-export const Gallery = ({ cards: original }: { cards: GalleryCard[] }) => {
-  const extras = useIndexedTags();
+const emptyMessage = (pending: boolean, failed: boolean) => {
+  if (pending) {
+    return "Searching…";
+  }
 
-  const cards = useMemo(
-    () =>
-      original.map((card) =>
-        extras[card.slug]
-          ? { ...card, tags: [...new Set([...card.tags, ...(extras[card.slug] ?? [])])] }
-          : card,
-      ),
-    [original, extras],
+  return failed
+    ? "Search is unavailable right now."
+    : "No content found with the selected filters.";
+};
+
+const GalleryGrid = ({
+  cards,
+  filter,
+  pending = false,
+  failed = false,
+}: {
+  cards: GalleryCard[];
+  filter: GalleryFilter;
+  pending?: boolean;
+  failed?: boolean;
+}) => {
+  const visible = filterGallery(
+    cards,
+    isSearching(filter) ? { ...filter, view: "recent" } : filter,
   );
 
-  const [filter, setFilter] = useState(DEFAULT_GALLERY_FILTER);
-  const visible = filterGallery(cards, filter);
-
   return (
-    <main>
-      <Suspense>
-        <UrlFilter onChange={setFilter} />
-      </Suspense>
+    <>
       <div className="flex h-14 items-center justify-between rule-b hatch sm:h-16">
         <div className="flex h-full flex-1 items-center gap-3 overflow-x-auto px-4">
           <FilterBar facets={facetsFor(cards, filter)} filter={filter} />
         </div>
       </div>
-      <div className={gridClassname}>
+      <div className={gridClassname} aria-busy={pending}>
         {visible.length === 0 ? (
           <div className="bg-background text-muted-foreground col-span-full! flex min-h-[calc(100dvh-(--spacing(48)))] items-center justify-center">
             <div className="flex flex-col items-center gap-4">
-              <h1>No content found with the selected filters.</h1>
-              <Button variant="outline" render={<Link href="/" />} nativeButton={false}>
-                Reset Filters
-              </Button>
+              <h1>{emptyMessage(pending, failed)}</h1>
+              {!pending && (
+                <Button variant="outline" render={<Link href="/" />} nativeButton={false}>
+                  Reset Filters
+                </Button>
+              )}
             </div>
           </div>
         ) : (
@@ -116,6 +132,55 @@ export const Gallery = ({ cards: original }: { cards: GalleryCard[] }) => {
           ))
         )}
       </div>
+    </>
+  );
+};
+
+const RankedGrid = ({ cards, filter }: { cards: GalleryCard[]; filter: GalleryFilter }) => {
+  const ranking = useSearchRanking(filter);
+  const bySlug = useMemo(() => new Map(cards.map((card) => [card.slug, card])), [cards]);
+
+  const ranked = (ranking?.slugs ?? []).flatMap((slug) => {
+    const card = bySlug.get(slug);
+
+    return card ? [card] : [];
+  });
+
+  return (
+    <GalleryGrid
+      cards={ranked}
+      filter={filter}
+      pending={ranking?.pending ?? true}
+      failed={ranking?.error ?? false}
+    />
+  );
+};
+
+export const Gallery = ({ cards: original }: { cards: GalleryCard[] }) => {
+  const extras = useIndexedTags();
+
+  const cards = useMemo(
+    () =>
+      original.map((card) =>
+        extras[card.slug]
+          ? { ...card, tags: [...new Set([...card.tags, ...(extras[card.slug] ?? [])])] }
+          : card,
+      ),
+    [original, extras],
+  );
+
+  const [filter, setFilter] = useState(DEFAULT_GALLERY_FILTER);
+
+  return (
+    <main>
+      <Suspense>
+        <UrlFilter onChange={setFilter} />
+      </Suspense>
+      {isSearching(filter) ? (
+        <RankedGrid cards={cards} filter={filter} />
+      ) : (
+        <GalleryGrid cards={cards} filter={filter} />
+      )}
     </main>
   );
 };

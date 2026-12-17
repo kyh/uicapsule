@@ -14,60 +14,28 @@ const run = (...actions: SearchAction[]) => {
   return state;
 };
 
-test("opening starts on Trending with nothing typed", () => {
-  assert.deepEqual(run({ drawer: false, type: "open" }), {
-    drawer: false,
-    filters: false,
-    query: "",
-    status: "open",
-    view: "trending",
-  });
+test("opening picks drawer or dialog", () => {
+  assert.deepEqual(run({ drawer: true, type: "open" }), { drawer: true, status: "open" });
+  assert.deepEqual(run({ drawer: false, type: "open" }), { drawer: false, status: "open" });
 });
 
-test("reopening forgets the last query and list", () => {
-  const state = run(
-    { drawer: false, type: "open" },
-    { query: "dial", type: "type" },
-    { type: "browse", view: "style" },
-    { type: "close" },
-    { drawer: false, type: "toggle" },
-  );
-
-  assert.deepEqual(state, {
-    drawer: false,
-    filters: false,
-    query: "",
-    status: "open",
-    view: "trending",
-  });
-});
-
-test("toggle closes an open dialog", () => {
-  assert.deepEqual(
-    run({ drawer: false, type: "open" }, { drawer: false, type: "toggle" }),
-    closedSearch,
-  );
-});
-
-test("typing and browsing do nothing while closed", () => {
+test("toggle opens, then closes", () => {
+  assert.equal(run({ drawer: false, type: "toggle" }).status, "open");
   assert.equal(
-    run({ query: "dial", type: "type" }, { type: "browse", view: "style" }),
-    closedSearch,
+    run({ drawer: false, type: "toggle" }, { drawer: false, type: "toggle" }).status,
+    "closed",
   );
-});
-
-test("filter opens fresh on the filters", () => {
-  assert.deepEqual(run({ query: "dial", type: "type" }, { drawer: true, type: "filter" }), {
-    drawer: true,
-    filters: true,
-    query: "",
-    status: "open",
-    view: "trending",
-  });
 });
 
 test("closing keeps the drawer, so its exit plays in the drawer", () => {
   assert.deepEqual(run({ drawer: true, type: "open" }, { type: "close" }), {
+    drawer: true,
+    status: "closed",
+  });
+});
+
+test("the container chosen at open holds until close", () => {
+  assert.deepEqual(run({ drawer: true, type: "open" }, { drawer: false, type: "toggle" }), {
     drawer: true,
     status: "closed",
   });
