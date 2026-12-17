@@ -48,7 +48,6 @@ const facetsFor = (cards: GalleryCard[], filter: GalleryFilter) => {
               mode: "multi",
               options: withCounts(options, counts),
               searchable: true,
-              wideOnly: key === "style" && filter.style.length === 0,
             },
           ]
         : [],

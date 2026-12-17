@@ -44,7 +44,6 @@ export interface Facet {
   mode: "single" | "multi";
   searchable: boolean;
   trailing?: boolean;
-  wideOnly?: boolean;
   defaultOption?: { name: string };
   options: FacetOption[];
 }
@@ -371,7 +370,7 @@ export const FilterBar = ({ facets, filter }: { facets: Facet[]; filter: Gallery
         </NavigationMenuPortal>
       </NavigationMenu>
       <div className="flex w-full items-center gap-2 md:hidden">
-        {leading.flatMap((facet) => (facet.wideOnly === true ? [] : [drawer(facet)]))}
+        {leading.map(drawer)}
         {more}
         <div className="ml-auto flex items-center gap-3">{trailing.map(drawer)}</div>
       </div>
