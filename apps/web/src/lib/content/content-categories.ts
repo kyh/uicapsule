@@ -129,7 +129,7 @@ type GalleryView = "recent" | "recommended";
 interface GallerySearch {
   query: string;
   colors: string[];
-  image: boolean;
+  image: string;
 }
 
 export type GalleryFilter = Record<DiscoveryKey, string[]> & { view: GalleryView } & GallerySearch;
@@ -157,7 +157,7 @@ export const selectedTags = (filter: GalleryFilter) =>
   discoveryGroups.flatMap(({ key }) => filter[key]);
 
 export const isSearching = (filter: GalleryFilter) =>
-  filter.query !== "" || filter.colors.length > 0 || filter.image;
+  filter.query !== "" || filter.colors.length > 0 || filter.image !== "";
 
 export const parseGalleryFilter = (get: (key: string) => string | null | undefined) => {
   const filter: GalleryFilter = {
@@ -180,7 +180,7 @@ export const parseGalleryFilter = (get: (key: string) => string | null | undefin
           .flatMap((value) => (hex.test(value.trim()) ? [`#${value.trim()}`] : [])),
       ),
     ].slice(0, 5),
-    image: get("image") === "1",
+    image: /^[a-z0-9]{1,16}$/u.test(get("image") ?? "") ? (get("image") ?? "") : "",
   };
 
   const legacy = (get("topic") ?? "")
@@ -215,7 +215,7 @@ export const galleryParams = (filter: GalleryFilter) => {
   }
 
   if (filter.image) {
-    params.set("image", "1");
+    params.set("image", filter.image);
   }
 
   if (filter.view !== "recent") {

@@ -73,26 +73,30 @@ const UrlFilter = ({ onChange }: { onChange: (filter: GalleryFilter) => void }) 
   return null;
 };
 
-const emptyMessage = (pending: boolean, failed: boolean) => {
-  if (pending) {
+const noMatches = "No content found with the selected filters.";
+
+const rankingMessage = (ranking?: { pending: boolean; error: boolean; missing: boolean }) => {
+  if (!ranking || ranking.pending) {
     return "Searching…";
   }
 
-  return failed
-    ? "Search is unavailable right now."
-    : "No content found with the selected filters.";
+  if (ranking.missing) {
+    return "That screenshot is no longer in this tab. Search with it again.";
+  }
+
+  return ranking.error ? "Search is unavailable right now." : noMatches;
 };
 
 const GalleryGrid = ({
   cards,
   filter,
   pending = false,
-  failed = false,
+  empty = noMatches,
 }: {
   cards: GalleryCard[];
   filter: GalleryFilter;
   pending?: boolean;
-  failed?: boolean;
+  empty?: string;
 }) => {
   const visible = filterGallery(
     cards,
@@ -110,7 +114,7 @@ const GalleryGrid = ({
         {visible.length === 0 ? (
           <div className="bg-background text-muted-foreground col-span-full! flex min-h-[calc(100dvh-(--spacing(48)))] items-center justify-center">
             <div className="flex flex-col items-center gap-4">
-              <h1>{emptyMessage(pending, failed)}</h1>
+              <h1>{empty}</h1>
               {!pending && (
                 <Button variant="outline" render={<Link href="/" />} nativeButton={false}>
                   Reset Filters
@@ -151,7 +155,7 @@ const RankedGrid = ({ cards, filter }: { cards: GalleryCard[]; filter: GalleryFi
       cards={ranked}
       filter={filter}
       pending={ranking?.pending ?? true}
-      failed={ranking?.error ?? false}
+      empty={rankingMessage(ranking)}
     />
   );
 };

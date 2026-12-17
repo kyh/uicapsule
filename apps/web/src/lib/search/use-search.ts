@@ -3,7 +3,9 @@ import { z } from "zod";
 
 import { elementSlugs } from "../content/content-categories.ts";
 
-const SCREENSHOT_KEY = "uicapsule:search-screenshot";
+const SCREENSHOT_PREFIX = "uicapsule:search-screenshot:";
+const SCREENSHOT_INDEX = "uicapsule:search-screenshots";
+const SCREENSHOTS_KEPT = 3;
 
 const session = () => {
   try {
@@ -13,20 +15,40 @@ const session = () => {
   }
 };
 
-/** Keeps an applied screenshot for this tab; its data URL is too big for the address. */
+/** Keeps a screenshot for this tab under a short id, which the address carries in its place. The same image keeps its id; the last few are held, so Back finds earlier ones. */
 export const storeScreenshot = (image: string) => {
+  if (!image) {
+    return "";
+  }
+
+  const storage = session();
+
+  const known = (storage?.getItem(SCREENSHOT_INDEX) ?? "")
+    .split(",")
+    .find((key) => key !== "" && storage?.getItem(SCREENSHOT_PREFIX + key) === image);
+
+  const id = known ?? crypto.randomUUID().replaceAll("-", "").slice(0, 12);
+
   try {
-    if (image) {
-      session()?.setItem(SCREENSHOT_KEY, image);
-    } else {
-      session()?.removeItem(SCREENSHOT_KEY);
+    const kept = (storage?.getItem(SCREENSHOT_INDEX) ?? "")
+      .split(",")
+      .filter((key) => key !== "" && key !== id);
+
+    for (const old of kept.splice(0, Math.max(0, kept.length - SCREENSHOTS_KEPT + 1))) {
+      storage?.removeItem(SCREENSHOT_PREFIX + old);
     }
+
+    storage?.setItem(SCREENSHOT_PREFIX + id, image);
+    storage?.setItem(SCREENSHOT_INDEX, [...kept, id].join(","));
   } catch (error) {
     console.warn("Could not keep the screenshot for this tab.", error);
   }
+
+  return id;
 };
 
-export const readScreenshot = () => session()?.getItem(SCREENSHOT_KEY) ?? "";
+export const readScreenshot = (id: string) =>
+  id ? (session()?.getItem(SCREENSHOT_PREFIX + id) ?? "") : "";
 
 const fetchSlugs = async (body: string, signal: AbortSignal) => {
   const response = await fetch("/api/search", {
@@ -46,26 +68,36 @@ const fetchSlugs = async (body: string, signal: AbortSignal) => {
     .map(({ slug }) => slug);
 };
 
-/** Ranked slugs for an applied search. Keeps the last answer while the next is `pending`; undefined before the first. */
-export const useSearchRanking = (search: { query: string; colors: string[]; image: boolean }) => {
-  const body = JSON.stringify({
-    colors: search.colors,
-    image: search.image ? readScreenshot() || undefined : undefined,
-    limit: 100,
-    query: search.query,
-  });
+interface Ranking {
+  key: string;
+  slugs: string[];
+  error: boolean;
+  missing: boolean;
+}
 
-  const [result, setResult] = useState<{ body: string; slugs: string[]; error: boolean }>();
+/** Ranked slugs for an applied search. Keeps the last answer while the next is `pending`; undefined before the first. `missing` means the screenshot it names is no longer in this tab. */
+export const useSearchRanking = (search: { query: string; colors: string[]; image: string }) => {
+  const key = JSON.stringify([search.query, search.colors, search.image]);
+  const [result, setResult] = useState<Ranking>();
 
   useEffect(() => {
+    const [query, colors, id] = z
+      .tuple([z.string(), z.array(z.string()), z.string()])
+      .parse(JSON.parse(key));
+
+    const image = readScreenshot(id);
+    const missing = id !== "" && !image;
     const controller = new AbortController();
     const { signal } = controller;
 
+    const body = JSON.stringify({ colors, image: image || undefined, limit: 100, query });
+
     const run = async () => {
-      const slugs = await fetchSlugs(body, signal).catch(() => null);
+      const slugs =
+        missing && !query && !colors.length ? [] : await fetchSlugs(body, signal).catch(() => null);
 
       if (!signal.aborted) {
-        setResult({ body, error: slugs === null, slugs: slugs ?? [] });
+        setResult({ error: slugs === null, key, missing, slugs: slugs ?? [] });
       }
     };
 
@@ -74,9 +106,9 @@ export const useSearchRanking = (search: { query: string; colors: string[]; imag
     return () => {
       controller.abort();
     };
-  }, [body]);
+  }, [key]);
 
-  return result && { ...result, pending: result.body !== body };
+  return result && { ...result, pending: result.key !== key };
 };
 
 export interface Refinements {
@@ -93,6 +125,7 @@ const toggle = (values: string[], value: string) =>
 const useScreenshot = (initial: string) => {
   const [image, setImage] = useState(initial);
   const [error, setError] = useState("");
+  const [reading, setReading] = useState(false);
   const reader = useRef<FileReader | null>(null);
   useEffect(() => () => reader.current?.abort(), []);
 
@@ -119,10 +152,14 @@ const useScreenshot = (initial: string) => {
     next.addEventListener("error", () => {
       setError("Could not open this image.");
     });
+    next.addEventListener("loadend", () => {
+      setReading(false);
+    });
+    setReading(true);
     next.readAsDataURL(file);
   };
 
-  return { choose, error, image };
+  return { choose, error, image, reading };
 };
 
 export const useFilters = (initial: {
@@ -167,6 +204,7 @@ export const useFilters = (initial: {
     filters,
     image: screenshot.image,
     query,
+    reading: screenshot.reading,
     reset,
     update: setQuery,
   };

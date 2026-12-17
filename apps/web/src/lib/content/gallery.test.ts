@@ -103,16 +103,16 @@ test("legacy topics migrate and all five discovery groups intersect", () => {
 
 test("an applied search round-trips through the URL", () => {
   const params = new URLSearchParams(
-    "q=+rotary+dial+&color=EE4545,bogus,3478f6&image=1&style=minimal",
+    "q=+rotary+dial+&color=EE4545,bogus,3478f6&image=k3x9&style=minimal",
   );
 
   const filter = parseGalleryFilter((key) => params.get(key));
   assert.equal(filter.query, "rotary dial");
   assert.deepEqual(filter.colors, ["#ee4545", "#3478f6"]);
-  assert.equal(filter.image, true);
+  assert.equal(filter.image, "k3x9");
   assert.equal(
     galleryParams(filter).toString(),
-    "q=rotary+dial&color=ee4545%2C3478f6&image=1&style=minimal",
+    "q=rotary+dial&color=ee4545%2C3478f6&image=k3x9&style=minimal",
   );
 });
 

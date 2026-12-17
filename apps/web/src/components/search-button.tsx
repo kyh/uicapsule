@@ -57,7 +57,7 @@ const startingSearch = () => {
 
   return {
     colors: filter.colors,
-    image: filter.image ? readScreenshot() : "",
+    image: readScreenshot(filter.image),
     query: filter.query,
     tags: selectedTags(filter),
   };
@@ -158,14 +158,21 @@ const SearchPanel = ({
   }, [menu.tagCounts, extras]);
 
   const starting = useMemo(() => startingSearch(), []);
-  const { filters, query, update, reset, choose, image, error } = useFilters(starting);
+  const { filters, query, update, reset, choose, image, error, reading } = useFilters(starting);
   const empty = !image && !filters.tags.length && !filters.colors.length;
 
   const apply = () => {
-    storeScreenshot(image);
+    if (reading) {
+      return;
+    }
 
     const next = withTags(
-      { ...homeFilter(), colors: filters.colors, image: image !== "", query: query.trim() },
+      {
+        ...homeFilter(),
+        colors: filters.colors,
+        image: storeScreenshot(image),
+        query: query.trim(),
+      },
       filters.tags,
     );
 
@@ -233,7 +240,7 @@ const SearchPanel = ({
         <SearchFilters filters={filters} tagCounts={tagCounts} />
       </div>
       <div className="flex justify-end border-t px-4 py-3">
-        <Button className="max-md:w-full" onClick={apply}>
+        <Button className="max-md:w-full" disabled={reading} onClick={apply}>
           Apply
         </Button>
       </div>
