@@ -31,6 +31,24 @@ const componentSchema = contentMetaSchema.and(
   }),
 );
 
+type Row = Awaited<ReturnType<ReturnType<typeof catalogSearch>["find"]>>[number];
+
+const parseRow = ({ metadata, ...features }: Row) => ({
+  ...features,
+  component: componentSchema.parse(JSON.parse(metadata)),
+});
+
+const toResult = ({ component, preview, total, score }: ReturnType<typeof parseRow>) => ({
+  total,
+  score,
+  ...component,
+  colors: component.colors ?? [],
+  preview:
+    preview === 1 && component.cover !== undefined
+      ? assetUrl(coverStillKey(component.cover))
+      : undefined,
+});
+
 type Providers = Pick<Gateway, "embed" | "judge" | "rerankImages"> & {
   analyze?: Gateway["analyze"];
 };
@@ -67,12 +85,10 @@ const enrich = async (input: SearchInput, image: string | undefined, providers: 
   };
 };
 
-const local = {
-  embed: async () => await Promise.resolve([]),
-  judge: async () => await Promise.resolve([]),
-  rerankImages: false,
-} satisfies Providers;
-
+/**
+ * The advanced path: a Luna rewrite of the query or screenshot, its embedding, weighted score
+ * fusion, then a Luna rerank of the top 12. Every call can cost money.
+ */
 export const retrieve = async (
   store: ReturnType<typeof catalogSearch>,
   input: SearchInput,
@@ -82,9 +98,7 @@ export const retrieve = async (
   const { plan, embedding, intent } = await enrich(input, image?.jpeg, providers);
 
   const rerank =
-    providers !== local &&
-    (intent !== "" || (image !== undefined && providers.rerankImages)) &&
-    input.offset < 12;
+    (intent !== "" || (image !== undefined && providers.rerankImages)) && input.offset < 12;
 
   const start = rerank ? 0 : input.offset;
   const limit = rerank ? Math.max(12, input.offset + input.limit) : input.limit;
@@ -100,10 +114,7 @@ export const retrieve = async (
     tags: input.tags,
   });
 
-  const ranked = rows.map(({ metadata, ...features }) => ({
-    ...features,
-    component: componentSchema.parse(JSON.parse(metadata)),
-  }));
+  const ranked = rows.map(parseRow);
 
   if (rerank && ranked.length > 1) {
     const top = ranked.slice(0, 12);
@@ -138,39 +149,97 @@ export const retrieve = async (
     }
   }
 
-  return ranked
-    .slice(input.offset - start, input.offset - start + input.limit)
-    .map(({ component, preview, total, score }) => ({
-      total,
-      score,
-      ...component,
-      colors: component.colors ?? [],
-      preview:
-        preview === 1 && component.cover !== undefined
-          ? assetUrl(coverStillKey(component.cover))
-          : undefined,
-    }));
+  return ranked.slice(input.offset - start, input.offset - start + input.limit).map(toResult);
 };
 
-const PAID_SEARCHES_PER_HOUR = 100;
+const QUERY_EMBEDDINGS = 1000;
+const queryEmbeddings = new Map<string, number[]>();
 
-/** Whether a search would call the Gateway: only a query or a screenshot does. */
-export const billable = (input: Pick<SearchInput, "image" | "query">) =>
-  gateway.enabled() && (Boolean(input.query) || input.image !== undefined);
+const embedQuery = async (text: string, embed: Gateway["embed"]) => {
+  const key = `${embeddingModel}:${text}`;
+  const cached = queryEmbeddings.get(key);
+
+  if (cached) {
+    queryEmbeddings.delete(key);
+    queryEmbeddings.set(key, cached);
+
+    return cached;
+  }
+
+  const [embedding] = await embed([text], true).catch(() => []);
+
+  if (embedding) {
+    queryEmbeddings.set(key, embedding);
+
+    for (const oldest of queryEmbeddings.keys()) {
+      if (queryEmbeddings.size <= QUERY_EMBEDDINGS) {
+        break;
+      }
+
+      queryEmbeddings.delete(oldest);
+    }
+  }
+
+  return embedding;
+};
 
 /**
- * Searches the index, or answers `null` before its first sync. A billable search spends one of
- * `payer`'s paid searches for the hour; once they are spent it runs on local signals only and
- * `limited` says so. With no payer it is always local: the web's quick pass.
+ * The free path: filters, keywords with synonyms and tags, the query's embedding, and a
+ * screenshot's layout and colors, merged by reciprocal rank fusion. No language model runs.
  */
-export const search = async (input: SearchInput, payer: string | null) => {
+export const retrieveFree = async (
+  store: ReturnType<typeof catalogSearch>,
+  input: SearchInput,
+  embed: Gateway["embed"],
+) => {
+  const image = await decodeImage(input.image);
+  const plan = rewrite(input);
+  const embedding = plan.semantic ? await embedQuery(plan.semantic, embed) : undefined;
+
+  const rows = await store.find({
+    ...plan,
+    embedding,
+    embeddingModel,
+    fusion: "rank",
+    grid: image?.visual.grid,
+    installable: input.installable,
+    limit: input.limit,
+    offset: input.offset,
+    tags: input.tags,
+  });
+
+  return rows.map((row) => toResult(parseRow(row)));
+};
+
+/** Searches the index on the free path, or answers `null` before its first sync. */
+export const search = async (input: SearchInput) => {
   const store = catalogSearch();
 
   if (!(await store.ready().catch(() => false))) {
     return null;
   }
 
-  const billed = payer !== null && billable(input);
+  return { results: await retrieveFree(store, input, gateway.embed) };
+};
+
+const PAID_SEARCHES_PER_HOUR = 100;
+
+const billable = (input: Pick<SearchInput, "image" | "query">) =>
+  gateway.enabled() && (Boolean(input.query) || input.image !== undefined);
+
+/**
+ * Searches the index on the advanced path, or answers `null` before its first sync. A billable
+ * search spends one of `payer`'s paid searches for the hour; once they are spent it falls back to
+ * the free path and `limited` says so.
+ */
+export const advancedSearch = async (input: SearchInput, payer: string) => {
+  const store = catalogSearch();
+
+  if (!(await store.ready().catch(() => false))) {
+    return null;
+  }
+
+  const billed = billable(input);
 
   const paid =
     billed &&
@@ -182,6 +251,8 @@ export const search = async (input: SearchInput, payer: string | null) => {
 
   return {
     limited: billed && !paid,
-    results: await retrieve(store, input, paid ? gateway : local),
+    results: paid
+      ? await retrieve(store, input, gateway)
+      : await retrieveFree(store, input, gateway.embed),
   };
 };
