@@ -15,7 +15,8 @@ const run = (...actions: SearchAction[]) => {
 };
 
 test("opening starts on Trending with nothing typed", () => {
-  assert.deepEqual(run({ type: "open" }), {
+  assert.deepEqual(run({ drawer: false, type: "open" }), {
+    drawer: false,
     filters: false,
     query: "",
     status: "open",
@@ -25,18 +26,27 @@ test("opening starts on Trending with nothing typed", () => {
 
 test("reopening forgets the last query and list", () => {
   const state = run(
-    { type: "open" },
+    { drawer: false, type: "open" },
     { query: "dial", type: "type" },
     { type: "browse", view: "style" },
     { type: "close" },
-    { type: "toggle" },
+    { drawer: false, type: "toggle" },
   );
 
-  assert.deepEqual(state, { filters: false, query: "", status: "open", view: "trending" });
+  assert.deepEqual(state, {
+    drawer: false,
+    filters: false,
+    query: "",
+    status: "open",
+    view: "trending",
+  });
 });
 
 test("toggle closes an open dialog", () => {
-  assert.deepEqual(run({ type: "open" }, { type: "toggle" }), closedSearch);
+  assert.deepEqual(
+    run({ drawer: false, type: "open" }, { drawer: false, type: "toggle" }),
+    closedSearch,
+  );
 });
 
 test("typing and browsing do nothing while closed", () => {
@@ -47,10 +57,18 @@ test("typing and browsing do nothing while closed", () => {
 });
 
 test("filter opens fresh on the filters", () => {
-  assert.deepEqual(run({ query: "dial", type: "type" }, { type: "filter" }), {
+  assert.deepEqual(run({ query: "dial", type: "type" }, { drawer: true, type: "filter" }), {
+    drawer: true,
     filters: true,
     query: "",
     status: "open",
     view: "trending",
+  });
+});
+
+test("closing keeps the drawer, so its exit plays in the drawer", () => {
+  assert.deepEqual(run({ drawer: true, type: "open" }, { type: "close" }), {
+    drawer: true,
+    status: "closed",
   });
 });

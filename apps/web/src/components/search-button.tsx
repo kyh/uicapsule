@@ -25,7 +25,6 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@repo/ui/components/drawer";
-import { useIsMobile } from "@repo/ui/hooks/use-is-mobile";
 import {
   Dialog,
   DialogContent,
@@ -38,6 +37,8 @@ import { Button, buttonVariants } from "@repo/ui/components/button";
 import { cn } from "cn";
 import { tagLabel } from "#/lib/content/content-categories.ts";
 import type { SearchMenu } from "#/lib/content/content-data.ts";
+
+const wantsDrawer = () => window.matchMedia("(max-width: 767px)").matches;
 
 const searchTitle = "Explore components";
 const searchDescription = "Search by text or screenshot and combine tags and colors.";
@@ -293,24 +294,23 @@ const SearchPanel = ({
 export const SearchButton = ({ searchEntries }: { searchEntries: SearchMenu }) => {
   const [state, dispatch] = useReducer(reduceSearch, closedSearch);
   const open = state.status === "open";
-  const mobile = useIsMobile();
 
   const setOpen = (value: boolean) => {
-    dispatch({ type: value ? "open" : "close" });
+    dispatch(value ? { drawer: wantsDrawer(), type: "open" } : { type: "close" });
   };
 
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
       if (event.key === "k" && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
-        dispatch({ type: "toggle" });
+        dispatch({ drawer: wantsDrawer(), type: "toggle" });
       }
     };
 
     document.addEventListener("keydown", down);
 
     const stopFilters = onSearchFiltersRequest(() => {
-      dispatch({ type: "filter" });
+      dispatch({ drawer: wantsDrawer(), type: "filter" });
     });
 
     return () => {
@@ -345,7 +345,7 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchMenu }) =
         </span>
         <kbd className="text-muted-foreground ml-auto font-sans text-xs">⌘K</kbd>
       </Button>
-      {mobile ? (
+      {state.drawer ? (
         <Drawer open={open} onOpenChange={setOpen}>
           <DrawerContent className="data-[swipe-direction=down]:h-[88dvh] data-[swipe-direction=down]:max-h-[88dvh]">
             <DrawerHeader className="sr-only">
