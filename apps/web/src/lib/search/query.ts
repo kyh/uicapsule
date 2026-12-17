@@ -135,5 +135,6 @@ export const rewrite = (input: SearchInput) => {
         : palette,
     raw,
     semantic: keywords.length ? semantic.join(" ") : "",
+    words: semantic.join(" "),
   };
 };

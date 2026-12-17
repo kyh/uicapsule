@@ -1,11 +1,12 @@
 import { deriveAdditionalTags, sourceTags, discoveryTags } from "../content/discovery-tags.ts";
 import { embeddingModel } from "./providers.ts";
+import type { Gateway } from "./providers.ts";
 import type { SearchInput } from "./query.ts";
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
 import { testSearchStore } from "@repo/service/search/testing";
-import { InvalidImageError, retrieve } from "./service.ts";
+import { InvalidImageError, retrieveForAgent, retrieveByEmbedding } from "./service.ts";
 import sharp from "sharp";
 import { describeImage } from "./visual.ts";
 import { rewrite, searchInput } from "./query.ts";
@@ -55,7 +56,7 @@ await select.write(
 );
 
 const searchCatalog = async (input: Partial<SearchInput>) =>
-  await retrieve(select, searchInput.parse(input), offline);
+  await retrieveForAgent(select, searchInput.parse(input), offline);
 
 const slugs = (entries: { slug: string }[]) => entries.map((entry) => entry.slug);
 
@@ -129,8 +130,12 @@ test("color and image queries rank a similar cover first", async () => {
 
   await Promise.all(
     [{ image }, { colors: ["#ff0000"] }, { query: "red" }].map(async (input) => {
-      const results = await retrieve(images, searchInput.parse(input), offline);
-      assert.equal(results[0]?.slug, "red");
+      for (const results of [
+        await retrieveForAgent(images, searchInput.parse(input), offline),
+        await retrieveByEmbedding(images, searchInput.parse(input), offline.embed),
+      ]) {
+        assert.equal(results[0]?.slug, "red");
+      }
     }),
   );
 });
@@ -151,8 +156,11 @@ test("a color preference cannot outrank the requested component", async () => {
     { component: component("dial", "Temperature", "A rotary knob", ["controls"]), digest: "2" },
   ]);
 
-  const results = await retrieve(store, searchInput.parse({ query: "blue knob" }), offline);
-  assert.equal(results[0]?.slug, "dial");
+  const input = searchInput.parse({ query: "blue knob" });
+  const [agent] = await retrieveForAgent(store, input, offline);
+  const [embedded] = await retrieveByEmbedding(store, input, offline.embed);
+  assert.equal(agent?.slug, "dial");
+  assert.equal(embedded?.slug, "dial");
 });
 
 test("rejects invalid images, unsupported colors, and unknown tags", async () => {
@@ -182,7 +190,7 @@ test("semantic retrieval and batch judging respect the SQL candidate set and pag
   const input = searchInput.parse({ limit: 1, query: "music", tags: ["controls"] });
   const calls: number[] = [];
 
-  const results = await retrieve(lookup, input, {
+  const results = await retrieveForAgent(lookup, input, {
     ...offline,
     embed: async () =>
       await Promise.resolve([Array.from({ length: 256 }, (_, i) => Number(i === 0))]),
@@ -199,7 +207,7 @@ test("semantic retrieval and batch judging respect the SQL candidate set and pag
   assert.deepEqual(slugs(results), ["ios-volume-slider"]);
   assert.equal(results[0]?.total, 2);
 
-  const fallback = await retrieve(
+  const fallback = await retrieveForAgent(
     lookup,
     { ...input, query: "slider" },
     { ...offline, embed: fail, judge: fail },
@@ -213,7 +221,7 @@ test("round does not match background", async () => {
   await fixture.write([
     { component: component("background", "Background", "Stars", ["effects"]), digest: "initial" },
   ]);
-  const entries = await retrieve(fixture, searchInput.parse({ query: "round" }), offline);
+  const entries = await retrieveForAgent(fixture, searchInput.parse({ query: "round" }), offline);
   assert.deepEqual(entries, []);
 });
 
@@ -232,13 +240,16 @@ test("sync replaces metadata, tags, palettes and previews and prunes stale compo
     },
   ]);
   const black = searchInput.parse({ colors: ["#000000"] });
-  assert.deepEqual(slugs(await retrieve(store, black, offline)), ["example"]);
+  assert.deepEqual(slugs(await retrieveForAgent(store, black, offline)), ["example"]);
   assert.deepEqual(await store.previews(["example"]), new Map([["example", "sample"]]));
   await store.write([{ component: { ...item, tags: ["navigation"] }, digest: "second" }]);
   assert.deepEqual(await store.digests(), new Map([["example", "second"]]));
   assert.deepEqual(await store.previews(["example"]), new Map());
-  assert.deepEqual(await retrieve(store, black, offline), []);
-  assert.deepEqual(await retrieve(store, searchInput.parse({ tags: ["controls"] }), offline), []);
+  assert.deepEqual(await retrieveForAgent(store, black, offline), []);
+  assert.deepEqual(
+    await retrieveForAgent(store, searchInput.parse({ tags: ["controls"] }), offline),
+    [],
+  );
   await store.remove(["example"]);
   assert.deepEqual(await store.digests(), new Map());
 });
@@ -253,7 +264,7 @@ test("OpenAI descriptions drive retrieval without mixing incompatible embeddings
   ]);
   const texts: string[][] = [];
 
-  const results = await retrieve(
+  const results = await retrieveForAgent(
     store,
     searchInput.parse({ query: "a radio", tags: ["controls"] }),
     {
@@ -273,7 +284,7 @@ test("OpenAI descriptions drive retrieval without mixing incompatible embeddings
 });
 
 test("explicit tags constrain a rewrite even if it suggests a different component", async () => {
-  const results = await retrieve(
+  const results = await retrieveForAgent(
     select,
     searchInput.parse({ query: "slider", tags: ["cards-grids"] }),
     {
@@ -293,7 +304,7 @@ test("screenshot descriptions give the reranker context without requiring previe
 
   const intents: string[] = [];
 
-  const results = await retrieve(
+  const results = await retrieveForAgent(
     select,
     searchInput.parse({ image: `data:image/png;base64,${image.toString("base64")}` }),
     {
@@ -344,7 +355,7 @@ test("source and generated tags reach strict filters, counts and soft ranking", 
   assert.deepEqual(await store.additionalTags(), { special: extra });
 
   const run = async (input: Partial<SearchInput>) =>
-    slugs(await retrieve(store, searchInput.parse(input), offline));
+    slugs(await retrieveForAgent(store, searchInput.parse(input), offline));
 
   assert.deepEqual(await run({ tags: ["drag", "ios", "spring", "glass", "svg"] }), ["special"]);
   assert.deepEqual(await run({ query: "ios spring glass" }), ["special", "basic"]);
@@ -352,4 +363,86 @@ test("source and generated tags reach strict filters, counts and soft ranking", 
     [...rewrite(searchInput.parse({ query: "long press glassy shader momentum" })).inferred],
     ["long-press", "glass", "shaders", "inertia"],
   );
+});
+
+const axis = (i: number) => Array.from({ length: 256 }, (_, j) => Number(j === i));
+
+const free = async (
+  store: typeof select,
+  input: Partial<SearchInput>,
+  embed: Gateway["embed"] = offline.embed,
+) => slugs(await retrieveByEmbedding(store, searchInput.parse(input), embed));
+
+describe("embedding search", () => {
+  test("keeps keyword ranking, strict tags, paging and exact names without a model", async () => {
+    assert.deepEqual(await free(select, { limit: 10 }), [
+      "volume-knob",
+      "ios-volume-slider",
+      "card-stack",
+    ]);
+    assert.deepEqual(await free(select, { limit: 10, query: "slider" }), [
+      "ios-volume-slider",
+      "card-stack",
+    ]);
+    assert.deepEqual(await free(select, { query: "slider", tags: ["cards-grids"] }), [
+      "card-stack",
+    ]);
+    assert.deepEqual(await free(select, { limit: 1, offset: 1, query: "slider" }), ["card-stack"]);
+    assert.deepEqual(await free(select, { query: "card stack" }), ["card-stack"]);
+  });
+
+  test("fuses keyword and embedding ranks so agreement wins", async () => {
+    const store = await testSearchStore();
+
+    await store.write([
+      {
+        component: component("words", "Dial", "A rotary dial", ["controls"]),
+        digest: "1",
+        embedding: axis(1),
+        embeddingModel,
+      },
+      {
+        component: component("meaning", "Volume", "Turn it up", ["controls"]),
+        digest: "2",
+        embedding: axis(0),
+        embeddingModel,
+      },
+      {
+        component: component("both", "Dial pad", "A dial that clicks", ["controls"]),
+        digest: "3",
+        embedding: axis(0),
+        embeddingModel,
+      },
+    ]);
+
+    const results = await free(
+      store,
+      { query: "loud dial" },
+      async () => await Promise.resolve([axis(0)]),
+    );
+
+    assert.equal(results[0], "both");
+    assert.deepEqual(results.toSorted(), ["both", "meaning", "words"]);
+  });
+
+  test("embeds each query once and retries after a failure", async () => {
+    const texts: string[] = [];
+
+    const embed = async (inputs: string[]) => {
+      texts.push(...inputs);
+
+      return await Promise.resolve([axis(0)]);
+    };
+
+    await free(select, { query: "cached query" }, embed);
+    await free(select, { offset: 1, query: "cached query", tags: ["controls"] }, embed);
+    assert.deepEqual(texts, ["cached query"]);
+
+    await free(select, { query: "flaky query" }, fail);
+    await free(select, { query: "flaky query" }, embed);
+    assert.deepEqual(texts, ["cached query", "flaky query"]);
+
+    await free(select, { query: "Glass menus #ff0000" }, embed);
+    assert.deepEqual(texts.at(-1), "glass menus");
+  });
 });

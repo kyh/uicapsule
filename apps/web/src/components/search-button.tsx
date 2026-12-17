@@ -241,7 +241,7 @@ const SearchPanel = ({
               {browsing ? "Recently added" : "Results"}
             </h2>
             <div className="text-muted-foreground flex items-center gap-1 text-xs">
-              {(!result || result.pending) && <output>Searching…</output>}
+              {!result && <output>Searching…</output>}
               <Button
                 variant="ghost"
                 size="icon-sm"
@@ -272,7 +272,7 @@ const SearchPanel = ({
               <SearchResultCard key={entry.slug} entry={entry} filters={filters} close={close} />
             ))}
           </div>
-          {result && !result.pending && !entries.length && (
+          {result && !entries.length && (
             <output className="text-muted-foreground block py-12 text-center text-sm">
               {result.error === true
                 ? "Search unavailable. Check your image or try again."

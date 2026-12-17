@@ -7,11 +7,10 @@ import type { SearchEntry } from "../content/content-data.ts";
 
 export const pageSize = 12;
 
-const QUICK_DELAY_MS = 200;
-const REFINE_DELAY_MS = 800;
+const SEARCH_DELAY_MS = 200;
 
-const fetchResults = async (body: string, signal: AbortSignal, quick: boolean) => {
-  const response = await fetch(quick ? "/api/search?quick" : "/api/search", {
+const fetchResults = async (body: string, signal: AbortSignal) => {
+  const response = await fetch("/api/search", {
     body,
     headers: { "Content-Type": "application/json" },
     method: "POST",
@@ -22,7 +21,7 @@ const fetchResults = async (body: string, signal: AbortSignal, quick: boolean) =
     throw new Error("Search failed");
   }
 
-  const entries = z
+  return z
     .array(
       z.object({
         name: z.string(),
@@ -33,76 +32,34 @@ const fetchResults = async (body: string, signal: AbortSignal, quick: boolean) =
       }),
     )
     .parse(await response.json());
-
-  return { entries, refine: response.headers.get("X-Search-Refine") === "1" };
 };
 
-type SearchResults = Awaited<ReturnType<typeof fetchResults>>;
-
-/**
- * Local results soon after typing pauses, then, when the server offers them, refined ones once the
- * input has idled, since only those can call paid models. New input aborts both.
- */
+/** Results soon after typing pauses. New input aborts the request in flight. */
 export const useResults = (body: string) => {
   const [result, setResult] = useState<{
     body: string;
     entries: SearchEntry[];
     error?: boolean;
-    pending: boolean;
   }>();
 
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    const idleAt = Date.now() + REFINE_DELAY_MS;
-    const timers: ReturnType<typeof setTimeout>[] = [];
 
-    const refine = async (first: SearchResults) => {
-      const next = await fetchResults(body, signal, false).catch(() => first);
+    const run = async () => {
+      const entries = await fetchResults(body, signal).catch(() => null);
 
       if (!signal.aborted) {
-        setResult({ body, entries: next.entries, pending: false });
+        setResult({ body, entries: entries ?? [], error: entries === null });
       }
     };
 
-    const quick = async () => {
-      const first = await fetchResults(body, signal, true).catch(() => null);
-
-      if (signal.aborted) {
-        return;
-      }
-
-      if (!first) {
-        setResult({ body, entries: [], error: true, pending: false });
-
-        return;
-      }
-
-      setResult({ body, entries: first.entries, pending: first.refine });
-
-      if (first.refine) {
-        timers.push(
-          setTimeout(
-            () => {
-              void refine(first);
-            },
-            Math.max(0, idleAt - Date.now()),
-          ),
-        );
-      }
-    };
-
-    timers.push(
-      setTimeout(() => {
-        void quick();
-      }, QUICK_DELAY_MS),
-    );
+    const timer = setTimeout(() => {
+      void run();
+    }, SEARCH_DELAY_MS);
 
     return () => {
-      for (const timer of timers) {
-        clearTimeout(timer);
-      }
-
+      clearTimeout(timer);
       controller.abort();
     };
   }, [body]);

@@ -44,7 +44,10 @@ interface Query {
   palette: { color: Lab; accent: boolean }[];
   limit: number;
   offset: number;
+  fusion?: "score" | "rank";
 }
+
+const RRF_K = 60;
 
 const tokenize = (text: string) => ` ${text.toLowerCase().replaceAll(/[^\p{L}\p{N}]+/gu, " ")}`;
 const vector = (values?: number[]) => (values ? sql`vector32(${JSON.stringify(values)})` : null);
@@ -149,11 +152,36 @@ const rankedQuery = (q: Query) => {
     ? sql`case when grid is not null then exp(-5*vector_distance_l2(grid,${vector(q.grid.flat())})/8) else 0 end`
     : sql`0`;
 
+  const exact = sql`case when slug=${q.raw} or lower(json_extract(metadata,'$.name'))=${q.raw} then 1 else 0 end`;
+  const lexical = sql`${keywordScore(q)} + ${preferred}`;
+
+  if (q.fusion === "rank") {
+    const reciprocal = (signal: string, kept = `${signal}>0`) =>
+      sql.raw(
+        `case when ${kept} then 1.0/(${RRF_K}+rank() over (order by ${signal} desc)) else 0 end`,
+      );
+
+    return sql`
+      with features as materialized (
+        select slug,added_at,grid is not null as preview,${exact} as exact,${lexical} as lexical,
+          ${semantic} as semantic,${visual} as visualSimilarity,${colorScore(q)} as colorMatch
+        from search_component c where ${sql.join(filters, sql` and `)}
+      ), fused as (
+        select *,exact+${reciprocal("lexical")}+${reciprocal("semantic")}
+          +${reciprocal("visualSimilarity")}+${paletteWeight}*${reciprocal("colorMatch", "colorMatch>=0.05")} as score
+        from features where exact>0 or lexical>0 or semantic>0 or visualSimilarity>0 or colorMatch>=0.05
+      ), page as (
+        select *,count(*) over() as total from fused
+        order by score desc,added_at desc,slug limit ${q.limit} offset ${q.offset}
+      )
+      select metadata,total,score,visualSimilarity,colorMatch,preview from page
+      join search_component using(slug) order by score desc,page.added_at desc,page.slug`;
+  }
+
   return sql`
     with features as materialized (
       select slug,added_at,grid is not null as preview,
-        case when slug=${q.raw} or lower(json_extract(metadata,'$.name'))=${q.raw} then 3 else 0 end
-        + ${keywordScore(q)} + ${preferred} + 1.6*(${semantic}) as relevance,
+        3*${exact} + ${lexical} + 1.6*(${semantic}) as relevance,
         ${visual} as visualSimilarity, ${colorScore(q)} as colorMatch
       from search_component c where ${sql.join(filters, sql` and `)}
     ), page as (
