@@ -194,8 +194,7 @@ export const retrieveFree = async (
 ) => {
   const image = await decodeImage(input.image);
   const plan = rewrite(input);
-  const text = plan.semantic || [...plan.inferred].join(" ");
-  const embedding = text ? await embedQuery(text, embed) : undefined;
+  const embedding = plan.words ? await embedQuery(plan.words, embed) : undefined;
 
   const rows = await store.find({
     ...plan,

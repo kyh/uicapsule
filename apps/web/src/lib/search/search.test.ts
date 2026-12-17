@@ -439,7 +439,7 @@ describe("free path", () => {
     await free(select, { query: "flaky query" }, embed);
     assert.deepEqual(texts, ["cached query", "flaky query"]);
 
-    await free(select, { query: "Glass sliders #ff0000" }, embed);
-    assert.deepEqual(texts.at(-1), "glass sliders");
+    await free(select, { query: "Glass menus #ff0000" }, embed);
+    assert.deepEqual(texts.at(-1), "glass menus");
   });
 });
