@@ -3,6 +3,7 @@
 import { useIndexedTags } from "#/lib/search/use-indexed-tags.ts";
 import { pageSize, useFilters, useResults } from "#/lib/search/use-search.ts";
 
+import { onSearchFiltersRequest } from "./search-request.ts";
 import { closedSearch, reduceSearch } from "./search-state.ts";
 import { SearchFilters } from "./search-filters.tsx";
 import { SearchResultCard } from "./search-result-card.tsx";
@@ -30,7 +31,15 @@ import { cn } from "cn";
 import { tagLabel } from "#/lib/content/content-categories.ts";
 import type { SearchMenu } from "#/lib/content/content-data.ts";
 
-const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) => {
+const SearchPanel = ({
+  menu,
+  close,
+  filtersFirst,
+}: {
+  menu: SearchMenu;
+  close: () => void;
+  filtersFirst: boolean;
+}) => {
   const extras = useIndexedTags();
 
   const tagCounts = useMemo(() => {
@@ -49,7 +58,7 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
     useFilters();
 
   const result = useResults(body);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(filtersFirst);
   const grid = useRef<HTMLDivElement>(null);
   const browsing = !query && !image && !filters.tags.length && !filters.colors.length;
   const entries = result?.entries ?? (browsing && offset === 0 ? menu.trending : []);
@@ -279,8 +288,13 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchMenu }) =
 
     document.addEventListener("keydown", down);
 
+    const stopFilters = onSearchFiltersRequest(() => {
+      dispatch({ type: "filter" });
+    });
+
     return () => {
       document.removeEventListener("keydown", down);
+      stopFilters();
     };
   }, []);
 
@@ -308,9 +322,10 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchMenu }) =
               Search by text or screenshot and combine tags and colors.
             </DialogDescription>
           </DialogHeader>
-          {open && (
+          {state.status === "open" && (
             <SearchPanel
               menu={searchEntries}
+              filtersFirst={state.filters}
               close={() => {
                 setOpen(false);
               }}

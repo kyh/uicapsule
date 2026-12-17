@@ -15,7 +15,12 @@ const run = (...actions: SearchAction[]) => {
 };
 
 test("opening starts on Trending with nothing typed", () => {
-  assert.deepEqual(run({ type: "open" }), { query: "", status: "open", view: "trending" });
+  assert.deepEqual(run({ type: "open" }), {
+    filters: false,
+    query: "",
+    status: "open",
+    view: "trending",
+  });
 });
 
 test("reopening forgets the last query and list", () => {
@@ -27,7 +32,7 @@ test("reopening forgets the last query and list", () => {
     { type: "toggle" },
   );
 
-  assert.deepEqual(state, { query: "", status: "open", view: "trending" });
+  assert.deepEqual(state, { filters: false, query: "", status: "open", view: "trending" });
 });
 
 test("toggle closes an open dialog", () => {
@@ -39,4 +44,13 @@ test("typing and browsing do nothing while closed", () => {
     run({ query: "dial", type: "type" }, { type: "browse", view: "style" }),
     closedSearch,
   );
+});
+
+test("filter opens fresh on the filters", () => {
+  assert.deepEqual(run({ query: "dial", type: "type" }, { type: "filter" }), {
+    filters: true,
+    query: "",
+    status: "open",
+    view: "trending",
+  });
 });

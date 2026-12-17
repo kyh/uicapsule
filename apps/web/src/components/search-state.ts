@@ -4,10 +4,16 @@ type SearchView = "trending" | "element" | "style";
 /** The search dialog: closed, or open with what is typed and the list being browsed. */
 export type SearchState =
   | { readonly status: "closed" }
-  | { readonly status: "open"; readonly query: string; readonly view: SearchView };
+  | {
+      readonly status: "open";
+      readonly query: string;
+      readonly view: SearchView;
+      readonly filters: boolean;
+    };
 
 export type SearchAction =
   | { readonly type: "open" }
+  | { readonly type: "filter" }
   | { readonly type: "close" }
   | { readonly type: "toggle" }
   | { readonly type: "type"; readonly query: string }
@@ -15,13 +21,22 @@ export type SearchAction =
 
 export const closedSearch = { status: "closed" } satisfies SearchState;
 
-const openSearch = { query: "", status: "open", view: "trending" } satisfies SearchState;
+const openSearch = {
+  filters: false,
+  query: "",
+  status: "open",
+  view: "trending",
+} satisfies SearchState;
 
-/** Opening always starts fresh, on Trending with nothing typed; typing and browsing need it open. */
+/** Opening always starts fresh, on Trending with nothing typed; `filter` opens it on the filters. Typing and browsing need it open. */
 export const reduceSearch = (state: SearchState, action: SearchAction) => {
   switch (action.type) {
     case "open": {
       return openSearch;
+    }
+
+    case "filter": {
+      return { ...openSearch, filters: true } satisfies SearchState;
     }
 
     case "close": {
