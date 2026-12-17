@@ -73,23 +73,34 @@ const DEFAULT_ROW = "default";
 const rowClassname =
   "flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none hover:bg-muted focus-visible:bg-muted data-[empty]:text-muted-foreground [&:hover_[data-slot=checkbox]]:border-muted-foreground/60 [&:hover_[data-slot=radio-group-item]]:border-muted-foreground/60";
 
-const useFilterNavigation = (filter: GalleryFilter) => {
+const withSelection = (filter: GalleryFilter, key: Facet["key"], slugs: string[]) => {
+  if (key === "view") {
+    return {
+      ...filter,
+      view: slugs.includes("recommended") ? "recommended" : "recent",
+    } satisfies GalleryFilter;
+  }
+
+  return { ...filter, [key]: slugs.toSorted() } satisfies GalleryFilter;
+};
+
+const useFilterSelection = (filter: GalleryFilter) => {
   const router = useRouter();
   const pathname = usePathname();
+  const [, startTransition] = useTransition();
+  const [current, setCurrent] = useOptimistic(filter);
 
-  const hrefWith = (mutate: (params: URLSearchParams) => void) => {
-    const params = galleryParams(filter);
-    mutate(params);
-    const query = params.toString();
+  const select = (key: Facet["key"], slugs: string[]) => {
+    const next = withSelection(current, key, slugs);
+    const query = galleryParams(next).toString();
 
-    return `${pathname}${query ? `?${query}` : ""}`;
+    startTransition(() => {
+      setCurrent(next);
+      router.push(`${pathname}${query ? `?${query}` : ""}`, { scroll: false });
+    });
   };
 
-  return {
-    navigate: (mutate: (params: URLSearchParams) => void) => {
-      router.push(hrefWith(mutate), { scroll: false });
-    },
-  };
+  return { current, select };
 };
 
 const FacetCount = ({ count }: { count?: number }) =>
@@ -167,17 +178,16 @@ const FacetList = ({
   facet,
   filter,
   rows,
+  onSelect,
   onNavigate,
 }: {
   facet: Facet;
   filter: GalleryFilter;
   rows: FacetRow[];
+  onSelect: (key: Facet["key"], slugs: string[]) => void;
   onNavigate?: () => void;
 }) => {
-  const selected = selectionFor(filter, facet.key);
-  const { navigate } = useFilterNavigation(filter);
-  const [, startTransition] = useTransition();
-  const [checked, setChecked] = useOptimistic(selected);
+  const checked = selectionFor(filter, facet.key);
 
   if (facet.mode === "multi") {
     const toggle = (slug: string) => {
@@ -189,16 +199,7 @@ const FacetList = ({
         next.add(slug);
       }
 
-      startTransition(() => {
-        setChecked(next);
-        navigate((params) => {
-          if (next.size > 0) {
-            params.set(facet.key, [...next].toSorted().join(","));
-          } else {
-            params.delete(facet.key);
-          }
-        });
-      });
+      onSelect(facet.key, [...next]);
     };
 
     return rows.map(({ slug, name, count }) =>
@@ -218,26 +219,13 @@ const FacetList = ({
     );
   }
 
-  const select = (slug: string | null) => {
-    startTransition(() => {
-      setChecked(new Set(slug === null ? [] : [slug]));
-      navigate((params) => {
-        if (slug === null) {
-          params.delete(facet.key);
-        } else {
-          params.set(facet.key, slug);
-        }
-      });
-    });
-    onNavigate?.();
-  };
-
   return (
     <RadioGroup
       aria-label={facet.label}
       value={[...checked][0] ?? DEFAULT_ROW}
       onValueChange={(value) => {
-        select(value === DEFAULT_ROW ? null : value);
+        onSelect(facet.key, value === DEFAULT_ROW ? [] : [value]);
+        onNavigate?.();
       }}
     >
       {rows.map((row) => (
@@ -266,6 +254,8 @@ const FacetPanel = ({
   query: string;
   onNavigate?: () => void;
 }) => {
+  const { current, select } = useFilterSelection(filter);
+
   const sections = facets.flatMap((facet) => {
     const rows = rowsFor(facet, query);
 
@@ -279,8 +269,9 @@ const FacetPanel = ({
       <FacetRows empty={sections.length === 0}>
         <FacetList
           facet={single}
-          filter={filter}
+          filter={current}
           rows={rowsFor(single, query)}
+          onSelect={select}
           onNavigate={onNavigate}
         />
       </FacetRows>
@@ -294,7 +285,13 @@ const FacetPanel = ({
           <h3 className="text-muted-foreground px-2 pt-2 pb-1 font-mono text-[10px] tracking-[0.2em] uppercase">
             {facet.label}
           </h3>
-          <FacetList facet={facet} filter={filter} rows={rows} onNavigate={onNavigate} />
+          <FacetList
+            facet={facet}
+            filter={current}
+            rows={rows}
+            onSelect={select}
+            onNavigate={onNavigate}
+          />
         </section>
       ))}
     </FacetRows>
