@@ -73,34 +73,23 @@ const DEFAULT_ROW = "default";
 const rowClassname =
   "flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none hover:bg-muted focus-visible:bg-muted data-[empty]:text-muted-foreground [&:hover_[data-slot=checkbox]]:border-muted-foreground/60 [&:hover_[data-slot=radio-group-item]]:border-muted-foreground/60";
 
-const withSelection = (filter: GalleryFilter, key: Facet["key"], slugs: string[]) => {
-  if (key === "view") {
-    return {
-      ...filter,
-      view: slugs.includes("recommended") ? "recommended" : "recent",
-    } satisfies GalleryFilter;
-  }
-
-  return { ...filter, [key]: slugs.toSorted() } satisfies GalleryFilter;
-};
-
-const useFilterSelection = (filter: GalleryFilter) => {
+const useFilterNavigation = (filter: GalleryFilter) => {
   const router = useRouter();
   const pathname = usePathname();
-  const [, startTransition] = useTransition();
-  const [current, setCurrent] = useOptimistic(filter);
 
-  const select = (key: Facet["key"], slugs: string[]) => {
-    const next = withSelection(current, key, slugs);
-    const query = galleryParams(next).toString();
+  const hrefWith = (mutate: (params: URLSearchParams) => void) => {
+    const params = galleryParams(filter);
+    mutate(params);
+    const query = params.toString();
 
-    startTransition(() => {
-      setCurrent(next);
-      router.push(`${pathname}${query ? `?${query}` : ""}`, { scroll: false });
-    });
+    return `${pathname}${query ? `?${query}` : ""}`;
   };
 
-  return { current, select };
+  return {
+    navigate: (mutate: (params: URLSearchParams) => void) => {
+      router.push(hrefWith(mutate), { scroll: false });
+    },
+  };
 };
 
 const FacetCount = ({ count }: { count?: number }) =>
@@ -161,33 +150,23 @@ const FacetLabel = ({ facet, selected }: FacetProps) => {
   );
 };
 
-const rowsFor = (facet: Facet, query: string) => {
-  const normalizedQuery = facet.searchable ? query.trim().toLowerCase() : "";
-
-  const rows: FacetRow[] = [
-    ...(facet.mode === "single" && facet.defaultOption
-      ? [{ name: facet.defaultOption.name, slug: null }]
-      : []),
-    ...facet.options,
-  ];
-
-  return rows.filter((row) => row.name.toLowerCase().includes(normalizedQuery));
-};
-
 const FacetList = ({
   facet,
   filter,
-  rows,
-  onSelect,
+  query,
   onNavigate,
 }: {
   facet: Facet;
   filter: GalleryFilter;
-  rows: FacetRow[];
-  onSelect: (key: Facet["key"], slugs: string[]) => void;
+  query: string;
   onNavigate?: () => void;
 }) => {
-  const checked = selectionFor(filter, facet.key);
+  const selected = selectionFor(filter, facet.key);
+  const { navigate } = useFilterNavigation(filter);
+  const [, startTransition] = useTransition();
+  const [checked, setChecked] = useOptimistic(selected);
+  const normalizedQuery = facet.searchable ? query.trim().toLowerCase() : "";
+  const matches = (name: string) => name.toLowerCase().includes(normalizedQuery);
 
   if (facet.mode === "multi") {
     const toggle = (slug: string) => {
@@ -199,158 +178,91 @@ const FacetList = ({
         next.add(slug);
       }
 
-      onSelect(facet.key, [...next]);
+      startTransition(() => {
+        setChecked(next);
+        navigate((params) => {
+          if (next.size > 0) {
+            params.set(facet.key, [...next].toSorted().join(","));
+          } else {
+            params.delete(facet.key);
+          }
+        });
+      });
     };
 
-    return rows.map(({ slug, name, count }) =>
-      slug === null ? null : (
-        <label key={slug} className={rowClassname} data-empty={count === 0 || undefined}>
-          <Checkbox
-            disabled={count === 0 && !checked.has(slug)}
-            checked={checked.has(slug)}
-            onCheckedChange={() => {
-              toggle(slug);
-            }}
-          />
-          <span className="flex-1">{name}</span>
-          <FacetCount count={count} />
-        </label>
-      ),
-    );
-  }
+    const options = facet.options.filter((option) => matches(option.name));
 
-  return (
-    <RadioGroup
-      aria-label={facet.label}
-      value={[...checked][0] ?? DEFAULT_ROW}
-      onValueChange={(value) => {
-        onSelect(facet.key, value === DEFAULT_ROW ? [] : [value]);
-        onNavigate?.();
-      }}
-    >
-      {rows.map((row) => (
-        <label
-          key={row.slug ?? DEFAULT_ROW}
-          className={rowClassname}
-          data-empty={row.count === 0 || undefined}
-        >
-          <RadioGroupItem value={row.slug ?? DEFAULT_ROW} />
-          <span className="flex-1">{row.name}</span>
-          <FacetCount count={row.count} />
-        </label>
-      ))}
-    </RadioGroup>
-  );
-};
-
-const FacetPanel = ({
-  facets,
-  filter,
-  query,
-  onNavigate,
-}: {
-  facets: Facet[];
-  filter: GalleryFilter;
-  query: string;
-  onNavigate?: () => void;
-}) => {
-  const { current, select } = useFilterSelection(filter);
-
-  const sections = facets.flatMap((facet) => {
-    const rows = rowsFor(facet, query);
-
-    return rows.length > 0 ? [{ facet, rows }] : [];
-  });
-
-  const [single] = facets;
-
-  if (facets.length === 1 && single) {
     return (
-      <FacetRows empty={sections.length === 0}>
-        <FacetList
-          facet={single}
-          filter={current}
-          rows={rowsFor(single, query)}
-          onSelect={select}
-          onNavigate={onNavigate}
-        />
+      <FacetRows empty={options.length === 0}>
+        {options.map((option) => (
+          <label
+            key={option.slug}
+            className={rowClassname}
+            data-empty={option.count === 0 || undefined}
+          >
+            <Checkbox
+              disabled={option.count === 0 && !checked.has(option.slug)}
+              checked={checked.has(option.slug)}
+              onCheckedChange={() => {
+                toggle(option.slug);
+              }}
+            />
+            <span className="flex-1">{option.name}</span>
+            <FacetCount count={option.count} />
+          </label>
+        ))}
       </FacetRows>
     );
   }
 
+  const rows: FacetRow[] = [
+    ...(facet.defaultOption ? [{ name: facet.defaultOption.name, slug: null }] : []),
+    ...facet.options,
+  ].filter((row) => matches(row.name));
+
+  const select = (slug: string | null) => {
+    startTransition(() => {
+      setChecked(new Set(slug === null ? [] : [slug]));
+      navigate((params) => {
+        if (slug === null) {
+          params.delete(facet.key);
+        } else {
+          params.set(facet.key, slug);
+        }
+      });
+    });
+    onNavigate?.();
+  };
+
   return (
-    <FacetRows empty={sections.length === 0}>
-      {sections.map(({ facet, rows }) => (
-        <section key={facet.key} aria-label={facet.label} className="not-first:mt-2">
-          <h3 className="text-muted-foreground px-2 pt-2 pb-1 font-mono text-[10px] tracking-[0.2em] uppercase">
-            {facet.label}
-          </h3>
-          <FacetList
-            facet={facet}
-            filter={current}
-            rows={rows}
-            onSelect={select}
-            onNavigate={onNavigate}
-          />
-        </section>
-      ))}
+    <FacetRows empty={rows.length === 0}>
+      <RadioGroup
+        aria-label={facet.label}
+        value={[...checked][0] ?? DEFAULT_ROW}
+        onValueChange={(value) => {
+          select(value === DEFAULT_ROW ? null : value);
+        }}
+      >
+        {rows.map((row) => (
+          <label
+            key={row.slug ?? DEFAULT_ROW}
+            className={rowClassname}
+            data-empty={row.count === 0 || undefined}
+          >
+            <RadioGroupItem value={row.slug ?? DEFAULT_ROW} />
+            <span className="flex-1">{row.name}</span>
+            <FacetCount count={row.count} />
+          </label>
+        ))}
+      </RadioGroup>
     </FacetRows>
   );
 };
 
-const MORE = "more";
-
-interface FilterMenu {
-  key: Facet["key"] | typeof MORE;
-  facets: Facet[];
-}
-
-const selectedCount = (menu: FilterMenu, filter: GalleryFilter) =>
-  menu.facets.reduce((total, facet) => total + selectionFor(filter, facet.key).size, 0);
-
-const MenuLabel = ({ menu, filter }: { menu: FilterMenu; filter: GalleryFilter }) => {
-  const [single] = menu.facets;
-
-  if (menu.facets.length === 1 && single) {
-    return <FacetLabel facet={single} selected={selectionFor(filter, single.key)} />;
-  }
-
-  const count = selectedCount(menu, filter);
-
-  return (
-    <>
-      More{" "}
-      {count > 0 ? (
-        <Badge variant="secondary" className="text-current">
-          {count}
-        </Badge>
-      ) : (
-        <ChevronDownIcon className="size-4" data-icon="inline-end" />
-      )}
-    </>
-  );
-};
-
-const isSearchable = (menu: FilterMenu) => menu.facets.some((facet) => facet.searchable);
-
-const menusFor = (facets: Facet[], shown: number) => {
-  const toMenu = (facet: Facet) => ({ facets: [facet], key: facet.key }) satisfies FilterMenu;
-  const leading = facets.filter((facet) => facet.trailing !== true);
-  const rest = leading.slice(shown);
-
-  return {
-    leading: [
-      ...leading.slice(0, shown).map(toMenu),
-      ...(rest.length > 0 ? [{ facets: rest, key: MORE } satisfies FilterMenu] : []),
-    ],
-    trailing: facets.flatMap((facet) => (facet.trailing === true ? [toMenu(facet)] : [])),
-  };
-};
-
-const FacetDrawer = ({ menu, filter }: { menu: FilterMenu; filter: GalleryFilter }) => {
+const FacetDrawer = ({ facet, filter }: { facet: Facet; filter: GalleryFilter }) => {
+  const selected = selectionFor(filter, facet.key);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const label = menu.key === MORE ? "More filters" : (menu.facets[0]?.label ?? "");
 
   return (
     <Drawer
@@ -362,24 +274,20 @@ const FacetDrawer = ({ menu, filter }: { menu: FilterMenu; filter: GalleryFilter
     >
       <DrawerTrigger
         render={
-          <Button
-            variant="outline"
-            size="sm"
-            className={triggerClassname(selectedCount(menu, filter) > 0)}
-          />
+          <Button variant="outline" size="sm" className={triggerClassname(selected.size > 0)} />
         }
       >
-        <MenuLabel menu={menu} filter={filter} />
+        <FacetLabel facet={facet} selected={selected} />
       </DrawerTrigger>
       <DrawerContent>
         <DrawerHeader className="sr-only">
-          <DrawerTitle>{label}</DrawerTitle>
+          <DrawerTitle>{facet.label}</DrawerTitle>
           <DrawerDescription>Select filters</DrawerDescription>
         </DrawerHeader>
         <div className="mt-4 border-t">
-          {isSearchable(menu) && <FilterInput value={query} onChange={setQuery} />}
-          <FacetPanel
-            facets={menu.facets}
+          {facet.searchable && <FilterInput value={query} onChange={setQuery} />}
+          <FacetList
+            facet={facet}
             filter={filter}
             query={query}
             onNavigate={() => {
@@ -392,33 +300,30 @@ const FacetDrawer = ({ menu, filter }: { menu: FilterMenu; filter: GalleryFilter
   );
 };
 
-const DESKTOP_FACETS = 3;
-const MOBILE_FACETS = 1;
-
 export const FilterBar = ({ facets, filter }: { facets: Facet[]; filter: GalleryFilter }) => {
   const [query, setQuery] = useState("");
-  const [openKey, setOpenKey] = useState<FilterMenu["key"] | null>(null);
+  const [openKey, setOpenKey] = useState<Facet["key"] | null>(null);
+  const activeFacet = facets.find((facet) => facet.key === openKey);
+  const selectedFor = (facet: Facet) => selectionFor(filter, facet.key);
+  const leading = facets.filter((facet) => facet.trailing !== true);
+  const trailing = facets.filter((facet) => facet.trailing === true);
 
-  const desktop = menusFor(facets, DESKTOP_FACETS);
-  const mobile = menusFor(facets, MOBILE_FACETS);
-  const activeMenu = [...desktop.leading, ...desktop.trailing].find((menu) => menu.key === openKey);
-
-  const trigger = (menu: FilterMenu) => (
-    <NavigationMenuItem key={menu.key} value={menu.key} render={<div />}>
+  const trigger = (facet: Facet) => (
+    <NavigationMenuItem key={facet.key} value={facet.key} render={<div />}>
       <NavigationMenuTrigger
         render={
           <Button
             variant="outline"
             size="sm"
-            className={triggerClassname(selectedCount(menu, filter) > 0)}
+            className={triggerClassname(selectedFor(facet).size > 0)}
           />
         }
       >
-        <MenuLabel menu={menu} filter={filter} />
+        <FacetLabel facet={facet} selected={selectedFor(facet)} />
       </NavigationMenuTrigger>
-      <NavigationMenuContent className={isSearchable(menu) ? "w-64" : "w-48"}>
-        <FacetPanel
-          facets={menu.facets}
+      <NavigationMenuContent className={facet.searchable ? "w-64" : "w-48"}>
+        <FacetList
+          facet={facet}
           filter={filter}
           query={query}
           onNavigate={() => {
@@ -429,7 +334,7 @@ export const FilterBar = ({ facets, filter }: { facets: Facet[]; filter: Gallery
     </NavigationMenuItem>
   );
 
-  const drawer = (menu: FilterMenu) => <FacetDrawer key={menu.key} menu={menu} filter={filter} />;
+  const drawer = (facet: Facet) => <FacetDrawer key={facet.key} facet={facet} filter={filter} />;
 
   return (
     <>
@@ -442,13 +347,13 @@ export const FilterBar = ({ facets, filter }: { facets: Facet[]; filter: Gallery
         }}
       >
         <NavigationMenuList render={<div />} className="gap-2">
-          {desktop.leading.map(trigger)}
-          <div className="ml-auto flex items-center gap-3">{desktop.trailing.map(trigger)}</div>
+          {leading.map(trigger)}
+          <div className="ml-auto flex items-center gap-3">{trailing.map(trigger)}</div>
         </NavigationMenuList>
         <NavigationMenuPortal>
           <NavigationMenuPositioner>
             <NavigationMenuPopup>
-              {activeMenu !== undefined && isSearchable(activeMenu) && (
+              {activeFacet?.searchable === true && (
                 <FilterInput value={query} onChange={setQuery} />
               )}
               <NavigationMenuViewport />
@@ -457,8 +362,8 @@ export const FilterBar = ({ facets, filter }: { facets: Facet[]; filter: Gallery
         </NavigationMenuPortal>
       </NavigationMenu>
       <div className="flex w-full items-center gap-2 md:hidden">
-        {mobile.leading.map(drawer)}
-        <div className="ml-auto flex items-center gap-3">{mobile.trailing.map(drawer)}</div>
+        {leading.map(drawer)}
+        <div className="ml-auto flex items-center gap-3">{trailing.map(drawer)}</div>
       </div>
     </>
   );

@@ -287,18 +287,18 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchMenu }) =
   return (
     <>
       <Button
-        variant="secondary"
+        variant="ghost"
         aria-expanded={open}
-        className="border-input w-full justify-start gap-2 border px-3 font-normal shadow-xs active:not-aria-[haspopup]:scale-100"
+        className="bg-muted hover:bg-muted group h-9 w-full justify-start gap-1.5 px-3 font-normal sm:w-75 active:not-aria-[haspopup]:scale-100"
         onClick={() => {
           setOpen(true);
         }}
       >
-        <SearchIcon className="text-muted-foreground" />
-        <span className="text-muted-foreground">Search</span>
-        <kbd className="bg-background text-muted-foreground ml-auto rounded border px-1 font-sans text-xs">
-          ⌘K
-        </kbd>
+        <SearchIcon className="text-muted-foreground group-hover:text-primary transition-colors" />
+        <span className="text-muted-foreground group-hover:text-primary transition-colors">
+          Search
+        </span>
+        <kbd className="text-muted-foreground ml-auto font-sans text-xs">⌘K</kbd>
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="flex h-[min(84dvh,740px)] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl">

@@ -7,7 +7,11 @@ import { useSearchParams } from "next/navigation";
 import { Button } from "@repo/ui/components/button";
 
 import { discoveryGroups, parseGalleryFilter } from "#/lib/content/content-categories.ts";
-import type { ContentFilter, GalleryFilter } from "#/lib/content/content-categories.ts";
+import type {
+  ContentFilter,
+  DiscoveryKey,
+  GalleryFilter,
+} from "#/lib/content/content-categories.ts";
 import { countFilters, DEFAULT_GALLERY_FILTER, filterGallery } from "#/lib/content/gallery.ts";
 import type { GalleryCard } from "#/lib/content/gallery.ts";
 import { ContentPreview } from "./content-preview.tsx";
@@ -19,6 +23,8 @@ const gridClassname =
 
 const withCounts = (options: ContentFilter[], counts: Record<string, number>) =>
   options.map((option) => ({ ...option, count: counts[option.slug] ?? 0 }));
+
+const pinnedFacets = new Set<DiscoveryKey>(["element", "style"]);
 
 const facetsFor = (cards: GalleryCard[], filter: GalleryFilter) => {
   const counts = countFilters(cards, filter);
@@ -33,13 +39,19 @@ const facetsFor = (cards: GalleryCard[], filter: GalleryFilter) => {
       searchable: false,
       trailing: true,
     },
-    ...discoveryGroups.map<Facet>(({ key, label, options }) => ({
-      key,
-      label,
-      mode: "multi",
-      options: withCounts(options, counts),
-      searchable: true,
-    })),
+    ...discoveryGroups.flatMap<Facet>(({ key, label, options }) =>
+      pinnedFacets.has(key) || filter[key].length > 0
+        ? [
+            {
+              key,
+              label,
+              mode: "multi",
+              options: withCounts(options, counts),
+              searchable: true,
+            },
+          ]
+        : [],
+    ),
   ] satisfies Facet[];
 };
 
