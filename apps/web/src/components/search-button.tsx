@@ -19,6 +19,14 @@ import {
   XIcon,
 } from "lucide-react";
 import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+} from "@repo/ui/components/drawer";
+import { useIsMobile } from "@repo/ui/hooks/use-is-mobile";
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -30,6 +38,9 @@ import { Button, buttonVariants } from "@repo/ui/components/button";
 import { cn } from "cn";
 import { tagLabel } from "#/lib/content/content-categories.ts";
 import type { SearchMenu } from "#/lib/content/content-data.ts";
+
+const searchTitle = "Explore components";
+const searchDescription = "Search by text or screenshot and combine tags and colors.";
 
 const SearchPanel = ({
   menu,
@@ -82,8 +93,8 @@ const SearchPanel = ({
 
   return (
     <>
-      <div className="flex min-h-14 items-center gap-2 border-b px-4 pr-14">
-        <SearchIcon className="text-muted-foreground size-5 shrink-0" />
+      <div className="flex min-h-14 items-center gap-1 border-b px-4 md:pr-3">
+        <SearchIcon className="text-muted-foreground mr-1 size-4 shrink-0" />
         <input
           autoFocus
           aria-label="Search components"
@@ -101,7 +112,7 @@ const SearchPanel = ({
           className={buttonVariants({ className: "relative", size: "icon-sm", variant: "ghost" })}
           title="Search by screenshot"
         >
-          <ImagePlusIcon className="size-5" />
+          <ImagePlusIcon />
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"
@@ -124,6 +135,15 @@ const SearchPanel = ({
           }}
         >
           <SlidersHorizontalIcon />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Close"
+          className="max-md:hidden"
+          onClick={close}
+        >
+          <XIcon />
         </Button>
       </div>
       {error && (
@@ -273,6 +293,7 @@ const SearchPanel = ({
 export const SearchButton = ({ searchEntries }: { searchEntries: SearchMenu }) => {
   const [state, dispatch] = useReducer(reduceSearch, closedSearch);
   const open = state.status === "open";
+  const mobile = useIsMobile();
 
   const setOpen = (value: boolean) => {
     dispatch({ type: value ? "open" : "close" });
@@ -298,6 +319,16 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchMenu }) =
     };
   }, []);
 
+  const panel = state.status === "open" && (
+    <SearchPanel
+      menu={searchEntries}
+      filtersFirst={state.filters}
+      close={() => {
+        setOpen(false);
+      }}
+    />
+  );
+
   return (
     <>
       <Button
@@ -314,25 +345,30 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchMenu }) =
         </span>
         <kbd className="text-muted-foreground ml-auto font-sans text-xs">⌘K</kbd>
       </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="flex h-[min(84dvh,740px)] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl">
-          <DialogHeader className="sr-only">
-            <DialogTitle>Explore components</DialogTitle>
-            <DialogDescription>
-              Search by text or screenshot and combine tags and colors.
-            </DialogDescription>
-          </DialogHeader>
-          {state.status === "open" && (
-            <SearchPanel
-              menu={searchEntries}
-              filtersFirst={state.filters}
-              close={() => {
-                setOpen(false);
-              }}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
+      {mobile ? (
+        <Drawer open={open} onOpenChange={setOpen}>
+          <DrawerContent className="data-[swipe-direction=down]:h-[88dvh] data-[swipe-direction=down]:max-h-[88dvh]">
+            <DrawerHeader className="sr-only">
+              <DrawerTitle>{searchTitle}</DrawerTitle>
+              <DrawerDescription>{searchDescription}</DrawerDescription>
+            </DrawerHeader>
+            <div className="mt-2 flex min-h-0 flex-1 flex-col">{panel}</div>
+          </DrawerContent>
+        </Drawer>
+      ) : (
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogContent
+            showCloseButton={false}
+            className="flex h-[min(84dvh,740px)] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl"
+          >
+            <DialogHeader className="sr-only">
+              <DialogTitle>{searchTitle}</DialogTitle>
+              <DialogDescription>{searchDescription}</DialogDescription>
+            </DialogHeader>
+            {panel}
+          </DialogContent>
+        </Dialog>
+      )}
     </>
   );
 };
