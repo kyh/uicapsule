@@ -7,7 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { Button } from "@repo/ui/components/button";
 
 import { discoveryGroups } from "#/lib/content/content-categories.ts";
-import type { ContentFilter, DiscoveryKey } from "#/lib/content/content-categories.ts";
+import type { ContentFilter } from "#/lib/content/content-categories.ts";
 import { isSearching, parseGalleryFilter, searchOf } from "#/lib/content/gallery-filters.ts";
 import type { GalleryFilter } from "#/lib/content/gallery-filters.ts";
 import { useSearchRanking } from "#/lib/search/use-search.ts";
@@ -24,8 +24,6 @@ const gridClassname =
 const withCounts = (options: ContentFilter[], counts: Record<string, number>) =>
   options.map((option) => ({ ...option, count: counts[option.slug] ?? 0 }));
 
-const pinnedFacets = new Set<DiscoveryKey>(["element", "style"]);
-
 const sortFacet = {
   defaultOption: { name: "Recently added" },
   key: "view",
@@ -33,7 +31,6 @@ const sortFacet = {
   mode: "single",
   options: [{ name: "Recommended", slug: "recommended" }],
   searchable: false,
-  trailing: true,
 } satisfies Facet;
 
 const groupFacets = (cards: GalleryCard[], filter: GalleryFilter) => {
@@ -93,19 +90,13 @@ const GalleryGrid = ({
   );
 
   const groups = groupFacets(cards, filter);
-  const pinned = groups.filter((facet) => pinnedFacets.has(facet.key));
 
   return (
     <>
-      <div className="flex h-14 items-center justify-between rule-b hatch sm:h-16">
-        <div className="flex h-full flex-1 items-center gap-3 overflow-x-auto px-4">
-          <FilterBar
-            facets={[...(isSearching(filter) ? [] : [sortFacet]), ...pinned]}
-            filter={filter}
-          />
-        </div>
+      <div className="rule-b hatch flex min-h-14 flex-wrap items-center gap-2 px-4 py-2.5 sm:min-h-16">
+        <AppliedFilters filter={filter} facets={groups} />
+        <FilterBar facets={isSearching(filter) ? [] : [sortFacet]} filter={filter} />
       </div>
-      <AppliedFilters filter={filter} facets={groups} />
       <div className={gridClassname} aria-busy={pending}>
         {visible.length === 0 ? (
           <div className="bg-background text-muted-foreground col-span-full! flex min-h-[calc(100dvh-(--spacing(48)))] items-center justify-center">

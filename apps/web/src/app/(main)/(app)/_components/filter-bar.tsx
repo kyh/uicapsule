@@ -26,9 +26,8 @@ import {
 } from "@repo/ui/components/navigation-menu";
 import { RadioGroup, RadioGroupItem } from "@repo/ui/components/radio-group";
 import { cn } from "cn";
-import { ChevronDownIcon, SearchIcon, SlidersHorizontalIcon } from "lucide-react";
+import { ChevronDownIcon, SearchIcon } from "lucide-react";
 
-import { requestSearch } from "#/components/search-request.ts";
 import type { DiscoveryKey } from "#/lib/content/content-categories.ts";
 import { filterValues, galleryParams, withFilter } from "#/lib/content/gallery-filters.ts";
 import type { FilterOperator, GalleryFilter } from "#/lib/content/gallery-filters.ts";
@@ -44,7 +43,6 @@ export interface Facet {
   label: string;
   mode: "single" | "multi";
   searchable: boolean;
-  trailing?: boolean;
   defaultOption?: { name: string };
   options: FacetOption[];
 }
@@ -296,8 +294,10 @@ export const FilterBar = ({ facets, filter }: { facets: Facet[]; filter: Gallery
   const [openKey, setOpenKey] = useState<Facet["key"] | null>(null);
   const activeFacet = facets.find((facet) => facet.key === openKey);
   const selectedFor = (facet: Facet) => selectionFor(filter, facet.key);
-  const leading = facets.filter((facet) => facet.trailing !== true);
-  const trailing = facets.filter((facet) => facet.trailing === true);
+
+  if (!facets.length) {
+    return null;
+  }
 
   const trigger = (facet: Facet) => (
     <NavigationMenuItem key={facet.key} value={facet.key} render={<div />}>
@@ -325,18 +325,10 @@ export const FilterBar = ({ facets, filter }: { facets: Facet[]; filter: Gallery
     </NavigationMenuItem>
   );
 
-  const drawer = (facet: Facet) => <FacetDrawer key={facet.key} facet={facet} filter={filter} />;
-
-  const more = (
-    <Button variant="outline" size="sm" className="shrink-0" onClick={requestSearch}>
-      More
-    </Button>
-  );
-
   return (
-    <>
+    <div className="ml-auto flex items-center gap-2">
       <NavigationMenu
-        className="w-full max-md:hidden"
+        className="max-md:hidden"
         value={openKey}
         onValueChange={(value) => {
           setOpenKey(value);
@@ -344,9 +336,7 @@ export const FilterBar = ({ facets, filter }: { facets: Facet[]; filter: Gallery
         }}
       >
         <NavigationMenuList render={<div />} className="gap-2">
-          {leading.map(trigger)}
-          {more}
-          <div className="ml-auto flex items-center gap-3">{trailing.map(trigger)}</div>
+          {facets.map(trigger)}
         </NavigationMenuList>
         <NavigationMenuPortal>
           <NavigationMenuPositioner>
@@ -359,13 +349,11 @@ export const FilterBar = ({ facets, filter }: { facets: Facet[]; filter: Gallery
           </NavigationMenuPositioner>
         </NavigationMenuPortal>
       </NavigationMenu>
-      <div className="flex w-full items-center gap-2 md:hidden">
-        <Button variant="outline" size="sm" className="shrink-0" onClick={requestSearch}>
-          <SlidersHorizontalIcon data-icon="inline-start" />
-          Filters
-        </Button>
-        <div className="ml-auto flex items-center gap-3">{trailing.map(drawer)}</div>
+      <div className="flex items-center gap-2 md:hidden">
+        {facets.map((facet) => (
+          <FacetDrawer key={facet.key} facet={facet} filter={filter} />
+        ))}
       </div>
-    </>
+    </div>
   );
 };

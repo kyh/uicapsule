@@ -1,6 +1,6 @@
 "use client";
 
-import { ImageIcon, XIcon } from "lucide-react";
+import { ImageIcon, ListFilterIcon, XIcon } from "lucide-react";
 import { Button, buttonVariants } from "@repo/ui/components/button";
 import { ButtonGroup } from "@repo/ui/components/button-group";
 import {
@@ -181,16 +181,12 @@ const AppliedFilter = ({
   );
 };
 
-/** The applied filters as chips, `field | operator | value | ×`, after tablecn's filter list, with one button to clear them all. */
+/** The applied filters as chips, `field | operator | value | ×`, after tablecn's filter list, then clear-all and the button that adds filters. */
 export const AppliedFilters = ({ filter, facets }: { filter: GalleryFilter; facets: Facet[] }) => {
   const navigate = useGalleryNavigation();
 
-  if (!filter.filters.length) {
-    return null;
-  }
-
   return (
-    <div className="rule-b flex flex-wrap items-center gap-2 px-4 py-3">
+    <>
       {filter.filters.map((item) => (
         <AppliedFilter
           key={item.filterId}
@@ -199,16 +195,22 @@ export const AppliedFilters = ({ filter, facets }: { filter: GalleryFilter; face
           facet={facets.find((facet) => facet.key === item.id)}
         />
       ))}
-      <Button
-        variant="outline"
-        size="icon-sm"
-        aria-label="Clear all filters"
-        onClick={() => {
-          navigate(withoutFilters(filter));
-        }}
-      >
-        <XIcon />
+      {filter.filters.length > 0 && (
+        <Button
+          variant="outline"
+          size="icon-sm"
+          aria-label="Clear all filters"
+          onClick={() => {
+            navigate(withoutFilters(filter));
+          }}
+        >
+          <XIcon />
+        </Button>
+      )}
+      <Button variant="outline" size="sm" className="shrink-0" onClick={requestSearch}>
+        <ListFilterIcon data-icon="inline-start" />
+        Filter
       </Button>
-    </div>
+    </>
   );
 };
