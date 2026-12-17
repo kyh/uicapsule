@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { galleryParams, parseGalleryFilter, selectedTags, withTags } from "./content-categories.ts";
+import {
+  galleryParams,
+  includedTags,
+  parseGalleryFilter,
+  searchOf,
+  withFilter,
+  withSearch,
+} from "./gallery-filters.ts";
 import { countFilters, DEFAULT_GALLERY_FILTER, filterGallery } from "./gallery.ts";
 import type { GalleryCard } from "./gallery.ts";
 
@@ -21,12 +28,11 @@ const cards = [
 ];
 
 test("selections OR within an axis and AND across axes", () => {
-  const filter = {
-    ...DEFAULT_GALLERY_FILTER,
-    element: ["effects", "controls"],
-    style: ["minimal"],
-    view: "recent" as const,
-  };
+  const filter = withFilter(
+    withFilter(DEFAULT_GALLERY_FILTER, "element", ["effects", "controls"]),
+    "style",
+    ["minimal"],
+  );
 
   assert.deepEqual(
     filterGallery(cards, filter).map((c) => c.slug),
@@ -43,7 +49,7 @@ test("recommended floats featured cards and otherwise keeps newest-first", () =>
 });
 
 test("each axis is counted against the other axis' selection", () => {
-  const counts = countFilters(cards, { ...DEFAULT_GALLERY_FILTER, style: ["minimal"] });
+  const counts = countFilters(cards, withFilter(DEFAULT_GALLERY_FILTER, "style", ["minimal"]));
   assert.equal(counts.effects, 1);
   assert.equal(counts.controls, 1);
   assert.equal(counts["pixel-art"], 1);
@@ -107,18 +113,51 @@ test("an applied search round-trips through the URL", () => {
   );
 
   const filter = parseGalleryFilter((key) => params.get(key));
-  assert.equal(filter.query, "rotary dial");
-  assert.deepEqual(filter.colors, ["#ee4545", "#3478f6"]);
-  assert.equal(filter.image, "k3x9");
+  assert.deepEqual(searchOf(filter), {
+    colors: ["#ee4545", "#3478f6"],
+    image: "k3x9",
+    query: "rotary dial",
+  });
   assert.equal(
     galleryParams(filter).toString(),
     "q=rotary+dial&color=ee4545%2C3478f6&image=k3x9&style=minimal",
   );
 });
 
-test("search tags land in their own groups", () => {
-  const filter = withTags(DEFAULT_GALLERY_FILTER, ["minimal", "controls", "bogus"]);
-  assert.deepEqual(filter.element, ["controls"]);
-  assert.deepEqual(filter.style, ["minimal"]);
-  assert.deepEqual(selectedTags(filter), ["controls", "minimal"]);
+test("operators follow tablecn: plain values are implicit, others carry a prefix", () => {
+  const params = new URLSearchParams("style=not.in.minimal,silly&element=in.controls");
+  const filter = parseGalleryFilter((key) => params.get(key));
+  assert.deepEqual(
+    filter.filters.map(({ id, operator, value }) => ({ id, operator, value })),
+    [
+      { id: "element", operator: "inArray", value: ["controls"] },
+      { id: "style", operator: "notInArray", value: ["minimal", "silly"] },
+    ],
+  );
+  assert.equal(galleryParams(filter).toString(), "element=controls&style=not.in.minimal%2Csilly");
+  assert.deepEqual(
+    filterGallery(cards, filter).map((c) => c.slug),
+    [],
+  );
+  assert.deepEqual(
+    filterGallery(cards, withFilter(filter, "element", [])).map((c) => c.slug),
+    ["oldest"],
+  );
+});
+
+test("search tags land in their own groups and keep exclusions elsewhere", () => {
+  const excluded = withFilter(DEFAULT_GALLERY_FILTER, "pattern", ["buttons"], "notInArray");
+
+  const filter = withSearch(excluded, {
+    colors: [],
+    image: "",
+    query: "dial",
+    tags: ["minimal", "controls", "bogus"],
+  });
+
+  assert.equal(
+    galleryParams(filter).toString(),
+    "q=dial&element=controls&pattern=not.in.buttons&style=minimal",
+  );
+  assert.deepEqual(includedTags(filter), ["controls", "minimal"]);
 });

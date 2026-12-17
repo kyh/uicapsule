@@ -28,13 +28,14 @@ import {
 } from "@repo/ui/components/dialog";
 import { Badge } from "@repo/ui/components/badge";
 import { Button, buttonVariants } from "@repo/ui/components/button";
+import { tagLabel } from "#/lib/content/content-categories.ts";
 import {
-  selectedTags,
   galleryParams,
+  includedTags,
   parseGalleryFilter,
-  tagLabel,
-  withTags,
-} from "#/lib/content/content-categories.ts";
+  searchOf,
+  withSearch,
+} from "#/lib/content/gallery-filters.ts";
 import type { SearchMenu } from "#/lib/content/content-data.ts";
 
 const wantsDrawer = () => window.matchMedia("(max-width: 767px)").matches;
@@ -54,12 +55,13 @@ const homeFilter = () => {
 
 const startingSearch = () => {
   const filter = homeFilter();
+  const search = searchOf(filter);
 
   return {
-    colors: filter.colors,
-    image: readScreenshot(filter.image),
-    query: filter.query,
-    tags: selectedTags(filter),
+    colors: search.colors,
+    image: readScreenshot(search.image),
+    query: search.query,
+    tags: includedTags(filter),
   };
 };
 
@@ -166,15 +168,12 @@ const SearchPanel = ({
       return;
     }
 
-    const next = withTags(
-      {
-        ...homeFilter(),
-        colors: filters.colors,
-        image: storeScreenshot(image),
-        query: query.trim(),
-      },
-      filters.tags,
-    );
+    const next = withSearch(homeFilter(), {
+      colors: filters.colors,
+      image: storeScreenshot(image),
+      query: query.trim(),
+      tags: filters.tags,
+    });
 
     const search = galleryParams(next).toString();
     router.push(search ? `/?${search}` : "/");

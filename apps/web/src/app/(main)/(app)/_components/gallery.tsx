@@ -6,17 +6,12 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@repo/ui/components/button";
 
-import {
-  discoveryGroups,
-  isSearching,
-  parseGalleryFilter,
-} from "#/lib/content/content-categories.ts";
+import { discoveryGroups } from "#/lib/content/content-categories.ts";
+import type { ContentFilter, DiscoveryKey } from "#/lib/content/content-categories.ts";
+import { isSearching, parseGalleryFilter, searchOf } from "#/lib/content/gallery-filters.ts";
+import type { GalleryFilter } from "#/lib/content/gallery-filters.ts";
 import { useSearchRanking } from "#/lib/search/use-search.ts";
-import type {
-  ContentFilter,
-  DiscoveryKey,
-  GalleryFilter,
-} from "#/lib/content/content-categories.ts";
+import { AppliedFilters } from "./applied-filters.tsx";
 import { countFilters, DEFAULT_GALLERY_FILTER, filterGallery } from "#/lib/content/gallery.ts";
 import type { GalleryCard } from "#/lib/content/gallery.ts";
 import { ContentPreview } from "./content-preview.tsx";
@@ -41,25 +36,19 @@ const sortFacet = {
   trailing: true,
 } satisfies Facet;
 
-const facetsFor = (cards: GalleryCard[], filter: GalleryFilter) => {
+const groupFacets = (cards: GalleryCard[], filter: GalleryFilter) => {
   const counts = countFilters(cards, filter);
 
-  return [
-    ...(isSearching(filter) ? [] : [sortFacet]),
-    ...discoveryGroups.flatMap<Facet>(({ key, label, options }) =>
-      pinnedFacets.has(key) || filter[key].length > 0
-        ? [
-            {
-              key,
-              label,
-              mode: "multi",
-              options: withCounts(options, counts),
-              searchable: true,
-            },
-          ]
-        : [],
-    ),
-  ] satisfies Facet[];
+  return discoveryGroups.map(
+    ({ key, label, options }) =>
+      ({
+        key,
+        label,
+        mode: "multi",
+        options: withCounts(options, counts),
+        searchable: true,
+      }) satisfies Facet,
+  );
 };
 
 const UrlFilter = ({ onChange }: { onChange: (filter: GalleryFilter) => void }) => {
@@ -103,13 +92,20 @@ const GalleryGrid = ({
     isSearching(filter) ? { ...filter, view: "recent" } : filter,
   );
 
+  const groups = groupFacets(cards, filter);
+  const pinned = groups.filter((facet) => pinnedFacets.has(facet.key));
+
   return (
     <>
       <div className="flex h-14 items-center justify-between rule-b hatch sm:h-16">
         <div className="flex h-full flex-1 items-center gap-3 overflow-x-auto px-4">
-          <FilterBar facets={facetsFor(cards, filter)} filter={filter} />
+          <FilterBar
+            facets={[...(isSearching(filter) ? [] : [sortFacet]), ...pinned]}
+            filter={filter}
+          />
         </div>
       </div>
+      <AppliedFilters filter={filter} facets={groups} />
       <div className={gridClassname} aria-busy={pending}>
         {visible.length === 0 ? (
           <div className="bg-background text-muted-foreground col-span-full! flex min-h-[calc(100dvh-(--spacing(48)))] items-center justify-center">
@@ -141,7 +137,7 @@ const GalleryGrid = ({
 };
 
 const RankedGrid = ({ cards, filter }: { cards: GalleryCard[]; filter: GalleryFilter }) => {
-  const ranking = useSearchRanking(filter);
+  const ranking = useSearchRanking(searchOf(filter));
   const bySlug = useMemo(() => new Map(cards.map((card) => [card.slug, card])), [cards]);
 
   const ranked = (ranking?.slugs ?? []).flatMap((slug) => {

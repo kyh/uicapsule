@@ -26,12 +26,12 @@ import {
 } from "@repo/ui/components/navigation-menu";
 import { RadioGroup, RadioGroupItem } from "@repo/ui/components/radio-group";
 import { cn } from "cn";
-import { ChevronDownIcon, SearchIcon, SlidersHorizontalIcon, XIcon } from "lucide-react";
-import { ButtonGroup } from "@repo/ui/components/button-group";
+import { ChevronDownIcon, SearchIcon, SlidersHorizontalIcon } from "lucide-react";
 
 import { requestSearch } from "#/components/search-request.ts";
-import { galleryParams, isSearching } from "#/lib/content/content-categories.ts";
-import type { DiscoveryKey, GalleryFilter } from "#/lib/content/content-categories.ts";
+import type { DiscoveryKey } from "#/lib/content/content-categories.ts";
+import { filterValues, galleryParams, withFilter } from "#/lib/content/gallery-filters.ts";
+import type { GalleryFilter } from "#/lib/content/gallery-filters.ts";
 
 interface FacetOption {
   name: string;
@@ -62,7 +62,7 @@ interface FacetRow {
 
 const selectionFor = (filter: GalleryFilter, key: Facet["key"]) => {
   if (key !== "view") {
-    return new Set(filter[key]);
+    return new Set(filterValues(filter, key));
   }
 
   return new Set(filter.view === "recent" ? [] : [filter.view]);
@@ -75,22 +75,14 @@ const DEFAULT_ROW = "default";
 const rowClassname =
   "flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none hover:bg-muted focus-visible:bg-muted data-[empty]:text-muted-foreground [&:hover_[data-slot=checkbox]]:border-muted-foreground/60 [&:hover_[data-slot=radio-group-item]]:border-muted-foreground/60";
 
-const useFilterNavigation = (filter: GalleryFilter) => {
+/** Moves the gallery to another filter, writing it to the address. */
+export const useGalleryNavigation = () => {
   const router = useRouter();
   const pathname = usePathname();
 
-  const hrefWith = (mutate: (params: URLSearchParams) => void) => {
-    const params = galleryParams(filter);
-    mutate(params);
-    const query = params.toString();
-
-    return `${pathname}${query ? `?${query}` : ""}`;
-  };
-
-  return {
-    navigate: (mutate: (params: URLSearchParams) => void) => {
-      router.push(hrefWith(mutate), { scroll: false });
-    },
+  return (next: GalleryFilter) => {
+    const query = galleryParams(next).toString();
+    router.push(`${pathname}${query ? `?${query}` : ""}`, { scroll: false });
   };
 };
 
@@ -152,7 +144,7 @@ const FacetLabel = ({ facet, selected }: FacetProps) => {
   );
 };
 
-const FacetList = ({
+export const FacetList = ({
   facet,
   filter,
   query,
@@ -164,7 +156,7 @@ const FacetList = ({
   onNavigate?: () => void;
 }) => {
   const selected = selectionFor(filter, facet.key);
-  const { navigate } = useFilterNavigation(filter);
+  const navigate = useGalleryNavigation();
   const [, startTransition] = useTransition();
   const [checked, setChecked] = useOptimistic(selected);
   const normalizedQuery = facet.searchable ? query.trim().toLowerCase() : "";
@@ -182,13 +174,10 @@ const FacetList = ({
 
       startTransition(() => {
         setChecked(next);
-        navigate((params) => {
-          if (next.size > 0) {
-            params.set(facet.key, [...next].toSorted().join(","));
-          } else {
-            params.delete(facet.key);
-          }
-        });
+
+        if (facet.key !== "view") {
+          navigate(withFilter(filter, facet.key, [...next]));
+        }
       });
     };
 
@@ -225,13 +214,7 @@ const FacetList = ({
   const select = (slug: string | null) => {
     startTransition(() => {
       setChecked(new Set(slug === null ? [] : [slug]));
-      navigate((params) => {
-        if (slug === null) {
-          params.delete(facet.key);
-        } else {
-          params.set(facet.key, slug);
-        }
-      });
+      navigate({ ...filter, view: slug === "recommended" ? "recommended" : "recent" });
     });
     onNavigate?.();
   };
@@ -302,49 +285,6 @@ const FacetDrawer = ({ facet, filter }: { facet: Facet; filter: GalleryFilter })
   );
 };
 
-const searchLabel = (filter: GalleryFilter) => {
-  if (filter.query) {
-    return `“${filter.query}”`;
-  }
-
-  return filter.image ? "Screenshot" : "Colors";
-};
-
-const SearchChip = ({ filter }: { filter: GalleryFilter }) => {
-  const { navigate } = useFilterNavigation(filter);
-
-  return (
-    <ButtonGroup className="shrink-0">
-      <Button variant="outline" size="sm" className="bg-muted max-w-48" onClick={requestSearch}>
-        <SearchIcon data-icon="inline-start" />
-        <span className="truncate">{searchLabel(filter)}</span>
-        {filter.colors.map((color) => (
-          <span
-            key={color}
-            className="size-3 shrink-0 rounded-full border"
-            style={{ backgroundColor: color }}
-          />
-        ))}
-      </Button>
-      <Button
-        variant="outline"
-        size="icon-sm"
-        className="bg-muted"
-        aria-label="Clear search"
-        onClick={() => {
-          navigate((params) => {
-            params.delete("q");
-            params.delete("color");
-            params.delete("image");
-          });
-        }}
-      >
-        <XIcon />
-      </Button>
-    </ButtonGroup>
-  );
-};
-
 export const FilterBar = ({ facets, filter }: { facets: Facet[]; filter: GalleryFilter }) => {
   const [query, setQuery] = useState("");
   const [openKey, setOpenKey] = useState<Facet["key"] | null>(null);
@@ -381,8 +321,6 @@ export const FilterBar = ({ facets, filter }: { facets: Facet[]; filter: Gallery
 
   const drawer = (facet: Facet) => <FacetDrawer key={facet.key} facet={facet} filter={filter} />;
 
-  const search = isSearching(filter) && <SearchChip filter={filter} />;
-
   const more = (
     <Button variant="outline" size="sm" className="shrink-0" onClick={requestSearch}>
       More
@@ -400,7 +338,6 @@ export const FilterBar = ({ facets, filter }: { facets: Facet[]; filter: Gallery
         }}
       >
         <NavigationMenuList render={<div />} className="gap-2">
-          {search}
           {leading.map(trigger)}
           {more}
           <div className="ml-auto flex items-center gap-3">{trailing.map(trigger)}</div>
@@ -421,8 +358,6 @@ export const FilterBar = ({ facets, filter }: { facets: Facet[]; filter: Gallery
           <SlidersHorizontalIcon data-icon="inline-start" />
           Filters
         </Button>
-        {search}
-        {leading.flatMap((facet) => (selectedFor(facet).size > 0 ? [drawer(facet)] : []))}
         <div className="ml-auto flex items-center gap-3">{trailing.map(drawer)}</div>
       </div>
     </>
