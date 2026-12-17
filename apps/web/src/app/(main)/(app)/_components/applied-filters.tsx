@@ -54,11 +54,7 @@ const ValueLabel = ({ item }: { item: GalleryFilterItem }) => {
 
   const names = values.length > 2 ? `${values.length} selected` : values.map(tagLabel).join(", ");
 
-  return (
-    <span className="max-w-48 truncate">
-      {item.operator === "notInArray" ? `Not ${names}` : names}
-    </span>
-  );
+  return <span className="max-w-48 truncate">{names}</span>;
 };
 
 const ValueSegment = ({
@@ -84,7 +80,7 @@ const ValueSegment = ({
         <ValueLabel item={item} />
       </PopoverTrigger>
       <PopoverContent align="start" className="w-64 gap-0 p-0">
-        <FacetList facet={facet} filter={filter} operator={item.operator} query="" />
+        <FacetList facet={facet} filter={filter} query="" />
       </PopoverContent>
     </Popover>
   );

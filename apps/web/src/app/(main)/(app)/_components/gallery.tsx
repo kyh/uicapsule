@@ -7,7 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { Button } from "@repo/ui/components/button";
 
 import { discoveryGroups } from "#/lib/content/content-categories.ts";
-import type { ContentFilter } from "#/lib/content/content-categories.ts";
+import type { ContentFilter, DiscoveryKey } from "#/lib/content/content-categories.ts";
 import { isSearching, parseGalleryFilter, searchOf } from "#/lib/content/gallery-filters.ts";
 import type { GalleryFilter } from "#/lib/content/gallery-filters.ts";
 import { useSearchRanking } from "#/lib/search/use-search.ts";
@@ -20,6 +20,11 @@ import type { Facet } from "./filter-bar.tsx";
 
 const gridClassname =
   "hatch isolate grid gap-px *:shadow-[0_0_0_1px_var(--rule)] md:h-auto md:grid-cols-10 md:grid-rows-2 md:*:col-span-2 md:[&>*:nth-child(10n+1)]:col-span-4 md:[&>*:nth-child(10n+1)]:row-span-2 md:[&>*:nth-child(10n+1)]:h-auto";
+
+const chipsClassname =
+  "flex min-w-0 flex-1 items-center gap-2 max-md:-my-2.5 max-md:-ml-4 max-md:overflow-x-auto max-md:py-2.5 max-md:pr-8 max-md:pl-4 max-md:[mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)] max-md:[scrollbar-width:none] md:flex-wrap";
+
+const pinnedFacets = new Set<DiscoveryKey>(["element", "style"]);
 
 const withCounts = (options: ContentFilter[], counts: Record<string, number>) =>
   options.map((option) => ({ ...option, count: counts[option.slug] ?? 0 }));
@@ -93,9 +98,21 @@ const GalleryGrid = ({
 
   return (
     <>
-      <div className="rule-b hatch flex min-h-14 flex-wrap items-center gap-2 px-4 py-2.5 sm:min-h-16">
-        <AppliedFilters filter={filter} facets={groups} />
-        <FilterBar facets={isSearching(filter) ? [] : [sortFacet]} filter={filter} />
+      <div className="rule-b hatch flex min-h-14 items-center gap-2 px-4 py-2.5 sm:min-h-16">
+        <FilterBar
+          facets={groups.filter((facet) => pinnedFacets.has(facet.key))}
+          filter={filter}
+          more
+          className="max-md:hidden"
+        />
+        <div className={chipsClassname}>
+          <AppliedFilters filter={filter} facets={groups} />
+        </div>
+        <FilterBar
+          facets={isSearching(filter) ? [] : [sortFacet]}
+          filter={filter}
+          className="ml-auto"
+        />
       </div>
       <div className={gridClassname} aria-busy={pending}>
         {visible.length === 0 ? (
