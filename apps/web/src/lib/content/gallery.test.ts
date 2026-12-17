@@ -125,34 +125,53 @@ test("an applied search round-trips through the URL", () => {
   );
 });
 
-test("operators follow tablecn: the plain one is implicit, unknown prefixes drop the value", () => {
-  const params = new URLSearchParams("element=in.controls&style=+not.in.minimal,silly");
+test("operators follow tablecn: plain values are implicit, others carry a prefix", () => {
+  const params = new URLSearchParams("style=not.in.minimal,silly&element=in.controls");
   const filter = parseGalleryFilter((key) => params.get(key));
   assert.deepEqual(
     filter.filters.map(({ id, operator, value }) => ({ id, operator, value })),
-    [{ id: "element", operator: "inArray", value: ["controls"] }],
+    [
+      { id: "element", operator: "inArray", value: ["controls"] },
+      { id: "style", operator: "notInArray", value: ["minimal", "silly"] },
+    ],
   );
-  assert.equal(galleryParams(filter).toString(), "element=controls");
+  assert.equal(galleryParams(filter).toString(), "element=controls&style=not.in.minimal%2Csilly");
+  assert.deepEqual(
+    filterGallery(cards, filter).map((c) => c.slug),
+    [],
+  );
+  assert.deepEqual(
+    filterGallery(cards, withFilter(filter, "element", [])).map((c) => c.slug),
+    ["oldest"],
+  );
 });
 
-test("search tags land in their own groups and replace the old ones", () => {
-  const before = withFilter(DEFAULT_GALLERY_FILTER, "pattern", ["buttons"]);
+test("search tags land in their own groups and keep exclusions elsewhere", () => {
+  const excluded = withFilter(DEFAULT_GALLERY_FILTER, "pattern", ["buttons"], "notInArray");
 
-  const filter = withSearch(before, {
+  const filter = withSearch(excluded, {
     colors: [],
     image: "",
     query: "dial",
     tags: ["minimal", "controls", "bogus"],
   });
 
-  assert.equal(galleryParams(filter).toString(), "q=dial&element=controls&style=minimal");
+  assert.equal(
+    galleryParams(filter).toString(),
+    "q=dial&element=controls&pattern=not.in.buttons&style=minimal",
+  );
   assert.deepEqual(includedTags(filter), ["controls", "minimal"]);
 });
 
-test("list values are trimmed", () => {
-  const params = new URLSearchParams("color=EE4545, 3478f6&style=minimal, silly");
+test("list values are trimmed, and exclusions never read as inclusions", () => {
+  const params = new URLSearchParams("color=EE4545, 3478f6&style=not.in.minimal, silly");
   const filter = parseGalleryFilter((key) => params.get(key));
 
   assert.deepEqual(filterValues(filter, "color"), ["ee4545", "3478f6"]);
-  assert.deepEqual(filterValues(filter, "style"), ["minimal", "silly"]);
+  assert.deepEqual(filterValues(filter, "style", "notInArray"), ["minimal", "silly"]);
+  assert.deepEqual(filterValues(filter, "style", "inArray"), []);
+  assert.equal(
+    galleryParams(withFilter(filter, "style", ["silly"], "inArray")).get("style"),
+    "silly",
+  );
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useOptimistic, useState, useTransition } from "react";
+import type { ReactElement } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
@@ -28,11 +29,9 @@ import { RadioGroup, RadioGroupItem } from "@repo/ui/components/radio-group";
 import { cn } from "cn";
 import { ChevronDownIcon, SearchIcon } from "lucide-react";
 
-import { requestSearch } from "#/components/search-request.ts";
-
 import type { DiscoveryKey } from "#/lib/content/content-categories.ts";
 import { filterValues, galleryParams, withFilter } from "#/lib/content/gallery-filters.ts";
-import type { GalleryFilter } from "#/lib/content/gallery-filters.ts";
+import type { FilterOperator, GalleryFilter } from "#/lib/content/gallery-filters.ts";
 
 interface FacetOption {
   name: string;
@@ -60,9 +59,13 @@ interface FacetRow {
   count?: number;
 }
 
-const selectionFor = (filter: GalleryFilter, key: Facet["key"]) => {
+const selectionFor = (
+  filter: GalleryFilter,
+  key: Facet["key"],
+  operator: FilterOperator = "inArray",
+) => {
   if (key !== "view") {
-    return new Set(filterValues(filter, key));
+    return new Set(filterValues(filter, key, operator));
   }
 
   return new Set(filter.view === "recent" ? [] : [filter.view]);
@@ -149,13 +152,15 @@ export const FacetList = ({
   filter,
   query,
   onNavigate,
+  operator = "inArray",
 }: {
   facet: Facet;
   filter: GalleryFilter;
   query: string;
   onNavigate?: () => void;
+  operator?: FilterOperator;
 }) => {
-  const selected = selectionFor(filter, facet.key);
+  const selected = selectionFor(filter, facet.key, operator);
   const navigate = useGalleryNavigation();
   const [, startTransition] = useTransition();
   const [checked, setChecked] = useOptimistic(selected);
@@ -176,7 +181,7 @@ export const FacetList = ({
         setChecked(next);
 
         if (facet.key !== "view") {
-          navigate(withFilter(filter, facet.key, [...next]));
+          navigate(withFilter(filter, facet.key, [...next], operator));
         }
       });
     };
@@ -288,13 +293,13 @@ const FacetDrawer = ({ facet, filter }: { facet: Facet; filter: GalleryFilter })
 export const FilterBar = ({
   facets,
   filter,
-  more = false,
   className,
+  replace,
 }: {
   facets: Facet[];
   filter: GalleryFilter;
-  more?: boolean;
   className?: string;
+  replace?: ReadonlyMap<string, ReactElement>;
 }) => {
   const [query, setQuery] = useState("");
   const [openKey, setOpenKey] = useState<Facet["key"] | null>(null);
@@ -344,12 +349,7 @@ export const FilterBar = ({
         }}
       >
         <NavigationMenuList render={<div />} className="gap-2">
-          {facets.map(trigger)}
-          {more && (
-            <Button variant="outline" size="sm" className="shrink-0" onClick={requestSearch}>
-              More
-            </Button>
-          )}
+          {facets.map((facet) => replace?.get(facet.key) ?? trigger(facet))}
         </NavigationMenuList>
         <NavigationMenuPortal>
           <NavigationMenuPositioner>

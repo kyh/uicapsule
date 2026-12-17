@@ -1,8 +1,8 @@
 "use client";
 
-import { ImageIcon, XIcon } from "lucide-react";
-import { Button, buttonVariants } from "@repo/ui/components/button";
-import { ButtonGroup } from "@repo/ui/components/button-group";
+import { ArrowRightIcon, ImageIcon, XIcon } from "lucide-react";
+import { buttonVariants } from "@repo/ui/components/button";
+import { cn } from "cn";
 import { Popover, PopoverContent, PopoverTrigger } from "@repo/ui/components/popover";
 
 import { requestSearch } from "#/components/search-request.ts";
@@ -12,8 +12,8 @@ import type { GalleryFilter, GalleryFilterItem } from "#/lib/content/gallery-fil
 import { FacetList, useGalleryNavigation } from "./filter-bar.tsx";
 import type { Facet } from "./filter-bar.tsx";
 
-const segment = buttonVariants({
-  className: "pointer-events-none shrink-0 font-normal",
+const chipClassname = buttonVariants({
+  className: "shrink-0 gap-0 p-0 font-normal",
   size: "sm",
   variant: "outline",
 });
@@ -57,43 +57,67 @@ const ValueLabel = ({ item }: { item: GalleryFilterItem }) => {
   return <span className="max-w-48 truncate">{names}</span>;
 };
 
-const ValueSegment = ({
+const triggerClassname =
+  "flex h-full min-w-0 items-center gap-1.5 rounded-l-full pr-1 pl-3 outline-none focus-visible:underline";
+
+const ChipLabel = ({ item, label }: { item: GalleryFilterItem; label: string }) => (
+  <>
+    <span className="text-muted-foreground">{label}</span>
+    <ArrowRightIcon className="text-muted-foreground size-3.5 shrink-0" aria-hidden="true" />
+    <ValueLabel item={item} />
+  </>
+);
+
+const ChipTrigger = ({
   item,
+  label,
   filter,
   facet,
 }: {
   item: GalleryFilterItem;
+  label: string;
   filter: GalleryFilter;
   facet?: Facet;
 }) => {
   if (!facet) {
     return (
-      <Button variant="outline" size="sm" className="shrink-0" onClick={requestSearch}>
-        <ValueLabel item={item} />
-      </Button>
+      <button type="button" className={triggerClassname} onClick={requestSearch}>
+        <ChipLabel item={item} label={label} />
+      </button>
     );
   }
 
   return (
     <Popover>
-      <PopoverTrigger render={<Button variant="outline" size="sm" className="shrink-0" />}>
-        <ValueLabel item={item} />
+      <PopoverTrigger
+        render={
+          <button
+            type="button"
+            aria-label={`Change ${label} filter`}
+            className={triggerClassname}
+          />
+        }
+      >
+        <ChipLabel item={item} label={label} />
       </PopoverTrigger>
       <PopoverContent align="start" className="w-64 gap-0 p-0">
-        <FacetList facet={facet} filter={filter} query="" />
+        <FacetList facet={facet} filter={filter} operator={item.operator} query="" />
       </PopoverContent>
     </Popover>
   );
 };
 
-const AppliedFilter = ({
+/** One applied filter as a single pill, `Field → value ×`. The operator stays in the URL for agents and is not shown. */
+export const AppliedFilter = ({
   item,
   filter,
   facet,
+  className,
 }: {
   item: GalleryFilterItem;
   filter: GalleryFilter;
   facet?: Facet;
+  className?: string;
 }) => {
   const navigate = useGalleryNavigation();
   const column = filterColumn(item.id);
@@ -103,30 +127,41 @@ const AppliedFilter = ({
   }
 
   return (
-    <ButtonGroup className="shrink-0" aria-label={`${column.label} filter`}>
-      <span className={segment}>{column.label}</span>
-      <ValueSegment item={item} filter={filter} facet={facet} />
-      <Button
-        variant="outline"
-        size="icon-sm"
+    <fieldset
+      aria-label={`${column.label} filter`}
+      className={cn(chipClassname, "m-0 min-w-0", className)}
+    >
+      <ChipTrigger item={item} label={column.label} filter={filter} facet={facet} />
+      <button
+        type="button"
         aria-label={`Remove ${column.label} filter`}
+        className="text-muted-foreground hover:bg-muted hover:text-foreground mr-1 flex size-6 shrink-0 items-center justify-center rounded-full"
         onClick={() => {
           navigate(withFilter(filter, item.id, []));
         }}
       >
-        <XIcon />
-      </Button>
-    </ButtonGroup>
+        <XIcon className="size-3.5" />
+      </button>
+    </fieldset>
   );
 };
 
-/** The applied filters as chips, `field | value | ×`, after tablecn's filter list. */
-export const AppliedFilters = ({ filter, facets }: { filter: GalleryFilter; facets: Facet[] }) =>
+/** Every applied filter as a chip. Chips in `inline` stand in for their pill on desktop, so they hide here from `md` up. */
+export const AppliedFilters = ({
+  filter,
+  facets,
+  inline,
+}: {
+  filter: GalleryFilter;
+  facets: Facet[];
+  inline: ReadonlySet<string>;
+}) =>
   filter.filters.map((item) => (
     <AppliedFilter
       key={item.filterId}
       item={item}
       filter={filter}
       facet={facets.find((facet) => facet.key === item.id)}
+      className={inline.has(item.id) ? "md:hidden" : undefined}
     />
   ));

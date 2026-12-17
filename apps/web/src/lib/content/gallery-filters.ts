@@ -4,6 +4,7 @@ import type { DiscoveryKey } from "./content-categories.ts";
 const FILTER_OPERATORS = {
   iLike: "ilike",
   inArray: "in",
+  notInArray: "not.in",
 } as const;
 
 export type FilterOperator = keyof typeof FILTER_OPERATORS;
@@ -47,6 +48,7 @@ const SCREENSHOT_ID = /^[a-z0-9]{1,16}$/u;
 
 const SELECT_OPERATORS = [
   { label: "has any of", value: "inArray" },
+  { label: "has none of", value: "notInArray" },
 ] satisfies FilterOperatorOption[];
 
 const unique = (values: string[]) => [...new Set(values)];
@@ -130,16 +132,8 @@ const splitOperator = (column: FilterColumn, param: string) => {
     : { operator: column.operators[0]?.value ?? "iLike", raw: param };
 };
 
-const NEGATED = /^not\./iu;
-
-const parseColumnFilter = (column: FilterColumn, rawParam: string) => {
-  const param = rawParam.trim();
-
-  if (column.variant === "select" && NEGATED.test(param)) {
-    return null;
-  }
-
-  const { operator, raw } = splitOperator(column, param);
+const parseColumnFilter = (column: FilterColumn, param: string) => {
+  const { operator, raw } = splitOperator(column, param.trim());
 
   return itemFor(
     column,
@@ -212,8 +206,15 @@ export const galleryParams = (filter: GalleryFilter) => {
 const filterItem = (filter: GalleryFilter, id: FilterColumnId) =>
   filter.filters.find((item) => item.id === id);
 
-export const filterValues = (filter: GalleryFilter, id: FilterColumnId) =>
-  asList(filterItem(filter, id)?.value ?? []);
+export const filterValues = (
+  filter: GalleryFilter,
+  id: FilterColumnId,
+  operator?: FilterOperator,
+) => {
+  const item = filterItem(filter, id);
+
+  return item && (!operator || item.operator === operator) ? asList(item.value) : [];
+};
 
 /** The filter with one column set to `values`, keeping its operator unless one is given. Empty values remove the column. */
 export const withFilter = (
@@ -278,7 +279,11 @@ export const withSearch = (
 
   for (const { key } of discoveryGroups) {
     const tags = search.tags.filter((tag) => groupOf.get(tag) === key);
-    next = withFilter(next, key, tags, "inArray");
+    const excluded = filterItem(next, key)?.operator === "notInArray";
+
+    if (tags.length || !excluded) {
+      next = withFilter(next, key, tags, "inArray");
+    }
   }
 
   return next;

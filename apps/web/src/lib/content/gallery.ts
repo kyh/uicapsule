@@ -22,11 +22,12 @@ const tagFilters = (filter: GalleryFilter) =>
 
 const matches = (card: GalleryCard, item: GalleryFilterItem) => {
   const values = Array.isArray(item.value) ? item.value : [item.value];
+  const hit = values.some((slug) => card.tags.includes(slug));
 
-  return values.some((slug) => card.tags.includes(slug));
+  return item.operator === "notInArray" ? !hit : hit;
 };
 
-/** Discovery filters: "has any of" within a group, and groups combine with AND. Search columns rank elsewhere. */
+/** Discovery filters: "has any of" within a group, "has none of" excludes, and groups combine with AND. Search columns rank elsewhere. */
 export const filterGallery = (cards: GalleryCard[], filter: GalleryFilter) => {
   const active = tagFilters(filter);
   const visible = cards.filter((card) => active.every((item) => matches(card, item)));

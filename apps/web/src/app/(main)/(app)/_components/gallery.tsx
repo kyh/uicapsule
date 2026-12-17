@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useMemo, useEffect, useState } from "react";
+import type { ReactElement } from "react";
 import { useIndexedTags } from "#/lib/search/use-indexed-tags.ts";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -11,7 +12,7 @@ import type { ContentFilter, DiscoveryKey } from "#/lib/content/content-categori
 import { isSearching, parseGalleryFilter, searchOf } from "#/lib/content/gallery-filters.ts";
 import type { GalleryFilter } from "#/lib/content/gallery-filters.ts";
 import { useSearchRanking } from "#/lib/search/use-search.ts";
-import { AppliedFilters } from "./applied-filters.tsx";
+import { AppliedFilter, AppliedFilters } from "./applied-filters.tsx";
 import { countFilters, DEFAULT_GALLERY_FILTER, filterGallery } from "#/lib/content/gallery.ts";
 import type { GalleryCard } from "#/lib/content/gallery.ts";
 import { ContentPreview } from "./content-preview.tsx";
@@ -95,18 +96,29 @@ const GalleryGrid = ({
   );
 
   const groups = groupFacets(cards, filter);
+  const pinned = groups.filter((facet) => pinnedFacets.has(facet.key));
+
+  const inlineChips = new Map<string, ReactElement>(
+    pinned.flatMap((facet) => {
+      const item = filter.filters.find((entry) => entry.id === facet.key);
+
+      return item
+        ? [[facet.key, <AppliedFilter key={facet.key} item={item} filter={filter} facet={facet} />]]
+        : [];
+    }),
+  );
 
   return (
     <>
       <div className="rule-b hatch flex min-h-14 items-center gap-2 px-4 py-2.5 sm:min-h-16">
         <FilterBar
-          facets={groups.filter((facet) => pinnedFacets.has(facet.key))}
+          facets={pinned}
           filter={filter}
-          more
           className="max-md:hidden"
+          replace={inlineChips}
         />
         <div className={chipsClassname}>
-          <AppliedFilters filter={filter} facets={groups} />
+          <AppliedFilters filter={filter} facets={groups} inline={pinnedFacets} />
         </div>
         <FilterBar
           facets={isSearching(filter) ? [] : [sortFacet]}
