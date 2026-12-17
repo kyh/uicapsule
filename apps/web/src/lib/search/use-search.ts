@@ -75,7 +75,7 @@ interface Ranking {
   missing: boolean;
 }
 
-/** Ranked slugs for an applied search. Keeps the last answer while the next is `pending`; undefined before the first. `missing` means the screenshot it names is no longer in this tab. */
+/** Ranked slugs for an applied search. Keeps the last answer while the next is `pending`; undefined before the first. `missing` means the search was only a screenshot that is no longer in this tab, so nothing ran. */
 export const useSearchRanking = (search: { query: string; colors: string[]; image: string }) => {
   const key = JSON.stringify([search.query, search.colors, search.image]);
   const [result, setResult] = useState<Ranking>();
@@ -86,15 +86,14 @@ export const useSearchRanking = (search: { query: string; colors: string[]; imag
       .parse(JSON.parse(key));
 
     const image = readScreenshot(id);
-    const missing = id !== "" && !image;
+    const missing = id !== "" && !image && !query && !colors.length;
     const controller = new AbortController();
     const { signal } = controller;
 
     const body = JSON.stringify({ colors, image: image || undefined, limit: 100, query });
 
     const run = async () => {
-      const slugs =
-        missing && !query && !colors.length ? [] : await fetchSlugs(body, signal).catch(() => null);
+      const slugs = missing ? [] : await fetchSlugs(body, signal).catch(() => null);
 
       if (!signal.aborted) {
         setResult({ error: slugs === null, key, missing, slugs: slugs ?? [] });
