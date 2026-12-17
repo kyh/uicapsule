@@ -86,10 +86,10 @@ const enrich = async (input: SearchInput, image: string | undefined, providers: 
 };
 
 /**
- * The advanced path: a Luna rewrite of the query or screenshot, its embedding, weighted score
+ * Agent search: a Luna rewrite of the query or screenshot, its embedding, weighted score
  * fusion, then a Luna rerank of the top 12. Every call can cost money.
  */
-export const retrieve = async (
+export const retrieveForAgent = async (
   store: ReturnType<typeof catalogSearch>,
   input: SearchInput,
   providers: Providers,
@@ -184,10 +184,10 @@ const embedQuery = async (text: string, embed: Gateway["embed"]) => {
 };
 
 /**
- * The free path: filters, keywords with synonyms and tags, the query's embedding, and a
+ * Embedding search: filters, keywords with synonyms and tags, the query's embedding, and a
  * screenshot's layout and colors, merged by reciprocal rank fusion. No language model runs.
  */
-export const retrieveFree = async (
+export const retrieveByEmbedding = async (
   store: ReturnType<typeof catalogSearch>,
   input: SearchInput,
   embed: Gateway["embed"],
@@ -211,15 +211,15 @@ export const retrieveFree = async (
   return rows.map((row) => toResult(parseRow(row)));
 };
 
-/** Searches the index on the free path, or answers `null` before its first sync. */
-export const search = async (input: SearchInput) => {
+/** Searches the index with embedding search, or answers `null` before its first sync. */
+export const embeddingSearch = async (input: SearchInput) => {
   const store = catalogSearch();
 
   if (!(await store.ready().catch(() => false))) {
     return null;
   }
 
-  return { results: await retrieveFree(store, input, gateway.embed) };
+  return { results: await retrieveByEmbedding(store, input, gateway.embed) };
 };
 
 const PAID_SEARCHES_PER_HOUR = 100;
@@ -228,11 +228,11 @@ const billable = (input: Pick<SearchInput, "image" | "query">) =>
   gateway.enabled() && (Boolean(input.query) || input.image !== undefined);
 
 /**
- * Searches the index on the advanced path, or answers `null` before its first sync. A billable
+ * Searches the index with agent search, or answers `null` before its first sync. A billable
  * search spends one of `payer`'s paid searches for the hour; once they are spent it falls back to
- * the free path and `limited` says so.
+ * embedding search and `limited` says so.
  */
-export const advancedSearch = async (input: SearchInput, payer: string) => {
+export const agentSearch = async (input: SearchInput, payer: string) => {
   const store = catalogSearch();
 
   if (!(await store.ready().catch(() => false))) {
@@ -252,7 +252,7 @@ export const advancedSearch = async (input: SearchInput, payer: string) => {
   return {
     limited: billed && !paid,
     results: paid
-      ? await retrieve(store, input, gateway)
-      : await retrieveFree(store, input, gateway.embed),
+      ? await retrieveForAgent(store, input, gateway)
+      : await retrieveByEmbedding(store, input, gateway.embed),
   };
 };

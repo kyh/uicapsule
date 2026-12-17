@@ -3,7 +3,7 @@ import { getAllContent } from "#/lib/content/content-data.ts";
 import { refuseCrossOrigin } from "#/lib/request-origin.ts";
 import { fallbackResults } from "#/lib/search/fallback.ts";
 import { searchInput } from "#/lib/search/query.ts";
-import { InvalidImageError, search } from "#/lib/search/service.ts";
+import { InvalidImageError, embeddingSearch } from "#/lib/search/service.ts";
 
 export const POST = async (request: Request) => {
   const refused = refuseCrossOrigin(request);
@@ -29,7 +29,7 @@ export const POST = async (request: Request) => {
   }
 
   try {
-    const indexed = await search(input.data);
+    const indexed = await embeddingSearch(input.data);
     const results = indexed?.results ?? fallbackResults(await getAllContent(), input.data);
 
     return Response.json(

@@ -31,7 +31,7 @@ import { getAllContent, getShadcnRegistryItem } from "#/lib/content/content-data
 import { siteConfig } from "#/lib/site-config.ts";
 
 import { searchInput } from "#/lib/search/query.ts";
-import { advancedSearch, InvalidImageError } from "#/lib/search/service.ts";
+import { agentSearch, InvalidImageError } from "#/lib/search/service.ts";
 
 const invalidSearch = (error: Error) => {
   if (error instanceof InvalidImageError) {
@@ -291,7 +291,7 @@ export const catalogTools = (viewer: AccountHolder | null, payer: string) => ({
 
       const indexed = accountOnly
         ? null
-        : await advancedSearch({ ...input, offset: 0 }, payer).catch(invalidSearch);
+        : await agentSearch({ ...input, offset: 0 }, payer).catch(invalidSearch);
 
       const found = indexed
         ? mergeSearch(indexed.results.map(galleryEntry), entries, input)
