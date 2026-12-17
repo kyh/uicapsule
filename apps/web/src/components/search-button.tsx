@@ -9,7 +9,7 @@ import { SearchFilters } from "./search-filters.tsx";
 import { SearchResultCard } from "./search-result-card.tsx";
 import { chip } from "./search-styles.ts";
 import { useReducer, useMemo, useEffect, useRef, useState } from "react";
-import type { KeyboardEvent as ReactKeyboardEvent } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -46,10 +46,12 @@ const searchDescription = "Search by text or screenshot and combine tags and col
 const SearchPanel = ({
   menu,
   close,
+  dismiss,
   filtersFirst,
 }: {
   menu: SearchMenu;
   close: () => void;
+  dismiss?: ReactNode;
   filtersFirst: boolean;
 }) => {
   const extras = useIndexedTags();
@@ -137,15 +139,7 @@ const SearchPanel = ({
         >
           <SlidersHorizontalIcon />
         </Button>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Close"
-          className="max-md:hidden"
-          onClick={close}
-        >
-          <XIcon />
-        </Button>
+        {dismiss}
       </div>
       {error && (
         <p role="alert" className="text-destructive px-4 py-2 text-xs">
@@ -295,6 +289,10 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchMenu }) =
   const [state, dispatch] = useReducer(reduceSearch, closedSearch);
   const open = state.status === "open";
 
+  const close = () => {
+    dispatch({ type: "close" });
+  };
+
   const setOpen = (value: boolean) => {
     dispatch(value ? { drawer: wantsDrawer(), type: "open" } : { type: "close" });
   };
@@ -319,16 +317,6 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchMenu }) =
     };
   }, []);
 
-  const panel = state.status === "open" && (
-    <SearchPanel
-      menu={searchEntries}
-      filtersFirst={state.filters}
-      close={() => {
-        setOpen(false);
-      }}
-    />
-  );
-
   return (
     <>
       <Button
@@ -345,30 +333,42 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchMenu }) =
         </span>
         <kbd className="text-muted-foreground ml-auto font-sans text-xs">⌘K</kbd>
       </Button>
-      {state.drawer ? (
-        <Drawer open={open} onOpenChange={setOpen}>
-          <DrawerContent className="data-[swipe-direction=down]:h-[88dvh] data-[swipe-direction=down]:max-h-[88dvh]">
-            <DrawerHeader className="sr-only">
-              <DrawerTitle>{searchTitle}</DrawerTitle>
-              <DrawerDescription>{searchDescription}</DrawerDescription>
-            </DrawerHeader>
-            <div className="mt-2 flex min-h-0 flex-1 flex-col">{panel}</div>
-          </DrawerContent>
-        </Drawer>
-      ) : (
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogContent
-            showCloseButton={false}
-            className="flex h-[min(84dvh,740px)] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl"
-          >
-            <DialogHeader className="sr-only">
-              <DialogTitle>{searchTitle}</DialogTitle>
-              <DialogDescription>{searchDescription}</DialogDescription>
-            </DialogHeader>
-            {panel}
-          </DialogContent>
-        </Dialog>
-      )}
+      <Drawer open={open && state.drawer} onOpenChange={setOpen}>
+        <DrawerContent className="data-[swipe-direction=down]:h-[88dvh] data-[swipe-direction=down]:max-h-[88dvh]">
+          <DrawerHeader className="sr-only">
+            <DrawerTitle>{searchTitle}</DrawerTitle>
+            <DrawerDescription>{searchDescription}</DrawerDescription>
+          </DrawerHeader>
+          <div className="mt-2 flex min-h-0 flex-1 flex-col">
+            {state.status === "open" && state.drawer && (
+              <SearchPanel menu={searchEntries} filtersFirst={state.filters} close={close} />
+            )}
+          </div>
+        </DrawerContent>
+      </Drawer>
+      <Dialog open={open && !state.drawer} onOpenChange={setOpen}>
+        <DialogContent
+          showCloseButton={false}
+          className="flex h-[min(84dvh,740px)] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl"
+        >
+          <DialogHeader className="sr-only">
+            <DialogTitle>{searchTitle}</DialogTitle>
+            <DialogDescription>{searchDescription}</DialogDescription>
+          </DialogHeader>
+          {state.status === "open" && !state.drawer && (
+            <SearchPanel
+              menu={searchEntries}
+              filtersFirst={state.filters}
+              close={close}
+              dismiss={
+                <Button variant="ghost" size="icon-sm" aria-label="Close" onClick={close}>
+                  <XIcon />
+                </Button>
+              }
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </>
   );
 };
