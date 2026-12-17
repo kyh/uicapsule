@@ -126,7 +126,7 @@ test("an applied search round-trips through the URL", () => {
 });
 
 test("operators follow tablecn: the plain one is implicit, unknown prefixes drop the value", () => {
-  const params = new URLSearchParams("element=in.controls&style=not.in.minimal,silly");
+  const params = new URLSearchParams("element=in.controls&style=+not.in.minimal,silly");
   const filter = parseGalleryFilter((key) => params.get(key));
   assert.deepEqual(
     filter.filters.map(({ id, operator, value }) => ({ id, operator, value })),

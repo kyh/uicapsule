@@ -132,7 +132,9 @@ const splitOperator = (column: FilterColumn, param: string) => {
 
 const NEGATED = /^not\./iu;
 
-const parseColumnFilter = (column: FilterColumn, param: string) => {
+const parseColumnFilter = (column: FilterColumn, rawParam: string) => {
+  const param = rawParam.trim();
+
   if (column.variant === "select" && NEGATED.test(param)) {
     return null;
   }
