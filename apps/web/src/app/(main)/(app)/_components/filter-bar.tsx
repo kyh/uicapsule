@@ -26,8 +26,9 @@ import {
 } from "@repo/ui/components/navigation-menu";
 import { RadioGroup, RadioGroupItem } from "@repo/ui/components/radio-group";
 import { cn } from "cn";
-import { ChevronDownIcon, SearchIcon } from "lucide-react";
+import { ChevronDownIcon, SearchIcon, SlidersHorizontalIcon } from "lucide-react";
 
+import { requestSearchFilters } from "#/components/search-request.ts";
 import { galleryParams } from "#/lib/content/content-categories.ts";
 import type { DiscoveryKey, GalleryFilter } from "#/lib/content/content-categories.ts";
 
@@ -336,6 +337,12 @@ export const FilterBar = ({ facets, filter }: { facets: Facet[]; filter: Gallery
 
   const drawer = (facet: Facet) => <FacetDrawer key={facet.key} facet={facet} filter={filter} />;
 
+  const more = (
+    <Button variant="outline" size="sm" className="shrink-0" onClick={requestSearchFilters}>
+      More
+    </Button>
+  );
+
   return (
     <>
       <NavigationMenu
@@ -348,6 +355,7 @@ export const FilterBar = ({ facets, filter }: { facets: Facet[]; filter: Gallery
       >
         <NavigationMenuList render={<div />} className="gap-2">
           {leading.map(trigger)}
+          {more}
           <div className="ml-auto flex items-center gap-3">{trailing.map(trigger)}</div>
         </NavigationMenuList>
         <NavigationMenuPortal>
@@ -362,7 +370,11 @@ export const FilterBar = ({ facets, filter }: { facets: Facet[]; filter: Gallery
         </NavigationMenuPortal>
       </NavigationMenu>
       <div className="flex w-full items-center gap-2 md:hidden">
-        {leading.map(drawer)}
+        <Button variant="outline" size="sm" className="shrink-0" onClick={requestSearchFilters}>
+          <SlidersHorizontalIcon data-icon="inline-start" />
+          Filters
+        </Button>
+        {leading.flatMap((facet) => (selectedFor(facet).size > 0 ? [drawer(facet)] : []))}
         <div className="ml-auto flex items-center gap-3">{trailing.map(drawer)}</div>
       </div>
     </>

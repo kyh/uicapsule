@@ -3,12 +3,13 @@
 import { useIndexedTags } from "#/lib/search/use-indexed-tags.ts";
 import { pageSize, useFilters, useResults } from "#/lib/search/use-search.ts";
 
+import { onSearchFiltersRequest } from "./search-request.ts";
 import { closedSearch, reduceSearch } from "./search-state.ts";
 import { SearchFilters } from "./search-filters.tsx";
 import { SearchResultCard } from "./search-result-card.tsx";
 import { chip } from "./search-styles.ts";
 import { useReducer, useMemo, useEffect, useRef, useState } from "react";
-import type { KeyboardEvent as ReactKeyboardEvent } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -17,6 +18,13 @@ import {
   SlidersHorizontalIcon,
   XIcon,
 } from "lucide-react";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+} from "@repo/ui/components/drawer";
 import {
   Dialog,
   DialogContent,
@@ -30,7 +38,22 @@ import { cn } from "cn";
 import { tagLabel } from "#/lib/content/content-categories.ts";
 import type { SearchMenu } from "#/lib/content/content-data.ts";
 
-const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) => {
+const wantsDrawer = () => window.matchMedia("(max-width: 767px)").matches;
+
+const searchTitle = "Explore components";
+const searchDescription = "Search by text or screenshot and combine tags and colors.";
+
+const SearchPanel = ({
+  menu,
+  close,
+  dismiss,
+  filtersFirst,
+}: {
+  menu: SearchMenu;
+  close: () => void;
+  dismiss?: ReactNode;
+  filtersFirst: boolean;
+}) => {
   const extras = useIndexedTags();
 
   const tagCounts = useMemo(() => {
@@ -49,7 +72,7 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
     useFilters();
 
   const result = useResults(body);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(filtersFirst);
   const grid = useRef<HTMLDivElement>(null);
   const browsing = !query && !image && !filters.tags.length && !filters.colors.length;
   const entries = result?.entries ?? (browsing && offset === 0 ? menu.trending : []);
@@ -73,8 +96,8 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
 
   return (
     <>
-      <div className="flex min-h-14 items-center gap-2 border-b px-4 pr-14">
-        <SearchIcon className="text-muted-foreground size-5 shrink-0" />
+      <div className="flex min-h-14 items-center gap-1 border-b px-4 md:pr-3">
+        <SearchIcon className="text-muted-foreground mr-1 size-4 shrink-0" />
         <input
           autoFocus
           aria-label="Search components"
@@ -92,7 +115,7 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
           className={buttonVariants({ className: "relative", size: "icon-sm", variant: "ghost" })}
           title="Search by screenshot"
         >
-          <ImagePlusIcon className="size-5" />
+          <ImagePlusIcon />
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"
@@ -116,6 +139,7 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
         >
           <SlidersHorizontalIcon />
         </Button>
+        {dismiss}
       </div>
       {error && (
         <p role="alert" className="text-destructive px-4 py-2 text-xs">
@@ -265,55 +289,82 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchMenu }) =
   const [state, dispatch] = useReducer(reduceSearch, closedSearch);
   const open = state.status === "open";
 
+  const close = () => {
+    dispatch({ type: "close" });
+  };
+
   const setOpen = (value: boolean) => {
-    dispatch({ type: value ? "open" : "close" });
+    dispatch(value ? { drawer: wantsDrawer(), type: "open" } : { type: "close" });
   };
 
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
       if (event.key === "k" && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
-        dispatch({ type: "toggle" });
+        dispatch({ drawer: wantsDrawer(), type: "toggle" });
       }
     };
 
     document.addEventListener("keydown", down);
 
+    const stopFilters = onSearchFiltersRequest(() => {
+      dispatch({ drawer: wantsDrawer(), type: "filter" });
+    });
+
     return () => {
       document.removeEventListener("keydown", down);
+      stopFilters();
     };
   }, []);
 
   return (
     <>
       <Button
-        variant="secondary"
+        variant="ghost"
         aria-expanded={open}
-        className="border-input w-full justify-start gap-2 border px-3 font-normal shadow-xs active:not-aria-[haspopup]:scale-100"
+        className="bg-muted hover:bg-muted group h-9 w-full justify-start gap-1.5 px-3 font-normal sm:w-75 active:not-aria-[haspopup]:scale-100"
         onClick={() => {
           setOpen(true);
         }}
       >
-        <SearchIcon className="text-muted-foreground" />
-        <span className="text-muted-foreground">Search</span>
-        <kbd className="bg-background text-muted-foreground ml-auto rounded border px-1 font-sans text-xs">
-          ⌘K
-        </kbd>
+        <SearchIcon className="text-muted-foreground group-hover:text-primary transition-colors" />
+        <span className="text-muted-foreground group-hover:text-primary transition-colors">
+          Search
+        </span>
+        <kbd className="text-muted-foreground ml-auto font-sans text-xs">⌘K</kbd>
       </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="flex h-[min(84dvh,740px)] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl">
+      <Drawer open={open && state.drawer} onOpenChange={setOpen}>
+        <DrawerContent className="data-[swipe-direction=down]:h-[88dvh] data-[swipe-direction=down]:max-h-[88dvh]">
+          <DrawerHeader className="sr-only">
+            <DrawerTitle>{searchTitle}</DrawerTitle>
+            <DrawerDescription>{searchDescription}</DrawerDescription>
+          </DrawerHeader>
+          <div className="mt-2 flex min-h-0 flex-1 flex-col">
+            {state.status === "open" && state.drawer && (
+              <SearchPanel menu={searchEntries} filtersFirst={state.filters} close={close} />
+            )}
+          </div>
+        </DrawerContent>
+      </Drawer>
+      <Dialog open={open && !state.drawer} onOpenChange={setOpen}>
+        <DialogContent
+          showCloseButton={false}
+          className="flex h-[min(84dvh,740px)] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl"
+        >
           <DialogHeader className="sr-only">
-            <DialogTitle>Explore components</DialogTitle>
-            <DialogDescription>
-              Search by text or screenshot and combine tags and colors.
-            </DialogDescription>
+            <DialogTitle>{searchTitle}</DialogTitle>
+            <DialogDescription>{searchDescription}</DialogDescription>
           </DialogHeader>
-          {open && (
+          {state.status === "open" && !state.drawer && (
             <SearchPanel
               menu={searchEntries}
-              close={() => {
-                setOpen(false);
-              }}
+              filtersFirst={state.filters}
+              close={close}
+              dismiss={
+                <Button variant="ghost" size="icon-sm" aria-label="Close" onClick={close}>
+                  <XIcon />
+                </Button>
+              }
             />
           )}
         </DialogContent>
