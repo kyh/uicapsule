@@ -130,7 +130,13 @@ const splitOperator = (column: FilterColumn, param: string) => {
     : { operator: column.operators[0]?.value ?? "iLike", raw: param };
 };
 
+const NEGATED = /^not\./iu;
+
 const parseColumnFilter = (column: FilterColumn, param: string) => {
+  if (column.variant === "select" && NEGATED.test(param)) {
+    return null;
+  }
+
   const { operator, raw } = splitOperator(column, param);
 
   return itemFor(
