@@ -29,9 +29,13 @@ export interface GalleryFilterItem {
 
 type GalleryView = "recent" | "recommended";
 
+/** How words and screenshots are ranked: embedding search, or agent search (a language model reads the query and reranks; metered per client). */
+export type SearchMode = "standard" | "ai";
+
 export interface GalleryFilter {
   filters: GalleryFilterItem[];
   view: GalleryView;
+  mode: SearchMode;
 }
 
 /** A filterable column: its label, variant, the operators it offers (first is the plain one, written without a prefix) and how a raw value is cleaned. */
@@ -175,13 +179,14 @@ export const parseGalleryFilter = (get: (key: string) => string | null | undefin
 
   const filter: GalleryFilter = {
     filters,
+    mode: get("mode") === "ai" ? "ai" : "standard",
     view: get("view") === "recommended" ? "recommended" : "recent",
   };
 
   return filter;
 };
 
-/** Search columns first, then the sort, then the discovery groups, each in column order. */
+/** Search columns first, then the search mode (only while there are words or a screenshot to rank), then the sort, then the discovery groups, each in column order. */
 export const galleryParams = (filter: GalleryFilter) => {
   const params = new URLSearchParams();
 
@@ -189,6 +194,10 @@ export const galleryParams = (filter: GalleryFilter) => {
     if (SEARCH_COLUMNS.has(item.id)) {
       params.set(item.id, serializeColumnFilter(item));
     }
+  }
+
+  if (filter.mode === "ai" && (params.has("q") || params.has("image"))) {
+    params.set("mode", "ai");
   }
 
   if (filter.view !== "recent") {
@@ -246,6 +255,7 @@ export const isSearching = (filter: GalleryFilter) =>
 export const searchOf = (filter: GalleryFilter) => ({
   colors: filterValues(filter, "color").map((value) => `#${value}`),
   image: filterValues(filter, "image")[0] ?? "",
+  mode: filter.mode,
   query: filterValues(filter, "q")[0] ?? "",
 });
 
@@ -261,10 +271,16 @@ const groupOf = new Map(
   ),
 );
 
-/** Applies what the search panel holds: words, colors, a screenshot id and included tags. Groups the panel left empty keep an exclusion. */
+/** Applies what the search panel holds: words, colors, a screenshot id, included tags and the search mode. Groups the panel left empty keep an exclusion. */
 export const withSearch = (
   filter: GalleryFilter,
-  search: { query: string; colors: string[]; image: string; tags: readonly string[] },
+  search: {
+    query: string;
+    colors: string[];
+    image: string;
+    tags: readonly string[];
+    mode: SearchMode;
+  },
 ) => {
   const base = withFilter(
     withFilter(
@@ -276,7 +292,7 @@ export const withSearch = (
     [search.image],
   );
 
-  let next = base;
+  let next: GalleryFilter = { ...base, mode: search.mode };
 
   for (const { key } of discoveryGroups) {
     const tags = search.tags.filter((tag) => groupOf.get(tag) === key);

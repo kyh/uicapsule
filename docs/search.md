@@ -2,8 +2,8 @@
 
 The web command menu and MCP `search_ui` share gallery retrieval in `apps/web/src/lib/search`. It has two paths:
 
-- **Free** (`search`, `retrieveByEmbedding`): explicit filters, keywords with synonyms and inferred tags, the query's embedding, a screenshot's 8 by 8 color grid and any requested colors, merged by reciprocal rank fusion. No language model runs. The only paid call is the query embedding, about $0.0000002 each, and each server instance caches the last 1,000. `/api/search` uses this path.
-- **Agent search** (`agentSearch`, `retrieveForAgent`): a GPT-6 Luna rewrite of the query or screenshot, its embedding, weighted score fusion, then a Luna rerank of the top 12. It is metered per client and falls back to embedding search once the allowance is spent. MCP `search_ui` uses this path.
+- **Free** (`search`, `retrieveByEmbedding`): explicit filters, keywords with synonyms and inferred tags, the query's embedding, a screenshot's 8 by 8 color grid and any requested colors, merged by reciprocal rank fusion. No language model runs. The only paid call is the query embedding, about $0.0000002 each, and each server instance caches the last 1,000. `/api/search` uses this path by default.
+- **Agent search** (`agentSearch`, `retrieveForAgent`): a GPT-6 Luna rewrite of the query or screenshot, its embedding, weighted score fusion, then a Luna rerank of the top 12. It is metered per client and falls back to embedding search once the allowance is spent. MCP `search_ui` uses this path, and so does `/api/search` when the body carries `mode: "ai"`: the search panel's AI search toggle, which the gallery keeps in the URL as `mode=ai`. A response that fell back because the allowance was spent carries `X-Search-Limited: 1`, and the gallery says so beside the filters.
 
 Both query the public gallery through `@repo/service/search` and the existing Drizzle client. The web API exposes a smaller result shape. MCP retains installation instructions and links.
 

@@ -8,10 +8,10 @@ import { onSearchRequest } from "./search-request.ts";
 import { closedSearch, reduceSearch } from "./search-state.ts";
 import { SearchFilters } from "./search-filters.tsx";
 import { chip } from "./search-styles.ts";
-import { useReducer, useMemo, useEffect } from "react";
+import { useReducer, useMemo, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ImagePlusIcon, SearchIcon, XIcon } from "lucide-react";
+import { ImagePlusIcon, SearchIcon, SparklesIcon, XIcon } from "lucide-react";
 import {
   Drawer,
   DrawerContent,
@@ -28,6 +28,7 @@ import {
 } from "@repo/ui/components/dialog";
 import { Badge } from "@repo/ui/components/badge";
 import { Button, buttonVariants } from "@repo/ui/components/button";
+import { Toggle } from "@repo/ui/components/toggle";
 import { tagLabel } from "#/lib/content/content-categories.ts";
 import {
   galleryParams,
@@ -43,7 +44,7 @@ const wantsDrawer = () => window.matchMedia("(max-width: 767px)").matches;
 const searchTitle = "Search components";
 
 const searchDescription =
-  "Type, add a screenshot, or pick tags and colors, then apply to the gallery.";
+  "Type, add a screenshot, or pick tags and colors, then apply to the gallery. Turn on AI search to have a model read your words or screenshot and rerank the matches.";
 
 const homeFilter = () => {
   const params = new URLSearchParams(
@@ -60,6 +61,7 @@ const startingSearch = () => {
   return {
     colors: search.colors,
     image: readScreenshot(search.image),
+    mode: search.mode,
     query: search.query,
     tags: includedTags(filter),
   };
@@ -95,7 +97,7 @@ const Selection = ({
   removeImage: () => void;
   reset: () => void;
 }) => (
-  <div className="flex max-h-28 flex-wrap items-center gap-1.5 overflow-y-auto border-b px-4 py-2">
+  <div className="flex max-h-28 shrink-0 flex-wrap items-center gap-1.5 overflow-y-auto px-4 pb-3 md:px-6">
     {image && (
       <RemovableChip label="the screenshot" onRemove={removeImage}>
         Screenshot
@@ -135,15 +137,7 @@ const Selection = ({
   </div>
 );
 
-const SearchPanel = ({
-  menu,
-  close,
-  dismiss,
-}: {
-  menu: SearchMenu;
-  close: () => void;
-  dismiss?: ReactNode;
-}) => {
+const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) => {
   const router = useRouter();
   const extras = useIndexedTags();
 
@@ -161,6 +155,7 @@ const SearchPanel = ({
 
   const starting = useMemo(() => startingSearch(), []);
   const { filters, query, update, reset, choose, image, error, reading } = useFilters(starting);
+  const [ai, setAi] = useState(starting.mode === "ai");
   const empty = !image && !filters.tags.length && !filters.colors.length;
 
   const apply = () => {
@@ -171,6 +166,7 @@ const SearchPanel = ({
     const next = withSearch(homeFilter(), {
       colors: filters.colors,
       image: storeScreenshot(image),
+      mode: ai ? "ai" : "standard",
       query: query.trim(),
       tags: filters.tags,
     });
@@ -182,8 +178,8 @@ const SearchPanel = ({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex min-h-14 items-center gap-1 border-b px-4 md:pr-3">
-        <SearchIcon className="text-muted-foreground mr-1 size-4 shrink-0" />
+      <div className="flex h-16 shrink-0 items-center gap-1.5 px-4 md:h-20 md:px-6">
+        <SearchIcon className="text-muted-foreground mr-1 size-5 shrink-0 md:hidden" />
         <input
           autoFocus
           aria-label="Search components"
@@ -199,14 +195,27 @@ const SearchPanel = ({
               apply();
             }
           }}
-          placeholder="Search by look, motion or function…"
-          className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none [&::-webkit-search-cancel-button]:hidden"
+          placeholder={ai ? "Describe what you’re looking for…" : "Search components…"}
+          className="placeholder:text-muted-foreground/70 h-full min-w-0 flex-1 bg-transparent text-base outline-none md:text-xl [&::-webkit-search-cancel-button]:hidden"
         />
+        <Toggle
+          pressed={ai}
+          onPressedChange={setAi}
+          title="AI search: a model reads your words or screenshot and reranks the matches"
+          className="text-muted-foreground hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-background inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-sm sm:px-3 font-medium transition-colors focus-visible:ring-2"
+        >
+          <SparklesIcon className="size-4" aria-hidden="true" />
+          <span className="max-sm:sr-only">AI search</span>
+        </Toggle>
         <label
-          className={buttonVariants({ className: "relative", size: "icon-sm", variant: "ghost" })}
+          className={buttonVariants({
+            className: "text-muted-foreground hover:text-foreground relative rounded-full",
+            size: "icon",
+            variant: "ghost",
+          })}
           title="Search by screenshot"
         >
-          <ImagePlusIcon />
+          <ImagePlusIcon className="size-5" />
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"
@@ -218,10 +227,9 @@ const SearchPanel = ({
             }}
           />
         </label>
-        {dismiss}
       </div>
       {error && (
-        <p role="alert" className="text-destructive px-4 py-2 text-xs">
+        <p role="alert" className="text-destructive px-4 pb-3 text-xs md:px-6">
           {error}
         </p>
       )}
@@ -235,10 +243,11 @@ const SearchPanel = ({
           }}
         />
       )}
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <SearchFilters filters={filters} tagCounts={tagCounts} />
-      </div>
-      <div className="flex justify-end border-t px-4 py-3">
+      <SearchFilters filters={filters} tagCounts={tagCounts} />
+      <div className="flex shrink-0 items-center justify-end gap-3 border-t px-4 py-3 md:px-6">
+        <span className="text-muted-foreground text-xs max-md:hidden">
+          <kbd className="font-sans">↵</kbd> to apply
+        </span>
         <Button className="max-md:w-full" disabled={reading} onClick={apply}>
           Apply
         </Button>
@@ -311,22 +320,14 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchMenu }) =
       <Dialog open={open && !state.drawer} onOpenChange={setOpen}>
         <DialogContent
           showCloseButton={false}
-          className="flex h-[min(84dvh,740px)] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl"
+          className="flex h-[min(84dvh,720px)] flex-col gap-0 overflow-hidden rounded-3xl p-0 sm:max-w-4xl"
         >
           <DialogHeader className="sr-only">
             <DialogTitle>{searchTitle}</DialogTitle>
             <DialogDescription>{searchDescription}</DialogDescription>
           </DialogHeader>
           {state.status === "open" && !state.drawer && (
-            <SearchPanel
-              menu={searchEntries}
-              close={close}
-              dismiss={
-                <Button variant="ghost" size="icon-sm" aria-label="Close" onClick={close}>
-                  <XIcon />
-                </Button>
-              }
-            />
+            <SearchPanel menu={searchEntries} close={close} />
           )}
         </DialogContent>
       </Dialog>

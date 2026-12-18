@@ -85,11 +85,13 @@ const GalleryGrid = ({
   filter,
   pending = false,
   empty = noMatches,
+  notice,
 }: {
   cards: GalleryCard[];
   filter: GalleryFilter;
   pending?: boolean;
   empty?: string;
+  notice?: string;
 }) => {
   const visible = filterGallery(
     cards,
@@ -102,22 +104,27 @@ const GalleryGrid = ({
   return (
     <>
       <div className="rule-b hatch flex min-h-14 items-center gap-2 px-4 py-2.5 sm:min-h-16">
-        <FilterBar
-          facets={pinned}
-          filter={filter}
-          className="max-md:hidden"
-          collapsed={filter.filters.length > 0}
-        />
         {filter.filters.length === 0 && (
           <Button variant="outline" size="sm" className="shrink-0" onClick={requestSearch}>
             <SlidersHorizontalIcon aria-hidden="true" />
             Filters
           </Button>
         )}
+        <FilterBar
+          facets={pinned}
+          filter={filter}
+          className="max-md:hidden"
+          collapsed={filter.filters.length > 0}
+        />
         {filter.filters.length > 0 && (
           <div className={chipsClassname}>
             <AppliedFilters filter={filter} facets={groups} />
           </div>
+        )}
+        {notice !== undefined && (
+          <output className="text-muted-foreground ml-auto shrink-0 text-xs max-sm:hidden">
+            {notice}
+          </output>
         )}
         <FilterBar
           facets={isSearching(filter) ? [] : [sortFacet]}
@@ -171,6 +178,11 @@ const RankedGrid = ({ cards, filter }: { cards: GalleryCard[]; filter: GalleryFi
       filter={filter}
       pending={ranking?.pending ?? true}
       empty={rankingMessage(ranking)}
+      notice={
+        ranking?.limited === true
+          ? "AI search limit reached for this hour, showing standard results"
+          : undefined
+      }
     />
   );
 };

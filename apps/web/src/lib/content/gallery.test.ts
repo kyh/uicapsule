@@ -117,12 +117,33 @@ test("an applied search round-trips through the URL", () => {
   assert.deepEqual(searchOf(filter), {
     colors: ["#ee4545", "#3478f6"],
     image: "k3x9",
+    mode: "standard",
     query: "rotary dial",
   });
   assert.equal(
     galleryParams(filter).toString(),
     "q=rotary+dial&color=ee4545%2C3478f6&image=k3x9&style=minimal",
   );
+});
+
+test("AI mode rides in the URL only while there is something to rank", () => {
+  const params = new URLSearchParams("q=springy+toggle&mode=ai&style=minimal");
+  const filter = parseGalleryFilter((key) => params.get(key));
+
+  assert.equal(searchOf(filter).mode, "ai");
+  assert.equal(galleryParams(filter).toString(), "q=springy+toggle&mode=ai&style=minimal");
+  assert.equal(galleryParams(withFilter(filter, "q", [])).toString(), "style=minimal");
+  assert.equal(parseGalleryFilter((key) => (key === "mode" ? "bogus" : null)).mode, "standard");
+
+  const applied = withSearch(DEFAULT_GALLERY_FILTER, {
+    colors: [],
+    image: "",
+    mode: "ai",
+    query: "dial",
+    tags: [],
+  });
+
+  assert.equal(galleryParams(applied).toString(), "q=dial&mode=ai");
 });
 
 test("operators follow tablecn: plain values are implicit, others carry a prefix", () => {
@@ -152,6 +173,7 @@ test("search tags land in their own groups and keep exclusions elsewhere", () =>
   const filter = withSearch(excluded, {
     colors: [],
     image: "",
+    mode: "standard",
     query: "dial",
     tags: ["minimal", "controls", "bogus"],
   });

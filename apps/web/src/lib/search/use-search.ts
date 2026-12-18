@@ -62,10 +62,13 @@ const fetchSlugs = async (body: string, signal: AbortSignal) => {
     throw new Error("Search failed");
   }
 
-  return z
-    .array(z.object({ slug: z.string() }))
-    .parse(await response.json())
-    .map(({ slug }) => slug);
+  return {
+    limited: response.headers.get("X-Search-Limited") === "1",
+    slugs: z
+      .array(z.object({ slug: z.string() }))
+      .parse(await response.json())
+      .map(({ slug }) => slug),
+  };
 };
 
 interface Ranking {
@@ -73,16 +76,22 @@ interface Ranking {
   slugs: string[];
   error: boolean;
   missing: boolean;
+  limited: boolean;
 }
 
-/** Ranked slugs for an applied search. Keeps the last answer while the next is `pending`; undefined before the first. `missing` means the search was only a screenshot that is no longer in this tab, so nothing ran. */
-export const useSearchRanking = (search: { query: string; colors: string[]; image: string }) => {
-  const key = JSON.stringify([search.query, search.colors, search.image]);
+/** Ranked slugs for an applied search. Keeps the last answer while the next is `pending`; undefined before the first. `missing` means the search was only a screenshot that is no longer in this tab, so nothing ran. `limited` means AI search was asked for but this hour's allowance is spent, so embedding search answered. */
+export const useSearchRanking = (search: {
+  query: string;
+  colors: string[];
+  image: string;
+  mode: "standard" | "ai";
+}) => {
+  const key = JSON.stringify([search.query, search.colors, search.image, search.mode]);
   const [result, setResult] = useState<Ranking>();
 
   useEffect(() => {
-    const [query, colors, id] = z
-      .tuple([z.string(), z.array(z.string()), z.string()])
+    const [query, colors, id, mode] = z
+      .tuple([z.string(), z.array(z.string()), z.string(), z.enum(["standard", "ai"])])
       .parse(JSON.parse(key));
 
     const image = readScreenshot(id);
@@ -90,13 +99,21 @@ export const useSearchRanking = (search: { query: string; colors: string[]; imag
     const controller = new AbortController();
     const { signal } = controller;
 
-    const body = JSON.stringify({ colors, image: image || undefined, limit: 100, query });
+    const body = JSON.stringify({ colors, image: image || undefined, limit: 100, mode, query });
 
     const run = async () => {
-      const slugs = missing ? [] : await fetchSlugs(body, signal).catch(() => null);
+      const found = missing
+        ? { limited: false, slugs: [] }
+        : await fetchSlugs(body, signal).catch(() => null);
 
       if (!signal.aborted) {
-        setResult({ error: slugs === null, key, missing, slugs: slugs ?? [] });
+        setResult({
+          error: found === null,
+          key,
+          limited: found?.limited ?? false,
+          missing,
+          slugs: found?.slugs ?? [],
+        });
       }
     };
 
