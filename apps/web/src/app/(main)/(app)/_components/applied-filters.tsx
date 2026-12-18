@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightIcon, ImageIcon, XIcon } from "lucide-react";
+import { ImageIcon, XIcon } from "lucide-react";
 import { buttonVariants } from "@repo/ui/components/button";
 import { cn } from "cn";
 import { Popover, PopoverContent, PopoverTrigger } from "@repo/ui/components/popover";
@@ -63,7 +63,7 @@ const triggerClassname =
 const ChipLabel = ({ item, label }: { item: GalleryFilterItem; label: string }) => (
   <>
     <span className="text-muted-foreground">{label}</span>
-    <ArrowRightIcon className="text-muted-foreground size-3.5 shrink-0" aria-hidden="true" />
+    <span className="bg-border mx-0.5 h-4 w-px shrink-0" aria-hidden="true" />
     <ValueLabel item={item} />
   </>
 );
@@ -107,7 +107,7 @@ const ChipTrigger = ({
   );
 };
 
-/** One applied filter as a single pill, `Field → value ×`. The operator stays in the URL for agents and is not shown. */
+/** One applied filter as a single pill, `Field | value ×`. The operator stays in the URL for agents and is not shown. */
 export const AppliedFilter = ({
   item,
   filter,
