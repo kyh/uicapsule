@@ -107,8 +107,7 @@ const ChipTrigger = ({
   );
 };
 
-/** One applied filter as a single pill, `Field | value ×`. The operator stays in the URL for agents and is not shown. */
-export const AppliedFilter = ({
+const AppliedFilter = ({
   item,
   filter,
   facet,
@@ -146,22 +145,13 @@ export const AppliedFilter = ({
   );
 };
 
-/** Every applied filter as a chip. Chips in `inline` stand in for their pill on desktop, so they hide here from `md` up. */
-export const AppliedFilters = ({
-  filter,
-  facets,
-  inline,
-}: {
-  filter: GalleryFilter;
-  facets: Facet[];
-  inline: ReadonlySet<string>;
-}) =>
+/** Every applied filter as a chip. */
+export const AppliedFilters = ({ filter, facets }: { filter: GalleryFilter; facets: Facet[] }) =>
   filter.filters.map((item) => (
     <AppliedFilter
       key={item.filterId}
       item={item}
       filter={filter}
       facet={facets.find((facet) => facet.key === item.id)}
-      className={inline.has(item.id) ? "md:hidden" : undefined}
     />
   ));

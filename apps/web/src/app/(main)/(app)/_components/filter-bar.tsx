@@ -1,7 +1,6 @@
 "use client";
 
 import { useOptimistic, useState, useTransition } from "react";
-import type { ReactElement } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
@@ -294,12 +293,12 @@ export const FilterBar = ({
   facets,
   filter,
   className,
-  replace,
+  collapsed = false,
 }: {
   facets: Facet[];
   filter: GalleryFilter;
   className?: string;
-  replace?: ReadonlyMap<string, ReactElement>;
+  collapsed?: boolean;
 }) => {
   const [query, setQuery] = useState("");
   const [openKey, setOpenKey] = useState<Facet["key"] | null>(null);
@@ -308,7 +307,7 @@ export const FilterBar = ({
   const selectedFor = (facet: Facet) =>
     facet.mode === "multi" ? new Set<string>() : selectionFor(filter, facet.key);
 
-  if (!facets.length) {
+  if (!facets.length || (collapsed && openKey === null)) {
     return null;
   }
 
@@ -349,9 +348,7 @@ export const FilterBar = ({
         }}
       >
         <NavigationMenuList render={<div />} className="gap-2">
-          {facets.map((facet) =>
-            facet.key === openKey ? trigger(facet) : (replace?.get(facet.key) ?? trigger(facet)),
-          )}
+          {facets.map(trigger)}
         </NavigationMenuList>
         <NavigationMenuPortal>
           <NavigationMenuPositioner>
