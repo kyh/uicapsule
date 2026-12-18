@@ -456,13 +456,7 @@ export const PostsApp = ({ host, pageAsks }: { host: Element; pageAsks: number }
           }}
         />
       )}
-      {state.kind === "picking" ? (
-        <Picker
-          dispatch={dispatch}
-          state={state}
-          onPick={pick}
-        />
-      ) : null}
+      {state.kind === "picking" ? <Picker dispatch={dispatch} state={state} onPick={pick} /> : null}
     </>
   );
 };
