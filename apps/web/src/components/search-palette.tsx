@@ -20,7 +20,7 @@ export const SearchPalette = ({
         className="group grid size-6 place-items-center rounded-full focus-visible:ring-2"
       >
         <span
-          className="size-4 rounded-full border border-black/10 transition-transform group-aria-pressed:ring-1 group-aria-pressed:ring-foreground group-aria-pressed:ring-offset-2 group-hover:scale-115"
+          className="size-4 rounded-full border border-black/10 transition-transform dark:border-white/25 group-aria-pressed:ring-1 group-aria-pressed:ring-foreground group-aria-pressed:ring-offset-2 group-hover:scale-115"
           style={{ backgroundColor: color }}
         />
       </Toggle>
