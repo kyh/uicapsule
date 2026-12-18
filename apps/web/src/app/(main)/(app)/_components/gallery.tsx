@@ -5,6 +5,8 @@ import { useIndexedTags } from "#/lib/search/use-indexed-tags.ts";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@repo/ui/components/button";
+import { SlidersHorizontalIcon } from "lucide-react";
+import { requestSearch } from "#/components/search-request.ts";
 
 import { discoveryGroups } from "#/lib/content/content-categories.ts";
 import type { ContentFilter, DiscoveryKey } from "#/lib/content/content-categories.ts";
@@ -106,6 +108,12 @@ const GalleryGrid = ({
           className="max-md:hidden"
           collapsed={filter.filters.length > 0}
         />
+        {filter.filters.length === 0 && (
+          <Button variant="outline" size="sm" className="shrink-0" onClick={requestSearch}>
+            <SlidersHorizontalIcon aria-hidden="true" />
+            Filters
+          </Button>
+        )}
         <div className={chipsClassname}>
           <AppliedFilters filter={filter} facets={groups} />
         </div>
