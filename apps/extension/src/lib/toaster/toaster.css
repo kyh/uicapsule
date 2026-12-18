@@ -1,0 +1,19 @@
+@import "@repo/ui/globals.css";
+
+@source not "../../../../../packages/ui/src";
+@source not "../../..";
+@source "../../../../../packages/ui/src/components/toast.tsx";
+
+:host {
+  all: initial;
+}
+
+.uic-toasts {
+  font: 400 14px/20px Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: light;
+}
+
+.uic-toasts.dark {
+  color-scheme: dark;
+}

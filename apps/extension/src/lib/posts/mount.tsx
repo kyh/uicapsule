@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { inspectorCss } from "@repo/inspector/styles";
 
+import { mountToaster } from "../toaster/mount.tsx";
 import { PostsApp } from "./app.tsx";
 import { POSTS_CSS } from "./posts-styles.ts";
 
@@ -39,6 +40,7 @@ export const mountPosts = () => {
   style.textContent = inspectorCss + POSTS_CSS;
   shadow.append(style, container);
   document.documentElement.append(host);
+  mountToaster();
   root.render(<PostsApp host={host} pageAsks={pageAsks} />);
 
   return {

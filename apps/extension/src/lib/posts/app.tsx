@@ -1,11 +1,12 @@
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 import { Check, Plus, Search, Sparkles, Tag as TagIcon } from "lucide-react";
 import { Logo } from "@repo/ui/components/logo";
+import { toast } from "@repo/ui/components/toast";
 import type { z } from "zod";
 
 import { linkResultSchema, sessionSchema, tagsResultSchema } from "../messages.ts";
 import type { LinkResult, Session, Tag, WorkerRequest } from "../messages.ts";
-import { initialPosts, optionTag, postsReducer, saveOptions } from "./posts-state.ts";
+import { initialPosts, optionTag, postsReducer, savedTitle, saveOptions } from "./posts-state.ts";
 import type { PostsState, Run, SaveOption } from "./posts-state.ts";
 import { hasPostButtons, pagePostTarget, postAt } from "./sites.ts";
 import type { PostTarget } from "./sites.ts";
@@ -13,7 +14,6 @@ import type { PostTarget } from "./sites.ts";
 const BUTTON = 32;
 const INSET = 10;
 const HIDE_AFTER_MS = 250;
-const SAVED_MS = 4000;
 
 const ask = async <T extends z.ZodType>(request: WorkerRequest, schema: T) =>
   schema.parse(await browser.runtime.sendMessage(request));
@@ -36,6 +36,18 @@ interface Known {
 }
 
 const known: Known = { session: null, tags: null };
+
+const forgetTags = () => {
+  known.tags = null;
+};
+
+const signIn = async () => {
+  const session = await ask({ type: "session" }, sessionSchema).catch(() => null);
+
+  if (session?.state === "signed-out") {
+    window.open(session.loginUrl, "_blank", "noopener");
+  }
+};
 
 const visibleBox = (media: Element[]) => {
   const boxes = media.flatMap((element) => {
@@ -226,7 +238,6 @@ const Picker = ({
   if (session?.state === "unreachable") {
     return (
       <dialog aria-label="Save to UICapsule" className="panel" open>
-        <div className="panel-label">Save to</div>
         <div className="panel-empty">{session.reason}</div>
       </dialog>
     );
@@ -234,7 +245,6 @@ const Picker = ({
 
   return (
     <dialog aria-label="Save to UICapsule" className="panel" open>
-      <div className="panel-label">Save to</div>
       <label className="panel-search">
         <Search />
         <input
@@ -294,93 +304,11 @@ const Picker = ({
   );
 };
 
-const savedTitle = (state: Extract<PostsState, { kind: "saved" }>) => {
-  const { outcome } = state.result;
-
-  if (state.tag === null) {
-    return outcome === "saved" ? "Saved" : "Already saved";
-  }
-
-  if (outcome === "saved") {
-    return `Saved to ${state.tag}`;
-  }
-
-  return outcome === "added" ? `Added to ${state.tag}` : `Already in ${state.tag}`;
-};
-
-const Status = ({
-  onClose,
-  onRetry,
-  state,
-}: {
-  onClose: () => void;
-  onRetry: () => void;
-  state: Exclude<PostsState, { kind: "closed" | "picking" }>;
-}) => {
-  const [hovered, setHovered] = useState(false);
-  const close = useEffectEvent(onClose);
-
-  useEffect(() => {
-    const timer =
-      state.kind === "saved" && !hovered
-        ? setTimeout(() => {
-            close();
-          }, SAVED_MS)
-        : undefined;
-
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [hovered, state.kind]);
-
-  const where = state.tag === null ? "" : ` to ${state.tag}`;
-
-  return (
-    <output
-      className="panel status"
-      data-tone={{ failed: "error", saved: undefined, saving: "busy" }[state.kind]}
-      onPointerEnter={() => {
-        setHovered(true);
-      }}
-      onPointerLeave={() => {
-        setHovered(false);
-      }}
-    >
-      <span className="status-icon">
-        {state.kind === "saved" ? <Check strokeWidth={2.4} /> : null}
-        {state.kind === "failed" ? "!" : null}
-      </span>
-      <span className="status-body">
-        <span className="status-title">
-          {state.kind === "saving" ? `Saving${where}…` : null}
-          {state.kind === "saved" ? savedTitle(state) : null}
-          {state.kind === "failed" ? `Couldn't save${where}` : null}
-        </span>
-        <span className="status-text">
-          {state.kind === "saving" ? "UICapsule references" : null}
-          {state.kind === "saved" ? state.result.name : null}
-          {state.kind === "failed" ? state.reason : null}
-        </span>
-      </span>
-      {state.kind === "saved" ? (
-        <a className="status-action" href={state.result.url} rel="noreferrer" target="_blank">
-          Open
-        </a>
-      ) : null}
-      {state.kind === "failed" ? (
-        <button className="status-action" type="button" onClick={onRetry}>
-          {state.signedOut ? "Sign in" : "Try again"}
-        </button>
-      ) : null}
-    </output>
-  );
-};
-
 /**
  * Saving a post in one click, the way marked.dev's extension does: a button over the media of the
  * post the pointer is on (X, Pinterest), or the toolbar icon on a Dribbble shot (each one counted in `pageAsks`), opens
  * "Save to" top right; a tag there (or "Auto tags") saves the post's link and what the page shows
- * of it, then the same corner says where it went, with Open.
+ * of it, then the site's own toast says where it went, with Open.
  */
 export const PostsApp = ({ host, pageAsks }: { host: Element; pageAsks: number }) => {
   const [state, dispatch] = useReducer(postsReducer, initialPosts);
@@ -418,14 +346,9 @@ export const PostsApp = ({ host, pageAsks }: { host: Element; pageAsks: number }
     void load(run);
   };
 
-  const pick = async (tag: string | null) => {
-    if (state.kind !== "picking" && state.kind !== "failed") {
-      return;
-    }
-
-    const { run, target } = state;
-
-    dispatch({ tag, type: "pick" });
+  const save = async (target: PostTarget, tag: string | null) => {
+    const where = tag === null ? "" : ` to ${tag}`;
+    const id = toast.loading(`Saving${where}…`);
 
     const result = await saveLink({
       post: target.read() ?? undefined,
@@ -435,11 +358,39 @@ export const PostsApp = ({ host, pageAsks }: { host: Element; pageAsks: number }
     });
 
     if (result.ok) {
-      known.tags = null;
+      forgetTags();
       setSaved((current) => new Set([...current, target.url]));
+      toast.success(savedTitle(tag, result.outcome), {
+        action: {
+          label: "Open",
+          onClick: () => {
+            window.open(result.url, "_blank", "noopener");
+          },
+        },
+        description: result.name,
+        id,
+      });
+
+      return;
     }
 
-    dispatch({ result, run, type: "result" });
+    toast.error(`Couldn't save${where}`, {
+      action: {
+        label: result.signedOut ? "Sign in" : "Try again",
+        onClick: () => {
+          void (result.signedOut ? signIn() : save(target, tag));
+        },
+      },
+      description: result.reason,
+      id,
+    });
+  };
+
+  const pick = (tag: string | null) => {
+    if (state.kind === "picking") {
+      dispatch({ type: "close" });
+      void save(state.target, tag);
+    }
   };
 
   const openPage = useEffectEvent(() => {
@@ -494,24 +445,6 @@ export const PostsApp = ({ host, pageAsks }: { host: Element; pageAsks: number }
     };
   }, [host, picking]);
 
-  const retry = async () => {
-    if (state.kind !== "failed") {
-      return;
-    }
-
-    if (state.signedOut) {
-      const session = await ask({ type: "session" }, sessionSchema).catch(() => null);
-
-      if (session?.state === "signed-out") {
-        window.open(session.loginUrl, "_blank", "noopener");
-      }
-
-      return;
-    }
-
-    await pick(state.tag);
-  };
-
   return (
     <>
       {hovered === null || state.kind === "picking" ? null : (
@@ -527,21 +460,7 @@ export const PostsApp = ({ host, pageAsks }: { host: Element; pageAsks: number }
         <Picker
           dispatch={dispatch}
           state={state}
-          onPick={(tag) => {
-            void pick(tag);
-          }}
-        />
-      ) : null}
-      {state.kind === "saving" || state.kind === "saved" || state.kind === "failed" ? (
-        <Status
-          key={state.kind}
-          state={state}
-          onClose={() => {
-            dispatch({ type: "close" });
-          }}
-          onRetry={() => {
-            void retry();
-          }}
+          onPick={pick}
         />
       ) : null}
     </>

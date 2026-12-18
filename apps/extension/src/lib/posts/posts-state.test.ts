@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { initialPosts, postsReducer, saveOptions } from "./posts-state.ts";
-import type { PostsState } from "./posts-state.ts";
+import { initialPosts, postsReducer, savedTitle, saveOptions } from "./posts-state.ts";
 
 const tags = [
   { count: 3, name: "software", preview: null },
@@ -58,46 +57,19 @@ describe("postsReducer", () => {
     assert.equal(typed.kind === "picking" ? typed.active : -1, 0);
   });
 
-  test("a pick saves, and its result settles it", () => {
-    const { run, state } = opened();
-    const saving = postsReducer(state, { tag: "motion", type: "pick" });
-
-    assert.equal(saving.kind, "saving");
-
-    const saved = postsReducer(saving, {
-      result: { name: "Dock", ok: true, outcome: "saved", url: "https://u.test/ui/ref_1" },
-      run,
-      type: "result",
-    });
-
-    assert.equal(saved.kind, "saved");
-  });
-
-  test("a result from an earlier opening is dropped", () => {
+  test("closes once a row is picked", () => {
     const { state } = opened();
-    const saving = postsReducer(state, { tag: null, type: "pick" });
 
-    const stale: PostsState = postsReducer(saving, {
-      result: { ok: false, reason: "no", signedOut: false },
-      run: Symbol("earlier"),
-      type: "result",
-    });
-
-    assert.equal(stale.kind, "saving");
+    assert.equal(postsReducer(state, { type: "close" }).kind, "closed");
   });
+});
 
-  test("a failed save can be tried again", () => {
-    const { run, state } = opened();
-    const saving = postsReducer(state, { tag: null, type: "pick" });
-
-    const failed = postsReducer(saving, {
-      result: { ok: false, reason: "offline", signedOut: false },
-      run,
-      type: "result",
-    });
-
-    const again = postsReducer(failed, { tag: null, type: "pick" });
-
-    assert.equal(again.kind, "saving");
+describe("savedTitle", () => {
+  test("says where a post went, or that it was there already", () => {
+    assert.equal(savedTitle("motion", "saved"), "Saved to motion");
+    assert.equal(savedTitle("motion", "added"), "Added to motion");
+    assert.equal(savedTitle("motion", "kept"), "Already in motion");
+    assert.equal(savedTitle(null, "saved"), "Saved");
+    assert.equal(savedTitle(null, "kept"), "Already saved");
   });
 });

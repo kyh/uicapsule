@@ -185,11 +185,17 @@ const ToastList = () => {
 
 /**
  * Toasts at the bottom of the screen: a pill for a title, a card once there is a description. They
- * stack behind the newest, spread on hover or focus, and go on a swipe or Escape.
+ * stack behind the newest, spread on hover or focus, and go on a swipe or Escape. `container` is
+ * where they render, `<body>` unless given, such as an element in the browser extension's shadow root.
  */
-const Toaster = ({ ...props }: ComponentProps<typeof ToastPrimitive.Provider>) => (
+const Toaster = ({
+  container,
+  ...props
+}: ComponentProps<typeof ToastPrimitive.Provider> & {
+  container?: ComponentProps<typeof ToastPrimitive.Portal>["container"];
+}) => (
   <ToastPrimitive.Provider toastManager={manager} limit={MAX_VISIBLE} {...props}>
-    <ToastPrimitive.Portal>
+    <ToastPrimitive.Portal container={container}>
       <ToastPrimitive.Viewport
         data-slot="toaster"
         className="pointer-events-none fixed inset-x-4 bottom-4 z-100 outline-none"

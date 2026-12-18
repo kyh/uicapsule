@@ -44,8 +44,10 @@ reference's image, most recently used first) and "New tag" for what was typed; â
 or a click away closes. A pick sends `reference.saveLink` with the post's link, the post read off
 the page then (`x-post.ts`, `pinterest-post.ts`, `dribbble-post.ts`) and the tag; the server keeps one
 reference per page (`linkKey`), so saving a kept post into another tag adds the tag ("Added to"),
-and one already there says "Already in". The same corner then says where it went, with Open
-(`/ui/ref_<id>`). On a Dribbble shot the toolbar icon opens "Save to" for the shot instead of the
+and one already there says "Already in". The site's own toast (`@repo/ui/components/toast`) then
+says where it went, with Open (`/ui/ref_<id>`), or Try again. It renders in a shadow root of its own
+(`lib/toaster/`) with Tailwind compiled from `toast.tsx` alone, so its reset never reaches the overlay
+or "Save to"; a shadow root ignores `:root` and `@property`, which `mountToaster` rewrites. On a Dribbble shot the toolbar icon opens "Save to" for the shot instead of the
 bar (`activeTab`: the background injects `content-scripts/posts.js` and sends `posts:pick`); the
 bar is still on the shortcuts and right-click menu there. "Save to" is a reducer (`posts-state.ts`,
 with tests). Saving a post needs an account: signed out, "Save to" links to sign-in. The capture

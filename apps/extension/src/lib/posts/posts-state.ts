@@ -12,32 +12,21 @@ export type SaveOption =
   | { readonly kind: "tag"; readonly tag: Tag }
   | { readonly kind: "create"; readonly name: string };
 
-interface Opened {
-  readonly run: Run;
-  readonly target: PostTarget;
-}
-
-interface Picked extends Opened {
-  /** The tag it was saved under, or null for tags the service picks. */
-  readonly tag: string | null;
-}
-
 /**
- * "Save to" as a state machine: closed; open to pick where the post goes; saving it there; then
- * saved, or failed with why. The panel sits in one place, top right, through all of them.
+ * "Save to" as a state machine: closed, or open to pick where the post goes. Picking closes it;
+ * the save then shows in a toast of its own.
  */
 export type PostsState =
   | { readonly kind: "closed" }
-  | (Opened & {
+  | {
       readonly active: number;
       readonly kind: "picking";
       readonly query: string;
+      readonly run: Run;
       readonly session: Session | null;
       readonly tags: Tag[] | null;
-    })
-  | (Picked & { readonly kind: "saving" })
-  | (Picked & { readonly kind: "saved"; readonly result: Extract<LinkResult, { ok: true }> })
-  | (Picked & { readonly kind: "failed"; readonly reason: string; readonly signedOut: boolean });
+      readonly target: PostTarget;
+    };
 
 export type PostsEvent =
   | { readonly type: "open"; readonly run: Run; readonly target: PostTarget }
@@ -46,8 +35,6 @@ export type PostsEvent =
   | { readonly type: "query"; readonly query: string }
   | { readonly type: "move"; readonly by: number }
   | { readonly type: "point"; readonly index: number }
-  | { readonly type: "pick"; readonly tag: string | null }
-  | { readonly type: "result"; readonly result: LinkResult; readonly run: Run }
   | { readonly type: "close" };
 
 export const initialPosts = { kind: "closed" } satisfies PostsState;
@@ -124,23 +111,26 @@ const pickingChanges = (state: Picking, event: PickingEvent) => {
   }
 };
 
-const settled = (state: Extract<PostsState, { kind: "saving" }>, result: LinkResult) =>
-  result.ok
-    ? ({ ...state, kind: "saved", result } satisfies PostsState)
-    : ({
-        ...state,
-        kind: "failed",
-        reason: result.reason,
-        signedOut: result.signedOut,
-      } satisfies PostsState);
+type Saved = Extract<LinkResult, { ok: true }>["outcome"];
+
+/** The toast's title once a save comes back: where it went, or that it was there already. */
+export const savedTitle = (tag: string | null, outcome: Saved) => {
+  if (tag === null) {
+    return outcome === "saved" ? "Saved" : "Already saved";
+  }
+
+  if (outcome === "saved") {
+    return `Saved to ${tag}`;
+  }
+
+  return outcome === "added" ? `Added to ${tag}` : `Already in ${tag}`;
+};
 
 /**
  * - `open`: the button or the toolbar icon opens "Save to" for a post, dropping any earlier one.
  * - `session`, `tags`, `query`, `move`, `point`: "Save to" learning who saves and their tags, and
  *   the rows typed for and moved through.
- * - `pick`: a row picked (or a failed save tried again) saves the post there.
- * - `result`: the save came back, for the opening still showing.
- * - `close`: Escape, a click away or the saved card leaving.
+ * - `close`: a row picked, Escape or a click away.
  */
 export const postsReducer = (state: PostsState, event: PostsEvent) => {
   if (isPickingEvent(event)) {
@@ -158,23 +148,6 @@ export const postsReducer = (state: PostsState, event: PostsEvent) => {
         tags: null,
         target: event.target,
       } satisfies PostsState;
-    }
-
-    case "pick": {
-      return state.kind === "picking" || state.kind === "failed"
-        ? ({
-            kind: "saving",
-            run: state.run,
-            tag: event.tag,
-            target: state.target,
-          } satisfies PostsState)
-        : state;
-    }
-
-    case "result": {
-      return state.kind === "saving" && state.run === event.run
-        ? settled(state, event.result)
-        : state;
     }
 
     case "close": {
