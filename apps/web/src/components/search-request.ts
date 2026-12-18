@@ -1,17 +1,17 @@
 const requests = new EventTarget();
 
-const FILTER = "filter";
+const OPEN = "open";
 
-/** Opens the header's search dialog on its filters, from anywhere on the page. */
-export const requestSearchFilters = () => {
-  requests.dispatchEvent(new Event(FILTER));
+/** Opens the header's search panel from anywhere on the page. */
+export const requestSearch = () => {
+  requests.dispatchEvent(new Event(OPEN));
 };
 
-/** Calls `listener` whenever something asks for the search filters; returns the unsubscribe. */
-export const onSearchFiltersRequest = (listener: () => void) => {
-  requests.addEventListener(FILTER, listener);
+/** Calls `listener` whenever something asks for the search panel; returns the unsubscribe. */
+export const onSearchRequest = (listener: () => void) => {
+  requests.addEventListener(OPEN, listener);
 
   return () => {
-    requests.removeEventListener(FILTER, listener);
+    requests.removeEventListener(OPEN, listener);
   };
 };

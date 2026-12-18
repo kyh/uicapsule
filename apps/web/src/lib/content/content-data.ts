@@ -1,4 +1,3 @@
-import type { GalleryCard } from "./gallery.ts";
 import { discoveryTags } from "./discovery-tags.ts";
 import { cacheLife } from "next/cache";
 
@@ -49,13 +48,7 @@ export const getGalleryCards = async () => {
   }));
 };
 
-export type SearchEntry = Pick<GalleryCard, "name" | "slug" | "tags"> & {
-  preview?: string;
-  colors?: string[];
-};
-
 export interface SearchMenu {
-  trending: SearchEntry[];
   tagCounts: Record<string, number>;
 }
 
@@ -71,10 +64,7 @@ export const getSearchEntries = async () => {
     }
   }
 
-  return {
-    tagCounts,
-    trending: all.slice(0, 8).map(({ name, slug, tags }) => ({ name, slug, tags })),
-  };
+  return { tagCounts };
 };
 
 export const getSourceFiles = async (slug: string) => {
