@@ -82,6 +82,18 @@ export interface ReferenceSummary extends Omit<Reference, "post" | "source"> {
   source: { url: string } | null;
 }
 
+/**
+ * One of the tags an account files its references under, as the extension's "Save to" lists them:
+ * how many references carry it, the newest one's first image as its picture, and when it was last
+ * used, so the list can open on the most recent.
+ */
+export interface ReferenceTag {
+  count: number;
+  name: string;
+  preview: string | null;
+  usedAt: Date;
+}
+
 /** What a page says about itself, read before saving a link: to prefill the form. */
 export interface LinkPreview {
   author: { name: string; url: string } | null;
@@ -134,11 +146,14 @@ export const referenceContract = {
     .output(type<{ id: string; uploads: ReferenceFile[] }>()),
   /**
    * Keeps a link in the signed-in account, once per page: the reference already saved for it
-   * (`existing`), or a new one. Never files a request, so a lapsed session fails instead.
+   * (`existing`, with any of `tags` it lacked added, named in `added`), or a new one. Never files a
+   * request, so a lapsed session fails instead.
    */
   saveLink: protectedBase
     .input(saveLinkSchema)
-    .output(type<{ existing: boolean; reference: Reference }>()),
+    .output(type<{ added: string[]; existing: boolean; reference: Reference }>()),
+  /** The tags the signed-in user's references are under, most recently used first. */
+  tags: protectedBase.output(type<ReferenceTag[]>()),
   /** Deletes one of the account's references and its files. */
   remove: protectedBase.input(referenceRefSchema).output(type<{ id: string }>()),
 };

@@ -208,7 +208,10 @@ export const privacyPage: ProsePage = {
 
     h2("Browser extension"),
     p(
-      "The optional UICapsule extension does nothing on a page until you start a capture, and then only in that tab. Only when you press Save does it send what you captured: the screenshot, or the image or video you picked, the page address, the name, notes, tags and maker you give it, and for an element you snapped, its CSS selector, its HTML with scripts removed and its styles. You can turn off HTML, styles and video in its Settings. Signed in, the capture goes to your private references; signed out, it's filed as a public request on GitHub.",
+      "The optional UICapsule extension's capture bar does nothing on a page until you start a capture, and then only in that tab. Only when you press Save does it send what you captured: the screenshot, or the image or video you picked, the page address, the name, notes, tags and maker you give it, and for an element you snapped, its CSS selector, its HTML with scripts removed and its styles. You can turn off HTML, styles and video in its Settings. Signed in, the capture goes to your private references; signed out, it's filed as a public request on GitHub.",
+    ),
+    p(
+      "On X and Pinterest it also shows a save button over the media of the post your pointer is on, and on a Dribbble shot its toolbar icon saves the shot. That reads nothing from the page and sends nothing until you pick where to save the post, and then sends only that post: its link, text, author, time and media links, and the tag you picked. Saving a post needs you signed in.",
     ),
     p(
       "The extension doesn't read your browsing history or other tabs, and has no analytics. To save to your account it sends your uicapsule.com sign-in cookie to uicapsule.com only, and never reads or stores it. Its use of what it receives follows the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq), including the Limited Use requirements.",
@@ -777,7 +780,7 @@ export const extensionGuide: InstallGuide = {
       title: "Which browsers does it work in?",
     },
     {
-      text: "Only the tab you start a capture in, and only after you start it from the toolbar, a shortcut or the right-click menu. The [Privacy Policy](/privacy) lists exactly what it sends.",
+      text: "Only the tab you start a capture in, and only after you start it from the toolbar, a shortcut or the right-click menu. On X and Pinterest it also puts a save button on posts, which sends the one post you save, and nothing before. The [Privacy Policy](/privacy) lists exactly what it sends.",
       title: "What pages can it see?",
     },
   ],
@@ -833,7 +836,7 @@ export const extensionGuide: InstallGuide = {
     ...trustLinks.slice(1),
   ],
   overview: [
-    "The UICapsule extension saves what you see on the web as a reference: a component you want built. Open the bar on any page, snap to an element or drag a box, mark it up and press Save.",
+    "The UICapsule extension saves what you see on the web as a reference: a component you want built. Open the bar on any page, snap to an element or drag a box, mark it up and press Save. On X and Pinterest, save a post in one click from the button on its media, into one of your tags; on a Dribbble shot, from the toolbar icon.",
     "A reference keeps the screenshot or a short recording, your note, the page address and, for a picked element, its HTML and styles: computed values, the rules that change them on hover, focus and press, keyframes and fonts. That is what an agent builds from.",
     "Signed in, it lands in your own references, for the UICapsule agent or yours to build. Signed out, it's filed as a public request on our GitHub.",
   ],

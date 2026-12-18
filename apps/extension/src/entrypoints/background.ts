@@ -2,6 +2,7 @@ import { ORPCError } from "@orpc/client";
 import {
   referenceExtension,
   referenceFieldsSchema,
+  referenceSlug,
 } from "@repo/contract/reference/reference-schema";
 import { saveReference } from "@repo/contract/reference/save-reference";
 
@@ -13,13 +14,19 @@ import { workerRequestSchema } from "#/lib/messages.ts";
 import type {
   Encoded,
   FileResult,
+  LinkResult,
   OverlayMessage,
   OverlayStart,
+  PostsMessage,
   SaveResult,
   Session,
+  TagsResult,
   WorkerRequest,
 } from "#/lib/messages.ts";
+import { isDribbbleShot } from "#/lib/posts/sites.ts";
 import { serviceUrlItem } from "#/lib/storage.ts";
+
+const POSTS_SCRIPT = "/content-scripts/posts.js";
 
 const FALLBACK = "Something went wrong. Try again.";
 
@@ -120,6 +127,51 @@ const session = async () => {
   }
 };
 
+const tags = async () => {
+  const serviceUrl = await serviceUrlItem.getValue();
+  const list = await clientFor(serviceUrl).reference.tags();
+
+  return {
+    ok: true,
+    tags: list.map(({ count, name, preview }) => ({ count, name, preview })),
+  } satisfies TagsResult;
+};
+
+const saveLink = async (request: Extract<WorkerRequest, { type: "saveLink" }>) => {
+  const serviceUrl = await serviceUrlItem.getValue();
+
+  try {
+    const { added, existing, reference } = await clientFor(serviceUrl).reference.saveLink({
+      post: request.post,
+      tags: request.tag === null ? [] : [request.tag],
+      url: request.url,
+    });
+
+    let outcome: Extract<LinkResult, { ok: true }>["outcome"] = "saved";
+
+    if (existing) {
+      outcome = added.length > 0 ? "added" : "kept";
+    }
+
+    return {
+      name: reference.name,
+      ok: true,
+      outcome,
+      url: new URL(`/ui/${referenceSlug(reference.id)}`, serviceUrl).href,
+    } satisfies LinkResult;
+  } catch (error) {
+    if (isSignedOut(error instanceof Error ? error : null)) {
+      return {
+        ok: false,
+        reason: "You're signed out. Sign in, then save again.",
+        signedOut: true,
+      } satisfies LinkResult;
+    }
+
+    throw error;
+  }
+};
+
 const namedFile = (file: Encoded, index: number) => {
   const decoded = decodeFile(file);
   const extension = referenceExtension(decoded.type);
@@ -186,6 +238,14 @@ const handle = async (request: WorkerRequest, windowId: number | undefined) => {
       return await session();
     }
 
+    case "tags": {
+      return await tags();
+    }
+
+    case "saveLink": {
+      return await saveLink(request);
+    }
+
     default: {
       return { ok: false, reason: FALLBACK };
     }
@@ -248,6 +308,15 @@ const sendToOverlay = async (tabId: number, message: OverlayMessage) => {
   }
 };
 
+const sendToPosts = async (tabId: number) => {
+  try {
+    await browser.scripting.executeScript({ files: [POSTS_SCRIPT], target: { tabId } });
+    await browser.tabs.sendMessage(tabId, { type: "posts:pick" } satisfies PostsMessage);
+  } catch {
+    await sendToOverlay(tabId, { type: "overlay:toggle" });
+  }
+};
+
 export default defineBackground(() => {
   browser.runtime.onInstalled.addListener(() => {
     void createMenus();
@@ -262,7 +331,13 @@ export default defineBackground(() => {
   });
 
   browser.action.onClicked.addListener((tab) => {
-    if (tab.id !== undefined) {
+    if (tab.id === undefined) {
+      return;
+    }
+
+    if (tab.url !== undefined && isDribbbleShot(tab.url)) {
+      void sendToPosts(tab.id);
+    } else {
       void sendToOverlay(tab.id, { type: "overlay:toggle" });
     }
   });

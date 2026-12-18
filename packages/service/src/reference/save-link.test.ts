@@ -9,12 +9,20 @@ import { reference } from "@repo/db/drizzle-schema-reference";
 import { createReferenceSchema, newReferenceId } from "@repo/contract/reference/reference-schema";
 import { eq } from "drizzle-orm";
 
-import { createReference, getReference, listReferences, saveLink } from "./reference-service.ts";
+import {
+  createReference,
+  getReference,
+  listReferenceTags,
+  listReferences,
+  saveLink,
+} from "./reference-service.ts";
 import { insertReference } from "./reference-store.ts";
 
 const owner = { id: "user-share" };
 
 const noEnrich = { enrich: () => null };
+
+const minuteOf = (minutes: number) => new Date(Date.UTC(2026, 0, 1, 0, minutes));
 
 const pick = (selector: string) =>
   createReferenceSchema.parse({
@@ -133,6 +141,104 @@ describe("saveLink", () => {
     const kept = await listReferences(owner);
 
     assert.equal(kept.length, 1);
+  });
+
+  test("a save into a collection keeps the post it was read with and files it under its tag", async () => {
+    await withOwner();
+
+    const saved = await saveLink(
+      owner,
+      {
+        description: "",
+        post: {
+          author: { name: "Kevin", url: "https://x.com/kevin" },
+          media: [],
+          meta: {},
+          publishedAt: null,
+          site: "x",
+          text: "tiny hover",
+          title: "tiny hover",
+          url: "https://x.com/kevin/status/1",
+        },
+        tags: ["Software"],
+        url: "https://x.com/kevin/status/1",
+      },
+      noEnrich,
+    );
+
+    assert.equal(saved.existing, false);
+    assert.deepEqual(saved.added, ["software"]);
+    assert.deepEqual(saved.reference.tags, ["software"]);
+    assert.equal(saved.reference.description, "tiny hover");
+    assert.equal(saved.reference.author?.name, "Kevin");
+    assert.equal(saved.reference.post?.site, "x");
+  });
+
+  test("saving a kept page into another collection adds that tag, once", async () => {
+    await withOwner();
+
+    await saveLink(
+      owner,
+      { description: "", tags: ["motion"], url: "https://example.invalid/dock" },
+      noEnrich,
+    );
+
+    const moved = await saveLink(
+      owner,
+      { description: "", tags: ["saas"], url: "https://example.invalid/dock" },
+      noEnrich,
+    );
+
+    assert.equal(moved.existing, true);
+    assert.deepEqual(moved.added, ["saas"]);
+    assert.deepEqual(moved.reference.tags, ["saas", "motion"]);
+
+    const again = await saveLink(
+      owner,
+      { description: "", tags: ["saas"], url: "https://example.invalid/dock" },
+      noEnrich,
+    );
+
+    assert.deepEqual(again.added, []);
+    assert.deepEqual(again.reference.tags, ["saas", "motion"]);
+  });
+
+  test("lists the account's tags with counts, most recently used first", async () => {
+    await withOwner();
+
+    const rows: { minute: number; tags: string[] }[] = [
+      { minute: 1, tags: ["motion"] },
+      { minute: 2, tags: ["saas", "motion"] },
+      { minute: 3, tags: ["software"] },
+    ];
+
+    await Promise.all(
+      rows.map(
+        async ({ minute, tags }) =>
+          await insertReference({
+            createdAt: minuteOf(minute),
+            description: "",
+            files: [],
+            id: newReferenceId(),
+            links: [`https://example.invalid/${String(minute)}`],
+            name: "R",
+            status: "ready",
+            tags,
+            userId: owner.id,
+          }),
+      ),
+    );
+
+    const tags = await listReferenceTags(owner);
+
+    assert.deepEqual(
+      tags.map((tag) => [tag.name, tag.count]),
+      [
+        ["software", 1],
+        ["saas", 1],
+        ["motion", 2],
+      ],
+    );
   });
 
   test("two picked elements of one page stay two references", async () => {

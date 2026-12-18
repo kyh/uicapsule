@@ -1,3 +1,4 @@
+import { capturedPostSchema } from "@repo/contract/reference/captured-post";
 import { referenceSourceSchema } from "@repo/contract/reference/reference-schema";
 import { z } from "zod";
 
@@ -39,6 +40,13 @@ export const workerRequestSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("tile") }),
   z.object({ draft: draftSchema, files: z.array(encodedSchema), type: z.literal("save") }),
   z.object({ type: z.literal("session") }),
+  z.object({ type: z.literal("tags") }),
+  z.object({
+    post: capturedPostSchema.optional(),
+    tag: z.string().nullable(),
+    type: z.literal("saveLink"),
+    url: z.string(),
+  }),
 ]);
 
 export type WorkerRequest = z.infer<typeof workerRequestSchema>;
@@ -70,6 +78,41 @@ export const saveResultSchema = z.discriminatedUnion("ok", [
 ]);
 
 export type SaveResult = z.infer<typeof saveResultSchema>;
+
+const tagSchema = z.object({ count: z.number(), name: z.string(), preview: z.string().nullable() });
+
+export type Tag = z.infer<typeof tagSchema>;
+
+export const tagsResultSchema = z.discriminatedUnion("ok", [
+  z.object({ ok: z.literal(true), tags: z.array(tagSchema) }),
+  z.object({ ok: z.literal(false), reason: z.string() }),
+]);
+
+export type TagsResult = z.infer<typeof tagsResultSchema>;
+
+/**
+ * How a one-click save went: kept new (`saved`), already kept and now under the picked tag too
+ * (`added`), or already kept there (`kept`); `url` opens it on the site.
+ */
+export const linkResultSchema = z.discriminatedUnion("ok", [
+  z.object({
+    name: z.string(),
+    ok: z.literal(true),
+    outcome: z.enum(["added", "kept", "saved"]),
+    url: z.string(),
+  }),
+  z.object({ ok: z.literal(false), reason: z.string(), signedOut: z.boolean().default(false) }),
+]);
+
+export type LinkResult = z.infer<typeof linkResultSchema>;
+
+/**
+ * What the background asks of the posts script: open "Save to" for the post the page shows (the
+ * toolbar icon on a Dribbble shot).
+ */
+export const postsMessageSchema = z.object({ type: z.literal("posts:pick") });
+
+export type PostsMessage = z.infer<typeof postsMessageSchema>;
 
 /**
  * What the background asks of the overlay it injected: open the inspect bar to pick a region, the

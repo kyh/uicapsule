@@ -4,6 +4,7 @@ import {
   createReference,
   getReference,
   listReferenceSummaries,
+  listReferenceTags,
   prepareReference,
   previewReferenceLink,
   removeReference,
@@ -45,6 +46,8 @@ export const referenceRouter = {
   saveLink: authed.saveLink.handler(
     async ({ context, input }) => await saveLink(context.session.user, input),
   ),
+
+  tags: authed.tags.handler(async ({ context }) => await listReferenceTags(context.session.user)),
 
   update: authed.update.handler(
     async ({ context, input }) => await updateReference(context.session.user, input),
