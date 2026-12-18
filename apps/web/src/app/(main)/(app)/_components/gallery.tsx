@@ -114,9 +114,11 @@ const GalleryGrid = ({
             Filters
           </Button>
         )}
-        <div className={chipsClassname}>
-          <AppliedFilters filter={filter} facets={groups} />
-        </div>
+        {filter.filters.length > 0 && (
+          <div className={chipsClassname}>
+            <AppliedFilters filter={filter} facets={groups} />
+          </div>
+        )}
         <FilterBar
           facets={isSearching(filter) ? [] : [sortFacet]}
           filter={filter}
