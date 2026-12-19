@@ -7,12 +7,13 @@ import { OverlayApp } from "./app.tsx";
 
 /**
  * Mounts the overlay in its own shadow root (`mountUiRoot`), with the inspector's styles for the
- * bar. The root is open because a closed one hides the focused field from the window key
+ * bar. The inspector layer sits at the bottom of the root, so the save dialog and toasts, which
+ * portal beside it, stay above the selection frame. The root is open because a closed one hides the focused field from the window key
  * listeners, so shortcuts would fire while typing. `start` (re)opens the bar for a tool; `destroy`
  * takes it all away.
  */
 export const mountOverlay = (onClosed: () => void) => {
-  const ui = mountUiRoot("uicapsule-capture", inspectorCss);
+  const ui = mountUiRoot("uicapsule-capture", `${inspectorCss}\n.uic-inspector { z-index: 0; }`);
   let runs = 0;
   let gone = false;
 

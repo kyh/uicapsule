@@ -263,14 +263,9 @@ export const SaveDialog = ({
               <kbd className="flex-none rounded border px-1.5 font-sans text-[11px]">↵</kbd>
             ) : null}
           </div>
-          <div className="flex flex-none gap-1.5">
-            <Button size="sm" variant="outline" onClick={onCancel}>
-              Back
-            </Button>
-            <Button disabled={blocked} size="sm" onClick={submit}>
-              {busy ?? (session?.state === "signed-out" ? "Send" : "Save")}
-            </Button>
-          </div>
+          <Button className="flex-none" disabled={blocked} size="sm" onClick={submit}>
+            {busy ?? (session?.state === "signed-out" ? "Send" : "Save")}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

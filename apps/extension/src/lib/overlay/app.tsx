@@ -296,7 +296,7 @@ export const OverlayApp = ({
 
   return (
     <Inspector capturing={phase.kind === "capturing"}>
-      {phase.kind === "done" || phase.kind === "dialog" ? null : (
+      {phase.kind === "done" ? null : (
         <>
           <ElementPicker
             active={editing && capture.tool === "inspect"}

@@ -110,7 +110,7 @@ const filingChanges = (event: FilingEvent) => {
  * - `capture-failed` / `captured`: the screenshot came back, for the capture still running.
  * - `session`, `video-*`, `saving`, `invalid`, `save-failed`: the open dialog's progress.
  * - `saved`: the dialog's capture was saved; the overlay waits for its toast.
- * - `cancel`: Back, the close button or Escape returns to the page; later results are dropped.
+ * - `cancel`: the close button, Escape or a click outside returns to the page; later results are dropped.
  */
 export const reduceOverlay = (state: OverlayState, event: OverlayEvent) => {
   if (isFilingEvent(event)) {
