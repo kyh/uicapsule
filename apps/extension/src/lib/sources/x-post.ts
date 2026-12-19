@@ -107,6 +107,10 @@ const mediaOf = (article: Element) => {
   return media.slice(0, 8);
 };
 
+/** The tweet an element sits in on X, or null off X and outside any tweet. */
+export const tweetOf = (element: Element) =>
+  X_HOSTS.test(location.hostname) ? element.closest("article[data-testid='tweet']") : null;
+
 /**
  * A post on X, read off the page as it shows to the signed-in user: the post the picked element is
  * in, or on a post's own page, that post. Its text, author, time and every photo (at its original

@@ -1,6 +1,7 @@
-import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useReducer, useRef } from "react";
 import { flushSync } from "react-dom";
 import { ArrowUp } from "lucide-react";
+import { toast } from "@repo/ui/components/toast";
 import { AnnotationLayer, marksBox } from "@repo/inspector/annotation-layer";
 import { CaptureBar } from "@repo/inspector/capture-bar";
 import { labelFor } from "@repo/inspector/element";
@@ -14,6 +15,7 @@ import { useCaptureBar } from "@repo/inspector/use-capture-bar";
 
 import { decodeFile } from "../encoding.ts";
 import { capturePage } from "../page.ts";
+import { isPostElement, postElement } from "../sources/capture-post.ts";
 import type { OverlayStart } from "../messages.ts";
 import { initialOverlay, reduceOverlay } from "./overlay-state.ts";
 import type { Run } from "./overlay-state.ts";
@@ -26,11 +28,13 @@ import {
   draftFor,
   initialFields,
   mediaFor,
+  postFor,
+  postSavedTitle,
   saveDraft,
+  savePost,
+  whereFor,
 } from "./save-flow.ts";
 import type { Picked } from "./save-flow.ts";
-import { Toast } from "./toast.tsx";
-import type { ToastData } from "./toast.tsx";
 
 const nextFrame = async () => {
   const frame = Promise.withResolvers<null>();
@@ -63,11 +67,13 @@ const initialSelection = (start: OverlayStart) => {
   return start.tool === "media" ? ({ kind: "visible" } satisfies Selection) : null;
 };
 
+const pickLabel = (element: Element) => (isPostElement(element) ? "Post" : labelFor(element));
+
 const pickedFrom = (selection: Selection, rect: Picked["rect"]) => {
   if (selection.kind === "element") {
     return {
       element: selection.element,
-      label: labelFor(selection.element),
+      label: pickLabel(selection.element),
       rect,
     } satisfies Picked;
   }
@@ -111,9 +117,16 @@ const shootPage = async () => {
  * The extension's overlay: the inspect bar over the page, then the save dialog over a capture of
  * the selection with its annotations, then a toast. Closing before saving keeps nothing.
  */
-export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: OverlayStart }) => {
+export const OverlayApp = ({
+  container,
+  onClose,
+  start,
+}: {
+  container: HTMLElement;
+  onClose: () => void;
+  start: OverlayStart;
+}) => {
   const [phase, dispatch] = useReducer(reduceOverlay, initialOverlay);
-  const [toast, setToast] = useState<ToastData | null>(null);
   const marks = useRef<HTMLDivElement>(null);
   const editing = phase.kind === "editing";
   const annotations = useAnnotations(editing);
@@ -152,10 +165,8 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
     }
 
     if (!rect) {
-      setToast({
-        text: "Scroll it into view, then try again.",
-        title: "Nothing visible to capture",
-        tone: "error",
+      toast.error("Nothing visible to capture", {
+        description: "Scroll it into view, then try again.",
       });
 
       return;
@@ -172,7 +183,7 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
 
     if (!result.ok) {
       dispatch({ run, type: "capture-failed" });
-      setToast({ text: result.reason, title: "Couldn't capture this", tone: "error" });
+      toast.error("Couldn't capture this", { description: result.reason });
 
       return;
     }
@@ -236,6 +247,35 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
       return;
     }
 
+    const post = phase.session?.state === "signed-in" ? postFor(phase.picked) : undefined;
+
+    if (post !== undefined) {
+      const kept = await savePost(draft, post);
+
+      if (!kept.ok) {
+        dispatch({ problem: kept.reason, run, type: "save-failed" });
+
+        if (kept.signedOut) {
+          void refreshSession(run);
+        }
+
+        return;
+      }
+
+      dispatch({ run, type: "saved" });
+      toast.success(postSavedTitle(kept.outcome), {
+        action: {
+          label: "Open",
+          onClick: () => {
+            window.open(kept.url, "_blank", "noopener");
+          },
+        },
+        onRemove: onClose,
+      });
+
+      return;
+    }
+
     const saved = await saveDraft(draft, phase.video ? [phase.shot, phase.video] : [phase.shot]);
 
     if (!saved.ok) {
@@ -249,17 +289,9 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
     }
 
     dispatch({ run, type: "saved" });
-    setToast(
-      saved.savedTo === "account"
-        ? {
-            text: "Build it from your references, or ask your agent: “build my latest UICapsule reference”.",
-            title: "Saved to your references",
-          }
-        : {
-            text: "If it's picked up, it's built into the gallery.",
-            title: "Filed as a request",
-          },
-    );
+    toast.success(saved.savedTo === "account" ? "Saved to your references" : "Filed as a request", {
+      onRemove: onClose,
+    });
   };
 
   return (
@@ -273,7 +305,8 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
                 Click an element or drag an area. <kbd>Esc</kbd> to close.
               </>
             }
-            labelFor={labelFor}
+            labelFor={pickLabel}
+            snap={postElement}
             {...capture.picker}
           />
           {phase.kind === "capturing" && phase.page ? null : (
@@ -300,6 +333,7 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
       {phase.kind === "dialog" ? (
         <SaveDialog
           busy={phase.busy}
+          container={container}
           errors={phase.errors}
           initial={phase.initial}
           problem={phase.problem}
@@ -310,24 +344,12 @@ export const OverlayApp = ({ onClose, start }: { onClose: () => void; start: Ove
             width: phase.picked.rect.width,
           }}
           video={phase.videoChip}
-          where={`${phase.picked.label} on ${location.host}`}
+          where={whereFor(phase.picked)}
           onCancel={() => {
             dispatch({ type: "cancel" });
           }}
           onSubmit={(fields) => {
             void submit(fields);
-          }}
-        />
-      ) : null}
-      {toast ? (
-        <Toast
-          toast={toast}
-          onGone={() => {
-            setToast(null);
-
-            if (phase.kind === "done") {
-              onClose();
-            }
           }}
         />
       ) : null}

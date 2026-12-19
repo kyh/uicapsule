@@ -1,63 +1,40 @@
-import { createRoot } from "react-dom/client";
 import { inspectorCss } from "@repo/inspector/styles";
+import { Toaster } from "@repo/ui/components/toast";
 
 import type { OverlayStart } from "../messages.ts";
+import { mountUiRoot } from "../ui-root/mount.tsx";
 import { OverlayApp } from "./app.tsx";
-import { DIALOG_CSS } from "./dialog-styles.ts";
-
-const PAGE_EVENTS = [
-  "click",
-  "dblclick",
-  "keydown",
-  "keypress",
-  "keyup",
-  "mousedown",
-  "mouseup",
-  "pointerdown",
-  "pointerup",
-];
 
 /**
- * Mounts the overlay in a shadow root, so no page CSS or framework leaks in either way, and stops
- * its events at the host so the page never reacts to them. The root is open because a closed one
- * hides the focused field from the window key listeners, so shortcuts would fire while typing.
- * `start` (re)opens the bar for a tool; `destroy` takes it all away.
+ * Mounts the overlay in its own shadow root (`mountUiRoot`), with the inspector's styles for the
+ * bar. The inspector layer sits at the bottom of the root, so the save dialog and toasts, which
+ * portal beside it, stay above the selection frame. The root is open because a closed one hides the focused field from the window key
+ * listeners, so shortcuts would fire while typing. `start` (re)opens the bar for a tool; `destroy`
+ * takes it all away.
  */
 export const mountOverlay = (onClosed: () => void) => {
-  const host = document.createElement("uicapsule-capture");
-  const shadow = host.attachShadow({ mode: "open" });
-  const style = document.createElement("style");
-  const container = document.createElement("div");
-  const root = createRoot(container);
-  const controller = new AbortController();
+  const ui = mountUiRoot("uicapsule-capture", `${inspectorCss}\n.uic-inspector { z-index: 0; }`);
   let runs = 0;
+  let gone = false;
 
   const destroy = () => {
-    controller.abort();
-    root.unmount();
-    host.remove();
-    onClosed();
+    if (!gone) {
+      gone = true;
+      ui.destroy();
+      onClosed();
+    }
   };
-
-  for (const type of PAGE_EVENTS) {
-    host.addEventListener(
-      type,
-      (event) => {
-        event.stopPropagation();
-      },
-      { signal: controller.signal },
-    );
-  }
-
-  style.textContent = inspectorCss + DIALOG_CSS;
-  shadow.append(style, container);
-  document.documentElement.append(host);
 
   return {
     destroy,
     start: (start: OverlayStart) => {
       runs += 1;
-      root.render(<OverlayApp key={runs} start={start} onClose={destroy} />);
+      ui.root.render(
+        <>
+          <OverlayApp key={runs} container={ui.container} start={start} onClose={destroy} />
+          <Toaster container={ui.container} />
+        </>,
+      );
     },
   };
 };

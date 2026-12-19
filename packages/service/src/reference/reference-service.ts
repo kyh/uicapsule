@@ -7,6 +7,7 @@ import {
   referenceKey,
   createReferenceSchema,
   newReferenceId,
+  saveLinkSchema,
 } from "@repo/contract/reference/reference-schema";
 import type {
   CreateReferenceInput,
@@ -15,7 +16,11 @@ import type {
   UpdateReferenceInput,
 } from "@repo/contract/reference/reference-schema";
 import { linkKey } from "@repo/contract/reference/link-key";
-import type { LinkPreview, SavedReference } from "@repo/contract/reference/reference-contract";
+import type {
+  LinkPreview,
+  Reference,
+  SavedReference,
+} from "@repo/contract/reference/reference-contract";
 import { ORPCError } from "@orpc/server";
 import { waitUntil } from "@vercel/functions";
 
@@ -256,17 +261,35 @@ const previewOf = (post: SourcePost) => {
   } satisfies LinkPreview;
 };
 
+const MAX_TAGS = 10;
+
+const addTags = async (owner: AccountHolder, kept: Reference, tags: string[]) => {
+  const added = tags.filter((tag) => !kept.tags.includes(tag));
+
+  if (added.length === 0) {
+    return { added, reference: kept };
+  }
+
+  await updateOwnReference(owner.id, kept.id, {
+    tags: [...added, ...kept.tags].slice(0, MAX_TAGS),
+  });
+
+  return { added, reference: await readReference(owner, kept.id) };
+};
+
 /**
  * Keeps a link in the account, once per page. The account's reference for the same page
- * (`linkKey`), however it was saved, comes back as it is; otherwise it is saved like any link-only
- * reference, at once and `saved`, and the same background step as every other save brings its
- * media, author and text and fills its blank name, note and tags.
+ * (`linkKey`), however it was saved, comes back as it is, filed under any of `tags` it lacked;
+ * otherwise it is saved like any link-only reference, at once and `saved`, with what the extension
+ * read off the post (`post`) as its captured post, and the same background step as every other
+ * save brings its media, author and text and fills its blank name, note and tags.
  */
 export const saveLink = async (
   owner: AccountHolder,
-  input: SaveLinkInput,
+  request: SaveLinkInput,
   { enrich = enrichInBackground }: { enrich?: Enrich } = {},
 ) => {
+  const input = saveLinkSchema.parse(request);
   const key = linkKey(input.url);
 
   if (key === null) {
@@ -276,20 +299,31 @@ export const saveLink = async (
   const found = await findOwnReferenceByLink(owner.id, key);
 
   if (found) {
-    return { existing: true, reference: await readReference(owner, found.id) };
+    const kept = await addTags(owner, await readReference(owner, found.id), input.tags);
+
+    return { ...kept, existing: true };
   }
 
-  return await saveForOwner(
+  const saved = await saveForOwner(
     owner,
     createReferenceSchema.parse({
+      author: input.author,
       description: input.description,
       files: [],
       id: newReferenceId(),
       links: [input.url],
       name: input.name ?? "",
+      source: input.post === undefined ? undefined : { post: input.post, url: input.url },
+      tags: input.tags,
     }),
     enrich,
   );
+
+  if (!saved.existing) {
+    return { ...saved, added: input.tags };
+  }
+
+  return { ...(await addTags(owner, saved.reference, input.tags)), existing: true };
 };
 
 /** Reads a link for the save form, through its site's source: its title, note, author and media. */

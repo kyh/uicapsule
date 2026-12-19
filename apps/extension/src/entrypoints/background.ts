@@ -2,6 +2,7 @@ import { ORPCError } from "@orpc/client";
 import {
   referenceExtension,
   referenceFieldsSchema,
+  referenceSlug,
 } from "@repo/contract/reference/reference-schema";
 import { saveReference } from "@repo/contract/reference/save-reference";
 
@@ -13,6 +14,7 @@ import { workerRequestSchema } from "#/lib/messages.ts";
 import type {
   Encoded,
   FileResult,
+  LinkResult,
   OverlayMessage,
   OverlayStart,
   SaveResult,
@@ -120,6 +122,44 @@ const session = async () => {
   }
 };
 
+const saveLink = async (request: Extract<WorkerRequest, { type: "saveLink" }>) => {
+  const serviceUrl = await serviceUrlItem.getValue();
+
+  try {
+    const { added, existing, reference } = await clientFor(serviceUrl).reference.saveLink({
+      author: request.author,
+      description: request.description,
+      name: request.name,
+      post: request.post,
+      tags: request.tags,
+      url: request.post.url,
+    });
+
+    let outcome: Extract<LinkResult, { ok: true }>["outcome"] = "saved";
+
+    if (existing) {
+      outcome = added.length > 0 ? "added" : "kept";
+    }
+
+    return {
+      name: reference.name,
+      ok: true,
+      outcome,
+      url: new URL(`/ui/${referenceSlug(reference.id)}`, serviceUrl).href,
+    } satisfies LinkResult;
+  } catch (error) {
+    if (isSignedOut(error instanceof Error ? error : null)) {
+      return {
+        ok: false,
+        reason: "You're signed out. Sign in, then save again.",
+        signedOut: true,
+      } satisfies LinkResult;
+    }
+
+    throw error;
+  }
+};
+
 const namedFile = (file: Encoded, index: number) => {
   const decoded = decodeFile(file);
   const extension = referenceExtension(decoded.type);
@@ -184,6 +224,10 @@ const handle = async (request: WorkerRequest, windowId: number | undefined) => {
 
     case "session": {
       return await session();
+    }
+
+    case "saveLink": {
+      return await saveLink(request);
     }
 
     default: {

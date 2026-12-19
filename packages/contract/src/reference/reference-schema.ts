@@ -231,16 +231,23 @@ export const updateReferenceSchema = z.object({
 export type UpdateReferenceInput = z.infer<typeof updateReferenceSchema>;
 
 /**
- * A link to keep in the signed-in account, as the share target sends it. With no name the server
- * names it from the page.
+ * A link to keep in the signed-in account, as the share target and the extension's capture of a
+ * post send it. With no name the server names it from the page. `post` is what the extension read
+ * off the page about the post at `url`, kept like a capture's `source.post`; `author` is who made
+ * it, as the user left it. `tags` are the tags it goes under, added to the reference when the
+ * account already keeps one for the page.
  */
 export const saveLinkSchema = z.object({
+  author: optionalAuthorSchema,
   description: z.string().trim().max(2000).default(""),
   name: z.string().trim().max(80).optional(),
+  post: capturedPostSchema.optional(),
+  tags: referenceTagsSchema.default([]),
   url: z.url(),
 });
 
-export type SaveLinkInput = z.infer<typeof saveLinkSchema>;
+/** A link to keep as a client sends it, before defaults fill in. */
+export type SaveLinkInput = z.input<typeof saveLinkSchema>;
 
 /** A link to read a page's title, author and media from, before saving it. */
 export const previewLinkSchema = z.object({ url: z.url() });

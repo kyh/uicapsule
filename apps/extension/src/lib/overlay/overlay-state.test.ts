@@ -99,7 +99,7 @@ test("results for a cancelled capture are dropped", () => {
   assert.equal(state.kind === "dialog" ? state.session : "", null);
 });
 
-test("a late screenshot after Back never opens the dialog", () => {
+test("a late screenshot after closing the dialog never opens the dialog", () => {
   const id = Symbol("a");
 
   const state = run(

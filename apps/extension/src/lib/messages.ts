@@ -1,3 +1,4 @@
+import { capturedPostSchema } from "@repo/contract/reference/captured-post";
 import { referenceSourceSchema } from "@repo/contract/reference/reference-schema";
 import { z } from "zod";
 
@@ -39,6 +40,14 @@ export const workerRequestSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("tile") }),
   z.object({ draft: draftSchema, files: z.array(encodedSchema), type: z.literal("save") }),
   z.object({ type: z.literal("session") }),
+  z.object({
+    author: z.object({ name: z.string(), url: z.string() }).optional(),
+    description: z.string(),
+    name: z.string(),
+    post: capturedPostSchema,
+    tags: z.array(z.string()),
+    type: z.literal("saveLink"),
+  }),
 ]);
 
 export type WorkerRequest = z.infer<typeof workerRequestSchema>;
@@ -70,6 +79,22 @@ export const saveResultSchema = z.discriminatedUnion("ok", [
 ]);
 
 export type SaveResult = z.infer<typeof saveResultSchema>;
+
+/**
+ * How saving a post went: kept new (`saved`), already kept and now under a new tag too (`added`),
+ * or already kept (`kept`); `url` opens it on the site.
+ */
+export const linkResultSchema = z.discriminatedUnion("ok", [
+  z.object({
+    name: z.string(),
+    ok: z.literal(true),
+    outcome: z.enum(["added", "kept", "saved"]),
+    url: z.string(),
+  }),
+  z.object({ ok: z.literal(false), reason: z.string(), signedOut: z.boolean().default(false) }),
+]);
+
+export type LinkResult = z.infer<typeof linkResultSchema>;
 
 /**
  * What the background asks of the overlay it injected: open the inspect bar to pick a region, the

@@ -211,6 +211,9 @@ export const privacyPage: ProsePage = {
       "The optional UICapsule extension does nothing on a page until you start a capture, and then only in that tab. Only when you press Save does it send what you captured: the screenshot, or the image or video you picked, the page address, the name, notes, tags and maker you give it, and for an element you snapped, its CSS selector, its HTML with scripts removed and its styles. You can turn off HTML, styles and video in its Settings. Signed in, the capture goes to your private references; signed out, it's filed as a public request on GitHub.",
     ),
     p(
+      "When what you pick is part of a post on X, Pinterest or Dribbble and you're signed in, it saves that post instead of a screenshot: its link, text, author, time and media links, with the name, notes, tags and maker you give it.",
+    ),
+    p(
       "The extension doesn't read your browsing history or other tabs, and has no analytics. To save to your account it sends your uicapsule.com sign-in cookie to uicapsule.com only, and never reads or stores it. Its use of what it receives follows the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq), including the Limited Use requirements.",
     ),
 
