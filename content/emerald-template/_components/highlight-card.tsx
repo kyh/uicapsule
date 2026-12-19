@@ -2,7 +2,7 @@ import type { ComponentProps, HTMLAttributes, MouseEvent, ReactNode } from "reac
 import type { MotionValue } from "motion/react";
 
 import { cn } from "cn";
-import { motion, useMotionTemplate, useMotionValue } from "motion/react";
+import { motion, useMotionValue, useTransform } from "motion/react";
 
 import type { GridPatternProps } from "./grid-pattern";
 import { GridPattern } from "./grid-pattern";
@@ -17,7 +17,11 @@ const Pattern = ({
   mouseX: MotionValue<number>;
   mouseY: MotionValue<number>;
 }) => {
-  const maskImage = useMotionTemplate`radial-gradient(1000px at ${mouseX}px ${mouseY}px, rgba(255,255,255,.5), transparent 40%)`;
+  const maskImage = useTransform(
+    () =>
+      `radial-gradient(1000px at ${mouseX.get()}px ${mouseY.get()}px, rgba(255,255,255,.5), transparent 40%)`,
+  );
+
   const style = { WebkitMaskImage: maskImage, maskImage };
 
   return (

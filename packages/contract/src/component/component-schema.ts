@@ -4,17 +4,17 @@ import { referenceIdSchema } from "../reference/reference-schema.ts";
 
 /** A username as it appears in `/u/<handle>/<slug>`: lowercase letters, digits and inner dashes. */
 export const handleSchema = z.string().regex(/^[a-z0-9](?:[a-z0-9-]{1,37}[a-z0-9])$/u, {
-  message: "3 to 39 lowercase letters, digits or dashes, not starting or ending with a dash",
+  error: "3 to 39 lowercase letters, digits or dashes, not starting or ending with a dash",
 });
 
 /** A component's slug, unique per user. */
 export const componentSlugSchema = z.string().regex(/^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/u, {
-  message: "Up to 64 lowercase letters, digits or dashes, not starting or ending with a dash",
+  error: "Up to 64 lowercase letters, digits or dashes, not starting or ending with a dash",
 });
 
 /** A build's id: 16 random hex characters the server hands out when a publish starts. */
 export const componentBuildSchema = z.string().regex(/^[a-f0-9]{16}$/u, {
-  message: "16 lowercase hex characters",
+  error: "16 lowercase hex characters",
 });
 
 const COMPONENT_MAX_FILES = 100;
@@ -86,15 +86,15 @@ const componentFileSchema = z.object({
     .string()
     .max(200)
     .regex(/^(?:[\w-][\w.-]{0,119}\/){0,4}[\w-][\w.-]{0,119}$/u, {
-      message: "A relative path of up to 5 segments, each starting with a letter, digit, _ or -",
+      error: "A relative path of up to 5 segments, each starting with a letter, digit, _ or -",
     })
     .refine((file) => componentContentType(file) !== undefined, {
-      message: "File type not allowed",
+      error: "File type not allowed",
     })
     .refine(
       (file) =>
         !SOURCE_EXTENSIONS.has(extensionOf(file)) || file.startsWith(`${COMPONENT_SOURCE_DIR}/`),
-      { message: `Source files belong under ${COMPONENT_SOURCE_DIR}/` },
+      { error: `Source files belong under ${COMPONENT_SOURCE_DIR}/` },
     ),
   size: z.int().min(0).max(COMPONENT_MAX_FILE_BYTES),
 });
@@ -106,18 +106,18 @@ export const createUploadSchema = z.object({
     .min(COMPONENT_REQUIRED_FILES.length)
     .max(COMPONENT_MAX_FILES)
     .refine((files) => new Set(files.map((file) => file.path)).size === files.length, {
-      message: "Duplicate file paths",
+      error: "Duplicate file paths",
     })
     .refine(
       (files) => COMPONENT_REQUIRED_FILES.every((name) => files.some((f) => f.path === name)),
       {
-        message: `A build must include ${COMPONENT_REQUIRED_FILES.join(", ")}`,
+        error: `A build must include ${COMPONENT_REQUIRED_FILES.join(", ")}`,
       },
     )
     .refine(
       (files) => files.reduce((total, file) => total + file.size, 0) <= COMPONENT_MAX_BUILD_BYTES,
       {
-        message: "Build is too large",
+        error: "Build is too large",
       },
     ),
   slug: componentSlugSchema,

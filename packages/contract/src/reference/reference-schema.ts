@@ -127,7 +127,7 @@ export const referenceSlug = (id: string) => `${REFERENCE_ID_PREFIX}${id}`;
 /** A reference's id as it is stored: 16 lowercase hex characters, no `ref_` prefix. */
 export const bareReferenceIdSchema = z
   .string()
-  .regex(/^[a-f0-9]{16}$/u, { message: "16 lowercase hex characters" });
+  .regex(/^[a-f0-9]{16}$/u, { error: "16 lowercase hex characters" });
 
 /**
  * A reference's id: 16 random hex characters the server hands out when a save starts. Taken with or
@@ -135,20 +135,20 @@ export const bareReferenceIdSchema = z
  */
 export const referenceIdSchema = z
   .string()
-  .regex(/^(?:ref_)?[a-f0-9]{16}$/u, { message: '16 lowercase hex characters, after "ref_"' })
+  .regex(/^(?:ref_)?[a-f0-9]{16}$/u, { error: '16 lowercase hex characters, after "ref_"' })
   .transform((id) => id.slice(-16));
 
 const fileNameSchema = z
   .string()
-  .regex(/^[\w-][\w.-]{0,119}$/u, { message: "Letters, digits, dots, dashes or underscores" })
-  .refine((name) => referenceContentType(name) !== undefined, { message: "File type not allowed" });
+  .regex(/^[\w-][\w.-]{0,119}$/u, { error: "Letters, digits, dots, dashes or underscores" })
+  .refine((name) => referenceContentType(name) !== undefined, { error: "File type not allowed" });
 
 const fileListSchema = <T extends z.ZodType>(item: T, key: (value: z.infer<T>) => string) =>
   z
     .array(item)
     .max(REFERENCE_MAX_FILES)
     .refine((files) => new Set(files.map(key)).size === files.length, {
-      message: "Duplicate file names",
+      error: "Duplicate file names",
     });
 
 export const prepareReferenceSchema = z.object({
@@ -163,18 +163,18 @@ export type PrepareReferenceInput = z.infer<typeof prepareReferenceSchema>;
 const creditSchema = z
   .object({ name: z.string().trim().max(80), url: z.string().trim().max(200) })
   .refine((credit) => !credit.url || z.url().safeParse(credit.url).success, {
-    message: "Credit link must be a full URL",
+    error: "Credit link must be a full URL",
     path: ["url"],
   })
   .refine((credit) => !credit.url || credit.name, {
-    message: "Add a name to go with the link",
+    error: "Add a name to go with the link",
     path: ["name"],
   });
 
 const authorSchema = z
   .object({ name: z.string().trim().max(80), url: z.string().trim().max(500) })
   .refine((author) => !author.url || z.url().safeParse(author.url).success, {
-    message: "Author link must be a full URL",
+    error: "Author link must be a full URL",
     path: ["url"],
   });
 
@@ -208,7 +208,7 @@ export const createReferenceSchema = referenceFieldsSchema
     website: z.string().max(200).optional(),
   })
   .refine((reference) => reference.files.length > 0 || reference.links.length > 0, {
-    message: "Attach a screenshot or a recording, or link to where you saw it",
+    error: "Attach a screenshot or a recording, or link to where you saw it",
     path: ["files"],
   });
 

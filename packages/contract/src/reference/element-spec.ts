@@ -54,7 +54,7 @@ export const elementSpecSchema = z
     fonts: z.array(z.string().max(200)).max(20),
   })
   .refine((spec) => JSON.stringify(spec).length <= ELEMENT_SPEC_MAX_BYTES, {
-    message: `Element spec over ${ELEMENT_SPEC_MAX_BYTES / 1024} KB`,
+    error: `Element spec over ${ELEMENT_SPEC_MAX_BYTES / 1024} KB`,
   });
 
 export type ElementSpec = z.infer<typeof elementSpecSchema>;

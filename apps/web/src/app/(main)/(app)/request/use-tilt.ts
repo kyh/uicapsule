@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import type { RefObject } from "react";
-import { useMotionTemplate, useMotionValue, useSpring, useTransform } from "motion/react";
+import { useMotionValue, useSpring, useTransform } from "motion/react";
 import { noop } from "#/lib/noop.ts";
 
 export const TILT = {
@@ -27,7 +27,7 @@ export const useTilt = ({
   const tiltY = useSpring(0, TILT.spring);
   const aimX = useMotionValue(0);
   const aimY = useMotionValue(0);
-  const plane = useMotionTemplate`rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+  const plane = useTransform(() => `rotateX(${tiltX.get()}deg) rotateY(${tiltY.get()}deg)`);
   const depth = TILT.parallax / TILT.max;
   const artX = useTransform(() => -tiltY.get() * depth);
   const artY = useTransform(() => tiltX.get() * depth);

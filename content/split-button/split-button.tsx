@@ -8,7 +8,6 @@ import {
   AnimatePresence,
   animate,
   motion,
-  useMotionTemplate,
   useMotionValue,
   useSpring,
   useTransform,
@@ -147,10 +146,19 @@ export const SplitButton = ({
   );
 
   const notchMask = {
-    maskImage: useMotionTemplate`linear-gradient(#000, #000), radial-gradient(circle ${filletRadius}px at 100% 100%, transparent ${filletRadius}px, #000 calc(${filletRadius}px + 0.5px)), radial-gradient(circle ${filletRadius}px at 100% 0, transparent ${filletRadius}px, #000 calc(${filletRadius}px + 0.5px))`,
-    maskPosition: useMotionTemplate`0 0, calc(${seamX}px - 1px) ${filletTop}px, calc(${seamX}px - 1px) ${filletBottom}px`,
+    maskImage: useTransform(
+      () =>
+        `linear-gradient(#000, #000), radial-gradient(circle ${filletRadius.get()}px at 100% 100%, transparent ${filletRadius.get()}px, #000 calc(${filletRadius.get()}px + 0.5px)), radial-gradient(circle ${filletRadius.get()}px at 100% 0, transparent ${filletRadius.get()}px, #000 calc(${filletRadius.get()}px + 0.5px))`,
+    ),
+    maskPosition: useTransform(
+      () =>
+        `0 0, calc(${seamX.get()}px - 1px) ${filletTop.get()}px, calc(${seamX.get()}px - 1px) ${filletBottom.get()}px`,
+    ),
     maskRepeat: "no-repeat",
-    maskSize: useMotionTemplate`${seamX}px 100%, calc(${filletRadius}px + 1px) ${filletRadius}px, calc(${filletRadius}px + 1px) ${filletRadius}px`,
+    maskSize: useTransform(
+      () =>
+        `${seamX.get()}px 100%, calc(${filletRadius.get()}px + 1px) ${filletRadius.get()}px, calc(${filletRadius.get()}px + 1px) ${filletRadius.get()}px`,
+    ),
   };
 
   const confirm = (id: ActionId) => {
