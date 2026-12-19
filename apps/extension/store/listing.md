@@ -105,13 +105,13 @@ Remote code: **No, I am not using remote code.**
 
 Data usage, tick only these:
 
-| Data type                           | Tick                                                                                                         |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Personally identifiable information | Yes (the signed-in account's email, shown in the save dialog)                                                |
-| Authentication information          | Yes (the uicapsule.com session cookie, sent to uicapsule.com only)                                           |
-| Web history                         | Yes (the address of the page a capture is taken from)                                                        |
-| Website content                     | Yes (screenshot, element selector, HTML and styles, the page's title and author tags, picked image or video) |
-| Everything else                     | No                                                                                                           |
+| Data type                           | Tick                                                                                                                                                       |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Personally identifiable information | Yes (the signed-in account's email, shown in the save dialog)                                                                                              |
+| Authentication information          | Yes (the uicapsule.com session cookie, sent to uicapsule.com only)                                                                                         |
+| Web history                         | Yes (the address of the page a capture is taken from)                                                                                                      |
+| Website content                     | Yes (screenshot, element selector, HTML and styles, the page's title and author tags, picked image or video, a picked post's text, author and media links) |
+| Everything else                     | No                                                                                                                                                         |
 
 Tick all three certifications.
 

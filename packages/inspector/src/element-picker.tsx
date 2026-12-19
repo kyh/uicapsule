@@ -123,7 +123,8 @@ const Highlight = ({ element, label }: { element: Element; label: string }) => {
  * Picks part of the page. While `active`, the element under the pointer is highlighted, a click
  * selects it and a drag draws an area; a selection can then be moved or resized by its handles
  * (which turns it into an area). ArrowUp/ArrowDown walk the hovered element's ancestors. While
- * inactive it only shows the selection, so annotations can be drawn over it.
+ * inactive it only shows the selection, so annotations can be drawn over it. `snap` swaps the
+ * element under the pointer for the one to pick instead, such as the post it sits in.
  */
 export const ElementPicker = ({
   active,
@@ -131,12 +132,14 @@ export const ElementPicker = ({
   labelFor,
   onSelect,
   selection,
+  snap,
 }: {
   active: boolean;
   hint?: ReactNode;
   labelFor: (element: Element) => string;
   onSelect: (selection: Selection) => void;
   selection: Selection | null;
+  snap?: (element: Element) => Element;
 }) => {
   useViewportTick();
   const isOwn = useIsOwnElement();
@@ -146,10 +149,17 @@ export const ElementPicker = ({
   const picking = active && selection === null;
   const resetWalk = useAncestorWalk(picking, hovered, setHovered);
 
-  const elementAt = (point: Point) =>
-    document
+  const elementAt = (point: Point) => {
+    const element = document
       .elementsFromPoint(point.x, point.y)
-      .find((element) => !isOwn(element) && element !== document.documentElement) ?? null;
+      .find((item) => !isOwn(item) && item !== document.documentElement);
+
+    if (element === undefined) {
+      return null;
+    }
+
+    return snap ? snap(element) : element;
+  };
 
   const begin = (event: ReactPointerEvent<HTMLElement>, next: Gesture) => {
     if (!active || event.button !== 0) {
