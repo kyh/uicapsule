@@ -81,6 +81,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  interactiveWidget: "resizes-content",
   themeColor: [
     { color: "#fdfdfd", media: "(prefers-color-scheme: light)" },
     { color: "#121212", media: "(prefers-color-scheme: dark)" },
