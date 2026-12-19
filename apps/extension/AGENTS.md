@@ -13,7 +13,13 @@ The extension (scaffolded from kyh/init's) works like Pond's
 the page, as do the keyboard commands (⌥⇧R, ⌥⇧V) and the right-click menu, which adds "Save
 this image/video". Each runs `entrypoints/overlay.ts` in the tab (`lib/overlay/`, React in an
 open shadow root so no page CSS leaks either way; open because a closed root hides the focused
-field from window key listeners). The bar's UI lives in `packages/inspector` (`@repo/inspector`,
+field from window key listeners). Both content scripts mount through `lib/ui-root/`
+(`mountUiRoot`): the shadow root gets `@repo/ui`'s Tailwind (`ui.css`), so the extension's UI is
+built from the site's own components (Dialog, Popover, Field, Input, Button, Toast) and looks as it
+does on the web; no hand-written CSS for it. A shadow root matches no `:root` and ignores
+`@property`, so `mountUiRoot` moves the tokens to `:host` and sets the registered properties'
+initial values itself; it toggles `.dark` with the system. Portals take the root's `container`
+(the ui components' `container` prop). The bar's UI lives in `packages/inspector` (`@repo/inspector`,
 plain CSS scoped under `.uic-inspector` so it works in a shadow root or the web app; subpath
 exports, no barrel), shared with the web app: Capture (Inspect: hover highlights, click snaps, drag
 draws a box, handles move or resize it; Visible area; Full page, F, which the host opts into with `fullPage`) and Annotate (Select, Arrow, Pen, Text, with
@@ -45,9 +51,7 @@ or a click away closes. A pick sends `reference.saveLink` with the post's link, 
 the page then (`x-post.ts`, `pinterest-post.ts`, `dribbble-post.ts`) and the tag; the server keeps one
 reference per page (`linkKey`), so saving a kept post into another tag adds the tag ("Added to"),
 and one already there says "Already in". The site's own toast (`@repo/ui/components/toast`) then
-says where it went, with Open (`/ui/ref_<id>`), or Try again. It renders in a shadow root of its own
-(`lib/toaster/`) with Tailwind compiled from `toast.tsx` alone, so its reset never reaches the overlay
-or "Save to"; a shadow root ignores `:root` and `@property`, which `mountToaster` rewrites. On a Dribbble shot the toolbar icon opens "Save to" for the shot instead of the
+says where it went, with Open (`/ui/ref_<id>`), or Try again. On a Dribbble shot the toolbar icon opens "Save to" for the shot instead of the
 bar (`activeTab`: the background injects `content-scripts/posts.js` and sends `posts:pick`); the
 bar is still on the shortcuts and right-click menu there. "Save to" is a reducer (`posts-state.ts`,
 with tests). Saving a post needs an account: signed out, "Save to" links to sign-in. The capture

@@ -1,14 +1,16 @@
 @import "@repo/ui/globals.css";
 
-@source not "../../../../../packages/ui/src";
-@source not "../../..";
-@source "../../../../../packages/ui/src/components/toast.tsx";
+@source not "../../entrypoints/options";
 
 :host {
   all: initial;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483647;
 }
 
-.uic-toasts {
+.uic-root {
   font:
     400 14px/20px Inter,
     ui-sans-serif,
@@ -17,9 +19,10 @@
     "Segoe UI",
     sans-serif;
   -webkit-font-smoothing: antialiased;
+  color: var(--foreground);
   color-scheme: light;
 }
 
-.uic-toasts.dark {
+.uic-root.dark {
   color-scheme: dark;
 }

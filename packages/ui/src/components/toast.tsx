@@ -21,6 +21,8 @@ interface ToastOptions {
   duration?: number;
   /** A button beside the title, such as Undo. The toast closes once it is pressed. */
   action?: { label: ReactNode; onClick: () => void };
+  /** Called once the toast has left the screen, whether it timed out or was closed. */
+  onRemove?: () => void;
 }
 
 const manager = ToastPrimitive.createToastManager();
@@ -41,6 +43,7 @@ const add = (type: ToastType, title: ReactNode, options?: ToastOptions) => {
           },
     description: options?.description,
     id: options?.id,
+    onRemove: options?.onRemove,
     timeout: options?.duration,
     title,
     type,

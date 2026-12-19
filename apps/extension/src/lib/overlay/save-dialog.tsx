@@ -1,6 +1,17 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
-import { X } from "lucide-react";
+import { Badge } from "@repo/ui/components/badge";
+import { Button } from "@repo/ui/components/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@repo/ui/components/dialog";
+import { Field as UiField, FieldError } from "@repo/ui/components/field";
+import { Input } from "@repo/ui/components/input";
+import { Textarea } from "@repo/ui/components/textarea";
 
 import type { Session } from "../messages.ts";
 
@@ -37,14 +48,14 @@ const Field = ({
   error?: string;
   field: FieldKey;
 }) => (
-  <label className="field" data-invalid={error === undefined ? undefined : ""}>
+  <UiField className="gap-1.5" data-invalid={error !== undefined}>
     {children}
     {error === undefined ? null : (
-      <span className="error" id={errorId(field)}>
+      <FieldError className="text-xs" id={errorId(field)}>
         {error}
-      </span>
+      </FieldError>
     )}
-  </label>
+  </UiField>
 );
 
 const Account = ({ session }: { session: Session | null }) => {
@@ -59,7 +70,12 @@ const Account = ({ session }: { session: Session | null }) => {
   if (session.state === "signed-out") {
     return (
       <span>
-        <a href={session.loginUrl} rel="noreferrer" target="_blank">
+        <a
+          className="text-foreground underline underline-offset-2"
+          href={session.loginUrl}
+          rel="noreferrer"
+          target="_blank"
+        >
           Sign in
         </a>{" "}
         to keep it, or just send it
@@ -73,6 +89,7 @@ const Account = ({ session }: { session: Session | null }) => {
 /** The modal that opens once a capture is taken: the screenshot, its name and note, Save. */
 export const SaveDialog = ({
   busy,
+  container,
   errors,
   initial,
   onCancel,
@@ -84,6 +101,7 @@ export const SaveDialog = ({
   where,
 }: {
   busy: string | null;
+  container: HTMLElement;
   errors: FieldErrors;
   initial: Fields;
   onCancel: () => void;
@@ -95,13 +113,16 @@ export const SaveDialog = ({
   where: string;
 }) => {
   const [fields, setFields] = useState(initial);
-  const dialog = useRef<HTMLDialogElement>(null);
   const name = useRef<HTMLInputElement>(null);
 
-  useLayoutEffect(() => {
-    dialog.current?.showModal();
-    name.current?.focus();
-    name.current?.select();
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      name.current?.select();
+    });
+
+    return () => {
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
   const bind = (key: FieldKey, label: string) => ({
@@ -124,7 +145,7 @@ export const SaveDialog = ({
     }
   };
 
-  const onKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!isSaveKey(event)) {
       return;
     }
@@ -137,108 +158,121 @@ export const SaveDialog = ({
   };
 
   return (
-    <dialog
-      ref={dialog}
-      aria-labelledby="uicapsule-title"
-      className="dialog"
-      onCancel={onCancel}
-      onKeyDown={onKeyDown}
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) {
+          onCancel();
+        }
+      }}
     >
-      <div className="dialog-head">
-        <h2 className="dialog-title" id="uicapsule-title">
-          Save a component
-        </h2>
-        <button aria-label="Back to the page" className="icon-btn" type="button" onClick={onCancel}>
-          <X size={16} strokeWidth={1.8} />
-        </button>
-      </div>
-      <div className="preview">
-        <img alt="Captured area" className="shot" src={shot.url} />
-        <span className="badge">
-          {Math.round(shot.width)} × {Math.round(shot.height)}
-        </span>
-        {video ? (
-          <span className="chip" data-state={video.state}>
-            <span className="chip-dot" />
-            <span>{video.text}</span>
-          </span>
-        ) : null}
-      </div>
-      <p className="where">{where}</p>
-      <Field error={errors.name} field="name">
-        <input ref={name} placeholder="Name (optional)" {...bind("name", "Name")} />
-      </Field>
-      <Field error={errors.description} field="description">
-        <textarea
-          placeholder="Notes for your agent (optional): what moves, what it responds to."
-          rows={3}
-          {...bind("description", "Notes for your agent")}
-        />
-      </Field>
-      <div className="field-row">
-        <Field error={errors.authorName} field="authorName">
-          <input
-            autoComplete="off"
-            placeholder="Made by (optional)"
-            {...bind("authorName", "Made by")}
+      <DialogContent
+        className="gap-4 sm:max-w-[440px]"
+        container={container}
+        initialFocus={name}
+        onKeyDown={onKeyDown}
+      >
+        <DialogHeader>
+          <DialogTitle>Save a component</DialogTitle>
+        </DialogHeader>
+        <div className="relative flex h-[200px] items-center justify-center overflow-hidden rounded-lg bg-muted p-3">
+          <img
+            alt="Captured area"
+            className="block max-h-[176px] max-w-full rounded-sm"
+            src={shot.url}
+          />
+          <Badge className="absolute bottom-2 left-2 bg-black/65 text-white tabular-nums">
+            {Math.round(shot.width)} × {Math.round(shot.height)}
+          </Badge>
+          {video ? (
+            <Badge className="absolute right-2 bottom-2 gap-1.5 bg-black/65 text-white">
+              <span
+                className="size-1.5 rounded-full bg-zinc-400 data-[state=attached]:bg-white data-[state=working]:animate-pulse data-[state=working]:bg-white"
+                data-state={video.state}
+              />
+              {video.text}
+            </Badge>
+          ) : null}
+        </div>
+        <p className="-mt-2 truncate text-xs text-muted-foreground">{where}</p>
+        <Field error={errors.name} field="name">
+          <Input ref={name} placeholder="Name (optional)" {...bind("name", "Name")} />
+        </Field>
+        <Field error={errors.description} field="description">
+          <Textarea
+            className="min-h-21 resize-y"
+            placeholder="Notes for your agent (optional): what moves, what it responds to."
+            rows={3}
+            {...bind("description", "Notes for your agent")}
           />
         </Field>
-        <Field error={errors.authorUrl} field="authorUrl">
-          <input
-            autoComplete="off"
-            inputMode="url"
-            placeholder="Their link (optional)"
-            {...bind("authorUrl", "Their link")}
-          />
-        </Field>
-      </div>
-      {signedIn ? (
-        <Field error={errors.tags} field="tags">
-          <input
-            autoComplete="off"
-            placeholder="Tags, comma separated: hover, onboarding"
-            {...bind("tags", "Tags")}
-          />
-        </Field>
-      ) : null}
-      {session?.state === "signed-out" ? (
-        <div className="field-row">
-          <Field error={errors.creditName} field="creditName">
-            <input
-              autoComplete="name"
-              placeholder="Your name (optional)"
-              {...bind("creditName", "Your name")}
+        <div className="grid grid-cols-2 gap-2">
+          <Field error={errors.authorName} field="authorName">
+            <Input
+              autoComplete="off"
+              placeholder="Made by (optional)"
+              {...bind("authorName", "Made by")}
             />
           </Field>
-          <Field error={errors.creditUrl} field="creditUrl">
-            <input
-              autoComplete="url"
+          <Field error={errors.authorUrl} field="authorUrl">
+            <Input
+              autoComplete="off"
               inputMode="url"
-              placeholder="Your link (optional)"
-              {...bind("creditUrl", "Your link")}
+              placeholder="Their link (optional)"
+              {...bind("authorUrl", "Their link")}
             />
           </Field>
         </div>
-      ) : null}
-      {problem === null ? null : (
-        <p className="error" role="alert">
-          {problem}
-        </p>
-      )}
-      <div className="dialog-foot">
-        <div className="leading">
-          <Account session={session} />
-          {signedIn ? <kbd>↵</kbd> : null}
-        </div>
-        <div className="buttons">
-          <button className="btn" type="button" onClick={onCancel}>
-            Back
-          </button>
-          <button className="btn" data-primary="" disabled={blocked} type="button" onClick={submit}>
-            {busy ?? (session?.state === "signed-out" ? "Send" : "Save")}
-          </button>
-        </div>
-      </div>
-    </dialog>
+        {signedIn ? (
+          <Field error={errors.tags} field="tags">
+            <Input
+              autoComplete="off"
+              placeholder="Tags, comma separated: hover, onboarding"
+              {...bind("tags", "Tags")}
+            />
+          </Field>
+        ) : null}
+        {session?.state === "signed-out" ? (
+          <div className="grid grid-cols-2 gap-2">
+            <Field error={errors.creditName} field="creditName">
+              <Input
+                autoComplete="name"
+                placeholder="Your name (optional)"
+                {...bind("creditName", "Your name")}
+              />
+            </Field>
+            <Field error={errors.creditUrl} field="creditUrl">
+              <Input
+                autoComplete="url"
+                inputMode="url"
+                placeholder="Your link (optional)"
+                {...bind("creditUrl", "Your link")}
+              />
+            </Field>
+          </div>
+        ) : null}
+        {problem === null ? null : (
+          <p className="text-sm text-destructive" role="alert">
+            {problem}
+          </p>
+        )}
+        <DialogFooter className="items-center border-t pt-3 sm:justify-between">
+          <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground [&>span]:truncate">
+            <Account session={session} />
+            {signedIn ? (
+              <kbd className="flex-none rounded border px-1.5 font-sans text-[11px]">↵</kbd>
+            ) : null}
+          </div>
+          <div className="flex flex-none gap-1.5">
+            <Button size="sm" variant="outline" onClick={onCancel}>
+              Back
+            </Button>
+            <Button disabled={blocked} size="sm" onClick={submit}>
+              {busy ?? (session?.state === "signed-out" ? "Send" : "Save")}
+            </Button>
+          </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };

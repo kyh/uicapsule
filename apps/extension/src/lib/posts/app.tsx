@@ -1,6 +1,10 @@
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
+import type { ReactNode, RefObject } from "react";
 import { Check, Plus, Search, Sparkles, Tag as TagIcon } from "lucide-react";
+import { Button, buttonVariants } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
 import { Logo } from "@repo/ui/components/logo";
+import { Popover, PopoverContent } from "@repo/ui/components/popover";
 import { toast } from "@repo/ui/components/toast";
 import type { z } from "zod";
 
@@ -156,27 +160,30 @@ const PostButton = ({
   }, [target]);
 
   return (
-    <button
+    <Button
       aria-label={saved ? "Saved to UICapsule" : "Save to UICapsule"}
-      className="post-btn"
-      data-saved={saved ? "" : undefined}
+      className="fixed animate-in duration-150 fade-in-0 zoom-in-75 [&_svg]:size-5"
       ref={ref}
+      size="icon-sm"
       title={saved ? "Saved to UICapsule" : "Save to UICapsule"}
-      type="button"
+      variant={saved ? "default" : "outline"}
       onClick={(event) => {
         event.preventDefault();
         onPick();
       }}
     >
       {saved ? <Check strokeWidth={2.4} /> : <Logo />}
-    </button>
+    </Button>
   );
 };
+
+const THUMB =
+  "grid size-[22px] flex-none place-items-center overflow-hidden rounded-[5px] bg-muted text-muted-foreground [&_svg]:size-[13px]";
 
 const Thumb = ({ option }: { option: SaveOption }) => {
   if (option.kind === "auto") {
     return (
-      <span className="thumb">
+      <span className={THUMB}>
         <Sparkles />
       </span>
     );
@@ -184,15 +191,19 @@ const Thumb = ({ option }: { option: SaveOption }) => {
 
   if (option.kind === "create") {
     return (
-      <span className="thumb">
+      <span className={THUMB}>
         <Plus />
       </span>
     );
   }
 
   return (
-    <span className="thumb">
-      {option.tag.preview === null ? <TagIcon /> : <img alt="" src={option.tag.preview} />}
+    <span className={THUMB}>
+      {option.tag.preview === null ? (
+        <TagIcon />
+      ) : (
+        <img alt="" className="size-full object-cover" src={option.tag.preview} />
+      )}
     </span>
   );
 };
@@ -209,48 +220,97 @@ const scrollIntoView = (node: HTMLButtonElement | null) => {
   node?.scrollIntoView({ behavior: "instant", block: "nearest" });
 };
 
+const TOP_RIGHT = {
+  getBoundingClientRect: () => new DOMRect(window.innerWidth - 16, 16, 0, 0),
+};
+
+const Panel = ({
+  children,
+  container,
+  initialFocus,
+  onClose,
+}: {
+  children: ReactNode;
+  container: HTMLElement;
+  initialFocus?: RefObject<HTMLInputElement | null>;
+  onClose: () => void;
+}) => (
+  <Popover
+    open
+    onOpenChange={(open) => {
+      if (!open) {
+        onClose();
+      }
+    }}
+  >
+    <PopoverContent
+      align="end"
+      anchor={TOP_RIGHT}
+      aria-label="Save to UICapsule"
+      className="max-h-[min(420px,calc(100vh-32px))] w-70 gap-0 overflow-hidden p-0 text-[13px] leading-[18px]"
+      container={container}
+      initialFocus={initialFocus}
+      sideOffset={0}
+    >
+      {children}
+    </PopoverContent>
+  </Popover>
+);
+
 const Picker = ({
+  container,
   dispatch,
   onPick,
   state,
 }: {
+  container: HTMLElement;
   dispatch: (event: Parameters<typeof postsReducer>[1]) => void;
   onPick: (tag: string | null) => void;
   state: Extract<PostsState, { kind: "picking" }>;
 }) => {
+  const search = useRef<HTMLInputElement>(null);
   const { session } = state;
   const options = saveOptions(state.tags ?? [], state.query);
 
+  const close = () => {
+    dispatch({ type: "close" });
+  };
+
   if (session?.state === "signed-out") {
     return (
-      <dialog aria-label="Save to UICapsule" className="panel" open>
-        <div className="panel-label">Save to UICapsule</div>
-        <div className="panel-signin">
-          <p>Sign in to keep posts in your references.</p>
-          <a href={session.loginUrl} rel="noreferrer" target="_blank">
+      <Panel container={container} onClose={close}>
+        <div className="flex flex-col gap-2.5 p-3">
+          <p className="text-muted-foreground">Sign in to keep posts in your references.</p>
+          <a
+            className={buttonVariants({ size: "sm" })}
+            href={session.loginUrl}
+            rel="noreferrer"
+            target="_blank"
+          >
             Sign in
           </a>
         </div>
-      </dialog>
+      </Panel>
     );
   }
 
   if (session?.state === "unreachable") {
     return (
-      <dialog aria-label="Save to UICapsule" className="panel" open>
-        <div className="panel-empty">{session.reason}</div>
-      </dialog>
+      <Panel container={container} onClose={close}>
+        <div className="px-3 py-2.5 text-muted-foreground">{session.reason}</div>
+      </Panel>
     );
   }
 
   return (
-    <dialog aria-label="Save to UICapsule" className="panel" open>
-      <label className="panel-search">
-        <Search />
-        <input
+    <Panel container={container} initialFocus={search} onClose={close}>
+      <label className="flex h-11 flex-none items-center gap-2.5 border-b px-3 text-muted-foreground">
+        <Search className="h-[15px] w-[22px] flex-none" />
+        <Input
           aria-label="Find or make a tag"
-          autoFocus
+          className="h-auto flex-1 rounded-none border-0 bg-transparent px-0 text-[13px] text-foreground shadow-none focus-visible:ring-0 md:text-[13px] dark:bg-transparent"
           placeholder="Search"
+          ref={search}
           value={state.query}
           onChange={(event) => {
             dispatch({ query: event.currentTarget.value, type: "query" });
@@ -267,16 +327,18 @@ const Picker = ({
                 onPick(optionTag(option));
               }
             } else if (event.key === "Escape") {
-              dispatch({ type: "close" });
+              close();
             }
           }}
         />
       </label>
-      <div className="panel-list">
-        {state.tags === null ? <div className="panel-empty">Loading tags…</div> : null}
+      <div className="min-h-0 flex-1 overscroll-contain overflow-y-auto p-1">
+        {state.tags === null ? (
+          <div className="px-3 py-2.5 text-muted-foreground">Loading tags…</div>
+        ) : null}
         {options.map((option, index) => (
           <button
-            className="panel-row"
+            className="flex h-[34px] w-full cursor-pointer items-center gap-2.5 rounded-md px-2 text-left outline-none disabled:cursor-default disabled:opacity-50 data-active:bg-accent"
             data-active={index === state.active ? "" : undefined}
             disabled={session?.state !== "signed-in"}
             key={option.kind === "tag" ? option.tag.name : option.kind}
@@ -292,15 +354,17 @@ const Picker = ({
             }}
           >
             <Thumb option={option} />
-            <span className="name">{optionLabel(option)}</span>
-            {option.kind === "tag" ? <span className="count">{option.tag.count}</span> : null}
+            <span className="min-w-0 flex-1 truncate">{optionLabel(option)}</span>
+            {option.kind === "tag" ? (
+              <span className="text-xs text-muted-foreground tabular-nums">{option.tag.count}</span>
+            ) : null}
           </button>
         ))}
       </div>
-      <div className="panel-foot">
-        <span>{session?.state === "signed-in" ? `Saving as ${session.email}` : "Checking…"}</span>
+      <div className="flex-none truncate border-t px-3 py-2 text-xs text-muted-foreground">
+        {session?.state === "signed-in" ? `Saving as ${session.email}` : "Checking…"}
       </div>
-    </dialog>
+    </Panel>
   );
 };
 
@@ -310,7 +374,15 @@ const Picker = ({
  * "Save to" top right; a tag there (or "Auto tags") saves the post's link and what the page shows
  * of it, then the site's own toast says where it went, with Open.
  */
-export const PostsApp = ({ host, pageAsks }: { host: Element; pageAsks: number }) => {
+export const PostsApp = ({
+  container,
+  host,
+  pageAsks,
+}: {
+  container: HTMLElement;
+  host: Element;
+  pageAsks: number;
+}) => {
   const [state, dispatch] = useReducer(postsReducer, initialPosts);
   const [saved, setSaved] = useState<ReadonlySet<string>>(new Set());
   const hovered = useHoveredPost(host);
@@ -367,7 +439,6 @@ export const PostsApp = ({ host, pageAsks }: { host: Element; pageAsks: number }
             window.open(result.url, "_blank", "noopener");
           },
         },
-        description: result.name,
         id,
       });
 
@@ -456,7 +527,9 @@ export const PostsApp = ({ host, pageAsks }: { host: Element; pageAsks: number }
           }}
         />
       )}
-      {state.kind === "picking" ? <Picker dispatch={dispatch} state={state} onPick={pick} /> : null}
+      {state.kind === "picking" ? (
+        <Picker container={container} dispatch={dispatch} state={state} onPick={pick} />
+      ) : null}
     </>
   );
 };
