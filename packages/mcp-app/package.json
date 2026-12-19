@@ -21,9 +21,9 @@
   },
   "devDependencies": {
     "@kyh/tsconfig": "catalog:",
-    "@modelcontextprotocol/client": "^2.4.0",
-    "@modelcontextprotocol/core": "^2.4.0",
-    "@modelcontextprotocol/ext-apps": "^2.0.4",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@modelcontextprotocol/core": "^2.6.0",
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
     "@repo/ui": "workspace:^",
     "@tailwindcss/vite": "catalog:",
     "@types/node": "catalog:",

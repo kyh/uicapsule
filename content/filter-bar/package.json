@@ -10,7 +10,7 @@
     "clean": "git clean -xdf .cache .turbo dist node_modules"
   },
   "dependencies": {
-    "@ai-sdk/react": "^4.0.196",
+    "@ai-sdk/react": "^4.0.210",
     "@base-ui/react": "catalog:",
     "@loremllm/transport": "^0.7.1",
     "class-variance-authority": "^0.7.1",
@@ -19,7 +19,7 @@
     "date-fns": "^4.4.0",
     "lucide-react": "catalog:",
     "react": "catalog:",
-    "react-day-picker": "^10.0.2",
+    "react-day-picker": "^10.0.3",
     "react-dom": "catalog:"
   },
   "devDependencies": {

@@ -34,7 +34,7 @@ const stopAfter = async (recorder: MediaRecorder, video: HTMLVideoElement, ms: n
 export const recordVideo = async (video: HTMLVideoElement) => {
   const mimeType = MIME_TYPES.find((type) => MediaRecorder.isTypeSupported(type));
 
-  if (!video.captureStream || mimeType === undefined || mimeType === "") {
+  if (!("captureStream" in video) || mimeType === undefined || mimeType === "") {
     return { ok: false, reason: "This browser can't record video." } satisfies FileResult;
   }
 

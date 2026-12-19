@@ -46,7 +46,7 @@ const numberControlSchema = z
   })
   .check(
     z.refine((control) => control.min <= control.default && control.default <= control.max, {
-      message: "a number control needs min <= default <= max",
+      error: "a number control needs min <= default <= max",
     }),
   );
 
@@ -65,10 +65,10 @@ const selectControlSchema = z
 
         return new Set(values).size === values.length;
       },
-      { message: "a select control's option values must be unique" },
+      { error: "a select control's option values must be unique" },
     ),
     z.refine((control) => optionValues(control.options).includes(control.default), {
-      message: "a select control's default must be one of its option values",
+      error: "a select control's default must be one of its option values",
     }),
   );
 
@@ -275,7 +275,7 @@ export const previewControlsSchema = z.readonly(
     .record(
       z.string().check(
         z.refine((name) => !RESERVED_PROP_NAMES.has(name), {
-          message: "key, ref and Object.prototype names cannot be control names",
+          error: "key, ref and Object.prototype names cannot be control names",
         }),
       ),
       previewControlSchema,
@@ -290,13 +290,13 @@ export const previewControlsSchema = z.readonly(
                 controls[c.source]?.type ?? "",
               ),
           ),
-        { message: "a monitor needs a numeric control source" },
+        { error: "a monitor needs a numeric control source" },
       ),
       z.refine((controls) => groupsAllOrNone(Object.values(controls)), {
-        message: "either every control declares a group or none does",
+        error: "either every control declares a group or none does",
       }),
       z.refine((controls) => groupsContiguous(Object.values(controls)), {
-        message: "each group must be declared as one contiguous run of controls",
+        error: "each group must be declared as one contiguous run of controls",
       }),
     ),
 );
