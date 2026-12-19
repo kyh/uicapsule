@@ -15,6 +15,7 @@ import { useCaptureBar } from "@repo/inspector/use-capture-bar";
 
 import { decodeFile } from "../encoding.ts";
 import { capturePage } from "../page.ts";
+import { isPostElement, postElement } from "../sources/capture-post.ts";
 import type { OverlayStart } from "../messages.ts";
 import { initialOverlay, reduceOverlay } from "./overlay-state.ts";
 import type { Run } from "./overlay-state.ts";
@@ -27,7 +28,11 @@ import {
   draftFor,
   initialFields,
   mediaFor,
+  postFor,
+  postSavedTitle,
   saveDraft,
+  savePost,
+  whereFor,
 } from "./save-flow.ts";
 import type { Picked } from "./save-flow.ts";
 
@@ -62,11 +67,13 @@ const initialSelection = (start: OverlayStart) => {
   return start.tool === "media" ? ({ kind: "visible" } satisfies Selection) : null;
 };
 
+const pickLabel = (element: Element) => (isPostElement(element) ? "Post" : labelFor(element));
+
 const pickedFrom = (selection: Selection, rect: Picked["rect"]) => {
   if (selection.kind === "element") {
     return {
       element: selection.element,
-      label: labelFor(selection.element),
+      label: pickLabel(selection.element),
       rect,
     } satisfies Picked;
   }
@@ -240,6 +247,35 @@ export const OverlayApp = ({
       return;
     }
 
+    const post = phase.session?.state === "signed-in" ? postFor(phase.picked) : undefined;
+
+    if (post !== undefined) {
+      const kept = await savePost(draft, post);
+
+      if (!kept.ok) {
+        dispatch({ problem: kept.reason, run, type: "save-failed" });
+
+        if (kept.signedOut) {
+          void refreshSession(run);
+        }
+
+        return;
+      }
+
+      dispatch({ run, type: "saved" });
+      toast.success(postSavedTitle(kept.outcome), {
+        action: {
+          label: "Open",
+          onClick: () => {
+            window.open(kept.url, "_blank", "noopener");
+          },
+        },
+        onRemove: onClose,
+      });
+
+      return;
+    }
+
     const saved = await saveDraft(draft, phase.video ? [phase.shot, phase.video] : [phase.shot]);
 
     if (!saved.ok) {
@@ -269,7 +305,8 @@ export const OverlayApp = ({
                 Click an element or drag an area. <kbd>Esc</kbd> to close.
               </>
             }
-            labelFor={labelFor}
+            labelFor={pickLabel}
+            snap={postElement}
             {...capture.picker}
           />
           {phase.kind === "capturing" && phase.page ? null : (
@@ -307,7 +344,7 @@ export const OverlayApp = ({
             width: phase.picked.rect.width,
           }}
           video={phase.videoChip}
-          where={`${phase.picked.label} on ${location.host}`}
+          where={whereFor(phase.picked)}
           onCancel={() => {
             dispatch({ type: "cancel" });
           }}

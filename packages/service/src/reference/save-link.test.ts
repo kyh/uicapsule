@@ -9,20 +9,12 @@ import { reference } from "@repo/db/drizzle-schema-reference";
 import { createReferenceSchema, newReferenceId } from "@repo/contract/reference/reference-schema";
 import { eq } from "drizzle-orm";
 
-import {
-  createReference,
-  getReference,
-  listReferenceTags,
-  listReferences,
-  saveLink,
-} from "./reference-service.ts";
+import { createReference, getReference, listReferences, saveLink } from "./reference-service.ts";
 import { insertReference } from "./reference-store.ts";
 
 const owner = { id: "user-share" };
 
 const noEnrich = { enrich: () => null };
-
-const minuteOf = (minutes: number) => new Date(Date.UTC(2026, 0, 1, 0, minutes));
 
 const pick = (selector: string) =>
   createReferenceSchema.parse({
@@ -201,44 +193,6 @@ describe("saveLink", () => {
 
     assert.deepEqual(again.added, []);
     assert.deepEqual(again.reference.tags, ["saas", "motion"]);
-  });
-
-  test("lists the account's tags with counts, most recently used first", async () => {
-    await withOwner();
-
-    const rows: { minute: number; tags: string[] }[] = [
-      { minute: 1, tags: ["motion"] },
-      { minute: 2, tags: ["saas", "motion"] },
-      { minute: 3, tags: ["software"] },
-    ];
-
-    await Promise.all(
-      rows.map(
-        async ({ minute, tags }) =>
-          await insertReference({
-            createdAt: minuteOf(minute),
-            description: "",
-            files: [],
-            id: newReferenceId(),
-            links: [`https://example.invalid/${String(minute)}`],
-            name: "R",
-            status: "ready",
-            tags,
-            userId: owner.id,
-          }),
-      ),
-    );
-
-    const tags = await listReferenceTags(owner);
-
-    assert.deepEqual(
-      tags.map((tag) => [tag.name, tag.count]),
-      [
-        ["software", 1],
-        ["saas", 1],
-        ["motion", 2],
-      ],
-    );
   });
 
   test("two picked elements of one page stay two references", async () => {

@@ -27,8 +27,7 @@ export default defineConfig({
           suggested_key: { default: "Alt+Shift+V" },
         },
       },
-      description:
-        "Save posts from X, Pinterest and Dribbble, or any part of a page, to UICapsule to build into components.",
+      description: "Select part of any page and save it to UICapsule to be built into a component.",
       host_permissions: store
         ? ["https://www.uicapsule.com/*"]
         : ["https://www.uicapsule.com/*", "http://localhost/*"],

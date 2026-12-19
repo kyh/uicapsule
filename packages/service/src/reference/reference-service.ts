@@ -19,7 +19,6 @@ import { linkKey } from "@repo/contract/reference/link-key";
 import type {
   LinkPreview,
   Reference,
-  ReferenceTag,
   SavedReference,
 } from "@repo/contract/reference/reference-contract";
 import { ORPCError } from "@orpc/server";
@@ -308,6 +307,7 @@ export const saveLink = async (
   const saved = await saveForOwner(
     owner,
     createReferenceSchema.parse({
+      author: input.author,
       description: input.description,
       files: [],
       id: newReferenceId(),
@@ -324,31 +324,6 @@ export const saveLink = async (
   }
 
   return { ...(await addTags(owner, saved.reference, input.tags)), existing: true };
-};
-
-/**
- * The tags the account's references are under, most recently used first: each one's count, and the
- * first image of the newest reference under it as its picture.
- */
-export const listReferenceTags = async (owner: AccountHolder) => {
-  const tags = new Map<string, ReferenceTag>();
-
-  for (const summary of await listReferenceSummaries(owner)) {
-    const image = summary.files.find((file) => file.contentType.startsWith("image/"));
-
-    for (const name of summary.tags) {
-      const tag = tags.get(name);
-
-      if (tag === undefined) {
-        tags.set(name, { count: 1, name, preview: image?.url ?? null, usedAt: summary.createdAt });
-      } else {
-        tag.count += 1;
-        tag.preview ??= image?.url ?? null;
-      }
-    }
-  }
-
-  return [...tags.values()];
 };
 
 /** Reads a link for the save form, through its site's source: its title, note, author and media. */

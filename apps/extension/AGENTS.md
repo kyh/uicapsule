@@ -38,24 +38,16 @@ Full page (`lib/page.ts`) scrolls the page a viewport at a time, asks the backgr
 sticky elements after the first tile, stitches them (`stitchPage`, at most 16,000px tall) and scrolls
 back. Nothing in the dialog has to be typed: `lib/name.ts` names the capture from the element's label,
 text and role, or the page title, and a cleared name becomes a neutral one ("Button on linear.app"), never page text again. Signed in, a name left as suggested (or cleared) is sent blank (`draftName` in `save-flow.ts`): the service names it, and fills an empty note and tags, from the capture with a vision model, the same step every client's save goes through (`reference-describe.ts`). A signed-out request keeps the suggested or neutral name. Every save also sends what the page says about what was saved as `source.post` (`lib/sources/`): `capturePost` tries each site reader, X first (`x-post.ts`: the post the pick is in, or the status page's post, read off the live DOM as the user sees it: text with emoji, author, time, photos at `name=orig`, a GIF's mp4 and a video's still, since X streams the video itself through a `blob:` URL the service then reads from the post), and falls back to the page's `og:`/`twitter:`/`article:` tags (`page-post.ts`). A new site is another reader that returns null off its own pages. The service keeps it on the reference, fills blanks from it and fetches only what it lacks. The dialog takes "Made by" (prefilled from the captured post's author: the post's on X, else the page's author meta tags) for everyone and tags
-when signed in. On X and Pinterest it also saves a post in one click, the way marked.dev's extension does
-(`entrypoints/posts.content.ts`, `lib/posts/`, React in its own open shadow root): the content
-script, declared for `x.com`, `twitter.com` and `*.pinterest.com`, watches `pointerover` and
-`postAt` (`sites.ts`) finds the post under the pointer (X: the `article` with its own photos or
-video, never a quoted post's; Pinterest: a pin image of at least 120px inside a `/pin/` link, or a
-pin page's big image). A round button sits on the top-right of its media, kept there by a rAF loop
-while shown; text-only posts get none. Clicking it opens "Save to" top right: a search box,
-"Auto tags" (no tag: the service tags it), the account's tags (`reference.tags`: count, newest
-reference's image, most recently used first) and "New tag" for what was typed; ↑↓ Enter, Escape
-or a click away closes. A pick sends `reference.saveLink` with the post's link, the post read off
-the page then (`x-post.ts`, `pinterest-post.ts`, `dribbble-post.ts`) and the tag; the server keeps one
-reference per page (`linkKey`), so saving a kept post into another tag adds the tag ("Added to"),
-and one already there says "Already in". The site's own toast (`@repo/ui/components/toast`) then
-says where it went, with Open (`/ui/ref_<id>`), or Try again. On a Dribbble shot the toolbar icon opens "Save to" for the shot instead of the
-bar (`activeTab`: the background injects `content-scripts/posts.js` and sends `posts:pick`); the
-bar is still on the shortcuts and right-click menu there. "Save to" is a reducer (`posts-state.ts`,
-with tests). Saving a post needs an account: signed out, "Save to" links to sign-in. The capture
-bar's own saves read Pinterest and Dribbble posts too (`capturePost`). The extension has no auth of its own: its oRPC calls send `credentials: "include"`,
+when signed in. A pick that lands anywhere in a post (`sitePost` in `capture-post.ts`: each reader
+takes the closest post, so the exact block needn't be picked; X the `article`, Pinterest the
+closest `/pin/` link or a pin page's biggest pin image, `pinterest-post.ts`, Dribbble the shot page,
+`dribbble-post.ts`) saves that post, not a screenshot. The picker snaps to it too (`snap={postElement}` on `ElementPicker`, labelled "Post"), so hovering inside a tweet or pin highlights the whole post: signed in, the dialog's Save sends
+`reference.saveLink` (`savePost` in `save-flow.ts`) with the post, name, note, maker and tags. The
+server keeps one reference per post (`linkKey`), adds tags a kept one lacked, and brings the
+post's media in the background. The dialog says whose post it is; the toast says "Saved", "Added
+the new tags" or "Already in your references", with Open. Signed out, or a visible-area or
+full-page capture, saves the screenshot as before. Kai (2026-12-19) dropped the per-site save
+button marked.dev has: picking the post is enough. The extension has no auth of its own: its oRPC calls send `credentials: "include"`,
 so the session cookie from signing in on the site rides along (Chrome treats a request to a host the
 extension holds permission for as same-site, so `SameSite=Lax` doesn't stop it). The dialog asks the
 background for `user.me` when it opens and asks again on window focus. Signed out, it files a request
@@ -81,8 +73,7 @@ Launch Playwright's Chromium with
 (`pnpm -F @repo/extension build --mode development` builds it without a dev server).
 The toolbar icon and right-click menu can't be clicked headlessly, so do what they do from the service
 worker: `chrome.scripting.executeScript({ files: ["/overlay.js"], target })` then
-`chrome.tabs.sendMessage(tabId, { type: "overlay:toggle" })` (the icon; on a Dribbble shot,
-`/content-scripts/posts.js` then `{ type: "posts:pick" }`), or `{ type: "overlay:start", tool }`
+`chrome.tabs.sendMessage(tabId, { type: "overlay:toggle" })` (the icon), or `{ type: "overlay:start", tool }`
 with `tool` `region`, `visible`, or `media` plus `src` (the image or video URL a right-click would
 pass). Drive the bar by coordinates and keyboard (hover + click snaps, drag draws; 1/2 switch
 Capture/Annotate, D/N/T/S pick Arrow/Pen/Text/Select, ⌘Z undoes, Enter saves, the name field is
@@ -93,8 +84,8 @@ send is a public issue: click Send); its shadow root is open, so
 dialog's footer links to `/auth/login`; sign in from the page (`fetch` to `/api/auth/sign-in/email-otp` with a
 `pnpm sign-in-code` code), dispatch a window `focus` and it reads "Saves to <email>". Saving needs
 `BLOB_READ_WRITE_TOKEN`, or `VERCEL_BLOB_API_URL` pointed at a local stand-in. Headless Chrome can't
-grant `activeTab`, so the capture itself needs `<all_urls>` in that copied manifest. To drive the
-post button without the real sites, `context.route` X, Pinterest or Dribbble (and their image hosts)
+grant `activeTab`, so the capture itself needs `<all_urls>` in that copied manifest. To pick
+posts without the real sites, `context.route` X, Pinterest or Dribbble (and their image hosts)
 to a fixture page with the sites' markup (`article[data-testid='tweet']`, `[data-testid='tweetPhoto']`,
 a status link around a `time`; a `/pin/` link around an `i.pinimg.com` image; `.block-media-wrapper`):
-the content script runs on the routed URL, and the button is `uicapsule-posts`' `.post-btn`.
+the overlay injects on the routed URL as on any page.

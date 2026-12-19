@@ -8,11 +8,9 @@ const PIN_PATH = /^\/pin\/(?<id>[\w-]{1,80})\/?/u;
 
 const PIN_IMAGE = /^https:\/\/i\.pinimg\.com\/(?:\d+x\d*|originals)\//u;
 
-/** Whether this page is on Pinterest. */
-export const isPinterest = (host = location.hostname) => PINTEREST_HOSTS.test(host);
+const isPinterest = (host = location.hostname) => PINTEREST_HOSTS.test(host);
 
-/** A pin's own address, `https://www.pinterest.com/pin/<id>/`, from any link into it. */
-export const pinUrl = (href: string) => {
+const pinUrl = (href: string) => {
   try {
     const url = new URL(href, location.href);
     const match = isPinterest(url.hostname) ? PIN_PATH.exec(url.pathname) : null;
@@ -34,16 +32,10 @@ export const pinImageSources = (src: string) => {
   return [...new Set([at("originals"), at("1200x"), at("736x")])];
 };
 
-/** Whether an element is a pin's picture: an image off Pinterest's image host. */
-export const isPinImage = (element: Element): element is HTMLImageElement =>
+const isPinImage = (element: Element): element is HTMLImageElement =>
   element instanceof HTMLImageElement && PIN_IMAGE.test(element.currentSrc || element.src);
 
-/**
- * A pin, read off the page as it shows: its image at its largest size (a video pin's still, since
- * Pinterest streams the video itself), what its image says it shows, and its address. Null when
- * the image isn't a pin's.
- */
-export const pinterestPost = (image: Element, url: string) => {
+const pinterestPost = (image: Element, url: string) => {
   if (!isPinImage(image)) {
     return null;
   }
@@ -62,4 +54,47 @@ export const pinterestPost = (image: Element, url: string) => {
     title: (title || "A pin on Pinterest").slice(0, 200),
     url,
   } satisfies CapturedPost;
+};
+
+const area = (element: Element) => {
+  const { height, width } = element.getBoundingClientRect();
+
+  return width * height;
+};
+
+const largest = (images: Element[]) => {
+  let best: Element | undefined;
+
+  for (const image of images) {
+    if (best === undefined || area(image) > area(best)) {
+      best = image;
+    }
+  }
+
+  return best;
+};
+
+/** The pin link an element sits in on Pinterest, or null off Pinterest and outside any pin. */
+export const pinOf = (element: Element) =>
+  isPinterest() ? element.closest("a[href*='/pin/']") : null;
+
+/**
+ * The pin a picked element belongs to, wherever in it the pick landed: the closest pin link in a
+ * grid and its picture, or on a pin's own page the page's biggest pin picture. Null off Pinterest
+ * or away from any pin.
+ */
+export const pinterestCapture = (element: Element | undefined) => {
+  if (element === undefined || !isPinterest()) {
+    return null;
+  }
+
+  const link = element.closest("a[href*='/pin/']");
+  const url = pinUrl(link?.getAttribute("href") ?? location.href);
+  const scope = link ?? document;
+
+  const image = isPinImage(element)
+    ? element
+    : largest([...scope.querySelectorAll("img")].filter((item) => isPinImage(item)));
+
+  return url === null || image === undefined ? null : pinterestPost(image, url);
 };

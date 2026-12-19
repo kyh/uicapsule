@@ -8,7 +8,7 @@ Item ID: `gnmicdmjhhjjpfjmfliegaeondebgick`. Every field the dashboard asks for,
 - [x] Production has the schema (checked 2026-12-07: a push finds no changes) and /privacy has the full page, styles, tags and author copy.
 - [ ] Package tab: upload `apps/extension/.output/repoextension-0.5.0-chrome.zip` (`pnpm -F @repo/extension zip`; the version comes from `package.json`).
 - [ ] Store listing tab: paste the description below. The screenshots can wait for a later release: 1 and 2 predate the bar's Full page button, 3 the dialog's newer fields and filled-in name, and all four the neutral greys.
-- [ ] Privacy practices tab: paste the answers below. New since 0.5.0: host permissions for X and Pinterest (the post save button's content script), so existing installs ask the user to accept them on update; the single purpose, host permission and Website content answers changed.
+- [ ] Privacy practices tab: paste the answers below. Since 0.4.1 nothing changed but the Website content note. No new permission.
 - [ ] Account tab: verify the contact email, fill in the trader declaration, and pay the one-time fee if you haven't.
 
 ## Store listing
@@ -28,7 +28,7 @@ Item ID: `gnmicdmjhhjjpfjmfliegaeondebgick`. Every field the dashboard asks for,
 | Support URL        | `https://github.com/kyh/uicapsule/issues`                                                                                  |
 | Mature content     | Off                                                                                                                        |
 
-Name and summary come from the manifest: "UICapsule" and "Save posts from X, Pinterest and Dribbble, or any part of a page, to UICapsule to build into components."
+Name and summary come from the manifest: "UICapsule" and "Select part of any page and save it to UICapsule to be built into a component."
 
 Description:
 
@@ -66,7 +66,7 @@ Privacy Policy: https://www.uicapsule.com/privacy
 Single purpose:
 
 ```text
-UICapsule lets the user save interface designs they see on the web to their UICapsule account (uicapsule.com), so their coding agent can build them: a part of the page they are on (an element, a dragged region, the visible area, the full page, or a picked image or video), or in one click a post from X, Pinterest or Dribbble. Every feature serves that one flow: picking what to save, naming or tagging it, and saving it.
+UICapsule lets the user capture part of the web page they are on (an element, a dragged region, the visible area, the full page, or a picked image or video) and save it to their UICapsule account (uicapsule.com), so their coding agent can build it. Every feature serves that one flow: starting a capture, selecting what to capture, naming it, and saving it.
 ```
 
 activeTab:
@@ -93,12 +93,10 @@ storage:
 Saves the user's settings in chrome.storage.local: the service address captures are saved to, and whether to attach video and include element HTML. Nothing is synced.
 ```
 
-Host permissions (https://www.uicapsule.com/_, the content script's https://x.com/_, https://twitter.com/* and https://_.pinterest.com/_, and the optional <all_urls>):
+Host permissions (https://www.uicapsule.com/* and the optional <all_urls>):
 
 ```text
 https://www.uicapsule.com/*: the background service worker checks which UICapsule account the user is signed in to, and saves a capture and its screenshot or video to that account through the UICapsule API. It sends the session cookie uicapsule.com set when the user signed in there; the extension never reads or stores the cookie itself.
-
-https://x.com/*, https://twitter.com/*, https://*.pinterest.com/*: a content script shows a save button over the media of the post the user's pointer is on. It reads the post (its link, text, author, time and media links) and sends it to the user's UICapsule account only when the user clicks the button and picks a tag; nothing else on the page is read or sent.
 
 <all_urls> (optional, off by default): requested only when the user presses Allow under "Videos from other sites" in Settings. Picked videos are often served from another domain than the page; with this access the extension downloads the picked video file (4 MB at most) to attach it. Without it, the extension records a few seconds of the video instead. The user can revoke it in Settings.
 ```
@@ -107,13 +105,13 @@ Remote code: **No, I am not using remote code.**
 
 Data usage, tick only these:
 
-| Data type                           | Tick                                                                                                                                                      |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Personally identifiable information | Yes (the signed-in account's email, shown in the save dialog)                                                                                             |
-| Authentication information          | Yes (the uicapsule.com session cookie, sent to uicapsule.com only)                                                                                        |
-| Web history                         | Yes (the address of the page a capture is taken from)                                                                                                     |
-| Website content                     | Yes (screenshot, element selector, HTML and styles, the page's title and author tags, picked image or video, a saved post's text, author and media links) |
-| Everything else                     | No                                                                                                                                                        |
+| Data type                           | Tick                                                                                                                                                       |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Personally identifiable information | Yes (the signed-in account's email, shown in the save dialog)                                                                                              |
+| Authentication information          | Yes (the uicapsule.com session cookie, sent to uicapsule.com only)                                                                                         |
+| Web history                         | Yes (the address of the page a capture is taken from)                                                                                                      |
+| Website content                     | Yes (screenshot, element selector, HTML and styles, the page's title and author tags, picked image or video, a picked post's text, author and media links) |
+| Everything else                     | No                                                                                                                                                         |
 
 Tick all three certifications.
 

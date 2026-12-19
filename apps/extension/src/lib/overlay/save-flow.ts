@@ -3,11 +3,18 @@ import type { Rect } from "@repo/inspector/geometry";
 import type { z } from "zod";
 
 import { htmlFor, selectorFor, videoFor, videoSource } from "../element.ts";
-import { fileResultSchema, saveResultSchema, sessionSchema } from "../messages.ts";
-import type { Draft, Encoded, FileResult, WorkerRequest } from "../messages.ts";
+import {
+  fileResultSchema,
+  linkResultSchema,
+  saveResultSchema,
+  sessionSchema,
+} from "../messages.ts";
+import type { Draft, Encoded, FileResult, LinkResult, WorkerRequest } from "../messages.ts";
 import { neutralName, suggestName } from "../name.ts";
 import { recordVideo } from "../record.ts";
-import { capturePost } from "../sources/capture-post.ts";
+import type { CapturedPost } from "@repo/contract/reference/captured-post";
+
+import { capturePost, sitePost } from "../sources/capture-post.ts";
 import { specFor } from "../spec.ts";
 import { preferencesItem } from "../storage.ts";
 import type { FieldErrors, FieldKey, Fields, VideoChip } from "./save-dialog.tsx";
@@ -110,9 +117,19 @@ const emptyFields = {
   tags: "",
 } satisfies Fields;
 
+const POST_NAME_MAX = 80;
+
+const suggested = (picked: Picked) => {
+  const post = postFor(picked);
+  const text = post?.text.replaceAll(/\s+/gu, " ").trim() ?? "";
+  const said = post === undefined || post.title === "" ? text : post.title;
+
+  return said === "" ? suggestName(picked.element) : said.slice(0, POST_NAME_MAX).trim();
+};
+
 /**
- * The dialog's fields as it opens: a name from what was picked, and who made it when the page says
- * (on X, the post's author).
+ * The dialog's fields as it opens: a name from what was picked (a post's title or text), and who
+ * made it when the page says (on X, the post's author).
  */
 export const initialFields = (picked: Picked) => {
   const author = capturePost(picked.element)?.author;
@@ -121,7 +138,7 @@ export const initialFields = (picked: Picked) => {
     ...emptyFields,
     authorName: author?.name ?? "",
     authorUrl: author?.url ?? "",
-    name: suggestName(picked.element),
+    name: suggested(picked),
   } satisfies Fields;
 };
 
@@ -129,7 +146,7 @@ const draftName = (typed: string, picked: Picked, signedIn: boolean) => {
   const name = typed.trim();
 
   if (signedIn) {
-    return name === suggestName(picked.element) ? "" : name;
+    return name === suggested(picked) ? "" : name;
   }
 
   return name === "" ? neutralName(picked.element) : name;
@@ -184,3 +201,57 @@ export const draftFor = async (
 
 export const saveDraft = async (draft: Draft, files: Encoded[]) =>
   await ask({ draft, files, type: "save" }, saveResultSchema);
+
+/**
+ * The post a pick lands in, wherever in it (a tweet, a pin, a Dribbble shot): capturing one saves
+ * that post, as the site shows it, rather than a screenshot of it. A whole-page or visible-area
+ * capture is never one.
+ */
+export const postFor = (picked: Picked) =>
+  picked.element === undefined ? undefined : sitePost(picked.element);
+
+/**
+ * Saves a post the way the service keeps links: once per post, a second save adding the tags it
+ * lacked, its media brought in the background.
+ */
+export const savePost = async (draft: Draft, post: CapturedPost) => {
+  try {
+    return await ask(
+      {
+        author: draft.author,
+        description: draft.description,
+        name: draft.name,
+        post,
+        tags: draft.tags,
+        type: "saveLink",
+      },
+      linkResultSchema,
+    );
+  } catch (error) {
+    return {
+      ok: false,
+      reason: error instanceof Error ? error.message : "Something went wrong. Try again.",
+      signedOut: false,
+    } satisfies LinkResult;
+  }
+};
+
+/** The toast once a post is saved: new, given new tags, or already kept as it was. */
+export const postSavedTitle = (outcome: Extract<LinkResult, { ok: true }>["outcome"]) =>
+  ({
+    added: "Added the new tags",
+    kept: "Already in your references",
+    saved: "Saved to your references",
+  })[outcome];
+
+/** What the dialog says was picked: the post it is part of, or the element and the site. */
+export const whereFor = (picked: Picked) => {
+  const post = postFor(picked);
+  const site = location.host.replace(/^www\./u, "");
+
+  if (post === undefined) {
+    return `${picked.label} on ${site}`;
+  }
+
+  return post.author === null ? `A post on ${site}` : `${post.author.name}'s post on ${site}`;
+};
