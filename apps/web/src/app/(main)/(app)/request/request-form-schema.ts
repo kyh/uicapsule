@@ -26,20 +26,20 @@ export const requestFormSchema = referenceFieldsSchema
         .string()
         .trim()
         .max(500)
-        .refine((url) => !url || z.url().safeParse(url).success, { message: "A full URL" }),
+        .refine((url) => !url || z.url().safeParse(url).success, { error: "A full URL" }),
     }),
     name: z.string().trim().max(80),
     tags: z.string().refine((value) => referenceTagsSchema.safeParse(splitTags(value)).success, {
-      message: "Up to 10 tags, each with a letter or digit, under 32 characters",
+      error: "Up to 10 tags, each with a letter or digit, under 32 characters",
     }),
     website: z.string().max(200),
     links: z
       .string()
       .refine((value) => splitLines(value).length <= MAX_REFERENCE_LINKS, {
-        message: `At most ${MAX_REFERENCE_LINKS} links`,
+        error: `At most ${MAX_REFERENCE_LINKS} links`,
       })
       .refine((value) => splitLines(value).every((line) => z.url().safeParse(line).success), {
-        message: "One full URL per line",
+        error: "One full URL per line",
       }),
   });
 

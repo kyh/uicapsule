@@ -5,13 +5,13 @@ import { elementSlugs } from "./content-categories.ts";
 const tagsSchema = z
   .array(z.string())
   .refine((tags) => tags.filter((tag) => elementSlugs.has(tag)).length === 1, {
-    message: `tags must contain exactly one element tag: ${[...elementSlugs].join(", ")}`,
+    error: `tags must contain exactly one element tag: ${[...elementSlugs].join(", ")}`,
   });
 
 const linkSchema = z.object({ label: z.string().min(1), url: z.url() });
 
 const coverKeySchema = z.string().regex(/^[a-z0-9-]+\/[\w.-]+\.(?:mp4|webm|png|jpe?g|webp|gif)$/u, {
-  message: "cover must be a bucket key like <slug>/<slug>.mp4",
+  error: "cover must be a bucket key like <slug>/<slug>.mp4",
 });
 
 // WARNING: the site frames these hosts, so adding one is a reviewed edit here, never a meta.json field.
@@ -20,7 +20,7 @@ const REMOTE_FRAME_HOSTS: ReadonlySet<string> = new Set(["covid-19.kyh.io"]);
 const iframeUrlSchema = z
   .url({ protocol: /^https$/u })
   .refine((url) => REMOTE_FRAME_HOSTS.has(new URL(url).hostname), {
-    message: `iframeUrl host must be one of: ${[...REMOTE_FRAME_HOSTS].join(", ")}`,
+    error: `iframeUrl host must be one of: ${[...REMOTE_FRAME_HOSTS].join(", ")}`,
   });
 
 const linkedPersonSchema = z.object({
@@ -48,7 +48,7 @@ const metadataFields = {
  * holds `_`, so it can't be mistaken for a reference's `ref_` id, which shares `/ui/<slug>`.
  */
 export const contentSlugSchema = z.string().regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u, {
-  message: "lowercase letters and digits in words joined by dashes",
+  error: "lowercase letters and digits in words joined by dashes",
 });
 
 export const contentMetaSchema = z.discriminatedUnion("type", [

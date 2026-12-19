@@ -21,13 +21,13 @@ catalog:
     "@orpc/tanstack-query": 2.0.0-beta.55
     "@tailwindcss/postcss": ^4.3.5
     "@tailwindcss/vite": ^4.3.5
-    "@tanstack/react-query": ^5.108.6
-    "@types/node": ^26.6.11
-    "@types/react": ^19.3.3
+    "@tanstack/react-query": ^5.108.8
+    "@types/node": ^26.6.12
+    "@types/react": ^19.3.4
     "@types/react-dom": ^19.3.0
     "@vitejs/plugin-react": ^6.3.1
     # eve's peer: the request builder's tools type against its model output
-    ai: ^7.1.1
+    ai: ^7.1.14
     better-auth: ^1.7.30
     cn: ^0.5.2
     # drizzle-kit and drizzle-seed must match drizzle-orm exactly.
@@ -36,16 +36,16 @@ catalog:
     drizzle-seed: 1.0.0-rc.5
     # Exact: the request builder (apps/web/agent) is written against this release's docs, and its
     # session store strands a running session on an upgrade.
-    eve: 1.10.0
-    lucide-react: ^1.88.0
-    motion: ^15.0.1
-    next: ^16.5.1
+    eve: 1.20.0
+    lucide-react: ^1.94.0
+    motion: ^15.0.3
+    next: ^16.5.3
     react: ^19.3.1
     react-dom: ^19.3.1
     tailwindcss: ^4.3.5
-    typescript: ^7.0.2
-    undici: ^8.12.4
-    vite: ^8.4.1
+    typescript: ^7.1.2
+    undici: ^8.14.1
+    vite: ^8.4.4
     zod: ^4.6.7
 
 linkWorkspacePackages: true
