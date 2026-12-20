@@ -699,8 +699,8 @@ importers:
   content/bloub-avatars:
     dependencies:
       '@meowsora/bloub':
-        specifier: 1.0.0
-        version: 1.0.0(react@19.3.1)
+        specifier: ^2.0.1
+        version: 2.0.1(react@19.3.1)
       cn:
         specifier: 'catalog:'
         version: 0.5.2
@@ -3224,8 +3224,8 @@ packages:
   '@mediapipe/tasks-vision@1.4.0':
     resolution: {integrity: sha512-XWynWyK9Zv9b7EjFt9gIRLe9GYUubpi0r7y8Tsr/4uoharaPxG1SpntU8l0XT47QenylzuvXnjQBzgnuAamc/g==}
 
-  '@meowsora/bloub@1.0.0':
-    resolution: {integrity: sha512-SLnchQHQy+EnCW7JV7fAbT+PV2nr29LMeQPOkyi1TLvk5PftUq2m/xz8Y4sDfFvZkOWLTeH0i3DOUWHcc+gbsg==}
+  '@meowsora/bloub@2.0.1':
+    resolution: {integrity: sha512-0HBsl42WJJ0o5GOjknewzX1gKU2LVnaaF6OmPi4m4fvqx6+m3AHimQC1Yvh4ZeaItl+5wSWTw+wq9KbxxaQHiw==}
     peerDependencies:
       react: ^19.3.1
 
@@ -9006,7 +9006,7 @@ snapshots:
 
   '@mediapipe/tasks-vision@1.4.0': {}
 
-  '@meowsora/bloub@1.0.0(react@19.3.1)':
+  '@meowsora/bloub@2.0.1(react@19.3.1)':
     dependencies:
       react: 19.3.1
 

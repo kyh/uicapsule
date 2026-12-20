@@ -7,7 +7,7 @@
     "clean": "git clean -xdf .cache .turbo dist node_modules"
   },
   "dependencies": {
-    "@meowsora/bloub": "1.0.0",
+    "@meowsora/bloub": "^2.0.1",
     "cn": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
