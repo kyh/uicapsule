@@ -117,7 +117,7 @@ const DeleteAccount = () => {
             action: {
               label: "Delete account",
               onClick: async () => {
-                await remove.mutateAsync();
+                await Promise.allSettled([remove.mutateAsync()]);
               },
             },
             description:

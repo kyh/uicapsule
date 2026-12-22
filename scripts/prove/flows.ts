@@ -9,7 +9,6 @@ import {
 } from "../mcp-sign-in.ts";
 import type { SurfaceName } from "./surfaces.ts";
 
-/** What a flow gets: its page, and an account of its own that is deleted when it ends. */
 interface FlowContext {
   readonly baseUrl: string;
   readonly email: string;
