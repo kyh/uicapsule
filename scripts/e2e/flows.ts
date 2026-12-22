@@ -273,10 +273,17 @@ export const FLOWS = {
       await codeInput.pressSequentially(code);
       await page.waitForURL(/\/settings$/u, { timeout: SEEN_WITHIN_MS });
 
-      return [sent, refused, await see(page, "Pick a username before building")];
+      const landed = await see(page, "Pick a username before building");
+
+      await page.getByRole("button", { name: "Account menu" }).click();
+      await page.getByRole("menuitem", { name: "Sign out" }).click();
+      await page.waitForURL(/\/auth\/login/u, { timeout: SEEN_WITHIN_MS });
+      await page.locator("[data-test='email-input']").waitFor({ timeout: SEEN_WITHIN_MS });
+
+      return [sent, refused, landed, "signed out to an empty sign-in form"];
     },
     summary:
-      "Open Settings signed out, sign in by an emailed code (a wrong one refused) and land back",
+      "Open Settings signed out, sign in by an emailed code (a wrong one refused), land back, sign out",
     surface: "web",
   },
   "sign-out": {
@@ -290,11 +297,11 @@ export const FLOWS = {
       await openHydrated(page, baseUrl);
       await menu.click();
       const signedIn = await see(page, email);
-      await signOut.click();
-      await signOut.waitFor({ state: "detached" });
+      await Promise.all([page.waitForEvent("load"), signOut.click()]);
+      await page.waitForLoadState("networkidle");
       await menu.click();
 
-      return [signedIn, await see(page, "Log in")];
+      return [signedIn, await see(page, "Login")];
     },
     summary: "Sign out from the account menu",
     surface: "web",

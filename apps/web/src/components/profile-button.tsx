@@ -3,7 +3,6 @@
 import { Fragment, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
   BookCheckIcon,
@@ -173,8 +172,6 @@ interface ProfileMenuProps {
 }
 
 const useSignOut = () => {
-  const router = useRouter();
-
   const signOut = useMutation({
     mutationFn: async () => await authClient.signOut(),
     networkMode: "always",
@@ -182,7 +179,7 @@ const useSignOut = () => {
       toast.error("You're still signed in. Try signing out again.");
     },
     onSuccess: () => {
-      router.refresh();
+      window.location.reload();
     },
   });
 

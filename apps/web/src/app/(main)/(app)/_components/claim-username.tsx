@@ -46,7 +46,7 @@ export const ClaimUsername = ({ onClaimed }: { onClaimed: () => void }) => {
       </div>
       {claim.error === null ? null : (
         <p className="text-destructive text-xs">
-          {authFailureOf(claim.error)?.message ?? "That username isn't available."}
+          {authFailureOf(claim.error)?.message ?? "Couldn't claim that username. Try again."}
         </p>
       )}
     </form>
