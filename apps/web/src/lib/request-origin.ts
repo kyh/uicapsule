@@ -1,3 +1,5 @@
+import { listedExtensionOrigins } from "./server/env.ts";
+
 const parseOrigins = (value: string | undefined) =>
   (value ?? "")
     .split(",")
@@ -10,7 +12,7 @@ const parseOrigins = (value: string | undefined) =>
  */
 export const isAllowedOrigin = (
   request: Request,
-  extensionOrigins: string | undefined = process.env.EXTENSION_ORIGINS,
+  extensionOrigins: string | undefined = listedExtensionOrigins(),
 ) => {
   const origin = request.headers.get("origin");
 

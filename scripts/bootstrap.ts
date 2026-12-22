@@ -5,6 +5,8 @@ import path from "node:path";
 import { defineCommand, runMain } from "citty";
 import { consola } from "consola";
 
+import * as env from "./env.ts";
+
 const repoRoot = path.resolve(import.meta.dirname, "..");
 const envPath = path.join(repoRoot, ".env");
 const LOCAL_DATABASE_URL = "file:../../packages/db/local.db";
@@ -29,8 +31,10 @@ const readEnvValue = (name: string) => {
 };
 
 const databaseUrl = () => {
-  if (process.env.TURSO_DATABASE_URL !== undefined && process.env.TURSO_DATABASE_URL !== "") {
-    return process.env.TURSO_DATABASE_URL;
+  const pointedAt = env.databaseUrl();
+
+  if (pointedAt !== undefined) {
+    return pointedAt;
   }
 
   return fs.existsSync(envPath) ? readEnvValue("TURSO_DATABASE_URL") : LOCAL_DATABASE_URL;

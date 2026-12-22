@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -7,11 +6,11 @@ import { createORPCClient, ORPCError } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import type { ContractClient } from "@repo/contract";
 import { z } from "zod";
+import { describeResponse, signIn, signInWithCode } from "./app-session.ts";
+import { appUrl } from "./env.ts";
 import { authorizeClient, discoverSignIn, searchSignedIn } from "./mcp-sign-in.ts";
 
-const BASE_URL = (
-  process.env.SMOKE_URL ?? `http://localhost:${process.env.PORT ?? "3000"}`
-).replace(/\/$/u, "");
+const BASE_URL = appUrl();
 
 const EMAIL = "smoke@uicapsule.local";
 
@@ -43,13 +42,6 @@ const link = new RPCLink({
 });
 
 const client: ContractClient = createORPCClient(link);
-
-const describeResponse = async (response: Response) => {
-  const body = await response.text().catch(() => "<unreadable body>");
-  const trimmed = body.replaceAll(/\s+/gu, " ").trim();
-
-  return `HTTP ${response.status} — ${trimmed.slice(0, 400) || "<empty body>"}`;
-};
 
 const get = async (route: string) =>
   await fetch(url(route), { redirect: "manual", signal: deadline() });
@@ -95,36 +87,6 @@ const firstSlug = () => {
     .find((entry) => fs.existsSync(path.join(contentDir, entry, "meta.json")));
 
   return slug ?? fail(`no content/<slug>/meta.json under ${contentDir}`);
-};
-
-const mintSignInCode = () =>
-  execFileSync("pnpm", ["--silent", "sign-in-code", EMAIL], { encoding: "utf-8" }).trim();
-
-const signInWithCode = async (origin: string) =>
-  await fetch(url("/api/auth/sign-in/email-otp"), {
-    body: JSON.stringify({ email: EMAIL, otp: mintSignInCode() }),
-    headers: { "content-type": "application/json", origin },
-    method: "POST",
-    signal: deadline(),
-  });
-
-const signIn = async () => {
-  const response = await signInWithCode(BASE_URL);
-
-  if (!response.ok) {
-    fail(
-      `sign-in as ${EMAIL} failed: ${await describeResponse(response)}. ` +
-        "Is the database up and pushed? (pnpm db:push)",
-    );
-  }
-
-  const cookies = response.headers.getSetCookie();
-
-  if (cookies.length === 0) {
-    fail("sign-in succeeded but set no session cookie");
-  }
-
-  cookie = cookies.map((value) => value.split(";")[0]).join("; ");
 };
 
 const refusalOfMe = async () => {
@@ -196,14 +158,20 @@ const main = async () => {
   });
 
   await step("a code's sign-in from another site is refused", async () => {
-    const response = await signInWithCode(FOREIGN_ORIGIN);
+    const response = await signInWithCode({
+      baseUrl: BASE_URL,
+      email: EMAIL,
+      origin: FOREIGN_ORIGIN,
+    });
 
     if (response.status !== 403) {
       fail(`a sign-in from ${FOREIGN_ORIGIN} answered ${await describeResponse(response)}`);
     }
   });
 
-  await step(`signed in as ${EMAIL} by an emailed code`, signIn);
+  await step(`signed in as ${EMAIL} by an emailed code`, async () => {
+    cookie = await signIn({ baseUrl: BASE_URL, email: EMAIL });
+  });
 
   await step("user.me answers the signed-in user", async () => {
     const me = await client.user.me();

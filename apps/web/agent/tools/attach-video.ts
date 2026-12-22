@@ -4,6 +4,7 @@ import { defineTool } from "eve/tools";
 import path from "node:path";
 import { z } from "zod";
 
+import { githubIssuesToken } from "../lib/env.ts";
 import { environment } from "../sandbox.ts";
 
 const MAX_VIDEO_BYTES = 10 * 1024 * 1024;
@@ -28,9 +29,9 @@ export default defineTool({
       );
     }
 
-    const token = process.env.GITHUB_ISSUES_TOKEN;
+    const token = githubIssuesToken();
 
-    if (token === undefined || token === "") {
+    if (token === undefined) {
       throw new Error("GITHUB_ISSUES_TOKEN is not set on the deployment, so videos can't upload.");
     }
 

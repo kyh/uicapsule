@@ -7,9 +7,11 @@ import * as schemaReference from "@repo/db/drizzle-schema-reference";
 import { drizzle } from "drizzle-orm/libsql";
 import { reset } from "drizzle-seed";
 
-const testDatabaseUrl = process.env.TEST_TURSO_DATABASE_URL;
+import * as testEnv from "./env.ts";
 
-if (testDatabaseUrl === undefined || testDatabaseUrl === "") {
+const testDatabaseUrl = testEnv.testDatabaseUrl();
+
+if (testDatabaseUrl === undefined) {
   throw new Error("TEST_TURSO_DATABASE_URL is unset: run the suite through `pnpm test`.");
 }
 
@@ -18,7 +20,7 @@ if (!testDatabaseUrl.startsWith("file:")) {
 }
 
 // WARNING: fixtures and better-auth write through the app's connection, so under test it must be the test database.
-if (process.env.TURSO_DATABASE_URL !== testDatabaseUrl) {
+if (testEnv.appDatabaseUrl() !== testDatabaseUrl) {
   throw new Error(
     "TURSO_DATABASE_URL must equal TEST_TURSO_DATABASE_URL under test: run `pnpm test`.",
   );

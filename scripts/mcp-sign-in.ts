@@ -146,17 +146,15 @@ export const discoverSignIn = async (baseUrl: string) => {
   return { ...server, resource };
 };
 
-/** Registers a client and runs authorization code + PKCE, consent included, to an access token. */
-export const authorizeClient = async (
-  baseUrl: string,
-  cookie: string,
-  server: Awaited<ReturnType<typeof discoverSignIn>>,
-) => {
+type OAuthServer = Awaited<ReturnType<typeof discoverSignIn>>;
+
+/** Registers a client and builds the authorization request a person's browser opens. */
+export const requestAuthorization = async (server: OAuthServer, clientName: string) => {
   const { client_id: clientId } = await readJson(
     z.object({ client_id: z.string() }),
     await fetch(server.registration_endpoint, {
       body: JSON.stringify({
-        client_name: "Smoke test",
+        client_name: clientName,
         redirect_uris: [REDIRECT_URI],
         token_endpoint_auth_method: "none",
       }),
@@ -168,9 +166,9 @@ export const authorizeClient = async (
 
   const verifier = randomBytes(32).toString("base64url");
   const state = randomBytes(16).toString("base64url");
-  const authorizeUrl = new URL(server.authorization_endpoint);
+  const url = new URL(server.authorization_endpoint);
 
-  authorizeUrl.search = new URLSearchParams({
+  url.search = new URLSearchParams({
     client_id: clientId,
     code_challenge: createHash("sha256").update(verifier).digest("base64url"),
     code_challenge_method: "S256",
@@ -181,9 +179,48 @@ export const authorizeClient = async (
     state,
   }).toString();
 
+  return { clientId, redirectUri: REDIRECT_URI, state, url: url.toString(), verifier };
+};
+
+/** Trades the code consent handed back, in the URL it sent the browser to, for an access token. */
+export const redeemCode = async (
+  server: OAuthServer,
+  request: Awaited<ReturnType<typeof requestAuthorization>>,
+  returnUrl: string,
+) => {
+  const granted = new URL(returnUrl).searchParams;
+  const code = granted.get("code");
+
+  if (code === null || granted.get("state") !== request.state) {
+    throw new Error("consent returned no code for this request");
+  }
+
+  const { access_token: token } = await readJson(
+    z.object({ access_token: z.string(), refresh_token: z.string() }),
+    await fetch(server.token_endpoint, {
+      body: new URLSearchParams({
+        client_id: request.clientId,
+        code,
+        code_verifier: request.verifier,
+        grant_type: "authorization_code",
+        redirect_uri: request.redirectUri,
+        resource: server.resource,
+      }),
+      method: "POST",
+      signal: deadline(),
+    }),
+  );
+
+  return token;
+};
+
+/** Registers a client and runs authorization code + PKCE, consent included, to an access token. */
+export const authorizeClient = async (baseUrl: string, cookie: string, server: OAuthServer) => {
+  const request = await requestAuthorization(server, "Smoke test");
+
   const { url: consent } = await readJson(
     oauthRedirect,
-    await fetch(authorizeUrl, {
+    await fetch(request.url, {
       headers: { accept: "application/json", cookie },
       redirect: "manual",
       signal: deadline(),
@@ -196,7 +233,7 @@ export const authorizeClient = async (
     throw new Error(`authorize sent a signed-in account to ${consentUrl.pathname}, not consent`);
   }
 
-  const { url: callback } = await readJson(
+  const { url: returnUrl } = await readJson(
     oauthRedirect,
     await fetch(`${baseUrl}/api/auth/oauth2/consent`, {
       body: JSON.stringify({ accept: true, oauth_query: consentUrl.search.slice(1) }),
@@ -206,28 +243,5 @@ export const authorizeClient = async (
     }),
   );
 
-  const granted = new URL(callback).searchParams;
-  const code = granted.get("code");
-
-  if (code === null || granted.get("state") !== state) {
-    throw new Error("consent returned no code for this request");
-  }
-
-  const { access_token: token } = await readJson(
-    z.object({ access_token: z.string(), refresh_token: z.string() }),
-    await fetch(server.token_endpoint, {
-      body: new URLSearchParams({
-        client_id: clientId,
-        code,
-        code_verifier: verifier,
-        grant_type: "authorization_code",
-        redirect_uri: REDIRECT_URI,
-        resource: server.resource,
-      }),
-      method: "POST",
-      signal: deadline(),
-    }),
-  );
-
-  return token;
+  return await redeemCode(server, request, returnUrl);
 };

@@ -88,41 +88,27 @@ The `/mcp` sign-in (`scripts/mcp-sign-in.ts`) is what ChatGPT and Claude do: sea
 
 `smoke:mcp` runs MCPJam's conformance suites (protocol, MCP Apps, Tasks) against `/mcp` on both protocol eras, since hosts speak both, and fails on any failed check or a run MCPJam calls incomplete. The CLI is fetched with `pnpm dlx` at the version `scripts/mcp-conformance.ts` pins. Run it after touching `/mcp`.
 
-Interactive: drive the real UI with [agent-browser](https://github.com/vercel-labs/agent-browser) (`npm i -g agent-browser && agent-browser install`; ≥ 0.37 for `record --fps 60`):
+`pnpm prove` drives a feature in Chromium and keeps the evidence:
 
 ```sh
-agent-browser open http://localhost:3000/
-agent-browser snapshot                                        # accessibility tree with @eN refs
-agent-browser open http://localhost:3000/ui/<slug>            # detail page workspace
-agent-browser open http://localhost:3000/preview-frame/<slug> # bare preview, no chrome
-agent-browser get text body                                   # `get text` needs a selector
-agent-browser screenshot /tmp/after.png
+pnpm prove --list         # the feature map: each flow, its route and the files behind it
+pnpm prove gallery-search # or several names, or --all
 ```
 
-Agents working in parallel each pass their own `--session <name>`, or they share one browser. Locate by `snapshot -i` refs or `find role … --name`, never `find text`, which can match a hidden duplicate label. A background tab gets no animation frames, so menus won't open: `agent-browser tab keep live` fixes it.
+Each flow writes `.evidence/<flow>/`: `before.png`, `after.png`, `a11y.txt`, and `result.json` (words seen, console errors). Touched a feature? Run its flow and cite the evidence in the PR; no flow covers it? Add one to `scripts/prove/flows.ts`. A flow that needs an account makes its own and deletes it, pass or fail (the OAuth client `connect-agent` registers stays, as `smoke`'s does), so prove refuses any server but this machine's and any database but a `file:`. No flow may upload a file or file a request: both reach hosted services. Run it with the server's `TURSO_DATABASE_URL`; `PORT` or `SMOKE_URL` names another server, `PROVE_CHROMIUM` a Chromium when Playwright's own is missing. What counts as proof: `practices-development`.
 
-Authenticated flows (only `/auth/*` has any). Locate by the form's `data-test` hooks or by role, since `@eN` refs shift between runs:
-
-```sh
-agent-browser open http://localhost:3000/auth/login
-agent-browser fill '[data-test="email-input"]' dev@uicapsule.local
-agent-browser find role button click --name 'Continue with email'
-agent-browser fill '[data-test="code-input"]' <code>   # from pnpm dev:web's log
-agent-browser find role button click --name 'Sign in'
-agent-browser wait --url '**/'                # redirects to /
-agent-browser network requests --filter email-otp # expect 200; a 403 means the Origin does not match BETTER_AUTH_URL
-```
+Explore by hand with any browser agent, then turn what you checked into a flow. With [agent-browser](https://github.com/vercel-labs/agent-browser), parallel agents each pass their own `--session <name>`; locate by `snapshot -i` refs or `find role … --name`, never `find text`, which can match a hidden duplicate; menus won't open in a background tab until `agent-browser tab keep live`.
 
 Don't stop at typecheck and tests: exercise the actual flow and observe the result.
 
 ## Platform matrix
 
-| Platform        | Dev command          | Agent-verifiable at runtime?           |
-| --------------- | -------------------- | -------------------------------------- |
-| Web (Next.js)   | `pnpm dev:web`       | **Yes**, headless via agent-browser    |
-| Extension (WXT) | `pnpm dev:extension` | Partly: see `apps/extension/AGENTS.md` |
+| Platform        | Dev command          | Agent-verifiable at runtime?            |
+| --------------- | -------------------- | --------------------------------------- |
+| Web (Next.js)   | `pnpm dev:web`       | **Yes**: `pnpm prove`, `pnpm smoke`     |
+| Extension (WXT) | `pnpm dev:extension` | **Yes**: `pnpm prove extension-capture` |
 
-There is no mobile or desktop target.
+The extension flow builds it, loads it unpacked and stops at the save dialog (more: `apps/extension/AGENTS.md`). There is no mobile or desktop target.
 
 ## Stack
 
@@ -159,11 +145,11 @@ Clients type against `ContractClient` / `RouterInputs` / `RouterOutputs` and imp
 
 ## Rules that matter
 
-- **Follow the upstream guide, and record it.** A convention here follows a tool's own documented practice. The `practices-*` skills (`.agents/skills/`, one per area: tooling, drizzle, better-auth, orpc, nextjs, ui, testing) say how this repo does each thing and link the public page it follows; they load when you work in that area. Read the linked page before building, since the link is the source of truth. Adding or changing a convention means adding or changing its row in the same commit. No row without a link.
+- **Follow the upstream guide, and record it.** A convention here follows a tool's own documented practice. The `practices-*` skills (`.agents/skills/`, one per area: development, tooling, drizzle, better-auth, orpc, nextjs, ui, testing) say how this repo does each thing and link the public page it follows; they load when you work in that area. Read the linked page before building, since the link is the source of truth. Adding or changing a convention means adding or changing its row in the same commit. No row without a link.
 - **No `any`, no non-null `!`, no `as`.** Lint bans type assertions outright (`as const` and `satisfies` remain): replace one with a zod parse or a guard. Kebab-case filenames. Make illegal states unrepresentable.
 - **Lint is a clean gate.** `oxlint.config.ts` extends the ultracite presets (core, react, anti-slop, landmines; next for `apps/web`), every rule is an error, warnings fail, and lint is type-aware. Fix the code, not the config; a `// oxlint-disable-next-line rule -- why` needs its reason, and an unused one fails. Landmines bans prose comments (allowed: lint and TypeScript directives, a single-line `// WARNING:` for a dangerous recurring footgun, TSDoc on exported API), so a decision goes in these docs, not beside the code. It also bans annotated return types on functions with a body: pin a contract with `satisfies`, a typed variable, or a generic argument (`.map<T>(…)`, `useMemo<T>(…)`). Sequential awaits are written without a loop await (`scripts/in-order.ts`, or a recursive async step). All of it applies to `content/*` too, so shipped component source carries none of it. A file no tsconfig includes lints with `error` types: the root `tsconfig.json` covers `scripts/` and the lint config, `scripts/templates/tsconfig.json` the design-system template, `content/tsconfig.json` every content file.
 - **Package walls are lint-enforced.** Only `@repo/service` imports `@repo/db`. The extension, `packages/ui`, `packages/inspector`, `packages/mcp-app` and `@repo/contract` import neither `@repo/service` nor `@repo/db`, and `@repo/contract` no Node built-in outside its tests. Content packages import nothing from `apps/web` or `packages/*` (the build's `check:content` enforces that one).
-- **Server env is read in one place.** `packages/service/src/env.ts` parses it; nothing else in service touches `process.env`, and a blank value reads as unset. A new key goes in the schema, `turbo.json` `globalEnv` and `.env.example` together, or `env.test.ts` fails: turbo's strict env mode strips an undeclared var from a task with no error. `packages/db` reads its own two (`TURSO_*`) and throws `Missing TURSO_DATABASE_URL` on first use. `NEXT_PUBLIC_ASSETS_URL` is the one that bites the app: `next.config.ts` builds `images.remotePatterns` from it, every `meta.json` `cover` key resolves against it, and `apps/web/src/lib/assets.ts` throws at import when it is unset so the failure is loud rather than a page of broken media.
+- **`process.env` is read only in an `env.ts`** (lint-enforced), one per runtime (`git ls-files '*/env.ts'`), where a blank value reads as unset; `packages/service/src/env.ts` parses the service's. A new key goes in the schema, `turbo.json` `globalEnv` and `.env.example` together, or `env.test.ts` fails: turbo's strict env mode strips an undeclared var from a task with no error. `packages/db` reads its own two (`TURSO_*`) and throws `Missing TURSO_DATABASE_URL` on first use. `NEXT_PUBLIC_ASSETS_URL` is the one that bites the app: `next.config.ts` builds `images.remotePatterns` from it, every `meta.json` `cover` key resolves against it, and `apps/web/src/lib/assets.ts` throws at import when it is unset so the failure is loud rather than a page of broken media.
 - **The schema is pushed, never migrated.** `packages/db/src/drizzle-schema-auth.ts` is the source of truth and `drizzle-kit push` applies it; there are no migration files. `pnpm db:push` is the local one. `pnpm db:push-remote` writes production Turso: it prints the plan and waits for a typed `yes`, and agents are denied it. A rename stops it with `missing_hints` and the hints to pass: `pnpm db:push-remote --hints '<json>'`. CI proves a second push is a no-op (`push:check`).
 - **Tests use real implementations.** `*.test.ts` beside the subject, on `node:test`, with no module mocks, stubbed globals, fixed sleeps or retries. A function that needs a setting or a `fetch` takes it as an argument (`parseEnv({...})`, `{ send, token }`), so no test edits `process.env`.
 - **Node runs the TypeScript.** Every script and test runs on plain `node` (`node scripts/x.ts`, `node --test`): no tsx, no loader, no build step. Type stripping resolves nothing, so an import names the file: relative and `#/` imports carry `.ts`/`.tsx` (`import/extensions` enforces it everywhere but `content/*` and `scripts/templates`, which ship to consumers extensionless), and syntax must be erasable (no enums, no parameter properties). A package with no `exports` map needs its file path where Node loads it: `next/server.js` in the route tests.
@@ -199,6 +185,7 @@ pnpm dev:web          # Next.js app on :3000, with the preview dev server on :51
 pnpm dev:extension    # WXT dev build of the extension (load-unpacked: apps/extension/.output/chrome-mv3-dev)
 pnpm verify           # typecheck · lint · format · knip · test · build (the static gate)
 pnpm smoke            # Drive a running server: pages, a code's sign-in, user.me, the /mcp OAuth sign-in, sign-out (CI runs it)
+pnpm prove <flow>     # Drive a feature in Chromium, evidence in .evidence/ (--list, --all)
 pnpm check:agent-endpoints  # Runtime check of headers and the agent surfaces (needs a running server)
 pnpm smoke:mcp        # MCPJam conformance against /mcp, both protocol eras (CI runs it)
 pnpm build            # Build all
