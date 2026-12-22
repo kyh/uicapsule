@@ -1,0 +1,12 @@
+{
+  "name": "Bloub Avatars",
+  "description": "Bloub's morphing avatars as a cast of fourteen: flat SVG shapes that watch your cursor, wink, think and shapeshift, then flip into fuzzy plush versions of themselves",
+  "addedAt": "2026-12-20",
+  "tags": ["effects", "colorful", "silly", "ai", "loading", "hover"],
+  "inspiredBy": [
+    {
+      "label": "Bloub by MeowSora and Jérémy Perret",
+      "url": "https://github.com/meowsora/bloub"
+    }
+  ]
+}

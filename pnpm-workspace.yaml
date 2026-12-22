@@ -65,6 +65,8 @@ allowBuilds:
 # built-in one falls back to a version inside the cooldown when no older one
 # satisfies the range, which a pinned or freshly bumped range always hits.
 minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - "@meowsora/bloub@2.0.1"
 minimumReleaseAgeExcludePrune: true
 
 overrides:
