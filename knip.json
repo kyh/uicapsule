@@ -6,7 +6,7 @@
   "ignoreWorkspaces": ["content/*"],
   "workspaces": {
     ".": {
-      "entry": ["scripts/*.ts", "scripts/prove/prove.ts"],
+      "entry": ["scripts/*.ts", "scripts/e2e/run.ts"],
       "project": ["scripts/**/*.{ts,css}", "!scripts/templates/**", "*.ts"],
       "ignoreDependencies": ["@types/react", "lucide-react"]
     },

@@ -88,14 +88,14 @@ The `/mcp` sign-in (`scripts/mcp-sign-in.ts`) is what ChatGPT and Claude do: sea
 
 `smoke:mcp` runs MCPJam's conformance suites (protocol, MCP Apps, Tasks) against `/mcp` on both protocol eras, since hosts speak both, and fails on any failed check or a run MCPJam calls incomplete. The CLI is fetched with `pnpm dlx` at the version `scripts/mcp-conformance.ts` pins. Run it after touching `/mcp`.
 
-`pnpm prove` drives a feature in Chromium and keeps the evidence:
+`pnpm e2e` drives a feature in Chromium and keeps the evidence:
 
 ```sh
-pnpm prove --list         # the feature map: each flow, its route and the files behind it
-pnpm prove gallery-search # or several names, or --all
+pnpm e2e --list         # the feature map: each flow, its route and the files behind it
+pnpm e2e gallery-search # or several names, or --all
 ```
 
-Each flow writes `.evidence/<flow>/`: `before.png`, `after.png`, `a11y.txt`, and `result.json` (words seen, console errors). Touched a feature? Run its flow and cite the evidence in the PR; no flow covers it? Add one to `scripts/prove/flows.ts`. A flow that needs an account makes its own and deletes it, pass or fail (the OAuth client `connect-agent` registers stays, as `smoke`'s does), so prove refuses any server but this machine's and any database but a `file:`. No flow may upload a file or file a request: both reach hosted services. Run it with the server's `TURSO_DATABASE_URL`; `PORT` or `SMOKE_URL` names another server, which must be `BETTER_AUTH_URL`'s origin; `sign-in` needs a development one, since production without a mail key refuses to send a code; `PROVE_CHROMIUM` a Chromium when Playwright's own is missing. What counts as proof: `practices-development`.
+Each flow writes `.evidence/<flow>/`: `before.png`, `after.png`, `a11y.txt`, and `result.json` (words seen, console errors). Touched a feature? Run its flow and cite the evidence in the PR; no flow covers it? Add one to `scripts/e2e/flows.ts`. A flow that needs an account makes its own and deletes it, pass or fail (the OAuth client `connect-agent` registers stays, as `smoke`'s does), so e2e refuses any server but this machine's and any database but a `file:`. No flow may upload a file or file a request: both reach hosted services. Run it with the server's `TURSO_DATABASE_URL`; `PORT` or `SMOKE_URL` names another server, which must be `BETTER_AUTH_URL`'s origin; `sign-in` needs a development one, since production without a mail key refuses to send a code; `E2E_CHROMIUM` a Chromium when Playwright's own is missing. What counts as proof: `practices-development`.
 
 Explore by hand with any browser agent, then turn what you checked into a flow. With [agent-browser](https://github.com/vercel-labs/agent-browser), parallel agents each pass their own `--session <name>`; locate by `snapshot -i` refs or `find role … --name`, never `find text`, which can match a hidden duplicate; menus won't open in a background tab until `agent-browser tab keep live`.
 
@@ -103,10 +103,10 @@ Don't stop at typecheck and tests: exercise the actual flow and observe the resu
 
 ## Platform matrix
 
-| Platform        | Dev command          | Agent-verifiable at runtime?                             |
-| --------------- | -------------------- | -------------------------------------------------------- |
-| Web (Next.js)   | `pnpm dev:web`       | **Yes**: `pnpm prove`, `pnpm smoke`                      |
-| Extension (WXT) | `pnpm dev:extension` | **Yes**: `pnpm prove extension-capture`, `extension-bar` |
+| Platform        | Dev command          | Agent-verifiable at runtime?                           |
+| --------------- | -------------------- | ------------------------------------------------------ |
+| Web (Next.js)   | `pnpm dev:web`       | **Yes**: `pnpm e2e`, `pnpm smoke`                      |
+| Extension (WXT) | `pnpm dev:extension` | **Yes**: `pnpm e2e extension-capture`, `extension-bar` |
 
 The extension flows build it and load it unpacked; `extension-capture` stops at the save dialog (more: `apps/extension/AGENTS.md`). There is no mobile or desktop target.
 
@@ -186,7 +186,7 @@ pnpm dev:web          # Next.js app on :3000, with the preview dev server on :51
 pnpm dev:extension    # WXT dev build of the extension (load-unpacked: apps/extension/.output/chrome-mv3-dev)
 pnpm verify           # typecheck · lint · format · knip · test · build (the static gate)
 pnpm smoke            # Drive a running server: pages, a code's sign-in, user.me, the /mcp OAuth sign-in, sign-out (CI runs it)
-pnpm prove <flow>     # Drive a feature in Chromium, evidence in .evidence/ (--list, --all)
+pnpm e2e <flow>     # Drive a feature in Chromium, evidence in .evidence/ (--list, --all)
 pnpm check:agent-endpoints  # Runtime check of headers and the agent surfaces (needs a running server)
 pnpm smoke:mcp        # MCPJam conformance against /mcp, both protocol eras (CI runs it)
 pnpm build            # Build all

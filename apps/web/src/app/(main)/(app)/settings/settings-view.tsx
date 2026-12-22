@@ -92,7 +92,6 @@ const DeleteAccount = () => {
 
   const remove = useMutation({
     mutationFn: async () => await authClient.deleteUser(),
-    networkMode: "always",
     onError: (error) => {
       const failure = authFailureOf(error);
 

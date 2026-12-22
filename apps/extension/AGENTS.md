@@ -68,7 +68,7 @@ and ships React's development build.
 
 ## Driving it headlessly
 
-`pnpm prove extension-capture` does the below up to the save dialog (`scripts/prove/surfaces.ts`). By hand:
+`pnpm e2e extension-capture` does the below up to the save dialog (`scripts/e2e/surfaces.ts`). By hand:
 
 Launch Playwright's Chromium with
 `launchPersistentContext("", { channel: "chromium", args: ["--load-extension=<.output/chrome-mv3-dev>"] })`

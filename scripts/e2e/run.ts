@@ -17,9 +17,9 @@ const BASE_URL = appUrl();
 
 const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost"]);
 
-const USAGE = `pnpm prove --list            the feature map: every flow, its route and its files
-pnpm prove <flow> [flow...]  drive those flows in Chromium, the extension's with it loaded
-pnpm prove --all             drive every flow
+const USAGE = `pnpm e2e --list            the feature map: every flow, its route and its files
+pnpm e2e <flow> [flow...]  drive those flows in Chromium, the extension's with it loaded
+pnpm e2e --all             drive every flow
 
 Evidence lands in .evidence/<flow>/: before.png, after.png, a11y.txt, result.json.
 Needs the dev server (pnpm dev:web) and a pushed local database (pnpm db:push).
@@ -42,11 +42,11 @@ const printMap = () => {
 
 const refusalOfTarget = () => {
   if (!LOCAL_HOSTS.has(new URL(BASE_URL).hostname)) {
-    return `${BASE_URL} is not this machine: flows make and delete accounts, so prove drives only a local server`;
+    return `${BASE_URL} is not this machine: flows make and delete accounts, so e2e drives only a local server`;
   }
 
   if (databaseUrl()?.startsWith("file:") !== true) {
-    return "TURSO_DATABASE_URL is not a local file: flows make and delete accounts, so prove writes only to one";
+    return "TURSO_DATABASE_URL is not a local file: flows make and delete accounts, so e2e writes only to one";
   }
 
   return null;
@@ -161,7 +161,7 @@ const driveAndCleanUp = async (run: Run) => {
   }
 };
 
-const proveOne = async (opened: Run["opened"], name: FlowName) => {
+const runOne = async (opened: Run["opened"], name: FlowName) => {
   const flow = FLOWS[name];
   const dir = path.join(EVIDENCE_DIR, name);
   const consoleErrors: string[] = [];
@@ -173,7 +173,7 @@ const proveOne = async (opened: Run["opened"], name: FlowName) => {
 
   const outcome = await driveAndCleanUp({
     dir,
-    email: `prove-${stamp}@uicapsule.local`,
+    email: `e2e-${stamp}@uicapsule.local`,
     flow,
     note: (consoleError) => {
       consoleErrors.push(consoleError);
@@ -244,7 +244,7 @@ const main = async () => {
     const failed: string[] = [];
 
     await inOrder(names.filter(isFlowName), async (name) => {
-      if (!(await proveOne(opened, name))) {
+      if (!(await runOne(opened, name))) {
         failed.push(name);
       }
     });

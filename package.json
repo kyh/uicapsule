@@ -30,7 +30,7 @@
     "delete-account:remote": "pnpm --silent -F @repo/service delete-account:remote",
     "set-role": "pnpm --silent -F @repo/service set-role",
     "set-role:remote": "pnpm --silent -F @repo/service set-role:remote",
-    "prove": "dotenv -e .env -- node scripts/prove/prove.ts",
+    "e2e": "dotenv -e .env -- node scripts/e2e/run.ts",
     "smoke:mcp": "node scripts/mcp-conformance.ts",
     "sign-in-code": "pnpm --silent -F @repo/service sign-in-code",
     "knip": "TURSO_DATABASE_URL=file:../../packages/db/local.db knip",

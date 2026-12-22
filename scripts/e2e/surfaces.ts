@@ -41,7 +41,7 @@ const launchChromium = async <T>(launch: (executablePath: string | undefined) =>
 
     throw new Error(
       `could not launch Chromium (${reason}). Run \`pnpm exec playwright install chromium\`, ` +
-        "or point PROVE_CHROMIUM at a Chromium binary.",
+        "or point E2E_CHROMIUM at a Chromium binary.",
       { cause: error },
     );
   }
@@ -96,7 +96,7 @@ const copyWithEverySite = async (dir: string) => {
 };
 
 const openExtension = async ({ clientIp, cookies }: OpenOptions) => {
-  const dir = await mkdtemp(path.join(tmpdir(), "prove-extension-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "e2e-extension-"));
 
   const forget = async () => {
     await rm(dir, { force: true, recursive: true });

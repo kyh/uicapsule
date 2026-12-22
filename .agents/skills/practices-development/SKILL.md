@@ -17,15 +17,15 @@ How this repo does it, and where each choice is documented. This file is a point
 | --- | --- | --- |
 | The repo commits only what every contributor needs, or what it ships: the `practices-*` skills, its own content and release skills, and the skills `/mcp` and the plugin zip serve (`skills/`, pinned by `skills-lock.json`). Workflow skills and the browser agent are each developer's choice: install them at user level, never into `.agents/skills/` or `skills/`. | `.agents/skills/`, `skills/`, `.claude/skills/` | [skills CLI](https://github.com/vercel-labs/skills) |
 | Recommended: Matt Pocock's engineering skills, for planning, TDD, debugging and review. Install per its README, at user level. | user level | [mattpocock/skills](https://github.com/mattpocock/skills) |
-| A browser agent for exploring the running app by hand: agent-browser by default, any works. Install and drive it per its own docs. The skills that record covers need agent-browser itself. Exploring finds a problem; a `pnpm prove` flow proves the fix. | user level, `.claude/skills/cover-video` | [agent-browser](https://github.com/vercel-labs/agent-browser) |
+| A browser agent for exploring the running app by hand: agent-browser by default, any works. Install and drive it per its own docs. The skills that record covers need agent-browser itself. Exploring finds a problem; a `pnpm e2e` flow tests the fix. | user level, `.claude/skills/cover-video` | [agent-browser](https://github.com/vercel-labs/agent-browser) |
 
 ## What counts as proof
 
-Each check answers a different question; a PR passes the ones its change reaches. What each one runs is in its script, not here.
+There are three kinds of test: unit (`pnpm test`, part of `pnpm verify`), smoke (`pnpm smoke`) and end-to-end (`pnpm e2e`). Each answers a different question; a PR passes the ones its change reaches. What each one runs is in its script, not here.
 
 | Practice | Where | Upstream |
 | --- | --- | --- |
 | `pnpm verify` passes before every push: the static gate CI's `ci` job runs, plus the build. | `package.json` `verify`, `.github/workflows/ci.yml` | [Turborepo: running tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks) |
 | `pnpm smoke`, `pnpm check:agent-endpoints` and `pnpm smoke:mcp` pass against a running server: the runtime gates of CI's `smoke` job, over HTTP with no browser. | `scripts/{smoke,check-agent-endpoints,mcp-conformance}.ts`, `.github/workflows/ci.yml` | [Node.js: TypeScript](https://nodejs.org/api/typescript.html) |
-| A change a user can see is proved with `pnpm prove <flow>`, and the PR cites `.evidence/<flow>/`. No flow covers it: add one. It is evidence, not a gate, so CI does not run it. | `scripts/prove/` | [Playwright Library](https://playwright.dev/docs/library) |
-| The extension is proved by a flow too: its `surface` loads the development build unpacked in Chromium, from a copy whose manifest grants every site, since headless Chromium cannot grant `activeTab`. | `scripts/prove/surfaces.ts` | [Playwright: Chrome extensions](https://playwright.dev/docs/chrome-extensions) |
+| A change a user can see is tested end to end with `pnpm e2e <flow>`, and the PR cites `.evidence/<flow>/`. No flow covers it: add one. It runs locally, not in CI. | `scripts/e2e/` | [Playwright Library](https://playwright.dev/docs/library) |
+| The extension is tested by a flow too: its `surface` loads the development build unpacked in Chromium, from a copy whose manifest grants every site, since headless Chromium cannot grant `activeTab`. | `scripts/e2e/surfaces.ts` | [Playwright: Chrome extensions](https://playwright.dev/docs/chrome-extensions) |

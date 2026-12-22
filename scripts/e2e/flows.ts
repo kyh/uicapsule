@@ -16,7 +16,7 @@ interface FlowContext {
   readonly stamp: string;
 }
 
-/** One feature an agent can reach directly, and the words on screen that prove it worked. */
+/** One feature an agent can reach directly, and the words on screen that show it worked. */
 export interface Flow {
   /** `none` is a visitor, `signed-in` starts with a session, `signs-in` makes its own. */
   readonly account: "none" | "signed-in" | "signs-in";
@@ -55,7 +55,7 @@ const CLICK_TOOLBAR_ICON = `(async () => {
   await chrome.tabs.sendMessage(tab.id, { type: "overlay:toggle" });
 })()`;
 
-/** Every flow `pnpm prove` can drive, by name. `pnpm prove --list` prints this map. */
+/** Every flow `pnpm e2e` can drive, by name. `pnpm e2e --list` prints this map. */
 export const FLOWS = {
   "component-props": {
     account: "none",
@@ -304,7 +304,7 @@ export const FLOWS = {
     files: [`${APP}/_components/claim-username.tsx`, `${APP}/u/[user]/page.tsx`],
     route: "/settings",
     run: async ({ baseUrl, page, stamp }) => {
-      const username = `prove-${stamp}`;
+      const username = `e2e-${stamp}`;
 
       await openHydrated(page, `${baseUrl}/settings`);
       await page.getByRole("textbox", { name: "Username" }).fill("x");
