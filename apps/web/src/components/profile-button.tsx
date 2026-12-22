@@ -177,6 +177,7 @@ const useSignOut = () => {
 
   const signOut = useMutation({
     mutationFn: async () => await authClient.signOut(),
+    networkMode: "always",
     onError: () => {
       toast.error("You're still signed in. Try signing out again.");
     },
