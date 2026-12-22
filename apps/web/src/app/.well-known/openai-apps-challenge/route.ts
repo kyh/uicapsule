@@ -1,11 +1,13 @@
+import { openaiAppsChallenge } from "#/lib/server/env.ts";
+
 /**
  * `/.well-known/openai-apps-challenge` — the token OpenAI's plugin portal checks to
  * verify that whoever submits the uicapsule plugin controls this domain.
  */
 export const GET = () => {
-  const token = process.env.OPENAI_APPS_CHALLENGE;
+  const token = openaiAppsChallenge();
 
-  if (token === undefined || token === "") {
+  if (token === undefined) {
     return new Response("Not found", { status: 404 });
   }
 

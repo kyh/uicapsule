@@ -1,15 +1,14 @@
 import { getContext } from "@vercel/oidc";
 
+import { gatewayApiKey, reranksImages, vercelOidcToken } from "../server/env.ts";
 import { createGateway } from "./providers.ts";
 
 /** The Gateway client search and the index sync use, configured from the server environment. */
 export const gateway = createGateway({
   fetch,
-  rerankImages: process.env.SEARCH_RERANK_IMAGES === "true",
+  rerankImages: reranksImages(),
   token: () =>
-    [
-      process.env.AI_GATEWAY_API_KEY,
-      getContext().headers?.["x-vercel-oidc-token"],
-      process.env.VERCEL_OIDC_TOKEN,
-    ].find(Boolean) ?? "",
+    [gatewayApiKey(), getContext().headers?.["x-vercel-oidc-token"], vercelOidcToken()].find(
+      Boolean,
+    ) ?? "",
 });

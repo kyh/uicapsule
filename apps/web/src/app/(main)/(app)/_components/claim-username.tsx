@@ -6,19 +6,15 @@ import { Input } from "@repo/ui/components/input";
 import { useMutation } from "@tanstack/react-query";
 
 import { authClient } from "#/lib/auth-client.ts";
+import { authFailureOf } from "#/lib/auth-failure.ts";
 
 /** Claims the account's username, which its components' addresses carry and which never changes. */
 export const ClaimUsername = ({ onClaimed }: { onClaimed: () => void }) => {
   const [username, setUsername] = useState("");
 
   const claim = useMutation({
-    mutationFn: async (name: string) => {
-      const { error } = await authClient.updateUser({ username: name });
-
-      if (error) {
-        throw new Error(error.message ?? "That username isn't available.");
-      }
-    },
+    mutationFn: async (name: string) => await authClient.updateUser({ username: name }),
+    networkMode: "always",
     onSuccess: onClaimed,
   });
 
@@ -49,7 +45,9 @@ export const ClaimUsername = ({ onClaimed }: { onClaimed: () => void }) => {
         </Button>
       </div>
       {claim.error === null ? null : (
-        <p className="text-destructive text-xs">{claim.error.message}</p>
+        <p className="text-destructive text-xs">
+          {authFailureOf(claim.error)?.message ?? "Couldn't claim that username. Try again."}
+        </p>
       )}
     </form>
   );

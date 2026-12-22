@@ -1,6 +1,8 @@
-const assetsUrl = process.env.NEXT_PUBLIC_ASSETS_URL;
+import { publicAssetsUrl } from "./env.ts";
 
-if (assetsUrl === undefined || assetsUrl === "") {
+const assetsUrl = publicAssetsUrl();
+
+if (assetsUrl === undefined) {
   throw new Error(
     "NEXT_PUBLIC_ASSETS_URL is unset — copy .env.example to .env (see AGENTS.md). It must " +
       "also be listed in turbo.json globalEnv or turbo's strict env mode strips it.",

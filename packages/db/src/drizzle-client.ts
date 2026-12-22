@@ -2,20 +2,19 @@ import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
 
 import { relations } from "./drizzle-relations.ts";
+import { databaseAuthToken, databaseUrl } from "./env.ts";
 
 const BUSY_TIMEOUT_MS = 5000;
 
 const createDb = () => {
-  const url = process.env.TURSO_DATABASE_URL;
+  const url = databaseUrl();
 
-  if (url === undefined || url === "") {
+  if (url === undefined) {
     throw new Error("Missing TURSO_DATABASE_URL");
   }
 
-  const authToken = process.env.TURSO_AUTH_TOKEN;
-
   const client = createClient({
-    authToken: authToken === "" ? undefined : authToken,
+    authToken: databaseAuthToken(),
     timeout: BUSY_TIMEOUT_MS,
     url,
   });

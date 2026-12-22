@@ -5,8 +5,9 @@ import { defineCommand, runMain } from "citty";
 import { consola } from "consola";
 
 import { accessHint, assetsUrl, blobHost, blobToken, contentTypeFor } from "./blob-env.ts";
+import { blobEnv } from "./env.ts";
 
-const { env } = process;
+const env = blobEnv();
 
 const withHint = async <T>(call: () => Promise<T>) => {
   try {

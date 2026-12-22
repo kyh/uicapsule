@@ -1,5 +1,6 @@
 import { defaultGitHubAuth, githubChannel } from "eve/channels/github";
 
+import { githubAppSlug } from "../lib/env.ts";
 import {
   buildCiFailureMessage,
   buildIssueMessage,
@@ -13,7 +14,7 @@ export default githubChannel({
   onComment: (ctx, comment) =>
     isOwnerMention({
       body: comment.body,
-      botName: process.env.GITHUB_APP_SLUG,
+      botName: githubAppSlug(),
       repository: ctx.repository.fullName,
       senderId: ctx.sender.id,
     })
@@ -35,7 +36,7 @@ export default githubChannel({
   onWorkflowRun: (ctx, run) => {
     const failure = builderCiFailure({
       action: run.action,
-      botName: process.env.GITHUB_APP_SLUG,
+      botName: githubAppSlug(),
       conclusion: run.conclusion,
       pullRequests: run.pullRequests,
       raw: run.raw,

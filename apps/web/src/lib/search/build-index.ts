@@ -5,6 +5,7 @@ import { discoveryTags, deriveAdditionalTags, sourceTags } from "../content/disc
 import { catalogSearch } from "@repo/service/search";
 import { discoverySlugs } from "../content/content-categories.ts";
 import { readContentIndex, readSourceFiles } from "../content/content-fs.ts";
+import { rebuildsSearch } from "../server/env.ts";
 import { gateway } from "./gateway.ts";
 import { embeddingModel, visionModel } from "./providers.ts";
 import { describeImage } from "./visual.ts";
@@ -69,7 +70,7 @@ const prepare = async (component: ContentComponentSummary) => {
 
     .digest("hex");
 
-  if (process.env.SEARCH_REBUILD !== "true" && existing.get(component.slug) === digest) {
+  if (!rebuildsSearch() && existing.get(component.slug) === digest) {
     return null;
   }
 

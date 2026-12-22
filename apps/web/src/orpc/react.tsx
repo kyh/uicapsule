@@ -8,6 +8,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import type { ContractClient } from "@repo/contract";
 import type { QueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { isDevelopment, serverRenderOrigin } from "#/lib/env.ts";
 import { createQueryClient } from "./query-client.ts";
 
 let browserQueryClient: QueryClient | undefined;
@@ -20,17 +21,8 @@ const getQueryClient = () => {
   return (browserQueryClient ??= createQueryClient());
 };
 
-const getBaseUrl = () => {
-  if (typeof window !== "undefined") {
-    return window.location.origin;
-  }
-
-  if (process.env.VERCEL_URL !== undefined && process.env.VERCEL_URL !== "") {
-    return `https://${process.env.VERCEL_URL}`;
-  }
-
-  return `http://localhost:${process.env.PORT ?? 3000}`;
-};
+const getBaseUrl = () =>
+  typeof window === "undefined" ? serverRenderOrigin() : window.location.origin;
 
 const link = new RPCLink({
   headers: () => ({ "x-orpc-source": "nextjs-react" }),
@@ -39,7 +31,7 @@ const link = new RPCLink({
       try {
         return await options.next();
       } catch (error) {
-        if (process.env.NODE_ENV === "development") {
+        if (isDevelopment) {
           console.error(error);
         }
 

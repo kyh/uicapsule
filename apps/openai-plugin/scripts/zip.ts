@@ -5,10 +5,12 @@ import path from "node:path";
 
 import { z } from "zod";
 
+import * as env from "./env.ts";
+
 const PLUGIN_DIR = path.resolve(import.meta.dirname, "..");
 const SKILLS = path.resolve(PLUGIN_DIR, "../../skills");
 const PLUGIN_FILES = ["plugin.json", "mcp.json", "assets"];
-const invokedFrom = process.env.INIT_CWD ?? process.cwd();
+const invokedFrom = env.invokedFrom();
 
 const skills = readdirSync(SKILLS, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
