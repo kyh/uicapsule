@@ -102,10 +102,20 @@ const openExtension = async ({ clientIp, cookies }: OpenOptions) => {
     await rm(dir, { force: true, recursive: true });
   };
 
+  let context: BrowserContext | null = null;
+
+  const close = async () => {
+    try {
+      await context?.close();
+    } finally {
+      await forget();
+    }
+  };
+
   try {
     await copyWithEverySite(dir);
 
-    const context = await launchChromium(
+    context = await launchChromium(
       async (executablePath) =>
         await chromium.launchPersistentContext("", {
           ...contextOptions(clientIp),
@@ -114,15 +124,9 @@ const openExtension = async ({ clientIp, cookies }: OpenOptions) => {
         }),
     );
 
-    return {
-      close: async () => {
-        await context.close();
-        await forget();
-      },
-      page: await openPage(context, cookies),
-    } satisfies Surface;
+    return { close, page: await openPage(context, cookies) } satisfies Surface;
   } catch (error) {
-    await forget();
+    await close();
 
     throw error;
   }
