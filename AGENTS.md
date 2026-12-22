@@ -2,6 +2,21 @@
 
 **uicapsule** is a curated gallery of UI components: a pnpm/Turborepo monorepo with one Next.js 16 app (`apps/web`) that renders the self-contained component packages under `content/`. This is the root instruction file for every coding agent, meant to be _run_, not just read. Claude Code, Codex and the rest all load `AGENTS.md`, here and in the directories that carry their own. Don't add a `CLAUDE.md`: Claude Code then reads that file instead of this one.
 
+## How we work
+
+The same text in every kyh repo: change it in `kyh/init` first, then copy it out. A stricter rule
+elsewhere in this repo wins.
+
+- **Test what you changed, once, as you go.** Run the full `pnpm verify` once, before you push, not
+  before each commit. Don't re-run a passing check, benchmark, or compare old and new unless asked.
+- **Go deeper where a mistake is costly**: a schema change or migration, auth, payments, a release,
+  or a bug that is hard to reproduce. Check those as much as they need.
+- **Do what was asked.** List other problems you notice at the end, and leave them alone.
+- **When a request is unclear, pick a sensible default, say which, and keep going.** Ask first only
+  when a wrong guess would be hard to undo.
+- **Visual work gets a fresh reviewer.** Before you call it done, have a subagent that hasn't seen
+  the work critique screenshots of it. Fix what it finds, in two rounds at most.
+
 ## Quickstart (headless)
 
 ```sh
@@ -46,7 +61,7 @@ Sign in with Claude turns on once `CLAUDE_CLIENT_ID` and `CLAUDE_CLIENT_SECRET` 
 
 ## Verify a change end-to-end
 
-Static gate (CI's `ci` job, plus the build its `smoke` job runs; run before every commit):
+Static gate (CI's `ci` job, plus the build its `smoke` job runs; run before every push):
 
 ```sh
 pnpm verify           # typecheck · lint · format · knip · test · build
