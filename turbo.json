@@ -26,6 +26,7 @@
         "scripts/preview-bundle.ts",
         "apps/web/src/lib/content/content-categories.ts",
         "apps/web/src/lib/content/content-schema.ts",
+        "apps/web/src/lib/env.ts",
         "apps/web/src/lib/preview-controls.ts",
         "apps/web/src/lib/content/preview-runtime.ts",
         "apps/web/src/lib/content/preview-shell.ts",

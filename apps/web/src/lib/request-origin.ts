@@ -1,3 +1,5 @@
+import { extensionOrigins } from "./env.ts";
+
 const parseOrigins = (value: string | undefined) =>
   (value ?? "")
     .split(",")
@@ -10,7 +12,7 @@ const parseOrigins = (value: string | undefined) =>
  */
 export const isAllowedOrigin = (
   request: Request,
-  extensionOrigins: string | undefined = process.env.EXTENSION_ORIGINS,
+  allowed: string | undefined = extensionOrigins(),
 ) => {
   const origin = request.headers.get("origin");
 
@@ -18,11 +20,11 @@ export const isAllowedOrigin = (
     return true;
   }
 
-  return parseOrigins(extensionOrigins).includes(origin);
+  return parseOrigins(allowed).includes(origin);
 };
 
 /** The 403 for a request `isAllowedOrigin` refuses, or null when it may go on. */
-export const refuseCrossOrigin = (request: Request, extensionOrigins?: string) =>
-  isAllowedOrigin(request, extensionOrigins)
+export const refuseCrossOrigin = (request: Request, allowed?: string) =>
+  isAllowedOrigin(request, allowed)
     ? null
     : new Response("Cross-origin request blocked.", { status: 403 });

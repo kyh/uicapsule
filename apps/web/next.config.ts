@@ -2,18 +2,18 @@ import type { NextConfig } from "next";
 
 import { withEve } from "eve/next";
 
+import { assetsUrl, isProduction, previewUrl } from "./src/lib/env.ts";
 import { siteConfig } from "./src/lib/site-config.ts";
 
 type ImageConfig = NonNullable<NextConfig["images"]>;
 
 type RemotePatterns = NonNullable<ImageConfig["remotePatterns"]>;
 
-const IS_PRODUCTION = process.env.NODE_ENV === "production";
-const ASSETS_URL = process.env.NEXT_PUBLIC_ASSETS_URL;
-const PREVIEW_URL = process.env.NEXT_PUBLIC_PREVIEW_URL;
+const ASSETS_URL = assetsUrl();
+const PREVIEW_URL = previewUrl();
 
 const previewHostRedirects = () => {
-  if (PREVIEW_URL === undefined || PREVIEW_URL === "") {
+  if (PREVIEW_URL === undefined) {
     return [];
   }
 
@@ -42,7 +42,7 @@ const authRedirects = [{ destination: "/auth/login", permanent: true, source: "/
 const getRemotePatterns = () => {
   const remotePatterns: RemotePatterns = [];
 
-  if (ASSETS_URL !== undefined && ASSETS_URL !== "") {
+  if (ASSETS_URL !== undefined) {
     const { hostname } = new URL(ASSETS_URL);
 
     remotePatterns.push({
@@ -51,7 +51,7 @@ const getRemotePatterns = () => {
     });
   }
 
-  if (!IS_PRODUCTION) {
+  if (!isProduction) {
     remotePatterns.push(
       {
         hostname: "127.0.0.1",

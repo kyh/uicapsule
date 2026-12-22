@@ -10,6 +10,7 @@ import { toast } from "@repo/ui/components/toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { authClient } from "#/lib/auth-client.ts";
+import { authFailureOf } from "#/lib/auth-failure.ts";
 import { WireframeLoader } from "#/components/wireframe-loader.tsx";
 import { orpc } from "#/orpc/react.tsx";
 
@@ -89,22 +90,22 @@ const AppRow = ({ app }: { app: ConnectedApp }) => {
 const DeleteAccount = () => {
   const router = useRouter();
 
-  const remove = async () => {
-    const result = await authClient.deleteUser();
+  const remove = useMutation({
+    mutationFn: async () => await authClient.deleteUser(),
+    onError: (error) => {
+      const failure = authFailureOf(error);
 
-    if (result.error) {
       toast.error(
-        result.error.code === "SESSION_EXPIRED"
+        failure?.code === "SESSION_EXPIRED"
           ? "Sign in again, then delete: deleting needs a sign-in from the last day."
-          : (result.error.message ?? "Your account wasn't deleted. Try again."),
+          : (failure?.message ?? "Your account wasn't deleted. Try again."),
       );
-
-      return;
-    }
-
-    toast.success("Your account is deleted.");
-    router.push("/");
-  };
+    },
+    onSuccess: () => {
+      toast.success("Your account is deleted.");
+      router.push("/");
+    },
+  });
 
   return (
     <div>
@@ -112,7 +113,12 @@ const DeleteAccount = () => {
         variant="destructive"
         onClick={() => {
           alertDialog.open("Delete your account?", {
-            action: { label: "Delete account", onClick: remove },
+            action: {
+              label: "Delete account",
+              onClick: async () => {
+                await remove.mutateAsync();
+              },
+            },
             description:
               "This deletes your username, your references and your components, public or private, with their files. It can't be undone.",
           });

@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import rootPackage from "../../../package.json" with { type: "json" };
 import { blobAccess, sandboxNetworkPolicy } from "./lib/blob-access.ts";
+import { assetsUrl, blobToken } from "./lib/env.ts";
 
 const PNPM = z
   .object({ packageManager: z.string().regex(/^pnpm@\d+\.\d+\.\d+(?:\+\S+)?$/u) })
@@ -26,11 +27,6 @@ const TOOLING = [
   "agent-browser --version",
 ].join(" && ");
 
-const sandboxEnvSchema = z.object({
-  BLOB_READ_WRITE_TOKEN: z.string().default(""),
-  NEXT_PUBLIC_ASSETS_URL: z.string().default(""),
-});
-
 export const environment = VercelSandbox.environment({
   prepare: async (sandbox) => {
     const result = await sandbox.run({ command: TOOLING });
@@ -49,17 +45,13 @@ export const environment = VercelSandbox.environment({
  * firewall swaps for the real one.
  */
 export default defineSandbox(async ({ session }) => {
-  const env = sandboxEnvSchema.parse(process.env);
-
-  const blob = (await sessionMayHoldCredentials(session.id))
-    ? blobAccess(env.BLOB_READ_WRITE_TOKEN)
-    : null;
+  const blob = (await sessionMayHoldCredentials(session.id)) ? blobAccess(blobToken()) : null;
 
   return await environment.open({
     env: {
       ...blob?.env,
       EVE_BASE_URL: "http://127.0.0.1:9",
-      NEXT_PUBLIC_ASSETS_URL: env.NEXT_PUBLIC_ASSETS_URL,
+      NEXT_PUBLIC_ASSETS_URL: assetsUrl(),
       TURBO_TELEMETRY_DISABLED: "1",
     },
     networkPolicy: sandboxNetworkPolicy(blob),

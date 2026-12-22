@@ -58,3 +58,9 @@ export const parseEnv = (source: NodeJS.ProcessEnv) => envSchema.parse(source);
 export type Env = ReturnType<typeof parseEnv>;
 
 export const env = parseEnv(process.env);
+
+/** The databases a suite and the app's own connection use; read only by `test-support/`. */
+export const suiteEnv = {
+  databaseUrl: optionalText.parse(process.env.TURSO_DATABASE_URL),
+  testDatabaseUrl: optionalText.parse(process.env.TEST_TURSO_DATABASE_URL),
+};

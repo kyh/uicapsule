@@ -1,5 +1,6 @@
-const url =
-  process.env.NODE_ENV === "development" ? "http://localhost:3000" : "https://www.uicapsule.com";
+import { isDevelopment } from "./env.ts";
+
+const url = isDevelopment ? "http://localhost:3000" : "https://www.uicapsule.com";
 
 interface StoreListings {
   chatgpt?: string;

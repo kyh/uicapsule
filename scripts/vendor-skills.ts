@@ -14,6 +14,8 @@ import path from "node:path";
 
 import { z } from "zod";
 
+import { shellEnv } from "./env.ts";
+
 const ROOT = path.resolve(import.meta.dirname, "..");
 const LOCK = path.join(ROOT, "skills-lock.json");
 const SKILLS = path.join(ROOT, "skills");
@@ -24,7 +26,7 @@ const mode = z.enum(["sync", "update"]).parse(process.argv[2]);
 const skillsCli = (cwd: string, args: string[]) => {
   const run = spawnSync("skills", args, {
     cwd,
-    env: { ...process.env, DISABLE_TELEMETRY: "1" },
+    env: { ...shellEnv(), DISABLE_TELEMETRY: "1" },
     stdio: "inherit",
   });
 

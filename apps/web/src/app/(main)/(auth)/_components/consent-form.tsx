@@ -8,6 +8,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { authClient } from "#/lib/auth-client.ts";
+import { authFailureOf } from "#/lib/auth-failure.ts";
 import { redirectHostOf } from "#/lib/redirect-host.ts";
 
 import { AuthPanel, authAsideClassName } from "./auth-panel.tsx";
@@ -43,11 +44,11 @@ export const ConsentForm = () => {
   const { data: clientName } = useQuery({
     enabled: clientId !== "",
     queryFn: async () => {
-      const { data } = await authClient.oauth2.publicClient({
+      const client = await authClient.oauth2.publicClient({
         query: { client_id: clientId },
       });
 
-      return clientSchema.safeParse(data).data?.client_name ?? null;
+      return clientSchema.safeParse(client).data?.client_name ?? null;
     },
     queryKey: ["oauth-client", clientId],
     retry: false,
@@ -55,19 +56,9 @@ export const ConsentForm = () => {
 
   const answer = useMutation({
     mutationFn: async (choice: "allow" | "deny") => {
-      const result = await authClient.oauth2
-        .consent({ accept: choice === "allow" })
-        .catch(() => null);
+      const next = await authClient.oauth2.consent({ accept: choice === "allow" });
 
-      const next = continuationSchema.safeParse(result?.data);
-
-      if (!next.success) {
-        throw new Error(
-          result?.error?.message ?? "Unable to answer. Start the sign-in again from the app.",
-        );
-      }
-
-      return next.data.url;
+      return continuationSchema.parse(next).url;
     },
     onSuccess: (url) => {
       window.location.assign(url);
@@ -75,7 +66,12 @@ export const ConsentForm = () => {
   });
 
   const answering = answer.isPending || answer.isSuccess;
-  const error = answer.error?.message;
+
+  const error =
+    answer.error === null
+      ? undefined
+      : (authFailureOf(answer.error)?.message ??
+        "Unable to answer. Start the sign-in again from the app.");
 
   const handle = handleOf(session?.user.username);
 
@@ -134,7 +130,7 @@ export const ConsentForm = () => {
         </dl>
         <FieldError
           className="text-center"
-          errors={error === undefined || error === "" ? undefined : [{ message: error }]}
+          errors={error === undefined ? undefined : [{ message: error }]}
         />
         <Button
           className="w-full"

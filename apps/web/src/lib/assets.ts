@@ -1,6 +1,8 @@
-const assetsUrl = process.env.NEXT_PUBLIC_ASSETS_URL;
+import { assetsUrl } from "./env.ts";
 
-if (assetsUrl === undefined || assetsUrl === "") {
+const baseUrl = assetsUrl();
+
+if (baseUrl === undefined) {
   throw new Error(
     "NEXT_PUBLIC_ASSETS_URL is unset — copy .env.example to .env (see AGENTS.md). It must " +
       "also be listed in turbo.json globalEnv or turbo's strict env mode strips it.",
@@ -8,10 +10,10 @@ if (assetsUrl === undefined || assetsUrl === "") {
 }
 
 /** Public URL of a key in the `uicapsule-assets` Vercel Blob store. */
-export const assetUrl = (key: string) => `${assetsUrl}/${key}`;
+export const assetUrl = (key: string) => `${baseUrl}/${key}`;
 
 /** Origin every asset URL is served from, for allow-lists such as a CSP. */
-export const assetsOrigin = new URL(assetsUrl).origin;
+export const assetsOrigin = new URL(baseUrl).origin;
 
 type CoverType = "image" | "video";
 

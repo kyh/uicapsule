@@ -22,7 +22,7 @@ const noNode = {
 
 export default defineConfig({
   extends: [core, react, antiSlop, landmines],
-  jsPlugins: landmines.jsPlugins,
+  jsPlugins: [...landmines.jsPlugins, "./scripts/lint/uicapsule-plugin.ts"],
   options: { denyWarnings: true, reportUnusedDisableDirectives: "error", typeAware: true },
   ignorePatterns: [
     ...(core.ignorePatterns ?? []),
@@ -35,6 +35,10 @@ export default defineConfig({
     ".playwright-mcp",
   ],
   overrides: [
+    {
+      files: ["**/env.ts"],
+      rules: { "node/no-process-env": "off" },
+    },
     { files: ["apps/web/**"], plugins: next.plugins, rules: next.rules },
     {
       files: ["apps/web/**"],
@@ -63,6 +67,7 @@ export default defineConfig({
   rules: {
     "anti-slop/require-safety-comment-for-type-assertion": "off",
     "import/extensions": ["error", "always", { checkTypeImports: true, ignorePackages: true }],
+    "node/no-process-env": "error",
     "typescript/consistent-type-assertions": ["error", { assertionStyle: "never" }],
     "typescript/no-floating-promises": [
       "error",
@@ -72,5 +77,7 @@ export default defineConfig({
         ],
       },
     ],
+    "uicapsule/no-auth-fetch-options": "error",
+    "uicapsule/no-server-actions": "error",
   },
 });

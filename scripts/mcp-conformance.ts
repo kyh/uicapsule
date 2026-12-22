@@ -2,13 +2,13 @@ import { spawnSync } from "node:child_process";
 import { styleText } from "node:util";
 import { z } from "zod";
 
+import { appUrl } from "./env.ts";
+
 const MCPJAM = "@mcpjam/cli@6.5.0";
 
 const PROTOCOL_VERSIONS = ["2026-07-28", "2025-11-25"];
 
-const BASE_URL = (
-  process.env.SMOKE_URL ?? `http://localhost:${process.env.PORT ?? "3000"}`
-).replace(/\/$/u, "");
+const BASE_URL = appUrl().replace(/\/$/u, "");
 
 const checkCase = z.object({
   error: z

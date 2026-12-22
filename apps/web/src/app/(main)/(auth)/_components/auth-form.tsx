@@ -8,10 +8,12 @@ import { Field, FieldError, FieldLabel } from "@repo/ui/components/field";
 import { Input } from "@repo/ui/components/input";
 import { OTPInput } from "@repo/ui/components/otp-input";
 import { toast } from "@repo/ui/components/toast";
+import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { authClient } from "#/lib/auth-client.ts";
+import { authFailureOf } from "#/lib/auth-failure.ts";
 import { claudeFailureOf, signInEntryOf } from "#/lib/claude-sign-in.ts";
 import { nextPath } from "#/lib/next-path.ts";
 
@@ -33,19 +35,27 @@ const CODE_ERRORS = new Map([
   ["TOO_MANY_ATTEMPTS", "Too many tries. Send a new code."],
 ]);
 
-const errorMessageOf = (error: { code?: string; message?: string }) =>
-  CODE_ERRORS.get(error.code ?? "") ?? error.message ?? "Something went wrong. Try again.";
+const UNREACHABLE = "Unable to connect. Try again.";
+
+const messageOf = (thrown: Error) => {
+  const failure = authFailureOf(thrown);
+
+  if (failure === null) {
+    return UNREACHABLE;
+  }
+
+  return (
+    CODE_ERRORS.get(failure.code ?? "") ?? failure.message ?? "Something went wrong. Try again."
+  );
+};
 
 const sendCode = async (email: string) => {
   try {
-    const { error } = await authClient.emailOtp.sendVerificationOtp({
-      email,
-      type: "sign-in",
-    });
+    await authClient.emailOtp.sendVerificationOtp({ email, type: "sign-in" });
 
-    return error ? errorMessageOf(error) : undefined;
-  } catch {
-    return "Unable to connect. Try again.";
+    return { failure: undefined };
+  } catch (error) {
+    return { failure: error instanceof Error ? messageOf(error) : UNREACHABLE };
   }
 };
 
@@ -114,7 +124,7 @@ const EmailStep = ({ onSent }: { onSent: (email: string) => void }) => {
   } = form;
 
   const handleSendCode = form.handleSubmit(async ({ email }) => {
-    const failure = await sendCode(email);
+    const { failure } = await sendCode(email);
 
     if (failure !== undefined) {
       form.setError("root", { message: failure });
@@ -201,19 +211,19 @@ const CodeStep = ({
           }}
           verify={async (otp) => {
             try {
-              const { data, error } = await authClient.signIn.emailOtp({
+              const answer = await authClient.signIn.emailOtp({
                 email,
                 name: email.split("@")[0] ?? "User",
                 otp,
               });
 
-              continuation.current = continuationSchema.safeParse(data).data?.url;
+              continuation.current = continuationSchema.safeParse(answer).data?.url;
 
-              onFailure(error ? errorMessageOf(error) : undefined);
+              onFailure(undefined);
 
-              return !error;
-            } catch {
-              onFailure("Unable to connect. Try again.");
+              return true;
+            } catch (error) {
+              onFailure(error instanceof Error ? messageOf(error) : UNREACHABLE);
 
               return false;
             }
@@ -268,32 +278,29 @@ const CodeStep = ({
   );
 };
 
+const claudeRefusalOf = (thrown: Error) => {
+  const failure = authFailureOf(thrown);
+
+  return failure === null ? UNREACHABLE : (failure.message ?? "Unable to reach Claude. Try again.");
+};
+
 const useClaudeSignIn = () => {
-  const [redirecting, setRedirecting] = useState(false);
-  const [failure, setFailure] = useState<string | undefined>(undefined);
-
-  const signIn = async () => {
-    setRedirecting(true);
-    setFailure(undefined);
-
-    try {
-      const { error } = await authClient.signIn.social({
+  const signIn = useMutation({
+    mutationFn: async () =>
+      await authClient.signIn.social({
         callbackURL: nextPath(window.location.search, window.location.origin) ?? "/",
         errorCallbackURL: `${window.location.pathname}${window.location.search}`,
         provider: "claude",
-      });
+      }),
+  });
 
-      if (error) {
-        setRedirecting(false);
-        setFailure(error.message ?? "Unable to reach Claude. Try again.");
-      }
-    } catch {
-      setRedirecting(false);
-      setFailure("Unable to connect. Try again.");
-    }
+  return {
+    failure: signIn.error === null ? undefined : claudeRefusalOf(signIn.error),
+    redirecting: signIn.isPending || signIn.isSuccess,
+    signIn: () => {
+      signIn.mutate();
+    },
   };
-
-  return { failure, redirecting, signIn };
 };
 
 const ClaudeChoice = ({ failure }: { failure: string | null }) => {
@@ -306,7 +313,7 @@ const ClaudeChoice = ({ failure }: { failure: string | null }) => {
         className="w-full"
         redirecting={claude.redirecting}
         onClick={() => {
-          void claude.signIn();
+          claude.signIn();
         }}
       />
       <FieldError
@@ -372,7 +379,7 @@ export const AuthFlow = ({ claude }: { claude: boolean }) => {
 
   const resend = async () => {
     dispatch({ type: "resend" });
-    const failure = await sendCode(state.email);
+    const { failure } = await sendCode(state.email);
     dispatch({ failure, type: "resent" });
 
     if (failure === undefined) {

@@ -4,15 +4,11 @@ import { z } from "zod";
 
 import type { BlobAccess } from "./blob-access.ts";
 
+import { githubAppEnv } from "./env.ts";
 import { sandboxNetworkPolicy } from "./blob-access.ts";
 import { AGENT_REPOSITORY } from "./github-trigger.ts";
 
 const API = "https://api.github.com";
-
-const appEnvSchema = z.object({
-  GITHUB_APP_ID: z.string().min(1),
-  GITHUB_APP_PRIVATE_KEY: z.string().min(1),
-});
 
 const installationSchema = z.object({ id: z.number() });
 
@@ -70,7 +66,7 @@ const githubFetch = async (
  * needs. It lasts about an hour.
  */
 export const mintRepositoryToken = async () => {
-  const env = appEnvSchema.parse(process.env);
+  const env = githubAppEnv();
 
   const jwt = createAppJwt({
     appId: env.GITHUB_APP_ID,

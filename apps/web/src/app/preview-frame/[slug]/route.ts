@@ -1,3 +1,4 @@
+import { isDevelopment } from "#/lib/env.ts";
 import type { NextRequest } from "next/server";
 
 import { getAllContent, getLocalSlugs } from "#/lib/content/content-data.ts";
@@ -22,9 +23,7 @@ export const GET = async (_: NextRequest, { params }: RouteContext<"/preview-fra
     return previewNotFound();
   }
 
-  const dev = process.env.NODE_ENV === "development";
-
-  return new Response(renderPreviewShell({ dev, name: component.name, slug }), {
+  return new Response(renderPreviewShell({ dev: isDevelopment, name: component.name, slug }), {
     headers: previewShellHeaders,
   });
 };

@@ -1,16 +1,16 @@
 import type { Config } from "drizzle-kit";
 
-const url = process.env.TURSO_DATABASE_URL;
+import { tursoAuthToken, tursoUrl } from "./src/env.ts";
 
-if (url === undefined || url === "") {
+const url = tursoUrl();
+
+if (url === undefined) {
   throw new Error("Missing TURSO_DATABASE_URL");
 }
 
-const authToken = process.env.TURSO_AUTH_TOKEN;
-
 export default {
   dbCredentials: {
-    authToken: authToken === "" ? undefined : authToken,
+    authToken: tursoAuthToken(),
     url,
   },
   dialect: "turso",

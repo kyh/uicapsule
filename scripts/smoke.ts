@@ -7,11 +7,10 @@ import { createORPCClient, ORPCError } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import type { ContractClient } from "@repo/contract";
 import { z } from "zod";
+import { appUrl } from "./env.ts";
 import { authorizeClient, discoverSignIn, searchSignedIn } from "./mcp-sign-in.ts";
 
-const BASE_URL = (
-  process.env.SMOKE_URL ?? `http://localhost:${process.env.PORT ?? "3000"}`
-).replace(/\/$/u, "");
+const BASE_URL = appUrl().replace(/\/$/u, "");
 
 const EMAIL = "smoke@uicapsule.local";
 

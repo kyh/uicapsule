@@ -13,7 +13,7 @@
       "Bash(pnpm db:push)",
       "Bash(pnpm new:content:*)",
       "Bash(pnpm check:content:*)",
-      "Bash(agent-browser:*)",
+      "Bash(pnpm prove:*)",
       "Bash(pnpm bootstrap:*)",
       "Bash(pnpm dev:*)"
     ],

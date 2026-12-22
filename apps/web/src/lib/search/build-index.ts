@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { assetUrl } from "../assets.ts";
+import { rebuildSearch } from "../env.ts";
 import { coverStillKey } from "../content/content-schema.ts";
 import { discoveryTags, deriveAdditionalTags, sourceTags } from "../content/discovery-tags.ts";
 import { catalogSearch } from "@repo/service/search";
@@ -69,7 +70,7 @@ const prepare = async (component: ContentComponentSummary) => {
 
     .digest("hex");
 
-  if (process.env.SEARCH_REBUILD !== "true" && existing.get(component.slug) === digest) {
+  if (!rebuildSearch() && existing.get(component.slug) === digest) {
     return null;
   }
 

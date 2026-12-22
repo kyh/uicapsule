@@ -45,6 +45,8 @@ import { Separator } from "@repo/ui/components/separator";
 import { Tabs, TabsIndicator, TabsList, TabsTrigger } from "@repo/ui/components/tabs";
 import { cn } from "cn";
 
+import { useMutation } from "@tanstack/react-query";
+import { toast } from "@repo/ui/components/toast";
 import { authClient } from "#/lib/auth-client.ts";
 import { useSessionCheck } from "#/lib/use-session-check.ts";
 import { accountHandle, profileSections } from "./profile-menu-links.ts";
@@ -173,14 +175,18 @@ interface ProfileMenuProps {
 const useSignOut = () => {
   const router = useRouter();
 
+  const signOut = useMutation({
+    mutationFn: async () => await authClient.signOut(),
+    onError: () => {
+      toast.error("You're still signed in. Try signing out again.");
+    },
+    onSuccess: () => {
+      router.refresh();
+    },
+  });
+
   return () => {
-    void authClient.signOut({
-      fetchOptions: {
-        onSuccess: () => {
-          router.refresh();
-        },
-      },
-    });
+    signOut.mutate();
   };
 };
 
