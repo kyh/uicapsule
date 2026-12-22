@@ -60,6 +60,7 @@ export const ConsentForm = () => {
 
       return continuationSchema.parse(next).url;
     },
+    networkMode: "always",
     onSuccess: (url) => {
       window.location.assign(url);
     },

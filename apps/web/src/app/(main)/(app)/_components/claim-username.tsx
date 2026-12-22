@@ -14,6 +14,7 @@ export const ClaimUsername = ({ onClaimed }: { onClaimed: () => void }) => {
 
   const claim = useMutation({
     mutationFn: async (name: string) => await authClient.updateUser({ username: name }),
+    networkMode: "always",
     onSuccess: onClaimed,
   });
 

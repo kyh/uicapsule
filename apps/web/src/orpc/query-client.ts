@@ -15,9 +15,6 @@ export const createQueryClient = () =>
       hydrate: {
         deserializeData: (data) => serializer.deserialize(data),
       },
-      mutations: {
-        networkMode: "always",
-      },
       queries: {
         staleTime: 30 * 1000,
       },

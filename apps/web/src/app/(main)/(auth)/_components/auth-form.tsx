@@ -292,6 +292,7 @@ const useClaudeSignIn = () => {
         errorCallbackURL: `${window.location.pathname}${window.location.search}`,
         provider: "claude",
       }),
+    networkMode: "always",
   });
 
   return {
