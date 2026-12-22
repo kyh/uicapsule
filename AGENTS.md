@@ -8,7 +8,8 @@ The same text in every kyh repo: change it in `kyh/init` first, then copy it out
 elsewhere in this repo wins.
 
 - **Test what you changed, once, as you go.** Run the full `pnpm verify` once, before you push, not
-  before each commit. Don't re-run a passing check, benchmark, or compare old and new unless asked.
+  before each commit. Re-run a passing check only when a later change could affect it. Don't
+  benchmark or compare old and new unless asked.
 - **Go deeper where a mistake is costly**: a schema change or migration, auth, payments, a release,
   or a bug that is hard to reproduce. Check those as much as they need.
 - **Do what was asked.** List other problems you notice at the end, and leave them alone.
