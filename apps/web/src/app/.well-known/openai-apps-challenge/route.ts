@@ -1,4 +1,4 @@
-import { openaiAppsChallenge } from "#/lib/env.ts";
+import { openaiAppsChallenge } from "#/lib/server/env.ts";
 
 /**
  * `/.well-known/openai-apps-challenge` — the token OpenAI's plugin portal checks to

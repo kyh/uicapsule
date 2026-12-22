@@ -1,33 +1,41 @@
 import { execFileSync } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
+import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium } from "playwright";
-import type { BrowserContext, Page } from "playwright";
+import type { Browser, BrowserContext, Page } from "playwright";
+import { z } from "zod";
 
 import { chromiumPath } from "../env.ts";
 
-const EXTENSION_DIR = path.resolve(
-  import.meta.dirname,
-  "../../apps/extension/.output/chrome-mv3-dev",
-);
+const ROOT = path.resolve(import.meta.dirname, "../..");
+const EXTENSION_BUILD = path.join(ROOT, "apps/extension/.output/chrome-mv3-dev");
 
 const VIEWPORT = { height: 900, width: 1280 };
 
-/** Where a flow runs: the site alone, or the site with the extension loaded beside it. */
-export type SurfaceName = "web" | "extension";
+/** Where a flow runs: the site, or the site with the extension loaded beside it. */
+export type SurfaceName = "extension" | "web";
 
-interface Surface {
-  readonly page: Page;
-  readonly openOverlay: () => Promise<void>;
-  readonly close: () => Promise<void>;
+interface Cookie {
+  readonly domain: string;
+  readonly name: string;
+  readonly path: string;
+  readonly value: string;
 }
 
-const launched = async <T>(launcher: (path: { executablePath?: string }) => Promise<T>) => {
-  const executablePath = chromiumPath();
+interface OpenOptions {
+  readonly clientIp: string;
+  readonly cookies: readonly Cookie[];
+}
 
+interface Surface {
+  readonly close: () => Promise<void>;
+  readonly page: Page;
+}
+
+const launchChromium = async <T>(launch: (executablePath: string | undefined) => Promise<T>) => {
   try {
-    return await launcher(executablePath === undefined ? {} : { executablePath });
+    return await launch(chromiumPath());
   } catch (error) {
     const reason = error instanceof Error ? error.message.split("\n")[0] : String(error);
 
@@ -39,106 +47,121 @@ const launched = async <T>(launcher: (path: { executablePath?: string }) => Prom
   }
 };
 
-// WARNING: only auth calls carry the address: a header on every request makes the sandboxed preview's scripts preflight, and fail.
-const addressAuthCalls = async (context: BrowserContext, clientIp: string) => {
-  await context.route("**/api/auth/**", async (route) => {
-    await route.continue({
-      headers: { ...route.request().headers(), "x-forwarded-for": clientIp },
-    });
-  });
+const contextOptions = (clientIp: string) => ({
+  reducedMotion: "reduce" as const,
+  extraHTTPHeaders: { "x-forwarded-for": clientIp },
+  viewport: VIEWPORT,
+});
+
+const openPage = async (context: BrowserContext, cookies: readonly Cookie[]) => {
+  await context.addCookies([...cookies]);
+
+  return await context.newPage();
 };
 
-const noOverlay = async () => {
-  await Promise.reject(new Error("only an extension flow can open the capture bar"));
-};
-
-const buildExtension = () => {
-  execFileSync("pnpm", ["-F", "@repo/extension", "build", "--mode", "development"], {
-    stdio: "pipe",
-  });
-};
-
-const toggleOverlay = async (context: BrowserContext, page: Page) => {
-  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
-
-  await page.bringToFront();
-
-  await worker.evaluate(`(async () => {
-    const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-
-    await chrome.scripting.executeScript({ files: ["/overlay.js"], target: { tabId: tab.id } });
-    await chrome.tabs.sendMessage(tab.id, { type: "overlay:toggle" });
-  })()`);
-};
-
-const openExtension = async (clientIp: string) => {
-  const profile = await mkdtemp(path.join(tmpdir(), "uicapsule-prove-"));
-
-  const context = await launched(
-    async (binary) =>
-      await chromium.launchPersistentContext(profile, {
-        viewport: VIEWPORT,
-        ...binary,
-        args: [`--disable-extensions-except=${EXTENSION_DIR}`, `--load-extension=${EXTENSION_DIR}`],
-        ...(binary.executablePath === undefined && { channel: "chromium" }),
-      }),
-  );
-
-  await addressAuthCalls(context, clientIp);
-
-  const page = context.pages()[0] ?? (await context.newPage());
+const openWeb = async (browser: Browser, { clientIp, cookies }: OpenOptions) => {
+  const context = await browser.newContext(contextOptions(clientIp));
 
   return {
     close: async () => {
       await context.close();
-      await rm(profile, { force: true, recursive: true });
     },
-    openOverlay: async () => {
-      await toggleOverlay(context, page);
-    },
-    page,
+    page: await openPage(context, cookies),
   } satisfies Surface;
 };
 
-/** Opens each flow's surface: one shared Chromium for the site, a fresh profile per extension flow. */
+const buildExtension = () => {
+  try {
+    execFileSync("pnpm", ["--silent", "-F", "@repo/extension", "build", "--mode", "development"], {
+      cwd: ROOT,
+      encoding: "utf-8",
+      stdio: "pipe",
+    });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message.split("\n")[0] : String(error);
+
+    throw new Error(`the extension's development build failed: ${reason}`, { cause: error });
+  }
+};
+
+const manifestSchema = z.looseObject({ host_permissions: z.array(z.string()) });
+
+const copyWithEverySite = async (dir: string) => {
+  await cp(EXTENSION_BUILD, dir, { recursive: true });
+
+  const file = path.join(dir, "manifest.json");
+  const manifest = manifestSchema.parse(JSON.parse(await readFile(file, "utf-8")));
+
+  await writeFile(file, JSON.stringify({ ...manifest, host_permissions: ["<all_urls>"] }));
+};
+
+const openExtension = async ({ clientIp, cookies }: OpenOptions) => {
+  const dir = await mkdtemp(path.join(tmpdir(), "prove-extension-"));
+
+  const forget = async () => {
+    await rm(dir, { force: true, recursive: true });
+  };
+
+  let context: BrowserContext | null = null;
+
+  const close = async () => {
+    try {
+      await context?.close();
+    } finally {
+      await forget();
+    }
+  };
+
+  try {
+    await copyWithEverySite(dir);
+
+    context = await launchChromium(
+      async (executablePath) =>
+        await chromium.launchPersistentContext("", {
+          ...contextOptions(clientIp),
+          args: [`--disable-extensions-except=${dir}`, `--load-extension=${dir}`],
+          ...(executablePath === undefined ? { channel: "chromium" } : { executablePath }),
+        }),
+    );
+
+    return { close, page: await openPage(context, cookies) } satisfies Surface;
+  } catch (error) {
+    await close();
+
+    throw error;
+  }
+};
+
+/** Opens flows' surfaces for one run: one Chromium for the web flows, the extension built once. */
 export const surfaces = () => {
-  let browser: ReturnType<typeof chromium.launch> | undefined;
+  let browser: Browser | null = null;
   let extensionBuilt = false;
 
-  const openWeb = async (clientIp: string) => {
-    browser ??= launched(async (binary) => await chromium.launch(binary));
+  const sharedBrowser = async () => {
+    browser ??= await launchChromium(
+      async (executablePath) =>
+        await chromium.launch(executablePath === undefined ? {} : { executablePath }),
+    );
 
-    const shared = await browser;
-    const context = await shared.newContext({ viewport: VIEWPORT });
-
-    await addressAuthCalls(context, clientIp);
-
-    return {
-      close: async () => {
-        await context.close();
-      },
-      openOverlay: noOverlay,
-      page: await context.newPage(),
-    } satisfies Surface;
+    return browser;
   };
 
-  return {
-    close: async () => {
-      const shared = await browser;
+  const open = async (surface: SurfaceName, options: OpenOptions) => {
+    if (surface === "web") {
+      return await openWeb(await sharedBrowser(), options);
+    }
 
-      await shared?.close();
-    },
-    open: async (name: SurfaceName, clientIp: string) => {
-      if (name === "web") {
-        return await openWeb(clientIp);
-      }
+    if (!extensionBuilt) {
+      buildExtension();
+      extensionBuilt = true;
+    }
 
-      if (!extensionBuilt) {
-        buildExtension();
-        extensionBuilt = true;
-      }
-
-      return await openExtension(clientIp);
-    },
+    return await openExtension(options);
   };
+
+  const close = async () => {
+    await browser?.close();
+  };
+
+  return { close, open };
 };

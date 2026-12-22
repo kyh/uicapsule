@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import rootPackage from "../../../package.json" with { type: "json" };
 import { blobAccess, sandboxNetworkPolicy } from "./lib/blob-access.ts";
-import { assetsUrl, blobToken } from "./lib/env.ts";
+import { assetsUrl, blobReadWriteToken } from "./lib/env.ts";
 
 const PNPM = z
   .object({ packageManager: z.string().regex(/^pnpm@\d+\.\d+\.\d+(?:\+\S+)?$/u) })
@@ -45,7 +45,9 @@ export const environment = VercelSandbox.environment({
  * firewall swaps for the real one.
  */
 export default defineSandbox(async ({ session }) => {
-  const blob = (await sessionMayHoldCredentials(session.id)) ? blobAccess(blobToken()) : null;
+  const blob = (await sessionMayHoldCredentials(session.id))
+    ? blobAccess(blobReadWriteToken())
+    : null;
 
   return await environment.open({
     env: {

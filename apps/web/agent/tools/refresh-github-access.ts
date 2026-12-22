@@ -3,7 +3,7 @@ import { defineTool } from "eve/tools";
 import { z } from "zod";
 
 import { blobAccess } from "../lib/blob-access.ts";
-import { blobToken } from "../lib/env.ts";
+import { blobReadWriteToken } from "../lib/env.ts";
 import { githubNetworkPolicy, mintRepositoryToken } from "../lib/github-app.ts";
 import { environment } from "../sandbox.ts";
 
@@ -22,7 +22,7 @@ export default defineTool({
     const { expiresAt, token } = await mintRepositoryToken();
     const sandbox = await ctx.getSandbox(environment);
 
-    await sandbox.setNetworkPolicy(githubNetworkPolicy(token, blobAccess(blobToken())));
+    await sandbox.setNetworkPolicy(githubNetworkPolicy(token, blobAccess(blobReadWriteToken())));
 
     return { expiresAt, repository: "kyh/uicapsule" };
   },

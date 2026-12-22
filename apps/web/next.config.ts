@@ -2,15 +2,15 @@ import type { NextConfig } from "next";
 
 import { withEve } from "eve/next";
 
-import { assetsUrl, isProduction, previewUrl } from "./src/lib/env.ts";
+import { isProduction, publicAssetsUrl, publicPreviewUrl } from "./src/lib/env.ts";
 import { siteConfig } from "./src/lib/site-config.ts";
 
 type ImageConfig = NonNullable<NextConfig["images"]>;
 
 type RemotePatterns = NonNullable<ImageConfig["remotePatterns"]>;
 
-const ASSETS_URL = assetsUrl();
-const PREVIEW_URL = previewUrl();
+const ASSETS_URL = publicAssetsUrl();
+const PREVIEW_URL = publicPreviewUrl();
 
 const previewHostRedirects = () => {
   if (PREVIEW_URL === undefined) {

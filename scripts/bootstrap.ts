@@ -5,11 +5,21 @@ import path from "node:path";
 import { defineCommand, runMain } from "citty";
 import { consola } from "consola";
 
-import { databaseUrl } from "./env.ts";
+import * as env from "./env.ts";
 
 const repoRoot = path.resolve(import.meta.dirname, "..");
 const envPath = path.join(repoRoot, ".env");
 const LOCAL_DATABASE_URL = "file:../../packages/db/local.db";
+
+const commandExists = (command: string) => {
+  try {
+    execSync(`command -v ${command}`, { stdio: "ignore" });
+
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 const readEnvValue = (name: string) => {
   const line = fs
@@ -20,12 +30,18 @@ const readEnvValue = (name: string) => {
   return line?.slice(name.length + 1).replaceAll(/^"|"$/gu, "") ?? "";
 };
 
-const targetDatabaseUrl = () =>
-  databaseUrl() ??
-  (fs.existsSync(envPath) ? readEnvValue("TURSO_DATABASE_URL") : LOCAL_DATABASE_URL);
+const databaseUrl = () => {
+  const pointedAt = env.databaseUrl();
+
+  if (pointedAt !== undefined) {
+    return pointedAt;
+  }
+
+  return fs.existsSync(envPath) ? readEnvValue("TURSO_DATABASE_URL") : LOCAL_DATABASE_URL;
+};
 
 const ensureLocalDatabase = () => {
-  const url = targetDatabaseUrl();
+  const url = databaseUrl();
 
   if (!url.startsWith("file:")) {
     throw new Error(
@@ -35,6 +51,18 @@ const ensureLocalDatabase = () => {
   }
 
   consola.success(`local database: ${url}`);
+};
+
+const checkAgentTooling = () => {
+  if (commandExists("agent-browser")) {
+    consola.success("agent-browser found");
+
+    return;
+  }
+
+  consola.info(
+    "agent-browser not found (optional): npm i -g agent-browser && agent-browser install",
+  );
 };
 
 const main = defineCommand({
@@ -100,6 +128,7 @@ const main = defineCommand({
       ensureLocalDatabase();
       exec("pnpm db:push");
       consola.success("schema pushed");
+      checkAgentTooling();
       consola.ready("pnpm dev:web → http://localhost:3000");
     } catch (error) {
       consola.error(`Bootstrap failed: ${error instanceof Error ? error.message : String(error)}`);

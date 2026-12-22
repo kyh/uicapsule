@@ -8,7 +8,7 @@ const MCPJAM = "@mcpjam/cli@6.5.0";
 
 const PROTOCOL_VERSIONS = ["2026-07-28", "2025-11-25"];
 
-const BASE_URL = appUrl().replace(/\/$/u, "");
+const BASE_URL = appUrl();
 
 const checkCase = z.object({
   error: z

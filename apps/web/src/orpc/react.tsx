@@ -8,7 +8,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import type { ContractClient } from "@repo/contract";
 import type { QueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { isDevelopment, serverOrigin } from "#/lib/env.ts";
+import { isDevelopment, serverRenderOrigin } from "#/lib/env.ts";
 import { createQueryClient } from "./query-client.ts";
 
 let browserQueryClient: QueryClient | undefined;
@@ -21,13 +21,8 @@ const getQueryClient = () => {
   return (browserQueryClient ??= createQueryClient());
 };
 
-const getBaseUrl = () => {
-  if (typeof window !== "undefined") {
-    return window.location.origin;
-  }
-
-  return serverOrigin();
-};
+const getBaseUrl = () =>
+  typeof window === "undefined" ? serverRenderOrigin() : window.location.origin;
 
 const link = new RPCLink({
   headers: () => ({ "x-orpc-source": "nextjs-react" }),

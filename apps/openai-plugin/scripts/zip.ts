@@ -5,12 +5,12 @@ import path from "node:path";
 
 import { z } from "zod";
 
-import { invokedFrom } from "./env.ts";
+import * as env from "./env.ts";
 
 const PLUGIN_DIR = path.resolve(import.meta.dirname, "..");
 const SKILLS = path.resolve(PLUGIN_DIR, "../../skills");
 const PLUGIN_FILES = ["plugin.json", "mcp.json", "assets"];
-const from = invokedFrom();
+const invokedFrom = env.invokedFrom();
 
 const skills = readdirSync(SKILLS, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
@@ -20,7 +20,7 @@ const manifest = z
   .object({ version: z.string() })
   .parse(JSON.parse(readFileSync(path.join(PLUGIN_DIR, "plugin.json"), "utf-8")));
 
-const out = path.resolve(from, process.argv[2] ?? `uicapsule-${manifest.version}.zip`);
+const out = path.resolve(invokedFrom, process.argv[2] ?? `uicapsule-${manifest.version}.zip`);
 
 const stage = mkdtempSync(path.join(tmpdir(), "uicapsule-openai-plugin-"));
 
@@ -46,7 +46,7 @@ try {
   }
 
   console.log(
-    `✓ ${path.relative(from, out)} — ${skills.length} skills, version ${manifest.version}`,
+    `✓ ${path.relative(invokedFrom, out)} — ${skills.length} skills, version ${manifest.version}`,
   );
 } finally {
   rmSync(stage, { force: true, recursive: true });

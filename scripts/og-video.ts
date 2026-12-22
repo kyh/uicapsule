@@ -17,7 +17,7 @@ import {
 } from "../apps/web/src/lib/content/content-schema.ts";
 import type { CoverMedia, HomeMedia } from "../apps/web/src/lib/content/content-schema.ts";
 import { assetsUrl, blobToken } from "./blob-env.ts";
-import { shellEnv } from "./env.ts";
+import { blobEnv } from "./env.ts";
 import { inOrder } from "./in-order.ts";
 import { unreferencedKeys } from "./unreferenced-keys.ts";
 
@@ -180,7 +180,7 @@ const renderScene = async () => {
     poster,
   ]);
 
-  const token = await blobToken(shellEnv());
+  const token = await blobToken(blobEnv());
   const stem = await freeStem("og/og", "mp4", token);
   const previous = await readHomeMedia();
 
@@ -289,7 +289,7 @@ const withStills = (covers: readonly string[]) =>
   covers.flatMap((cover) => [cover, coverStillKey(cover)]);
 
 const probeCovers = async (force: boolean) => {
-  const base = await assetsUrl(shellEnv());
+  const base = await assetsUrl(blobEnv());
   const contentRoot = path.join(repoRoot, "content");
   const entries = await readdir(contentRoot, { withFileTypes: true });
 
@@ -298,7 +298,7 @@ const probeCovers = async (force: boolean) => {
     .map((entry) => entry.name)
     .toSorted();
 
-  const token = await blobToken(shellEnv());
+  const token = await blobToken(blobEnv());
   const work = await mkdtemp(path.join(tmpdir(), "og-stills-"));
   const recorded = await readCoverMedia();
   const previous = new Map(force ? [] : recorded.map(([, entry]) => [entry.cover, entry]));

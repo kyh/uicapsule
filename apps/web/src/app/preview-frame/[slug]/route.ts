@@ -1,4 +1,3 @@
-import { isDevelopment } from "#/lib/env.ts";
 import type { NextRequest } from "next/server";
 
 import { getAllContent, getLocalSlugs } from "#/lib/content/content-data.ts";
@@ -7,6 +6,7 @@ import {
   previewShellHeaders,
   renderPreviewShell,
 } from "#/lib/content/preview-shell.ts";
+import { isDevelopment } from "#/lib/env.ts";
 
 export const generateStaticParams = async () => {
   const slugs = await getLocalSlugs();

@@ -4,8 +4,8 @@ const text = (value: string | undefined) => {
   return trimmed === "" ? undefined : trimmed;
 };
 
-/** The Turso database, or a local `file:` one; undefined when unset or blank. */
-export const tursoUrl = () => text(process.env.TURSO_DATABASE_URL);
+/** The app's database, or undefined when unset or blank. */
+export const databaseUrl = () => text(process.env.TURSO_DATABASE_URL);
 
-/** The database's token; a local file takes none. */
-export const tursoAuthToken = () => text(process.env.TURSO_AUTH_TOKEN);
+/** The hosted database's token, or undefined when unset or blank, as for a local file. */
+export const databaseAuthToken = () => text(process.env.TURSO_AUTH_TOKEN);

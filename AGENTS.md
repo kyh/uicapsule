@@ -2,6 +2,22 @@
 
 **uicapsule** is a curated gallery of UI components: a pnpm/Turborepo monorepo with one Next.js 16 app (`apps/web`) that renders the self-contained component packages under `content/`. This is the root instruction file for every coding agent, meant to be _run_, not just read. Claude Code, Codex and the rest all load `AGENTS.md`, here and in the directories that carry their own. Don't add a `CLAUDE.md`: Claude Code then reads that file instead of this one.
 
+## How we work
+
+The same text in every kyh repo: change it in `kyh/init` first, then copy it out. A stricter rule
+elsewhere in this repo wins.
+
+- **Test what you changed, once, as you go.** Run the full `pnpm verify` once, before you push, not
+  before each commit. Re-run a passing check only when a later change could affect it. Don't
+  benchmark or compare old and new unless asked.
+- **Go deeper where a mistake is costly**: a schema change or migration, auth, payments, a release,
+  or a bug that is hard to reproduce. Check those as much as they need.
+- **Do what was asked.** List other problems you notice at the end, and leave them alone.
+- **When a request is unclear, pick a sensible default, say which, and keep going.** Ask first only
+  when a wrong guess would be hard to undo.
+- **Visual work gets a fresh reviewer.** Before you call it done, have a subagent that hasn't seen
+  the work critique screenshots of it. Fix what it finds, in two rounds at most.
+
 ## Quickstart (headless)
 
 ```sh
@@ -30,7 +46,7 @@ curl -s -i -X POST localhost:3000/api/auth/sign-in/email-otp \
   | grep -iE 'HTTP/|set-cookie'
 ```
 
-A `200` plus a `better-auth.session_token` cookie means you are signed in: hand that cookie to `curl` or a browser agent. Publishing needs a username: `POST /api/auth/update-user` `{"username":"dev"}` with the cookie. `pnpm set-role <email> admin` makes an account the admin. In the `/auth/login` form, the code `Continue with email` sends lands in `pnpm dev:web`'s log (no `RESEND_API_KEY` locally). Always print the status line, or a 422/429 looks like "auth is broken": better-auth applies a built-in **3 requests / 10s per IP** to any `/sign-in*`, `/sign-up*`, `/change-password*` or `/change-email*` path, which overrides the configured `window: 60, max: 10` (that governs the other `/api/auth/*` routes), and `emailOTP` adds its own 3 per 60s on sending and checking codes. Codes are stored only as a hash (`storeOTP: "hashed"`), so none can be read back from the database: `pnpm sign-in-code` prints the one it mints.
+A `200` plus a `better-auth.session_token` cookie means you are signed in: hand that cookie to `curl` or agent-browser. Publishing needs a username: `POST /api/auth/update-user` `{"username":"dev"}` with the cookie. `pnpm set-role <email> admin` makes an account the admin. In the `/auth/login` form, the code `Continue with email` sends lands in `pnpm dev:web`'s log (no `RESEND_API_KEY` locally). Always print the status line, or a 422/429 looks like "auth is broken": better-auth applies a built-in **3 requests / 10s per IP** to any `/sign-in*`, `/sign-up*`, `/change-password*` or `/change-email*` path, which overrides the configured `window: 60, max: 10` (that governs the other `/api/auth/*` routes), and `emailOTP` adds its own 3 per 60s on sending and checking codes. Codes are stored only as a hash (`storeOTP: "hashed"`), so none can be read back from the database: `pnpm sign-in-code` prints the one it mints.
 
 **Testing MCP publishing (the account tools on `/mcp`) needs an OAuth token, not a session.** Register a client, then run authorization code + PKCE with the session cookie:
 
@@ -46,7 +62,7 @@ Sign in with Claude turns on once `CLAUDE_CLIENT_ID` and `CLAUDE_CLIENT_SECRET` 
 
 ## Verify a change end-to-end
 
-Static gate (CI's `ci` job, plus the build its `smoke` job runs; run before every commit):
+Static gate (CI's `ci` job, plus the build its `smoke` job runs; run before every push):
 
 ```sh
 pnpm verify           # typecheck · lint · format · knip · test · build
@@ -72,25 +88,27 @@ The `/mcp` sign-in (`scripts/mcp-sign-in.ts`) is what ChatGPT and Claude do: sea
 
 `smoke:mcp` runs MCPJam's conformance suites (protocol, MCP Apps, Tasks) against `/mcp` on both protocol eras, since hosts speak both, and fails on any failed check or a run MCPJam calls incomplete. The CLI is fetched with `pnpm dlx` at the version `scripts/mcp-conformance.ts` pins. Run it after touching `/mcp`.
 
-Evidence: drive the **real** UI (the site, or the extension's capture bar on it) and keep what it showed:
+`pnpm prove` drives a feature in Chromium and keeps the evidence:
 
 ```sh
-pnpm prove --list             # the feature map: each flow, its route and the files behind it
-pnpm prove account-lifecycle  # or several names, or --all
+pnpm prove --list         # the feature map: each flow, its route and the files behind it
+pnpm prove gallery-search # or several names, or --all
 ```
 
-Each flow starts signed out in a fresh browser and writes `.evidence/<flow>/` (`before.png`, `after.png`, `a11y.txt`, `result.json` with the words it saw and any console errors). Touched a feature? Run its flow and cite the evidence in the PR; no flow covers it? Add one to `scripts/prove/flows.ts`. `PORT` or `SMOKE_URL` picks the server, which must be `BETTER_AUTH_URL`'s origin, and flows make and delete accounts, so never aim it at production. `account-lifecycle` and `sign-out` need a development server, since a production one without a mail key refuses to send a code; `component-page` needs the preview server `pnpm dev:web` starts beside it, or a production build. An extension flow builds the extension, then loads it unpacked (`scripts/prove/surfaces.ts`). Where Playwright's own Chromium is missing, set `PROVE_CHROMIUM` to a Chromium binary. Sign-in is rate-limited per client; each flow's browser sends its own `x-forwarded-for`, so one `--all` stays under it, but runs back to back can still get a 429: wait a minute. Poke around by hand with whatever browser agent you have installed, then turn what you checked into a flow. What each check proves, and which a PR needs, is in the `practices-development` skill.
+Each flow writes `.evidence/<flow>/`: `before.png`, `after.png`, `a11y.txt`, and `result.json` (words seen, console errors). Touched a feature? Run its flow and cite the evidence in the PR; no flow covers it? Add one to `scripts/prove/flows.ts`. A flow that needs an account makes its own and deletes it, pass or fail (the OAuth client `connect-agent` registers stays, as `smoke`'s does), so prove refuses any server but this machine's and any database but a `file:`. No flow may upload a file or file a request: both reach hosted services. Run it with the server's `TURSO_DATABASE_URL`; `PORT` or `SMOKE_URL` names another server, which must be `BETTER_AUTH_URL`'s origin; `sign-in` needs a development one, since production without a mail key refuses to send a code; `PROVE_CHROMIUM` a Chromium when Playwright's own is missing. What counts as proof: `practices-development`.
+
+Explore by hand with any browser agent, then turn what you checked into a flow. With [agent-browser](https://github.com/vercel-labs/agent-browser), parallel agents each pass their own `--session <name>`; locate by `snapshot -i` refs or `find role … --name`, never `find text`, which can match a hidden duplicate; menus won't open in a background tab until `agent-browser tab keep live`.
 
 Don't stop at typecheck and tests: exercise the actual flow and observe the result.
 
 ## Platform matrix
 
-| Platform        | Dev command          | Agent-verifiable at runtime?                                                         |
-| --------------- | -------------------- | ------------------------------------------------------------------------------------ |
-| Web (Next.js)   | `pnpm dev:web`       | **Yes**: `pnpm prove`, `pnpm smoke`                                                  |
-| Extension (WXT) | `pnpm dev:extension` | Partly: `pnpm prove extension-bar`; the rest by hand, see `apps/extension/AGENTS.md` |
+| Platform        | Dev command          | Agent-verifiable at runtime?                             |
+| --------------- | -------------------- | -------------------------------------------------------- |
+| Web (Next.js)   | `pnpm dev:web`       | **Yes**: `pnpm prove`, `pnpm smoke`                      |
+| Extension (WXT) | `pnpm dev:extension` | **Yes**: `pnpm prove extension-capture`, `extension-bar` |
 
-There is no mobile or desktop target.
+The extension flows build it and load it unpacked; `extension-capture` stops at the save dialog (more: `apps/extension/AGENTS.md`). There is no mobile or desktop target.
 
 ## Stack
 
@@ -131,7 +149,7 @@ Clients type against `ContractClient` / `RouterInputs` / `RouterOutputs` and imp
 - **No `any`, no non-null `!`, no `as`.** Lint bans type assertions outright (`as const` and `satisfies` remain): replace one with a zod parse or a guard. Kebab-case filenames. Make illegal states unrepresentable.
 - **Lint is a clean gate.** `oxlint.config.ts` extends the ultracite presets (core, react, anti-slop, landmines; next for `apps/web`, plus this repo's own `uicapsule/*` rules in `scripts/lint/uicapsule-plugin.ts`), every rule is an error, warnings fail, and lint is type-aware. Fix the code, not the config; a recurring review finding becomes a rule there, not a sentence here; a `// oxlint-disable-next-line rule -- why` needs its reason, and an unused one fails. Landmines bans prose comments (allowed: lint and TypeScript directives, a single-line `// WARNING:` for a dangerous recurring footgun, TSDoc on exported API), so a decision goes in these docs, not beside the code. It also bans annotated return types on functions with a body: pin a contract with `satisfies`, a typed variable, or a generic argument (`.map<T>(…)`, `useMemo<T>(…)`). Sequential awaits are written without a loop await (`scripts/in-order.ts`, or a recursive async step). All of it applies to `content/*` too, so shipped component source carries none of it. A file no tsconfig includes lints with `error` types: the root `tsconfig.json` covers `scripts/` and the lint config, `scripts/templates/tsconfig.json` the design-system template, `content/tsconfig.json` every content file.
 - **Package walls are lint-enforced.** Only `@repo/service` imports `@repo/db`. The extension, `packages/ui`, `packages/inspector`, `packages/mcp-app` and `@repo/contract` import neither `@repo/service` nor `@repo/db`, and `@repo/contract` no Node built-in outside its tests. Content packages import nothing from `apps/web` or `packages/*` (the build's `check:content` enforces that one).
-- **Env is read only in `env.ts` files** (lint-enforced), one per runtime; each turns a blank value into unset. The server's is `packages/service/src/env.ts`. A new key goes in the schema, `turbo.json` `globalEnv` and `.env.example` together, or `env.test.ts` fails: turbo's strict env mode strips an undeclared var from a task with no error. `packages/db` reads its own two (`TURSO_*`, `src/env.ts`) and throws `Missing TURSO_DATABASE_URL` on first use. `NEXT_PUBLIC_ASSETS_URL` is the one that bites the app: `next.config.ts` builds `images.remotePatterns` from it, every `meta.json` `cover` key resolves against it, and `apps/web/src/lib/assets.ts` throws at import when it is unset so the failure is loud rather than a page of broken media.
+- **`process.env` is read only in an `env.ts`** (lint-enforced), one per runtime (`git ls-files '*/env.ts'`), where a blank value reads as unset; `packages/service/src/env.ts` parses the service's. A new key goes in the schema, `turbo.json` `globalEnv` and `.env.example` together, or `env.test.ts` fails: turbo's strict env mode strips an undeclared var from a task with no error. `packages/db` reads its own two (`TURSO_*`) and throws `Missing TURSO_DATABASE_URL` on first use. `NEXT_PUBLIC_ASSETS_URL` is the one that bites the app: `next.config.ts` builds `images.remotePatterns` from it, every `meta.json` `cover` key resolves against it, and `apps/web/src/lib/assets.ts` throws at import when it is unset so the failure is loud rather than a page of broken media.
 - **Mutations go through oRPC or the better-auth client**, never a Next Server Action (lint-enforced). The better-auth client throws on every failure (set once, where it is created): read one with `authFailureOf` (`apps/web/src/lib/auth-failure.ts`), since the thrown `message` is only the status code.
 - **The schema is pushed, never migrated.** `packages/db/src/drizzle-schema-auth.ts` is the source of truth and `drizzle-kit push` applies it; there are no migration files. `pnpm db:push` is the local one. `pnpm db:push-remote` writes production Turso: it prints the plan and waits for a typed `yes`, and agents are denied it. A rename stops it with `missing_hints` and the hints to pass: `pnpm db:push-remote --hints '<json>'`. CI proves a second push is a no-op (`push:check`).
 - **Tests use real implementations.** `*.test.ts` beside the subject, on `node:test`, with no module mocks, stubbed globals, fixed sleeps or retries. A function that needs a setting or a `fetch` takes it as an argument (`parseEnv({...})`, `{ send, token }`), so no test edits `process.env`.
@@ -168,7 +186,7 @@ pnpm dev:web          # Next.js app on :3000, with the preview dev server on :51
 pnpm dev:extension    # WXT dev build of the extension (load-unpacked: apps/extension/.output/chrome-mv3-dev)
 pnpm verify           # typecheck · lint · format · knip · test · build (the static gate)
 pnpm smoke            # Drive a running server: pages, a code's sign-in, user.me, the /mcp OAuth sign-in, sign-out (CI runs it)
-pnpm prove <flow>     # Drive a feature in Chromium and keep the evidence (--list, --all)
+pnpm prove <flow>     # Drive a feature in Chromium, evidence in .evidence/ (--list, --all)
 pnpm check:agent-endpoints  # Runtime check of headers and the agent surfaces (needs a running server)
 pnpm smoke:mcp        # MCPJam conformance against /mcp, both protocol eras (CI runs it)
 pnpm build            # Build all

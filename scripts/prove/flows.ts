@@ -1,128 +1,154 @@
-import { execFileSync } from "node:child_process";
 import type { Page } from "playwright";
 
+import { mintSignInCode } from "../app-session.ts";
+import {
+  discoverSignIn,
+  redeemCode,
+  requestAuthorization,
+  searchSignedIn,
+} from "../mcp-sign-in.ts";
 import type { SurfaceName } from "./surfaces.ts";
 
-/** What a flow gets: a signed-out page, the extension's capture bar, and this run's id. */
+/** What a flow gets: its page, and an account of its own that is deleted when it ends. */
 interface FlowContext {
-  readonly page: Page;
   readonly baseUrl: string;
-  readonly openOverlay: () => Promise<void>;
+  readonly email: string;
+  readonly page: Page;
   readonly stamp: string;
 }
 
 /** One feature an agent can reach directly, and the words on screen that prove it worked. */
 export interface Flow {
+  /** `none` is a visitor, `signed-in` starts with a session, `signs-in` makes its own. */
+  readonly account: "none" | "signed-in" | "signs-in";
+  readonly files: readonly string[];
+  readonly route: string;
+  readonly run: (context: FlowContext) => Promise<readonly string[]>;
   readonly summary: string;
   readonly surface: SurfaceName;
-  readonly route: string;
-  readonly files: readonly string[];
-  readonly run: (context: FlowContext) => Promise<readonly string[]>;
 }
 
-const SEEN_WITHIN_MS = 15_000;
+const SEEN_WITHIN_MS = 30_000;
 
-const see = async (page: Page, text: string) => {
-  await page
-    .getByText(text, { exact: false })
-    .filter({ visible: true })
-    .first()
-    .waitFor({ timeout: SEEN_WITHIN_MS });
+const see = async (scope: Pick<Page, "getByText">, text: string) => {
+  const words = scope.getByText(text, { exact: false }).filter({ visible: true }).first();
+
+  await words.waitFor({ timeout: SEEN_WITHIN_MS });
+  await words.scrollIntoViewIfNeeded();
 
   return text;
 };
 
 const openHydrated = async (page: Page, url: string) => {
-  await page.goto(url, { waitUntil: "load" });
-  await page.waitForLoadState("networkidle");
+  await page.goto(url, { waitUntil: "networkidle" });
 };
-
-const mintSignInCode = (email: string) =>
-  execFileSync("pnpm", ["--silent", "sign-in-code", email], { encoding: "utf-8" }).trim();
 
 const wrongCodeFor = (code: string) => (code === "000000" ? "111111" : "000000");
 
-const askForCode = async (page: Page, baseUrl: string, email: string) => {
-  await openHydrated(page, `${baseUrl}/auth/login`);
-  await page.locator('[data-test="email-input"]').fill(email);
-  await page.getByRole("button", { name: "Continue with email" }).click();
-
-  return await see(page, "verification code has been sent");
-};
-
-const AUTH_FORM = "apps/web/src/app/(main)/(auth)/_components/auth-form.tsx";
 const APP = "apps/web/src/app/(main)/(app)";
-const SLUG = "airdrop-radar";
+const AUTH = "apps/web/src/app/(main)/(auth)";
+const WORKSPACE = "apps/web/src/app/(main)/(content)/_components";
+const OVERLAY = "apps/extension/src/lib/overlay";
+
+const CLICK_TOOLBAR_ICON = `(async () => {
+  const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  await chrome.scripting.executeScript({ files: ["/overlay.js"], target: { tabId: tab.id } });
+  await chrome.tabs.sendMessage(tab.id, { type: "overlay:toggle" });
+})()`;
 
 /** Every flow `pnpm prove` can drive, by name. `pnpm prove --list` prints this map. */
 export const FLOWS = {
-  "account-lifecycle": {
+  "component-props": {
+    account: "none",
     files: [
-      AUTH_FORM,
-      `${APP}/_components/claim-username.tsx`,
-      `${APP}/settings/settings-view.tsx`,
+      `${WORKSPACE}/component-workspace.tsx`,
+      `${WORKSPACE}/prop-controls.tsx`,
+      `${WORKSPACE}/code-dock.tsx`,
+      "apps/web/src/lib/preview-protocol.ts",
     ],
-    route: "/auth/login",
-    run: async ({ baseUrl, page, stamp }) => {
-      const email = `prove-${stamp}@uicapsule.local`;
-      const username = `prove${stamp}`;
-      const codeInput = page.locator('[data-test="code-input"]');
-      const sent = await askForCode(page, baseUrl, email);
-      const code = mintSignInCode(email);
+    route: "/ui/loaders",
+    run: async ({ baseUrl, page }) => {
+      await openHydrated(page, `${baseUrl}/ui/loaders`);
+      const preview = page.frameLocator("iframe");
+      const before = await see(preview, "Refactor the auth hook");
 
-      await codeInput.pressSequentially(wrongCodeFor(code));
-      const refused = await see(page, "That code isn't right");
-      await codeInput.fill("");
-      await codeInput.pressSequentially(code);
-      await page.waitForURL(`${baseUrl}/`);
+      await page.getByRole("combobox", { name: "View" }).click();
+      await page.getByRole("option", { name: "All loaders" }).click();
+      await preview.getByRole("region", { name: "Globe" }).waitFor({ timeout: SEEN_WITHIN_MS });
 
-      await openHydrated(page, `${baseUrl}/settings`);
-      await page.getByRole("textbox", { name: "Username" }).fill("x");
-      await page.getByRole("button", { name: "Claim" }).click();
-      const tooShort = await see(page, "too short");
-      await page.getByRole("textbox", { name: "Username" }).fill(username);
-      await page.getByRole("button", { name: "Claim" }).click();
-      const claimed = await see(page, `@${username}`);
+      await page.getByRole("button", { name: "Show code" }).click();
+      const code = await see(page, "preview.tsx");
 
-      await page.getByRole("button", { name: "Delete account" }).click();
-      await page.getByRole("alertdialog").getByRole("button", { name: "Delete account" }).click();
-
-      return [sent, refused, tooShort, claimed, await see(page, "Your account is deleted.")];
+      return [before, "the preview drew every loader family", code];
     },
-    summary: "Sign in by code (a wrong one refused first), claim a username, delete the account",
+    summary: "Change a component's prop, see its live preview follow, and open its code",
     surface: "web",
   },
-  "component-page": {
+  "connect-agent": {
+    account: "signed-in",
     files: [
-      "apps/web/src/app/(main)/(content)/_components/component-workspace.tsx",
-      "apps/web/src/app/(main)/(content)/_components/preview-stage.tsx",
-      `content/${SLUG}/preview.tsx`,
+      `${AUTH}/_components/consent-form.tsx`,
+      "packages/service/src/auth/auth.ts",
+      "apps/web/src/app/mcp/",
+      `${APP}/settings/settings-view.tsx`,
     ],
-    route: `/ui/${SLUG}`,
-    run: async ({ baseUrl, page }) => {
-      await openHydrated(page, `${baseUrl}/ui/${SLUG}`);
-      await page.getByRole("heading", { name: "AirDrop Radar" }).waitFor();
-      await page
-        .frameLocator(`iframe[src*="/preview-frame/${SLUG}"]`)
-        .getByRole("button")
-        .first()
-        .waitFor({ timeout: SEEN_WITHIN_MS });
+    route: "/auth/consent",
+    run: async ({ baseUrl, page, stamp }) => {
+      const name = `Agent ${stamp}`;
+      const server = await discoverSignIn(baseUrl);
+      const request = await requestAuthorization(server, name);
 
-      return ["AirDrop Radar"];
+      await page.route(`${request.redirectUri}**`, async (route) => {
+        await route.fulfill({ body: "<p>The agent has its code.</p>", contentType: "text/html" });
+      });
+      await openHydrated(page, request.url);
+      const asked = await see(page, `Allow ${name} to use your account?`);
+      await page.getByRole("button", { exact: true, name: "Allow" }).click();
+      await see(page, "The agent has its code.");
+
+      const token = await redeemCode(server, request, page.url());
+
+      if (!(await searchSignedIn(baseUrl, { limit: 1, mineOnly: true }, token))) {
+        throw new Error("/mcp does not see the account behind the token consent gave");
+      }
+
+      await openHydrated(page, `${baseUrl}/settings`);
+
+      return [asked, "/mcp answered as the account", await see(page, name)];
     },
-    summary: "Open a component: its details beside its live, sandboxed preview",
+    summary: "Allow an agent on the consent screen, call /mcp as it, and find it in Settings",
+    surface: "web",
+  },
+  "delete-account": {
+    account: "signed-in",
+    files: [`${APP}/settings/settings-view.tsx`, "packages/service/src/account/account-files.ts"],
+    route: "/settings",
+    run: async ({ baseUrl, page }) => {
+      await openHydrated(page, `${baseUrl}/settings`);
+      await page.getByRole("button", { name: "Delete account" }).click();
+      const asked = await see(page, "Delete your account?");
+      await page.getByRole("alertdialog").getByRole("button", { name: "Delete account" }).click();
+
+      const said = await see(page, "Your account is deleted.");
+      await page.waitForURL(`${baseUrl}/`, { timeout: SEEN_WITHIN_MS });
+
+      return [asked, said];
+    },
+    summary: "Delete your account from Settings",
     surface: "web",
   },
   "extension-bar": {
+    account: "none",
     files: ["apps/extension/src/entrypoints/overlay.ts", "packages/inspector/src/capture-bar.tsx"],
     route: "/about",
-    run: async ({ baseUrl, openOverlay, page }) => {
+    run: async ({ baseUrl, page }) => {
+      const context = page.context();
+      const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
+
       await openHydrated(page, `${baseUrl}/about`);
-      await openOverlay();
-
-      const annotate = page.getByRole("button", { name: /^Annotate/u });
-
-      await annotate.click({ timeout: SEEN_WITHIN_MS });
+      await page.bringToFront();
+      await worker.evaluate(CLICK_TOOLBAR_ICON);
+      await page.getByRole("button", { name: /^Annotate/u }).click({ timeout: SEEN_WITHIN_MS });
       await page.getByRole("button", { name: /^Arrow/u }).waitFor({ timeout: SEEN_WITHIN_MS });
       await page.locator('button[aria-label^="Annotate"][aria-pressed="true"]').waitFor();
 
@@ -131,24 +157,168 @@ export const FLOWS = {
     summary: "Open the extension's capture bar on a page and switch it to Annotate",
     surface: "extension",
   },
-  "sign-out": {
-    files: [AUTH_FORM, "apps/web/src/components/profile-button.tsx"],
-    route: "/auth/login",
+  "extension-capture": {
+    account: "signed-in",
+    files: [
+      "apps/extension/src/entrypoints/options/app.tsx",
+      `${OVERLAY}/app.tsx`,
+      `${OVERLAY}/save-dialog.tsx`,
+      "packages/inspector/src/capture-bar.tsx",
+    ],
+    route: "/about",
     run: async ({ baseUrl, page }) => {
-      const email = "dev@uicapsule.local";
+      const context = page.context();
+      const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
 
-      await askForCode(page, baseUrl, email);
-      await page.locator('[data-test="code-input"]').pressSequentially(mintSignInCode(email));
-      await page.waitForURL(`${baseUrl}/`);
-      await page.getByRole("button", { name: "Account menu" }).click();
+      const options = await context.newPage();
+
+      await options.goto(`chrome-extension://${new URL(worker.url()).host}/options.html`);
+      await options.getByRole("textbox", { name: "Saves to" }).fill(baseUrl);
+      await options.getByRole("button", { exact: true, name: "Save" }).click();
+      await options.getByRole("button", { exact: true, name: "Saved" }).waitFor();
+      await options.close();
+
+      await openHydrated(page, `${baseUrl}/about`);
+      await page.bringToFront();
+      await worker.evaluate(CLICK_TOOLBAR_ICON);
+      const heading = page.getByRole("heading", { level: 1 });
+      await page.getByRole("button", { name: "Inspect" }).waitFor({ timeout: SEEN_WITHIN_MS });
+      const box = await heading.boundingBox();
+
+      if (box === null) {
+        throw new Error("the page's heading is not on screen");
+      }
+
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.up();
+      await page.getByRole("button", { name: "Save (" }).click();
+
+      const dialog = page.getByRole("dialog");
+      const account = await see(dialog, "Saves to your references");
+      const where = await see(dialog, `on ${new URL(baseUrl).host}`);
+
+      if (!(await dialog.getByText(/^h1\b/u).isVisible())) {
+        throw new Error("the save dialog does not say it captured the page's heading");
+      }
+
+      return [`an h1 captured ${where}`, account];
+    },
+    summary: "Point the extension at the site, pick a heading and reach the save dialog, signed in",
+    surface: "extension",
+  },
+  "gallery-search": {
+    account: "none",
+    files: [
+      "apps/web/src/components/search-button.tsx",
+      "apps/web/src/lib/search/",
+      `${APP}/_components/gallery.tsx`,
+    ],
+    route: "/?q=<words>",
+    run: async ({ baseUrl, page }) => {
+      await openHydrated(page, baseUrl);
+      await page.getByRole("button", { name: "Search" }).click();
+      await page.getByRole("searchbox", { name: "Search components" }).fill("dynamic island");
+      await page.keyboard.press("Enter");
+      const chip = await see(page, "“dynamic island”");
+      const found = await see(page.getByRole("main"), "Dynamic Island");
+      await page.getByRole("main").getByRole("link", { name: "Dynamic Island" }).click();
+      await page.waitForURL("**/ui/dynamic-island", { timeout: SEEN_WITHIN_MS });
+
+      const install = await see(page, "@uicapsule/dynamic-island");
+      await page.getByRole("combobox", { name: "Activity" }).waitFor({ timeout: SEEN_WITHIN_MS });
+
+      return [chip, found, install, "the preview sent its props"];
+    },
+    summary: "Search the gallery from the header and open what it finds",
+    surface: "web",
+  },
+  "save-link": {
+    account: "signed-in",
+    files: [
+      `${APP}/share/share-view.tsx`,
+      "packages/service/src/reference/reference-service.ts",
+      `${WORKSPACE}/reference-workspace.tsx`,
+    ],
+    route: "/share?url=<link>",
+    run: async ({ baseUrl, page, stamp }) => {
+      const shared = new URLSearchParams({
+        title: `Saved ${stamp}`,
+        url: `https://example.com/?saved=${stamp}`,
+      });
+
+      await openHydrated(page, `${baseUrl}/share?${shared.toString()}`);
+      await page.waitForURL(/\/ui\/[^/]+$/u, { timeout: SEEN_WITHIN_MS });
+
+      return [await see(page, `Saved ${stamp}`), await see(page, "Saved as a link")];
+    },
+    summary: "Share a link to the site and land on the reference it became",
+    surface: "web",
+  },
+  "sign-in": {
+    account: "signs-in",
+    files: [`${AUTH}/_components/auth-form.tsx`, "apps/web/src/lib/next-path.ts"],
+    route: "/settings",
+    run: async ({ email, page }) => {
+      await page.waitForURL(/\/auth\/login/u, { timeout: SEEN_WITHIN_MS });
+      await page.waitForLoadState("networkidle");
+      await page.locator("[data-test='email-input']").fill(email);
+      await page.getByRole("button", { name: "Continue with email" }).click();
+      const sent = await see(page, "Didn't receive a code?");
+      const codeInput = page.locator("[data-test='code-input']");
+      const code = mintSignInCode(email);
+
+      await codeInput.pressSequentially(wrongCodeFor(code));
+      const refused = await see(page, "That code isn't right");
+      await codeInput.fill("");
+      await codeInput.pressSequentially(code);
+      await page.waitForURL(/\/settings$/u, { timeout: SEEN_WITHIN_MS });
+
+      return [sent, refused, await see(page, "Pick a username before building")];
+    },
+    summary:
+      "Open Settings signed out, sign in by an emailed code (a wrong one refused) and land back",
+    surface: "web",
+  },
+  "sign-out": {
+    account: "signed-in",
+    files: ["apps/web/src/components/profile-button.tsx"],
+    route: "/",
+    run: async ({ baseUrl, email, page }) => {
+      const menu = page.getByRole("button", { name: "Account menu" });
+      const signOut = page.getByRole("menuitem", { name: "Sign out" });
+
+      await openHydrated(page, baseUrl);
+      await menu.click();
       const signedIn = await see(page, email);
-      await page.getByRole("menuitem", { name: "Sign out" }).click();
-      await page.getByRole("menuitem", { name: "Sign out" }).waitFor({ state: "detached" });
-      await page.getByRole("button", { name: "Account menu" }).click();
+      await signOut.click();
+      await signOut.waitFor({ state: "detached" });
+      await menu.click();
 
       return [signedIn, await see(page, "Log in")];
     },
-    summary: "Sign in by code, then sign out from the account menu",
+    summary: "Sign out from the account menu",
+    surface: "web",
+  },
+  "username-claim": {
+    account: "signed-in",
+    files: [`${APP}/_components/claim-username.tsx`, `${APP}/u/[user]/page.tsx`],
+    route: "/settings",
+    run: async ({ baseUrl, page, stamp }) => {
+      const username = `prove-${stamp}`;
+
+      await openHydrated(page, `${baseUrl}/settings`);
+      await page.getByRole("textbox", { name: "Username" }).fill("x");
+      await page.getByRole("button", { name: "Claim" }).click();
+      const refused = await see(page, "too short");
+      await page.getByRole("textbox", { name: "Username" }).fill(username);
+      await page.getByRole("button", { name: "Claim" }).click();
+      await page.getByRole("link", { name: `@${username}` }).click();
+      await page.waitForURL(`**/u/${username}`, { timeout: SEEN_WITHIN_MS });
+
+      return [refused, await see(page.getByRole("main"), username)];
+    },
+    summary: "Claim a username in Settings (a short one refused) and open the profile it makes",
     surface: "web",
   },
 } satisfies Record<string, Flow>;

@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
 import { assetUrl } from "../assets.ts";
-import { rebuildSearch } from "../env.ts";
 import { coverStillKey } from "../content/content-schema.ts";
 import { discoveryTags, deriveAdditionalTags, sourceTags } from "../content/discovery-tags.ts";
 import { catalogSearch } from "@repo/service/search";
 import { discoverySlugs } from "../content/content-categories.ts";
 import { readContentIndex, readSourceFiles } from "../content/content-fs.ts";
+import { rebuildsSearch } from "../server/env.ts";
 import { gateway } from "./gateway.ts";
 import { embeddingModel, visionModel } from "./providers.ts";
 import { describeImage } from "./visual.ts";
@@ -70,7 +70,7 @@ const prepare = async (component: ContentComponentSummary) => {
 
     .digest("hex");
 
-  if (!rebuildSearch() && existing.get(component.slug) === digest) {
+  if (!rebuildsSearch() && existing.get(component.slug) === digest) {
     return null;
   }
 
