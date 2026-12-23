@@ -176,8 +176,8 @@ Content is filesystem-driven; the web app never depends on content packages by n
 - **A reference goes where its saver's work ends up** (contract `reference/`, service `reference/`, tables
   `reference`, `reference_build`, `anonymous_write` in `@repo/db/drizzle-schema-reference`). A reference is a
   screenshot or recording, a name, notes, links and, from the extension, the page and element. One
-  flow for every client, written once as `saveReference` (`@repo/contract/reference/save-reference`): `reference.prepare` (anonymous: 5 an hour per keyed IP hash,
-  `anonymous-limit.ts`; a user: quota) → `PUT` each signed URL (Blob, `references/<userId|anonymous>/<id>/`)
+  flow for every client, written once as `saveReference` (`@repo/contract/reference/save-reference`): `reference.prepare` (anonymous: 5 uploads an hour per keyed IP hash,
+  `anonymous-limit.ts`, and 5 requests filed, counted apart in `reference.create`, since an upload URL can be used again once its file is filed and deleted; a user: quota) → `PUT` each signed URL (Blob, `references/<userId|anonymous>/<id>/`)
   → `reference.create` (honeypot `website`; checks every named file is uploaded), and the server routes
   it. **Every signed-in account's**, the admin's included, is kept in the account (its owner's
   profile feed). **A visitor's** is filed as a `request` issue (`reference-issue.ts`: each file copied

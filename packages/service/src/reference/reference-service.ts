@@ -85,9 +85,9 @@ const admitSaved = async (owner: AccountHolder, row: { createdAt: Date; id: stri
 };
 
 /**
- * Starts a save: checks the owner's quota, then hands out an id and URLs. A visitor's save spends
- * its allowance here only when it has files to upload; one without files spends it in
- * `createReference`, which it can reach without this step.
+ * Starts a save: checks the owner's quota, then hands out an id and URLs. A visitor's save with
+ * files spends an upload here; what it files is counted in `createReference`, once per request
+ * filed, since the URLs stay good for more than one.
  */
 export const prepareReference = async (
   owner: AccountHolder | null,
@@ -97,7 +97,7 @@ export const prepareReference = async (
   if (owner !== null) {
     await requireRoom(owner);
   } else if (input.files.length > 0) {
-    await spendAnonymousWrite(headers, ANONYMOUS_REFERENCES_PER_HOUR);
+    await spendAnonymousWrite(headers, ANONYMOUS_REFERENCES_PER_HOUR, "upload");
   }
 
   const id = newReferenceId();
@@ -212,20 +212,29 @@ const saveForOwner = async (owner: AccountHolder, input: CreateReferenceInput, e
  * first. A link-only save (no files, no picked element) is kept once per page (`linkKey`, settled
  * by the `(user, link_key)` unique index even for two saves at once), so one of a page the account
  * already keeps returns that reference, as `saveLink` does; two captures of one page stay two. A
- * visitor's request is filed once its media is in, since its issue carries it. An account at its
+ * visitor's request is filed once its media is in, since its issue carries it, and every one
+ * filed spends its hourly allowance, however often its upload URLs are used. An account at its
  * cap is refused, the check made after the row is written so racing saves can't overshoot it.
  */
 export const createReference = async (
   saver: AccountHolder | Visitor,
   input: CreateReferenceInput,
-  { enrich = enrichInBackground }: { enrich?: Enrich } = {},
+  {
+    enrich = enrichInBackground,
+    fileRequest = fileForVisitor,
+    listFiles = listPathnames,
+  }: {
+    enrich?: Enrich;
+    fileRequest?: typeof fileForVisitor;
+    listFiles?: typeof listPathnames;
+  } = {},
 ) => {
   if (isVisitor(saver) && input.website !== undefined && input.website !== "") {
     return { issueUrl: "", savedTo: "github" } satisfies SavedReference;
   }
 
   const prefix = referenceKey(isVisitor(saver) ? null : saver.id, input.id);
-  const stored = new Set(input.files.length === 0 ? [] : await listPathnames(prefix));
+  const stored = new Set(input.files.length === 0 ? [] : await listFiles(prefix));
   const missing = input.files.filter((name) => !stored.has(`${prefix}/${name}`));
 
   if (missing.length > 0) {
@@ -235,11 +244,9 @@ export const createReference = async (
   }
 
   if (isVisitor(saver)) {
-    if (input.files.length === 0) {
-      await spendAnonymousWrite(saver.headers, ANONYMOUS_REFERENCES_PER_HOUR);
-    }
+    await spendAnonymousWrite(saver.headers, ANONYMOUS_REFERENCES_PER_HOUR);
 
-    return await fileForVisitor(prefix, input, saver.headers);
+    return await fileRequest(prefix, input, saver.headers);
   }
 
   const { reference } = await saveForOwner(saver, input, enrich);
