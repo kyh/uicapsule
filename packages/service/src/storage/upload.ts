@@ -43,9 +43,10 @@ const removeUpload = async (pathname: string) => {
 };
 
 /**
- * Stores the file a signed upload URL grants. The owner is looked up once the file is written, and a
- * deleted account's file removed: the account's files are swept again after its row goes, so one
- * stored at any moment is found by one of the two.
+ * Stores the file a signed upload URL grants, unless its account was deleted. The owner is looked up
+ * again once the file is written, and a deleted account's file removed: the account's files are
+ * swept again after its row goes, so one stored at any moment is found by one of the two. The first
+ * lookup removes the file too, so sending it again finishes a removal that failed.
  */
 export const acceptUpload = async (
   request: Request,
@@ -57,6 +58,22 @@ export const acceptUpload = async (
 
   if (!grant) {
     return answer(403, "This upload URL is invalid or has expired. Ask for new upload URLs.");
+  }
+
+  const refuseDeletedOwner = async () => {
+    if (grant.owner === null || (await accountExists(grant.owner))) {
+      return null;
+    }
+
+    await remove(grant.pathname);
+
+    return answer(403, "The account this upload was for no longer exists.");
+  };
+
+  const refused = await refuseDeletedOwner();
+
+  if (refused) {
+    return refused;
   }
 
   const body = await readBody(request, grant.size);
@@ -75,13 +92,7 @@ export const acceptUpload = async (
     throw error;
   }
 
-  if (grant.owner !== null && !(await accountExists(grant.owner))) {
-    await remove(grant.pathname);
-
-    return answer(403, "The account this upload was for no longer exists.");
-  }
-
-  return new Response(null, { status: 204 });
+  return (await refuseDeletedOwner()) ?? new Response(null, { status: 204 });
 };
 
 /**

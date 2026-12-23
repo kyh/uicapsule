@@ -9,6 +9,7 @@ import { acceptUpload, signedUploadUrl } from "./upload.ts";
 
 const memoryBlob = (duringStore?: () => Promise<void>) => {
   const files = new Set<string>();
+  let stored = 0;
 
   return {
     files,
@@ -17,13 +18,22 @@ const memoryBlob = (duringStore?: () => Promise<void>) => {
       await Promise.resolve();
     },
     store: async ({ pathname }: { pathname: string }) => {
+      if (files.has(pathname)) {
+        throw new Error("This blob already exists");
+      }
+
+      stored += 1;
       files.add(pathname);
       await duringStore?.();
     },
+    stored: () => stored,
   };
 };
 
-const uploadFor = async (owner: string | null, blob: ReturnType<typeof memoryBlob>) => {
+const uploadFor = async (
+  owner: string | null,
+  blob: Pick<ReturnType<typeof memoryBlob>, "remove" | "store">,
+) => {
   const url = await signedUploadUrl({
     contentType: "text/css",
     owner,
@@ -33,6 +43,8 @@ const uploadFor = async (owner: string | null, blob: ReturnType<typeof memoryBlo
 
   return await acceptUpload(new Request(url, { body: "a{}", method: "PUT" }), blob);
 };
+
+const timedOut = async () => await Promise.reject(new Error("Blob timed out"));
 
 describe("acceptUpload", () => {
   resetDatabaseBeforeEach();
@@ -48,12 +60,12 @@ describe("acceptUpload", () => {
     assert.equal(blob.files.size, 2);
   });
 
-  test("a URL an account asked for keeps nothing once the account is deleted", async () => {
+  test("a URL an account asked for stores nothing once the account is deleted", async () => {
     const blob = memoryBlob();
     const response = await uploadFor("deleted", blob);
 
     assert.equal(response.status, 403);
-    assert.equal(blob.files.size, 0);
+    assert.equal(blob.stored(), 0);
   });
 
   test("a file still being stored when its account is deleted is removed", async () => {
@@ -66,6 +78,22 @@ describe("acceptUpload", () => {
     const response = await uploadFor("u1", blob);
 
     assert.equal(response.status, 403);
+    assert.equal(blob.files.size, 0);
+  });
+
+  test("sending a file again finishes a removal that failed", async () => {
+    await getDb().insert(user).values({ email: "u1@example.com", id: "u1", name: "u1" });
+
+    const blob = memoryBlob(async () => {
+      await getDb().delete(user).where(eq(user.id, "u1"));
+    });
+
+    await assert.rejects(uploadFor("u1", { ...blob, remove: timedOut }), /Blob timed out/u);
+    assert.equal(blob.files.size, 1);
+
+    const again = await uploadFor("u1", blob);
+
+    assert.equal(again.status, 403);
     assert.equal(blob.files.size, 0);
   });
 });
