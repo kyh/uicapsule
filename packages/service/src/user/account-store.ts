@@ -5,8 +5,13 @@ import {
   oauthClient,
   oauthConsent,
   oauthRefreshToken,
+  user,
 } from "@repo/db/drizzle-schema-auth";
 import { and, desc, eq } from "drizzle-orm";
+
+/** Whether an account still exists. */
+export const accountExists = async (userId: string) =>
+  (await getDb().$count(user, eq(user.id, userId))) > 0;
 
 /** The apps an account allowed to act for it, newest grant first. */
 export const listConnectedApps = async (userId: string) =>

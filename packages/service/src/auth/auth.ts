@@ -12,7 +12,7 @@ import { cimd } from "@better-auth/cimd";
 import { fetchClientMetadataResource } from "@better-auth/cimd/node";
 import { mcp } from "@better-auth/mcp";
 
-import { deleteAccountFiles } from "../account/account-files.ts";
+import { deleteAccountFiles, sweepDeletedAccountFiles } from "../account/account-files.ts";
 import { env } from "../env.ts";
 import type { Env } from "../env.ts";
 import { baseUrlOf, canonicalOriginOf } from "./base-url.ts";
@@ -52,6 +52,9 @@ export const authOptionsOf = (source: Env, { log }: { log?: SignInCodeLog } = {}
     databaseHooks: {
       user: {
         delete: {
+          after: async (deleted) => {
+            await sweepDeletedAccountFiles(deleted.id);
+          },
           before: async (deleted) => {
             await deleteAccountFiles(deleted.id);
           },

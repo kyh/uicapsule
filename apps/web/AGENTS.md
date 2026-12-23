@@ -130,7 +130,8 @@ Content is filesystem-driven; the web app never depends on content packages by n
     immutable (409 on a second write). Uploads pass through our function rather than Blob client
     tokens so a plain `curl` can do it, which caps a file at 4MB (Vercel's body limit). Blob keys
     use the user id, never the username: `components/<userId>/<slug>/<build>/<file>`.
-    `component.unpublish` / `delete_ui` deletes the row, then the slug's whole prefix.
+    `component.unpublish` / `delete_ui` deletes the row, then the slug's whole prefix. A
+    build published meanwhile comes down with it: unpublish deletes a row that points at a build it deleted, and a publish checks its files again after writing the row.
   - **`/settings`** (`user.account`, `user.revokeApp`; `service/src/user/`) shows the username
     (claimable there, never changed once set), agent builds left this month, the
     connected apps and Delete account. **Deletion** is better-auth's `deleteUser`
@@ -139,7 +140,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
     `.env.production.local`) does the same for a request by email. Both go through
     `internalAdapter.deleteUser`, whose `databaseHooks.user.delete.before`
     (`service/src/account/account-files.ts`) empties `components/<userId>/` and
-    `references/<userId>/` first, so a failed Blob delete keeps the account and its files to retry (better-auth has already deleted its sessions by then, so the user signs in again). Outside production with no Blob token there are no files, so the hook skips them. Rows go
+    `references/<userId>/` first, so a failed Blob delete keeps the account and its files to retry (better-auth has already deleted its sessions by then, so the user signs in again). Its `after` sweeps both again, and `/api/upload` removes what it stores for an account that is gone, so an upload URL handed out before the deletion leaves nothing. Outside production with no Blob token there are no files, so the hook skips them. Rows go
     by foreign-key cascade. Never delete a user row by hand: its files would be orphaned, and the
     privacy policy promises they are deleted. **Disconnecting an app** deletes its consent and its
     refresh and access tokens; its JWT access tokens are stateless, so `/mcp` also checks on every

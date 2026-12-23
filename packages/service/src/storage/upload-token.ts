@@ -4,11 +4,12 @@ import { z } from "zod";
 const grantSchema = z.object({
   contentType: z.string(),
   expiresAt: z.int(),
+  owner: z.string().nullable(),
   pathname: z.string(),
   size: z.int().min(0),
 });
 
-/** What one signed upload URL lets its holder write: one Blob key, of one type, up to one size. */
+/** What one signed upload URL lets its holder write: one Blob key, of one type, up to one size, for one account (null for a visitor). */
 export type UploadGrant = z.infer<typeof grantSchema>;
 
 const sign = (payload: string, secret: string) =>

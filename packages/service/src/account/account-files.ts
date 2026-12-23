@@ -20,3 +20,15 @@ export const deleteAccountFiles = async (userId: string) => {
     deletePrefix(referenceOwnerKey(userId)),
   ]);
 };
+
+/**
+ * Sweeps a deleted account's files once more, for an upload that landed while the first sweep ran.
+ * The account is already gone, so a failure is logged for someone to finish by hand, not thrown.
+ */
+export const sweepDeletedAccountFiles = async (userId: string) => {
+  try {
+    await deleteAccountFiles(userId);
+  } catch (error) {
+    console.error("[account-files] files may be left for deleted account", userId, error);
+  }
+};

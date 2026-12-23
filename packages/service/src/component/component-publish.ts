@@ -123,7 +123,11 @@ export const createUploads = async (publisher: AccountHolder, input: CreateUploa
         const contentType = componentContentType(path) ?? "application/octet-stream";
         const pathname = componentFileKey(publisher.id, input.slug, input.build, path);
 
-        return { contentType, path, url: await signedUploadUrl({ contentType, pathname, size }) };
+        return {
+          contentType,
+          path,
+          url: await signedUploadUrl({ contentType, owner: publisher.id, pathname, size }),
+        };
       }),
   );
 

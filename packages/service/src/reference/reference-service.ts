@@ -109,7 +109,11 @@ export const prepareReference = async (
       const contentType = referenceContentType(name) ?? "application/octet-stream";
       const pathname = referenceFileKey(owner?.id ?? null, id, name);
 
-      return { contentType, name, url: await signedUploadUrl({ contentType, pathname, size }) };
+      return {
+        contentType,
+        name,
+        url: await signedUploadUrl({ contentType, owner: owner?.id ?? null, pathname, size }),
+      };
     }),
   );
 
