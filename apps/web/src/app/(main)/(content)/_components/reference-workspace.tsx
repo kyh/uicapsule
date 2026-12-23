@@ -6,11 +6,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { ExternalLinkIcon } from "lucide-react";
 import type { Reference, ReferenceFile } from "@repo/contract/reference/reference-contract";
-import { isSettling } from "@repo/contract/reference/reference-schema";
 import { Button } from "@repo/ui/components/button";
 import { Tabs, TabsIndicator, TabsList, TabsTrigger } from "@repo/ui/components/tabs";
 import { useQuery } from "@tanstack/react-query";
 
+import { referencePollMs } from "#/lib/reference-poll.ts";
 import { orpc } from "#/orpc/react.tsx";
 import { usePanelLayout } from "./panel-layout.ts";
 import { ReferenceInfo } from "./reference-info.tsx";
@@ -20,8 +20,6 @@ import { WorkspaceShell } from "./workspace-shell.tsx";
 const WORKSPACE_ID = "reference-workspace";
 
 const OPEN_ORIGINAL = "Open where it was saved";
-
-const SETTLING_POLL_MS = 2000;
 
 const FileMedia = ({ file, name }: { file: ReferenceFile; name: string }) =>
   file.contentType.startsWith("video/") ? (
@@ -147,7 +145,7 @@ interface ReferenceWorkspaceProps {
  * One saved reference in the same workspace as a component's detail page: its capture where the
  * live preview would be, its details beside it, and Build this where the install command would be.
  * References are private, so the page reads it for the signed-in account; this keeps it fresh,
- * polling while it settles.
+ * polling while it settles or a build is under way.
  */
 export const ReferenceWorkspace = ({ id, handle, initialData }: ReferenceWorkspaceProps) => {
   const reference = useQuery(
@@ -155,10 +153,7 @@ export const ReferenceWorkspace = ({ id, handle, initialData }: ReferenceWorkspa
       enabled: initialData !== null,
       initialData: initialData ?? undefined,
       input: { id },
-      refetchInterval: (query) =>
-        query.state.data !== undefined && isSettling(query.state.data.status)
-          ? SETTLING_POLL_MS
-          : false,
+      refetchInterval: (query) => referencePollMs(query.state.data),
     }),
   );
 

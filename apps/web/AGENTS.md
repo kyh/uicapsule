@@ -208,7 +208,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   (`@vercel/functions`) starts the rest after the response, then `ready`, or `failed` when that step
   broke (a save with nothing to fill starts `ready`). `moveReference` only moves a row still in the
   state it expects, so no step is skipped or repeated. The feed and detail page show a grey dot and
-  poll while it settles. Nothing else moves a row whose step died, so `failStranded`
+  poll while it settles; the detail page also polls, slower, while a build is under way (`lib/reference-poll.ts`), since a stream ends before its build's row does. Nothing else moves a row whose step died, so `failStranded`
   (`reference-store.ts`) fails stranded rows in the database before an account's references, one
   reference or its quota are read: one conditional update per table, by the bounds in
   `@repo/contract/reference/stale-after` (a reference settling 10 minutes from its save, a build
