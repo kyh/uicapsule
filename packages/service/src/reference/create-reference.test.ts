@@ -16,6 +16,7 @@ import {
 import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
 import { spendAnonymousWrite } from "./anonymous-limit.ts";
 import { createReference, prepareReference } from "./reference-service.ts";
+import { fileForVisitor } from "./reference-visitor.ts";
 
 const headers = new Headers();
 const visitor = { headers, kind: "visitor" } as const;
@@ -109,6 +110,36 @@ describe("createReference limits", () => {
     assert.equal(filed, ANONYMOUS_REFERENCES_PER_HOUR);
     assert.equal(racing.filter((result) => result.status === "rejected").length, 2);
     await assert.rejects(create(), { code: "TOO_MANY_REQUESTS" });
+  });
+
+  test("a visitor's X link, whose media the server imports, spends one request like any other", async () => {
+    const access = {
+      send: async () =>
+        await Promise.resolve(
+          Response.json({ html_url: "https://github.com/kyh/uicapsule/issues/7", number: 7 }),
+        ),
+      token: "test-token",
+    };
+
+    let imports = 0;
+
+    const load = async () => {
+      imports += 1;
+
+      return await Promise.resolve(null);
+    };
+
+    await createReference(visitor, linkOnly("https://x.com/kai/status/1866000000000000002"), {
+      fileRequest: async (prefix, input) => await fileForVisitor(prefix, input, { access, load }),
+    });
+
+    const spent = await getDb().select().from(anonymousWrite);
+
+    assert.equal(imports, 1);
+    assert.deepEqual(
+      spent.map((row) => row.count),
+      [1],
+    );
   });
 
   test("a visitor can prepare uploads five times an hour, apart from what it files", async () => {

@@ -252,7 +252,7 @@ export const createReference = async (
   if (isVisitor(saver)) {
     await spendAnonymousWrite(saver.headers, ANONYMOUS_REFERENCES_PER_HOUR);
 
-    return await fileRequest(prefix, input, saver.headers);
+    return await fileRequest(prefix, input);
   }
 
   const { reference } = await saveForOwner(saver, input, enrich);

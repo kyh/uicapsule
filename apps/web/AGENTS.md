@@ -245,8 +245,8 @@ Content is filesystem-driven; the web app never depends on content packages by n
   its first read, since it sits unread while later items open. `reference.preview` gives the form the same read to prefill. A save that uploaded its
   own files never re-fetches media: it only reads the captured post, or a site's source (never a
   plain page), for the text and author when a field is blank. A visitor's request with only a link a site's source claims
-  imports too (10MB cap, GitHub's attachment limit; one import per request `prepare` allows an
-  hour), so the issue carries the media. The agent's `read-link` tool reads any link for a request that
+  imports too (10MB cap, GitHub's attachment limit; one import per request filed, which
+  the hourly allowance already counts), so the issue carries the media. The agent's `read-link` tool reads any link for a request that
   lacks its files. Every signed-in save then fills its empty name, note and tags in
   `createReference` itself, so the extension, the form, the share sheet and `save_ui` all get it:
   `reference-describe.ts` sends the stills (imported ones, else the uploads read back from Blob,
