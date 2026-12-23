@@ -2,6 +2,7 @@ import "server-only";
 import {
   ANONYMOUS_REFERENCES_PER_HOUR,
   REFERENCE_MAX_COUNT,
+  REFERENCE_MAX_TAGS,
   referenceContentType,
   referenceFileKey,
   referenceKey,
@@ -35,6 +36,7 @@ import { enrichReference, needsEnriching } from "./reference-enrich.ts";
 import type { FillableRow } from "./reference-fill.ts";
 import { capturedOf, fallbackName, firstFilled } from "./reference-import.ts";
 import {
+  addOwnTags,
   countOwnReferences,
   deleteOwnReference,
   failStranded,
@@ -268,8 +270,6 @@ const previewOf = (post: SourcePost) => {
   } satisfies LinkPreview;
 };
 
-const MAX_TAGS = 10;
-
 const addTags = async (owner: AccountHolder, kept: Reference, tags: string[]) => {
   const added = tags.filter((tag) => !kept.tags.includes(tag));
 
@@ -277,16 +277,22 @@ const addTags = async (owner: AccountHolder, kept: Reference, tags: string[]) =>
     return { added, reference: kept };
   }
 
-  await updateOwnReference(owner.id, kept.id, {
-    tags: [...added, ...kept.tags].slice(0, MAX_TAGS),
-  });
+  const tagged = await addOwnTags(owner.id, kept.id, added);
+  const reference = await readReference(owner, kept.id);
 
-  return { added, reference: await readReference(owner, kept.id) };
+  if (!tagged) {
+    throw new ORPCError("BAD_REQUEST", {
+      message: `This is already in your references, which keep at most ${REFERENCE_MAX_TAGS} tags each. Remove some of its tags first, or save without new ones.`,
+    });
+  }
+
+  return { added, reference };
 };
 
 /**
  * Keeps a link in the account, once per page. The account's reference for the same page
- * (`linkKey`), however it was saved, comes back as it is, filed under any of `tags` it lacked;
+ * (`linkKey`), however it was saved, comes back as it is, filed under any of `tags` it lacked, or
+ * the save is refused when they would take it past the tags a reference holds;
  * otherwise it is saved like any link-only reference, at once and `saved`, with what the extension
  * read off the post (`post`) as its captured post, and the same background step as every other
  * save brings its media, author and text and fills its blank name, note and tags.

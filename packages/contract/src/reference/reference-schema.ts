@@ -47,7 +47,8 @@ export const REFERENCE_MAX_COUNT = 500;
 /** References the UICapsule agent builds for one account in a calendar month. */
 export const AGENT_BUILDS_PER_MONTH = 3;
 
-const REFERENCE_MAX_TAGS = 10;
+/** The most tags one reference holds. */
+export const REFERENCE_MAX_TAGS = 10;
 
 /** Anonymous references one client may start in an hour. */
 export const ANONYMOUS_REFERENCES_PER_HOUR = 5;
