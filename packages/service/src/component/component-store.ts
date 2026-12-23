@@ -6,7 +6,7 @@ import {
 import { getDb } from "@repo/db/drizzle-client";
 import { user } from "@repo/db/drizzle-schema-auth";
 import { contentComponent } from "@repo/db/drizzle-schema-component";
-import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import type { DbExecutor } from "../db-executor.ts";
@@ -85,10 +85,17 @@ export const upsertComponent = async (
   return row;
 };
 
-export const deleteOwnComponent = async (userId: string, slug: string) => {
+/** Deletes the slug's component; with `builds`, only while it points at one of them. */
+export const deleteOwnComponent = async (userId: string, slug: string, builds?: string[]) => {
   const [row] = await getDb()
     .delete(contentComponent)
-    .where(and(eq(contentComponent.userId, userId), eq(contentComponent.slug, slug)))
+    .where(
+      and(
+        eq(contentComponent.userId, userId),
+        eq(contentComponent.slug, slug),
+        builds === undefined ? undefined : inArray(contentComponent.build, builds),
+      ),
+    )
     .returning({ slug: contentComponent.slug });
 
   return row;

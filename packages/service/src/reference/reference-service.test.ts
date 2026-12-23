@@ -145,7 +145,8 @@ describe("reference service", () => {
 
     const deleteFiles = async (prefix: string) => {
       deleted.push(prefix);
-      await Promise.resolve();
+
+      return await Promise.resolve([]);
     };
 
     await assert.rejects(removeReference(other, id, { deleteFiles }), { code: "NOT_FOUND" });

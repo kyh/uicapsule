@@ -7,6 +7,7 @@ import { referenceBuild } from "@repo/db/drizzle-schema-reference";
 import { getDb } from "@repo/db/drizzle-client";
 import {
   COMPONENT_REQUIRED_FILES,
+  componentFileKey,
   componentSlugKey,
 } from "@repo/contract/component/component-schema";
 import { newReferenceId } from "@repo/contract/reference/reference-schema";
@@ -222,12 +223,63 @@ describe("unpublish", () => {
 
     const deleteFiles = async (prefix: string) => {
       deleted.push(prefix);
-      await Promise.resolve();
+
+      return await Promise.resolve([]);
     };
 
     await assert.rejects(unpublish(owner, "missing", { deleteFiles }), { code: "NOT_FOUND" });
     assert.deepEqual(await unpublish(owner, "dial", { deleteFiles }), { slug: "dial" });
     assert.deepEqual(deleted, [componentSlugKey(owner.id, "dial")]);
+    assert.equal(await ownComponents(owner.id), 0);
+  });
+
+  test("a build published while its files are deleted comes down with them", async () => {
+    const owner = await account("user-unpublish", "maker");
+    await recordPublish(owner.id, publish("dial"));
+    const next = { ...publish("dial"), build: "c".repeat(16) };
+
+    await unpublish(owner, "dial", {
+      deleteFiles: async () => {
+        await publishBuild(owner, next, undefined, { listFiles: complete });
+
+        return COMPONENT_REQUIRED_FILES.map((file) =>
+          componentFileKey(owner.id, "dial", next.build, file),
+        );
+      },
+    });
+
+    assert.equal(await ownComponents(owner.id), 0);
+  });
+
+  test("a build published during the delete, whose files it didn't touch, stays", async () => {
+    const owner = await account("user-unpublish", "maker");
+    const first = publish("dial");
+    await recordPublish(owner.id, first);
+
+    await unpublish(owner, "dial", {
+      deleteFiles: async () => {
+        await recordPublish(owner.id, { ...first, build: "c".repeat(16) });
+
+        return [componentFileKey(owner.id, "dial", first.build, "index.js")];
+      },
+    });
+
+    assert.equal(await ownComponents(owner.id), 1);
+  });
+
+  test("a publish that lands after its files were deleted is refused, and leaves no component", async () => {
+    const owner = await account("user-unpublish", "maker");
+    let listings = 0;
+
+    const listFiles = async () => {
+      listings += 1;
+
+      return listings === 1 ? await complete() : new Set<string>();
+    };
+
+    await assert.rejects(publishBuild(owner, publish("dial"), undefined, { listFiles }), {
+      code: "CONFLICT",
+    });
     assert.equal(await ownComponents(owner.id), 0);
   });
 });

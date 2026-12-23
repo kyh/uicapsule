@@ -185,7 +185,9 @@ export const recordPublish = async (
  * Naming the reference it was built from records a ready build of that reference: the UICapsule
  * agent's own (`agentBuildId`, which this ends), or else a new one by the owner's agent, unless a
  * build of the reference already published this component. The component and its build are
- * written together: an agent build that already ended leaves the component as it was.
+ * written together: an agent build that already ended leaves the component as it was. The files are
+ * checked again once the component is written, since an `unpublish` may have deleted them meanwhile:
+ * the publish is then refused, and the component it wrote removed.
  */
 export const publishBuild = async (
   publisher: AccountHolder,
@@ -205,9 +207,9 @@ export const publishBuild = async (
     });
   }
 
-  const files = await listFiles(componentBuildKey(publisher.id, input.slug, input.build));
+  const buildKey = componentBuildKey(publisher.id, input.slug, input.build);
 
-  if (!isCompleteBuild(files)) {
+  if (!isCompleteBuild(await listFiles(buildKey))) {
     throw new ORPCError("PRECONDITION_FAILED", {
       message:
         "That build is not fully uploaded: index.js, index.css and source/preview.tsx are required",
@@ -215,6 +217,13 @@ export const publishBuild = async (
   }
 
   await recordPublish(publisher.id, input, agentBuildId);
+
+  if (!isCompleteBuild(await listFiles(buildKey))) {
+    await deleteOwnComponent(publisher.id, input.slug, [input.build]);
+    throw new ORPCError("CONFLICT", {
+      message: `${input.slug} was deleted while this build was being published. Start a new publish.`,
+    });
+  }
 
   return await componentView(handle, await ownRecord(publisher, input.slug));
 };
@@ -245,17 +254,25 @@ export const changeVisibility = async (
   return await componentView(handle, await ownRecord(publisher, slug));
 };
 
-/** Takes a component down, then deletes every build of it, the live one included. */
+/**
+ * Takes a component down, then deletes every build of it, the live one included. A build published
+ * while its files were being deleted comes down too, so no component points at files that are gone.
+ */
 export const unpublish = async (
   publisher: AccountHolder,
   slug: string,
-  { deleteFiles = deletePrefix }: { deleteFiles?: (prefix: string) => Promise<void> } = {},
+  { deleteFiles = deletePrefix }: { deleteFiles?: typeof deletePrefix } = {},
 ) => {
   if (!(await deleteOwnComponent(publisher.id, slug))) {
     throw new ORPCError("NOT_FOUND", { message: `No published component named ${slug}` });
   }
 
-  await deleteFiles(componentSlugKey(publisher.id, slug));
+  const slugKey = componentSlugKey(publisher.id, slug);
+  const deleted = await deleteFiles(slugKey);
+
+  const builds = deleted.flatMap((pathname) => pathname.slice(slugKey.length + 1).split("/", 1));
+
+  await deleteOwnComponent(publisher.id, slug, [...new Set(builds)]);
 
   return { slug };
 };

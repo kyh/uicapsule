@@ -412,7 +412,7 @@ export const getReference = async (owner: AccountHolder, id: string) => {
 export const removeReference = async (
   owner: AccountHolder,
   id: string,
-  { deleteFiles = deletePrefix }: { deleteFiles?: (prefix: string) => Promise<void> } = {},
+  { deleteFiles = deletePrefix }: { deleteFiles?: typeof deletePrefix } = {},
 ) => {
   if (!(await deleteOwnReference(owner.id, id))) {
     throw notFound(id);
