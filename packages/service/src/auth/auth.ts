@@ -23,7 +23,7 @@ import {
 } from "./claude-sign-in.ts";
 import { clientIpOptionsOf } from "./client-ip.ts";
 import { reviewerCodeOf, reviewerSignInOf } from "./reviewer-sign-in.ts";
-import { lockUsername, usernameFieldSchema } from "./username-lock.ts";
+import { claimUnsetUsername, lockUsername, usernameFieldSchema } from "./username-lock.ts";
 import {
   SIGN_IN_CODE_OFF_WARNING,
   guardSignInCodes,
@@ -66,6 +66,10 @@ export const authOptionsOf = (source: Env, { log }: { log?: SignInCodeLog } = {}
 
             if (requested === undefined || userId === undefined) {
               return;
+            }
+
+            if (ctx?.path === "/update-user" && requested !== null) {
+              await claimUnsetUsername(ctx.context.adapter, userId, requested);
             }
 
             const current = await ctx?.context.internalAdapter.findUserById(userId);
