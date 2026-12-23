@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { setTimeout as sleep } from "node:timers/promises";
 import { ORPCError } from "@orpc/server";
 import { user } from "@repo/db/drizzle-schema-auth";
 import { contentComponent } from "@repo/db/drizzle-schema-component";
@@ -347,7 +346,7 @@ describe("unpublish", () => {
 
     await assert.rejects(
       publishBuild(owner, publish("dial", build.referenceId), build.id, {
-        listFiles: secondListing(async () => await sleep(60_000, new Set(), { ref: false })),
+        listFiles: secondListing(async () => await Promise.withResolvers<Set<string>>().promise),
       }),
       { code: "SERVICE_UNAVAILABLE" },
     );
