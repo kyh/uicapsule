@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { initialOverlay, reduceOverlay } from "./overlay-state.ts";
+import { initialOverlay, isDoneWith, reduceOverlay } from "./overlay-state.ts";
 import type { OverlayEvent, OverlayState } from "./overlay-state.ts";
 
 const fields = {
@@ -131,5 +131,26 @@ test("a failed save keeps the dialog with the problem and clears field errors", 
 test("a save ends the overlay's run", () => {
   const id = Symbol("a");
 
-  assert.deepEqual(run(open(id), { run: id, type: "saved" }), { kind: "done" });
+  assert.deepEqual(run(open(id), { run: id, type: "saved" }), { kind: "done", run: id });
+});
+
+test("a toast ends only the overlay its own capture finished", () => {
+  const first = Symbol("first");
+  const second = Symbol("second");
+
+  assert.equal(isDoneWith(run(open(first), { run: first, type: "saved" }), first), true);
+
+  const movedOn = run(
+    open(first),
+    { run: first, type: "saving" },
+    { type: "cancel" },
+    { run: first, type: "saved" },
+  );
+
+  assert.equal(isDoneWith(movedOn, first), false);
+
+  const next = run(movedOn, { page: false, run: second, type: "capture" }, captured(second));
+
+  assert.equal(isDoneWith(next, first), false);
+  assert.equal(isDoneWith(run(next, { run: second, type: "saved" }), first), false);
 });
