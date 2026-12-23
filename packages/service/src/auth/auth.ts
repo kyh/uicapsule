@@ -65,15 +65,21 @@ export const authOptionsOf = (source: Env, { log }: { log?: SignInCodeLog } = {}
             const userId = ctx?.context.session?.user.id;
 
             if (requested === undefined || userId === undefined) {
-              return;
+              return true;
             }
 
-            if (ctx?.path === "/update-user" && requested !== null) {
-              await claimUnsetUsername(ctx.context.adapter, userId, requested);
+            if (
+              ctx?.path === "/update-user" &&
+              requested !== null &&
+              (await claimUnsetUsername(ctx.context.adapter, userId, changes))
+            ) {
+              return false;
             }
 
             const current = await ctx?.context.internalAdapter.findUserById(userId);
             lockUsername(requested, usernameFieldSchema.safeParse(current).data?.username);
+
+            return true;
           },
         },
       },

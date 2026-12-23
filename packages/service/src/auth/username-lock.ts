@@ -6,24 +6,26 @@ import { z } from "zod";
 export const usernameFieldSchema = z.looseObject({ username: z.string().nullish() });
 
 /**
- * Gives an account that has no username this one, in one conditional update, as `claimUsername` does
- * for a publish. better-auth's own write carries no condition, so an `update-user` claims first:
- * then `lockUsername`, reading the account after, refuses the request if another claim got in, and
- * no later claim can.
+ * Writes an `update-user` that claims a username, every field at once, only while the account has
+ * none, as `claimUsername` does for a publish, and says whether it did. better-auth's own write
+ * carries no condition and comes later, so this one takes its place: a claim that fails then saves
+ * nothing. When another claim got in first, `lockUsername`, reading the account after, decides.
  */
 export const claimUnsetUsername = async (
   adapter: Pick<AuthContext["adapter"], "updateMany">,
   userId: string,
-  requested: string,
+  changes: z.infer<typeof usernameFieldSchema>,
 ) => {
-  await adapter.updateMany({
+  const claimed = await adapter.updateMany({
     model: "user",
-    update: { username: requested },
+    update: changes,
     where: [
       { field: "id", value: userId },
       { field: "username", value: null },
     ],
   });
+
+  return claimed > 0;
 };
 
 /**

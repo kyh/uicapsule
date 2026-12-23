@@ -133,9 +133,16 @@ describe("better-auth on the Drizzle adapter", () => {
     const [account] = await getDb().select().from(user).where(eq(user.email, email));
     assert.ok(account);
 
-    const { internalAdapter } = await auth.$context;
+    const { adapter, internalAdapter } = await auth.$context;
     const read = internalAdapter.findUserById.bind(internalAdapter);
+    const write = adapter.updateMany.bind(adapter);
     let told: string | undefined;
+
+    adapter.updateMany = async (changes) => {
+      told ??= await claimUsername(account.id, "from-mcp");
+
+      return await write(changes);
+    };
 
     internalAdapter.findUserById = async (id) => {
       const found = await read(id);
@@ -152,6 +159,33 @@ describe("better-auth on the Drizzle adapter", () => {
     assert.notEqual(told, undefined);
     assert.equal(stored?.username, told);
     assert.equal(settings[0].status === "fulfilled", told === "from-settings");
+  });
+
+  test("a claim from settings is one write: the database failing after it can't keep the name of a refused request", async () => {
+    const auth = testAuth();
+    const email = "one-write@example.com";
+    const response = await auth.handler(signInRequest(email, await mintCode(auth, email)));
+
+    const headers = new Headers({
+      cookie: response.headers
+        .getSetCookie()
+        .map((cookie) => cookie.split(";")[0])
+        .join("; "),
+    });
+
+    const { adapter } = await auth.$context;
+    adapter.update = async () => await Promise.reject(new Error("The database went away"));
+
+    const [settled] = await Promise.allSettled([
+      auth.api.updateUser({ body: { name: "Maker", username: "one-write" }, headers }),
+    ]);
+
+    const [stored] = await getDb().select().from(user).where(eq(user.email, email));
+
+    assert.deepEqual(
+      [stored?.username, stored?.name],
+      settled.status === "fulfilled" ? ["one-write", "Maker"] : [null, "one-write"],
+    );
   });
 
   test("public client registration allows 3 a minute per address", async () => {
