@@ -139,11 +139,13 @@ export const createUploads = async (publisher: AccountHolder, input: CreateUploa
  * ended (the agent reported a failure first), the conflict rolls the component back too. A
  * component past the account's cap, counted in order with the ones created before it, is refused
  * and rolled back the same way, so two first publishes at once can't both slip under it.
+ * `confirm` runs last, before the commit, and refuses the publish by throwing.
  */
 export const recordPublish = async (
   publisherId: string,
   input: Pick<PublishInput, "build" | "description" | "name" | "referenceId" | "slug" | "tags">,
   agentBuildId?: string,
+  confirm?: () => Promise<void>,
 ) => {
   await getDb().transaction(async (tx) => {
     const row = await upsertComponent(
@@ -181,6 +183,8 @@ export const recordPublish = async (
         tx,
       );
     }
+
+    await confirm?.();
   });
 };
 
@@ -190,8 +194,10 @@ export const recordPublish = async (
  * agent's own (`agentBuildId`, which this ends), or else a new one by the owner's agent, unless a
  * build of the reference already published this component. The component and its build are
  * written together: an agent build that already ended leaves the component as it was. The files are
- * checked again once the component is written, since an `unpublish` may have deleted them meanwhile:
- * the publish is then refused, and the component it wrote removed.
+ * checked again before the commit, since an `unpublish` may have deleted them meanwhile: the publish
+ * is then refused with nothing written, as it is when they can't be listed. The transaction holds
+ * the database's one write lock by then, so an `unpublish` that deletes them after the check takes
+ * the component down only once it is committed, and finds it.
  */
 export const publishBuild = async (
   publisher: AccountHolder,
@@ -220,14 +226,13 @@ export const publishBuild = async (
     });
   }
 
-  await recordPublish(publisher.id, input, agentBuildId);
-
-  if (!isCompleteBuild(await listFiles(buildKey))) {
-    await deleteOwnComponent(publisher.id, input.slug, [input.build]);
-    throw new ORPCError("CONFLICT", {
-      message: `${input.slug} was deleted while this build was being published. Start a new publish.`,
-    });
-  }
+  await recordPublish(publisher.id, input, agentBuildId, async () => {
+    if (!isCompleteBuild(await listFiles(buildKey))) {
+      throw new ORPCError("CONFLICT", {
+        message: `${input.slug} was deleted while this build was being published. Start a new publish.`,
+      });
+    }
+  });
 
   return await componentView(handle, await ownRecord(publisher, input.slug));
 };

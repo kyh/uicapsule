@@ -14,7 +14,7 @@ import { newReferenceId } from "@repo/contract/reference/reference-schema";
 import { eq } from "drizzle-orm";
 
 import { settleBuild } from "../build/settle-build.ts";
-import { insertBuild, insertReference } from "../reference/reference-store.ts";
+import { findBuild, insertBuild, insertReference } from "../reference/reference-store.ts";
 import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
 import { listPublished, publishBuild, recordPublish, unpublish } from "./component-publish.ts";
 
@@ -57,6 +57,44 @@ const fill = async (userId: string, count: number) => {
         userId,
       })),
     );
+};
+
+const secondListing = (then: typeof complete) => {
+  let listings = 0;
+
+  return async () => {
+    listings += 1;
+
+    return listings === 1 ? await complete() : await then();
+  };
+};
+
+const buildStatus = async (id: string) => {
+  const build = await findBuild(id);
+
+  return build?.status;
+};
+
+const agentBuild = async (userId: string) => {
+  const referenceId = newReferenceId();
+  await insertReference({
+    description: "",
+    files: [],
+    id: referenceId,
+    links: [],
+    name: "Dial",
+    userId,
+  });
+
+  const { id } = await insertBuild({
+    builder: "agent",
+    referenceId,
+    status: "building",
+    target: "account",
+    userId,
+  });
+
+  return { id, referenceId };
 };
 
 resetDatabaseBeforeEach();
@@ -267,19 +305,38 @@ describe("unpublish", () => {
     assert.equal(await ownComponents(owner.id), 1);
   });
 
-  test("a publish that lands after its files were deleted is refused, and leaves no component", async () => {
+  test("a publish whose files were deleted meanwhile is refused and writes nothing, its agent's build still under way", async () => {
     const owner = await account("user-unpublish", "maker");
-    let listings = 0;
+    const build = await agentBuild(owner.id);
 
-    const listFiles = async () => {
-      listings += 1;
+    await assert.rejects(
+      publishBuild(owner, publish("dial", build.referenceId), build.id, {
+        listFiles: secondListing(async () => await Promise.resolve(new Set())),
+      }),
+      { code: "CONFLICT" },
+    );
 
-      return listings === 1 ? await complete() : new Set<string>();
-    };
-
-    await assert.rejects(publishBuild(owner, publish("dial"), undefined, { listFiles }), {
-      code: "CONFLICT",
-    });
     assert.equal(await ownComponents(owner.id), 0);
+    assert.equal(await buildStatus(build.id), "building");
+  });
+
+  test("a publish whose files can't be listed again writes nothing, so it can be retried", async () => {
+    const owner = await account("user-unpublish", "maker");
+    const build = await agentBuild(owner.id);
+    const input = publish("dial", build.referenceId);
+
+    await assert.rejects(
+      publishBuild(owner, input, build.id, {
+        listFiles: secondListing(async () => await Promise.reject(new Error("Blob timed out"))),
+      }),
+      /Blob timed out/u,
+    );
+
+    assert.equal(await ownComponents(owner.id), 0);
+
+    await publishBuild(owner, input, build.id, { listFiles: complete });
+
+    assert.equal(await ownComponents(owner.id), 1);
+    assert.equal(await buildStatus(build.id), "ready");
   });
 });

@@ -131,7 +131,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
     tokens so a plain `curl` can do it, which caps a file at 4MB (Vercel's body limit). Blob keys
     use the user id, never the username: `components/<userId>/<slug>/<build>/<file>`.
     `component.unpublish` / `delete_ui` deletes the row, then the slug's whole prefix. A
-    build published meanwhile comes down with it: unpublish deletes a row that points at a build it deleted, and a publish checks its files again after writing the row.
+    build published meanwhile comes down with it: unpublish deletes a row that points at a build it deleted, and a publish checks its files again inside its transaction, once it holds the database's write lock, so a refused one writes nothing.
   - **`/settings`** (`user.account`, `user.revokeApp`; `service/src/user/`) shows the username
     (claimable there, never changed once set), agent builds left this month, the
     connected apps and Delete account. **Deletion** is better-auth's `deleteUser`
