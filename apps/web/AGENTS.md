@@ -260,7 +260,8 @@ Content is filesystem-driven; the web app never depends on content packages by n
   `/eve/v1/session` (`agent-session.ts`, Vercel OIDC on Vercel) for a new `queued` build. The
   session is created empty, bound to the build (`building`), whose `target` says where it goes, and
   only then sent its first message, so the agent's `turn.started` hook (`agent/hooks/reference-material.ts`)
-  always finds the build: before the first model call it streams the reference's files from Blob into
+  always finds the build, and ends the session when that build already ended (a start reported failed
+  because eve's answer was lost, which also asks eve to end the session): before the first model call it streams the reference's files from Blob into
   the sandbox's `/workspace/reference/files/` and writes `reference.md` (the brief), `reference.json`,
   `element.html` and `spec.json` beside them (`agent/lib/reference-material.ts`). The agent reads the
   reference only from there, with `read_file` for images and ffmpeg for video frames: there is no

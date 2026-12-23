@@ -73,6 +73,22 @@ export const startAgentSession = async (
   return sessionId;
 };
 
+/** Ends an agent session for good, its running turn included. One that can't be ended is only logged. */
+export const endAgentSession = async (sessionId: string, reason: string) => {
+  try {
+    const { body, response } = await postSession(
+      `/eve/v1/session/${encodeURIComponent(sessionId)}/end`,
+      { reason },
+    );
+
+    if (!response.ok) {
+      console.error("[agent-session] end refused", sessionId, response.status, body);
+    }
+  } catch (error) {
+    console.error("[agent-session] end failed", sessionId, error);
+  }
+};
+
 /**
  * Opens an agent session's stored event stream on this deployment's eve API: NDJSON from line
  * `startIndex`, followed live until eve ends the read's lease, when the reader reconnects from its

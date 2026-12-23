@@ -3,7 +3,10 @@ import { REFERENCE_MATERIAL_DIR } from "@repo/service/build/agent-build";
 import type { SandboxSession } from "eve/sandbox";
 
 /** Everything saved with the reference an agent session builds, as `agentSessionReference` reads it. */
-export type ReferenceMaterial = NonNullable<Awaited<ReturnType<typeof agentSessionReference>>>;
+export type ReferenceMaterial = Extract<
+  Awaited<ReturnType<typeof agentSessionReference>>,
+  { state: "building" }
+>["material"];
 
 /** The file that marks a sandbox's reference material as complete: written last. */
 export const MATERIAL_MARKER = `${REFERENCE_MATERIAL_DIR}/reference.json`;
