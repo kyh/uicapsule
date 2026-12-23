@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
+import { setTimeout as sleep } from "node:timers/promises";
 import { ORPCError } from "@orpc/server";
 import { user } from "@repo/db/drizzle-schema-auth";
 import { contentComponent } from "@repo/db/drizzle-schema-component";
@@ -338,5 +339,20 @@ describe("unpublish", () => {
 
     assert.equal(await ownComponents(owner.id), 1);
     assert.equal(await buildStatus(build.id), "ready");
+  });
+
+  test("a publish lets go of the database when its files take too long to list again", async () => {
+    const owner = await account("user-unpublish", "maker");
+    const build = await agentBuild(owner.id);
+
+    await assert.rejects(
+      publishBuild(owner, publish("dial", build.referenceId), build.id, {
+        listFiles: secondListing(async () => await sleep(60_000, new Set(), { ref: false })),
+      }),
+      { code: "SERVICE_UNAVAILABLE" },
+    );
+
+    assert.equal(await ownComponents(owner.id), 0);
+    assert.equal(await buildStatus(build.id), "building");
   });
 });

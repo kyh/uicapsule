@@ -1,4 +1,5 @@
 import "server-only";
+import { setTimeout as sleep } from "node:timers/promises";
 import {
   newComponentBuild,
   componentBuildKey,
@@ -39,6 +40,9 @@ import type { ComponentRecord } from "./component-store.ts";
 import { previewUrl } from "./preview-key.ts";
 
 const MAX_COMPONENTS_PER_USER = 100;
+
+// WARNING: keep this well under the 5 seconds another write waits for the lock a publish holds meanwhile.
+const RECHECK_LIMIT_MS = 2000;
 
 const overQuota = () =>
   new ORPCError("FORBIDDEN", {
@@ -195,7 +199,7 @@ export const recordPublish = async (
  * build of the reference already published this component. The component and its build are
  * written together: an agent build that already ended leaves the component as it was. The files are
  * checked again before the commit, since an `unpublish` may have deleted them meanwhile: the publish
- * is then refused with nothing written, as it is when they can't be listed. The transaction holds
+ * is then refused with nothing written, as it is when they can't be listed in time. The transaction holds
  * the database's one write lock by then, so an `unpublish` that deletes them after the check takes
  * the component down only once it is committed, and finds it.
  */
@@ -227,7 +231,15 @@ export const publishBuild = async (
   }
 
   await recordPublish(publisher.id, input, agentBuildId, async () => {
-    if (!isCompleteBuild(await listFiles(buildKey))) {
+    const files = await Promise.race([listFiles(buildKey), sleep(RECHECK_LIMIT_MS, null)]);
+
+    if (files === null) {
+      throw new ORPCError("SERVICE_UNAVAILABLE", {
+        message: "Checking this build's files took too long, so nothing was published. Try again.",
+      });
+    }
+
+    if (!isCompleteBuild(files)) {
       throw new ORPCError("CONFLICT", {
         message: `${input.slug} was deleted while this build was being published. Start a new publish.`,
       });
