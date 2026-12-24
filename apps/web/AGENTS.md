@@ -293,12 +293,15 @@ Content is filesystem-driven; the web app never depends on content packages by n
   `/ui/ref_<id>`. Switching components is a native `history.pushState`, which Next folds into its
   router, so the slug is read from `usePathname` (Back and Forward included) and the iframe swaps
   without a route remount (`use-workspace-history.ts`). Every splitter, panels and the preview's
-  width alike, is one `useSplitter` (`use-splitter.ts`, its math in `splitter.ts`: pointer capture, keys, ARIA). Every panel starts collapsed; sizes and open state live in
+  width alike, is one `useSplitter` (`use-splitter.ts`, its math in `splitter.ts`: pointer capture, keys, ARIA). The details and props panels start open and the code panel closed; sizes and open state live in
   `localStorage` (`panel-layout.ts`, a `useSyncExternalStore` store); an inline script applies
   them to CSS vars before first paint, so the server HTML stays default and hydration never
-  mismatches. Drag a panel past half its minimum to collapse it. Open/close animates the grid
-  track (300ms, `ease-out-quint`) while content keeps its `--*-size` width, and
-  `data-dragging` turns transitions off so a drag tracks the pointer 1:1. Copy buttons are
+  mismatches. Every change is one action in `panel-layout-state.ts`. Drag a panel past half its
+  minimum to collapse it. A drag writes the size to its own element and never to state: React and
+  the store hear it once, when it ends. Opening and closing a panel (`docked-panel.tsx`) lays the
+  workspace out at its final size at once, so the preview iframe resizes once, and slides the panel
+  with `translate` (300ms, `ease-out-quint`, only under `data-sliding`); the toolbar and stage slide
+  with it by the same class (`PANEL_SLIDE`). Never animate a panel's width or height. Copy buttons are
   `@repo/ui` `CopyButton` (which `CodeBlockCopyButton` wraps), so the icon swap stays the same everywhere;
   a field that copies on a click anywhere (the install box) builds on its `useCopyToClipboard` and
   `CopyStateIcon`. The install box remembers its tab in a cookie, which the page reads unawaited (`readInstallTab`) so only the box is a dynamic hole in the prerendered shell (`install-tab-store.tsx`), and its
@@ -518,6 +521,8 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   `Masonry` set it; tracing waits for it, up to 1.5s on a full load, so it draws the content and not its placeholder.
 - Wireframes are the only loading animation, with no fades beside them. A `WireframeLoader` draws itself while
   `active`; `MediaReveal` uncovers its media from the top down (`wireframe-cover`), as the page draw does.
+  Both, and the footer mark that borrows the probe, move with `transform` alone, on real elements: a mask or gradient
+  position repaints every frame, and Chrome runs a pseudo-element's animation inside a moving parent on the main thread.
 - Never hide or clip the page itself for the draw: `clip-path` stops its IntersectionObservers
   (covers never load) and swallows clicks. Content scrolled under `[data-draw-header]` is not traced, nor
   is `data-draw-skip` or an SVG path too long to sample within a frame.

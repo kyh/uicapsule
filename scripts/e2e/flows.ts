@@ -28,6 +28,18 @@ export interface Flow {
 }
 
 const SEEN_WITHIN_MS = 30_000;
+const PANEL_SLIDE_MS = 500;
+const PANEL_TOGGLES = 4;
+
+const COUNT_PREVIEW_RESIZES = `(() => {
+  const frame = document.querySelector("iframe");
+  let resizes = -1;
+
+  new ResizeObserver(() => {
+    resizes += 1;
+    frame.dataset.resizes = String(resizes);
+  }).observe(frame);
+})()`;
 
 const see = async (scope: Pick<Page, "getByText">, text: string) => {
   const words = scope.getByText(text, { exact: false }).filter({ visible: true }).first();
@@ -325,6 +337,64 @@ export const FLOWS = {
       return [refused, await see(page.getByRole("main"), username)];
     },
     summary: "Claim a username in Settings (a short one refused) and open the profile it makes",
+    surface: "web",
+  },
+  "workspace-panels": {
+    account: "none",
+    files: [
+      `${WORKSPACE}/docked-panel.tsx`,
+      `${WORKSPACE}/panel-layout-state.ts`,
+      `${WORKSPACE}/use-splitter.ts`,
+      `${WORKSPACE}/workspace-shell.tsx`,
+    ],
+    route: "/ui/loaders",
+    run: async ({ baseUrl, page }) => {
+      await openHydrated(page, `${baseUrl}/ui/loaders`);
+      await see(page.frameLocator("iframe"), "Refactor the auth hook");
+
+      const splitter = page.getByRole("separator", { name: "Resize the details panel" });
+      const from = await splitter.boundingBox();
+
+      if (!from) {
+        throw new Error("The details panel has no resize handle");
+      }
+
+      await page.mouse.move(from.x + 4, from.y + 200);
+      await page.mouse.down();
+      await page.mouse.move(from.x + 104, from.y + 200, { steps: 10 });
+      await page.mouse.up();
+
+      const size = await splitter.getAttribute("aria-valuenow");
+
+      if (size !== "440") {
+        throw new Error(`A 100px drag left the 340px details panel at ${size}px`);
+      }
+
+      await page.evaluate(COUNT_PREVIEW_RESIZES);
+
+      const toggle = async (name: string) => {
+        await page.getByRole("button", { exact: true, name }).click({ timeout: SEEN_WITHIN_MS });
+        await page.waitForTimeout(PANEL_SLIDE_MS);
+      };
+
+      await toggle("Hide details");
+      await toggle("Hide props");
+      await toggle("Show props");
+      await toggle("Show code");
+
+      const count = Number(await page.locator("iframe").getAttribute("data-resizes"));
+
+      if (count !== PANEL_TOGGLES) {
+        throw new Error(`${PANEL_TOGGLES} panel toggles resized the preview ${count} times`);
+      }
+
+      return [
+        "a 100px drag widened the details panel by 100px",
+        `${PANEL_TOGGLES} panel toggles resized the preview ${count} times`,
+        await see(page, "preview.tsx"),
+      ];
+    },
+    summary: "Drag, close and open the workspace's panels, with the preview resizing once each",
     surface: "web",
   },
 } satisfies Record<string, Flow>;
