@@ -3,7 +3,7 @@
   "compilerOptions": {
     "incremental": false,
     "jsx": "preserve",
-    "types": [],
+    "types": ["node"],
     "allowImportingTsExtensions": true
   },
   "include": ["src"],

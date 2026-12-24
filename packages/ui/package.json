@@ -17,6 +17,7 @@
   },
   "scripts": {
     "clean": "git clean -xdf .cache .turbo node_modules",
+    "test": "node --test 'src/**/*.test.ts'",
     "typecheck": "tsrs --noEmit"
   },
   "dependencies": {
@@ -35,6 +36,7 @@
   "devDependencies": {
     "@kyh/tsconfig": "catalog:",
     "@tailwindcss/postcss": "catalog:",
+    "@types/node": "catalog:",
     "@types/react": "catalog:",
     "shadcn": "^4.24.1",
     "tailwindcss": "catalog:",
