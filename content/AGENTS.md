@@ -79,7 +79,8 @@
   to redirect to their source"). It names the author's shadcn `registries` (`owner/repo`), one `item`
   to show as the example command, and the `url` that lists them. The install panel, prompt, code
   panel, `/r/<slug>.json`, Markdown page and MCP then all send people there, and ours is never handed
-  out. Use it when the author publishes a registry; port and credit with `inspiredBy` when they don't.
+  out, React ports of the author's controls included. Use it when the author publishes a registry; port
+  and credit with `inspiredBy` when they don't.
 
 ## Content Curation Philosophy
 
