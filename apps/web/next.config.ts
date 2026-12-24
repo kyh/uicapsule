@@ -29,7 +29,11 @@ const previewHostRedirects = () => {
   ];
 };
 
-const renamedContent = [{ from: "spinner-pixel-grid", to: "loaders" }] as const;
+const renamedContent = [
+  { from: "rubber-hose-ui", to: "finkelman-ui" },
+  { from: "sakuga-vfx", to: "finkelman-ui" },
+  { from: "spinner-pixel-grid", to: "loaders" },
+] as const;
 
 const renamedContentRedirects = () =>
   renamedContent.flatMap(({ from, to }) => [

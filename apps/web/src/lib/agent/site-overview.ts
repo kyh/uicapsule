@@ -13,7 +13,7 @@ export const siteSummary = `${siteConfig.name} is an open-source gallery of comp
 export const siteIntroParagraphs: string[] = [
   `${siteConfig.name} is a curated gallery of interactive React components, built and maintained by ${siteConfig.author.name}. Each entry is a working component rendered live in the browser, not a screenshot: the grid you see is the code running.`,
   "Components are chosen for interactions the web does not usually have — hardware gestures, operating-system motion, physical mechanisms, instruments — or for collisions between a familiar interaction and an unexpected domain. Every one has to read from motion alone. Alongside them sit a few complete design systems, each a whole visual language for one kind of product: tokens, foundations, components and demo screens in a single package.",
-  `Everything is MIT licensed and free. Each component ships as a shadcn registry item, so \`npx shadcn@latest add ${siteConfig.url}/r/<slug>.json\` drops its source straight into your project, dependencies and all. The full source of the gallery itself is on GitHub.`,
+  `Everything is MIT licensed and free. Each component ships as a shadcn registry item, so \`npx shadcn@latest add ${siteConfig.url}/r/<slug>.json\` drops its source straight into your project, dependencies and all — the few libraries we only showcase install one item at a time, forwarded to their author's own registry. The full source of the gallery itself is on GitHub.`,
   "A free account adds a profile at `/u/<username>` for components you publish, private until you make them public, and references: interactions you saved from any page with the browser extension, for your agent or the UICapsule agent to build.",
 ];
 
@@ -72,7 +72,7 @@ export const agentEndpoints: ProseListItem[] = [
   },
   {
     label: "/api/content/<slug>",
-    text: "the raw source files of one component as JSON, the same payload the source drawer reads",
+    text: "the raw source files of one component as JSON, the same payload the source drawer reads; 404 for one whose source is its author's",
   },
   {
     label: "/ui/<slug>",

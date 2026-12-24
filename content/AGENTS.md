@@ -75,6 +75,14 @@
 - `meta.json` carries provenance: `addedAt` (required, stamped by `new:content`, drives
   gallery order newest-first), `inspiredBy` (where the idea came from), `requestedBy`
   (who asked for it). Keep `inspiredBy` and `requestedBy` honest — they render on the detail page.
+- `upstream` in `meta.json` marks a component that only showcases someone else's library (Kai:
+  "everything goes through us and we're just a proxy"). `registries` maps a short name to the author's
+  shadcn registry (a GitHub `owner/repo`, an `@namespace`, or an https URL with `{name}`), `item` is the
+  example to install as `<registry>/<item>`, and `url` is the author's gallery. People run our command,
+  `npx shadcn@latest add @uicapsule/<slug>/<registry>/<item>`, and get the author's files; our showcase
+  source is never handed out, React ports of the author's controls included. This is the one list of the
+  registries: a showcase that needs them imports its `meta.json`. Use it when the author publishes a registry; port
+  and credit with `inspiredBy` when they don't.
 
 ## Content Curation Philosophy
 

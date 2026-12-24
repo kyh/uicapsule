@@ -3,7 +3,7 @@ const mcpFallbackFor = (siteUrl: string) =>
 Setup for other agents: ${siteUrl}/install/mcp`;
 
 const getComponentStep = (slug: string) =>
-  `Call get_ui_details on the uicapsule MCP server with id "${slug}". It returns the component's source, npm dependencies and the shadcn command that installs it.`;
+  `Call get_ui_details on the uicapsule MCP server with id "${slug}". It returns the shadcn command that installs it, its npm dependencies and its source, or how to pull the source when it isn't sent.`;
 
 /** What the inspect bar in a preview frame picked, and each annotation with the element it lands on. */
 export interface InspectPick {

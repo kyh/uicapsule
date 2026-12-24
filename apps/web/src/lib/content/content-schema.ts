@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { elementSlugs } from "./content-categories.ts";
+import { upstreamItem } from "./upstream.ts";
 
 const tagsSchema = z
   .array(z.string())
@@ -43,6 +44,31 @@ const metadataFields = {
   tags: tagsSchema,
 };
 
+const registryAddress = z.union(
+  [
+    z.string().regex(/^[\w.-]+\/[\w.-]+$/u),
+    z.string().regex(/^@[\w-]+$/u),
+    z.url({ protocol: /^https$/u }).refine((url) => url.includes("{name}")),
+  ],
+  { error: "a shadcn registry: a GitHub owner/repo, an @namespace, or an https URL with {name}" },
+);
+
+const upstreamSchema = z
+  .object({
+    item: z.string(),
+    registries: z.record(
+      z.string().regex(/^[a-z0-9-]+$/u, { error: "lowercase letters, digits and dashes" }),
+      registryAddress,
+    ),
+    url: z.url(),
+  })
+  .refine(({ item, registries }) => upstreamItem(registries, item) !== null, {
+    error: "item must be <registry>/<item>, from one of the registries",
+  });
+
+/** The author's own shadcn registries, which a component we only showcase is installed from. */
+export type Upstream = z.infer<typeof upstreamSchema>;
+
 /**
  * A gallery component's slug, its folder under `content/`: lowercase words joined by dashes. It never
  * holds `_`, so it can't be mistaken for a reference's `ref_` id, which shares `/ui/<slug>`.
@@ -52,7 +78,11 @@ export const contentSlugSchema = z.string().regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)
 });
 
 export const contentMetaSchema = z.discriminatedUnion("type", [
-  z.object({ ...metadataFields, type: z.literal("local").default("local") }),
+  z.object({
+    ...metadataFields,
+    type: z.literal("local").default("local"),
+    upstream: upstreamSchema.optional(),
+  }),
   z.object({
     ...metadataFields,
     iframeUrl: iframeUrlSchema,

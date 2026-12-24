@@ -26,6 +26,7 @@ import { toast } from "@repo/ui/components/toast";
 import { cn } from "cn";
 
 import type { ContentComponentSummary, SourceFile } from "#/lib/content/content-schema.ts";
+import { upstreamHost } from "#/lib/content/upstream.ts";
 import { sourceFilesQuery } from "./source-files.ts";
 import { ToolbarButton } from "./toolbar-button.tsx";
 
@@ -202,8 +203,23 @@ const LocalCodeDock = ({ slug, onClose }: { slug: string; onClose: () => void })
   );
 };
 
+const sourceElsewhere = (component: ContentComponentSummary) => {
+  if (component.type === "remote") {
+    return { label: "View source on GitHub", url: component.sourceUrl };
+  }
+
+  return component.upstream
+    ? {
+        label: `Get the source at ${upstreamHost(component.upstream)}`,
+        url: component.upstream.url,
+      }
+    : null;
+};
+
 export const CodeDock = ({ component, onClose }: CodeDockProps) => {
-  if (component.type === "local") {
+  const elsewhere = sourceElsewhere(component);
+
+  if (!elsewhere) {
     return <LocalCodeDock key={component.slug} slug={component.slug} onClose={onClose} />;
   }
 
@@ -220,8 +236,8 @@ export const CodeDock = ({ component, onClose }: CodeDockProps) => {
           size="sm"
           nativeButton={false}
           render={
-            <a href={component.sourceUrl} target="_blank" rel="noreferrer">
-              View source on GitHub
+            <a href={elsewhere.url} target="_blank" rel="noreferrer">
+              {elsewhere.label}
               <ExternalLinkIcon data-icon="inline-end" />
             </a>
           }

@@ -1,0 +1,35 @@
+{
+  "name": "Finkelman's UI",
+  "description": "Justin Finkelman's fifteen control sets in one library: manga lettering, goldfish switches, kaiju password doors, a fantasy film's props, sakuga squash and rubber-hose cartoons",
+  "addedAt": "2026-12-24",
+  "defaultSize": "full",
+  "cover": "finkelman-ui/finkelman-ui.20261224.mp4",
+  "tags": ["controls", "silly", "colorful", "webgl", "canvas", "3d"],
+  "inspiredBy": [
+    {
+      "label": "UI Sets by Justin Finkelman",
+      "url": "https://ui-sets.vercel.app/"
+    }
+  ],
+  "upstream": {
+    "url": "https://ui-sets.vercel.app/sets/",
+    "item": "loud-ui/slider",
+    "registries": {
+      "loud-ui": "finktheartist/loud-ui",
+      "moveset-ui": "finktheartist/moveset-ui",
+      "fishbowl-ui": "finktheartist/fishbowl-ui",
+      "fellowship-ui": "finktheartist/fellowship-ui",
+      "kaiju-ui": "finktheartist/kaiju-ui",
+      "hangtag-ui": "finktheartist/hangtag-ui",
+      "aura-clash-ui": "finktheartist/aura-clash-ui",
+      "fruit-studio-ui": "finktheartist/fruit-studio-ui",
+      "paradise-os-ui": "finktheartist/paradise-os-ui",
+      "zen-sand-ui": "finktheartist/zen-sand-ui",
+      "pinball-ui": "finktheartist/pinball-ui",
+      "cockpit-ui": "finktheartist/cockpit-ui",
+      "rubber-hose-ui": "finktheartist/rubber-hose-ui",
+      "sakuga-vfx": "finktheartist/sakuga-vfx",
+      "pixel-worlds": "finktheartist/pixel-worlds"
+    }
+  }
+}

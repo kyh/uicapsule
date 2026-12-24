@@ -716,7 +716,7 @@ export const mcpGuide: InstallGuide = {
   links: trustLinks,
   overview: [
     "UICapsule is a curated collection of interactive React components: sliders, dials, card stacks, menus, loaders and more, each built with care for motion and detail. Its MCP server brings that to your coding agent.",
-    "It does three things. Skills help your agent build better UI in any project. Tools search the gallery by what a component does or how it looks, and return its install command and full source to start from. And once you sign in, your agent can read the references you saved, build them and publish the result to your account.",
+    "It does three things. Skills help your agent build better UI in any project. Tools search the gallery by what a component does or how it looks, and return its install command and source to start from. And once you sign in, your agent can read the references you saved, build them and publish the result to your account.",
     "Searching, installing and the skills need no account. Your agent asks you to sign in the first time it publishes a component or opens your references.",
   ],
   path: mcpInstallPath,

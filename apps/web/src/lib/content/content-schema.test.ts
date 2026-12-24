@@ -19,3 +19,26 @@ test("a remote component embeds only an allowlisted https host", () => {
   assert.ok(!contentMetaSchema.safeParse(remote("https://evil.example")).success);
   assert.ok(!contentMetaSchema.safeParse(remote("https://kyh.io.evil.example")).success);
 });
+
+const showcase = (item: string, address: string) =>
+  contentMetaSchema.safeParse({
+    addedAt: "2026-01-01",
+    description: "Local.",
+    name: "Local",
+    tags: ["effects"],
+    upstream: { item, registries: { ui: address }, url: "https://ada.example/ui" },
+  }).success;
+
+test("an upstream component forwards to any kind of shadcn registry, and nothing else", () => {
+  assert.ok(showcase("ui/knob", "ada/ui"));
+  assert.ok(showcase("ui/knob", "@ada"));
+  assert.ok(showcase("ui/knob", "https://ada.example/r/{name}.json"));
+  assert.ok(!showcase("ui/knob", "https://ada.example/r/knob.json"));
+  assert.ok(!showcase("ui/knob", "http://ada.example/r/{name}.json"));
+  assert.ok(!showcase("ui/knob", "ada"));
+});
+
+test("an upstream component's example item comes from one of its registries", () => {
+  assert.ok(!showcase("other/knob", "ada/ui"));
+  assert.ok(!showcase("ui", "ada/ui"));
+});

@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { DownloadIcon } from "lucide-react";
+import { DownloadIcon, ExternalLinkIcon } from "lucide-react";
 import { CopyStateIcon, useCopyToClipboard } from "@repo/ui/components/copy-button";
 import { Spinner } from "@repo/ui/components/spinner";
 import { Tabs, TabsIndicator, TabsList, TabsContent, TabsTrigger } from "@repo/ui/components/tabs";
@@ -11,6 +11,8 @@ import { toast } from "@repo/ui/components/toast";
 import { cn } from "cn";
 
 import { componentAgentPrompt } from "#/lib/agent/mcp-install-prompt.ts";
+import type { LocalContentComponentSummary, Upstream } from "#/lib/content/content-schema.ts";
+import { upstreamHost } from "#/lib/content/upstream.ts";
 import { downloadZip, installCommand, sourceFilesQuery } from "./source-files.ts";
 import { INSTALL_TABS, installTabSchema } from "./install-tab.ts";
 import { useInstallTab } from "./install-tab-store.tsx";
@@ -122,16 +124,32 @@ const DownloadField = ({ slug }: { slug: string }) => {
   );
 };
 
-const InstallTabsBox = ({
-  name,
-  slug,
-  className,
-}: {
-  name: string;
-  slug: string;
+const UPSTREAM_TABS = INSTALL_TABS.filter((tab) => tab !== "download");
+
+const UpstreamNote = ({ upstream }: { upstream: Upstream }) => (
+  <p className="text-muted-foreground mt-2 text-xs text-pretty">
+    Installs one item, straight from its author. See the rest at{" "}
+    <a
+      href={upstream.url}
+      target="_blank"
+      rel="noreferrer"
+      className="hover:text-foreground inline-flex items-center gap-1 underline decoration-dotted underline-offset-4 transition-colors"
+    >
+      {upstreamHost(upstream)}
+      <ExternalLinkIcon className="size-3 shrink-0" />
+    </a>
+  </p>
+);
+
+interface InstallTabsProps {
+  component: LocalContentComponentSummary;
   className?: string;
-}) => {
-  const [tab, setTab] = useInstallTab();
+}
+
+const InstallTabsBox = ({ component, className }: InstallTabsProps) => {
+  const { slug, upstream } = component;
+  const [picked, setTab] = useInstallTab();
+  const tab = upstream && picked === "download" ? "install" : picked;
 
   return (
     <Tabs
@@ -148,7 +166,7 @@ const InstallTabsBox = ({
     >
       <TabsList aria-label="Get the code" className="-ml-2 h-6 gap-0.5 bg-transparent p-0">
         <TabsIndicator className="bg-accent rounded-md shadow-none" />
-        {INSTALL_TABS.map((value) => (
+        {(upstream ? UPSTREAM_TABS : INSTALL_TABS).map((value) => (
           <TabsTrigger
             key={value}
             value={value}
@@ -161,9 +179,10 @@ const InstallTabsBox = ({
       <TabsContent value="install">
         <CopyField
           label="Copy install command"
-          value={installCommand(slug)}
+          value={installCommand(upstream ? `${slug}/${upstream.item}` : slug)}
           toastMessage="Copied install command"
         />
+        {upstream ? <UpstreamNote upstream={upstream} /> : null}
       </TabsContent>
       <TabsContent value="download">
         <DownloadField slug={slug} />
@@ -172,7 +191,7 @@ const InstallTabsBox = ({
         <CopyField
           multiline
           label="Copy prompt for your agent"
-          value={componentAgentPrompt({ name, slug })}
+          value={componentAgentPrompt(component)}
           toastMessage="Copied prompt. Paste it into your agent."
         />
       </TabsContent>
@@ -180,16 +199,8 @@ const InstallTabsBox = ({
   );
 };
 
-export const InstallTabs = ({
-  name,
-  slug,
-  className,
-}: {
-  name: string;
-  slug: string;
-  className?: string;
-}) => (
+export const InstallTabs = ({ component, className }: InstallTabsProps) => (
   <Suspense fallback={<section aria-busy="true" className={cn("h-[4.5rem]", className)} />}>
-    <InstallTabsBox name={name} slug={slug} className={className} />
+    <InstallTabsBox component={component} className={className} />
   </Suspense>
 );

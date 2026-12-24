@@ -11,8 +11,10 @@ import { z } from "zod";
 import { reads } from "#/lib/agent/mcp-annotations.ts";
 import { galleryToolMeta } from "#/lib/agent/mcp-app.ts";
 import {
+  bytesOf,
   componentDetail,
   galleryEntry,
+  INLINE_SOURCE_MAX_BYTES,
   mergeSearch,
   parseEntryId,
   publishedEntry,
@@ -153,8 +155,6 @@ const galleryDetail = async (slug: string) => {
   return componentDetail(component, await getShadcnRegistryItem(slug));
 };
 
-const SOURCE_MAX_BYTES = 400_000;
-
 const fileText = async (url: string) => {
   try {
     const response = await fetch(url);
@@ -174,10 +174,15 @@ const sourceFiles = async (source: { key: string; path: string }[]) => {
     }),
   );
 
-  const total = files.reduce((sum, file) => sum + (file.content?.length ?? 0), 0);
+  const total = files.reduce((sum, file) => sum + bytesOf(file.content ?? ""), 0);
 
-  return total > SOURCE_MAX_BYTES ? files.map((file) => ({ ...file, content: null })) : files;
+  return total > INLINE_SOURCE_MAX_BYTES
+    ? files.map((file) => ({ ...file, content: null }))
+    : files;
 };
+
+const pullCommand = (files: { path: string; url: string }[]) =>
+  `curl --fail --create-dirs ${files.map(({ path, url }) => `-o "${path}" "${url}"`).join(" ")}`;
 
 const publishedDetail = async (handle: string, slug: string, viewer: AccountHolder | null) => {
   const component = await visibleComponent(handle, slug, viewer?.id ?? null);
@@ -197,7 +202,7 @@ const publishedDetail = async (handle: string, slug: string, viewer: AccountHold
     files,
     guidance: files.every((file) => file.content !== null)
       ? "Write each file at its path; it has no install command. Its package.json names its dependencies."
-      : "Write each file at its path; read a file whose content is null from its url. It has no install command; its package.json names its dependencies.",
+      : `A file whose content is null was too large to send here. Pull every file by running this in a new folder of the project: ${pullCommand(files)}. Its package.json names its dependencies.`,
     previewUrl: component.previewUrl,
   };
 };
@@ -234,7 +239,7 @@ export const catalogTools = (viewer: AccountHolder | null, payer: string) => ({
     .meta(
       mcp.tool({
         ...readCatalog("Get UI details"),
-        description: `Everything about one result of search_ui, by its id: all its metadata and its source. A gallery component comes with its install command, npm dependencies and the full source of every file it ships; a component an account published with the full source of every file too (a URL instead past 400KB) and its live preview. A reference (signed in, the user's own) comes with its note, tags, who made the original, links, the page it came from with the element's selector, HTML and spec when an element was picked, its build status and its files: screenshots come back as images to look at, a video as a URL to download and watch frame by frame, with the screenshot as its still.`,
+        description: `Everything about one result of search_ui, by its id: all its metadata and its source. A gallery component comes with its install command, npm dependencies and the source of every file it ships; a component an account published with its source and its live preview. Source over ${INLINE_SOURCE_MAX_BYTES / 1000} KB is not sent: its files come without content, and guidance gives the command that pulls them into the project. A library we only showcase comes with the commands that list and install its author's items instead of files. A reference (signed in, the user's own) comes with its note, tags, who made the original, links, the page it came from with the element's selector, HTML and spec when an element was picked, its build status and its files: screenshots come back as images to look at, a video as a URL to download and watch frame by frame, with the screenshot as its still.`,
       }),
     )
     .input(
