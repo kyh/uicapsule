@@ -378,6 +378,7 @@ const RubberHoseUi = ({
   lines = true,
   toastMessage = "Saved successfully!",
   tooltipText = "Helpful hint!",
+  children,
   style,
   onPointerDown,
   ...props
@@ -447,17 +448,11 @@ const RubberHoseUi = ({
         idleUntil.current = hoseNow() + 8;
       }}
     >
-      <div ref={reel} className="mx-auto max-w-[1360px] px-4 pt-6 pb-10">
-        <header className="text-center">
-          <h1 className="text-[44px] leading-none tracking-[0.01em]">Rubber Hose UI</h1>
-          <p className="mx-auto mt-2 max-w-[560px] text-[19px] leading-[1.25] text-[#6f5a40]">
-            Eleven ordinary controls, and every one of them is alive. Press them. They don’t mind.
-            Much.
-          </p>
-        </header>
-        <main
+      <div ref={reel} className="pb-14">
+        {children}
+        <div
           className={cn(
-            "mt-6 grid justify-items-center gap-x-3 gap-y-[22px]",
+            "mx-auto grid max-w-[1480px] justify-items-center px-5 sm:px-8 gap-x-3 gap-y-[22px]",
             GRID[size ?? "default"],
           )}
         >
@@ -574,7 +569,7 @@ const RubberHoseUi = ({
               onLine={say("tooltip")}
             />
           </Card>
-        </main>
+        </div>
       </div>
       {film ? (
         <div aria-hidden className="pointer-events-none absolute inset-0">
@@ -590,3 +585,5 @@ const RubberHoseUi = ({
 };
 
 export { RubberHoseUi };
+
+export type { RubberHoseUiProps };

@@ -1,0 +1,13 @@
+{
+  "name": "Finkelman's UI",
+  "description": "Justin Finkelman's fifteen control sets in one library: manga lettering, goldfish switches, kaiju password doors, a fantasy film's props, sakuga squash and rubber-hose cartoons",
+  "addedAt": "2026-12-24",
+  "defaultSize": "full",
+  "tags": ["controls", "silly", "colorful", "webgl", "canvas", "3d"],
+  "inspiredBy": [
+    {
+      "label": "UI Sets by Justin Finkelman",
+      "url": "https://ui-sets.vercel.app/"
+    }
+  ]
+}

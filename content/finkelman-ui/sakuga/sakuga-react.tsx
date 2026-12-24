@@ -92,7 +92,7 @@ export const useMergedRef = <T,>(...refs: (Ref<T> | undefined)[]) => {
 };
 
 const VARS =
-  "--sk-card:#fff;--sk-ink:#1d1a4a;--sk-dim:#8580b0;--sk-soft:#b8b3ff;--sk-pri:#8f8df7;--sk-pri-ink:#1d1a4a;--sk-acc:#ff5fa8;--sk-track:#c9cbe0;--sk-rule:#dcdaf0;--sk-r:15px;--sk-bw:3.2px;--sk-sh:6px 7px 0 var(--sk-soft);--sk-btn-sh:var(--sk-sh);--sk-btn-line:var(--sk-ink);--sk-alt-sh:var(--sk-sh);--sk-alt-line:var(--sk-ink);--sk-tick:var(--sk-ink);--sk-fill:var(--sk-acc);--sk-on-pri:#fff;";
+  "--sk-card:#fff;--sk-ink:#1d1a4a;--sk-dim:#6b669c;--sk-soft:#b8b3ff;--sk-pri:#8f8df7;--sk-pri-ink:#1d1a4a;--sk-acc:#ff5fa8;--sk-track:#c9cbe0;--sk-rule:#dcdaf0;--sk-r:15px;--sk-bw:3.2px;--sk-sh:6px 7px 0 var(--sk-soft);--sk-btn-sh:var(--sk-sh);--sk-btn-line:var(--sk-ink);--sk-alt-sh:var(--sk-sh);--sk-alt-line:var(--sk-ink);--sk-tick:var(--sk-ink);--sk-fill:var(--sk-acc);--sk-on-pri:#fff;";
 
 export const SakugaStyle = () => (
   <style href="sakuga-vfx" precedence="default">{`:where(:root){${VARS}}`}</style>
@@ -160,7 +160,7 @@ export const SakugaTheme = ({
     "--sk-acc": accent,
     "--sk-bw": outline === undefined ? undefined : `${outline}px`,
     "--sk-card": paper,
-    "--sk-dim": toned ? between("#8580b0", 0.5, p, k) : undefined,
+    "--sk-dim": toned ? between("#6b669c", 0.5, p, k) : undefined,
     "--sk-ink": ink,
     "--sk-on-pri": paper,
     "--sk-pri": primary,
