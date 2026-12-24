@@ -26,6 +26,12 @@ export const getLocalSlugs = async () => {
   return all.filter((c) => c.type === "local").map((c) => c.slug);
 };
 
+export const getSourceSlugs = async () => {
+  const all = await getAllContent();
+
+  return all.filter((c) => c.type === "local" && !c.upstream).map((c) => c.slug);
+};
+
 const NEW_FOR_DAYS = 30;
 
 export const getGalleryCards = async () => {
@@ -67,12 +73,13 @@ export const getSearchEntries = async () => {
   return { tagCounts };
 };
 
+/** A component's own files, or null when its source is someone else's: hosted, or `upstream`. */
 export const getSourceFiles = async (slug: string) => {
   "use cache";
   cacheLife("max");
   const component = await readContentBySlug(slug);
 
-  if (!component || component.type !== "local") {
+  if (!component || component.type !== "local" || component.upstream) {
     return null;
   }
 

@@ -1,10 +1,10 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-import { getLocalSlugs, getSourceFiles } from "#/lib/content/content-data.ts";
+import { getSourceFiles, getSourceSlugs } from "#/lib/content/content-data.ts";
 
 export const generateStaticParams = async () => {
-  const slugs = await getLocalSlugs();
+  const slugs = await getSourceSlugs();
 
   return slugs.map((slug) => ({ slug }));
 };

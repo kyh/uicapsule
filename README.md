@@ -20,7 +20,8 @@ One server, three jobs for your agent:
   copy, interface review and React performance and composition, served over MCP's skills
   extension (`skills/list`).
 - **Start from a component.** `search_ui` finds UICapsule components by what they do, and
-  `get_ui_details` returns all of one's metadata, its source and its shadcn install command. In clients that render MCP Apps, search results
+  `get_ui_details` returns all of one's metadata, its shadcn install command and its source, or the command that
+  pulls the source when it is large. In clients that render MCP Apps, search results
   open as a browsable gallery.
 - **Build in your taste.** Signed in, the same `search_ui` and `get_ui_details` also reach your references: the
   components you saved and haven't built yet (from the extension, the site, or a pasted link).

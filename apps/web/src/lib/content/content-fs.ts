@@ -7,6 +7,8 @@ import { siteConfig } from "../site-config.ts";
 
 import { contentMetaSchema, contentPackageSchema, contentSlugSchema } from "./content-schema.ts";
 
+import { upstreamGuide } from "./upstream.ts";
+
 import type { LocalContentComponentSummary, SourceFile } from "./content-schema.ts";
 
 const contentRoot = path.resolve(process.cwd(), "..", "..", "content");
@@ -120,7 +122,34 @@ export const readContentBySlug = async (slug: string) => {
   return all.find((component) => component.slug === slug) ?? null;
 };
 
+const registryFields = (component: LocalContentComponentSummary) => ({
+  $schema: "https://ui.shadcn.com/schema/registry-item.json",
+  author: "Kaiyu Hsu <uicapsule@kyh.io>",
+  categories: component.tags,
+  description: component.description,
+  homepage: `${siteConfig.url}/ui/${component.slug}`,
+  name: component.slug,
+  registryDependencies: [],
+  title: component.name,
+  type: "registry:item" as const,
+});
+
+/**
+ * A component as `shadcn add` takes it. Every file is a `registry:file` with a target and the item
+ * is a `registry:item`, which the CLI installs into any project, with no components.json. One whose
+ * source is `upstream` carries no files: installing it prints where to install it from.
+ */
 export const buildShadcnRegistryItem = async (component: LocalContentComponentSummary) => {
+  if (component.upstream) {
+    return {
+      ...registryFields(component),
+      dependencies: [],
+      devDependencies: [],
+      docs: upstreamGuide(component.upstream),
+      files: [],
+    };
+  }
+
   const [pkg, sourceFiles] = await Promise.all([
     readJson(path.join(contentRoot, component.slug, "package.json"), contentPackageSchema),
     readSourceFiles(component),
@@ -138,11 +167,8 @@ export const buildShadcnRegistryItem = async (component: LocalContentComponentSu
   );
 
   return {
-    $schema: "https://ui.shadcn.com/schema/registry.json",
-    author: "Kaiyu Hsu <uicapsule@kyh.io>",
-    categories: component.tags,
+    ...registryFields(component),
     dependencies,
-    description: component.description,
     devDependencies,
     files: sourceFiles
       .filter(({ path: filePath }) => filePath !== "/package.json")
@@ -152,10 +178,5 @@ export const buildShadcnRegistryItem = async (component: LocalContentComponentSu
         target: `uicapsule/${component.slug}${filePath}`,
         type: "registry:file" as const,
       })),
-    homepage: `${siteConfig.url}/ui/${component.slug}`,
-    name: component.slug,
-    registryDependencies: [],
-    title: component.name,
-    type: "registry:block" as const,
   };
 };

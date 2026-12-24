@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "cn";
-import { useEffect, useReducer, useRef, useState } from "react";
+import { createContext, use, useEffect, useReducer, useRef, useState } from "react";
 import type { ComponentProps, ReactNode, RefObject } from "react";
 
 import { HoseButton } from "./hose-button";
@@ -165,13 +165,19 @@ const Line = ({ text }: { text: string }) => {
   );
 };
 
+type HoseCardAction = (control: string, name: string) => ReactNode;
+
+const CardAction = createContext<HoseCardAction | null>(null);
+
 const Card = ({
+  control,
   name,
   tag,
   line,
   showLine,
   children,
 }: {
+  control: string;
   name: string;
   tag: string;
   line: string | undefined;
@@ -185,6 +191,7 @@ const Card = ({
       </span>
     </h2>
     <p className="mt-[3px] text-center text-[15px] text-[#6f5a40]">&lt;{tag}&gt;</p>
+    {use(CardAction)?.(control, name)}
     <div className="grid min-h-[210px] w-full place-items-center">{children}</div>
     {showLine ? <Line key={line} text={line ?? ""} /> : null}
   </section>
@@ -354,6 +361,8 @@ const useFilm = (enabled: boolean, reel: RefObject<HTMLDivElement | null>) => {
 };
 
 interface RubberHoseUiOwnProps {
+  /** What sits under each card's title, given the control's registry name and title. */
+  action?: HoseCardAction;
   className?: string;
   size?: HoseSize;
   paper?: string;
@@ -369,6 +378,7 @@ type RubberHoseUiProps = Omit<ComponentProps<"div">, keyof RubberHoseUiOwnProps>
   RubberHoseUiOwnProps;
 
 const RubberHoseUi = ({
+  action,
   className,
   size = "default",
   paper = "#ecd7ac",
@@ -435,152 +445,220 @@ const RubberHoseUi = ({
   };
 
   return (
-    <div
-      data-slot="rubber-hose-ui"
-      className={cn(
-        "relative isolate min-h-full w-full overflow-hidden text-[#251d16] [color-scheme:light]",
-        className,
-      )}
-      style={{ background: paper, fontFamily: FACE, ...style }}
-      {...props}
-      onPointerDown={(e) => {
-        onPointerDown?.(e);
-        idleUntil.current = hoseNow() + 8;
-      }}
-    >
-      <div ref={reel} className="pb-14">
-        {children}
-        <div
-          className={cn(
-            "mx-auto grid max-w-[1480px] justify-items-center px-5 sm:px-8 gap-x-3 gap-y-[22px]",
-            GRID[size ?? "default"],
-          )}
-        >
-          <Card name="Button" tag="HoseButton" line={state.lines.button} showLine={lines}>
-            <HoseButton ref={button} size={size} onLine={say("button")}>
-              Confirm
-            </HoseButton>
-          </Card>
-          <Card name="Switch" tag="HoseSwitch" line={state.lines.switch} showLine={lines}>
-            <HoseSwitch
-              size={size}
-              aria-label="Lights"
-              checked={state.on}
-              onCheckedChange={(on) => {
-                set({ on });
-              }}
-              onLine={say("switch")}
-            />
-          </Card>
-          <Card name="Slider" tag="HoseSlider" line={state.lines.slider} showLine={lines}>
-            <HoseSlider
-              size={size}
-              aria-label="Volume"
-              value={state.volume}
-              onValueChange={(volume) => {
-                set({ volume });
-              }}
-              onLine={say("slider")}
-            />
-          </Card>
-          <Card name="Checkbox" tag="HoseCheckbox" line={state.lines.checkbox} showLine={lines}>
-            <HoseCheckbox
-              size={size}
-              aria-label="Remember me"
-              checked={state.checked}
-              onCheckedChange={(checked) => {
-                set({ checked });
-              }}
-              onLine={say("checkbox")}
-            />
-          </Card>
-          <Card name="Radio group" tag="HoseRadioGroup" line={state.lines.radio} showLine={lines}>
-            <HoseRadioGroup
-              size={size}
-              aria-label="Plan"
-              items={PLANS}
-              value={state.plan}
-              onValueChange={(plan) => {
-                set({ plan });
-              }}
-              onLine={say("radio")}
-            />
-          </Card>
-          <Card name="Input" tag="HoseInput" line={state.lines.input} showLine={lines}>
-            <HoseInput
-              size={size}
-              aria-label="Text"
-              placeholder="Type something…"
-              maxLength={40}
-              value={state.text}
-              onValueChange={(text) => {
-                set({ text });
-              }}
-              onLine={say("input")}
-            />
-          </Card>
-          <Card name="Tabs" tag="HoseTabs" line={state.lines.tabs} showLine={lines}>
-            <HoseTabs
-              size={size}
-              aria-label="Sections"
-              items={SECTIONS}
-              value={state.section}
-              onValueChange={(section) => {
-                set({ section });
-              }}
-              onLine={say("tabs")}
-            />
-          </Card>
-          <Card name="Progress" tag="HoseProgress" line={state.lines.progress} showLine={lines}>
-            <LoadingDemo size={size} onLine={say("progress")} />
-          </Card>
-          <Card name="Rating" tag="HoseRating" line={state.lines.rating} showLine={lines}>
-            <HoseRating
-              size={size}
-              value={state.rating}
-              onValueChange={(rating) => {
-                set({ rating });
-              }}
-              onLine={say("rating")}
-            />
-          </Card>
-          <Card name="Toast" tag="HoseToaster" line={state.lines.toast} showLine={lines}>
-            <div className="grid justify-items-center gap-1">
-              <HoseToaster size={size} stay onLine={say("toast")} />
-              <button
-                type="button"
-                className="min-h-[30px] cursor-pointer rounded-full border-2 border-[#251d16] bg-[#fbe7c0] px-[11px] pt-px pb-[3px] text-[15px] shadow-[0_3px_0_rgba(37,29,22,.25)] hover:bg-[#fff3d6] focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#251d16] focus-visible:outline-dashed active:translate-y-[2px] active:shadow-[0_1px_0_rgba(37,29,22,.25)]"
-                onClick={() => {
-                  hoseToast(toastMessage);
+    <CardAction value={action ?? null}>
+      <div
+        data-slot="rubber-hose-ui"
+        className={cn(
+          "relative isolate min-h-full w-full overflow-hidden text-[#251d16] [color-scheme:light]",
+          className,
+        )}
+        style={{ background: paper, fontFamily: FACE, ...style }}
+        {...props}
+        onPointerDown={(e) => {
+          onPointerDown?.(e);
+          idleUntil.current = hoseNow() + 8;
+        }}
+      >
+        <div ref={reel} className="pb-14">
+          {children}
+          <div
+            className={cn(
+              "mx-auto grid max-w-[1480px] justify-items-center px-5 sm:px-8 gap-x-3 gap-y-[22px]",
+              GRID[size ?? "default"],
+            )}
+          >
+            <Card
+              control="button"
+              name="Button"
+              tag="HoseButton"
+              line={state.lines.button}
+              showLine={lines}
+            >
+              <HoseButton ref={button} size={size} onLine={say("button")}>
+                Confirm
+              </HoseButton>
+            </Card>
+            <Card
+              control="toggle"
+              name="Switch"
+              tag="HoseSwitch"
+              line={state.lines.switch}
+              showLine={lines}
+            >
+              <HoseSwitch
+                size={size}
+                aria-label="Lights"
+                checked={state.on}
+                onCheckedChange={(on) => {
+                  set({ on });
                 }}
-              >
-                Save
-              </button>
-            </div>
-          </Card>
-          <Card name="Tooltip" tag="HoseTooltip" line={state.lines.tooltip} showLine={lines}>
-            <HoseTooltip
-              size={size}
-              content={tooltipText || "Helpful hint!"}
-              open={state.tip}
-              onOpenChange={(tip) => {
-                set({ tip });
-              }}
-              onLine={say("tooltip")}
-            />
-          </Card>
+                onLine={say("switch")}
+              />
+            </Card>
+            <Card
+              control="slider"
+              name="Slider"
+              tag="HoseSlider"
+              line={state.lines.slider}
+              showLine={lines}
+            >
+              <HoseSlider
+                size={size}
+                aria-label="Volume"
+                value={state.volume}
+                onValueChange={(volume) => {
+                  set({ volume });
+                }}
+                onLine={say("slider")}
+              />
+            </Card>
+            <Card
+              control="checkbox"
+              name="Checkbox"
+              tag="HoseCheckbox"
+              line={state.lines.checkbox}
+              showLine={lines}
+            >
+              <HoseCheckbox
+                size={size}
+                aria-label="Remember me"
+                checked={state.checked}
+                onCheckedChange={(checked) => {
+                  set({ checked });
+                }}
+                onLine={say("checkbox")}
+              />
+            </Card>
+            <Card
+              control="radio"
+              name="Radio group"
+              tag="HoseRadioGroup"
+              line={state.lines.radio}
+              showLine={lines}
+            >
+              <HoseRadioGroup
+                size={size}
+                aria-label="Plan"
+                items={PLANS}
+                value={state.plan}
+                onValueChange={(plan) => {
+                  set({ plan });
+                }}
+                onLine={say("radio")}
+              />
+            </Card>
+            <Card
+              control="input"
+              name="Input"
+              tag="HoseInput"
+              line={state.lines.input}
+              showLine={lines}
+            >
+              <HoseInput
+                size={size}
+                aria-label="Text"
+                placeholder="Type something…"
+                maxLength={40}
+                value={state.text}
+                onValueChange={(text) => {
+                  set({ text });
+                }}
+                onLine={say("input")}
+              />
+            </Card>
+            <Card
+              control="tabs"
+              name="Tabs"
+              tag="HoseTabs"
+              line={state.lines.tabs}
+              showLine={lines}
+            >
+              <HoseTabs
+                size={size}
+                aria-label="Sections"
+                items={SECTIONS}
+                value={state.section}
+                onValueChange={(section) => {
+                  set({ section });
+                }}
+                onLine={say("tabs")}
+              />
+            </Card>
+            <Card
+              control="progress"
+              name="Progress"
+              tag="HoseProgress"
+              line={state.lines.progress}
+              showLine={lines}
+            >
+              <LoadingDemo size={size} onLine={say("progress")} />
+            </Card>
+            <Card
+              control="rating"
+              name="Rating"
+              tag="HoseRating"
+              line={state.lines.rating}
+              showLine={lines}
+            >
+              <HoseRating
+                size={size}
+                value={state.rating}
+                onValueChange={(rating) => {
+                  set({ rating });
+                }}
+                onLine={say("rating")}
+              />
+            </Card>
+            <Card
+              control="toast"
+              name="Toast"
+              tag="HoseToaster"
+              line={state.lines.toast}
+              showLine={lines}
+            >
+              <div className="grid justify-items-center gap-1">
+                <HoseToaster size={size} stay onLine={say("toast")} />
+                <button
+                  type="button"
+                  className="min-h-[30px] cursor-pointer rounded-full border-2 border-[#251d16] bg-[#fbe7c0] px-[11px] pt-px pb-[3px] text-[15px] shadow-[0_3px_0_rgba(37,29,22,.25)] hover:bg-[#fff3d6] focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#251d16] focus-visible:outline-dashed active:translate-y-[2px] active:shadow-[0_1px_0_rgba(37,29,22,.25)]"
+                  onClick={() => {
+                    hoseToast(toastMessage);
+                  }}
+                >
+                  Save
+                </button>
+              </div>
+            </Card>
+            <Card
+              control="tooltip"
+              name="Tooltip"
+              tag="HoseTooltip"
+              line={state.lines.tooltip}
+              showLine={lines}
+            >
+              <HoseTooltip
+                size={size}
+                content={tooltipText || "Helpful hint!"}
+                open={state.tip}
+                onOpenChange={(tip) => {
+                  set({ tip });
+                }}
+                onLine={say("tooltip")}
+              />
+            </Card>
+          </div>
         </div>
+        {film ? (
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            <div className="absolute inset-0 bg-[radial-gradient(40%_30%_at_18%_22%,rgba(160,110,50,.22),transparent_70%),radial-gradient(35%_28%_at_82%_12%,rgba(150,100,40,.18),transparent_70%),radial-gradient(45%_35%_at_70%_78%,rgba(170,115,55,.2),transparent_70%),radial-gradient(30%_25%_at_25%_85%,rgba(140,95,40,.16),transparent_70%)] mix-blend-multiply" />
+            <div ref={grain} className="absolute -inset-[220px] opacity-[.66] mix-blend-multiply" />
+            <canvas ref={dust} className="absolute inset-0 size-full mix-blend-multiply" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_78%_74%_at_50%_46%,transparent_52%,rgba(52,30,12,.16)_78%,rgba(30,16,6,.5)_100%)]" />
+            <div ref={flick} className="absolute inset-0 bg-[#1c0f05] opacity-0" />
+          </div>
+        ) : null}
       </div>
-      {film ? (
-        <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="absolute inset-0 bg-[radial-gradient(40%_30%_at_18%_22%,rgba(160,110,50,.22),transparent_70%),radial-gradient(35%_28%_at_82%_12%,rgba(150,100,40,.18),transparent_70%),radial-gradient(45%_35%_at_70%_78%,rgba(170,115,55,.2),transparent_70%),radial-gradient(30%_25%_at_25%_85%,rgba(140,95,40,.16),transparent_70%)] mix-blend-multiply" />
-          <div ref={grain} className="absolute -inset-[220px] opacity-[.66] mix-blend-multiply" />
-          <canvas ref={dust} className="absolute inset-0 size-full mix-blend-multiply" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_78%_74%_at_50%_46%,transparent_52%,rgba(52,30,12,.16)_78%,rgba(30,16,6,.5)_100%)]" />
-          <div ref={flick} className="absolute inset-0 bg-[#1c0f05] opacity-0" />
-        </div>
-      ) : null}
-    </div>
+    </CardAction>
   );
 };
 

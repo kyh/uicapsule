@@ -279,8 +279,11 @@ Content is filesystem-driven; the web app never depends on content packages by n
   `kyh` labels it `ready` (below). `pnpm set-role <email> admin`
   (`:remote` for production) makes an admin (better-auth `admin` plugin, checked by
   `requireAdmin`).
-- `/r/<slug>.json` serves the shadcn registry item. The docked code panel uses
-  `/api/content/<slug>`; its viewer loads on demand.
+- `/r/<slug>.json` serves the shadcn registry item. It is a `registry:item` whose files are all
+  `registry:file` with a `target`, the shape the CLI installs without a `components.json`; keep it so.
+  The docked code panel uses `/api/content/<slug>`; its viewer loads on demand. A component with
+  `upstream` in its `meta.json` (`lib/content/upstream.ts`) has no source here: its item carries no
+  files, only `docs` with the author's commands, and `/api/content/<slug>` is a 404.
 - `/ui/<slug>` is a docked workspace (`_components/component-workspace.tsx`): component list,
   preview + toolbar, code panel, info panel, in the `WorkspaceShell` it shares with
   `/ui/ref_<id>`. Switching components is a native `history.pushState`, which Next folds into its
@@ -444,7 +447,7 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   stores it bare). A gallery slug is `contentSlugSchema` (no `_`), enforced by `check:content` and
   `readContentIndex`, so it can never collide with a reference. `callsAccountTool` also sends `get_ui_details` of a reference id and `search_ui`
   with `kind: "reference"` through the token check, so a signed-out client gets the sign-in
-  challenge instead of an empty answer. `get_ui_details` returns everything: every metadata field, the full source (a published component's fetched from Blob, URLs past 400KB) and the preview URL. Every tool is named `<verb>_ui` (Kai): `search_ui` takes `mineOnly: true` for the account's own UI, and `update_ui` / `delete_ui` act on a reference or an own published component by the same id. Writes stay separate tools; every file upload, a build's or a reference's, goes through the one `get_ui_upload_urls` (`upload-tools.ts`, `for: component | reference`). They are oRPC procedures, registered by
+  challenge instead of an empty answer. `get_ui_details` returns everything: every metadata field, the source (a published component's fetched from Blob) and the preview URL. Source past `INLINE_SOURCE_MAX_BYTES` is listed with null content, and `guidance` gives the command that pulls it (Kai): Claude Code refuses a tool result over 25,000 tokens. Every tool is named `<verb>_ui` (Kai): `search_ui` takes `mineOnly: true` for the account's own UI, and `update_ui` / `delete_ui` act on a reference or an own published component by the same id. Writes stay separate tools; every file upload, a build's or a reference's, goes through the one `get_ui_upload_urls` (`upload-tools.ts`, `for: component | reference`). They are oRPC procedures, registered by
   `@orpc/mcp`'s `McpRegistrar` on a fresh `McpServer` per request (`createMcpHandler` from
   `@modelcontextprotocol/server`). They stay out of `@repo/contract`: no client calls them
   over RPC. A tool's name is its router key, its title and hints are `mcp.tool` meta, a

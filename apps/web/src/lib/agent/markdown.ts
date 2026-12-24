@@ -1,4 +1,5 @@
 import { contentElements, contentStyles } from "#/lib/content/content-categories.ts";
+import { upstreamInstallCommand } from "#/lib/content/upstream.ts";
 import { siteConfig } from "#/lib/site-config.ts";
 
 import {
@@ -11,7 +12,7 @@ import {
 
 import { parseInline } from "./inline-markup.ts";
 
-import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
+import type { ContentComponentSummary, Upstream } from "#/lib/content/content-schema.ts";
 import type { ProseBlock, ProseListItem, ProsePage } from "./site-pages.ts";
 
 /** Site paths become absolute URLs; off-site, `mailto:` and in-page `#anchor` hrefs pass through. */
@@ -183,6 +184,48 @@ export const renderHomeMarkdown = (components: ContentComponentSummary[]) =>
     ].join("\n"),
   );
 
+const authorLinks = (upstream: Upstream) =>
+  [
+    {
+      href: upstream.url,
+      label: "Source",
+      text: `on the author's site; install one item with \`${upstreamInstallCommand(upstream)}\``,
+    },
+    ...upstream.registries.map((registry) => ({
+      href: `https://github.com/${registry}`,
+      label: registry,
+      text: `list its items with \`npx shadcn@latest list ${registry}\``,
+    })),
+  ] satisfies ProseListItem[];
+
+const registryLinks = (slug: string) =>
+  [
+    {
+      href: `/r/${slug}.json`,
+      label: "Registry item",
+      text: `install with \`npx shadcn@latest add ${siteConfig.url}/r/${slug}.json\``,
+    },
+    { href: `/api/content/${slug}`, label: "Raw source JSON", text: "every file, as JSON" },
+  ] satisfies ProseListItem[];
+
+const componentLinks = (component: ContentComponentSummary) => {
+  if (component.type === "remote") {
+    return [
+      { href: component.iframeUrl, label: "Live preview", text: "hosted by the original author" },
+      { href: component.sourceUrl, label: "Source", text: "on the original author's site" },
+    ] satisfies ProseListItem[];
+  }
+
+  return [
+    ...(component.upstream ? authorLinks(component.upstream) : registryLinks(component.slug)),
+    {
+      href: `/preview-frame/${component.slug}`,
+      label: "Bare preview",
+      text: "the component with no site chrome",
+    },
+  ] satisfies ProseListItem[];
+};
+
 export const renderComponentMarkdown = (
   component: ContentComponentSummary,
   sourcePaths: string[],
@@ -203,33 +246,7 @@ export const renderComponentMarkdown = (
     })),
   ];
 
-  const links: ProseListItem[] =
-    component.type === "remote"
-      ? [
-          {
-            href: component.iframeUrl,
-            label: "Live preview",
-            text: "hosted by the original author",
-          },
-          { href: component.sourceUrl, label: "Source", text: "on the original author's site" },
-        ]
-      : [
-          {
-            href: `/r/${component.slug}.json`,
-            label: "Registry item",
-            text: `install with \`npx shadcn@latest add ${siteConfig.url}/r/${component.slug}.json\``,
-          },
-          {
-            href: `/api/content/${component.slug}`,
-            label: "Raw source JSON",
-            text: "every file, as JSON",
-          },
-          {
-            href: `/preview-frame/${component.slug}`,
-            label: "Bare preview",
-            text: "the component with no site chrome",
-          },
-        ];
+  const links = componentLinks(component);
 
   return withTrailingNewline(
     [

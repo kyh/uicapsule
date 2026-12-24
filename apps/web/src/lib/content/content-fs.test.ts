@@ -132,7 +132,7 @@ test("source and registry downloads preserve consumer files and dependencies", a
   assert.deepEqual(await readSourceFiles(component), sourceFiles);
 
   const registry = await buildShadcnRegistryItem(component);
-  assert.equal(registry.type, "registry:block");
+  assert.equal(registry.type, "registry:item");
   assert.equal(registry.name, "local");
   assert.equal(registry.title, "Local");
   assert.equal(registry.description, "Local.");
@@ -153,6 +153,21 @@ test("source and registry downloads preserve consumer files and dependencies", a
       type: "registry:file",
     },
   );
+});
+
+test("a component whose source is its author's registers where to get it, and ships no files", async () => {
+  const component = await readContentBySlug("local");
+  assert.ok(component?.type === "local");
+
+  const registry = await buildShadcnRegistryItem({
+    ...component,
+    upstream: { item: "ada/ui/knob", registries: ["ada/ui"], url: "https://ada.example/ui" },
+  });
+
+  assert.deepEqual(registry.files, []);
+  assert.deepEqual(registry.dependencies, []);
+  assert.ok("docs" in registry);
+  assert.match(registry.docs, /npx shadcn@latest add ada\/ui\/knob/u);
 });
 
 test("slug lookup cannot escape the content index", async () => {

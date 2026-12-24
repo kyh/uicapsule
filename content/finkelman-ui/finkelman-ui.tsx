@@ -39,7 +39,8 @@ const OutLink = ({ href, children }: { href: string; children: ReactNode }) => (
   </a>
 );
 
-const CopyInstall = ({ command, title }: { command: string; title: string }) => {
+const CopyInstall = ({ set, name, title }: { set: FinkelmanSet; name: string; title: string }) => {
+  const command = `npx shadcn@latest add ${set.repo}/${name}`;
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -88,7 +89,7 @@ const Cell = ({
   <section className="flex min-w-0 flex-col border-t border-current/15 pt-3 pb-12">
     <div className="flex items-baseline justify-between gap-4">
       <h3 className="text-[15px] leading-5 font-semibold">{spec.title}</h3>
-      <CopyInstall command={`npx shadcn add ${set.repo}/${spec.name}`} title={spec.title} />
+      <CopyInstall set={set} name={spec.name} title={spec.title} />
     </div>
     <p className="mt-1 max-w-[46ch] text-[13px] leading-[1.45] text-pretty opacity-70">
       {spec.note}
@@ -108,7 +109,7 @@ const SetHeader = ({ set }: { set: FinkelmanSet }) => (
     <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[14px] leading-6">
       <span className="opacity-70">{set.made}</span>
       {set.controls.length === 0 ? (
-        <span className="opacity-70">React port, installed with this component</span>
+        <span className="opacity-70">Shown as a React port, installs his original</span>
       ) : null}
       <OutLink href={set.url}>His gallery</OutLink>
       <OutLink href={`https://github.com/${set.repo}`}>GitHub</OutLink>
@@ -127,9 +128,13 @@ const SetBody = ({
   sakuga: SakugaVfxProps;
   rubberHose: RubberHoseUiProps;
 }) => {
+  const install = (name: string, title: string) => (
+    <CopyInstall set={set} name={name} title={title} />
+  );
+
   if (set.id === "rubber-hose-ui") {
     return (
-      <RubberHoseUi className="flex-1" paper={set.paper} {...rubberHose}>
+      <RubberHoseUi className="flex-1" paper={set.paper} action={install} {...rubberHose}>
         <SetHeader set={set} />
       </RubberHoseUi>
     );
@@ -140,7 +145,7 @@ const SetBody = ({
       <>
         <SetHeader set={set} />
         <div className="mx-auto w-full max-w-[1480px] px-5 pb-20 sm:px-8">
-          <SakugaVfx {...sakuga} className="max-w-none" />
+          <SakugaVfx action={install} {...sakuga} className="max-w-none" />
         </div>
       </>
     );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { createContext, use, useLayoutEffect, useRef, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { cn } from "cn";
@@ -41,8 +41,13 @@ import { SakugaTooltip, SakugaTooltipContent, SakugaTooltipTrigger } from "./sak
 import { FONT_BODY, SakugaStyle, SakugaTheme } from "./sakuga-react";
 import type { SakugaThemeValues } from "./sakuga-react";
 
+type SakugaCardAction = (control: string, name: string) => ReactNode;
+
+const CardAction = createContext<SakugaCardAction | null>(null);
+
 const Card = ({
   id,
+  control = id,
   name,
   how,
   hints,
@@ -50,6 +55,7 @@ const Card = ({
   children,
 }: {
   id: string;
+  control?: string | null;
   name: string;
   how: string;
   hints: boolean;
@@ -63,7 +69,10 @@ const Card = ({
       wide ? "sm:col-span-2" : "",
     )}
   >
-    <h2 className="px-4 pt-3.5 text-[15px] font-bold">{name}</h2>
+    <div className="flex items-baseline justify-between gap-4 px-4 pt-3.5">
+      <h2 className="text-[15px] font-bold">{name}</h2>
+      {control === null ? null : use(CardAction)?.(control, name)}
+    </div>
     {hints ? <p className="px-4 pt-0.5 text-[13px] text-(--sk-dim)">{how}</p> : null}
     <div className="flex min-h-[230px] flex-1 flex-wrap items-center justify-center gap-[22px] px-4 py-6">
       {children}
@@ -199,6 +208,8 @@ const useClockSpeed = (speed: number) => {
 
 /** Props for the Sakuga VFX showcase. */
 export interface SakugaVfxProps {
+  /** What sits across from each card's title, given the control's registry name and title. */
+  action?: SakugaCardAction;
   /** Overrides for the stock tokens, applied page-wide. */
   theme?: Partial<SakugaThemeValues>;
   /** Effect clock rate: 1 is real time, below 1 is slow motion. */
@@ -211,6 +222,7 @@ export interface SakugaVfxProps {
 }
 
 export const SakugaVfx = ({
+  action,
   theme = STOCK_THEME,
   speed = 1,
   hints = true,
@@ -223,157 +235,166 @@ export const SakugaVfx = ({
   useClockSpeed(speed);
 
   return (
-    <div
-      data-slot="sakuga-vfx"
-      className={cn(
-        "w-full max-w-[1080px] text-[15px] leading-[1.45] font-medium text-(--sk-ink)",
-        FONT_BODY,
-        className,
-      )}
-      {...props}
-    >
-      <SakugaStyle />
-      <SakugaTheme {...theme} />
-      <div className="grid grid-flow-dense grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-[18px]">
-        <PrimaryCard hints={hints} label={confirmLabel} />
-        <Card id="button-secondary" name="Secondary button" how="Click it." hints={hints}>
-          <SakugaButton variant="secondary">Cancel</SakugaButton>
-        </Card>
-        <Card id="toggle" name="Switch" how="Flip it, then flip it back." hints={hints}>
-          <SakugaSwitch aria-label="Notifications" />
-        </Card>
-        <Card
-          id="slider"
-          name="Slider"
-          how="Drag it fast, and let go while it is moving."
-          hints={hints}
-        >
-          <SakugaSlider defaultValue={30} aria-label="Volume" />
-        </Card>
-        <Card id="checkbox" name="Checkbox" how="Tick it." hints={hints}>
-          <label
-            htmlFor="sk-remember"
-            className="flex cursor-pointer items-center gap-[12px] text-[15px] leading-[1.4] font-medium text-(--sk-ink) select-none"
+    <CardAction value={action ?? null}>
+      <div
+        data-slot="sakuga-vfx"
+        className={cn(
+          "w-full max-w-[1080px] text-[15px] leading-[1.45] font-medium text-(--sk-ink)",
+          FONT_BODY,
+          className,
+        )}
+        {...props}
+      >
+        <SakugaStyle />
+        <SakugaTheme {...theme} />
+        <div className="grid grid-flow-dense grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-[18px]">
+          <PrimaryCard hints={hints} label={confirmLabel} />
+          <Card
+            id="button-secondary"
+            control="button"
+            name="Secondary button"
+            how="Click it."
+            hints={hints}
           >
-            <SakugaCheckbox id="sk-remember" />
-            Remember me
-          </label>
-        </Card>
-        <Card id="radio" name="Radio group" how="Pick the other one." hints={hints}>
-          <SakugaRadioGroup
-            aria-label="Plan"
-            defaultValue="a"
-            className="text-[15px] leading-[1.4] font-medium text-(--sk-ink)"
+            <SakugaButton variant="secondary">Cancel</SakugaButton>
+          </Card>
+          <Card id="toggle" name="Switch" how="Flip it, then flip it back." hints={hints}>
+            <SakugaSwitch aria-label="Notifications" />
+          </Card>
+          <Card
+            id="slider"
+            name="Slider"
+            how="Drag it fast, and let go while it is moving."
+            hints={hints}
           >
+            <SakugaSlider defaultValue={30} aria-label="Volume" />
+          </Card>
+          <Card id="checkbox" name="Checkbox" how="Tick it." hints={hints}>
             <label
-              htmlFor="sk-plan-a"
-              className="flex cursor-pointer items-center gap-[12px] select-none"
+              htmlFor="sk-remember"
+              className="flex cursor-pointer items-center gap-[12px] text-[15px] leading-[1.4] font-medium text-(--sk-ink) select-none"
             >
-              <SakugaRadioGroupItem id="sk-plan-a" value="a" />
-              Option A
+              <SakugaCheckbox id="sk-remember" />
+              Remember me
             </label>
-            <label
-              htmlFor="sk-plan-b"
-              className="flex cursor-pointer items-center gap-[12px] select-none"
+          </Card>
+          <Card id="radio" name="Radio group" how="Pick the other one." hints={hints}>
+            <SakugaRadioGroup
+              aria-label="Plan"
+              defaultValue="a"
+              className="text-[15px] leading-[1.4] font-medium text-(--sk-ink)"
             >
-              <SakugaRadioGroupItem id="sk-plan-b" value="b" />
-              Option B
-            </label>
-          </SakugaRadioGroup>
-        </Card>
-        <Card id="input" name="Input" how="Click it and type." hints={hints}>
-          <SakugaInput aria-label="Text" placeholder="Type something" autoComplete="off" />
-        </Card>
-        <Card id="tabs" name="Tabs" how="Pick another tab, or use the arrow keys." hints={hints}>
-          <SakugaTabs defaultValue="home">
-            <SakugaTabsList aria-label="Sections">
-              <SakugaTabsTrigger value="home">Home</SakugaTabsTrigger>
-              <SakugaTabsTrigger value="profile">Profile</SakugaTabsTrigger>
-              <SakugaTabsTrigger value="settings">Settings</SakugaTabsTrigger>
-            </SakugaTabsList>
-          </SakugaTabs>
-        </Card>
-        <Card
-          id="progress"
-          name="Progress"
-          how="It plays a load by itself, in surges. Click it to start again."
-          wide
-          hints={hints}
-        >
-          <LoadingDemo />
-        </Card>
-        <Card id="rating" name="Rating" how="Give it five." hints={hints}>
-          <SakugaRating aria-label="Rating" />
-        </Card>
-        <ToastCard hints={hints} message={toastMessage} />
-        <Card id="tooltip" name="Tooltip" how="Hover, focus or tap the button." hints={hints}>
-          <SakugaTooltip className="mt-[60px]">
-            <SakugaTooltipTrigger aria-label="Help">?</SakugaTooltipTrigger>
-            <SakugaTooltipContent>{tooltipText}</SakugaTooltipContent>
-          </SakugaTooltip>
-        </Card>
-        <Card
-          id="stepper"
-          name="Number field"
-          how="Tap plus fast, then hit the limit."
-          hints={hints}
-        >
-          <SakugaNumberField defaultValue={5} min={0} max={9}>
-            <SakugaNumberFieldGroup>
-              <SakugaNumberFieldDecrement />
-              <SakugaNumberFieldInput aria-label="Copies" />
-              <SakugaNumberFieldIncrement />
-            </SakugaNumberFieldGroup>
-          </SakugaNumberField>
-        </Card>
-        <Card
-          id="select"
-          name="Select"
-          how="Open it, run down the rows, and choose one."
-          hints={hints}
-        >
-          <SakugaSelect defaultValue="key" items={STAGES}>
-            <SakugaSelectTrigger aria-label="Stage">
-              <SakugaSelectValue />
-            </SakugaSelectTrigger>
-            <SakugaSelectContent>
-              {STAGES.map((stage) => (
-                <SakugaSelectItem key={stage.value} value={stage.value}>
-                  {stage.label}
-                </SakugaSelectItem>
-              ))}
-            </SakugaSelectContent>
-          </SakugaSelect>
-        </Card>
-        <Card id="accordion" name="Accordion" how="Open one, then another." hints={hints}>
-          <SakugaAccordion className="self-start">
-            <SakugaAccordionItem>
-              <SakugaAccordionTrigger>Shipping</SakugaAccordionTrigger>
-              <SakugaAccordionContent>Tracked, and out in two days.</SakugaAccordionContent>
-            </SakugaAccordionItem>
-            <SakugaAccordionItem>
-              <SakugaAccordionTrigger>Returns</SakugaAccordionTrigger>
-              <SakugaAccordionContent>Thirty days to send it back.</SakugaAccordionContent>
-            </SakugaAccordionItem>
-            <SakugaAccordionItem>
-              <SakugaAccordionTrigger>Warranty</SakugaAccordionTrigger>
-              <SakugaAccordionContent>Two years, parts and labour.</SakugaAccordionContent>
-            </SakugaAccordionItem>
-          </SakugaAccordion>
-        </Card>
-        <Card
-          id="chips"
-          name="Chips"
-          how="Type a tag and press Enter, then remove one."
-          hints={hints}
-        >
-          <SakugaChips defaultValue={["Ink", "Paper"]}>
-            <SakugaChipsList>
-              <SakugaChipsInput placeholder="Add a tag" />
-            </SakugaChipsList>
-          </SakugaChips>
-        </Card>
+              <label
+                htmlFor="sk-plan-a"
+                className="flex cursor-pointer items-center gap-[12px] select-none"
+              >
+                <SakugaRadioGroupItem id="sk-plan-a" value="a" />
+                Option A
+              </label>
+              <label
+                htmlFor="sk-plan-b"
+                className="flex cursor-pointer items-center gap-[12px] select-none"
+              >
+                <SakugaRadioGroupItem id="sk-plan-b" value="b" />
+                Option B
+              </label>
+            </SakugaRadioGroup>
+          </Card>
+          <Card id="input" name="Input" how="Click it and type." hints={hints}>
+            <SakugaInput aria-label="Text" placeholder="Type something" autoComplete="off" />
+          </Card>
+          <Card id="tabs" name="Tabs" how="Pick another tab, or use the arrow keys." hints={hints}>
+            <SakugaTabs defaultValue="home">
+              <SakugaTabsList aria-label="Sections">
+                <SakugaTabsTrigger value="home">Home</SakugaTabsTrigger>
+                <SakugaTabsTrigger value="profile">Profile</SakugaTabsTrigger>
+                <SakugaTabsTrigger value="settings">Settings</SakugaTabsTrigger>
+              </SakugaTabsList>
+            </SakugaTabs>
+          </Card>
+          <Card
+            id="progress"
+            name="Progress"
+            how="It plays a load by itself, in surges. Click it to start again."
+            wide
+            hints={hints}
+          >
+            <LoadingDemo />
+          </Card>
+          <Card id="rating" name="Rating" how="Give it five." hints={hints}>
+            <SakugaRating aria-label="Rating" />
+          </Card>
+          <ToastCard hints={hints} message={toastMessage} />
+          <Card id="tooltip" name="Tooltip" how="Hover, focus or tap the button." hints={hints}>
+            <SakugaTooltip className="mt-[60px]">
+              <SakugaTooltipTrigger aria-label="Help">?</SakugaTooltipTrigger>
+              <SakugaTooltipContent>{tooltipText}</SakugaTooltipContent>
+            </SakugaTooltip>
+          </Card>
+          <Card
+            id="stepper"
+            name="Number field"
+            how="Tap plus fast, then hit the limit."
+            hints={hints}
+          >
+            <SakugaNumberField defaultValue={5} min={0} max={9}>
+              <SakugaNumberFieldGroup>
+                <SakugaNumberFieldDecrement />
+                <SakugaNumberFieldInput aria-label="Copies" />
+                <SakugaNumberFieldIncrement />
+              </SakugaNumberFieldGroup>
+            </SakugaNumberField>
+          </Card>
+          <Card
+            id="select"
+            name="Select"
+            how="Open it, run down the rows, and choose one."
+            hints={hints}
+          >
+            <SakugaSelect defaultValue="key" items={STAGES}>
+              <SakugaSelectTrigger aria-label="Stage">
+                <SakugaSelectValue />
+              </SakugaSelectTrigger>
+              <SakugaSelectContent>
+                {STAGES.map((stage) => (
+                  <SakugaSelectItem key={stage.value} value={stage.value}>
+                    {stage.label}
+                  </SakugaSelectItem>
+                ))}
+              </SakugaSelectContent>
+            </SakugaSelect>
+          </Card>
+          <Card id="accordion" name="Accordion" how="Open one, then another." hints={hints}>
+            <SakugaAccordion className="self-start">
+              <SakugaAccordionItem>
+                <SakugaAccordionTrigger>Shipping</SakugaAccordionTrigger>
+                <SakugaAccordionContent>Tracked, and out in two days.</SakugaAccordionContent>
+              </SakugaAccordionItem>
+              <SakugaAccordionItem>
+                <SakugaAccordionTrigger>Returns</SakugaAccordionTrigger>
+                <SakugaAccordionContent>Thirty days to send it back.</SakugaAccordionContent>
+              </SakugaAccordionItem>
+              <SakugaAccordionItem>
+                <SakugaAccordionTrigger>Warranty</SakugaAccordionTrigger>
+                <SakugaAccordionContent>Two years, parts and labour.</SakugaAccordionContent>
+              </SakugaAccordionItem>
+            </SakugaAccordion>
+          </Card>
+          <Card
+            id="chips"
+            control={null}
+            name="Chips"
+            how="Type a tag and press Enter, then remove one."
+            hints={hints}
+          >
+            <SakugaChips defaultValue={["Ink", "Paper"]}>
+              <SakugaChipsList>
+                <SakugaChipsInput placeholder="Add a tag" />
+              </SakugaChipsList>
+            </SakugaChips>
+          </Card>
+        </div>
       </div>
-    </div>
+    </CardAction>
   );
 };

@@ -1,3 +1,5 @@
+import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
+import { upstreamGuide, upstreamOf } from "#/lib/content/upstream.ts";
 import { siteConfig } from "#/lib/site-config.ts";
 
 export const mcpServerUrl = `${siteConfig.url}/mcp`;
@@ -29,20 +31,36 @@ It does three things: skills that help you build better UI (motion, accessibilit
 
 /**
  * The Prompt tab on a component's page: pasted into any coding agent, it installs the component
- * from the shadcn registry, points at its demo for usage, and puts it to work in the project.
+ * from the shadcn registry, points at its demo for usage, and puts it to work in the project. A
+ * component whose source is its author's sends the agent to their registries instead.
  */
-export const componentAgentPrompt = ({ name, slug }: { name: string; slug: string }) => {
+export const componentAgentPrompt = (component: ContentComponentSummary) => {
+  const { name, slug } = component;
+  const upstream = upstreamOf(component);
+
+  if (upstream) {
+    return `Add a control from ${name}, which I found on ${siteConfig.name}, to this project and put it to use.
+
+${upstreamGuide(upstream)}
+
+1. Pick it: list the registries and choose the item that fits what I'm building (ask me if it isn't obvious).
+2. Install it: the command prints how to load the file it wrote and the markup to use. Follow that.
+3. Use it: render it where it fits in this app, wired to real data. Keep its timing and motion as they are.
+
+Live demo: ${siteConfig.url}/ui/${slug}`;
+  }
+
   const registryItem = `${siteConfig.url}/r/${slug}.json`;
 
   return `Add the ${name} component from ${siteConfig.name} to this project and put it to use.
 
 1. Install it: npx shadcn@latest add ${registryItem}
-   This writes its files to uicapsule/${slug}/ and installs its npm dependencies. If the project has no components.json, fetch ${registryItem} instead, write each file's content at its target, and install its dependencies.
+   This writes its files to uicapsule/${slug}/ and installs its npm dependencies. It needs no components.json.
 2. Learn it: uicapsule/${slug}/preview.tsx is its demo and shows the props and how to render it.
 3. Use it: render it where it fits in this app (ask me if it isn't obvious), wired to real data. Adapt its props, content and colours to this codebase's conventions, but keep its timing, springs and gestures as they are.
 
 It needs React 19 and Tailwind CSS v4. If it renders unstyled, add an @source line for uicapsule/${slug} to the stylesheet that imports Tailwind.
 
 Live demo: ${siteConfig.url}/ui/${slug}
-With the uicapsule MCP server (${mcpServerUrl}), get_ui_details with id "${slug}" returns the same source and search_ui finds related components.`;
+With the uicapsule MCP server (${mcpServerUrl}), get_ui_details with id "${slug}" returns its details and search_ui finds related components.`;
 };

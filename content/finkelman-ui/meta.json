@@ -10,5 +10,26 @@
       "label": "UI Sets by Justin Finkelman",
       "url": "https://ui-sets.vercel.app/"
     }
-  ]
+  ],
+  "upstream": {
+    "url": "https://ui-sets.vercel.app/sets/",
+    "item": "finktheartist/loud-ui/slider",
+    "registries": [
+      "finktheartist/loud-ui",
+      "finktheartist/moveset-ui",
+      "finktheartist/fishbowl-ui",
+      "finktheartist/fellowship-ui",
+      "finktheartist/kaiju-ui",
+      "finktheartist/hangtag-ui",
+      "finktheartist/aura-clash-ui",
+      "finktheartist/fruit-studio-ui",
+      "finktheartist/paradise-os-ui",
+      "finktheartist/zen-sand-ui",
+      "finktheartist/pinball-ui",
+      "finktheartist/cockpit-ui",
+      "finktheartist/rubber-hose-ui",
+      "finktheartist/sakuga-vfx",
+      "finktheartist/pixel-worlds"
+    ]
+  }
 }

@@ -43,6 +43,28 @@ const metadataFields = {
   tags: tagsSchema,
 };
 
+const registryAddress = z.string().regex(/^[\w.-]+\/[\w.-]+$/u, {
+  error: "a GitHub shadcn registry, as owner/repo",
+});
+
+const upstreamSchema = z
+  .object({
+    item: z.string().regex(/^(?:[\w.-]+\/){2}[\w./-]+$/u, {
+      error: "one item of a registry, as owner/repo/item",
+    }),
+    registries: z.array(registryAddress).min(1),
+    url: z.url(),
+  })
+  .refine(
+    ({ item, registries }) => registries.some((registry) => item.startsWith(`${registry}/`)),
+    {
+      error: "item must come from one of the registries",
+    },
+  );
+
+/** The author's own shadcn registries, which a component we only showcase is installed from. */
+export type Upstream = z.infer<typeof upstreamSchema>;
+
 /**
  * A gallery component's slug, its folder under `content/`: lowercase words joined by dashes. It never
  * holds `_`, so it can't be mistaken for a reference's `ref_` id, which shares `/ui/<slug>`.
@@ -52,7 +74,11 @@ export const contentSlugSchema = z.string().regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)
 });
 
 export const contentMetaSchema = z.discriminatedUnion("type", [
-  z.object({ ...metadataFields, type: z.literal("local").default("local") }),
+  z.object({
+    ...metadataFields,
+    type: z.literal("local").default("local"),
+    upstream: upstreamSchema.optional(),
+  }),
   z.object({
     ...metadataFields,
     iframeUrl: iframeUrlSchema,

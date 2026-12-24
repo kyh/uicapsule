@@ -4,7 +4,9 @@ import { describe, test } from "node:test";
 import { galleryResultSchema } from "@repo/mcp-app/gallery-schema";
 
 import {
+  componentDetail,
   galleryEntry,
+  INLINE_SOURCE_MAX_BYTES,
   mergeSearch,
   parseEntryId,
   publishedEntry,
@@ -306,5 +308,53 @@ describe("mergeSearch", () => {
       "card-stack",
       "ios-volume-slider",
     ]);
+  });
+});
+
+const registry = (content: string) => ({
+  dependencies: ["motion"],
+  devDependencies: [],
+  files: [{ content, path: "/knob.tsx", target: "uicapsule/volume-knob/knob.tsx" }],
+});
+
+describe("componentDetail", () => {
+  const knob = component("volume-knob", "Volume Knob", "A dial.", ["controls"]);
+
+  const install = /npx shadcn@latest add https:\/\/[^ ]+\/r\/volume-knob\.json/u;
+
+  test("inlines source up to the limit", () => {
+    const content = "a".repeat(INLINE_SOURCE_MAX_BYTES);
+    const detail = componentDetail(knob, registry(content));
+
+    assert.ok("files" in detail);
+    assert.equal(detail.files[0]?.content, content);
+    assert.match(detail.guidance, install);
+  });
+
+  test("lists larger source without its content, with the command that pulls it", () => {
+    const detail = componentDetail(knob, registry("a".repeat(INLINE_SOURCE_MAX_BYTES + 1)));
+
+    assert.ok("files" in detail);
+    assert.deepEqual(detail.files, [
+      {
+        bytes: INLINE_SOURCE_MAX_BYTES + 1,
+        content: null,
+        path: "/knob.tsx",
+        target: "uicapsule/volume-knob/knob.tsx",
+      },
+    ]);
+    assert.deepEqual(detail.dependencies, ["motion"]);
+    assert.match(detail.guidance, install);
+  });
+
+  test("sends an upstream component to its author's registries", () => {
+    const upstream = { item: "ada/ui/knob", registries: ["ada/ui"], url: "https://ada.example/ui" };
+    const detail = componentDetail({ ...knob, upstream }, registry("ours"));
+
+    assert.equal(detail.install, "npx shadcn@latest add ada/ui/knob");
+    assert.equal(detail.sourceUrl, upstream.url);
+    assert.ok(!("files" in detail));
+    assert.ok("registries" in detail);
+    assert.deepEqual(detail.registries, ["ada/ui"]);
   });
 });

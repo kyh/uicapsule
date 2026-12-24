@@ -18,9 +18,29 @@ import { siteConfig } from "#/lib/site-config.ts";
 
 import { absoluteUrl } from "./markdown.ts";
 
+import { upstreamGuide, upstreamInstallCommand, upstreamOf } from "#/lib/content/upstream.ts";
+
 import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
 
-const installCommand = (slug: string) => `npx shadcn@latest add ${siteConfig.url}/r/${slug}.json`;
+const installCommand = (component: ContentComponentSummary) => {
+  if (component.type === "remote") {
+    return null;
+  }
+
+  return component.upstream
+    ? upstreamInstallCommand(component.upstream)
+    : `npx shadcn@latest add ${siteConfig.url}/r/${component.slug}.json`;
+};
+
+/**
+ * The most source `get_ui_details` inlines. Past it, the answer names the files and gives a command
+ * that pulls them: Claude Code, for one, refuses a tool result over 25,000 tokens, and an answer
+ * carries its source twice, as text and as structured content.
+ */
+export const INLINE_SOURCE_MAX_BYTES = 40_000;
+
+/** The bytes a file's content takes, as the inline limit counts them. */
+export const bytesOf = (content: string) => Buffer.byteLength(content);
 
 const galleryCover = (key: string) => {
   const url = assetUrl(key);
@@ -38,10 +58,11 @@ export const galleryEntry = (component: ContentComponentSummary) =>
     cover: component.cover === undefined ? undefined : galleryCover(component.cover),
     description: component.description,
     id: component.slug,
-    install: component.type === "local" ? installCommand(component.slug) : null,
+    install: installCommand(component),
     kind: "component",
     name: component.name,
-    sourceUrl: component.type === "remote" ? component.sourceUrl : null,
+    sourceUrl:
+      component.type === "remote" ? component.sourceUrl : (upstreamOf(component)?.url ?? null),
     tags: component.tags,
     url: absoluteUrl(`/ui/${component.slug}`),
     visibility: "public",
@@ -243,9 +264,9 @@ export const mergeSearch = (indexed: Entry[], account: Entry[], search: SearchQu
 
 export const serverInstructions = [
   `${siteConfig.name} is ${siteConfig.description.charAt(0).toLowerCase()}${siteConfig.description.slice(1)}. This server does three things. Its skills help you build better UI in any project: motion, gestures, accessibility, typography, color, layout, copy, interface review and React performance and composition; list them with skills/list and load the one that fits the task. Its tools serve ${siteConfig.name}'s components: interactive React components with unusual motion (hardware gestures, OS animations, physical mechanisms) that install into a project as starting points. It is not a general UI kit. And, signed in, it gives you the user's own references: the interfaces and motion they saved as their taste, to search and build from.`,
-  "One tool, search_ui, covers everything: it finds gallery components, components accounts published, and, signed in, the user's own references and private components, each result tagged component or reference. A reference is a component that isn't built yet. Pass kind to keep to one. Open a component's url to watch it move before choosing; then get_ui_details with its id for all its metadata, its full source and its dependencies.",
+  "One tool, search_ui, covers everything: it finds gallery components, components accounts published, and, signed in, the user's own references and private components, each result tagged component or reference. A reference is a component that isn't built yet. Pass kind to keep to one. Open a component's url to watch it move before choosing; then get_ui_details with its id for all its metadata, its source, or the command that pulls it, and its dependencies.",
   "Where the client renders MCP Apps, search_ui also shows its results as a gallery the user can browse; when they pick one there, you receive a message asking you to install the component, or build the reference, with get_ui_details.",
-  "Installable components come with a shadcn command that writes the files into the project; prefer running it over copying source by hand. Without a components.json, write get_ui_details's files at the same paths and install its dependencies. A component an account published comes with its source files and no install command: write them at the same paths.",
+  "Installable components come with a shadcn command that writes the files into the project; prefer running it over copying source by hand. It needs no components.json. When a component's source is large, get_ui_details lists its files without their content and gives that command: run it, then read the files on disk. A component we only showcase is installed from its author's own registries; follow its guidance. A component an account published has no install command: write its files at the same paths, or run the command its guidance gives.",
   "Components need React 19 and Tailwind CSS v4; if one renders unstyled, add an @source line for its folder to the stylesheet that imports Tailwind.",
   "Adapt a component's props, content and colours, not its timing, springs or gestures: the motion is what was curated.",
 ].join(" ");
@@ -268,21 +289,44 @@ const galleryMetadata = (component: ContentComponentSummary) => ({
   requestedBy: component.requestedBy ?? null,
 });
 
-/** Everything about one gallery component: its search entry, every metadata field and its source. */
+/**
+ * Everything about one gallery component: its search entry, every metadata field and its source, or
+ * the command that pulls the source when it is large or its author's to serve.
+ */
 export const componentDetail = (
   component: ContentComponentSummary,
   registry: RegistryFiles | null,
 ) => {
   const detail = { ...galleryEntry(component), ...galleryMetadata(component) };
+  const upstream = upstreamOf(component);
 
-  return registry
-    ? {
-        ...detail,
-        dependencies: registry.dependencies,
-        devDependencies: registry.devDependencies,
-        files: registry.files.map(({ content, path, target }) => ({ content, path, target })),
-      }
-    : detail;
+  if (upstream) {
+    return { ...detail, guidance: upstreamGuide(upstream), registries: upstream.registries };
+  }
+
+  if (!registry) {
+    return detail;
+  }
+
+  const files = registry.files.map(({ content, path, target }) => ({
+    bytes: bytesOf(content),
+    content,
+    path,
+    target,
+  }));
+
+  const total = files.reduce((sum, file) => sum + file.bytes, 0);
+  const large = total > INLINE_SOURCE_MAX_BYTES;
+
+  return {
+    ...detail,
+    dependencies: registry.dependencies,
+    devDependencies: registry.devDependencies,
+    files: large ? files.map((file) => ({ ...file, content: null })) : files,
+    guidance: large
+      ? `Its source is ${Math.round(total / 1000)} KB, too large to send here, so every file's content is null. Pull it by running this in the project, which writes each file at its target and installs the dependencies: ${detail.install}. Then read the files there, uicapsule/${component.slug}/preview.tsx first: it is the demo.`
+      : `Install it by running this in the project, rather than copying the files by hand: ${detail.install}`,
+  };
 };
 
 const publishedIdPattern = /^@(?<handle>[^/]+)\/(?<slug>[^/]+)$/u;
