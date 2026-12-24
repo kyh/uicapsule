@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Account, ConnectedApp } from "@repo/contract/user/user-contract";
-import { alertDialog } from "@repo/ui/components/alert-dialog";
+import { alertDialog } from "@repo/ui/lib/alert-dialog";
 import { Button } from "@repo/ui/components/button";
 import { toast } from "@repo/ui/components/toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";

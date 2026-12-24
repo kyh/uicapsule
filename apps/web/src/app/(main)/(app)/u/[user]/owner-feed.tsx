@@ -9,7 +9,7 @@ import type { OwnComponent } from "@repo/contract/component/component-contract";
 import type { ReferenceSummary } from "@repo/contract/reference/reference-contract";
 import { isSettling, referenceSlug, splitTags } from "@repo/contract/reference/reference-schema";
 import { matchReferences, tagCounts } from "@repo/contract/reference/reference-search";
-import { alertDialog } from "@repo/ui/components/alert-dialog";
+import { alertDialog } from "@repo/ui/lib/alert-dialog";
 import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
 import {
