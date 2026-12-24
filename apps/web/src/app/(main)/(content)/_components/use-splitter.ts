@@ -9,6 +9,8 @@ import type { SplitterGeometry } from "./splitter.ts";
 interface SplitterOptions extends SplitterGeometry {
   readonly size: number;
   readonly label: string;
+  /** What is being resized, when one splitter serves several in turn: a drag ends if it changes. */
+  readonly subject?: string;
   /** The size a drag or a key landed on: once per drag, when it ends. */
   readonly onResize: (size: number) => void;
   /** Every size a drag passes through. Write it straight to the element, not to state. */
@@ -28,6 +30,7 @@ interface SplitterOptions extends SplitterGeometry {
 export const useSplitter = ({
   size,
   label,
+  subject,
   onResize,
   onDrag,
   onCollapse,
@@ -38,6 +41,7 @@ export const useSplitter = ({
   const drag = useRef<{
     readonly from: number;
     readonly pointer: number;
+    readonly subject: string | undefined;
     landed: number | null;
   } | null>(null);
 
@@ -50,6 +54,11 @@ export const useSplitter = ({
     drag.current = null;
     setDragging(false);
     onDraggingChange?.(false);
+  };
+
+  const abandonDrag = (handle: HTMLElement) => {
+    endDrag();
+    handle.setAttribute("aria-valuenow", String(Math.round(size)));
   };
 
   const props = {
@@ -74,10 +83,16 @@ export const useSplitter = ({
         onResize(next);
       }
     },
-    onLostPointerCapture: () => {
+    onLostPointerCapture: (event: PointerEvent<HTMLElement>) => {
       const ended = drag.current;
 
       if (!ended) {
+        return;
+      }
+
+      if (ended.subject !== subject) {
+        abandonDrag(event.currentTarget);
+
         return;
       }
 
@@ -96,7 +111,7 @@ export const useSplitter = ({
       event.currentTarget.setPointerCapture(event.pointerId);
       const from = measure ? measure(event.currentTarget) : size;
 
-      drag.current = { from, landed: null, pointer: pointerOf(event) };
+      drag.current = { from, landed: null, pointer: pointerOf(event), subject };
       setDragging(true);
       onDraggingChange?.(true);
     },
@@ -104,6 +119,12 @@ export const useSplitter = ({
       const { current } = drag;
 
       if (!current) {
+        return;
+      }
+
+      if (current.subject !== subject) {
+        abandonDrag(event.currentTarget);
+
         return;
       }
 

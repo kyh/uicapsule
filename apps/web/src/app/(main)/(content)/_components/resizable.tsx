@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { cn } from "cn";
 
@@ -9,6 +9,7 @@ import { useSplitter } from "./use-splitter.ts";
 type Side = "left" | "right";
 
 interface ResizeHandleProps {
+  subject: string;
   side: Side;
   width: number;
   minWidth: number;
@@ -19,6 +20,7 @@ interface ResizeHandleProps {
 }
 
 const ResizeHandle = ({
+  subject,
   side,
   width,
   minWidth,
@@ -43,6 +45,7 @@ const ResizeHandle = ({
     scale: 2,
     sign: side === "left" ? -1 : 1,
     size: width,
+    subject,
   });
 
   return (
@@ -62,6 +65,8 @@ const ResizeHandle = ({
 };
 
 interface ResizableProps {
+  /** What the box holds. A drag stops when it changes, and the box takes its own `width`. */
+  subject: string;
   width: number;
   minWidth: number;
   maxWidth: number;
@@ -75,6 +80,7 @@ interface ResizableProps {
  * drag writes the width to the box itself, and `onWidthChange` hears only where it ended.
  */
 export const Resizable = ({
+  subject,
   width,
   minWidth,
   maxWidth,
@@ -83,14 +89,24 @@ export const Resizable = ({
   children,
 }: ResizableProps) => {
   const box = useRef<HTMLDivElement>(null);
+  const dragged = useRef<string | null>(null);
   const [dragging, setDragging] = useState(false);
 
+  useLayoutEffect(() => {
+    if (dragged.current !== null && dragged.current !== subject) {
+      dragged.current = null;
+      box.current?.style.setProperty("width", `${width}px`);
+    }
+  }, [subject, width]);
+
   const onDrag = (next: number) => {
+    dragged.current = subject;
     box.current?.style.setProperty("width", `${next}px`);
   };
 
   const handle = (side: Side) => (
     <ResizeHandle
+      subject={subject}
       side={side}
       width={width}
       minWidth={minWidth}

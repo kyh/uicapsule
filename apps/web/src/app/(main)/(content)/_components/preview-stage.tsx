@@ -89,7 +89,7 @@ const PreviewStageBase = ({
   return (
     <div className="relative flex h-full min-h-0 justify-center px-3 pb-3 md:px-6">
       <Resizable
-        key={component.slug}
+        subject={component.slug}
         className="h-full"
         width={width}
         minWidth={PREVIEW_WIDTH.sm}
@@ -98,6 +98,7 @@ const PreviewStageBase = ({
       >
         <div className="bg-background h-full w-full overflow-hidden rounded-lg border">
           <MediaReveal
+            key={component.slug}
             className="h-full w-full"
             frameRef={setFrame}
             iframe={{ src, title: component.name, type: component.type }}
