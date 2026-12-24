@@ -24,6 +24,7 @@
         "content/**",
         "scripts/build-previews.ts",
         "scripts/preview-bundle.ts",
+        "apps/web/src/lib/content/component-boot.ts",
         "apps/web/src/lib/content/content-categories.ts",
         "apps/web/src/lib/content/content-schema.ts",
         "apps/web/src/lib/env.ts",
@@ -31,6 +32,8 @@
         "apps/web/src/lib/content/preview-runtime.ts",
         "apps/web/src/lib/content/preview-shell.ts",
         "apps/web/src/lib/preview-protocol.ts",
+        "packages/contract/src/component/**",
+        "packages/contract/src/reference/**",
         "packages/ui/src/styles/theme.css"
       ],
       "outputs": ["apps/web/public/previews/**"]

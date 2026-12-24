@@ -4,7 +4,12 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build", "//#check:content", "//#build:previews"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.env"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/.env",
+        "$TURBO_ROOT$/package.json",
+        "$TURBO_ROOT$/scripts/sync-agent-skills.ts"
+      ],
       "outputs": [".next/**", ".output/**", "!.next/cache/**", "next-env.d.ts"]
     },
     "generate": {
