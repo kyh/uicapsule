@@ -3,29 +3,6 @@
 import { FinkelmanUi } from "./finkelman-ui";
 
 export const controls = {
-  set: {
-    default: "loud-ui",
-    group: "Library",
-    label: "Set",
-    options: [
-      { label: "Loud UI", value: "loud-ui" },
-      { label: "Moveset UI", value: "moveset-ui" },
-      { label: "Fishbowl UI", value: "fishbowl-ui" },
-      { label: "The Fellowship", value: "fellowship-ui" },
-      { label: "Kaiju UI", value: "kaiju-ui" },
-      { label: "Hangtag UI", value: "hangtag-ui" },
-      { label: "Aura Clash UI", value: "aura-clash-ui" },
-      { label: "Fruit Studio UI", value: "fruit-studio-ui" },
-      { label: "Paradise OS UI", value: "paradise-os-ui" },
-      { label: "Zen Sand UI", value: "zen-sand-ui" },
-      { label: "Pinball UI", value: "pinball-ui" },
-      { label: "Cockpit UI", value: "cockpit-ui" },
-      { label: "Rubber Hose UI", value: "rubber-hose-ui" },
-      { label: "Sakuga VFX", value: "sakuga-vfx" },
-      { label: "Pixel Worlds", value: "pixel-worlds" },
-    ],
-    type: "select",
-  },
   sound: { default: true, group: "Library", label: "Sound", type: "boolean" },
   speed: {
     default: 1,
@@ -88,7 +65,6 @@ export const controls = {
 } as const;
 
 interface PreviewProps {
-  set: string;
   sound: boolean;
   speed: number;
   hints: boolean;
@@ -107,7 +83,6 @@ interface PreviewProps {
 }
 
 const Preview = ({
-  set = controls.set.default,
   sound = controls.sound.default,
   speed = controls.speed.default,
   hints = controls.hints.default,
@@ -133,7 +108,6 @@ const Preview = ({
   return (
     <FinkelmanUi
       className="min-h-dvh"
-      set={set}
       sound={sound}
       sakuga={{
         ...shared,

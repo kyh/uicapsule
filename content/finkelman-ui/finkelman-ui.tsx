@@ -166,8 +166,8 @@ const SetBody = ({
 };
 
 interface FinkelmanUiOwnProps {
-  /** The set on show, by its id. */
-  set?: string;
+  /** The set on show first, by its id. */
+  defaultSet?: string;
   onSetChange?: (set: string) => void;
   /** Off silences every set that makes sound. */
   sound?: boolean;
@@ -181,7 +181,7 @@ type FinkelmanUiProps = Omit<ComponentProps<"div">, "children" | keyof Finkelman
   FinkelmanUiOwnProps;
 
 const FinkelmanUi = ({
-  set: asked = "loud-ui",
+  defaultSet = "loud-ui",
   onSetChange,
   sound = true,
   sakuga = STOCK_SAKUGA,
@@ -190,15 +190,9 @@ const FinkelmanUi = ({
   style,
   ...props
 }: FinkelmanUiProps) => {
-  const [open, setOpen] = useState(asked);
-  const [lastAsked, setLastAsked] = useState(asked);
+  const [open, setOpen] = useState(defaultSet);
   const root = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLDivElement>(null);
-
-  if (asked !== lastAsked) {
-    setLastAsked(asked);
-    setOpen(asked);
-  }
 
   const set = FINKELMAN_SETS.find((candidate) => candidate.id === open) ?? FINKELMAN_SETS[0];
 

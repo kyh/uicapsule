@@ -15,16 +15,20 @@ const noop = () => null;
 const ROOM = 0.72;
 const TALLEST = 285;
 
-const pinned = (set: FinkelmanSet) => `https://cdn.jsdelivr.net/gh/${set.repo}@${set.revision}/`;
+type FinkelmanSource = (set: FinkelmanSet, control: FinkelmanControlSpec) => string;
 
-let sourceOf = pinned;
+const repository = (set: FinkelmanSet) =>
+  `https://cdn.jsdelivr.net/gh/${set.repo}@${set.revision}/`;
+
+let sourceOf: FinkelmanSource = (set, control) => `${repository(set)}${control.file}`;
 
 /**
- * Where a set's scripts load from: by default its repository at one commit, on jsDelivr. After
- * `npx shadcn add finktheartist/loud-ui/slider`, which writes `public/loud-ui/slider.js`, pass
- * `(set) => "/" + set.id + "/"` to serve your own copies.
+ * Where each control's script loads from: by default its repository at one commit, on jsDelivr.
+ * To serve your own copies, return their address. `npx shadcn add finktheartist/loud-ui/slider`
+ * writes `public/loud-ui/slider.js`, which is `/${set.id}/${control.name}.js`; Aura Clash keeps
+ * its folders, so its scripts are at `/${set.id}/${control.file}`.
  */
-export const setFinkelmanSource = (next: (set: FinkelmanSet) => string) => {
+export const setFinkelmanSource = (next: FinkelmanSource) => {
   sourceOf = next;
 };
 
@@ -152,8 +156,7 @@ const LiveElement = ({
   }, [sound]);
 
   useEffect(() => {
-    const base = sourceOf(set);
-    const script = scriptFor(`${base}${spec.file}`, set.module);
+    const script = scriptFor(sourceOf(set, spec), set.module);
     let live = true;
     let disconnect: (() => void) | null = null;
 
@@ -176,7 +179,7 @@ const LiveElement = ({
 
       setFinkelmanSound(audible.current);
       const el = build(spec);
-      disconnect = connectControl(id, el, base);
+      disconnect = connectControl(id, el, repository(set));
       host.current.replaceChildren(el);
       element.current = el;
       fit.observe(host.current);
