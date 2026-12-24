@@ -521,8 +521,9 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   `Masonry` set it; tracing waits for it, up to 1.5s on a full load, so it draws the content and not its placeholder.
 - Wireframes are the only loading animation, with no fades beside them. A `WireframeLoader` draws itself while
   `active`; `MediaReveal` uncovers its media from the top down (`wireframe-cover`), as the page draw does.
-  Both, and the footer mark that borrows the probe, move with `transform` alone, on real elements: a mask or gradient
-  position repaints every frame, and Chrome runs a pseudo-element's animation inside a moving parent on the main thread.
+  Both move with `transform` alone, on real elements: a mask or gradient position repaints every frame, and Chrome runs a
+  pseudo-element's animation inside a moving parent on the main thread. The footer mark borrows the probe; its outline and
+  heads follow the logo's path, which no transform can, so they repaint a box the size of the mark and pause off screen.
 - Never hide or clip the page itself for the draw: `clip-path` stops its IntersectionObservers
   (covers never load) and swallows clicks. Content scrolled under `[data-draw-header]` is not traced, nor
   is `data-draw-skip` or an SVG path too long to sample within a frame.

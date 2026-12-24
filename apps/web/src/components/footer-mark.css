@@ -131,6 +131,7 @@
   }
 
   .footer-mark[data-active="false"] {
+    & .footer-mark-drawing,
     & .wireframe-probe,
     & .wireframe-probe > span,
     & .footer-mark-head {
