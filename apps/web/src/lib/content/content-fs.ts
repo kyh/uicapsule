@@ -7,7 +7,7 @@ import { siteConfig } from "../site-config.ts";
 
 import { contentMetaSchema, contentPackageSchema, contentSlugSchema } from "./content-schema.ts";
 
-import { upstreamGuide } from "./upstream.ts";
+import { shadcnAddress, upstreamGuide, upstreamItem } from "./upstream.ts";
 
 import type { LocalContentComponentSummary, SourceFile } from "./content-schema.ts";
 
@@ -137,7 +137,7 @@ const registryFields = (component: LocalContentComponentSummary) => ({
 /**
  * A component as `shadcn add` takes it. Every file is a `registry:file` with a target and the item
  * is a `registry:item`, which the CLI installs into any project, with no components.json. One whose
- * source is `upstream` carries no files: installing it prints where to install it from.
+ * source is `upstream` carries no files: installing it prints how to install its items.
  */
 export const buildShadcnRegistryItem = async (component: LocalContentComponentSummary) => {
   if (component.upstream) {
@@ -145,7 +145,7 @@ export const buildShadcnRegistryItem = async (component: LocalContentComponentSu
       ...registryFields(component),
       dependencies: [],
       devDependencies: [],
-      docs: upstreamGuide(component.upstream),
+      docs: upstreamGuide(component.slug, component.upstream),
       files: [],
     };
   }
@@ -178,5 +178,28 @@ export const buildShadcnRegistryItem = async (component: LocalContentComponentSu
         target: `uicapsule/${component.slug}${filePath}`,
         type: "registry:file" as const,
       })),
+  };
+};
+
+/**
+ * One item of an `upstream` component as `shadcn add` takes it: nothing but a dependency on the
+ * author's own item, which the CLI then installs from them, their instructions included.
+ */
+export const buildForwardedItem = (component: LocalContentComponentSummary, itemPath: string) => {
+  const upstream = component.upstream && upstreamItem(component.upstream.registries, itemPath);
+
+  if (!upstream) {
+    return null;
+  }
+
+  const address = shadcnAddress(upstream);
+
+  return {
+    ...registryFields(component),
+    description: `Installs ${address}, from its author's own registry.`,
+    files: [],
+    name: `${component.slug}/${itemPath}`,
+    registryDependencies: [address],
+    title: upstream.item,
   };
 };

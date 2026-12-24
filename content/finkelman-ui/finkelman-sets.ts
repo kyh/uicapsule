@@ -1,3 +1,7 @@
+import meta from "./meta.json";
+
+const REGISTRIES = meta.upstream.registries;
+
 /** A child element a control reads its content from, such as one message of an inbox. */
 export interface FinkelmanSlot {
   attributes?: Readonly<Record<string, string>>;
@@ -24,14 +28,14 @@ export interface FinkelmanControlSpec {
 export interface FinkelmanSet {
   controls: readonly FinkelmanControlSpec[];
   count: number;
-  id: string;
+  /** Its registry's key in `meta.json`, which holds the repository. */
+  id: keyof typeof REGISTRIES;
   made: string;
   name: string;
   /** The page color the set is drawn for. */
   paper: string;
   /** The bar's color, where the page is drawn darker than its paper. */
   bar?: string;
-  repo: string;
   /** The commit its scripts are loaded at. */
   revision: string;
   /** Its scripts are ES modules rather than classic ones. */
@@ -376,7 +380,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     made: "Painted lettering traced stroke by stroke and moved by code, with recorded sound",
     name: "Loud UI",
     paper: "#fef9f5",
-    repo: "finktheartist/loud-ui",
     revision: "c73c05441e15af83542458f3d46ad6f6dfddc2f5",
     tagline:
       "Twenty-four ordinary controls where the manga sound effect is the moving part. ドン! lands on the button and dents it, the dash in ドーン!! is the slider's fill, and the checkbox is ticked by the letter レ. One volume dial turns them all up or down.",
@@ -545,7 +548,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     made: "Pixel art drawn in code, with generated chip sound",
     name: "Moveset UI",
     paper: "#ffffff",
-    repo: "finktheartist/moveset-ui",
     revision: "ea692c51a701564e9870b9adcbc7fa56f31ebf34",
     tagline:
       "Delete fires a beam at the row, a disabled Submit is a ghost that haunts the box you missed, and the password field hardens from paper to steel. Fourteen ordinary controls that do their job as a special move, with a text bar that says what happened.",
@@ -670,7 +672,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     made: "WebGL glass, water and fish in real time, with generated sound",
     name: "Fishbowl UI",
     paper: "#d5dad8",
-    repo: "finktheartist/fishbowl-ui",
     revision: "291f92eb39772772f7fc56a7cd3cb651861ddbf9",
     tagline:
       "The switch has a goldfish for a thumb, the slider scrapes algae off the glass, and hold to delete drains the tank while the fish looks at you. Nine ordinary controls, each one a glass tank with live fish in it.",
@@ -933,7 +934,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     made: "Blender-rendered props and generated paintings, lit again in the browser",
     name: "The Fellowship",
     paper: "#0f1113",
-    repo: "finktheartist/fellowship-ui",
     revision: "8b5cf2dc6e8dc90fb101355caa4acc5833bc5f2e",
     tagline:
       "The nine-step stepper is nine people around a table, and each one says a line out loud. The loader is a gold ring whose lettering catches fire, and hold to confirm opens a gate of runes. Twenty-seven ordinary controls, each built as a prop from a fantasy film.",
@@ -1121,7 +1121,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     made: "Blender-rendered monsters over generated miniature plates, drawn on canvas",
     name: "Kaiju UI",
     paper: "#f5f1e7",
-    repo: "finktheartist/kaiju-ui",
     revision: "f63a66961d3c4db164631a18f32c8cb0445b8f3e",
     tagline:
       "The password field is a pair of blast doors with a monster behind them, the progress bar is a tower being climbed, and the dial burns a ring of tanks one stop at a time. Sixteen ordinary controls, each staged as a scene from a monster movie shot on miniatures.",
@@ -1252,7 +1251,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     made: "three.js PBR, a Blender cloth-sim polybag and recorded sound",
     name: "Hangtag UI",
     paper: "#ffffff",
-    repo: "finktheartist/hangtag-ui",
     revision: "6a390dd3f4f2e82357276abc3edfe18054a55b24",
     tagline:
       "Pull a hangtag down until its cord lock clicks, slam a quick-release buckle shut, or get a notification sealed in an inflated polybag. Eight controls made of streetwear hardware, each with the recorded sound of the thing it is made of.",
@@ -1416,7 +1414,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     made: "WebGL2 effects, hand-timed impact frames and sampled sound",
     name: "Aura Clash UI",
     paper: "#f6f1e7",
-    repo: "finktheartist/aura-clash-ui",
     revision: "5097316240b75a64fe9958ef4700c2f141d59bc3",
     tagline:
       "Hold a button to charge a finishing blow, drag a slider to break a beam clash, or drop a file into an alchemy circle. Twelve controls borrow their timing from anime fighting games.",
@@ -1479,7 +1476,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     made: "Photographed fruit, WebGL2 viscous nectar, swipe physics",
     name: "Fruit Studio UI",
     paper: "#f1eae0",
-    repo: "finktheartist/fruit-studio-ui",
     revision: "0ed9b8a4acdf79dc5d6d96377ed549441d042854",
     tagline:
       "Four ordinary controls built from macro-photographed fruit resting on matte alabaster porcelain. A switch you cleave to flip, five strawberries in a recessed stepper rail, a Black Mission Fig confirm pedestal you hold until it bursts, and a 3×2 six-fruit swatch matrix.",
@@ -1575,7 +1571,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     made: "Photographed parts on a canvas, springs, real songs",
     name: "Paradise OS UI",
     paper: "#f4f1ea",
-    repo: "finktheartist/paradise-os-ui",
     revision: "f7313fae02fd3b85b599a27470e3a58c0ab0c203",
     tagline:
       "Ordinary controls built out of photographed parts from a 1995 that never quite happened. A music player that is a CD you turn to change the song, a slider that floods a tiled pool, three floating CRT monitors as tabs, and a marble bust that shows what an AI agent is doing.",
@@ -1635,7 +1630,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     made: "A sand simulation lit on the GPU, recorded sounds",
     name: "Zen Sand UI",
     paper: "#e9e4da",
-    repo: "finktheartist/zen-sand-ui",
     revision: "214b9f0888b167f2e746e551aee67cfaf85b92ab",
     tagline:
       "Ordinary controls made of simulated sand that moves like sand. A slider that is a rake, a toggle stone that uncovers a symbol it was hiding, a signature pad you write in with a stick, and an AI thinking state that rakes a different line for each thing the agent does.",
@@ -1724,7 +1718,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     made: "Photographed parts, a live chrome ball, recorded sounds",
     name: "Pinball UI",
     paper: "#f3efe5",
-    repo: "finktheartist/pinball-ui",
     revision: "d66f222241762b299ec7833d702ee96a8acb59a2",
     tagline:
       "Ordinary controls as real pinball parts. A switch whose knob is a chrome ball kicked onto a lamp, a send button you pull back like a shooter rod, delete as the drain with SHOOT AGAIN to undo.",
@@ -1846,7 +1839,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     made: "Painted pieces, screens drawn live",
     name: "Cockpit UI",
     paper: "#000000",
-    repo: "finktheartist/cockpit-ui",
     revision: "415c763b80dcd4dabd2ca26abe82df4896d52975",
     tagline:
       "Ordinary controls as the cockpit of a 1990s giant-robot anime. A confirm button you hold until the robot launches, a slider that is a dial, an AI agent's status as a turning hologram.",
@@ -1860,7 +1852,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     name: "Rubber Hose UI",
     bar: "#cfb990",
     paper: "#ecd7ac",
-    repo: "finktheartist/rubber-hose-ui",
     revision: "e1f52997ceb4752449deb145b35fa62d5cdd4caa",
     tagline:
       "Ordinary controls as a 1930s rubber-hose cartoon. Every control is a character: the button gets bopped, the slider is a trombone, the toast is a toaster.",
@@ -1873,7 +1864,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     made: "Effects drawn in code on one canvas",
     name: "Sakuga VFX",
     paper: "#ffffff",
-    repo: "finktheartist/sakuga-vfx",
     revision: "7528b254aad27dbb60273ad37961457139da6680",
     tagline:
       "Ordinary controls that react like anime. Plain at rest; use one and it squashes on springs and throws smoke, impact bursts and manga sound-effect lettering.",
@@ -1953,10 +1943,12 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     made: "Every pixel painted in code",
     name: "Pixel Worlds",
     paper: "#efe6d2",
-    repo: "finktheartist/pixel-worlds",
     revision: "0c3da8446f8a4fb1182bebc0eab72b0114605ed5",
     tagline:
       "Ordinary controls with a small living pixel-art scene inside them. The control's value drives the scene: hold delete and a dragon breathes fire across the button.",
     url: "https://pixel-worlds.vercel.app",
   },
 ];
+
+/** The GitHub repository a set lives in, as owner/repo. */
+export const repositoryOf = (set: FinkelmanSet) => REGISTRIES[set.id];

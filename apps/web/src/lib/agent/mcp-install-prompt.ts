@@ -41,7 +41,7 @@ export const componentAgentPrompt = (component: ContentComponentSummary) => {
   if (upstream) {
     return `Add a control from ${name}, which I found on ${siteConfig.name}, to this project and put it to use.
 
-${upstreamGuide(upstream)}
+${upstreamGuide(slug, upstream)}
 
 1. Pick it: list the registries and choose the item that fits what I'm building (ask me if it isn't obvious).
 2. Install it: the command prints how to load the file it wrote and the markup to use. Follow that.

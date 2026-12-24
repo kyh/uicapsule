@@ -91,8 +91,13 @@ const previousCwd = process.cwd();
 
 process.chdir(webRoot);
 
-const { readContentIndex, readContentBySlug, readSourceFiles, buildShadcnRegistryItem } =
-  await import("./content-fs.ts");
+const {
+  readContentIndex,
+  readContentBySlug,
+  readSourceFiles,
+  buildForwardedItem,
+  buildShadcnRegistryItem,
+} = await import("./content-fs.ts");
 
 process.chdir(previousCwd);
 
@@ -155,19 +160,39 @@ test("source and registry downloads preserve consumer files and dependencies", a
   );
 });
 
-test("a component whose source is its author's registers where to get it, and ships no files", async () => {
+test("a component whose source is its author's says how to install its items, and ships no files", async () => {
   const component = await readContentBySlug("local");
   assert.ok(component?.type === "local");
 
   const registry = await buildShadcnRegistryItem({
     ...component,
-    upstream: { item: "ada/ui/knob", registries: ["ada/ui"], url: "https://ada.example/ui" },
+    upstream: { item: "ui/knob", registries: { ui: "ada/ui" }, url: "https://ada.example/ui" },
   });
 
   assert.deepEqual(registry.files, []);
   assert.deepEqual(registry.dependencies, []);
   assert.ok("docs" in registry);
-  assert.match(registry.docs, /npx shadcn@latest add ada\/ui\/knob/u);
+  assert.match(registry.docs, /npx shadcn@latest add [^ ]+\/r\/local\/ui\/knob\.json/u);
+});
+
+test("a forwarded item depends on its author's, and holds nothing else", async () => {
+  const component = await readContentBySlug("local");
+  assert.ok(component?.type === "local");
+
+  const upstream = {
+    item: "ui/knob",
+    registries: { ui: "ada/ui" },
+    url: "https://ada.example/ui",
+  };
+
+  const item = buildForwardedItem({ ...component, upstream }, "ui/knob");
+
+  assert.equal(item?.name, "local/ui/knob");
+  assert.equal(item?.type, "registry:item");
+  assert.deepEqual(item?.registryDependencies, ["ada/ui/knob"]);
+  assert.deepEqual(item?.files, []);
+  assert.equal(buildForwardedItem({ ...component, upstream }, "other/knob"), null);
+  assert.equal(buildForwardedItem(component, "ui/knob"), null);
 });
 
 test("slug lookup cannot escape the content index", async () => {

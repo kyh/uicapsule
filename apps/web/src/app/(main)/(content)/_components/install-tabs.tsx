@@ -12,7 +12,7 @@ import { cn } from "cn";
 
 import { componentAgentPrompt } from "#/lib/agent/mcp-install-prompt.ts";
 import type { LocalContentComponentSummary, Upstream } from "#/lib/content/content-schema.ts";
-import { upstreamHost, upstreamInstallCommand } from "#/lib/content/upstream.ts";
+import { upstreamHost } from "#/lib/content/upstream.ts";
 import { downloadZip, installCommand, sourceFilesQuery } from "./source-files.ts";
 import { INSTALL_TABS, installTabSchema } from "./install-tab.ts";
 import { useInstallTab } from "./install-tab-store.tsx";
@@ -128,7 +128,7 @@ const UPSTREAM_TABS = INSTALL_TABS.filter((tab) => tab !== "download");
 
 const UpstreamNote = ({ upstream }: { upstream: Upstream }) => (
   <p className="text-muted-foreground mt-2 text-xs text-pretty">
-    Installs one control from its author&apos;s repo. Pick any other at{" "}
+    Installs one item, straight from its author. See the rest at{" "}
     <a
       href={upstream.url}
       target="_blank"
@@ -179,7 +179,7 @@ const InstallTabsBox = ({ component, className }: InstallTabsProps) => {
       <TabsContent value="install">
         <CopyField
           label="Copy install command"
-          value={upstream ? upstreamInstallCommand(upstream) : installCommand(slug)}
+          value={installCommand(upstream ? `${slug}/${upstream.item}` : slug)}
           toastMessage="Copied install command"
         />
         {upstream ? <UpstreamNote upstream={upstream} /> : null}

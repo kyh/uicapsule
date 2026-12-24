@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { elementSlugs } from "./content-categories.ts";
+import { upstreamItem } from "./upstream.ts";
 
 const tagsSchema = z
   .array(z.string())
@@ -43,24 +44,27 @@ const metadataFields = {
   tags: tagsSchema,
 };
 
-const registryAddress = z.string().regex(/^[\w.-]+\/[\w.-]+$/u, {
-  error: "a GitHub shadcn registry, as owner/repo",
-});
+const registryAddress = z.union(
+  [
+    z.string().regex(/^[\w.-]+\/[\w.-]+$/u),
+    z.string().regex(/^@[\w-]+$/u),
+    z.url({ protocol: /^https$/u }).refine((url) => url.includes("{name}")),
+  ],
+  { error: "a shadcn registry: a GitHub owner/repo, an @namespace, or an https URL with {name}" },
+);
 
 const upstreamSchema = z
   .object({
-    item: z.string().regex(/^(?:[\w.-]+\/){2}[\w./-]+$/u, {
-      error: "one item of a registry, as owner/repo/item",
-    }),
-    registries: z.array(registryAddress).min(1),
+    item: z.string(),
+    registries: z.record(
+      z.string().regex(/^[a-z0-9-]+$/u, { error: "lowercase letters, digits and dashes" }),
+      registryAddress,
+    ),
     url: z.url(),
   })
-  .refine(
-    ({ item, registries }) => registries.some((registry) => item.startsWith(`${registry}/`)),
-    {
-      error: "item must come from one of the registries",
-    },
-  );
+  .refine(({ item, registries }) => upstreamItem(registries, item) !== null, {
+    error: "item must be <registry>/<item>, from one of the registries",
+  });
 
 /** The author's own shadcn registries, which a component we only showcase is installed from. */
 export type Upstream = z.infer<typeof upstreamSchema>;

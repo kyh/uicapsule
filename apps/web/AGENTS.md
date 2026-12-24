@@ -4,24 +4,25 @@ The Next.js app, the request builder agent it serves, and the machine-readable s
 
 ## Routes worth checking
 
-| Route                     | Proves                                                                |
-| ------------------------- | --------------------------------------------------------------------- |
-| `/`                       | gallery grid, filters, search (`⌘K`)                                  |
-| `/ui/<slug>`              | detail page, live preview iframe, source-code drawer                  |
-| `/preview-frame/<slug>`   | the bare preview — what the cover-video skill records                 |
-| `/r/<slug>.json`          | shadcn registry item (external CLI contract)                          |
-| `/r/registry.json`        | the full registry index                                               |
-| `/api/content/<slug>`     | source payload behind the docked code panel                           |
-| `/about`, `/request`      | static page; reference form → your references, or a GitHub issue      |
-| `/settings`, `/admin`     | account; every component (admin only)                                 |
-| `/share`                  | share target: a shared link → your references, or a GitHub issue      |
-| `/u/<user>[/<slug>]`      | a profile (its owner's references too); a published content component |
-| `/ui/ref_<id>`            | one of your references, in the same workspace, with Build this        |
-| `/contact`, `/privacy`    | prose pages (trust anchors)                                           |
-| `/terms`                  | prose page (trust anchor) — the terms                                 |
-| `/llms.txt`               | llmstxt.org index — overview + full component catalog                 |
-| `/sitemap.xml`            | every indexable URL, with `lastmod`                                   |
-| `/index.md`, `/<path>.md` | the Markdown representation of any page                               |
+| Route                         | Proves                                                                |
+| ----------------------------- | --------------------------------------------------------------------- |
+| `/`                           | gallery grid, filters, search (`⌘K`)                                  |
+| `/ui/<slug>`                  | detail page, live preview iframe, source-code drawer                  |
+| `/preview-frame/<slug>`       | the bare preview — what the cover-video skill records                 |
+| `/r/<slug>.json`              | shadcn registry item (external CLI contract)                          |
+| `/r/registry.json`            | the full registry index                                               |
+| `/r/<slug>/<reg>/<item>.json` | forwards one item of an `upstream` component to its author            |
+| `/api/content/<slug>`         | source payload behind the docked code panel                           |
+| `/about`, `/request`          | static page; reference form → your references, or a GitHub issue      |
+| `/settings`, `/admin`         | account; every component (admin only)                                 |
+| `/share`                      | share target: a shared link → your references, or a GitHub issue      |
+| `/u/<user>[/<slug>]`          | a profile (its owner's references too); a published content component |
+| `/ui/ref_<id>`                | one of your references, in the same workspace, with Build this        |
+| `/contact`, `/privacy`        | prose pages (trust anchors)                                           |
+| `/terms`                      | prose page (trust anchor) — the terms                                 |
+| `/llms.txt`                   | llmstxt.org index — overview + full component catalog                 |
+| `/sitemap.xml`                | every indexable URL, with `lastmod`                                   |
+| `/index.md`, `/<path>.md`     | the Markdown representation of any page                               |
 
 **Previews are not compiled by Next.** `pnpm dev:web` runs `//#dev:previews`, a Vite dev
 server on `:5174`, beside `next dev`; in development `/preview-frame/<slug>` loads the preview
@@ -283,7 +284,10 @@ Content is filesystem-driven; the web app never depends on content packages by n
   `registry:file` with a `target`, the shape the CLI installs without a `components.json`; keep it so.
   The docked code panel uses `/api/content/<slug>`; its viewer loads on demand. A component with
   `upstream` in its `meta.json` (`lib/content/upstream.ts`) has no source here: its item carries no
-  files, only `docs` with the author's commands, and `/api/content/<slug>` is a 404.
+  files, only `docs` with the commands, and `/api/content/<slug>` is a 404. `/r/<slug>/<registry>/<item>.json`
+  forwards one item: a `registry:item` whose only content is a `registryDependencies` entry for the
+  author's, so the CLI fetches it from them. `/r/<slug>/<registry>/registry.json` redirects to the
+  author's index, and `shadcn list` prints each item at our address.
 - `/ui/<slug>` is a docked workspace (`_components/component-workspace.tsx`): component list,
   preview + toolbar, code panel, info panel, in the `WorkspaceShell` it shares with
   `/ui/ref_<id>`. Switching components is a native `history.pushState`, which Next folds into its

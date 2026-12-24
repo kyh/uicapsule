@@ -4,7 +4,7 @@ import { cn } from "cn";
 import { useEffect, useRef, useState } from "react";
 import type { ComponentProps } from "react";
 
-import { FINKELMAN_SETS } from "./finkelman-sets";
+import { FINKELMAN_SETS, repositoryOf } from "./finkelman-sets";
 import type { FinkelmanControlSpec, FinkelmanSet } from "./finkelman-sets";
 import { setFinkelmanSound } from "./finkelman-sound";
 import { connectControl, triggerOf } from "./finkelman-wiring";
@@ -18,13 +18,13 @@ const TALLEST = 285;
 type FinkelmanSource = (set: FinkelmanSet, control: FinkelmanControlSpec) => string;
 
 const repository = (set: FinkelmanSet) =>
-  `https://cdn.jsdelivr.net/gh/${set.repo}@${set.revision}/`;
+  `https://cdn.jsdelivr.net/gh/${repositoryOf(set)}@${set.revision}/`;
 
 let sourceOf: FinkelmanSource = (set, control) => `${repository(set)}${control.file}`;
 
 /**
  * Where each control's script loads from: by default its repository at one commit, on jsDelivr.
- * To serve your own copies, return their address. `npx shadcn@latest add finktheartist/loud-ui/slider`
+ * To serve your own copies, return their address. `npx shadcn@latest add @uicapsule/finkelman-ui/loud-ui/slider`
  * writes `public/loud-ui/slider.js`, which is `/${set.id}/${control.name}.js`; Aura Clash keeps
  * its folders, so its scripts are at `/${set.id}/${control.file}`.
  */
@@ -236,7 +236,7 @@ const LiveElement = ({
 };
 
 interface FinkelmanControlOwnProps {
-  /** `<set>/<control>`, as in `npx shadcn@latest add finktheartist/<set>/<control>`. */
+  /** `<set>/<control>`, as in `npx shadcn@latest add @uicapsule/finkelman-ui/<set>/<control>`. */
   control: string;
   sound?: boolean;
 }

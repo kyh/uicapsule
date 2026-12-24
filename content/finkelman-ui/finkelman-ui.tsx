@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
 import { FinkelmanControl } from "./finkelman-control";
-import { FINKELMAN_SETS } from "./finkelman-sets";
+import { FINKELMAN_SETS, repositoryOf } from "./finkelman-sets";
 import type { FinkelmanControlSpec, FinkelmanSet } from "./finkelman-sets";
 import { RubberHoseUi } from "./rubber-hose/rubber-hose-ui";
 import type { RubberHoseUiProps } from "./rubber-hose/rubber-hose-ui";
@@ -40,7 +40,7 @@ const OutLink = ({ href, children }: { href: string; children: ReactNode }) => (
 );
 
 const CopyInstall = ({ set, name, title }: { set: FinkelmanSet; name: string; title: string }) => {
-  const command = `npx shadcn@latest add ${set.repo}/${name}`;
+  const command = `npx shadcn@latest add @uicapsule/finkelman-ui/${set.id}/${name}`;
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -112,7 +112,7 @@ const SetHeader = ({ set }: { set: FinkelmanSet }) => (
         <span className="opacity-70">Shown as a React port, installs his original</span>
       ) : null}
       <OutLink href={set.url}>His gallery</OutLink>
-      <OutLink href={`https://github.com/${set.repo}`}>GitHub</OutLink>
+      <OutLink href={`https://github.com/${repositoryOf(set)}`}>GitHub</OutLink>
     </p>
   </header>
 );

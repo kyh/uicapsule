@@ -261,18 +261,20 @@ describe("renderComponentMarkdown", () => {
     assert.ok(!body.includes("## Files"), 'should not contain "## Files"');
   });
 
-  test("points an upstream component at its author's registries, not ours", () => {
+  test("forwards an upstream component's items, and never offers its own source", () => {
     const body = renderComponentMarkdown(
       {
         ...localComponent,
         type: "local",
-        upstream: { item: "ada/ui/knob", registries: ["ada/ui"], url: "https://ada.example/ui" },
+        upstream: { item: "ui/knob", registries: { ui: "ada/ui" }, url: "https://ada.example/ui" },
       },
       [],
     );
 
-    assert.ok(body.includes("npx shadcn@latest add ada/ui/knob"));
-    assert.ok(body.includes("(https://github.com/ada/ui)"));
+    assert.ok(
+      body.includes(`npx shadcn@latest add ${siteConfig.url}/r/dynamic-island/ui/knob.json`),
+    );
+    assert.ok(body.includes(`(${siteConfig.url}/r/dynamic-island/ui/registry.json)`));
     assert.ok(!body.includes("/r/dynamic-island.json"));
   });
 

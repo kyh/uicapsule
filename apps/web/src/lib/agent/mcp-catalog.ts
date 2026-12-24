@@ -18,7 +18,7 @@ import { siteConfig } from "#/lib/site-config.ts";
 
 import { absoluteUrl } from "./markdown.ts";
 
-import { upstreamGuide, upstreamInstallCommand, upstreamOf } from "#/lib/content/upstream.ts";
+import { forwardCommand, upstreamGuide, upstreamOf } from "#/lib/content/upstream.ts";
 
 import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
 
@@ -28,7 +28,7 @@ const installCommand = (component: ContentComponentSummary) => {
   }
 
   return component.upstream
-    ? upstreamInstallCommand(component.upstream)
+    ? forwardCommand(component.slug, component.upstream.item)
     : `npx shadcn@latest add ${siteConfig.url}/r/${component.slug}.json`;
 };
 
@@ -266,7 +266,7 @@ export const serverInstructions = [
   `${siteConfig.name} is ${siteConfig.description.charAt(0).toLowerCase()}${siteConfig.description.slice(1)}. This server does three things. Its skills help you build better UI in any project: motion, gestures, accessibility, typography, color, layout, copy, interface review and React performance and composition; list them with skills/list and load the one that fits the task. Its tools serve ${siteConfig.name}'s components: interactive React components with unusual motion (hardware gestures, OS animations, physical mechanisms) that install into a project as starting points. It is not a general UI kit. And, signed in, it gives you the user's own references: the interfaces and motion they saved as their taste, to search and build from.`,
   "One tool, search_ui, covers everything: it finds gallery components, components accounts published, and, signed in, the user's own references and private components, each result tagged component or reference. A reference is a component that isn't built yet. Pass kind to keep to one. Open a component's url to watch it move before choosing; then get_ui_details with its id for all its metadata, its source, or the command that pulls it, and its dependencies.",
   "Where the client renders MCP Apps, search_ui also shows its results as a gallery the user can browse; when they pick one there, you receive a message asking you to install the component, or build the reference, with get_ui_details.",
-  "Installable components come with a shadcn command that writes the files into the project; prefer running it over copying source by hand. It needs no components.json. When a component's source is large, get_ui_details lists its files without their content and gives that command: run it, then read the files on disk. A component we only showcase is installed from its author's own registries; follow its guidance. A component an account published has no install command: write its files at the same paths, or run the command its guidance gives.",
+  "Installable components come with a shadcn command that writes the files into the project; prefer running it over copying source by hand. It needs no components.json. When a component's source is large, get_ui_details lists its files without their content and gives that command: run it, then read the files on disk. A library we only showcase installs one item at a time, through our command, from its author; follow its guidance. A component an account published has no install command: write its files at the same paths, or run the command its guidance gives.",
   "Components need React 19 and Tailwind CSS v4; if one renders unstyled, add an @source line for its folder to the stylesheet that imports Tailwind.",
   "Adapt a component's props, content and colours, not its timing, springs or gestures: the motion is what was curated.",
 ].join(" ");
@@ -301,7 +301,11 @@ export const componentDetail = (
   const upstream = upstreamOf(component);
 
   if (upstream) {
-    return { ...detail, guidance: upstreamGuide(upstream), registries: upstream.registries };
+    return {
+      ...detail,
+      guidance: upstreamGuide(component.slug, upstream),
+      registries: upstream.registries,
+    };
   }
 
   if (!registry) {

@@ -13,23 +13,23 @@
   ],
   "upstream": {
     "url": "https://ui-sets.vercel.app/sets/",
-    "item": "finktheartist/loud-ui/slider",
-    "registries": [
-      "finktheartist/loud-ui",
-      "finktheartist/moveset-ui",
-      "finktheartist/fishbowl-ui",
-      "finktheartist/fellowship-ui",
-      "finktheartist/kaiju-ui",
-      "finktheartist/hangtag-ui",
-      "finktheartist/aura-clash-ui",
-      "finktheartist/fruit-studio-ui",
-      "finktheartist/paradise-os-ui",
-      "finktheartist/zen-sand-ui",
-      "finktheartist/pinball-ui",
-      "finktheartist/cockpit-ui",
-      "finktheartist/rubber-hose-ui",
-      "finktheartist/sakuga-vfx",
-      "finktheartist/pixel-worlds"
-    ]
+    "item": "loud-ui/slider",
+    "registries": {
+      "loud-ui": "finktheartist/loud-ui",
+      "moveset-ui": "finktheartist/moveset-ui",
+      "fishbowl-ui": "finktheartist/fishbowl-ui",
+      "fellowship-ui": "finktheartist/fellowship-ui",
+      "kaiju-ui": "finktheartist/kaiju-ui",
+      "hangtag-ui": "finktheartist/hangtag-ui",
+      "aura-clash-ui": "finktheartist/aura-clash-ui",
+      "fruit-studio-ui": "finktheartist/fruit-studio-ui",
+      "paradise-os-ui": "finktheartist/paradise-os-ui",
+      "zen-sand-ui": "finktheartist/zen-sand-ui",
+      "pinball-ui": "finktheartist/pinball-ui",
+      "cockpit-ui": "finktheartist/cockpit-ui",
+      "rubber-hose-ui": "finktheartist/rubber-hose-ui",
+      "sakuga-vfx": "finktheartist/sakuga-vfx",
+      "pixel-worlds": "finktheartist/pixel-worlds"
+    }
   }
 }

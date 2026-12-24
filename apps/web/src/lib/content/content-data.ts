@@ -1,15 +1,18 @@
 import { discoveryTags } from "./discovery-tags.ts";
 import { cacheLife } from "next/cache";
+import { z } from "zod";
 
 import { resolveCover } from "../assets.ts";
 import { siteConfig } from "../site-config.ts";
 import {
+  buildForwardedItem,
   buildShadcnRegistryItem,
   readContentBySlug,
   readContentIndex,
   readSourceFiles,
 } from "./content-fs.ts";
 import { readRepoSkill } from "./skills-fs.ts";
+import { upstreamOf } from "./upstream.ts";
 
 export const getAllContent = async () => {
   "use cache";
@@ -121,6 +124,45 @@ export const getShadcnRegistryItem = async (slug: string) => {
   }
 
   return await buildShadcnRegistryItem(component);
+};
+
+/** One item of an `upstream` component, by its `<registry>/<item>` path, or null. */
+export const getUpstreamItem = async (slug: string, path: string) => {
+  const component = await readContentBySlug(slug);
+
+  return component?.type === "local" ? buildForwardedItem(component, path) : null;
+};
+
+const directorySchema = z.array(z.object({ name: z.string(), url: z.string() }));
+
+const getRegistryDirectory = async () => {
+  "use cache";
+  cacheLife("days");
+  const response = await fetch("https://ui.shadcn.com/r/registries.json");
+
+  return directorySchema.parse(await response.json());
+};
+
+const registryTemplate = async (address: string) => {
+  if (!address.startsWith("@")) {
+    return address.includes("{name}")
+      ? address
+      : `https://raw.githubusercontent.com/${address}/HEAD/{name}.json`;
+  }
+
+  const directory = await getRegistryDirectory();
+
+  return directory.find((entry) => entry.name === address)?.url ?? null;
+};
+
+/** Where an `upstream` component's registry lists its items, or null when it has no such registry. */
+export const getUpstreamListing = async (slug: string, registry: string) => {
+  const component = await readContentBySlug(slug);
+  const registries = component ? upstreamOf(component)?.registries : undefined;
+  const address = new Map(Object.entries(registries ?? {})).get(registry);
+  const template = address === undefined ? null : await registryTemplate(address);
+
+  return template === null ? null : template.replace("{name}", "registry");
 };
 
 export const getRepoSkills = async (names: readonly string[]) => {

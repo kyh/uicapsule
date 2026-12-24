@@ -1,5 +1,5 @@
 import { contentElements, contentStyles } from "#/lib/content/content-categories.ts";
-import { upstreamInstallCommand } from "#/lib/content/upstream.ts";
+import { forwardCommand, forwardListCommand } from "#/lib/content/upstream.ts";
 import { siteConfig } from "#/lib/site-config.ts";
 
 import {
@@ -184,17 +184,17 @@ export const renderHomeMarkdown = (components: ContentComponentSummary[]) =>
     ].join("\n"),
   );
 
-const authorLinks = (upstream: Upstream) =>
+const authorLinks = (slug: string, upstream: Upstream) =>
   [
     {
       href: upstream.url,
       label: "Source",
-      text: `on the author's site; install one item with \`${upstreamInstallCommand(upstream)}\``,
+      text: `on the author's site; install one item with \`${forwardCommand(slug, upstream.item)}\``,
     },
-    ...upstream.registries.map((registry) => ({
-      href: `https://github.com/${registry}`,
+    ...Object.keys(upstream.registries).map((registry) => ({
+      href: `/r/${slug}/${registry}/registry.json`,
       label: registry,
-      text: `list its items with \`npx shadcn@latest list ${registry}\``,
+      text: `list its items with \`${forwardListCommand(slug, registry)}\``,
     })),
   ] satisfies ProseListItem[];
 
@@ -217,7 +217,9 @@ const componentLinks = (component: ContentComponentSummary) => {
   }
 
   return [
-    ...(component.upstream ? authorLinks(component.upstream) : registryLinks(component.slug)),
+    ...(component.upstream
+      ? authorLinks(component.slug, component.upstream)
+      : registryLinks(component.slug)),
     {
       href: `/preview-frame/${component.slug}`,
       label: "Bare preview",

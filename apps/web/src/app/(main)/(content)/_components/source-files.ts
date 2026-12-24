@@ -41,4 +41,5 @@ export const downloadZip = async (slug: string, sourceFiles: SourceFile[]) => {
   URL.revokeObjectURL(url);
 };
 
-export const installCommand = (slug: string) => `npx shadcn@latest add @uicapsule/${slug}`;
+/** The command for a component by its slug, or for one `upstream` item by `<slug>/<registry>/<item>`. */
+export const installCommand = (name: string) => `npx shadcn@latest add @uicapsule/${name}`;

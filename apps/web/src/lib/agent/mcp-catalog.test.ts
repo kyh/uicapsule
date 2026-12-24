@@ -19,6 +19,7 @@ import {
 import type { Reference } from "@repo/contract/reference/reference-contract";
 
 import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
+import { forwardCommand } from "#/lib/content/upstream.ts";
 
 const component = (slug: string, name: string, description: string, tags: string[]) =>
   ({
@@ -347,14 +348,19 @@ describe("componentDetail", () => {
     assert.match(detail.guidance, install);
   });
 
-  test("sends an upstream component to its author's registries", () => {
-    const upstream = { item: "ada/ui/knob", registries: ["ada/ui"], url: "https://ada.example/ui" };
+  test("installs an upstream component's items through us, without our source", () => {
+    const upstream = {
+      item: "ui/knob",
+      registries: { ui: "ada/ui" },
+      url: "https://ada.example/ui",
+    };
+
     const detail = componentDetail({ ...knob, upstream }, registry("ours"));
 
-    assert.equal(detail.install, "npx shadcn@latest add ada/ui/knob");
+    assert.equal(detail.install, forwardCommand("volume-knob", "ui/knob"));
     assert.equal(detail.sourceUrl, upstream.url);
     assert.ok(!("files" in detail));
     assert.ok("registries" in detail);
-    assert.deepEqual(detail.registries, ["ada/ui"]);
+    assert.deepEqual(detail.registries, { ui: "ada/ui" });
   });
 });
