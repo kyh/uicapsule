@@ -48,7 +48,8 @@ const copyIfPossible = async (prefix: string, name: string, token: string) => {
 /**
  * Files a visitor's reference as a `request` issue: copies the files uploaded under
  * `prefix` into GitHub's attachment store, so the issue shows them inline, files the issue, then
- * deletes the uploads, since the issue is now the only record. A file the server imported from a
+ * deletes the uploads, since the issue is now the only record; a delete that fails is logged, not
+ * thrown, or the visitor would file the same request again. A file the server imported from a
  * link (`imported`) that GitHub won't take is left out rather than failing the request, which
  * still carries the link; a visitor's own upload that fails stops it.
  */
@@ -84,7 +85,11 @@ export const fileReferenceIssue = async (
   );
 
   if (files.length > 0) {
-    await deletePrefix(prefix);
+    try {
+      await deletePrefix(prefix);
+    } catch (error) {
+      console.error("[reference-issue] uploads not deleted", prefix, error);
+    }
   }
 
   return issue;

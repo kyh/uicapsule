@@ -10,11 +10,13 @@ import {
   REFERENCE_MAX_COUNT,
   createReferenceSchema,
   newReferenceId,
+  referenceFileKey,
 } from "@repo/contract/reference/reference-schema";
 
 import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
 import { spendAnonymousWrite } from "./anonymous-limit.ts";
 import { createReference, prepareReference } from "./reference-service.ts";
+import { fileForVisitor } from "./reference-visitor.ts";
 
 const headers = new Headers();
 const visitor = { headers, kind: "visitor" } as const;
@@ -70,6 +72,86 @@ describe("createReference limits", () => {
     const spent = await getDb().select().from(anonymousWrite);
 
     assert.equal(spent.length, 0);
+  });
+
+  test("one upload, filed again and again and all at once, files no more than the hour's allowance", async () => {
+    const { id } = await prepareReference(
+      null,
+      { files: [{ name: "capture.png", size: 3 }] },
+      headers,
+    );
+
+    let filed = 0;
+
+    const create = async () =>
+      await createReference(
+        visitor,
+        createReferenceSchema.parse({ ...linkOnly(), files: ["capture.png"], id }),
+        {
+          fileRequest: async () => {
+            filed += 1;
+
+            return await Promise.resolve({
+              issueUrl: "https://example.invalid/1",
+              savedTo: "github",
+            });
+          },
+          listFiles: async () => await Promise.resolve([referenceFileKey(null, id, "capture.png")]),
+        },
+      );
+
+    await create();
+    await create();
+
+    const racing = await Promise.allSettled(
+      Array.from({ length: ANONYMOUS_REFERENCES_PER_HOUR }, async () => await create()),
+    );
+
+    assert.equal(filed, ANONYMOUS_REFERENCES_PER_HOUR);
+    assert.equal(racing.filter((result) => result.status === "rejected").length, 2);
+    await assert.rejects(create(), { code: "TOO_MANY_REQUESTS" });
+  });
+
+  test("a visitor's X link, whose media the server imports, spends one request like any other", async () => {
+    const access = {
+      send: async () =>
+        await Promise.resolve(
+          Response.json({ html_url: "https://github.com/kyh/uicapsule/issues/7", number: 7 }),
+        ),
+      token: "test-token",
+    };
+
+    let imports = 0;
+
+    const load = async () => {
+      imports += 1;
+
+      return await Promise.resolve(null);
+    };
+
+    await createReference(visitor, linkOnly("https://x.com/kai/status/1866000000000000002"), {
+      fileRequest: async (prefix, input) => await fileForVisitor(prefix, input, { access, load }),
+    });
+
+    const spent = await getDb().select().from(anonymousWrite);
+
+    assert.equal(imports, 1);
+    assert.deepEqual(
+      spent.map((row) => row.count),
+      [1],
+    );
+  });
+
+  test("a visitor can prepare uploads five times an hour, apart from what it files", async () => {
+    const prepare = async () =>
+      await prepareReference(null, { files: [{ name: "capture.png", size: 3 }] }, headers);
+
+    await Promise.all(
+      Array.from({ length: ANONYMOUS_REFERENCES_PER_HOUR }, async () => await prepare()),
+    );
+
+    await assert.rejects(prepare(), { code: "TOO_MANY_REQUESTS" });
+    await spendAnonymousWrite(headers, ANONYMOUS_REFERENCES_PER_HOUR);
   });
 
   test("a full account's link-only save is refused, not kept past the cap", async () => {

@@ -4,7 +4,11 @@ import type { BuildStatus } from "@repo/contract/reference/build-status";
 import { getDb } from "@repo/db/drizzle-client";
 import { reference, referenceBuild } from "@repo/db/drizzle-schema-reference";
 import { contentComponent } from "@repo/db/drizzle-schema-component";
-import { canMoveReference, SETTLING_STATUSES } from "@repo/contract/reference/reference-schema";
+import {
+  canMoveReference,
+  REFERENCE_MAX_TAGS,
+  SETTLING_STATUSES,
+} from "@repo/contract/reference/reference-schema";
 import type { ReferenceStatus } from "@repo/contract/reference/reference-schema";
 import { STALE_AFTER_MS } from "@repo/contract/reference/stale-after";
 import type { DbExecutor } from "../db-executor.ts";
@@ -120,6 +124,9 @@ export const listOwnTags = async (userId: string) => {
   return rows.map((row) => row.tags);
 };
 
+const withEdited = (fields: string[]) =>
+  sql`(SELECT json_group_array(value) FROM (SELECT value FROM json_each(${reference.edited}) UNION SELECT value FROM json_each(${JSON.stringify(fields)})))`;
+
 /**
  * Changes an owner's reference, noting each field written in `edited`, so a save's background step
  * still running never writes over it, even to put back a field the owner cleared.
@@ -129,15 +136,36 @@ export const updateOwnReference = async (
   id: string,
   values: Partial<Pick<typeof reference.$inferInsert, "author" | "description" | "name" | "tags">>,
 ) => {
-  const edited = JSON.stringify(Object.keys(values));
+  const [row] = await getDb()
+    .update(reference)
+    .set({ ...values, edited: withEdited(Object.keys(values)) })
+    .where(and(eq(reference.userId, userId), eq(reference.id, id)))
+    .returning({ id: reference.id });
+
+  return row;
+};
+
+/**
+ * Puts tags a reference lacks before the ones it has, an owner's edit like `updateOwnReference`'s.
+ * They are merged with the row's own inside the update, so two at once keep both. Nothing is
+ * written, and nothing returned, when the reference is gone or would hold more than
+ * `REFERENCE_MAX_TAGS`.
+ */
+export const addOwnTags = async (userId: string, id: string, tags: string[]) => {
+  const merged = sql<
+    string[]
+  >`(SELECT json_group_array(value) FROM (SELECT value FROM (SELECT 0 AS part, key, value FROM json_each(${JSON.stringify(tags)}) WHERE value NOT IN (SELECT value FROM json_each(${reference.tags})) UNION ALL SELECT 1 AS part, key, value FROM json_each(${reference.tags})) ORDER BY part, key))`;
 
   const [row] = await getDb()
     .update(reference)
-    .set({
-      ...values,
-      edited: sql`(SELECT json_group_array(value) FROM (SELECT value FROM json_each(${reference.edited}) UNION SELECT value FROM json_each(${edited})))`,
-    })
-    .where(and(eq(reference.userId, userId), eq(reference.id, id)))
+    .set({ edited: withEdited(["tags"]), tags: merged })
+    .where(
+      and(
+        eq(reference.userId, userId),
+        eq(reference.id, id),
+        sql`json_array_length(${merged}) <= ${REFERENCE_MAX_TAGS}`,
+      ),
+    )
     .returning({ id: reference.id });
 
   return row;

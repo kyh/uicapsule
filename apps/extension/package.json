@@ -13,7 +13,7 @@
     "generate": "wxt prepare",
     "postinstall": "wxt prepare",
     "test": "node --test 'src/**/*.test.ts'",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsrs --noEmit",
     "zip": "wxt zip"
   },
   "dependencies": {

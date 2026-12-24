@@ -7,6 +7,7 @@ import { emailOTP, username } from "better-auth/plugins";
 
 import { parseEnv } from "../env.ts";
 import { authOptionsOf } from "./auth.ts";
+import { lockUsername } from "./username-lock.ts";
 
 const appOptions = authOptionsOf(parseEnv({}));
 
@@ -66,4 +67,16 @@ test("a username is claimed once, then can't be renamed", async () => {
   const after = await testAuth.api.getSession({ headers });
   assert.equal(after?.user.username, "firsthandle");
   assert.equal(after?.user.name, "Still Editable");
+});
+
+test("clearing a username is refused, set or not", () => {
+  assert.throws(() => {
+    lockUsername(null, null);
+  }, APIError);
+  assert.throws(() => {
+    lockUsername(null, "firsthandle");
+  }, APIError);
+  assert.doesNotThrow(() => {
+    lockUsername("firsthandle", null);
+  });
 });

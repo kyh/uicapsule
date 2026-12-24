@@ -2,6 +2,7 @@ import "server-only";
 import type { CreateUploadInput, PublishInput } from "@repo/contract/component/component-schema";
 import type { BuildTarget } from "@repo/contract/reference/reference-contract";
 import { ORPCError } from "@orpc/server";
+import { waitUntil } from "@vercel/functions";
 
 import {
   deleteBuild,
@@ -14,7 +15,7 @@ import { referenceView } from "../reference/reference-view.ts";
 import { createUploads, publishBuild, startBuild } from "../component/component-publish.ts";
 import { findPublisher } from "../component/component-store.ts";
 import { agentJson } from "./agent-json.ts";
-import { startAgentSession } from "./agent-session.ts";
+import { endAgentSession, startAgentSession } from "./agent-session.ts";
 import { settleBuild } from "./settle-build.ts";
 
 /** A pull request on the repository an admin's reference builds into: the only URL a build may record. */
@@ -37,8 +38,10 @@ const START_FAILED = "The agent could not start. Try again.";
  * is bound to it, so the agent's tools act on this build and nothing else. An `account` build
  * publishes into its owner's account; a `repository` build (an admin's reference) opens a pull
  * request on the repo. `admit`, asked with the queued build once it exists, may refuse it with a
- * message, and the build is removed: two starts at once can't both slip under a quota. Returns the
- * build's id.
+ * message, and the build is removed: two starts at once can't both slip under a quota. A start that
+ * fails once its session is bound ends that session too, since eve may have taken the message whose
+ * answer was lost; one it takes later still finds its build ended (`agentSessionReference`).
+ * Returns the build's id.
  */
 export const startAgentBuild = async (
   userId: string,
@@ -66,8 +69,13 @@ export const startAgentBuild = async (
       await settleBuild(build.id, "building", { sessionId });
     });
   } catch (error) {
-    await moveBuild(build.id, "failed", { error: START_FAILED });
+    const failed = await moveBuild(build.id, "failed", { error: START_FAILED });
     console.error("[agent-build] start failed", error);
+
+    if (typeof failed?.sessionId === "string") {
+      waitUntil(endAgentSession(failed.sessionId, START_FAILED));
+    }
+
     throw new ORPCError("SERVICE_UNAVAILABLE", { message: START_FAILED });
   }
 
@@ -144,18 +152,26 @@ export const agentReference = async (sessionId: string, referenceId: string) => 
 };
 
 /**
- * The reference a session is building, read as `agentReference` reads it, or null when the session
- * builds none (an issue's or a pull request's session), its build has ended, or its reference was
- * deleted. The agent's sandbox is filled from it before the session's first turn.
+ * What a session has to build: `building`, with its reference read as `agentReference` reads it;
+ * `ended`, when its build has ended or its reference was deleted, so nothing it does can be kept;
+ * or `unbound`, when it builds no reference (an issue's or a pull request's session). The agent's
+ * sandbox is filled from it before the session's first turn.
  */
 export const agentSessionReference = async (sessionId: string) => {
   const build = await findBuildBySession(sessionId);
 
-  if (build?.status !== "building" || build.referenceId === null) {
-    return null;
+  if (build === undefined) {
+    return { state: "unbound" as const };
   }
 
-  return await agentReference(sessionId, build.referenceId);
+  if (build.status !== "building" || build.referenceId === null) {
+    return { state: "ended" as const };
+  }
+
+  return {
+    material: await agentReference(sessionId, build.referenceId),
+    state: "building" as const,
+  };
 };
 
 /**

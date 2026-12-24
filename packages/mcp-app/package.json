@@ -14,7 +14,7 @@
     "build": "vite build",
     "clean": "git clean -xdf .cache .turbo dist node_modules",
     "dev": "vite build --watch",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsrs --noEmit"
   },
   "dependencies": {
     "zod": "catalog:"

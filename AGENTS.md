@@ -190,8 +190,9 @@ pnpm e2e <flow>     # Drive a feature in Chromium, evidence in .evidence/ (--lis
 pnpm check:agent-endpoints  # Runtime check of headers and the agent surfaces (needs a running server)
 pnpm smoke:mcp        # MCPJam conformance against /mcp, both protocol eras (CI runs it)
 pnpm build            # Build all
-pnpm typecheck        # tsc, after turbo's generate (next typegen, wxt prepare), then scripts and content
+pnpm typecheck        # tsrs, after turbo's generate (next typegen, wxt prepare), then scripts and content
 pnpm lint             # oxlint (lint:fix to autofix)
+pnpm lint --type-check # the same plus type errors: the quick check while editing; run typecheck once on a fresh clone first
 pnpm format           # oxfmt --check (format:fix to write)
 pnpm knip             # Unused files, exports and dependencies
 pnpm test             # node:test: packages, apps, then scripts

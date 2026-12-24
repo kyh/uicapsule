@@ -2,6 +2,7 @@ import "server-only";
 import {
   ANONYMOUS_REFERENCES_PER_HOUR,
   REFERENCE_MAX_COUNT,
+  REFERENCE_MAX_TAGS,
   referenceContentType,
   referenceFileKey,
   referenceKey,
@@ -35,6 +36,7 @@ import { enrichReference, needsEnriching } from "./reference-enrich.ts";
 import type { FillableRow } from "./reference-fill.ts";
 import { capturedOf, fallbackName, firstFilled } from "./reference-import.ts";
 import {
+  addOwnTags,
   countOwnReferences,
   deleteOwnReference,
   failStranded,
@@ -85,9 +87,9 @@ const admitSaved = async (owner: AccountHolder, row: { createdAt: Date; id: stri
 };
 
 /**
- * Starts a save: checks the owner's quota, then hands out an id and URLs. A visitor's save spends
- * its allowance here only when it has files to upload; one without files spends it in
- * `createReference`, which it can reach without this step.
+ * Starts a save: checks the owner's quota, then hands out an id and URLs. A visitor's save with
+ * files spends an upload here; what it files is counted in `createReference`, once per request
+ * filed, since the URLs stay good for more than one.
  */
 export const prepareReference = async (
   owner: AccountHolder | null,
@@ -97,7 +99,7 @@ export const prepareReference = async (
   if (owner !== null) {
     await requireRoom(owner);
   } else if (input.files.length > 0) {
-    await spendAnonymousWrite(headers, ANONYMOUS_REFERENCES_PER_HOUR);
+    await spendAnonymousWrite(headers, ANONYMOUS_REFERENCES_PER_HOUR, "upload");
   }
 
   const id = newReferenceId();
@@ -107,7 +109,11 @@ export const prepareReference = async (
       const contentType = referenceContentType(name) ?? "application/octet-stream";
       const pathname = referenceFileKey(owner?.id ?? null, id, name);
 
-      return { contentType, name, url: await signedUploadUrl({ contentType, pathname, size }) };
+      return {
+        contentType,
+        name,
+        url: await signedUploadUrl({ contentType, owner: owner?.id ?? null, pathname, size }),
+      };
     }),
   );
 
@@ -212,20 +218,29 @@ const saveForOwner = async (owner: AccountHolder, input: CreateReferenceInput, e
  * first. A link-only save (no files, no picked element) is kept once per page (`linkKey`, settled
  * by the `(user, link_key)` unique index even for two saves at once), so one of a page the account
  * already keeps returns that reference, as `saveLink` does; two captures of one page stay two. A
- * visitor's request is filed once its media is in, since its issue carries it. An account at its
+ * visitor's request is filed once its media is in, since its issue carries it, and every one
+ * filed spends its hourly allowance, however often its upload URLs are used. An account at its
  * cap is refused, the check made after the row is written so racing saves can't overshoot it.
  */
 export const createReference = async (
   saver: AccountHolder | Visitor,
   input: CreateReferenceInput,
-  { enrich = enrichInBackground }: { enrich?: Enrich } = {},
+  {
+    enrich = enrichInBackground,
+    fileRequest = fileForVisitor,
+    listFiles = listPathnames,
+  }: {
+    enrich?: Enrich;
+    fileRequest?: typeof fileForVisitor;
+    listFiles?: typeof listPathnames;
+  } = {},
 ) => {
   if (isVisitor(saver) && input.website !== undefined && input.website !== "") {
     return { issueUrl: "", savedTo: "github" } satisfies SavedReference;
   }
 
   const prefix = referenceKey(isVisitor(saver) ? null : saver.id, input.id);
-  const stored = new Set(input.files.length === 0 ? [] : await listPathnames(prefix));
+  const stored = new Set(input.files.length === 0 ? [] : await listFiles(prefix));
   const missing = input.files.filter((name) => !stored.has(`${prefix}/${name}`));
 
   if (missing.length > 0) {
@@ -235,11 +250,9 @@ export const createReference = async (
   }
 
   if (isVisitor(saver)) {
-    if (input.files.length === 0) {
-      await spendAnonymousWrite(saver.headers, ANONYMOUS_REFERENCES_PER_HOUR);
-    }
+    await spendAnonymousWrite(saver.headers, ANONYMOUS_REFERENCES_PER_HOUR);
 
-    return await fileForVisitor(prefix, input, saver.headers);
+    return await fileRequest(prefix, input);
   }
 
   const { reference } = await saveForOwner(saver, input, enrich);
@@ -261,8 +274,6 @@ const previewOf = (post: SourcePost) => {
   } satisfies LinkPreview;
 };
 
-const MAX_TAGS = 10;
-
 const addTags = async (owner: AccountHolder, kept: Reference, tags: string[]) => {
   const added = tags.filter((tag) => !kept.tags.includes(tag));
 
@@ -270,16 +281,22 @@ const addTags = async (owner: AccountHolder, kept: Reference, tags: string[]) =>
     return { added, reference: kept };
   }
 
-  await updateOwnReference(owner.id, kept.id, {
-    tags: [...added, ...kept.tags].slice(0, MAX_TAGS),
-  });
+  const tagged = await addOwnTags(owner.id, kept.id, added);
+  const reference = await readReference(owner, kept.id);
 
-  return { added, reference: await readReference(owner, kept.id) };
+  if (!tagged) {
+    throw new ORPCError("BAD_REQUEST", {
+      message: `This is already in your references, which keep at most ${REFERENCE_MAX_TAGS} tags each. Remove some of its tags first, or save without new ones.`,
+    });
+  }
+
+  return { added, reference };
 };
 
 /**
  * Keeps a link in the account, once per page. The account's reference for the same page
- * (`linkKey`), however it was saved, comes back as it is, filed under any of `tags` it lacked;
+ * (`linkKey`), however it was saved, comes back as it is, filed under any of `tags` it lacked, or
+ * the save is refused when they would take it past the tags a reference holds;
  * otherwise it is saved like any link-only reference, at once and `saved`, with what the extension
  * read off the post (`post`) as its captured post, and the same background step as every other
  * save brings its media, author and text and fills its blank name, note and tags.
@@ -399,7 +416,7 @@ export const getReference = async (owner: AccountHolder, id: string) => {
 export const removeReference = async (
   owner: AccountHolder,
   id: string,
-  { deleteFiles = deletePrefix }: { deleteFiles?: (prefix: string) => Promise<void> } = {},
+  { deleteFiles = deletePrefix }: { deleteFiles?: typeof deletePrefix } = {},
 ) => {
   if (!(await deleteOwnReference(owner.id, id))) {
     throw notFound(id);

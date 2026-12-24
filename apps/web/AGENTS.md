@@ -130,7 +130,8 @@ Content is filesystem-driven; the web app never depends on content packages by n
     immutable (409 on a second write). Uploads pass through our function rather than Blob client
     tokens so a plain `curl` can do it, which caps a file at 4MB (Vercel's body limit). Blob keys
     use the user id, never the username: `components/<userId>/<slug>/<build>/<file>`.
-    `component.unpublish` / `delete_ui` deletes the row, then the slug's whole prefix.
+    `component.unpublish` / `delete_ui` deletes the row, then the slug's whole prefix. A
+    build published meanwhile comes down with it: unpublish deletes a row that points at a build it deleted, and a publish checks its files again inside its transaction, once it holds the database's write lock, so a refused one writes nothing.
   - **`/settings`** (`user.account`, `user.revokeApp`; `service/src/user/`) shows the username
     (claimable there, never changed once set), agent builds left this month, the
     connected apps and Delete account. **Deletion** is better-auth's `deleteUser`
@@ -139,7 +140,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
     `.env.production.local`) does the same for a request by email. Both go through
     `internalAdapter.deleteUser`, whose `databaseHooks.user.delete.before`
     (`service/src/account/account-files.ts`) empties `components/<userId>/` and
-    `references/<userId>/` first, so a failed Blob delete keeps the account and its files to retry (better-auth has already deleted its sessions by then, so the user signs in again). Outside production with no Blob token there are no files, so the hook skips them. Rows go
+    `references/<userId>/` first, so a failed Blob delete keeps the account and its files to retry (better-auth has already deleted its sessions by then, so the user signs in again). Its `after` sweeps both again, and `/api/upload` refuses a file for an account that is gone and removes one stored as it went, so an upload URL handed out before the deletion leaves nothing. Outside production with no Blob token there are no files, so the hook skips them. Rows go
     by foreign-key cascade. Never delete a user row by hand: its files would be orphaned, and the
     privacy policy promises they are deleted. **Disconnecting an app** deletes its consent and its
     refresh and access tokens; its JWT access tokens are stateless, so `/mcp` also checks on every
@@ -176,8 +177,8 @@ Content is filesystem-driven; the web app never depends on content packages by n
 - **A reference goes where its saver's work ends up** (contract `reference/`, service `reference/`, tables
   `reference`, `reference_build`, `anonymous_write` in `@repo/db/drizzle-schema-reference`). A reference is a
   screenshot or recording, a name, notes, links and, from the extension, the page and element. One
-  flow for every client, written once as `saveReference` (`@repo/contract/reference/save-reference`): `reference.prepare` (anonymous: 5 an hour per keyed IP hash,
-  `anonymous-limit.ts`; a user: quota) → `PUT` each signed URL (Blob, `references/<userId|anonymous>/<id>/`)
+  flow for every client, written once as `saveReference` (`@repo/contract/reference/save-reference`): `reference.prepare` (anonymous: 5 uploads an hour per keyed IP hash,
+  `anonymous-limit.ts`, and 5 requests filed, counted apart in `reference.create`, since an upload URL can be used again once its file is filed and deleted; a user: quota) → `PUT` each signed URL (Blob, `references/<userId|anonymous>/<id>/`)
   → `reference.create` (honeypot `website`; checks every named file is uploaded), and the server routes
   it. **Every signed-in account's**, the admin's included, is kept in the account (its owner's
   profile feed). **A visitor's** is filed as a `request` issue (`reference-issue.ts`: each file copied
@@ -208,7 +209,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   (`@vercel/functions`) starts the rest after the response, then `ready`, or `failed` when that step
   broke (a save with nothing to fill starts `ready`). `moveReference` only moves a row still in the
   state it expects, so no step is skipped or repeated. The feed and detail page show a grey dot and
-  poll while it settles. Nothing else moves a row whose step died, so `failStranded`
+  poll while it settles; the detail page also polls, slower, while a build is under way (`lib/reference-poll.ts`), since a stream ends before its build's row does. Nothing else moves a row whose step died, so `failStranded`
   (`reference-store.ts`) fails stranded rows in the database before an account's references, one
   reference or its quota are read: one conditional update per table, by the bounds in
   `@repo/contract/reference/stale-after` (a reference settling 10 minutes from its save, a build
@@ -244,8 +245,8 @@ Content is filesystem-driven; the web app never depends on content packages by n
   its first read, since it sits unread while later items open. `reference.preview` gives the form the same read to prefill. A save that uploaded its
   own files never re-fetches media: it only reads the captured post, or a site's source (never a
   plain page), for the text and author when a field is blank. A visitor's request with only a link a site's source claims
-  imports too (10MB cap, GitHub's attachment limit; one import per request `prepare` allows an
-  hour), so the issue carries the media. The agent's `read-link` tool reads any link for a request that
+  imports too (10MB cap, GitHub's attachment limit; one import per request filed, which
+  the hourly allowance already counts), so the issue carries the media. The agent's `read-link` tool reads any link for a request that
   lacks its files. Every signed-in save then fills its empty name, note and tags in
   `createReference` itself, so the extension, the form, the share sheet and `save_ui` all get it:
   `reference-describe.ts` sends the stills (imported ones, else the uploads read back from Blob,
@@ -260,7 +261,8 @@ Content is filesystem-driven; the web app never depends on content packages by n
   `/eve/v1/session` (`agent-session.ts`, Vercel OIDC on Vercel) for a new `queued` build. The
   session is created empty, bound to the build (`building`), whose `target` says where it goes, and
   only then sent its first message, so the agent's `turn.started` hook (`agent/hooks/reference-material.ts`)
-  always finds the build: before the first model call it streams the reference's files from Blob into
+  always finds the build, and ends the session when that build already ended (a start reported failed
+  because eve's answer was lost, which also asks eve to end the session): before the first model call it streams the reference's files from Blob into
   the sandbox's `/workspace/reference/files/` and writes `reference.md` (the brief), `reference.json`,
   `element.html` and `spec.json` beside them (`agent/lib/reference-material.ts`). The agent reads the
   reference only from there, with `read_file` for images and ffmpeg for video frames: there is no

@@ -47,13 +47,15 @@ export const listPathnames = async (prefix: string) => {
   return pathnames;
 };
 
-/** Deletes every blob under `prefix/`. */
+/** Deletes every blob under `prefix/`, and returns the pathnames it deleted. */
 export const deletePrefix = async (prefix: string) => {
   const pathnames = await listPathnames(prefix);
 
   if (pathnames.length > 0) {
     await del(pathnames, { token: blobToken() });
   }
+
+  return pathnames;
 };
 
 /**

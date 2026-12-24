@@ -195,6 +195,43 @@ describe("saveLink", () => {
     assert.deepEqual(again.reference.tags, ["saas", "motion"]);
   });
 
+  test("two saves of a kept page at once keep both of their tags", async () => {
+    await withOwner();
+
+    const url = "https://example.invalid/dock";
+
+    const file = async (tag: string) =>
+      await saveLink(owner, { description: "", tags: [tag], url }, noEnrich);
+
+    await file("motion");
+    const [phone, laptop] = await Promise.all([file("phone"), file("laptop")]);
+
+    assert.deepEqual([phone.added, laptop.added], [["phone"], ["laptop"]]);
+
+    const [kept] = await listReferences(owner);
+    assert.deepEqual(kept?.tags.toSorted(), ["laptop", "motion", "phone"]);
+  });
+
+  test("tags past the ten a reference holds are refused, and none it had is dropped", async () => {
+    await withOwner();
+
+    const url = "https://example.invalid/dock";
+    const full = Array.from({ length: 9 }, (_, index) => `tag-${index}`);
+    await saveLink(owner, { description: "", tags: full, url }, noEnrich);
+
+    await assert.rejects(
+      saveLink(owner, { description: "", tags: ["one", "two"], url }, noEnrich),
+      { code: "BAD_REQUEST", message: /at most 10 tags/u },
+    );
+
+    const tenth = await saveLink(owner, { description: "", tags: ["one"], url }, noEnrich);
+    assert.deepEqual(tenth.reference.tags, ["one", ...full]);
+
+    const again = await saveLink(owner, { description: "", tags: ["one"], url }, noEnrich);
+    assert.equal(again.existing, true);
+    assert.deepEqual(again.added, []);
+  });
+
   test("two picked elements of one page stay two references", async () => {
     await withOwner();
 

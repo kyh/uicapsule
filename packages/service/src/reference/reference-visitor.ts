@@ -1,17 +1,17 @@
 import "server-only";
-import { ANONYMOUS_REFERENCES_PER_HOUR } from "@repo/contract/reference/reference-schema";
 import type { CreateReferenceInput } from "@repo/contract/reference/reference-schema";
 import type { SavedReference } from "@repo/contract/reference/reference-contract";
 
+import { githubAccessFromEnv } from "../github/github-access.ts";
+import type { GitHubAccess } from "../github/github-access.ts";
 import { deletePrefix } from "../storage/blob.ts";
-import { spendAnonymousWrite } from "./anonymous-limit.ts";
 import { capturedOf, fallbackName, firstFilled, importLink } from "./reference-import.ts";
 import { fileReferenceIssue } from "./reference-issue.ts";
 import { sourceFor } from "./sources/read-link.ts";
 
 const ISSUE_IMPORT_BYTES = 10 * 1024 * 1024;
 
-const importForVisitor = async (input: CreateReferenceInput, headers: Headers) => {
+const importForVisitor = async (input: CreateReferenceInput, load: typeof importLink) => {
   const [link] = input.links;
 
   if (
@@ -22,18 +22,16 @@ const importForVisitor = async (input: CreateReferenceInput, headers: Headers) =
     return null;
   }
 
-  try {
-    await spendAnonymousWrite(headers, ANONYMOUS_REFERENCES_PER_HOUR * 2);
-  } catch {
-    return null;
-  }
-
-  return await importLink({ maxBytes: ISSUE_IMPORT_BYTES, userId: null }, input);
+  return await load({ maxBytes: ISSUE_IMPORT_BYTES, userId: null }, input);
 };
 
-const fileWithImports = async (prefix: string, request: CreateReferenceInput) => {
+const fileWithImports = async (
+  prefix: string,
+  request: CreateReferenceInput,
+  access: GitHubAccess,
+) => {
   try {
-    return await fileReferenceIssue(prefix, request, { imported: true });
+    return await fileReferenceIssue(prefix, request, { access, imported: true });
   } catch (error) {
     await deletePrefix(prefix).catch(() => null);
     throw error;
@@ -42,15 +40,18 @@ const fileWithImports = async (prefix: string, request: CreateReferenceInput) =>
 
 /**
  * Files a visitor's reference as a `request` issue on the repo. One with only a link a site's
- * source claims imports its media first (10MB, GitHub's attachment limit; its own allowance of
- * anonymous writes), so the issue carries it.
+ * source claims imports its media first (10MB, GitHub's attachment limit), so the issue carries it. The
+ * import costs nothing more: `createReference` already counted the request.
  */
 export const fileForVisitor = async (
   prefix: string,
   input: CreateReferenceInput,
-  headers: Headers,
+  {
+    access = githubAccessFromEnv,
+    load = importLink,
+  }: { access?: GitHubAccess; load?: typeof importLink } = {},
 ) => {
-  const imported = await importForVisitor(input, headers);
+  const imported = await importForVisitor(input, load);
   const captured = capturedOf(input);
 
   const request = {
@@ -62,11 +63,12 @@ export const fileForVisitor = async (
 
   const issue =
     imported === null || imported.files.length === 0
-      ? await fileReferenceIssue(prefix, request)
-      : await fileWithImports(prefix, {
-          ...request,
-          files: imported.files.map((file) => file.name),
-        });
+      ? await fileReferenceIssue(prefix, request, { access })
+      : await fileWithImports(
+          prefix,
+          { ...request, files: imported.files.map((file) => file.name) },
+          access,
+        );
 
   return { issueUrl: issue.html_url, savedTo: "github" } satisfies SavedReference;
 };
