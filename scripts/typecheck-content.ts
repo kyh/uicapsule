@@ -10,7 +10,7 @@ import { inOrder } from "./in-order.ts";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const contentRoot = path.join(repoRoot, "content");
-const compiler = path.join(repoRoot, "node_modules/typescript/bin/tsc");
+const compiler = path.join(repoRoot, "node_modules/tsrs/bin/tsrs");
 const previewControlsModule = path.join(repoRoot, "apps/web/src/lib/preview-controls");
 
 const previewCheckSource = (packageRoot: string) =>
