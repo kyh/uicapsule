@@ -17,7 +17,7 @@ import { decodeFile } from "../encoding.ts";
 import { capturePage } from "../page.ts";
 import { isPostElement, postElement } from "../sources/capture-post.ts";
 import type { OverlayStart } from "../messages.ts";
-import { initialOverlay, reduceOverlay } from "./overlay-state.ts";
+import { initialOverlay, isDoneWith, reduceOverlay } from "./overlay-state.ts";
 import type { Run } from "./overlay-state.ts";
 import { SaveDialog } from "./save-dialog.tsx";
 import type { Fields } from "./save-dialog.tsx";
@@ -127,6 +127,7 @@ export const OverlayApp = ({
   start: OverlayStart;
 }) => {
   const [phase, dispatch] = useReducer(reduceOverlay, initialOverlay);
+  const latest = useRef(phase);
   const marks = useRef<HTMLDivElement>(null);
   const editing = phase.kind === "editing";
   const annotations = useAnnotations(editing);
@@ -151,6 +152,16 @@ export const OverlayApp = ({
     },
     [shotUrl],
   );
+
+  useEffect(() => {
+    latest.current = phase;
+  }, [phase]);
+
+  const closeAfter = (run: Run) => {
+    if (isDoneWith(latest.current, run)) {
+      onClose();
+    }
+  };
 
   const refreshSession = async (run: Run) => {
     dispatch({ run, session: await checkSession(), type: "session" });
@@ -270,7 +281,9 @@ export const OverlayApp = ({
             window.open(kept.url, "_blank", "noopener");
           },
         },
-        onRemove: onClose,
+        onRemove: () => {
+          closeAfter(run);
+        },
       });
 
       return;
@@ -290,7 +303,9 @@ export const OverlayApp = ({
 
     dispatch({ run, type: "saved" });
     toast.success(saved.savedTo === "account" ? "Saved to your references" : "Filed as a request", {
-      onRemove: onClose,
+      onRemove: () => {
+        closeAfter(run);
+      },
     });
   };
 

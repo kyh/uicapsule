@@ -154,18 +154,29 @@ describe("agent builds", () => {
     );
   });
 
-  test("a session reads the reference it builds, and nothing once the build ends", async () => {
+  test("a session reads the reference it builds, and learns its build ended once it has", async () => {
     const referenceId = await building("repository", "session-repo");
 
-    assert.equal(await agentSessionReference("issue-session"), null);
+    assert.deepEqual(await agentSessionReference("issue-session"), { state: "unbound" });
 
     const read = await agentSessionReference("session-repo");
-    assert.ok(isPlainJson(read), "the sandbox material must be plain JSON");
-    assert.equal(read?.reference.id, referenceId);
-    assert.equal(read?.target, "repository");
+    assert.ok(read.state === "building");
+    assert.ok(isPlainJson(read.material), "the sandbox material must be plain JSON");
+    assert.equal(read.material.reference.id, referenceId);
+    assert.equal(read.material.target, "repository");
 
     await agentRecordPullRequest("session-repo", referenceId, PULL);
-    assert.equal(await agentSessionReference("session-repo"), null);
+    assert.deepEqual(await agentSessionReference("session-repo"), { state: "ended" });
+  });
+
+  test("a session whose start was reported failed, or whose reference is gone, has nothing to build", async () => {
+    await building("account", "session-account");
+    assert.equal(await agentFailSession("session-account", "The agent could not start."), true);
+    assert.deepEqual(await agentSessionReference("session-account"), { state: "ended" });
+
+    const deleted = await building("repository", "session-repo");
+    await deleteOwnReference("user-repository", deleted);
+    assert.deepEqual(await agentSessionReference("session-repo"), { state: "ended" });
   });
 
   test("a session that can't load its reference fails its build, once", async () => {

@@ -15,14 +15,18 @@ const attempt = async <T>(step: string, run: () => Promise<T>) => {
 
 const LOAD_FAILED = "The reference could not be loaded into the agent's sandbox. Try again.";
 
+const BUILD_ENDED = "This session's build has ended, or its reference was deleted.";
+
 /**
  * Before a reference session's first model call, fills its sandbox with everything saved with the
  * reference: `reference/reference.md` (the brief), `reference.json`, the element's HTML and spec,
  * and every screenshot and recording under `reference/files/`. The agent works from those files;
  * there is no tool to read the reference, so when the lookup, the sandbox open or the write fails,
  * the build is failed and the session ends before any model call. A lookup that fails ends only a
- * session that had a build to fail. Sessions that build no reference (issues, pull requests) and
- * sandboxes that already hold the material are left alone.
+ * session that had a build to fail. A session whose build already ended (its start was reported
+ * failed, say) or whose reference was deleted ends too: nothing it builds could be kept. Sessions
+ * that build no reference (issues, pull requests) and sandboxes that already hold the material are
+ * left alone.
  */
 export default defineHook({
   events: {
@@ -48,11 +52,18 @@ export default defineHook({
         return;
       }
 
-      if (lookup.value === null) {
+      if (lookup.value.state === "unbound") {
         return;
       }
 
-      const material = lookup.value;
+      if (lookup.value.state === "ended") {
+        ctx.end(BUILD_ENDED);
+        await fail();
+
+        return;
+      }
+
+      const { material } = lookup.value;
 
       const opened = await attempt("sandbox open", async () => await ctx.getSandbox());
 

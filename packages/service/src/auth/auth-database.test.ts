@@ -4,6 +4,7 @@ import { getDb } from "@repo/db/drizzle-client";
 import { rateLimit, session, user, verification } from "@repo/db/drizzle-schema-auth";
 import { eq } from "drizzle-orm";
 
+import { claimUsername } from "../component/component-store.ts";
 import { parseEnv } from "../env.ts";
 import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
 import { createAuth } from "./auth.ts";
@@ -115,6 +116,76 @@ describe("better-auth on the Drizzle adapter", () => {
 
     const response = await auth.handler(signInRequest(email, code));
     assert.equal(response.status, 200);
+  });
+
+  test("a username an MCP claim was told it holds is never renamed by a claim from settings under way", async () => {
+    const auth = testAuth();
+    const email = "claims@example.com";
+    const response = await auth.handler(signInRequest(email, await mintCode(auth, email)));
+
+    const headers = new Headers({
+      cookie: response.headers
+        .getSetCookie()
+        .map((cookie) => cookie.split(";")[0])
+        .join("; "),
+    });
+
+    const [account] = await getDb().select().from(user).where(eq(user.email, email));
+    assert.ok(account);
+
+    const { adapter, internalAdapter } = await auth.$context;
+    const read = internalAdapter.findUserById.bind(internalAdapter);
+    const write = adapter.updateMany.bind(adapter);
+    let told: string | undefined;
+
+    adapter.updateMany = async (changes) => {
+      told ??= await claimUsername(account.id, "from-mcp");
+
+      return await write(changes);
+    };
+
+    internalAdapter.findUserById = async (id) => {
+      const found = await read(id);
+      told ??= await claimUsername(id, "from-mcp");
+
+      return found;
+    };
+
+    const settings = await Promise.allSettled([
+      auth.api.updateUser({ body: { username: "from-settings" }, headers }),
+    ]);
+
+    const [stored] = await getDb().select().from(user).where(eq(user.id, account.id));
+    assert.notEqual(told, undefined);
+    assert.equal(stored?.username, told);
+    assert.equal(settings[0].status === "fulfilled", told === "from-settings");
+  });
+
+  test("a claim from settings is one write: the database failing after it can't keep the name of a refused request", async () => {
+    const auth = testAuth();
+    const email = "one-write@example.com";
+    const response = await auth.handler(signInRequest(email, await mintCode(auth, email)));
+
+    const headers = new Headers({
+      cookie: response.headers
+        .getSetCookie()
+        .map((cookie) => cookie.split(";")[0])
+        .join("; "),
+    });
+
+    const { adapter } = await auth.$context;
+    adapter.update = async () => await Promise.reject(new Error("The database went away"));
+
+    const [settled] = await Promise.allSettled([
+      auth.api.updateUser({ body: { name: "Maker", username: "one-write" }, headers }),
+    ]);
+
+    const [stored] = await getDb().select().from(user).where(eq(user.email, email));
+
+    assert.deepEqual(
+      [stored?.username, stored?.name],
+      settled.status === "fulfilled" ? ["one-write", "Maker"] : [null, "one-write"],
+    );
   });
 
   test("public client registration allows 3 a minute per address", async () => {

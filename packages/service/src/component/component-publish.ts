@@ -1,4 +1,5 @@
 import "server-only";
+import { setTimeout as sleep } from "node:timers/promises";
 import {
   newComponentBuild,
   componentBuildKey,
@@ -39,6 +40,9 @@ import type { ComponentRecord } from "./component-store.ts";
 import { previewUrl } from "./preview-key.ts";
 
 const MAX_COMPONENTS_PER_USER = 100;
+
+// WARNING: keep this well under the 5 seconds another write waits for the lock a publish holds meanwhile.
+const RECHECK_LIMIT_MS = 2000;
 
 const overQuota = () =>
   new ORPCError("FORBIDDEN", {
@@ -123,7 +127,11 @@ export const createUploads = async (publisher: AccountHolder, input: CreateUploa
         const contentType = componentContentType(path) ?? "application/octet-stream";
         const pathname = componentFileKey(publisher.id, input.slug, input.build, path);
 
-        return { contentType, path, url: await signedUploadUrl({ contentType, pathname, size }) };
+        return {
+          contentType,
+          path,
+          url: await signedUploadUrl({ contentType, owner: publisher.id, pathname, size }),
+        };
       }),
   );
 
@@ -135,11 +143,13 @@ export const createUploads = async (publisher: AccountHolder, input: CreateUploa
  * ended (the agent reported a failure first), the conflict rolls the component back too. A
  * component past the account's cap, counted in order with the ones created before it, is refused
  * and rolled back the same way, so two first publishes at once can't both slip under it.
+ * `confirm` runs last, before the commit, and refuses the publish by throwing.
  */
 export const recordPublish = async (
   publisherId: string,
   input: Pick<PublishInput, "build" | "description" | "name" | "referenceId" | "slug" | "tags">,
   agentBuildId?: string,
+  confirm?: () => Promise<void>,
 ) => {
   await getDb().transaction(async (tx) => {
     const row = await upsertComponent(
@@ -177,6 +187,8 @@ export const recordPublish = async (
         tx,
       );
     }
+
+    await confirm?.();
   });
 };
 
@@ -185,7 +197,11 @@ export const recordPublish = async (
  * Naming the reference it was built from records a ready build of that reference: the UICapsule
  * agent's own (`agentBuildId`, which this ends), or else a new one by the owner's agent, unless a
  * build of the reference already published this component. The component and its build are
- * written together: an agent build that already ended leaves the component as it was.
+ * written together: an agent build that already ended leaves the component as it was. The files are
+ * checked again before the commit, since an `unpublish` may have deleted them meanwhile: the publish
+ * is then refused with nothing written, as it is when they can't be listed in time. The transaction holds
+ * the database's one write lock by then, so an `unpublish` that deletes them after the check takes
+ * the component down only once it is committed, and finds it.
  */
 export const publishBuild = async (
   publisher: AccountHolder,
@@ -205,16 +221,30 @@ export const publishBuild = async (
     });
   }
 
-  const files = await listFiles(componentBuildKey(publisher.id, input.slug, input.build));
+  const buildKey = componentBuildKey(publisher.id, input.slug, input.build);
 
-  if (!isCompleteBuild(files)) {
+  if (!isCompleteBuild(await listFiles(buildKey))) {
     throw new ORPCError("PRECONDITION_FAILED", {
       message:
         "That build is not fully uploaded: index.js, index.css and source/preview.tsx are required",
     });
   }
 
-  await recordPublish(publisher.id, input, agentBuildId);
+  await recordPublish(publisher.id, input, agentBuildId, async () => {
+    const files = await Promise.race([listFiles(buildKey), sleep(RECHECK_LIMIT_MS, null)]);
+
+    if (files === null) {
+      throw new ORPCError("SERVICE_UNAVAILABLE", {
+        message: "Checking this build's files took too long, so nothing was published. Try again.",
+      });
+    }
+
+    if (!isCompleteBuild(files)) {
+      throw new ORPCError("CONFLICT", {
+        message: `${input.slug} was deleted while this build was being published. Start a new publish.`,
+      });
+    }
+  });
 
   return await componentView(handle, await ownRecord(publisher, input.slug));
 };
@@ -245,17 +275,25 @@ export const changeVisibility = async (
   return await componentView(handle, await ownRecord(publisher, slug));
 };
 
-/** Takes a component down, then deletes every build of it, the live one included. */
+/**
+ * Takes a component down, then deletes every build of it, the live one included. A build published
+ * while its files were being deleted comes down too, so no component points at files that are gone.
+ */
 export const unpublish = async (
   publisher: AccountHolder,
   slug: string,
-  { deleteFiles = deletePrefix }: { deleteFiles?: (prefix: string) => Promise<void> } = {},
+  { deleteFiles = deletePrefix }: { deleteFiles?: typeof deletePrefix } = {},
 ) => {
   if (!(await deleteOwnComponent(publisher.id, slug))) {
     throw new ORPCError("NOT_FOUND", { message: `No published component named ${slug}` });
   }
 
-  await deleteFiles(componentSlugKey(publisher.id, slug));
+  const slugKey = componentSlugKey(publisher.id, slug);
+  const deleted = await deleteFiles(slugKey);
+
+  const builds = deleted.flatMap((pathname) => pathname.slice(slugKey.length + 1).split("/", 1));
+
+  await deleteOwnComponent(publisher.id, slug, [...new Set(builds)]);
 
   return { slug };
 };

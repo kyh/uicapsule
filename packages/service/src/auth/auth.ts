@@ -12,7 +12,7 @@ import { cimd } from "@better-auth/cimd";
 import { fetchClientMetadataResource } from "@better-auth/cimd/node";
 import { mcp } from "@better-auth/mcp";
 
-import { deleteAccountFiles } from "../account/account-files.ts";
+import { deleteAccountFiles, sweepDeletedAccountFiles } from "../account/account-files.ts";
 import { env } from "../env.ts";
 import type { Env } from "../env.ts";
 import { baseUrlOf, canonicalOriginOf } from "./base-url.ts";
@@ -23,7 +23,7 @@ import {
 } from "./claude-sign-in.ts";
 import { clientIpOptionsOf } from "./client-ip.ts";
 import { reviewerCodeOf, reviewerSignInOf } from "./reviewer-sign-in.ts";
-import { lockUsername, usernameFieldSchema } from "./username-lock.ts";
+import { claimUnsetUsername, lockUsername, usernameFieldSchema } from "./username-lock.ts";
 import {
   SIGN_IN_CODE_OFF_WARNING,
   guardSignInCodes,
@@ -52,6 +52,9 @@ export const authOptionsOf = (source: Env, { log }: { log?: SignInCodeLog } = {}
     databaseHooks: {
       user: {
         delete: {
+          after: async (deleted) => {
+            await sweepDeletedAccountFiles(deleted.id);
+          },
           before: async (deleted) => {
             await deleteAccountFiles(deleted.id);
           },
@@ -62,11 +65,21 @@ export const authOptionsOf = (source: Env, { log }: { log?: SignInCodeLog } = {}
             const userId = ctx?.context.session?.user.id;
 
             if (requested === undefined || userId === undefined) {
-              return;
+              return true;
+            }
+
+            if (
+              ctx?.path === "/update-user" &&
+              requested !== null &&
+              (await claimUnsetUsername(ctx.context.adapter, userId, changes))
+            ) {
+              return false;
             }
 
             const current = await ctx?.context.internalAdapter.findUserById(userId);
             lockUsername(requested, usernameFieldSchema.safeParse(current).data?.username);
+
+            return true;
           },
         },
       },
