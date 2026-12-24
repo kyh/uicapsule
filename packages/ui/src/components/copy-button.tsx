@@ -60,14 +60,14 @@ export const CopyStateIcon = ({ copied, className }: { copied: boolean; classNam
     <CopyIcon
       size={14}
       className={cn(
-        "absolute inset-0 transition-all duration-300 ease-out",
+        "absolute inset-0 transition-[scale,opacity,filter] duration-300 ease-out",
         copied ? "scale-25 opacity-0 blur-[4px]" : "blur-0 scale-100 opacity-100",
       )}
     />
     <CheckIcon
       size={14}
       className={cn(
-        "absolute inset-0 transition-all duration-300 ease-out",
+        "absolute inset-0 transition-[scale,opacity,filter] duration-300 ease-out",
         copied ? "blur-0 scale-100 opacity-100" : "scale-25 opacity-0 blur-[4px]",
       )}
     />

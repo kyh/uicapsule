@@ -27,8 +27,8 @@ const TabsIndicator = ({ className, ...props }: TabsPrimitive.Indicator.Props) =
   <TabsPrimitive.Indicator
     data-slot="tabs-indicator"
     className={cn(
-      "bg-background pointer-events-none absolute rounded-md shadow-sm transition-[left,top,width,height] duration-200 ease-out",
-      "top-[var(--active-tab-top)] left-[var(--active-tab-left)] h-[var(--active-tab-height)] w-[var(--active-tab-width)]",
+      "bg-background pointer-events-none absolute rounded-md shadow-sm transition-[translate,width,height] duration-200 ease-out",
+      "top-0 left-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top)",
       className,
     )}
     {...props}

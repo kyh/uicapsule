@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { cn } from "cn";
 
@@ -9,20 +9,24 @@ import { useSplitter } from "./use-splitter.ts";
 type Side = "left" | "right";
 
 interface ResizeHandleProps {
+  subject: string;
   side: Side;
   width: number;
   minWidth: number;
   maxWidth: number;
   onWidthChange: (width: number) => void;
+  onDrag: (width: number) => void;
   onDraggingChange: (dragging: boolean) => void;
 }
 
 const ResizeHandle = ({
+  subject,
   side,
   width,
   minWidth,
   maxWidth,
   onWidthChange,
+  onDrag,
   onDraggingChange,
 }: ResizeHandleProps) => {
   const { props } = useSplitter({
@@ -35,11 +39,13 @@ const ResizeHandle = ({
     max: maxWidth,
     measure: (handle) => handle.parentElement?.offsetWidth ?? width,
     min: minWidth,
+    onDrag,
     onDraggingChange,
     onResize: onWidthChange,
     scale: 2,
     sign: side === "left" ? -1 : 1,
     size: width,
+    subject,
   });
 
   return (
@@ -59,6 +65,8 @@ const ResizeHandle = ({
 };
 
 interface ResizableProps {
+  /** What the box holds. A drag stops when it changes, and the box takes its own `width`. */
+  subject: string;
   width: number;
   minWidth: number;
   maxWidth: number;
@@ -67,8 +75,12 @@ interface ResizableProps {
   children: ReactNode;
 }
 
-/** A box centred in its parent, resized from either side; it grows on both sides at once. */
+/**
+ * A box centred in its parent, resized from either side; it grows on both sides at once. A
+ * drag writes the width to the box itself, and `onWidthChange` hears only where it ended.
+ */
 export const Resizable = ({
+  subject,
   width,
   minWidth,
   maxWidth,
@@ -76,21 +88,37 @@ export const Resizable = ({
   className,
   children,
 }: ResizableProps) => {
+  const box = useRef<HTMLDivElement>(null);
+  const dragged = useRef<string | null>(null);
   const [dragging, setDragging] = useState(false);
+
+  useLayoutEffect(() => {
+    if (dragged.current !== null && dragged.current !== subject) {
+      dragged.current = null;
+      box.current?.style.setProperty("width", `${width}px`);
+    }
+  }, [subject, width]);
+
+  const onDrag = (next: number) => {
+    dragged.current = subject;
+    box.current?.style.setProperty("width", `${next}px`);
+  };
 
   const handle = (side: Side) => (
     <ResizeHandle
+      subject={subject}
       side={side}
       width={width}
       minWidth={minWidth}
       maxWidth={maxWidth}
       onWidthChange={onWidthChange}
+      onDrag={onDrag}
       onDraggingChange={setDragging}
     />
   );
 
   return (
-    <div className={cn("relative max-w-full", className)} style={{ width }}>
+    <div ref={box} className={cn("relative max-w-full", className)} style={{ width }}>
       {handle("left")}
       <div className={cn("h-full w-full", dragging && "pointer-events-none")}>{children}</div>
       {handle("right")}

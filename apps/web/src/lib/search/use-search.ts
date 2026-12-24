@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
 
 import { elementSlugs } from "../content/content-categories.ts";
@@ -189,23 +189,26 @@ export const useFilters = (initial: {
   const [query, setQuery] = useState(initial.query);
   const screenshot = useScreenshot(initial.image);
 
-  const filters: Refinements = {
-    addColor: (color) => {
-      setColors((current) => (current.includes(color) ? current : [...current, color].slice(-5)));
-    },
-    colors,
-    tags,
-    toggleColor: (color) => {
-      setColors((current) => toggle(current, color).slice(-5));
-    },
-    toggleTag: (tag) => {
-      setTags((current) =>
-        elementSlugs.has(tag) && !current.includes(tag)
-          ? [...current.filter((t) => !elementSlugs.has(t)), tag]
-          : toggle(current, tag),
-      );
-    },
-  };
+  const addColor = useCallback((color: string) => {
+    setColors((current) => (current.includes(color) ? current : [...current, color].slice(-5)));
+  }, []);
+
+  const toggleColor = useCallback((color: string) => {
+    setColors((current) => toggle(current, color).slice(-5));
+  }, []);
+
+  const toggleTag = useCallback((tag: string) => {
+    setTags((current) =>
+      elementSlugs.has(tag) && !current.includes(tag)
+        ? [...current.filter((t) => !elementSlugs.has(t)), tag]
+        : toggle(current, tag),
+    );
+  }, []);
+
+  const filters = useMemo<Refinements>(
+    () => ({ addColor, colors, tags, toggleColor, toggleTag }),
+    [addColor, colors, tags, toggleColor, toggleTag],
+  );
 
   const reset = () => {
     setColors([]);

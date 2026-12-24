@@ -5,17 +5,6 @@
 @custom-variant dark (&:is(.dark *));
 
 /**
- * The source-drawer resize handle rewrites this on every mousemove. Registering it with
- * `inherits: false` keeps the change from cascading into every descendant, so a drag
- * recalculates styles for the grid element alone instead of the whole subtree.
- */
-@property --sidebar-width {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 280px;
-}
-
-/**
  * Covers the CSS-driven animation Motion can't see: tw-animate-css enter/exit keyframes
  * and Base UI's drawer transitions. Durations collapse to ~0 rather than `animation: none`,
  * because Base UI waits on animationend/transitionend to unmount — remove the animation

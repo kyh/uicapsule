@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { arrowHead } from "@repo/inspector/annotations";
 
 import type { CSSProperties } from "react";
+import type { Transition } from "motion/react";
 
 export interface Box {
   height: number;
@@ -27,6 +28,18 @@ export const placed = (box: Box) =>
 const Line = ({ width }: { width: number }) => (
   <span className="block h-2 rounded-full bg-zinc-200" style={{ width }} />
 );
+
+const SCRUB: Transition = {
+  duration: 3.2,
+  ease: "easeInOut",
+  repeat: Infinity,
+  times: [0, 0.4, 0.5, 0.62, 1],
+};
+
+const OVERSHOOT = 108;
+const POSITIONS = [38, 100, OVERSHOOT, 100, 38];
+const THUMB_KEYFRAMES = POSITIONS.map((position) => `${position}%`);
+const FILL_KEYFRAMES = POSITIONS.map((position) => `${(position / OVERSHOOT) * 100 - 100}%`);
 
 /**
  * A music player card with a scrubber. `live` sends the thumb past the end and springs it back,
@@ -53,21 +66,24 @@ export const PlayerCard = ({ live = false, style }: { live?: boolean; style?: CS
     </div>
     <div className="mt-auto flex flex-col gap-1.5">
       <span className="relative h-1 rounded-full bg-zinc-200">
-        <motion.span
-          animate={live ? { width: ["38%", "100%", "108%", "100%", "38%"] } : { width: "38%" }}
-          className="absolute inset-y-0 left-0 rounded-full bg-zinc-900"
-          transition={
-            live
-              ? {
-                  duration: 3.2,
-                  ease: "easeInOut",
-                  repeat: Infinity,
-                  times: [0, 0.4, 0.5, 0.62, 1],
-                }
-              : { duration: 0 }
-          }
+        <span
+          className="absolute inset-y-0 left-0 overflow-hidden rounded-full"
+          style={{ width: `${OVERSHOOT}%` }}
         >
-          <span className="absolute top-1/2 right-0 size-3 translate-x-1/2 -translate-y-1/2 rounded-full bg-zinc-900 ring-2 ring-white" />
+          <motion.span
+            animate={{ x: live ? FILL_KEYFRAMES : FILL_KEYFRAMES[0] }}
+            className="absolute inset-0 bg-zinc-900"
+            initial={false}
+            transition={live ? SCRUB : { duration: 0 }}
+          />
+        </span>
+        <motion.span
+          animate={{ x: live ? THUMB_KEYFRAMES : THUMB_KEYFRAMES[0] }}
+          className="absolute inset-0"
+          initial={false}
+          transition={live ? SCRUB : { duration: 0 }}
+        >
+          <span className="absolute top-1/2 left-0 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-zinc-900 ring-2 ring-white" />
         </motion.span>
       </span>
       <span className="flex justify-between font-mono text-[11px] text-zinc-500 tabular-nums">

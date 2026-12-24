@@ -1,3 +1,9 @@
+@property --trace {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
 /* The footer's mark in the wireframe loader's language: a dot field with a probe crossing it,
    a dotted outline with solid corners traced from the top centre, and heads running round it. */
 @utility footer-mark {
@@ -18,13 +24,10 @@
   mask: var(--fade);
 }
 
-@utility footer-mark-probe {
-  color: var(--foreground);
-  background: var(--dot) 50% 0 / 15px 15px;
-  mask:
-    linear-gradient(90deg, transparent, #000 85%, transparent) no-repeat -60% 0 / 30% 100%,
-    var(--fade);
-  mask-composite: intersect;
+@utility footer-mark-fade {
+  --dot-at: 50% 0;
+
+  mask: var(--fade);
 }
 
 @utility footer-mark-drawing {
@@ -88,17 +91,15 @@
   }
 }
 
-@keyframes footer-mark-heads {
-  to {
-    stroke-dashoffset: -100;
+@keyframes footer-mark-trace {
+  from {
+    --trace: 0;
   }
 }
 
-@keyframes footer-mark-probe {
+@keyframes footer-mark-heads {
   to {
-    mask-position:
-      160% 0,
-      0 0;
+    stroke-dashoffset: -100;
   }
 }
 
@@ -109,11 +110,15 @@
 
   .footer-mark[data-seen="true"] {
     & .footer-mark-drawing {
-      animation: wireframe-trace 1800ms var(--ease-out-expo) backwards;
+      animation: footer-mark-trace 1800ms var(--ease-out-expo) backwards;
     }
 
-    & .footer-mark-probe {
-      animation: footer-mark-probe 3200ms ease-in-out infinite;
+    & .wireframe-probe {
+      animation: wireframe-probe 3200ms ease-in-out infinite;
+
+      & > span {
+        animation: wireframe-probe-dots 3200ms ease-in-out infinite;
+      }
     }
 
     & .footer-mark-heads {
@@ -122,6 +127,15 @@
 
     & .footer-mark-head {
       animation: footer-mark-heads 6s linear infinite;
+    }
+  }
+
+  .footer-mark[data-active="false"] {
+    & .footer-mark-drawing,
+    & .wireframe-probe,
+    & .wireframe-probe > span,
+    & .footer-mark-head {
+      animation-play-state: paused;
     }
   }
 }

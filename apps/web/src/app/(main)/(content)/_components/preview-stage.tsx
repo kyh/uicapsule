@@ -89,6 +89,7 @@ const PreviewStageBase = ({
   return (
     <div className="relative flex h-full min-h-0 justify-center px-3 pb-3 md:px-6">
       <Resizable
+        subject={component.slug}
         className="h-full"
         width={width}
         minWidth={PREVIEW_WIDTH.sm}
