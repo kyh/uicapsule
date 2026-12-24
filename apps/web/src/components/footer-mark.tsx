@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { noop } from "#/lib/noop.ts";
+import { useInView } from "@repo/ui/hooks/use-in-view";
+
+import { WireframeProbe } from "#/components/wireframe-loader.tsx";
 
 type Point = readonly [x: number, y: number];
 
@@ -39,6 +40,9 @@ const OUTLINES: readonly (readonly Point[])[] = [
 ];
 
 const VIEW = { height: 350, width: 3600, x: 513.5 - 1800, y: 100 } as const;
+
+/** The part of the view the mark itself fills: all that repaints as the heads run. */
+const MARK = { height: 290, width: 610, x: 208, y: 160 } as const;
 
 const pathOf = (outline: readonly Point[]) => `M${outline.map(([x, y]) => `${x},${y}`).join("L")}Z`;
 
@@ -157,53 +161,23 @@ const DimensionLine = ({ from: [x1, y1], to: [x2, y2], label, witnesses }: Dimen
   );
 };
 
-const useSeen = () => {
-  const ref = useRef<HTMLDivElement>(null);
-  const [seen, setSeen] = useState(false);
-
-  useEffect(() => {
-    const element = ref.current;
-
-    if (element === null || !("IntersectionObserver" in window)) {
-      setSeen(true);
-
-      return noop;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setSeen(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.35 },
-    );
-
-    observer.observe(element);
-
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
-
-  return { ref, seen };
-};
-
-/** The UICapsule mark under the footer as a wireframe loader would draw it, with its drafting measurements, cut off by the page's bottom edge. It traces itself in from the top centre once it scrolls into view. */
+/** The UICapsule mark under the footer as a wireframe loader would draw it, with its drafting measurements, cut off by the page's bottom edge. It traces itself in from the top centre once it scrolls into view, and holds still while it is out of it. */
 export const FooterMark = () => {
-  const { ref, seen } = useSeen();
+  const { inView, ref, seen } = useInView<HTMLDivElement>("0px 0px -64px");
 
   return (
     <div
       ref={ref}
       aria-hidden="true"
       data-draw-skip
+      data-active={inView}
       data-seen={seen}
       className="footer-mark pointer-events-none relative h-32 overflow-hidden select-none lg:h-56"
     >
       <div className="footer-mark-field" />
-      <div className="footer-mark-probe" />
+      <div className="footer-mark-fade">
+        <WireframeProbe />
+      </div>
       <svg
         className="footer-mark-drawing absolute inset-0 size-full"
         viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`}
@@ -215,7 +189,7 @@ export const FooterMark = () => {
             <path key={d} d={d} vectorEffect="non-scaling-stroke" />
           ))}
         </g>
-        <mask id="footer-mark-heads" maskUnits="userSpaceOnUse" {...VIEW}>
+        <mask id="footer-mark-heads" maskUnits="userSpaceOnUse" {...MARK}>
           {PATHS.map((d) => (
             <path key={d} d={d} pathLength={100} className="footer-mark-head" />
           ))}
