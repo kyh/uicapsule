@@ -3,6 +3,7 @@
   "description": "Justin Finkelman's fifteen control sets in one library: manga lettering, goldfish switches, kaiju password doors, a fantasy film's props, sakuga squash and rubber-hose cartoons",
   "addedAt": "2026-12-24",
   "defaultSize": "full",
+  "cover": "finkelman-ui/finkelman-ui.20261224.mp4",
   "tags": ["controls", "silly", "colorful", "webgl", "canvas", "3d"],
   "inspiredBy": [
     {

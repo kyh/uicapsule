@@ -146,6 +146,13 @@
     "uploadDate": "2026-10-29",
     "width": 1600
   },
+  "finkelman-ui": {
+    "cover": "finkelman-ui/finkelman-ui.20261224.mp4",
+    "duration": 13.93,
+    "height": 900,
+    "uploadDate": "2026-12-24",
+    "width": 1600
+  },
   "fjord": {
     "cover": "fjord/fjord.20261127.mp4",
     "duration": 13.5,
@@ -313,20 +320,6 @@
     "height": 1080,
     "uploadDate": "2026-09-08",
     "width": 1440
-  },
-  "rubber-hose-ui": {
-    "cover": "rubber-hose-ui/rubber-hose-ui.20261207.mp4",
-    "duration": 14.4,
-    "height": 900,
-    "uploadDate": "2026-12-07",
-    "width": 1600
-  },
-  "sakuga-vfx": {
-    "cover": "sakuga-vfx/sakuga-vfx.20261116.mp4",
-    "duration": 14.48,
-    "height": 900,
-    "uploadDate": "2026-11-16",
-    "width": 1600
   },
   "screenshot-capture": {
     "cover": "screenshot-capture/screenshot-capture.20261212.mp4",
