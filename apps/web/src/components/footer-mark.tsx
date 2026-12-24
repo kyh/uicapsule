@@ -41,7 +41,6 @@ const OUTLINES: readonly (readonly Point[])[] = [
 
 const VIEW = { height: 350, width: 3600, x: 513.5 - 1800, y: 100 } as const;
 
-/** The part of the view the mark itself fills: all that repaints as the heads run. */
 const MARK = { height: 290, width: 610, x: 208, y: 160 } as const;
 
 const pathOf = (outline: readonly Point[]) => `M${outline.map(([x, y]) => `${x},${y}`).join("L")}Z`;

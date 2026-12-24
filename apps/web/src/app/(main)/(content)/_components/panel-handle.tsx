@@ -5,8 +5,8 @@ import type { PointerEvent } from "react";
 import { motion, useReducedMotion, useSpring } from "motion/react";
 import { cn } from "cn";
 
-import { PANEL_BOUNDS } from "./panel-layout.ts";
-import type { PanelId, PanelState } from "./panel-layout.ts";
+import { PANEL_BOUNDS } from "./panel-layout-state.ts";
+import type { PanelAction, PanelId } from "./panel-layout-state.ts";
 import { useSplitter } from "./use-splitter.ts";
 import type { SplitterGeometry } from "./splitter.ts";
 
@@ -41,16 +41,18 @@ const GEOMETRY = {
 
 interface PanelHandleProps {
   panel: PanelId;
-  state: PanelState;
-  onChange: (id: PanelId, next: Partial<PanelState>) => void;
+  size: number;
+  dispatch: (action: PanelAction) => void;
+  onDrag: (size: number) => void;
   onDraggingChange: (dragging: boolean) => void;
   className?: string;
 }
 
 export const PanelHandle = ({
   panel,
-  state: { open, size },
-  onChange,
+  size,
+  dispatch,
+  onDrag,
   onDraggingChange,
   className,
 }: PanelHandleProps) => {
@@ -65,11 +67,12 @@ export const PanelHandle = ({
     max: PANEL_BOUNDS[panel].max,
     min: PANEL_BOUNDS[panel].min,
     onCollapse: (restore) => {
-      onChange(panel, { open: false, size: restore });
+      dispatch({ panel, size: restore, type: "close" });
     },
+    onDrag,
     onDraggingChange,
     onResize: (next) => {
-      onChange(panel, { size: next });
+      dispatch({ panel, size: next, type: "resize" });
     },
     size,
   });
@@ -86,10 +89,6 @@ export const PanelHandle = ({
       grip.set(next);
     }
   };
-
-  if (!open) {
-    return null;
-  }
 
   return (
     <div
@@ -114,7 +113,7 @@ export const PanelHandle = ({
         splitter.props.onPointerMove(event);
       }}
       onDoubleClick={() => {
-        onChange(panel, { open: false });
+        dispatch({ panel, type: "close" });
       }}
     >
       <motion.span

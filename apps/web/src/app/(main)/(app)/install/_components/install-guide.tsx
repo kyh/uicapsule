@@ -348,7 +348,7 @@ export const InstallGuideView = ({
       </section>
       <Tabs defaultValue="overview" className="gap-10">
         <TabsList className="h-auto w-full justify-start rule-b gap-4 rounded-none bg-transparent p-0 sm:gap-6">
-          <TabsIndicator className="bg-foreground top-auto -bottom-px h-0.5 rounded-none shadow-none" />
+          <TabsIndicator className="bg-foreground top-auto -bottom-px h-0.5 translate-y-0 rounded-none shadow-none" />
           <TabsTrigger value="overview" className={tabClassName}>
             {installSectionHeadings.overview}
           </TabsTrigger>

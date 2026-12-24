@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import type { ReactNode } from "react";
 import { ArrowLeftIcon, ArrowRightIcon, ExternalLinkIcon } from "lucide-react";
 import { Badge } from "@repo/ui/components/badge";
@@ -26,7 +27,7 @@ export const Section = ({ title, children }: { title: string; children: ReactNod
   </section>
 );
 
-export const InfoPanel = ({ component }: { component: ContentComponentSummary }) => (
+const InfoPanelBase = ({ component }: { component: ContentComponentSummary }) => (
   <div className="flex flex-col">
     <header className="flex flex-col gap-1 border-b px-4 py-4">
       <h1 className="text-lg font-medium select-text">{component.name}</h1>
@@ -109,6 +110,8 @@ export const InfoPanel = ({ component }: { component: ContentComponentSummary })
   </div>
 );
 
+export const InfoPanel = memo(InfoPanelBase);
+
 const PAGER = {
   next: { Icon: ArrowRightIcon, label: "Next", shortcut: "j" },
   prev: { Icon: ArrowLeftIcon, label: "Previous", shortcut: "k" },
@@ -154,7 +157,7 @@ interface InfoPagerProps {
   onSelect: (slug: string) => void;
 }
 
-export const InfoPager = ({ prev, next, onSelect }: InfoPagerProps) => (
+const InfoPagerBase = ({ prev, next, onSelect }: InfoPagerProps) => (
   <nav
     aria-label="Browse components"
     className="grid h-12 shrink-0 grid-cols-2 items-center gap-1 border-t px-2"
@@ -163,3 +166,5 @@ export const InfoPager = ({ prev, next, onSelect }: InfoPagerProps) => (
     <PagerButton direction="next" component={next} onSelect={onSelect} />
   </nav>
 );
+
+export const InfoPager = memo(InfoPagerBase);

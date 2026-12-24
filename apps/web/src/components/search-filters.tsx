@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
 import {
   BrushIcon,
   CodeIcon,
@@ -107,12 +107,7 @@ const ColorPicker = ({ filters }: { filters: Refinements }) => (
   </div>
 );
 
-/**
- * The search panel's body, laid out like a command menu: a list of sections on the left that
- * scrolls the right-hand pane to each one and follows it as the pane scrolls. On phones the list
- * becomes a row of pills above the pane.
- */
-export const SearchFilters = ({
+const SearchFiltersBase = ({
   tagCounts,
   filters,
 }: {
@@ -233,3 +228,10 @@ export const SearchFilters = ({
     </div>
   );
 };
+
+/**
+ * The search panel's body, laid out like a command menu: a list of sections on the left that
+ * scrolls the right-hand pane to each one and follows it as the pane scrolls. On phones the list
+ * becomes a row of pills above the pane.
+ */
+export const SearchFilters = memo(SearchFiltersBase);

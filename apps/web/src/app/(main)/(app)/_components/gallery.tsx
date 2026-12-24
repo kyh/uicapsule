@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useMemo, useEffect, useState } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { useIndexedTags } from "#/lib/search/use-indexed-tags.ts";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -10,7 +11,12 @@ import { requestSearch } from "#/components/search-request.ts";
 
 import { discoveryGroups } from "#/lib/content/content-categories.ts";
 import type { ContentFilter, DiscoveryKey } from "#/lib/content/content-categories.ts";
-import { isSearching, parseGalleryFilter, searchOf } from "#/lib/content/gallery-filters.ts";
+import {
+  galleryParams,
+  isSearching,
+  parseGalleryFilter,
+  searchOf,
+} from "#/lib/content/gallery-filters.ts";
 import type { GalleryFilter } from "#/lib/content/gallery-filters.ts";
 import { useSearchRanking } from "#/lib/search/use-search.ts";
 import { AppliedFilters } from "./applied-filters.tsx";
@@ -55,12 +61,16 @@ const groupFacets = (cards: GalleryCard[], filter: GalleryFilter) => {
   );
 };
 
-const UrlFilter = ({ onChange }: { onChange: (filter: GalleryFilter) => void }) => {
+const sameFilter = (a: GalleryFilter, b: GalleryFilter) =>
+  galleryParams(a).toString() === galleryParams(b).toString();
+
+const UrlFilter = ({ onChange }: { onChange: Dispatch<SetStateAction<GalleryFilter>> }) => {
   const searchParams = useSearchParams();
   const query = searchParams.toString();
   useEffect(() => {
     const params = new URLSearchParams(query);
-    onChange(parseGalleryFilter((key) => params.get(key)));
+    const next = parseGalleryFilter((key) => params.get(key));
+    onChange((current) => (sameFilter(current, next) ? current : next));
   }, [query, onChange]);
 
   return null;

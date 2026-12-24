@@ -3,7 +3,7 @@
 import { Popover, PopoverTrigger, PopoverContent } from "@repo/ui/components/popover";
 import { ColorPicker, PICKER } from "./color-picker.tsx";
 
-import { createContext, use, useId, useState } from "react";
+import { createContext, memo, use, useId, useState } from "react";
 import { ChevronDownIcon, RotateCcwIcon } from "lucide-react";
 import { InputPrimitive } from "@repo/ui/components/input";
 import { Button } from "@repo/ui/components/button";
@@ -31,7 +31,7 @@ import {
   selectOptions,
 } from "./control-format.ts";
 import type { ControlEntry, ControlGroup } from "./control-format.ts";
-import { PANEL_BOUNDS } from "./panel-layout.ts";
+import { PANEL_BOUNDS } from "./panel-layout-state.ts";
 import { FIELD_SURFACE, PROP_ROW, ROW_INPUT, ROW_LABEL, ROW_GROUP } from "./control-row.ts";
 import { ValueField } from "./value-field.tsx";
 import { ScrubSlider } from "./scrub-slider.tsx";
@@ -227,13 +227,16 @@ const TextField = ({ control, label, value, onChange }: FieldProps<"text">) => {
 
 const ResetGeneration = createContext(0);
 
-const ControlField = ({
-  entry,
-  onChange,
-}: {
+interface ControlFieldProps {
   entry: ControlEntry;
-  onChange: (value: ControlValue) => void;
-}) => {
+  onChange: (name: string, value: ControlValue) => void;
+}
+
+const ControlFieldBase = ({ entry, onChange: onNamedChange }: ControlFieldProps) => {
+  const onChange = (value: ControlValue) => {
+    onNamedChange(entry.name, value);
+  };
+
   if (entry.type === "number") {
     return <ScrubSlider {...entry} onChange={onChange} />;
   }
@@ -257,22 +260,20 @@ const ControlField = ({
   return <ValueField key={use(ResetGeneration)} entry={entry} onChange={onChange} />;
 };
 
+const sameField = (previous: ControlFieldProps, next: ControlFieldProps) =>
+  previous.onChange === next.onChange &&
+  previous.entry.control === next.entry.control &&
+  previous.entry.value === next.entry.value;
+
+const ControlField = memo(ControlFieldBase, sameField);
+
 const ControlRows = ({
   entries,
   onChange,
 }: {
   entries: readonly ControlEntry[];
   onChange: (name: string, value: ControlValue) => void;
-}) =>
-  entries.map((entry) => (
-    <ControlField
-      key={entry.name}
-      entry={entry}
-      onChange={(value) => {
-        onChange(entry.name, value);
-      }}
-    />
-  ));
+}) => entries.map((entry) => <ControlField key={entry.name} entry={entry} onChange={onChange} />);
 
 const Folder = ({
   group: { entries, name },

@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import { Badge } from "@repo/ui/components/badge";
 import { triggerHaptic } from "@repo/ui/lib/haptics";
 
@@ -17,7 +18,7 @@ interface ContentPreviewProps {
   cover?: Cover;
 }
 
-export const ContentPreview = ({ slug, name, index, tags, isNew, cover }: ContentPreviewProps) => {
+const ContentPreviewBase = ({ slug, name, index, tags, isNew, cover }: ContentPreviewProps) => {
   const badge = elementBadge(tags);
 
   return (
@@ -56,3 +57,6 @@ export const ContentPreview = ({ slug, name, index, tags, isNew, cover }: Conten
     </PrefetchLink>
   );
 };
+
+/** One gallery card. Memoized: filtering and searching re-render the grid, not every cover. */
+export const ContentPreview = memo(ContentPreviewBase);

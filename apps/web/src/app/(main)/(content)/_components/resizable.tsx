@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { cn } from "cn";
 
@@ -14,6 +14,7 @@ interface ResizeHandleProps {
   minWidth: number;
   maxWidth: number;
   onWidthChange: (width: number) => void;
+  onDrag: (width: number) => void;
   onDraggingChange: (dragging: boolean) => void;
 }
 
@@ -23,6 +24,7 @@ const ResizeHandle = ({
   minWidth,
   maxWidth,
   onWidthChange,
+  onDrag,
   onDraggingChange,
 }: ResizeHandleProps) => {
   const { props } = useSplitter({
@@ -35,6 +37,7 @@ const ResizeHandle = ({
     max: maxWidth,
     measure: (handle) => handle.parentElement?.offsetWidth ?? width,
     min: minWidth,
+    onDrag,
     onDraggingChange,
     onResize: onWidthChange,
     scale: 2,
@@ -67,7 +70,10 @@ interface ResizableProps {
   children: ReactNode;
 }
 
-/** A box centred in its parent, resized from either side; it grows on both sides at once. */
+/**
+ * A box centred in its parent, resized from either side; it grows on both sides at once. A
+ * drag writes the width to the box itself, and `onWidthChange` hears only where it ended.
+ */
 export const Resizable = ({
   width,
   minWidth,
@@ -76,7 +82,12 @@ export const Resizable = ({
   className,
   children,
 }: ResizableProps) => {
+  const box = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
+
+  const onDrag = (next: number) => {
+    box.current?.style.setProperty("width", `${next}px`);
+  };
 
   const handle = (side: Side) => (
     <ResizeHandle
@@ -85,12 +96,13 @@ export const Resizable = ({
       minWidth={minWidth}
       maxWidth={maxWidth}
       onWidthChange={onWidthChange}
+      onDrag={onDrag}
       onDraggingChange={setDragging}
     />
   );
 
   return (
-    <div className={cn("relative max-w-full", className)} style={{ width }}>
+    <div ref={box} className={cn("relative max-w-full", className)} style={{ width }}>
       {handle("left")}
       <div className={cn("h-full w-full", dragging && "pointer-events-none")}>{children}</div>
       {handle("right")}
