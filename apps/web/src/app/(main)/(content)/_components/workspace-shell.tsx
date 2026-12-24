@@ -115,15 +115,17 @@ export const WorkspaceShell = ({
           <div className="min-h-0 flex-1">{children}</div>
 
           {code === undefined ? null : (
-            <div className="ease-out-quint relative shrink-0 max-md:hidden md:h-(--code-h) md:max-h-[calc(100dvh-(--spacing(56)))] md:transition-[height] md:duration-300 motion-reduce:transition-none">
-              <PanelHandle
-                panel="code"
-                state={layout.code}
-                onChange={setPanel}
-                onDraggingChange={setDragging}
-                className="-top-1"
-              />
-              {code}
+            <div className="relative shrink-0 [--code-fit:min(var(--code-h),calc(100dvh-(--spacing(56))))] max-md:hidden md:h-(--code-fit)">
+              <div className="bg-background ease-out-quint absolute inset-x-0 bottom-0 h-(--code-size) max-h-[calc(100dvh-(--spacing(56)))] translate-y-[calc(100%-var(--code-fit))] transition-[translate] duration-300 motion-reduce:transition-none">
+                <PanelHandle
+                  panel="code"
+                  state={layout.code}
+                  onChange={setPanel}
+                  onDraggingChange={setDragging}
+                  className="-top-1"
+                />
+                {code}
+              </div>
             </div>
           )}
         </div>
