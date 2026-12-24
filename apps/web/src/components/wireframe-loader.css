@@ -1,10 +1,5 @@
 /* A loading area as a drafting sheet: a dotted frame traced from the top centre, then a probe
-   crossing the dot field and two heads circling the frame until the content lands.
-
-   Everything that moves is a window over still dots: the window moves one way and the dots inside
-   it the other, so they hold their place. Both are transforms, which the browser runs off the main
-   thread, so a sheet keeps moving while the page it stands for loads. The dots are elements, not
-   pseudo-elements: Chrome animates a pseudo-element inside a moving parent on the main thread. */
+   crossing the dot field and two heads circling the frame until the content lands. */
 @utility wireframe {
   --dot: radial-gradient(circle, currentColor 0.8px, transparent 1.1px);
 
@@ -23,7 +18,6 @@
   background: var(--dot) center / 15px 15px;
 }
 
-/* A band 30% of the sheet wide, from off its left edge to off its right. */
 @utility wireframe-probe {
   position: absolute;
   inset: 0 auto 0 -42%;
@@ -39,7 +33,6 @@
   }
 }
 
-/* The frame's dots, one half of the sheet each, through a window that turns about its centre. */
 @utility wireframe-frame {
   & > span {
     --side: 1;
@@ -92,7 +85,6 @@
   }
 }
 
-/* The same windows, narrowed to a head and its 24 degree tail. */
 @utility wireframe-heads {
   visibility: hidden;
   color: var(--foreground);

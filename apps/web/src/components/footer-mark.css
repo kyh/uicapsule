@@ -130,7 +130,6 @@
     }
   }
 
-  /* The heads repaint the mark as they run, so nothing runs out of view. */
   .footer-mark[data-active="false"] {
     & .wireframe-probe,
     & .wireframe-probe > span,

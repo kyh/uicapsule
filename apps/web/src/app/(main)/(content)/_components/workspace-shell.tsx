@@ -96,8 +96,8 @@ export const WorkspaceShell = ({
           </div>
         </DockedPanel>
 
-        <div className="flex min-w-0 flex-col max-md:contents md:min-h-0">
-          <div className="flex shrink-0 items-center gap-1 p-4 [scrollbar-width:none] max-lg:overflow-x-auto md:grid md:grid-cols-[1fr_auto_1fr]">
+        <div className="@container/stage flex min-w-0 flex-col max-md:contents md:min-h-0">
+          <div className="flex shrink-0 items-center gap-1 p-4 [scrollbar-width:none] max-md:overflow-x-auto @max-xs/stage:overflow-x-auto md:grid md:grid-cols-[1fr_auto_1fr]">
             <div className={cn("flex shrink-0 items-center gap-1", PANEL_SLIDE, GLIDE.start)}>
               <ToolbarButton
                 label={infoOpen ? "Hide details" : "Show details"}
