@@ -229,17 +229,15 @@ export const ComponentWorkspace = ({ initialSlug, feed }: ComponentWorkspaceProp
       }
       code={
         codeMounted && (
-          <div inert={!layout.code.open} className="h-full overflow-hidden">
-            <div className="h-(--code-size) max-h-[calc(100dvh-(--spacing(56)))] border-t">
-              <Suspense>
-                <CodeDock
-                  component={active}
-                  onClose={() => {
-                    setPanel("code", { open: false });
-                  }}
-                />
-              </Suspense>
-            </div>
+          <div inert={!layout.code.open} className="h-full overflow-hidden border-t">
+            <Suspense>
+              <CodeDock
+                component={active}
+                onClose={() => {
+                  setPanel("code", { open: false });
+                }}
+              />
+            </Suspense>
           </div>
         )
       }
