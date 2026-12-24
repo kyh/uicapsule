@@ -96,7 +96,7 @@ export const referenceBuild = sqliteTable(
   ],
 );
 
-/** Uses per client, bucket and hour: visitor reference writes and paid searches (`hourly-allowance.ts`). */
+/** Uses per client, bucket and hour: requests a visitor files, its uploads, and paid searches (`hourly-allowance.ts`). */
 export const anonymousWrite = sqliteTable("anonymous_write", {
   count: integer("count").notNull(),
   key: text("key").primaryKey(),

@@ -6,6 +6,7 @@ import { signUploadGrant, verifyUploadGrant } from "./upload-token.ts";
 const grant = {
   contentType: "text/javascript",
   expiresAt: 2000,
+  owner: "u1",
   pathname: "components/u1/knob/0123456789abcdef/index.js",
   size: 10,
 };

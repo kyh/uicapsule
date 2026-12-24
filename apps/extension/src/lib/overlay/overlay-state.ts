@@ -27,7 +27,7 @@ export type OverlayState =
   | { readonly kind: "editing" }
   | { readonly kind: "capturing"; readonly page: boolean; readonly run: Run }
   | ({ readonly kind: "dialog"; readonly run: Run } & Filing)
-  | { readonly kind: "done" };
+  | { readonly kind: "done"; readonly run: Run };
 
 type FilingEvent =
   | { readonly type: "session"; readonly run: Run; readonly session: Session }
@@ -58,6 +58,13 @@ export type OverlayEvent =
   | { readonly type: "cancel" };
 
 export const initialOverlay = { kind: "editing" } satisfies OverlayState;
+
+/**
+ * Whether the overlay is waiting on this capture's toast, so the toast leaving may close it. A save
+ * finishes even after its dialog was cancelled, and its toast then leaves over whatever came next.
+ */
+export const isDoneWith = (state: OverlayState, run: Run) =>
+  state.kind === "done" && state.run === run;
 
 const FILING_EVENTS = new Set<OverlayEvent["type"]>([
   "invalid",
@@ -152,7 +159,7 @@ export const reduceOverlay = (state: OverlayState, event: OverlayEvent) => {
 
     case "saved": {
       return state.kind === "dialog" && state.run === event.run
-        ? ({ kind: "done" } satisfies OverlayState)
+        ? ({ kind: "done", run: event.run } satisfies OverlayState)
         : state;
     }
 

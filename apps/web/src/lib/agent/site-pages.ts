@@ -195,7 +195,7 @@ export const contactPage: ProsePage = {
   title: "Contact",
 };
 
-const LEGAL_DATE = "December 16, 2026";
+const LEGAL_DATE = "December 23, 2026";
 const EMAIL = `[${siteConfig.email}](mailto:${siteConfig.email})`;
 const LICENSE_URL = `${siteConfig.repository}/blob/main/LICENSE`;
 
@@ -234,7 +234,7 @@ export const privacyPage: ProsePage = {
       "**Your agent's access**: when you connect Claude, ChatGPT, Cursor or another MCP client, the authorization it holds, and the UICapsule agent builds you start, to apply the monthly limit.",
     ),
     p(
-      "**Technical data**: the IP address and browser each sign-in session started from; the logs our hosting keeps to run and protect the service (such as IP address, browser and time of a request); and short-lived counters that limit sign-in attempts, anonymous requests and AI searches. The counters for anonymous requests and AI searches keep only a one-way hash of your IP address, or of your account when an agent searches signed in.",
+      "**Technical data**: the IP address and browser each sign-in session started from; the logs our hosting keeps to run and protect the service (such as IP address, browser and time of a request); and short-lived counters that limit sign-in attempts, anonymous requests and AI searches. The counters for anonymous requests and AI searches keep only a one-way hash of your IP address, or of your account when an agent searches signed in. When something fails, our logs also record the error, which can include the ID of the account, upload or agent session involved.",
     ),
 
     p(
