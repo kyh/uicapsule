@@ -12,7 +12,7 @@ import {
   RiImageLine,
   RiReactjsLine,
 } from "@remixicon/react";
-import { ExternalLinkIcon, XIcon } from "lucide-react";
+import { CodeXmlIcon, ExternalLinkIcon, XIcon } from "lucide-react";
 import type { BundledLanguage } from "shiki";
 import { Button } from "@repo/ui/components/button";
 import {
@@ -22,6 +22,14 @@ import {
   CodeBlockCopyButton,
   CodeBlockItem,
 } from "@repo/ui/components/code-block";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@repo/ui/components/empty";
 import { toast } from "@repo/ui/components/toast";
 import { cn } from "cn";
 
@@ -205,11 +213,16 @@ const LocalCodeDock = ({ slug, onClose }: { slug: string; onClose: () => void })
 
 const sourceElsewhere = (component: ContentComponentSummary) => {
   if (component.type === "remote") {
-    return { label: "View source on GitHub", url: component.sourceUrl };
+    return {
+      description: `The source for ${component.name} lives in its author's GitHub repo.`,
+      label: "View source on GitHub",
+      url: component.sourceUrl,
+    };
   }
 
   return component.upstream
     ? {
+        description: `${component.name} installs straight from its author's own registry.`,
         label: `Get the source at ${upstreamHost(component.upstream)}`,
         url: component.upstream.url,
       }
@@ -230,19 +243,31 @@ export const CodeDock = ({ component, onClose }: CodeDockProps) => {
           <XIcon />
         </ToolbarButton>
       </div>
-      <DockMessage>
-        <Button
-          variant="outline"
-          size="sm"
-          nativeButton={false}
-          render={
-            <a href={elsewhere.url} target="_blank" rel="noreferrer">
-              {elsewhere.label}
-              <ExternalLinkIcon data-icon="inline-end" />
-            </a>
-          }
-        />
-      </DockMessage>
+      <div className="flex min-h-0 flex-1 overflow-y-auto">
+        <Empty className="m-auto flex-none p-4">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <CodeXmlIcon />
+            </EmptyMedia>
+            <EmptyTitle className="text-base">Code isn&apos;t hosted here</EmptyTitle>
+            <EmptyDescription>{elsewhere.description}</EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button
+              variant="link"
+              size="sm"
+              className="text-foreground underline decoration-dotted hover:decoration-solid"
+              nativeButton={false}
+              render={
+                <a href={elsewhere.url} target="_blank" rel="noreferrer">
+                  {elsewhere.label}
+                  <ExternalLinkIcon data-icon="inline-end" />
+                </a>
+              }
+            />
+          </EmptyContent>
+        </Empty>
+      </div>
     </div>
   );
 };
