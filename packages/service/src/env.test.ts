@@ -18,6 +18,8 @@ const READ_BY_APPS = [
 
 const READ_BY_DB = ["TURSO_AUTH_TOKEN", "TURSO_DATABASE_URL"];
 
+const READ_BY_CLOUD_SETUP = ["BLOB_STORE_ID", "VERCEL_ORG_ID", "VERCEL_PROJECT_ID"];
+
 const SET_IN_THE_SHELL = ["PORT"];
 
 const turboSchema = z.object({
@@ -82,7 +84,7 @@ describe("env", () => {
     );
     assert.deepEqual(
       exampleKeys(repoFile(".env.example")).toSorted(),
-      [...ENV_KEYS, ...READ_BY_APPS, ...READ_BY_DB].toSorted(),
+      [...ENV_KEYS, ...READ_BY_APPS, ...READ_BY_CLOUD_SETUP, ...READ_BY_DB].toSorted(),
     );
   });
 
