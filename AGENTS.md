@@ -45,6 +45,13 @@ with fresh secrets, adds the user Postgres runs as (sessions are root) and links
 stores without a real key. It starts no process: carry on from the quickstart. Whatever else a cloud
 session needs goes there, not in a `SessionStart` hook, which project threads never run.
 
+An app with a Vercel Blob store names it in its `.env.example`: `BLOB_STORE_ID` and, commented out,
+`VERCEL_PROJECT_ID`, `VERCEL_ORG_ID` and `VERCEL_GIT_REPO_SLUG` (this repo's name). They are ids, not
+secrets. The setup script links every app that has all four, so a new store needs those lines and no
+change to the environment. Cloud sessions then read and write the live store. The script skips ids
+that name another repo, so a new repo made from `kyh/init` never writes to init's store: replace all
+four values, or delete the lines. Never add them where this guide's own rules forbid it.
+
 ## Login
 
 **There is no seeded user.** Auth exists and works, but nothing in the gallery is gated by it (`/settings`, `/admin`, a profile's owner view and the account procedures are, see Decisions). Sign-in is an emailed six-digit code, never a password (better-auth's `emailOTP`: five minutes, three tries), and the same call signs a new address up, so it is idempotent. `pnpm sign-in-code [email]` mints a code straight into the database (`getAuth().api.createVerificationOTP`, default `dev@uicapsule.local`), so nothing needs an inbox:
