@@ -76,7 +76,7 @@ export const WorkspaceShell = ({
         suppressHydrationWarning
         data-dragging={dragging || undefined}
         className={cn(
-          "flex h-[calc(100dvh-(--spacing(16)))] flex-col border-t [--code-h:0px] [--code-size:280px] [--info-size:340px] [--info-w:340px] [--props-size:300px] [--props-w:300px] md:grid md:grid-rows-[minmax(0,1fr)] md:overflow-hidden",
+          "flex h-[calc(100dvh-(--spacing(16)))] flex-col border-t [--code-h:0px] [--code-size:280px] [--info-size:340px] [--info-w:340px] [--props-size:300px] [--props-w:300px] md:grid md:grid-rows-[minmax(0,1fr)] md:overflow-clip",
           props === undefined
             ? "md:grid-cols-[auto_minmax(0,1fr)]"
             : "md:grid-cols-[auto_minmax(0,1fr)_auto]",
