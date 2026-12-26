@@ -85,7 +85,8 @@ send is a public issue: click Send); its shadow root is open, so
 `host_permissions` so nothing prompts. Set `serviceUrl` in `chrome.storage.local` to `http://localhost:3000` with `EXTENSION_ORIGINS` set. Signed out, the
 dialog's footer links to `/auth/login`; sign in from the page (`fetch` to `/api/auth/sign-in/email-otp` with a
 `pnpm sign-in-code` code), dispatch a window `focus` and it reads "Saves to <email>". Saving needs
-`BLOB_READ_WRITE_TOKEN`, or `VERCEL_BLOB_API_URL` pointed at a local stand-in. Headless Chrome can't
+`BLOB_READ_WRITE_TOKEN`, or `VERCEL_BLOB_API_URL` pointed at a local stand-in. A cloud session needs
+neither, but saves to the live store without the stand-in. Headless Chrome can't
 grant `activeTab`, so the capture itself needs `<all_urls>` in that copied manifest. To pick
 posts without the real sites, `context.route` X, Pinterest or Dribbble (and their image hosts)
 to a fixture page with the sites' markup (`article[data-testid='tweet']`, `[data-testid='tweetPhoto']`,
