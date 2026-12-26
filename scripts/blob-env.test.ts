@@ -18,7 +18,7 @@ describe("blobHost", () => {
 });
 
 describe("blobToken", () => {
-  test("hands a cloud session the hook's placeholder", async () => {
+  test("hands a cloud session its placeholder", async () => {
     assert.equal(await blobToken(cloud), cloud.BLOB_READ_WRITE_TOKEN);
   });
 

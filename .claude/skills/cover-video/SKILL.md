@@ -61,7 +61,8 @@ Then detect where you run, since tools and the Blob token come from a different 
 - **cloud** (a Claude Code cloud session): install the tools first, dropping `sudo` as root:
   `sudo apt-get update -q && sudo apt-get install -y -q ffmpeg && npm i -g agent-browser@0.43.0`.
   Chrome is already there (`AGENT_BROWSER_EXECUTABLE_PATH`). `.claude/hooks/cloud-session.sh` has
-  set `NEXT_PUBLIC_ASSETS_URL`, a placeholder `BLOB_READ_WRITE_TOKEN` and `VERCEL_BLOB_API_URL`;
+  set `NEXT_PUBLIC_ASSETS_URL`, a placeholder `BLOB_READ_WRITE_TOKEN` and `VERCEL_BLOB_API_URL`
+  (in a session on several repos the hook doesn't run, and `.env` holds them for `pnpm blob`);
   the "kyh" environment's network secret supplies the real token. Plain `node` may be older than
   26; `pnpm` scripts run on the Node 26 it pins.
 - **local** (your machine, or the request builder's sandbox, which installed the tools and passes
@@ -208,8 +209,8 @@ repo root, never the `vercel` CLI: its blob commands stop at
 an account login even with `--rw-token`, which hangs a headless session. The script uses
 `@vercel/blob` with the token `blobToken` resolves for where it runs (step 1), refuses a key
 that already exists, picks the content type from the extension, and waits until
-`NEXT_PUBLIC_ASSETS_URL/<key>` serves 200 with that type. In the cloud it fails fast when the
-session hook didn't run; a refused upload names its cause there (the network secret) or locally
+`NEXT_PUBLIC_ASSETS_URL/<key>` serves 200 with that type. In the cloud it fails fast when
+neither the session hook nor `.env` set the token; a refused upload names its cause there (the network secret) or locally
 (the token). Don't work around a refused upload with another token.
 
 ```bash

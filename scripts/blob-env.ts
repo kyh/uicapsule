@@ -23,14 +23,14 @@ const contentTypes = new Map([
 /** `cloud` in a Claude Code cloud session, whose network proxy supplies the real Blob token. */
 export const blobHost = (env: Env) => (env.CLAUDE_CODE_REMOTE === "true" ? "cloud" : "local");
 
-/** The store token: the environment first, then `.env.local`. In the cloud, the hook's placeholder. */
+/** The store token: the environment first, then `.env.local`. In the cloud, a placeholder. */
 export const blobToken = async (env: Env) => {
   if (blobHost(env) === "cloud") {
     const token = filled(env.BLOB_READ_WRITE_TOKEN);
 
     if (token === undefined || filled(env.VERCEL_BLOB_API_URL) !== proxiedBlobApi) {
       throw new Error(
-        `Cloud session without the Blob setup: .claude/hooks/cloud-session.sh sets BLOB_READ_WRITE_TOKEN and VERCEL_BLOB_API_URL=${proxiedBlobApi} at session start`,
+        `Cloud session without the Blob setup: BLOB_READ_WRITE_TOKEN and VERCEL_BLOB_API_URL=${proxiedBlobApi} come from .claude/hooks/cloud-session.sh, or from .env in a session on several repos`,
       );
     }
 
