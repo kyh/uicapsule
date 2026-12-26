@@ -85,7 +85,11 @@ const FinkelmanUi = ({ set = "loud-ui", sound = true, className, ...props }: Fin
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    root.current?.querySelector(`[data-set="${CSS.escape(set)}"]`)?.scrollIntoView();
+    const section = root.current?.querySelector(`[data-set="${CSS.escape(set)}"]`);
+
+    if (section) {
+      window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY });
+    }
   }, [set]);
 
   return (

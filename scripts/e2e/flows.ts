@@ -95,6 +95,32 @@ export const FLOWS = {
     summary: "Change a component's prop, see its live preview follow, and open its code",
     surface: "web",
   },
+  "component-jump": {
+    account: "none",
+    files: [`${WORKSPACE}/workspace-shell.tsx`, "content/finkelman-ui/finkelman-ui.tsx"],
+    route: "/ui/finkelman-ui",
+    run: async ({ baseUrl, page }) => {
+      await openHydrated(page, `${baseUrl}/ui/finkelman-ui`);
+      const preview = page.frameLocator("iframe");
+      const first = await see(preview, "Loud UI");
+
+      await page.getByRole("combobox", { name: "Set" }).click();
+      await page.getByRole("option", { name: "Kaiju UI" }).click();
+      await preview.locator("kaiju-password").waitFor({ timeout: SEEN_WITHIN_MS });
+
+      const shifted = await page.evaluate<number>(
+        `document.querySelector("#component-workspace").scrollTop + window.scrollY`,
+      );
+
+      if (shifted !== 0) {
+        throw new Error(`The preview's jump scrolled the page around it by ${shifted}px`);
+      }
+
+      return [first, "the preview jumped to Kaiju UI", "the page around it stayed put"];
+    },
+    summary: "Jump a preview to another section without moving the page around it",
+    surface: "web",
+  },
   "connect-agent": {
     account: "signed-in",
     files: [
