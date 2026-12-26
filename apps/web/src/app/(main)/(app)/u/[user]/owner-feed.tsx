@@ -7,7 +7,7 @@ import { EllipsisIcon } from "lucide-react";
 import { inFlightBuilds } from "@repo/contract/reference/build-status";
 import type { OwnComponent } from "@repo/contract/component/component-contract";
 import type { ReferenceSummary } from "@repo/contract/reference/reference-contract";
-import { isSettling, referenceSlug, splitTags } from "@repo/contract/reference/reference-schema";
+import { referenceSlug, splitTags } from "@repo/contract/reference/reference-schema";
 import { matchReferences, tagCounts } from "@repo/contract/reference/reference-search";
 import { alertDialog } from "@repo/ui/lib/alert-dialog";
 import { Badge } from "@repo/ui/components/badge";
@@ -23,13 +23,12 @@ import { Input } from "@repo/ui/components/input";
 import { useMutation, useQuery } from "@tanstack/react-query";
 
 import { BuildLinks, buildLabel, useInvalidateReferences } from "#/components/reference-build.tsx";
+import { referencesPollMs } from "#/lib/reference-poll.ts";
 import { orpc } from "#/orpc/react.tsx";
 
 import { ComponentCard, ReferenceCard } from "./feed-card.tsx";
 import { FeedLayout } from "./feed-layout.tsx";
 import { feedItems } from "./feed.ts";
-
-const SETTLING_POLL_MS = 3000;
 
 const CardMenu = ({
   children,
@@ -316,10 +315,7 @@ export const OwnerFeed = ({
   const referenceList = useQuery(
     orpc.reference.list.queryOptions({
       initialData: references,
-      refetchInterval: (query) =>
-        query.state.data?.some((reference) => isSettling(reference.status)) === true
-          ? SETTLING_POLL_MS
-          : false,
+      refetchInterval: (query) => referencesPollMs(query.state.data),
     }),
   );
 

@@ -72,8 +72,8 @@ export const proxy = (request: NextRequest) => {
  * rather than with an inline flag neither engine is guaranteed to support.
  *
  * Both exclude Next internals, the JSON contracts (`/r/*`, `/api/*`) and the
- * bare preview frames; the Accept entry also skips files that have exactly one
- * representation.
+ * bare preview frames; the Accept entry also skips the Workflow SDK's routes and
+ * files that have exactly one representation.
  */
 export const config = {
   matcher: [
@@ -81,7 +81,7 @@ export const config = {
     {
       has: [{ key: "accept", type: "header", value: ".*[Mm][Aa][Rr][Kk][Dd][Oo][Ww][Nn].*" }],
       source:
-        "/((?!api/|_next/|_vercel/|r/|preview-frame/|favicon/|robots\\.txt$|sitemap\\.xml$|llms\\.txt$|og\\.jpg$).*)",
+        "/((?!api/|_next/|_vercel/|\\.well-known/workflow/|r/|preview-frame/|favicon/|robots\\.txt$|sitemap\\.xml$|llms\\.txt$|og\\.jpg$).*)",
     },
   ],
 };

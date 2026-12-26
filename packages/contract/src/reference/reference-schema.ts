@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { capturedPostSchema } from "./captured-post.ts";
 import { elementSpecSchema } from "./element-spec.ts";
+import { statusMachine } from "../status-machine.ts";
 
 export const MAX_REFERENCE_LINKS = 5;
 export const REFERENCE_HTML_MAX = 8000;
@@ -20,26 +21,15 @@ export const REFERENCE_STATUSES = ["saved", "enriching", "ready", "failed"] as c
  */
 export type ReferenceStatus = (typeof REFERENCE_STATUSES)[number];
 
-const REFERENCE_MOVES = {
+export const referenceMachine = statusMachine(REFERENCE_STATUSES, {
   enriching: ["ready", "failed"],
   failed: [],
   ready: [],
   saved: ["enriching", "failed"],
-} satisfies Record<ReferenceStatus, ReferenceStatus[]>;
-
-/** Whether a reference may move from one status to another. */
-export const canMoveReference = (from: ReferenceStatus, to: ReferenceStatus) =>
-  REFERENCE_MOVES[from].some((next) => next === to);
-
-/** The statuses a reference is still on its way to `ready` in. */
-export const SETTLING_STATUSES = [
-  "saved",
-  "enriching",
-] as const satisfies readonly ReferenceStatus[];
+});
 
 /** Whether a reference is still on its way to `ready`: saved, or enriching. */
-export const isSettling = (status: ReferenceStatus) =>
-  SETTLING_STATUSES.some((settling) => settling === status);
+export const isSettling = (status: ReferenceStatus) => referenceMachine.isMoving(status);
 
 /** Most references one account keeps. */
 export const REFERENCE_MAX_COUNT = 500;

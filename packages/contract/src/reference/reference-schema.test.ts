@@ -3,12 +3,12 @@ import { test } from "node:test";
 
 import {
   REFERENCE_MAX_FILE_BYTES,
-  canMoveReference,
   isSettling,
   referenceContentType,
   referenceExtension,
   referenceFieldsSchema,
   referenceFileKey,
+  referenceMachine,
   referenceFileKind,
   referenceIdSchema,
   createReferenceSchema,
@@ -101,12 +101,10 @@ test("a reference id is taken with or without ref_, and comes out bare", () => {
 });
 
 test("a reference moves saved, enriching, then ready or failed, and never back", () => {
-  assert.ok(canMoveReference("saved", "enriching"));
-  assert.ok(canMoveReference("enriching", "ready"));
-  assert.ok(canMoveReference("enriching", "failed"));
-  assert.ok(!canMoveReference("saved", "ready"));
-  assert.ok(!canMoveReference("ready", "enriching"));
-  assert.ok(!canMoveReference("failed", "enriching"));
+  assert.deepEqual(referenceMachine.before("saved"), []);
+  assert.deepEqual(referenceMachine.before("enriching"), ["saved"]);
+  assert.deepEqual(referenceMachine.before("ready"), ["enriching"]);
+  assert.deepEqual(referenceMachine.before("failed"), ["saved", "enriching"]);
   assert.ok(isSettling("saved") && isSettling("enriching"));
   assert.ok(!isSettling("ready") && !isSettling("failed"));
 });

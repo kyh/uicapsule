@@ -5,13 +5,34 @@ import type { SavedReference } from "@repo/contract/reference/reference-contract
 import { githubAccessFromEnv } from "../github/github-access.ts";
 import type { GitHubAccess } from "../github/github-access.ts";
 import { deletePrefix } from "../storage/blob.ts";
-import { capturedOf, fallbackName, firstFilled, importLink } from "./reference-import.ts";
+import {
+  capturedOf,
+  fallbackName,
+  firstFilled,
+  importMedia,
+  learnedFrom,
+  orNull,
+  readSource,
+} from "./reference-import.ts";
 import { fileReferenceIssue } from "./reference-issue.ts";
 import { sourceFor } from "./sources/read-link.ts";
 
 const ISSUE_IMPORT_BYTES = 10 * 1024 * 1024;
 
-const importForVisitor = async (input: CreateReferenceInput, load: typeof importLink) => {
+const importLink = async (input: CreateReferenceInput) => {
+  const post = await readSource(input);
+
+  const files = await orNull(
+    "media import",
+    async () => await importMedia({ maxBytes: ISSUE_IMPORT_BYTES, userId: null }, input, post),
+  );
+
+  return { ...learnedFrom(input, post), files: files ?? [] };
+};
+
+type Load = (input: CreateReferenceInput) => Promise<Awaited<ReturnType<typeof importLink>> | null>;
+
+const importForVisitor = async (input: CreateReferenceInput, load: Load) => {
   const [link] = input.links;
 
   if (
@@ -22,7 +43,7 @@ const importForVisitor = async (input: CreateReferenceInput, load: typeof import
     return null;
   }
 
-  return await load({ maxBytes: ISSUE_IMPORT_BYTES, userId: null }, input);
+  return await orNull("link import", async () => await load(input));
 };
 
 const fileWithImports = async (
@@ -46,10 +67,7 @@ const fileWithImports = async (
 export const fileForVisitor = async (
   prefix: string,
   input: CreateReferenceInput,
-  {
-    access = githubAccessFromEnv,
-    load = importLink,
-  }: { access?: GitHubAccess; load?: typeof importLink } = {},
+  { access = githubAccessFromEnv, load = importLink }: { access?: GitHubAccess; load?: Load } = {},
 ) => {
   const imported = await importForVisitor(input, load);
   const captured = capturedOf(input);
@@ -64,11 +82,7 @@ export const fileForVisitor = async (
   const issue =
     imported === null || imported.files.length === 0
       ? await fileReferenceIssue(prefix, request, { access })
-      : await fileWithImports(
-          prefix,
-          { ...request, files: imported.files.map((file) => file.name) },
-          access,
-        );
+      : await fileWithImports(prefix, { ...request, files: imported.files }, access);
 
   return { issueUrl: issue.html_url, savedTo: "github" } satisfies SavedReference;
 };

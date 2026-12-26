@@ -191,7 +191,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   quota; `user_id` owns it). `status` is a one-way state machine, `queued` → `building` → `ready` |
   `failed` (`@repo/contract/reference/build-status`; `moveBuild` refuses any other move), builder
   `agent` | `owner`, target `account` | `repository`, `pull_request_url`. A reference reads as
-  saved / building / built / failed from all of its builds (`referenceBuildState`). Logic lives once in `@repo/service/reference/reference-service` (an account's saves, reads and builds; beside it `reference-enrich.ts` the background step, `reference-import.ts` reading a link, `reference-visitor.ts` the issue path); the oRPC router and the MCP
+  saved / building / built / failed from all of its builds (`referenceBuildState`). Logic lives once in `@repo/service/reference/reference-service` (an account's saves, reads and builds; beside it `reference-enrich.ts` the workflow that fills a save in, `reference-import.ts` reading a link, `reference-visitor.ts` the issue path); the oRPC router and the MCP
   write tools (`save_ui` / `build_ui`, and `update_ui` / `delete_ui`, which take any of the account's own ids, with uploads
   through the shared `get_ui_upload_urls`) are thin wrappers; reading one is the shared `search_ui` / `get_ui_details` (below).
   **A reference is a component not built yet**, so it opens in the same workspace as `/ui/<slug>`:
@@ -206,14 +206,23 @@ Content is filesystem-driven; the web app never depends on content packages by n
   and fonts, under 48KB), read in the page by the extension's `lib/spec.ts`. The profile feed ranks
   with `matchReferences` (`reference-search.ts`, pure) over the account's references (at most 500, so
   in memory). An account's save returns at once, and its `status` is a state machine
-  (`ReferenceStatus` in `reference-schema.ts`): `saved`, then `enriching` once `waitUntil`
-  (`@vercel/functions`) starts the rest after the response, then `ready`, or `failed` when that step
-  broke (a save with nothing to fill starts `ready`). `moveReference` only moves a row still in the
-  state it expects, so no step is skipped or repeated. The feed and detail page show a grey dot and
-  poll while it settles; the detail page also polls, slower, while a build is under way (`lib/reference-poll.ts`), since a stream ends before its build's row does. Nothing else moves a row whose step died, so `failStranded`
+  (`ReferenceStatus` in `reference-schema.ts`): `saved`, then `enriching` once its workflow run picks
+  it up, then `ready`, or `failed` when the run couldn't settle it (a save with nothing to fill starts
+  `ready`). Both status machines, this and a build's, are one `statusMachine`
+  (`@repo/contract/src/status-machine.ts`): the moves are listed once, and `moveReference` and
+  `moveBuild` update a row only from a status listed before the one asked for, so no step is skipped.
+  The run is `enrichReference` (`reference-enrich.ts`), a [Workflow SDK](https://workflow-sdk.dev/docs)
+  function started with `start`: read its steps there. Each step is retried and may run twice, so keep
+  it safe to repeat, and pass file names between steps, never bytes. Its payloads are deleted as it
+  ends (`experimental_retention: 0`, which the privacy page promises). `withWorkflow` in
+  `next.config.ts` writes its routes to `src/app/.well-known/workflow/` (ignored by git, a turbo
+  output); locally runs live in `.next/workflow-data`, listed by `pnpm exec workflow inspect runs`.
+  Code an eve tool imports must never reach a module that imports `workflow`: eve's build refuses it,
+  since a session is already a workflow run of eve's own. The feed and detail page show a grey dot and
+  poll while it settles; the detail page also polls, slower, while a build is under way (`lib/reference-poll.ts`), since a stream ends before its build's row does. Nothing else moves a row whose run or agent session was lost, so `failStranded`
   (`reference-store.ts`) fails stranded rows in the database before an account's references, one
   reference or its quota are read: one conditional update per table, by the bounds in
-  `@repo/contract/reference/stale-after` (a reference settling 10 minutes from its save, a build
+  `@repo/contract/reference/stale-after` (a reference settling an hour from its save, a build
   `queued` 5 minutes or `building` 24 hours, the Vercel Sandbox's longest session, from when it
   entered that state). The view renders the row as stored. Builds are tracked
   apart (`reference_build`). What the extension read off
@@ -239,7 +248,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   (a rendition declaring more is passed over; one running past it errors its stream, so the
   multipart upload never completes and nothing is kept), while images (read whole) share one 64 MiB budget per import, read one after another; when a
   site's own media all fail, the captured media and then the page's stand in. `storeFiles` keeps
-  whichever files were written when one fails. The background step's write compares each field with
+  whichever files were written when one fails. The workflow run's write compares each field with
   what the save put there inside the update itself (`reference-fill.ts`, SQL `CASE`), and skips any
   field listed in `reference.edited` (every owner edit adds its fields there), so an owner's edit made
   at any moment meanwhile is kept, a cleared field included. A streamed video's 240s limit counts from
@@ -323,7 +332,7 @@ twitter.com as x.com, no trailing slash, fragment or tracking) under the `(user_
 index, so two shares at once get the same id. Every account save with only a link (no files, no
 picked element), from the extension, `/request` or `save_ui` too, takes the same key, so a page
 saved there and shared later is one reference; a new one is saved at once like any link-only
-reference, the same background step bringing its media and filling its name, and the page opens on
+reference, the same workflow run bringing its media and filling its name, and the page opens on
 `/ui/ref_<id>`. Being protected, a lapsed session fails with Sign in rather than
 falling through to a public issue. It saves without a tap only when the browser opened the page
 (`Sec-Fetch-Site: none`, a share sheet or a Shortcut) or the site linked to it. A link tapped in a

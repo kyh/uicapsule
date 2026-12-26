@@ -14,7 +14,7 @@ const REFERENCE_STATUSES = ["saved", "enriching", "ready", "failed"] as const;
  * Something seen on a page and saved to be built: a screenshot, what the user wrote, its tags, who
  * made the original (`author`), and where it came from, with the picked element's computed `spec` and
  * what the page said about itself (`post`). `status` is where it is after its save: `saved`, `enriching`
- * while a background step fetches its media and fills its blank fields, then `ready` or `failed`. Every signed-in account's reference, the admin's included, is
+ * while its workflow run fetches its media and fills its blank fields, then `ready` or `failed`. Every signed-in account's reference, the admin's included, is
  * kept here; only a visitor's is filed as a GitHub issue instead. Its files live in Blob under
  * `references/<userId>/<id>/`. `linkKey` is set on every save with only a link (no files, no
  * picked element; `@repo/contract/reference/link-key`), and is unique per account, so two shares

@@ -1,25 +1,23 @@
+import { statusMachine } from "../status-machine.ts";
+
 export const BUILD_STATUSES = ["queued", "building", "ready", "failed"] as const;
 
 /**
- * A build's life: `queued` when it is asked for, `building` once an agent session is working on it,
+ * A build's status: `queued` when it is asked for, `building` once an agent session is working on it,
  * then `ready` or `failed`, and it never moves back. A reference keeps every build it has had, so
  * building again starts a new one rather than resetting the last.
  */
 export type BuildStatus = (typeof BUILD_STATUSES)[number];
 
-const BUILD_TRANSITIONS: Record<BuildStatus, readonly BuildStatus[]> = {
+export const buildMachine = statusMachine(BUILD_STATUSES, {
   building: ["ready", "failed"],
   failed: [],
   queued: ["building", "failed"],
   ready: [],
-};
-
-/** The statuses a build may be in to move to `to`. */
-export const buildStatusesBefore = (to: BuildStatus) =>
-  BUILD_STATUSES.filter((from) => BUILD_TRANSITIONS[from].includes(to));
+});
 
 /** Whether a build is still under way: asked for, or being built. */
-export const isInFlight = (status: BuildStatus) => status === "queued" || status === "building";
+export const isInFlight = (status: BuildStatus) => buildMachine.isMoving(status);
 
 /** The builds still under way. */
 export const inFlightBuilds = <T extends { status: BuildStatus }>(builds: readonly T[]) =>

@@ -6,7 +6,7 @@ import type { AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 
 type Author = { name: string; url: string } | null;
 
-/** The fields of a reference the background step may fill, as its save inserted them. */
+/** The fields of a reference its workflow run may fill, as its save inserted them. */
 export interface FillableRow {
   author: Author;
   description: string;
@@ -15,11 +15,11 @@ export interface FillableRow {
   tags: string[];
 }
 
-/** What the background step found for a reference: its media's file names (null when it kept the uploads) and its fields. */
+/** What a workflow run found for a reference: its files' names and its fields. */
 export interface Found {
   author: Author;
   description: string;
-  files: string[] | null;
+  files: string[];
   name: string;
   post: CapturedPost | null;
   tags: string[];
@@ -44,10 +44,10 @@ const whenEmpty = (column: AnySQLiteColumn, field: string, empty: SQL, found: st
   sql`CASE WHEN ${empty} AND ${untouched(field)} THEN ${found} ELSE ${column} END`;
 
 /**
- * What a save's background step writes back, as one update: each field it found, written only where
+ * What a save's workflow run writes back, as one update: each field it found, written only where
  * the owner hasn't edited it (`edited`) and the row, at the moment of the write, still holds what the
  * save put there (a name or note), or nothing at all (tags, author, the post). The check runs inside
- * the update itself, so an edit the owner makes at any point while the step runs is kept, a field
+ * the update itself, so an edit the owner makes at any point while it runs is kept, a field
  * they cleared included. `saved` is the row as the save inserted it.
  */
 export const fillSet = (saved: FillableRow, found: Found) => {
@@ -93,7 +93,7 @@ export const fillSet = (saved: FillableRow, found: Found) => {
     );
   }
 
-  if (found.files !== null && found.files.length > 0) {
+  if (found.files.length > 0) {
     set.files = found.files;
   }
 

@@ -58,8 +58,9 @@ export const deletePrefix = async (prefix: string) => {
 };
 
 /**
- * Writes one file the server fetched itself, never replacing one already there. A stream goes up
- * in parts as it arrives, so a file of any size never sits in memory whole.
+ * Writes one file the server fetched itself. It replaces a file already there, since only an import
+ * run again after it was cut off writes one twice. A stream goes up in parts as it arrives, so a
+ * file of any size never sits in memory whole.
  */
 export const putFile = async (
   pathname: string,
@@ -70,7 +71,7 @@ export const putFile = async (
   await put(pathname, body, {
     access: "public",
     addRandomSuffix: false,
-    allowOverwrite: false,
+    allowOverwrite: true,
     cacheControlMaxAge: 31_536_000,
     contentType,
     multipart: !Buffer.isBuffer(body),

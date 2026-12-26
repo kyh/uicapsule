@@ -8,13 +8,12 @@ import { fromCaptured, toCaptured } from "./sources/captured.ts";
 import { pageSource } from "./sources/page-source.ts";
 import { readLink, sourceFor } from "./sources/read-link.ts";
 import { mediaFiles } from "./sources/source.ts";
-import type { SourceFile, SourcePost } from "./sources/source.ts";
+import type { SourcePost } from "./sources/source.ts";
 import { storeFiles } from "./store-files.ts";
 
-/** What a save learned from its link or captured post: who made it, its text and title, and the media it stored. */
-export interface Imported {
+/** What a save's link or captured post says: who made it, its text and title, and the post as kept. */
+export interface Learned {
   author: { name: string; url: string } | null;
-  files: SourceFile[];
   post: CapturedPost | null;
   text: string;
   title: string;
@@ -38,17 +37,20 @@ export const orNull = async <T>(what: string, work: () => Promise<T>) => {
 /** What the extension read off the page, if it read anything. */
 export const capturedOf = (input: CreateReferenceInput) => input.source?.post ?? null;
 
-const importedFrom = (post: SourcePost, files: SourceFile[], captured: CapturedPost | null) =>
-  ({
-    author: captured?.author ?? post.author,
-    files,
-    post: captured ?? toCaptured(post),
-    text: firstFilled(captured?.text, post.text).slice(0, 2000),
-    title: firstFilled(captured?.title, post.title),
-  }) satisfies Imported;
+/** What a save says about itself: what the extension captured, then what its source read. */
+export const learnedFrom = (input: CreateReferenceInput, post: SourcePost | null) => {
+  const captured = capturedOf(input);
 
-const pageMedia = async (post: SourcePost, link: string, maxBytes: number | null) => {
-  if (post.source === "page") {
+  return {
+    author: captured?.author ?? post?.author ?? null,
+    post: captured ?? (post === null ? null : toCaptured(post)),
+    text: firstFilled(captured?.text, post?.text).slice(0, 2000),
+    title: firstFilled(captured?.title, post?.title),
+  } satisfies Learned;
+};
+
+const pageMedia = async (post: SourcePost | null, link: string, maxBytes: number | null) => {
+  if (post?.source === "page") {
     return [];
   }
 
@@ -65,62 +67,66 @@ const pageMedia = async (post: SourcePost, link: string, maxBytes: number | null
 export type Importer = { maxBytes: null; userId: string } | { maxBytes: number; userId: null };
 
 /**
- * Reads a save's first link through its site's source and stores its media under the save's id:
- * the site's own, else what the extension captured, else (for an account) the page's. Null when
- * there is no link or it can't be read.
+ * Reads what a save points at, downloading no media: its first link through its site's source, or,
+ * for a save that uploaded its own files, the captured post when it has text or an author, else its
+ * link's site source (never a plain page). Null when there is nothing to read; throws when the link
+ * can't be read.
  */
-export const importLink = async ({ maxBytes, userId }: Importer, input: CreateReferenceInput) => {
+export const readSource = async (input: CreateReferenceInput) => {
   const [link] = input.links;
-  const captured = capturedOf(input);
 
-  if (link === undefined) {
-    return null;
+  if (input.files.length === 0) {
+    return link === undefined ? null : await readLink(link);
   }
 
-  return await orNull("link import", async () => {
-    const post = await readLink(link);
-    let files = await mediaFiles(post, maxBytes);
-
-    if (files.length === 0 && captured !== null) {
-      files = await mediaFiles(fromCaptured(captured), maxBytes);
-    }
-
-    if (files.length === 0 && userId !== null) {
-      files = await pageMedia(post, link, maxBytes);
-    }
-
-    const stored = await storeFiles(files, (name) => referenceFileKey(userId, input.id, name));
-
-    return importedFrom(post, stored, captured);
-  });
-};
-
-/**
- * What a save that uploaded its own files says about itself, for its blank fields: the captured
- * post when it has text or an author, else its link's site source (never a plain page). No media.
- */
-export const readAbout = async (input: CreateReferenceInput) => {
   const captured = capturedOf(input);
 
   if (captured !== null && (captured.text !== "" || captured.author !== null)) {
-    return importedFrom(fromCaptured(captured), [], captured);
+    return fromCaptured(captured);
   }
 
-  const link = input.links[0] ?? input.source?.url;
-  const source = link === undefined ? null : sourceFor(link);
+  const page = link ?? input.source?.url;
+  const source = page === undefined ? null : sourceFor(page);
 
-  if (link === undefined || source === null || source.name === "page") {
-    return null;
+  return page === undefined || source === null || source.name === "page"
+    ? null
+    : await readLink(page);
+};
+
+/**
+ * Stores a link-only save's media under its id and returns the files' names: what its source read
+ * (`post`), else what the extension captured, else (for an account) the page's. A file that can't be
+ * stored is left out; throws when there were some and none could be.
+ */
+export const importMedia = async (
+  { maxBytes, userId }: Importer,
+  input: CreateReferenceInput,
+  post: SourcePost | null,
+) => {
+  const [link] = input.links;
+  const captured = capturedOf(input);
+  let files = post === null ? [] : await mediaFiles(post, maxBytes);
+
+  if (files.length === 0 && captured !== null) {
+    files = await mediaFiles(fromCaptured(captured), maxBytes);
   }
 
-  const post = await orNull("link read", async () => await readLink(link));
+  if (files.length === 0 && userId !== null && link !== undefined) {
+    files = await pageMedia(post, link, maxBytes);
+  }
 
-  return post === null ? null : importedFrom(post, [], captured);
+  const stored = await storeFiles(files, (name) => referenceFileKey(userId, input.id, name));
+
+  if (files.length > 0 && stored.length === 0) {
+    throw new Error(`None of ${files.length} files could be stored`);
+  }
+
+  return stored.map((file) => file.name);
 };
 
 /** A name for a save with none: its source's title, else one made from its page or link. */
-export const fallbackName = (input: CreateReferenceInput, imported: Imported | null) => {
-  const title = firstFilled(imported?.title, capturedOf(input)?.title);
+export const fallbackName = (input: CreateReferenceInput, learned: Learned | null) => {
+  const title = firstFilled(learned?.title, capturedOf(input)?.title);
 
   if (title !== "") {
     return title.slice(0, 80);

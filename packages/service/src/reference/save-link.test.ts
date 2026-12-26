@@ -14,7 +14,11 @@ import { insertReference } from "./reference-store.ts";
 
 const owner = { id: "user-share" };
 
-const noEnrich = { enrich: () => null };
+const noEnrich = {
+  enrich: async () => {
+    await Promise.resolve();
+  },
+};
 
 const pick = (selector: string) =>
   createReferenceSchema.parse({
@@ -261,7 +265,7 @@ describe("saveLink", () => {
     );
   });
 
-  test("a save still settling ten minutes after it was saved is failed in the database", async () => {
+  test("a save still settling long after it was saved is failed in the database", async () => {
     await withOwner();
 
     const id = newReferenceId();

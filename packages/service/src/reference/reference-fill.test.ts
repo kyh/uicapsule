@@ -68,7 +68,7 @@ describe("filling a reference's blanks", () => {
 
   test("fills every field the save left as it was", async () => {
     await enriching();
-    await moveReference(OWNER, ID, { from: "enriching", to: "ready" }, fillSet(saved, found));
+    await moveReference(OWNER, ID, "ready", fillSet(saved, found));
 
     const row = await settled();
 
@@ -92,7 +92,7 @@ describe("filling a reference's blanks", () => {
       name: "My name",
       tags: ["mine"],
     });
-    await moveReference(OWNER, ID, { from: "enriching", to: "ready" }, values);
+    await moveReference(OWNER, ID, "ready", values);
 
     const row = await settled();
 
@@ -112,7 +112,7 @@ describe("filling a reference's blanks", () => {
 
     await updateOwnReference(OWNER, ID, { author: found.author, tags: ["mine"] });
     await updateOwnReference(OWNER, ID, { author: null, tags: [] });
-    await moveReference(OWNER, ID, { from: "enriching", to: "ready" }, values);
+    await moveReference(OWNER, ID, "ready", values);
 
     const row = await settled();
 
@@ -127,7 +127,7 @@ describe("filling a reference's blanks", () => {
       fillSet(saved, {
         author: null,
         description: "",
-        files: null,
+        files: [],
         name: "",
         post: null,
         tags: [],
