@@ -264,7 +264,7 @@ export const privacyPage: ProsePage = {
       "Each processes data only to provide its part of the service, under its own security and privacy commitments. We're based in the United States, and so are most of them; transfers from Europe rely on the safeguards the GDPR provides, such as the European Commission's standard contractual clauses.",
     ),
     p(
-      "Some component previews load content from other hosts: photos from Unsplash, artwork and model files from jsDelivr and Google Cloud Storage, one chart from covid-19.kyh.io, and the GitHub profile picture of a requester credited by a GitHub link. Those hosts see your IP address and browser. The one preview that can use your camera, if you allow it, processes the video on your device; it never reaches us.",
+      "Some component previews load content from other hosts: photos from Unsplash, artwork and model files from jsDelivr, Statically and Google Cloud Storage, one chart from covid-19.kyh.io, and the GitHub profile picture of a requester credited by a GitHub link. Those hosts see your IP address and browser. The one preview that can use your camera, if you allow it, processes the video on your device; it never reaches us.",
     ),
 
     h2("Cookies and local storage"),
