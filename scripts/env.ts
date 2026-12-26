@@ -14,12 +14,9 @@ export const appUrl = () =>
 /** The database this process was pointed at, or undefined when unset or blank. */
 export const databaseUrl = () => text(process.env.TURSO_DATABASE_URL);
 
-/** What the assets Blob scripts read: the host, the store token and the public origin. */
+/** What the assets Blob scripts read: the public origin. `@vercel/blob` reads its own credential. */
 export const blobEnv = () => ({
-  BLOB_READ_WRITE_TOKEN: text(process.env.BLOB_READ_WRITE_TOKEN),
-  CLAUDE_CODE_REMOTE: text(process.env.CLAUDE_CODE_REMOTE),
   NEXT_PUBLIC_ASSETS_URL: text(process.env.NEXT_PUBLIC_ASSETS_URL),
-  VERCEL_BLOB_API_URL: text(process.env.VERCEL_BLOB_API_URL),
 });
 
 /** This process's whole environment for the skills CLI, with its telemetry off. */

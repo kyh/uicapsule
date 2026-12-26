@@ -16,7 +16,7 @@ import {
   homeMediaSchema,
 } from "../apps/web/src/lib/content/content-schema.ts";
 import type { CoverMedia, HomeMedia } from "../apps/web/src/lib/content/content-schema.ts";
-import { assetsUrl, blobToken } from "./blob-env.ts";
+import { assetsUrl } from "./blob-env.ts";
 import { blobEnv } from "./env.ts";
 import { inOrder } from "./in-order.ts";
 import { unreferencedKeys } from "./unreferenced-keys.ts";
@@ -34,9 +34,9 @@ const POSTER_AT = 8.3;
 const run = (command: string, args: string[]) =>
   execFileSync(command, args, { encoding: "utf-8", maxBuffer: 64 * 1024 * 1024 });
 
-const exists = async (key: string, token: string) => {
+const exists = async (key: string) => {
   try {
-    await head(key, { token });
+    await head(key);
 
     return true;
   } catch (error) {
@@ -48,26 +48,25 @@ const exists = async (key: string, token: string) => {
   }
 };
 
-const upload = async (key: string, file: string, contentType: string, token: string) => {
-  await put(key, await readFile(file), { access: "public", contentType, token });
+const upload = async (key: string, file: string, contentType: string) => {
+  await put(key, await readFile(file), { access: "public", contentType });
   consola.info(`uploaded ${key}`);
 };
 
 const stamp = () => new Date().toLocaleDateString("sv").replaceAll("-", "");
 
-const freeStem: (
-  stem: string,
-  extension: string,
-  token: string,
-  attempt?: number,
-) => Promise<string> = async (stem, extension, token, attempt = 1) => {
+const freeStem: (stem: string, extension: string, attempt?: number) => Promise<string> = async (
+  stem,
+  extension,
+  attempt = 1,
+) => {
   const candidate = attempt === 1 ? `${stem}.${stamp()}` : `${stem}.${stamp()}-${attempt}`;
 
-  if (!(await exists(`${candidate}.${extension}`, token))) {
+  if (!(await exists(`${candidate}.${extension}`))) {
     return candidate;
   }
 
-  return await freeStem(stem, extension, token, attempt + 1);
+  return await freeStem(stem, extension, attempt + 1);
 };
 
 const encode = (framesDir: string, out: string) =>
@@ -180,8 +179,7 @@ const renderScene = async () => {
     poster,
   ]);
 
-  const token = await blobToken(blobEnv());
-  const stem = await freeStem("og/og", "mp4", token);
+  const stem = await freeStem("og/og", "mp4");
   const previous = await readHomeMedia();
 
   const media = {
@@ -189,8 +187,8 @@ const renderScene = async () => {
     video: `${stem}.mp4`,
   } satisfies HomeMedia;
 
-  await upload(media.video, video, "video/mp4", token);
-  await upload(media.poster, poster, "image/jpeg", token);
+  await upload(media.video, video, "video/mp4");
+  await upload(media.poster, poster, "image/jpeg");
   await writeFile(homeMediaFile, `${JSON.stringify(media, null, 2)}\n`);
   await rm(work, { force: true, recursive: true });
   consola.success(`wrote home-media.json: ${media.video} and its poster`);
@@ -298,7 +296,6 @@ const probeCovers = async (force: boolean) => {
     .map((entry) => entry.name)
     .toSorted();
 
-  const token = await blobToken(blobEnv());
   const work = await mkdtemp(path.join(tmpdir(), "og-stills-"));
   const recorded = await readCoverMedia();
   const previous = new Map(force ? [] : recorded.map(([, entry]) => [entry.cover, entry]));
@@ -357,10 +354,10 @@ const probeCovers = async (force: boolean) => {
 
     const stillKey = coverStillKey(cover);
 
-    if (await exists(stillKey, token)) {
+    if (await exists(stillKey)) {
       consola.info(`${slug}: ${stillKey} already uploaded, kept`);
     } else {
-      await upload(stillKey, still, "image/jpeg", token);
+      await upload(stillKey, still, "image/jpeg");
     }
 
     media[slug] = {

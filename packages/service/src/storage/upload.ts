@@ -4,7 +4,7 @@ import { del, put } from "@vercel/blob";
 import { canonicalOrigin, getAuth } from "../auth/auth.ts";
 import { readBody } from "../read-body.ts";
 import { accountExists } from "../user/account-store.ts";
-import { blobToken } from "./blob.ts";
+import { requireBlob } from "./blob.ts";
 import { signUploadGrant, verifyUploadGrant } from "./upload-token.ts";
 import type { UploadGrant } from "./upload-token.ts";
 
@@ -28,18 +28,19 @@ const answer = (status: number, message: string) =>
   Response.json({ error: message }, { headers: { "Cache-Control": "no-store" }, status });
 
 const storeUpload = async (grant: UploadGrant, body: Buffer) => {
+  requireBlob();
   await put(grant.pathname, body, {
     access: "public",
     addRandomSuffix: false,
     allowOverwrite: false,
     cacheControlMaxAge: 31_536_000,
     contentType: grant.contentType,
-    token: blobToken(),
   });
 };
 
 const removeUpload = async (pathname: string) => {
-  await del(pathname, { token: blobToken() });
+  requireBlob();
+  await del(pathname);
 };
 
 /**

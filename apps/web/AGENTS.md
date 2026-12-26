@@ -374,8 +374,7 @@ credential at all: the selector (`sandbox.ts`) asks `sessionMayHoldCredentials` 
 build bound to the session) when it opens. Any other session (a `repository` build, an issue or
 pull request), whose `pnpm blob put` and `og:video` need the store, gets a placeholder token for
 the same store and `VERCEL_BLOB_API_URL=https://blob.vercel-storage.com`, and the firewall adds the
-real token to requests for that host alone (`agent/lib/blob-access.ts`, the pattern
-`.claude/hooks/cloud-session.sh` uses). A checkout's firewall reset drops that rule, so
+real token to requests for that host alone (`agent/lib/blob-access.ts`). A checkout's firewall reset drops that rule, so
 `githubNetworkPolicy` carries it again and `refresh-github-access` restores both; `attach-video`
 is refused to an `account` session too. Egress is otherwise open (`"*"`): the agent installs from
 npm, clones the public repo, loads fonts and downloads whatever a reference links to (`read-link`
