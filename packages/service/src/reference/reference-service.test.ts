@@ -94,7 +94,7 @@ describe("reference service", () => {
     });
   });
 
-  test("an account's link-only save is kept at once and hands its background step the save", async () => {
+  test("an account's link-only save is kept at once and hands the save to be filled in", async () => {
     const owner = await account("user-create");
     const enriched: string[] = [];
 
@@ -108,8 +108,9 @@ describe("reference service", () => {
         name: "Dock",
       }),
       {
-        enrich: (userId) => {
+        enrich: async ({ userId }) => {
           enriched.push(userId);
+          await Promise.resolve();
         },
       },
     );
@@ -119,6 +120,29 @@ describe("reference service", () => {
     assert.deepEqual(enriched, [owner.id]);
     const stored = await getReference(owner, saved.reference.id);
     assert.equal(stored.name, "Dock");
+  });
+
+  test("a save whose workflow run can't start is kept, and failed at once", async () => {
+    const owner = await account("user-unstarted");
+
+    const saved = await createReference(
+      owner,
+      createReferenceSchema.parse({
+        description: "",
+        files: [],
+        id: newReferenceId(),
+        links: ["https://example.invalid/dock"],
+        name: "Dock",
+      }),
+      {
+        enrich: async () => {
+          await Promise.reject(new Error("The queue is down"));
+        },
+      },
+    );
+
+    assert.ok(saved.savedTo === "account");
+    assert.equal(saved.reference.status, "failed");
   });
 
   test("an update writes only the fields given, and only on the owner's reference", async () => {

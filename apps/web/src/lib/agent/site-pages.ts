@@ -195,7 +195,7 @@ export const contactPage: ProsePage = {
   title: "Contact",
 };
 
-const LEGAL_DATE = "December 23, 2026";
+const LEGAL_DATE = "December 26, 2026";
 const EMAIL = `[${siteConfig.email}](mailto:${siteConfig.email})`;
 const LICENSE_URL = `${siteConfig.repository}/blob/main/LICENSE`;
 
@@ -255,7 +255,7 @@ export const privacyPage: ProsePage = {
 
     h2("Who helps us"),
     p(
-      "Vercel hosts the site, keeps its request logs, stores your files (Vercel Blob), runs Web Analytics, and runs the UICapsule agent in a sandbox. Turso hosts the database. Resend delivers sign-in codes. Anthropic signs you in when you choose Claude. GitHub hosts our code and the public requests.",
+      "Vercel hosts the site, keeps its request logs, stores your files (Vercel Blob), fills in what you save (Vercel Workflows, which holds a copy of the save while it works and deletes it when it finishes), runs Web Analytics, and runs the UICapsule agent in a sandbox. Turso hosts the database. Resend delivers sign-in codes. Anthropic signs you in when you choose Claude. GitHub hosts our code and the public requests.",
     ),
     p(
       "Anthropic powers the UICapsule agent, through Vercel AI Gateway. When you save a reference and leave its name, note or tags empty, Anthropic also receives its images, the text of the page or post it came from and your tags, to name, describe and tag it. When the agent builds a request we picked up, or a reference you asked it to build, Anthropic receives that request or reference: its text, links, credit, tags, page address, HTML, styles and files. Under its commercial terms, it doesn't train its models on them.",

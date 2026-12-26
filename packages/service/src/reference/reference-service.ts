@@ -23,7 +23,7 @@ import type {
   SavedReference,
 } from "@repo/contract/reference/reference-contract";
 import { ORPCError } from "@orpc/server";
-import { waitUntil } from "@vercel/functions";
+import { start as startRun } from "workflow/api";
 
 import { isAdmin, requireUsername } from "../account/account-holder.ts";
 import type { AccountHolder } from "../account/account-holder.ts";
@@ -33,6 +33,7 @@ import { deletePrefix, listPathnames } from "../storage/blob.ts";
 import { signedUploadUrl } from "../storage/upload.ts";
 import { spendAnonymousWrite } from "./anonymous-limit.ts";
 import { enrichReference, needsEnriching } from "./reference-enrich.ts";
+import type { EnrichableSave } from "./reference-enrich.ts";
 import type { FillableRow } from "./reference-fill.ts";
 import { capturedOf, fallbackName, firstFilled } from "./reference-import.ts";
 import {
@@ -44,6 +45,7 @@ import {
   findOwnReferenceByLink,
   insertReference,
   listOwnReferences,
+  moveReference,
   updateOwnReference,
 } from "./reference-store.ts";
 import { referenceSummary, referenceView } from "./reference-view.ts";
@@ -152,11 +154,23 @@ const insertOwn = async (values: Parameters<typeof insertReference>[0]) => {
   }
 };
 
-/** Starts a save's background step, which outlives the request that saved it. */
-export type Enrich = (userId: string, input: CreateReferenceInput, saved: FillableRow) => void;
+/** Starts the workflow run that fills a save in, which outlives the request that saved it. */
+export type Enrich = (save: EnrichableSave) => Promise<void>;
 
-const enrichInBackground: Enrich = (userId, input, saved) => {
-  waitUntil(enrichReference(userId, input, saved));
+const enrichInBackground: Enrich = async (save) => {
+  await startRun(enrichReference, [save], { experimental_retention: 0 });
+};
+
+const enrichOrFail = async (save: EnrichableSave, enrich: Enrich) => {
+  try {
+    await enrich(save);
+  } catch (error) {
+    console.error(
+      "[reference] enriching didn't start",
+      error instanceof Error ? error.message : error,
+    );
+    await moveReference(save.userId, save.input.id, "failed");
+  }
 };
 
 const saveForOwner = async (owner: AccountHolder, input: CreateReferenceInput, enrich: Enrich) => {
@@ -192,7 +206,7 @@ const saveForOwner = async (owner: AccountHolder, input: CreateReferenceInput, e
     await admitSaved(owner, row);
 
     if (enriching) {
-      enrich(owner.id, input, saved);
+      await enrichOrFail({ input, saved, userId: owner.id }, enrich);
     }
 
     return { existing: false, reference: await readReference(owner, row.id) };
@@ -211,7 +225,7 @@ const saveForOwner = async (owner: AccountHolder, input: CreateReferenceInput, e
  * Saves a reference once every file it names is uploaded under its id: into the owner's account
  * (every signed-in account, the admin's too), or, for a visitor, into a GitHub issue. A filled
  * honeypot answers as if filed and keeps nothing. An account's save returns at once, `saved`; a
- * background step moves it to `enriching`, then `ready` (or `failed`): saved with links and no files, the first link brings its
+ * workflow run (`enrichReference`) moves it to `enriching`, then `ready` (or `failed`): saved with links and no files, the first link brings its
  * media (every photo and video of an X post), author and text; then a small vision
  * model fills an empty name, note and tags from what it shows, the same whichever client saved it.
  * What the extension captured off the page (`source.post`) is kept as it came and fills blanks
@@ -298,7 +312,7 @@ const addTags = async (owner: AccountHolder, kept: Reference, tags: string[]) =>
  * (`linkKey`), however it was saved, comes back as it is, filed under any of `tags` it lacked, or
  * the save is refused when they would take it past the tags a reference holds;
  * otherwise it is saved like any link-only reference, at once and `saved`, with what the extension
- * read off the post (`post`) as its captured post, and the same background step as every other
+ * read off the post (`post`) as its captured post, and the same workflow run as every other
  * save brings its media, author and text and fills its blank name, note and tags.
  */
 export const saveLink = async (

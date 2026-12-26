@@ -5,7 +5,7 @@ import { RPCHandler } from "@orpc/server/fetch";
 
 import { refuseCrossOrigin } from "#/lib/request-origin.ts";
 
-/** A reference's background step runs within this, which is why a reference still settling after ten minutes reads as failed. */
+/** A visitor's request imports its link's media before it is filed, so the answer can wait on a slow site. */
 export const maxDuration = 300;
 
 const handler = new RPCHandler(appRouter, {

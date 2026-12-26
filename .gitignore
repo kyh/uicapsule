@@ -50,6 +50,10 @@ yarn-error.log*
 .eve/
 .workflow-data/
 *.eve-backup-*
+# the Workflow SDK's routes, written by withWorkflow on every build and dev start
+apps/web/src/app/.well-known/workflow/
+# its compiler's cache
+.swc/
 # the request builder's skills, copied from .claude/skills by scripts/sync-agent-skills.ts
 apps/web/agent/skills/
 

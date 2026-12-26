@@ -10,7 +10,13 @@
         "$TURBO_ROOT$/package.json",
         "$TURBO_ROOT$/scripts/sync-agent-skills.ts"
       ],
-      "outputs": [".next/**", ".output/**", "!.next/cache/**", "next-env.d.ts"]
+      "outputs": [
+        ".next/**",
+        ".output/**",
+        "!.next/cache/**",
+        "next-env.d.ts",
+        "src/app/.well-known/workflow/**"
+      ]
     },
     "generate": {
       "outputs": [".next/types/**", "next-env.d.ts"]

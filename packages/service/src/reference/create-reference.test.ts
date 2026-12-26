@@ -30,7 +30,11 @@ const linkOnly = (link = "https://example.invalid/dial") =>
     name: "Dial",
   });
 
-const noEnrich = { enrich: () => null };
+const noEnrich = {
+  enrich: async () => {
+    await Promise.resolve();
+  },
+};
 
 const fillAccount = async (id: string, role: string | null, kept: number) => {
   await getDb()

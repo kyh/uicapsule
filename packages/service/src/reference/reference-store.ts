@@ -1,14 +1,10 @@
 import "server-only";
-import { buildStatusesBefore } from "@repo/contract/reference/build-status";
+import { buildMachine } from "@repo/contract/reference/build-status";
 import type { BuildStatus } from "@repo/contract/reference/build-status";
 import { getDb } from "@repo/db/drizzle-client";
 import { reference, referenceBuild } from "@repo/db/drizzle-schema-reference";
 import { contentComponent } from "@repo/db/drizzle-schema-component";
-import {
-  canMoveReference,
-  REFERENCE_MAX_TAGS,
-  SETTLING_STATUSES,
-} from "@repo/contract/reference/reference-schema";
+import { REFERENCE_MAX_TAGS, referenceMachine } from "@repo/contract/reference/reference-schema";
 import type { ReferenceStatus } from "@repo/contract/reference/reference-schema";
 import { STALE_AFTER_MS } from "@repo/contract/reference/stale-after";
 import type { DbExecutor } from "../db-executor.ts";
@@ -128,8 +124,8 @@ const withEdited = (fields: string[]) =>
   sql`(SELECT json_group_array(value) FROM (SELECT value FROM json_each(${reference.edited}) UNION SELECT value FROM json_each(${JSON.stringify(fields)})))`;
 
 /**
- * Changes an owner's reference, noting each field written in `edited`, so a save's background step
- * still running never writes over it, even to put back a field the owner cleared.
+ * Changes an owner's reference, noting each field written in `edited`, so a save's workflow run
+ * still going never writes over it, even to put back a field the owner cleared.
  */
 export const updateOwnReference = async (
   userId: string,
@@ -172,15 +168,14 @@ export const addOwnTags = async (userId: string, id: string, tags: string[]) => 
 };
 
 /**
- * Moves a reference from one status to the next, writing `values` with it in the same update (a
- * value can be SQL that reads the row as it is then). It moves only a reference
- * still in `from` (or one of them), so no step is skipped or run twice; undefined when it didn't
- * move (the reference is gone, or already elsewhere).
+ * Moves a reference to `status`, only from a status it may come from (`referenceMachine`), writing
+ * `values` with it in the same update (a value can be SQL that reads the row as it is then).
+ * Undefined when it didn't move: the reference is gone, or already elsewhere.
  */
 export const moveReference = async (
   userId: string,
   id: string,
-  { from, to }: { from: ReferenceStatus | readonly ReferenceStatus[]; to: ReferenceStatus },
+  status: ReferenceStatus,
   values: Partial<
     Pick<
       SQLiteUpdateSetSource<typeof reference>,
@@ -188,18 +183,15 @@ export const moveReference = async (
     >
   > = {},
 ) => {
-  const froms = [from].flat();
-  const refused = froms.find((status) => !canMoveReference(status, to));
-
-  if (refused !== undefined) {
-    throw new Error(`A reference can't move from ${refused} to ${to}`);
-  }
-
   const [row] = await getDb()
     .update(reference)
-    .set({ ...values, status: to })
+    .set({ ...values, status })
     .where(
-      and(eq(reference.userId, userId), eq(reference.id, id), inArray(reference.status, froms)),
+      and(
+        eq(reference.userId, userId),
+        eq(reference.id, id),
+        inArray(reference.status, referenceMachine.before(status)),
+      ),
     )
     .returning({ id: reference.id });
 
@@ -212,8 +204,7 @@ const BUILDING_TIMED_OUT = "The build timed out: its agent stopped reporting. Tr
 
 /**
  * Fails an account's stranded rows, so the database, the quota and the page agree: a reference
- * still settling past `STALE_AFTER_MS.settling` from its save (its background step starts in that
- * request, so the save is when it entered its state), and a build queued or building past its
+ * still settling past `STALE_AFTER_MS.settling` from its save (which starts its workflow run), and a build queued or building past its
  * bound from when it entered that state (`updatedAt`). One conditional update per table, each the
  * same compare-and-set a single move makes.
  */
@@ -227,7 +218,7 @@ export const failStranded = async (userId: string, now = Date.now()) => {
       .where(
         and(
           eq(reference.userId, userId),
-          inArray(reference.status, SETTLING_STATUSES),
+          inArray(reference.status, referenceMachine.moving),
           lt(reference.createdAt, new Date(now - STALE_AFTER_MS.settling)),
         ),
       ),
@@ -287,7 +278,7 @@ export const insertBuild = async (
 };
 
 /**
- * Moves a build to `status`, only from a status it may come from (`BUILD_TRANSITIONS`), with what
+ * Moves a build to `status`, only from a status it may come from (`buildMachine`), with what
  * the move records. Returns the build, or nothing when it was not in a status that may move there.
  */
 export const moveBuild = async (
@@ -305,7 +296,7 @@ export const moveBuild = async (
     .update(referenceBuild)
     .set({ ...values, status, updatedAt: new Date() })
     .where(
-      and(eq(referenceBuild.id, id), inArray(referenceBuild.status, buildStatusesBefore(status))),
+      and(eq(referenceBuild.id, id), inArray(referenceBuild.status, buildMachine.before(status))),
     )
     .returning();
 

@@ -46,6 +46,7 @@ catalog:
     typescript: ^7.1.2
     undici: ^8.14.1
     vite: ^8.4.4
+    workflow: ^5.13.2
     zod: ^4.6.7
 
 linkWorkspacePackages: true
@@ -59,7 +60,10 @@ verifyDepsBeforeRun: install
 allowBuilds:
   # Unused optional peer of @better-auth/cli; this repo is on drizzle.
   "@prisma/engines": false
+  # workflow's compiler and serializer: both ship prebuilt binaries, so neither needs its script.
+  "@swc/core": false
   "@tailwindcss/oxide": true
+  cbor-extract: false
   esbuild: true
   prisma: false
   sharp: true

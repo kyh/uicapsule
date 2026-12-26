@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 import { withEve } from "eve/next";
+import { withWorkflow } from "workflow/next";
 
 import { isProduction, publicAssetsUrl, publicPreviewUrl } from "./src/lib/env.ts";
 import { siteConfig } from "./src/lib/site-config.ts";
@@ -125,4 +126,4 @@ export const nextConfig: NextConfig = {
   transpilePackages,
 };
 
-export default withEve(nextConfig);
+export default withEve(withWorkflow(nextConfig));

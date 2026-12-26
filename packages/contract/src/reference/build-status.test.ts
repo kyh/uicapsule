@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { buildStatusesBefore, isInFlight, referenceBuildState } from "./build-status.ts";
+import { buildMachine, isInFlight, referenceBuildState } from "./build-status.ts";
 
 test("a build only moves forward: queued, building, then ready or failed", () => {
-  assert.deepEqual(buildStatusesBefore("queued"), []);
-  assert.deepEqual(buildStatusesBefore("building"), ["queued"]);
-  assert.deepEqual(buildStatusesBefore("ready"), ["building"]);
-  assert.deepEqual(buildStatusesBefore("failed"), ["queued", "building"]);
+  assert.deepEqual(buildMachine.before("queued"), []);
+  assert.deepEqual(buildMachine.before("building"), ["queued"]);
+  assert.deepEqual(buildMachine.before("ready"), ["building"]);
+  assert.deepEqual(buildMachine.before("failed"), ["queued", "building"]);
 });
 
 test("queued and building are under way; ready and failed are done", () => {
