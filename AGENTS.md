@@ -39,12 +39,11 @@ Liveness: `curl -s -o /dev/null -w '%{http_code}' localhost:3000/` → `200`.
 
 The same text in every kyh repo: change it in `kyh/init` first, then copy it out.
 
-A Claude Code cloud session, on this repo alone or on several in a project thread, is set up by the
-"kyh" cloud environment's setup script. It installs dependencies, writes `.env` from each
-`.env.example` with fresh secrets, adds the user Postgres runs as (sessions run as root) and links
-the Vercel Blob stores, with no real key in the session. It starts no process, so carry on from the
-quickstart as on a laptop. Anything else a cloud session needs goes in that script: a `SessionStart`
-hook doesn't run in project threads.
+Start cloud sessions, on this repo alone or in a project thread, on the "kyh" cloud environment; any
+other sets nothing up. Its setup script installs dependencies, writes `.env` from each `.env.example`
+with fresh secrets, adds the user Postgres runs as (sessions are root) and links the Vercel Blob
+stores without a real key. It starts no process: carry on from the quickstart. Whatever else a cloud
+session needs goes there, not in a `SessionStart` hook, which project threads never run.
 
 ## Login
 
@@ -176,7 +175,7 @@ Clients type against `ContractClient` / `RouterInputs` / `RouterOutputs` and imp
 - **auth + oRPC are kept.** oRPC serves `reference.*`, called by the `/request` form, the owner's feed on `/u/<username>` and the browser extension (with `user.me`), `component.*`, called by `/u/<username>`, `user.*`, called by `/settings`, and `admin.*`, called by `/admin`. Make them correct; don't propose deleting them.
 - **Where a reference goes depends on who saves it, and where it builds on who builds it.** One client flow (`reference.prepare` → `PUT` → `reference.create`, `@repo/contract/reference/save-reference`) everywhere; the server routes it. Every signed-in account's reference, the admin's included, is kept in the account (the database). The UICapsule agent builds a user's into their account (Blob, never the repo) and an admin's into a pull request on the repo (`reference_build.target`). Only a visitor's is filed as a `request` issue on the repo (its files copied into GitHub's attachment store, the Blob uploads deleted), and the `ready` label builds it into a PR. Gallery components live only in the repo: there is no featuring of user components.
 - **Assets live in the `uicapsule-assets` Vercel Blob store.** Covers, illustrations, share stills and the home og video resolve against `NEXT_PUBLIC_ASSETS_URL`; `meta.json`, `cover-media.json` and `home-media.json` store bucket keys, never URLs. Nothing media goes in `apps/web/public`.
-- **Blob calls pass no token.** `@vercel/blob` finds the credential itself: a short-lived one in a cloud session (`BLOB_STORE_ID` and `.vercel/project.json`, written by the setup script), `BLOB_READ_WRITE_TOKEN` everywhere else. An explicit `token` would win over the short-lived one and break cloud sessions.
+- **Blob calls pass no token.** `@vercel/blob` finds it: `BLOB_READ_WRITE_TOKEN`, or in a cloud session a short-lived one for `BLOB_STORE_ID`, where that variable is a placeholder. An explicit `token` would win and break cloud sessions.
 - **`/api/search` is a Next route handler, not an oRPC procedure.** It needs the app's content taxonomy and the `"use cache"` gallery data, which `@repo/service` cannot import, and takes a screenshot in its body. So it carries its own guards: the oRPC route's Origin check (`isAllowedOrigin`) and an hourly per-client allowance of paid (Gateway) searches (`spendHourlyAllowance`, bucket `search`, shared with MCP `search_ui`; the client is `clientAddress`, the address better-auth's rate limits key on, so `x-vercel-forwarded-for` on Vercel and never a header a caller can set); past it, search answers from local signals instead of failing.
 - **Vercel builds on every push, deliberately. Do not add build-skipping.** Both Vercel's "Skip unaffected projects" and an Ignored Build Step / `turbo-ignore` are disabled on the project. Every skip mechanism decides "affected" from the _workspace dependency graph_, and `apps/web` intentionally never depends on `content/*` by name, so they classify every content-only commit as unaffected and silently cancel the deploy. Builds run ~44s, so skipping saves little. If this repo ever gains a second Vercel project, revisit; until then, always build.
 - **`turbo.json` declares `globalDependencies: ["content/**", "skills/**", ".claude/skills/**"]`. Do not remove any.** Same root cause: `apps/web` reads `content/*` (and `/mcp` the served skills) from the filesystem and never imports them, so they are absent from turbo's build-input graph. Without the line a content-only commit is a `FULL TURBO` cache hit that serves the _previous_ build, which hides content edits and, when a content source file was deleted or renamed, fails the Vercel deploy with `ENOENT` on the stale file in the cached Next.js trace.
