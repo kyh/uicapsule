@@ -52,23 +52,11 @@ curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/preview-frame/<slug
 - Read the component source and script a choreography: 3–5 beats covering the component's
   states, ~10–13s total, ending near idle.
 
-Then detect where you run, since tools and the Blob token come from a different place in each:
-
-```bash
-[ "$CLAUDE_CODE_REMOTE" = "true" ] && echo cloud || echo local
-```
-
-- **cloud** (a Claude Code cloud session): install the tools first, dropping `sudo` as root:
-  `sudo apt-get update -q && sudo apt-get install -y -q ffmpeg && npm i -g agent-browser@0.43.0`.
-  Chrome is already there (`AGENT_BROWSER_EXECUTABLE_PATH`). `.claude/hooks/cloud-session.sh` has
-  set `NEXT_PUBLIC_ASSETS_URL`, a placeholder `BLOB_READ_WRITE_TOKEN` and `VERCEL_BLOB_API_URL`;
-  the "kyh" environment's network secret supplies the real token. Plain `node` may be older than
-  26; `pnpm` scripts run on the Node 26 it pins.
-- **local** (your machine, or the request builder's sandbox, which installed the tools and passes
-  `BLOB_READ_WRITE_TOKEN` in): ffmpeg and agent-browser are on PATH; the token comes from the
-  environment, else `.env.local`.
-
-`pnpm blob` (step 6) does the same detection itself, so its commands are identical in both.
+In a Claude Code cloud session, install ffmpeg first: `apt-get update -q && apt-get install -y -q
+ffmpeg`. agent-browser and Chrome are already there, and so is access to the store (`AGENTS.md`,
+Cloud sessions). Plain `node` may be older than 26; `pnpm` scripts run on the Node 26 it pins.
+Elsewhere both tools are on PATH, and `pnpm blob` (step 6) reads `BLOB_READ_WRITE_TOKEN` from the
+environment, else `.env.local`. Its commands are the same everywhere.
 
 ## 2. Stage the recording tab
 
@@ -203,18 +191,15 @@ and the CDN edge keep the old video for up to a month. Every cover gets a dated 
 `<slug>/<slug>.<YYYYMMDD>.mp4`, and replacing one means a new date (add `-2` on a same-day
 redo) plus a `meta.json` update.
 
-Upload with `pnpm blob put` (`scripts/blob.ts`, token resolution in `scripts/blob-env.ts`) from the
-repo root, never the `vercel` CLI: its blob commands stop at
+Upload with `pnpm blob put` (`scripts/blob.ts`) from the repo root, never the `vercel` CLI: its blob commands stop at
 an account login even with `--rw-token`, which hangs a headless session. The script uses
-`@vercel/blob` with the token `blobToken` resolves for where it runs (step 1), refuses a key
+`@vercel/blob`, which finds its own credential, refuses a key
 that already exists, picks the content type from the extension, and waits until
-`NEXT_PUBLIC_ASSETS_URL/<key>` serves 200 with that type. In the cloud it fails fast when the
-session hook didn't run; a refused upload names its cause there (the network secret) or locally
-(the token). Don't work around a refused upload with another token.
+`NEXT_PUBLIC_ASSETS_URL/<key>` serves 200 with that type. Don't work around a refused upload with another token.
 
 ```bash
 pnpm blob put <scratch>/<slug>.mp4 --key <slug>/<slug>.$(date +%Y%m%d).mp4
-# ✔ https://…public.blob.vercel-storage.com/<slug>/<slug>.<YYYYMMDD>.mp4 (cloud, 200 video/mp4)
+# ✔ https://…public.blob.vercel-storage.com/<slug>/<slug>.<YYYYMMDD>.mp4 (200 video/mp4)
 ```
 
 `pnpm blob del <key> [<key>…]` deletes. Don't delete the old key yet: step 7's `og:video`

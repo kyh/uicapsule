@@ -37,8 +37,8 @@
     "verify": "pnpm typecheck && pnpm lint && pnpm format && pnpm knip && pnpm test && pnpm build",
     "typecheck:content": "node scripts/typecheck-content.ts",
     "typecheck:scripts": "tsrs --project tsconfig.json && tsrs --project scripts/templates/tsconfig.json",
-    "blob": "node scripts/blob.ts",
-    "og:video": "node scripts/og-video.ts",
+    "blob": "dotenv -e .env.local -e .env -- node scripts/blob.ts",
+    "og:video": "dotenv -e .env.local -e .env -- node scripts/og-video.ts",
     "plugin:openai": "pnpm -F @repo/openai-plugin zip",
     "skills:sync": "node scripts/vendor-skills.ts sync",
     "skills:update": "node scripts/vendor-skills.ts update"

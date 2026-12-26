@@ -1,11 +1,9 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { parseEnv } from "node:util";
 
 type Env = Record<string, string | undefined>;
 
 const repoRoot = path.resolve(import.meta.dirname, "..");
-const proxiedBlobApi = "https://blob.vercel-storage.com";
 
 const filled = (value: string | undefined) => (value === "" ? undefined : value);
 
@@ -19,43 +17,6 @@ const contentTypes = new Map([
   [".webm", "video/webm"],
   [".webp", "image/webp"],
 ]);
-
-/** `cloud` in a Claude Code cloud session, whose network proxy supplies the real Blob token. */
-export const blobHost = (env: Env) => (env.CLAUDE_CODE_REMOTE === "true" ? "cloud" : "local");
-
-/** The store token: the environment first, then `.env.local`. In the cloud, the hook's placeholder. */
-export const blobToken = async (env: Env) => {
-  if (blobHost(env) === "cloud") {
-    const token = filled(env.BLOB_READ_WRITE_TOKEN);
-
-    if (token === undefined || filled(env.VERCEL_BLOB_API_URL) !== proxiedBlobApi) {
-      throw new Error(
-        `Cloud session without the Blob setup: .claude/hooks/cloud-session.sh sets BLOB_READ_WRITE_TOKEN and VERCEL_BLOB_API_URL=${proxiedBlobApi} at session start`,
-      );
-    }
-
-    return token;
-  }
-
-  const token =
-    filled(env.BLOB_READ_WRITE_TOKEN) ??
-    filled(
-      parseEnv(await readFile(path.join(repoRoot, ".env.local"), "utf-8").catch(() => ""))
-        .BLOB_READ_WRITE_TOKEN,
-    );
-
-  if (token === undefined) {
-    throw new Error("BLOB_READ_WRITE_TOKEN is unset and missing from .env.local");
-  }
-
-  return token;
-};
-
-/** What a refused Blob call means where it ran. */
-export const accessHint = (env: Env) =>
-  blobHost(env) === "cloud"
-    ? `Blob refused the placeholder token: the cloud environment's network secret for ${new URL(proxiedBlobApi).host} is missing or wrong`
-    : "Blob refused the token: BLOB_READ_WRITE_TOKEN in the environment or .env.local is wrong or revoked";
 
 /** The public origin keys resolve against: the environment first, then `.env.example`. */
 export const assetsUrl = async (env: Env) => {
