@@ -31,12 +31,11 @@ const frames = new Set<Frame>();
 let now = 0;
 let raf = 0;
 let last = -1;
-let speed = 1;
 
 const tick = (ms: number) => {
   raf = 0;
   const t = ms / 1000;
-  const dt = last < 0 ? 0 : Math.min(0.05, Math.max(0, t - last)) * speed;
+  const dt = last < 0 ? 0 : Math.min(0.05, Math.max(0, t - last));
 
   last = t;
   now += dt;
@@ -53,11 +52,6 @@ const tick = (ms: number) => {
 };
 
 export const hoseNow = () => now;
-
-/** Scales the shared clock: 1 is the original 24-drawings-a-second timing. */
-export const setHoseSpeed = (next: number) => {
-  speed = clamp(next, 0, 4);
-};
 
 export const onHoseFrame = (frame: Frame) => {
   frames.add(frame);

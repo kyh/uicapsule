@@ -66,17 +66,6 @@ export const STOCK_PALETTE: Readonly<Palette> = {
 
 export const P: Palette = { ...STOCK_PALETTE };
 
-/** Recolors effects spawned after the call; keys left out return to the stock palette. */
-export const setPalette = (next: Partial<Palette> = {}) => {
-  P.accent = next.accent ?? STOCK_PALETTE.accent;
-  P.fill = next.fill ?? STOCK_PALETTE.fill;
-  P.ink = next.ink ?? STOCK_PALETTE.ink;
-  P.line = next.line ?? STOCK_PALETTE.line;
-  P.primary = next.primary ?? STOCK_PALETTE.primary;
-  P.shade = next.shade ?? STOCK_PALETTE.shade;
-  P.track = next.track ?? STOCK_PALETTE.track;
-};
-
 export type Rgb = readonly [number, number, number];
 
 /** Parses `#rgb` or `#rrggbb`; anything else reads as black. */
