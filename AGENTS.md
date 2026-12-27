@@ -127,6 +127,28 @@ Don't stop at typecheck and tests: exercise the actual flow and observe the resu
 
 The extension flows build it and load it unpacked; `extension-capture` stops at the save dialog (more: `apps/extension/AGENTS.md`). There is no mobile or desktop target.
 
+## Surface parity
+
+The same text in every kyh repo with more than one way in, up to the list of surfaces: change it in
+`kyh/init` first, then copy it out.
+
+- **A capability ships on every surface in the same change.** A surface is a way in to the product:
+  an app, a command, a tool, an API, a published package. Adding, renaming or removing something, go
+  through the list below and say in the PR what changed on each.
+- **Define it once, in the contract**: input, output, permission, errors. A command and a tool for
+  the same thing share its name and field names.
+- **The words move too**: docs, skills, tool descriptions, `--help`, `/llms.txt`.
+- **A gap needs its reason in the list.** Fix one your change caused; report any other.
+
+The surfaces here:
+
+- **Web, extension and `/mcp`** call the same `@repo/service` functions. A new `reference.*` or `component.*` procedure decides its tool in the same change (`apps/web/src/lib/agent/mcp-tools.ts`).
+- **Tools say `ui`** for a reference and a component alike, so one tool can cover both.
+- **The site alone**: `/settings` and `/admin`.
+- **`/mcp` and the request builder alone**: publishing, since it uploads a build an agent made.
+- **The extension** only saves references.
+- **`apps/openai-plugin`** ships the same `/mcp` and `skills/`, so it needs a new zip and no code.
+
 ## Stack
 
 - **Runtime**: pnpm 12, Node 26, TypeScript 7 (versions in `package.json` / `pnpm-workspace.yaml`) · **Build**: Turborepo, Next.js Turbopack, Vite
