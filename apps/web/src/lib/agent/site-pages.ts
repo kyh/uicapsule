@@ -195,7 +195,7 @@ export const contactPage: ProsePage = {
   title: "Contact",
 };
 
-const LEGAL_DATE = "December 26, 2026";
+const LEGAL_DATE = "December 27, 2026";
 const EMAIL = `[${siteConfig.email}](mailto:${siteConfig.email})`;
 const LICENSE_URL = `${siteConfig.repository}/blob/main/LICENSE`;
 
@@ -231,10 +231,13 @@ export const privacyPage: ProsePage = {
       "**Requests**: what you send without signing in (a name, a description, links, the name and link to credit you by, and any files) becomes a public issue on our GitHub repository. A link to a post on X brings the post's photos and videos into the issue.",
     ),
     p(
+      "**Problem reports**: when your agent finds our MCP server broken, it can report it. What it writes (the problem, the call it made, the error and the app it runs in), and whether it was signed in, becomes a public issue on our GitHub repository. We remove email addresses, access keys and private file links we recognize from it, and never add who you are.",
+    ),
+    p(
       "**Your agent's access**: when you connect Claude, ChatGPT, Cursor or another MCP client, the authorization it holds, and the UICapsule agent builds you start, to apply the monthly limit.",
     ),
     p(
-      "**Technical data**: the IP address and browser each sign-in session started from; the logs our hosting keeps to run and protect the service (such as IP address, browser and time of a request); and short-lived counters that limit sign-in attempts, anonymous requests and AI searches. The counters for anonymous requests and AI searches keep only a one-way hash of your IP address, or of your account when an agent searches signed in. When something fails, our logs also record the error, which can include the ID of the account, upload or agent session involved.",
+      "**Technical data**: the IP address and browser each sign-in session started from; the logs our hosting keeps to run and protect the service (such as IP address, browser and time of a request); and short-lived counters that limit sign-in attempts, anonymous requests, problem reports and AI searches. The counters for anonymous requests, problem reports and AI searches keep only a one-way hash of your IP address, or of your account when an agent searches or reports signed in. When something fails, our logs also record the error, which can include the ID of the account, upload or agent session involved.",
     ),
 
     p(
@@ -255,7 +258,7 @@ export const privacyPage: ProsePage = {
 
     h2("Who helps us"),
     p(
-      "Vercel hosts the site, keeps its request logs, stores your files (Vercel Blob), fills in what you save (Vercel Workflows, which holds a copy of the save while it works and deletes it when it finishes), runs Web Analytics, and runs the UICapsule agent in a sandbox. Turso hosts the database. Resend delivers sign-in codes. Anthropic signs you in when you choose Claude. GitHub hosts our code and the public requests.",
+      "Vercel hosts the site, keeps its request logs, stores your files (Vercel Blob), fills in what you save (Vercel Workflows, which holds a copy of the save while it works and deletes it when it finishes), runs Web Analytics, and runs the UICapsule agent in a sandbox. Turso hosts the database. Resend delivers sign-in codes. Anthropic signs you in when you choose Claude. GitHub hosts our code, the public requests and the problem reports.",
     ),
     p(
       "Anthropic powers the UICapsule agent, through Vercel AI Gateway. When you save a reference and leave its name, note or tags empty, Anthropic also receives its images, the text of the page or post it came from and your tags, to name, describe and tag it. When the agent builds a request we picked up, or a reference you asked it to build, Anthropic receives that request or reference: its text, links, credit, tags, page address, HTML, styles and files. Under its commercial terms, it doesn't train its models on them.",
@@ -274,7 +277,7 @@ export const privacyPage: ProsePage = {
 
     h2("How long we keep it"),
     p(
-      "Your account and everything in it stay until you delete them. Deleting your account in Settings erases your profile, sessions, connected apps, references and published components, and deletes their files. A session record goes when you sign out. Sign-in codes expire after five minutes, rate-limit counters after a minute, and anonymous request and AI search counters after an hour.",
+      "Your account and everything in it stay until you delete them. Deleting your account in Settings erases your profile, sessions, connected apps, references and published components, and deletes their files. A session record goes when you sign out. Sign-in codes expire after five minutes, rate-limit counters after a minute, and anonymous request, problem report and AI search counters after an hour.",
     ),
     p(
       "Files you attach to a request leave our storage once its GitHub issue is filed. The issue stays until we edit or delete it, and a credit on a component we built stays in the repository's history. Hosting logs are kept for a short period, and Web Analytics forgets the hash it counts a visitor by after 24 hours.",
@@ -282,7 +285,7 @@ export const privacyPage: ProsePage = {
 
     h2("Your rights"),
     p(
-      `You can delete your account in Settings at any time, and disconnect any agent there. You can also ask us for a copy of your data, or to correct, erase or restrict it, to object to its use, or to withdraw your consent, by writing to ${EMAIL} from your account's email address. We'll also edit or remove a request you filed, or your credit on a component. If you think we got something wrong, you can complain to your data protection authority. If you live in a US state with a privacy law, such as California, these rights are yours too; we don't sell or share personal information for advertising.`,
+      `You can delete your account in Settings at any time, and disconnect any agent there. You can also ask us for a copy of your data, or to correct, erase or restrict it, to object to its use, or to withdraw your consent, by writing to ${EMAIL} from your account's email address. We'll also edit or remove a request you filed, a problem your agent reported, or your credit on a component. If you think we got something wrong, you can complain to your data protection authority. If you live in a US state with a privacy law, such as California, these rights are yours too; we don't sell or share personal information for advertising.`,
     ),
 
     h2("Your agent"),
@@ -650,7 +653,7 @@ export const mcpGuide: InstallGuide = {
       title: "No key",
     },
     {
-      text: "The gallery tools only answer questions, and your agent writes any files, usually by running the shadcn command it gets back. Publishing writes only to your own account.",
+      text: "The gallery tools only answer questions, and your agent writes any files, usually by running the shadcn command it gets back. Publishing writes only to your own account. The one thing it can write in public is a report that this server is broken.",
       title: "Read-only gallery",
     },
     {
@@ -730,7 +733,7 @@ export const mcpGuide: InstallGuide = {
       title: `Read-only (${MCP_TOOLS.readOnly.length})`,
     },
     {
-      text: `${MCP_TOOLS.write.map((name) => `\`${name}\``).join(", ")}. All of them act only on your own account, after you sign in and allow the agent: they save and edit references, upload builds, publish, change visibility and delete.`,
+      text: `${MCP_TOOLS.write.map((name) => `\`${name}\``).join(", ")}. \`${mcpTool.report}\` files a problem with the server itself as a public GitHub issue, and needs no account. The rest act only on your own account, after you sign in and allow the agent: they save and edit references, upload builds, publish, change visibility and delete.`,
       title: `Write and delete (${MCP_TOOLS.write.length})`,
     },
   ],

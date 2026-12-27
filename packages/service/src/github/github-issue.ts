@@ -16,7 +16,8 @@ export type IssueRequest = ReferenceFields & { attachments: string[] };
 const READY_LABEL = "ready";
 const BUILDING_LABEL = "building";
 
-const createdIssueSchema = z.object({ html_url: z.url(), number: z.number().int() });
+/** What GitHub answers for an issue just filed. */
+export const createdIssueSchema = z.object({ html_url: z.url(), number: z.number().int() });
 
 const issueSchema = z.object({
   body: z.string().nullable(),
@@ -36,11 +37,6 @@ const githubHeaders = (token: string) => ({
   "X-GitHub-Api-Version": "2022-11-28",
 });
 
-const requestsUnavailable = () =>
-  new ORPCError("SERVICE_UNAVAILABLE", {
-    message: "Requests are temporarily unavailable. Try again later.",
-  });
-
 interface GitHubCall<T> {
   readonly access: GitHubAccess;
   readonly failure: string;
@@ -49,7 +45,8 @@ interface GitHubCall<T> {
   readonly schema: z.ZodType<T>;
 }
 
-const callGitHub = async <T>({
+/** Calls the repo's GitHub API; `failure` is what the caller reads when it can't be reached or refuses. */
+export const callGitHub = async <T>({
   access: { send = fetch, token },
   failure,
   init,
@@ -57,7 +54,7 @@ const callGitHub = async <T>({
   schema,
 }: GitHubCall<T>) => {
   if (token === undefined) {
-    throw requestsUnavailable();
+    throw new ORPCError("SERVICE_UNAVAILABLE", { message: failure });
   }
 
   let response: Response;
@@ -89,10 +86,11 @@ const callGitHub = async <T>({
   return parsed.data;
 };
 
-// WARNING: every piece of visitor text goes through this; a raw "@" pages people and triggers the @claude workflow.
-const neutralizeMentions = (text: string) => text.replaceAll("@", "＠");
+// WARNING: every piece of outside text goes through this; a raw "@" pages people and triggers the @claude workflow.
+export const neutralizeMentions = (text: string) => text.replaceAll("@", "＠");
 
-const quote = (text: string) =>
+/** Text as a Markdown block quote, its mentions neutralized. */
+export const quote = (text: string) =>
   neutralizeMentions(text)
     .split("\n")
     .map((line) => `> ${line}`)
@@ -113,7 +111,8 @@ const formatCredit = (credit: IssueRequest["credit"]) => {
   return `[${neutralizeMentions(name)}](${neutralizeMentions(url)})`;
 };
 
-const backticksAround = (text: string, minimum: number) => {
+/** A run of backticks longer than any in `text`, so `text` cannot close the code it sits in. */
+export const backticksAround = (text: string, minimum: number) => {
   const longestRun = Math.max(0, ...Array.from(text.matchAll(/`+/gu), (match) => match[0].length));
 
   return "`".repeat(Math.max(minimum, longestRun + 1));
