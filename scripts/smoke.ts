@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -8,7 +9,7 @@ import type { ContractClient } from "@repo/contract";
 import { z } from "zod";
 import { describeResponse, signIn, signInWithCode } from "./app-session.ts";
 import { appUrl } from "./env.ts";
-import { authorizeClient, discoverSignIn, searchSignedIn } from "./mcp-sign-in.ts";
+import { authorizeClient, discoverSignIn, searchedAccount, searchSignedIn } from "./mcp-sign-in.ts";
 
 const BASE_URL = appUrl();
 
@@ -201,6 +202,12 @@ const main = async () => {
     if (!(await searchSignedIn(BASE_URL, { limit: 1, mineOnly: true }, token))) {
       fail("search_ui with a token answered signedIn: false");
     }
+  });
+
+  await step("/mcp reads the username and agent builds left that /settings shows", async () => {
+    const { builds, username } = await client.user.account();
+
+    assert.deepEqual(await searchedAccount(BASE_URL, token), { builds, username });
   });
 
   await step("signed out, user.me refuses", async () => {

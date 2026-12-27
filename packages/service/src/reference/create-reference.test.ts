@@ -213,4 +213,14 @@ describe("createReference limits", () => {
     assert.ok(first.savedTo === "account" && again.savedTo === "account");
     assert.equal(again.reference.id, first.reference.id);
   });
+
+  test("a link-only save of a page the account keeps adds the tags it lacked, as saveLink does", async () => {
+    const owner = await fillAccount("user-tagged", null, 1);
+    const first = await createReference(owner, { ...linkOnly(), tags: ["dial"] }, noEnrich);
+    const again = await createReference(owner, { ...linkOnly(), tags: ["dial", "knob"] }, noEnrich);
+
+    assert.ok(first.savedTo === "account" && again.savedTo === "account");
+    assert.equal(again.reference.id, first.reference.id);
+    assert.deepEqual(again.reference.tags, ["knob", "dial"]);
+  });
 });

@@ -1,6 +1,7 @@
 import { referenceBuildState } from "@repo/contract/reference/build-status";
 import { componentSlugSchema, handleSchema } from "@repo/contract/component/component-schema";
 import type { Reference, ReferenceFile } from "@repo/contract/reference/reference-contract";
+import type { Account } from "@repo/contract/user/user-contract";
 import { referenceIdSchema, referenceSlug } from "@repo/contract/reference/reference-schema";
 import { galleryResultSchema } from "@repo/mcp-app/gallery-schema";
 import type {
@@ -133,8 +134,34 @@ export const referenceEntry = (reference: Reference) =>
 
 type Entry = GalleryEntry & { addedAt: string };
 
-/** `search_ui`'s output: the gallery view's result, with the total matched and a hint for the model. */
+/**
+ * What `/settings` shows of the account, for an agent. The connected apps stay on the site: an app
+ * acting for the account has no say over which apps may.
+ */
+type OwnAccount = Omit<Account, "apps">;
+
+const ownAccountSchema = z.object({
+  builds: z.object({
+    left: z.number().int().nonnegative(),
+    perMonth: z.number().int(),
+    resetsAt: z.iso.datetime(),
+  } satisfies Record<keyof Account["builds"], z.ZodType>),
+  username: z.string().nullable(),
+} satisfies Record<keyof OwnAccount, z.ZodType>);
+
+/** The account as `search_ui` answers it with `mineOnly`: its username and UICapsule agent builds left. */
+export const ownAccount = ({ builds, username }: OwnAccount) =>
+  ({
+    builds: { ...builds, resetsAt: builds.resetsAt.toISOString() },
+    username,
+  }) satisfies z.infer<typeof ownAccountSchema>;
+
+/**
+ * `search_ui`'s output: the gallery view's result, with the total matched, a hint for the model
+ * and, for a `mineOnly` search, the account it searched.
+ */
 export const searchResultSchema = galleryResultSchema.extend({
+  account: ownAccountSchema.optional(),
   guidance: z.string().optional(),
   signedIn: z.boolean(),
   total: z.number().int().nonnegative(),
