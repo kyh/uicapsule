@@ -73,7 +73,8 @@ allowBuilds:
 # satisfies the range, which a pinned or freshly bumped range always hits.
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
-  - "@meowsora/bloub@2.0.1"
+  - "@meowsora/bloub-core@3.0.0"
+  - "@meowsora/bloub-react@3.0.0"
 minimumReleaseAgeExcludePrune: true
 
 overrides:

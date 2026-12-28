@@ -15,6 +15,7 @@
     "./build/build-stream": "./src/build/build-stream.ts",
     "./reference/reference-service": "./src/reference/reference-service.ts",
     "./reference/sources/read-link": "./src/reference/sources/read-link.ts",
+    "./github/agent-report": "./src/github/agent-report.ts",
     "./github/github-upload": "./src/github/github-upload.ts",
     "./storage/upload": "./src/storage/upload.ts",
     "./component/component-publish": "./src/component/component-publish.ts",
