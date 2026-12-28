@@ -244,10 +244,7 @@ export type SaveLinkInput = z.input<typeof saveLinkSchema>;
 export const previewLinkSchema = z.object({ url: z.url() });
 
 /** A fresh reference id. */
-export const newReferenceId = () =>
-  Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) =>
-    byte.toString(16).padStart(2, "0"),
-  ).join("");
+export const newReferenceId = () => crypto.getRandomValues(new Uint8Array(8)).toHex();
 
 /** Blob key prefix of every reference one owner saved; a visitor's files wait under one until filed. */
 export const referenceOwnerKey = (userId: string | null) => `references/${userId ?? "anonymous"}`;

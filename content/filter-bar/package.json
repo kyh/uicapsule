@@ -10,9 +10,9 @@
     "clean": "git clean -xdf .cache .turbo dist node_modules"
   },
   "dependencies": {
-    "@ai-sdk/react": "^4.0.210",
+    "@ai-sdk/react": "^4.0.217",
     "@base-ui/react": "catalog:",
-    "@loremllm/transport": "^0.7.1",
+    "@loremllm/transport": "^0.7.2",
     "class-variance-authority": "^0.7.1",
     "cmdk": "^1.1.1",
     "cn": "catalog:",

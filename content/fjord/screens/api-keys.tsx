@@ -132,7 +132,15 @@ const makeSecret = () => {
 
   crypto.getRandomValues(bytes);
 
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return bytes.toHex();
+};
+
+const copyKeyId = async (id: string) => {
+  try {
+    await navigator.clipboard?.writeText(id);
+  } catch (error) {
+    console.warn("Could not copy the key ID:", error);
+  }
 };
 
 const KeyRow = ({
@@ -194,7 +202,7 @@ const KeyRow = ({
             {
               label: "Copy key ID",
               onSelect: () => {
-                void navigator.clipboard?.writeText(apiKey.id).catch(() => null);
+                void copyKeyId(apiKey.id);
                 toast({ title: `Copied ${apiKey.id}` });
               },
             },

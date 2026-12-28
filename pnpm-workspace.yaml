@@ -6,13 +6,13 @@ packages:
 catalog:
   unused: prune
   entries:
-    "@base-ui/react": ^1.9.0
+    "@base-ui/react": ^1.10.0
     # In lockstep with better-auth: auth.ts imports its relations-v2 entry directly.
-    "@better-auth/drizzle-adapter": ^1.7.30
-    "@better-auth/cimd": 1.7.30
-    "@better-auth/mcp": 1.7.30
-    "@better-auth/oauth-provider": 1.7.30
-    "@kyh/tsconfig": ^1.4.0
+    "@better-auth/drizzle-adapter": ^1.7.32
+    "@better-auth/cimd": 1.7.32
+    "@better-auth/mcp": 1.7.32
+    "@better-auth/oauth-provider": 1.7.32
+    "@kyh/tsconfig": ^1.4.1
     "@libsql/client": ^0.18.0
     "@orpc/client": 2.0.0-beta.55
     "@orpc/contract": 2.0.0-beta.55
@@ -21,14 +21,14 @@ catalog:
     "@orpc/tanstack-query": 2.0.0-beta.55
     "@tailwindcss/postcss": ^4.3.5
     "@tailwindcss/vite": ^4.3.5
-    "@tanstack/react-query": ^5.108.8
+    "@tanstack/react-query": ^5.108.10
     "@types/node": ^26.6.12
     "@types/react": ^19.3.4
     "@types/react-dom": ^19.3.0
-    "@vitejs/plugin-react": ^6.3.1
+    "@vitejs/plugin-react": ^6.4.0
     # eve's peer: the request builder's tools type against its model output
-    ai: ^7.1.14
-    better-auth: ^1.7.30
+    ai: ^7.1.21
+    better-auth: ^1.7.32
     cn: ^0.5.2
     # drizzle-kit and drizzle-seed must match drizzle-orm exactly.
     drizzle-kit: 1.0.0-rc.6
@@ -37,7 +37,7 @@ catalog:
     # Exact: the request builder (apps/web/agent) is written against this release's docs, and its
     # session store strands a running session on an upgrade.
     eve: 1.20.0
-    lucide-react: ^1.94.0
+    lucide-react: ^1.96.0
     motion: ^15.0.3
     next: ^16.5.3
     react: ^19.3.1
@@ -45,7 +45,7 @@ catalog:
     tailwindcss: ^4.3.5
     typescript: ^7.1.2
     undici: ^8.14.1
-    vite: ^8.4.4
+    vite: ^8.4.6
     workflow: ^5.13.2
     zod: ^4.6.7
 
@@ -77,8 +77,8 @@ minimumReleaseAgeExclude:
 minimumReleaseAgeExcludePrune: true
 
 overrides:
-  # The plugins peer on @better-auth/core ^1.7.30, which would resolve a newer patch beside better-auth's
-  # own 1.7.30 and make their plugin types incompatible. Bump in lockstep with better-auth.
-  "@better-auth/core": 1.7.30
+  # The plugins peer on @better-auth/core ^1.7.32, which would resolve a newer patch beside better-auth's
+  # own 1.7.32 and make their plugin types incompatible. Bump in lockstep with better-auth.
+  "@better-auth/core": 1.7.32
   "@mongodb-js/zstd:optional": "-"
   "node-liblzma:optional": "-"

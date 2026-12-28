@@ -28,17 +28,23 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 
-const setInstallTab = (tab: InstallTab) => {
-  picked = tab;
-  void cookieStore
-    .set({
+const saveInstallTab = async (tab: InstallTab) => {
+  try {
+    await cookieStore.set({
       expires: Date.now() + COOKIE_MAX_AGE_MS,
       name: INSTALL_TAB_COOKIE,
       path: "/",
       sameSite: "lax",
       value: tab,
-    })
-    .catch(() => null);
+    });
+  } catch (error) {
+    console.warn("The install tab was not saved:", error);
+  }
+};
+
+const setInstallTab = (tab: InstallTab) => {
+  picked = tab;
+  void saveInstallTab(tab);
 
   for (const listener of listeners) {
     listener();

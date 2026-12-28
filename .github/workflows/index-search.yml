@@ -31,12 +31,12 @@ jobs:
       cancel-in-progress: false
     steps:
       # A queued run or retry must never prune components added since its original push.
-      - uses: actions/checkout@v6.1.0
+      - uses: actions/checkout@v7.0.1
         with:
           ref: main
           persist-credentials: false
 
-      - uses: pnpm/setup@v2.1.0
+      - uses: pnpm/setup@v3.2.0
         with:
           cache: true
 

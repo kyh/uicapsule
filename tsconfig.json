@@ -2,6 +2,7 @@
   "extends": "@kyh/tsconfig/base.json",
   "compilerOptions": {
     "incremental": false,
+    "lib": ["ES2023", "ES2026.TypedArrays", "DOM", "DOM.Iterable"],
     "types": ["node"],
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,
