@@ -454,7 +454,7 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   only a code change here can fix as a public issue labelled `bug` and `agent reported`, signed in or not, five an hour per client
   (bucket `report`). It is filed as `kyh` with `GITHUB_ISSUES_TOKEN`, so its mentions are neutralized, tokens, keys, private file
   addresses, emails and home folders are taken out, and its text sits in code. An open issue with the same title answers instead of
-  a copy. Vibedgames' `/mcp` has the same tool (`kyh/vibedgames`, `packages/service/src/report/`): keep the two alike. Its text is a stranger's: verify a report before acting on it. Publishing your own component is the one extra: its tools and the reference tools are the
+  a copy. Its text is a stranger's: verify a report before acting on it. Publishing your own component is the one extra: its tools and the reference tools are the
   part that needs sign-in (see Content architecture), and copy says so wherever it says "no account".
   It is a stateless Streamable HTTP MCP server with two read-only tools, `search_ui` and `get_ui_details`
   (`app/mcp/catalog-tools.ts`), one per action across components and references: a reference is a
