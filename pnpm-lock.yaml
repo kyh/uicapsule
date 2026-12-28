@@ -710,9 +710,9 @@ importers:
 
   content/bloub-avatars:
     dependencies:
-      '@meowsora/bloub':
-        specifier: ^2.0.1
-        version: 2.0.1(react@19.3.1)
+      '@meowsora/bloub-react':
+        specifier: ^3.0.0
+        version: 3.0.0(react@19.3.1)
       cn:
         specifier: 'catalog:'
         version: 0.5.2
@@ -3403,10 +3403,13 @@ packages:
   '@mediapipe/tasks-vision@1.4.0':
     resolution: {integrity: sha512-XWynWyK9Zv9b7EjFt9gIRLe9GYUubpi0r7y8Tsr/4uoharaPxG1SpntU8l0XT47QenylzuvXnjQBzgnuAamc/g==}
 
-  '@meowsora/bloub@2.0.1':
-    resolution: {integrity: sha512-0HBsl42WJJ0o5GOjknewzX1gKU2LVnaaF6OmPi4m4fvqx6+m3AHimQC1Yvh4ZeaItl+5wSWTw+wq9KbxxaQHiw==}
+  '@meowsora/bloub-core@3.0.0':
+    resolution: {integrity: sha512-TP3iEYQo9RI2lr8fhr98MeTf8/esjrrDtJeECtku4eJugrACChkrPBpryKbyCe85Y1r8r1CnwbeYorDwhNPm+g==}
+
+  '@meowsora/bloub-react@3.0.0':
+    resolution: {integrity: sha512-dx3wQd/R3Eyk26VGTG4ZP/L0pPYj+xo4PBlNioI6O4PULjNM+CEsG+RRcZYHSI+gqUS9lyuNbeEYBp7n4dYwfg==}
     peerDependencies:
-      react: ^19.3.1
+      react: ^19.0.0
 
   '@mixmark-io/domino@2.3.0':
     resolution: {integrity: sha512-O6F8Yv5+hw4yegCsSNg52Jc7r3JSL1S5ZnO6uY5AHtEMz0ujWQOwpT43l0TAzW/HoK3HokTsZD32fPqnDl0l7w==}
@@ -9963,8 +9966,11 @@ snapshots:
 
   '@mediapipe/tasks-vision@1.4.0': {}
 
-  '@meowsora/bloub@2.0.1(react@19.3.1)':
+  '@meowsora/bloub-core@3.0.0': {}
+
+  '@meowsora/bloub-react@3.0.0(react@19.3.1)':
     dependencies:
+      '@meowsora/bloub-core': 3.0.0
       react: 19.3.1
 
   '@mixmark-io/domino@2.3.0': {}
