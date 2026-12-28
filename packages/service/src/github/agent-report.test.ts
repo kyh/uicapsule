@@ -16,14 +16,26 @@ const filedIssue = z.object({
   title: z.string(),
 });
 
-const recordingGitHub = () => {
+const recordingGitHub = (open: { html_url: string; number: number; title: string }[] = []) => {
   const filed: z.infer<typeof filedIssue>[] = [];
 
   return {
     access: {
       send: async (...[input, init]: Parameters<typeof fetch>) => {
         const received = new Request(input, init);
-        assert.equal(received.url, "https://api.github.com/repos/kyh/uicapsule/issues");
+        const url = new URL(received.url);
+        assert.equal(
+          `${url.origin}${url.pathname}`,
+          "https://api.github.com/repos/kyh/uicapsule/issues",
+        );
+
+        if (received.method === "GET") {
+          assert.equal(url.searchParams.get("labels"), "agent reported");
+          assert.equal(url.searchParams.get("state"), "open");
+
+          return Response.json(open);
+        }
+
         assert.equal(received.method, "POST");
         filed.push(filedIssue.parse(await received.json()));
 
@@ -62,7 +74,10 @@ test("files a bug labelled as agent reported, with what the agent sent", async (
 
   assert.deepEqual(issue.labels, ["bug", "agent reported"]);
   assert.equal(issue.title, "MCP: search_ui fails for every query");
-  assert.match(issue.body, /> Every search fails\.\n> It should list components\./u);
+  assert.match(
+    issue.body,
+    /### Problem\n\n```\nEvery search fails\.\nIt should list components\.\n```/u,
+  );
   assert.match(issue.body, /- Tool: ` search_ui `\n- Client: ` Claude Code `\n- Signed in: yes/u);
   assert.match(issue.body, /### Call\n\n```\n\{ "query": "dial" \}\n```/u);
   assert.match(issue.body, /### Error\n\n```\nINTERNAL_SERVER_ERROR\n```/u);
@@ -73,6 +88,40 @@ test("a report of only a title and a problem leaves the other sections out", asy
 
   assert.doesNotMatch(body, /### Call|### Error|Tool:|Client:/u);
   assert.match(body, /- Signed in: no/u);
+});
+
+test("a report whose title an open issue has answers with that issue, not a copy", async () => {
+  const known = {
+    html_url: "https://github.com/kyh/uicapsule/issues/3",
+    number: 3,
+    title: "MCP: search_ui HANGS",
+  };
+
+  const github = recordingGitHub([known]);
+  const same = { problem: "It hangs.", title: "search_ui hangs" };
+
+  assert.deepEqual(await fileAgentReport(same, reporter, github.access), {
+    created: false,
+    html_url: known.html_url,
+    number: 3,
+  });
+  assert.equal(github.filed.length, 0);
+
+  const other = await fileAgentReport({ ...same, title: "Other" }, reporter, github.access);
+  assert.equal(other.created, true);
+  assert.equal(github.filed.length, 1);
+});
+
+test("the problem sits in code it cannot close, its long lines wrapped", async () => {
+  const { body } = await fileOne({
+    problem: `\`\`\`\n![x](https://evil.test/x.png) #1\n\n${"word ".repeat(60)}`,
+    title: "Image",
+  });
+
+  const [, problem = ""] = body.split("### ");
+  assert.match(problem, /^Problem\n\n````\n```\n!\[x\].* #1\n\nword/u);
+  assert.ok(problem.split("\n").every((line) => line.length <= 100));
+  assert.equal(problem.match(/word/gu)?.length, 60);
 });
 
 test("no mention survives, and no text closes the code it sits in", async () => {
@@ -104,6 +153,21 @@ test("tokens, keys, private file addresses and emails never reach the public iss
 
   assert.match(body, /"id":"card-stack"/u);
   assert.match(body, /key=\[redacted\]&x=1/u);
+});
+
+test("raw keys, link signatures and home folders are taken out", async () => {
+  const { body } = await fileOne({
+    call: "https://files.example.com/a.png?X-Amz-Signature=ff00aa&x=1 from /Users/ada/app and /home/ada/app",
+    error: "ghp_abcdefghijklmnop1234 sk-abcdefghijklmnop1234 vercel_blob_rw_abcdefghijklmnop1234",
+    problem: "Keys leak.",
+    title: "Keys",
+  });
+
+  for (const secret of ["ff00aa", "ada", "abcdefghijklmnop"]) {
+    assert.ok(!body.includes(secret), `${secret} was published`);
+  }
+
+  assert.match(body, /X-Amz-Signature=\[redacted\]&x=1 from \/Users\/\[redacted\]\/app/u);
 });
 
 test("package versions and source paths are kept", async () => {

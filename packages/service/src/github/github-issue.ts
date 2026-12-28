@@ -89,8 +89,7 @@ export const callGitHub = async <T>({
 // WARNING: every piece of outside text goes through this; a raw "@" pages people and triggers the @claude workflow.
 export const neutralizeMentions = (text: string) => text.replaceAll("@", "＠");
 
-/** Text as a Markdown block quote, its mentions neutralized. */
-export const quote = (text: string) =>
+const quote = (text: string) =>
   neutralizeMentions(text)
     .split("\n")
     .map((line) => `> ${line}`)

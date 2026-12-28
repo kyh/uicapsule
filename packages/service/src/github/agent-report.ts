@@ -1,5 +1,6 @@
 import "server-only";
 import { ORPCError } from "@orpc/server";
+import { z } from "zod";
 
 import { spendHourlyAllowance } from "../hourly-allowance.ts";
 import { githubAccessFromEnv } from "./github-access.ts";
@@ -9,10 +10,14 @@ import {
   callGitHub,
   createdIssueSchema,
   neutralizeMentions,
-  quote,
 } from "./github-issue.ts";
 
-const REPORT_LABELS = ["bug", "agent reported"];
+const AGENT_LABEL = "agent reported";
+const REPORT_LABELS = ["bug", AGENT_LABEL];
+
+const FAILURE = "Unable to file the report. Try again later.";
+
+const WRAP_COLUMNS = 100;
 
 const REPORTS_PER_HOUR = 5;
 
@@ -35,12 +40,17 @@ export interface Reporter {
 const PRIVATE_TEXT = [
   [/\bBearer\s+[^\s"'\\]+/giu, "Bearer [redacted]"],
   [/\beyJ[\w-]+\.[\w-]+\.[\w-]+/gu, "[redacted]"],
-  [/(?<name>[?&][\w-]*(?:token|key|code|sig)=)[^&\s"'\\]+/giu, "$<name>[redacted]"],
+  [/\b(?:gh[oprsu]_|github_pat_|sk[-_]|whsec_|re_|vercel_blob_rw_)[\w-]{16,}/gu, "[redacted]"],
+  [
+    /(?<name>[?&][\w-]*(?:token|key|code|sig|signature|credential|secret)=)[^&\s"'`<>\\]+/giu,
+    "$<name>[redacted]",
+  ],
   [
     /(?<store>https?:\/\/[^\s/"'\\]+\/(?:components|references)\/)[^\s"'\\<>)]+/giu,
     "$<store>[redacted]",
   ],
   [/[\w.+-]+@(?:[\w-]+\.)+[a-z]{2,}\b/giu, "[email]"],
+  [/(?<root>[\\/](?:Users|home)[\\/])[^\\/\s"'`]+/gu, "$<root>[redacted]"],
 ] as const;
 
 const withoutPrivateText = (text: string) => {
@@ -71,12 +81,19 @@ const codeSection = (heading: string, text = "") => {
   return code === "" ? [] : [`### ${heading}`, "", ticks, code, ticks, ""];
 };
 
+const LINE = new RegExp(`(?<line>.{1,${WRAP_COLUMNS}})(?:\\s+|$)`, "gu");
+
+const wrapped = (text: string) =>
+  text
+    .split("\n")
+    .map((line) =>
+      line.length <= WRAP_COLUMNS ? line : line.replaceAll(LINE, "$<line>\n").trimEnd(),
+    )
+    .join("\n");
+
 const buildReportBody = (report: AgentReport, signedIn: boolean) =>
   [
-    "### Problem",
-    "",
-    quote(withoutPrivateText(report.problem)),
-    "",
+    ...codeSection("Problem", wrapped(report.problem)),
     "### Where",
     "",
     ...place("Tool", report.tool),
@@ -91,8 +108,10 @@ const buildReportBody = (report: AgentReport, signedIn: boolean) =>
 
 /**
  * Files a problem an agent ran into with the MCP server as a public `bug` + `agent reported` issue,
- * at most five an hour per reporter. Mentions are neutralized, and tokens, keys, private file
- * addresses and emails are taken out, since the agent may paste a whole call or error.
+ * at most five an hour per reporter, unless one of the 100 newest open reports has its title, which
+ * answers instead. Mentions are neutralized, and tokens, keys, private file addresses, emails and
+ * home folders are taken out, since the agent may paste a whole call or error. What it wrote sits in
+ * code it cannot close, so no image, link or issue reference of it renders.
  */
 export const fileAgentReport = async (
   report: AgentReport,
@@ -108,18 +127,35 @@ export const fileAgentReport = async (
     });
   }
 
-  return await callGitHub({
+  const title = `MCP: ${oneLine(report.title)}`;
+
+  const open = await callGitHub({
     access,
-    failure: "Unable to file the report. Try again later.",
+    failure: FAILURE,
+    path: `/issues?${new URLSearchParams({ labels: AGENT_LABEL, per_page: "100", state: "open" }).toString()}`,
+    schema: z.array(createdIssueSchema.extend({ title: z.string() })),
+  });
+
+  const same = open.find((known) => known.title.toLowerCase() === title.toLowerCase());
+
+  if (same !== undefined) {
+    return { created: false, html_url: same.html_url, number: same.number };
+  }
+
+  const filed = await callGitHub({
+    access,
+    failure: FAILURE,
     init: {
       body: JSON.stringify({
         body: buildReportBody(report, signedIn),
         labels: REPORT_LABELS,
-        title: `MCP: ${oneLine(report.title)}`,
+        title,
       }),
       method: "POST",
     },
     path: "/issues",
     schema: createdIssueSchema,
   });
+
+  return { created: true, ...filed };
 };

@@ -55,11 +55,19 @@ export const reportTools = (reporter: Reporter) => ({
       }),
     )
     .input(reportInput)
-    .output(z.object({ guidance, issueUrl: z.url(), number: z.number().int() }))
+    .output(
+      z.object({
+        created: z.boolean().describe("False when an open issue already had this title."),
+        guidance,
+        issueUrl: z.url(),
+        number: z.number().int(),
+      }),
+    )
     .handler(async ({ input }) => {
       const issue = await fileAgentReport(input, reporter);
 
       return {
+        created: issue.created,
         guidance:
           "Tell the person what you reported, with this link, then carry on another way. Do not report it again.",
         issueUrl: issue.html_url,
