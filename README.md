@@ -33,6 +33,9 @@ puts your own component on your profile at `/u/<username>`, and `build_ui` turns
 you saved into components. The first account tool call asks you to sign
 in; nothing else needs an account.
 
+When the server itself is broken, `report_issue` files it as a public GitHub issue labelled `bug` and
+`agent reported`.
+
 Add it:
 
 ```bash

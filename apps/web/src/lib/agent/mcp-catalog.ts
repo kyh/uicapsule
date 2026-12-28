@@ -296,6 +296,7 @@ export const serverInstructions = [
   "Installable components come with a shadcn command that writes the files into the project; prefer running it over copying source by hand. It needs no components.json. When a component's source is large, get_ui_details lists its files without their content and gives that command: run it, then read the files on disk. A library we only showcase installs one item at a time, through our command, from its author; follow its guidance. A component an account published has no install command: write its files at the same paths, or run the command its guidance gives.",
   "Components need React 19 and Tailwind CSS v4; if one renders unstyled, add an @source line for its folder to the stylesheet that imports Tailwind.",
   "Adapt a component's props, content and colours, not its timing, springs or gestures: the motion is what was curated.",
+  "When this server itself is broken in a way only a change to its code can fix (a tool that keeps failing, answers wrongly, or does not do what its description says), call report_issue once and carry on. It files a public GitHub issue, so keep the user's private details out of it.",
 ].join(" ");
 
 export interface RegistryFiles {

@@ -4,10 +4,11 @@ import { McpServer, createMcpHandler } from "@modelcontextprotocol/server";
 import { McpRegistrar } from "@orpc/mcp";
 import { z } from "zod";
 
-import { signInRequired } from "#/lib/agent/mcp-sign-in.ts";
-import { MCP_GALLERY_TOOLS, MCP_TOOLS } from "#/lib/agent/mcp-tools.ts";
+import { signInOptional, signInRequired } from "#/lib/agent/mcp-sign-in.ts";
+import { MCP_OPEN_TOOLS, MCP_TOOLS } from "#/lib/agent/mcp-tools.ts";
 
 import { accountTools, callsAccountTool } from "./account-tools.ts";
+import { reportTools } from "./report-tools.ts";
 
 type JsonRpc =
   | { method: string; params?: { arguments?: Record<string, boolean | string>; name: string } }
@@ -23,12 +24,12 @@ const call = (name: string, input?: Record<string, boolean | string>) => ({
   params: { arguments: input, name },
 });
 
-const gallery = new Set<string>(MCP_GALLERY_TOOLS);
+const open = new Set<string>(MCP_OPEN_TOOLS);
 
 const accountOnly = (names: readonly string[]) =>
-  names.filter((name) => !gallery.has(name)).toSorted();
+  names.filter((name) => !open.has(name)).toSorted();
 
-test("the account tools are the ones the tool index names beyond the gallery's two", () => {
+test("the account tools are the ones the tool index names beyond the open ones", () => {
   assert.deepEqual(
     Object.keys(accountTools(null)).toSorted(),
     accountOnly(Object.values(MCP_TOOLS).flat()),
@@ -61,6 +62,7 @@ test("everything else stays anonymous", async () => {
   assert.equal(await callsAccountTool(post(call("search_ui", { kind: "component" }))), false);
   assert.equal(await callsAccountTool(post(call("get_ui_details", { id: "card-stack" }))), false);
   assert.equal(await callsAccountTool(post(call("get_ui_details", { id: "@maker/dial" }))), false);
+  assert.equal(await callsAccountTool(post(call("report_issue"))), false);
   assert.equal(await callsAccountTool(post({ method: "tools/list" })), false);
   assert.equal(await callsAccountTool(new Request("https://uicapsule.test/mcp")), false);
   assert.equal(
@@ -77,14 +79,16 @@ const listed = z.object({
   }),
 });
 
+type McpRouter = ConstructorParameters<typeof McpRegistrar>[0];
+
 const statedHints = z.object({
   destructiveHint: z.boolean(),
   openWorldHint: z.boolean(),
   readOnlyHint: z.boolean(),
 });
 
-const listTools = async () => {
-  const registrar = new McpRegistrar(accountTools(null));
+const listTools = async (tools: McpRouter = accountTools(null)) => {
+  const registrar = new McpRegistrar(tools);
 
   const handler = createMcpHandler(async () => {
     const server = new McpServer({ name: "test", version: "1.0.0" });
@@ -151,4 +155,17 @@ test("the tools that overwrite, delete or revoke say so, and so do the ones that
 
   assert.deepEqual(stating("destructiveHint"), ["delete_ui", "publish_ui", "update_ui"]);
   assert.deepEqual(stating("openWorldHint"), ["build_ui", "publish_ui", "save_ui", "update_ui"]);
+});
+
+test("reporting a problem is open to anyone, and says it writes where anyone can read", async () => {
+  const [tool, ...rest] = await listTools(reportTools({ client: "test", signedIn: false }));
+
+  assert.equal(rest.length, 0);
+  assert.equal(tool?.name, "report_issue");
+  assert.deepEqual(tool._meta, signInOptional);
+  assert.deepEqual(statedHints.parse(tool.annotations), {
+    destructiveHint: false,
+    openWorldHint: true,
+    readOnlyHint: false,
+  });
 });

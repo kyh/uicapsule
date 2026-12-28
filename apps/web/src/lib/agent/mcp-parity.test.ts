@@ -13,6 +13,7 @@ const PROCEDURES_OF: Record<Tool, readonly Capability[]> = {
   get_ui_details: ["reference.get"],
   get_ui_upload_urls: ["reference.prepare"],
   publish_ui: [],
+  report_issue: [],
   save_ui: ["reference.create", "reference.saveLink"],
   search_ui: ["component.list", "reference.list", "user.account"],
   update_ui: ["component.setVisibility", "reference.update"],
@@ -23,6 +24,7 @@ const ADMIN = "Running the gallery is the owner's job on /admin. No app is allow
 const EXCEPTIONS: SurfaceExceptions = {
   extras: {
     publish_ui: "It makes a bundle an agent built and uploaded live. The site builds nothing.",
+    report_issue: "It reports a fault of /mcp itself. A person has the contact page.",
   },
   gaps: {
     "admin.archive": ADMIN,

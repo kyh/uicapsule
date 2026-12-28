@@ -10,8 +10,8 @@ import { env } from "./env.ts";
 
 const HOUR_MS = 60 * 60 * 1000;
 
-/** What an allowance counts: requests a visitor files, saves it starts uploading, and paid searches. */
-export type AllowanceBucket = "reference" | "search" | "upload";
+/** What an allowance counts: requests a visitor files, problems an agent reports, saves a visitor starts uploading, and paid searches. */
+export type AllowanceBucket = "reference" | "report" | "search" | "upload";
 
 /** The caller's address, by the rule better-auth's rate limits use (`clientAddressOf`). */
 export const clientAddress = (headers: Headers) => clientAddressOf(env, headers);
