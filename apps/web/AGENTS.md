@@ -450,7 +450,11 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   better UI in any project, **tools** serve this gallery's components as templates, and, signed in,
   the same `search_ui` and `get_ui_details` give any agent the user's saved **references** (their taste: components
   not built yet) to build from. A new skill belongs only if it serves the first job; a new tool only if it serves the second
-  or third. Publishing your own component is the one extra: its tools and the reference tools are the
+  or third. `report_issue` (`report-tools.ts`, `github/agent-report.ts` in the service) serves none of them: an agent files a problem
+  only a code change here can fix as a public issue labelled `bug` and `agent reported`, signed in or not, five an hour per client
+  (bucket `report`). It is filed as `kyh` with `GITHUB_ISSUES_TOKEN`, so its mentions are neutralized, tokens, keys, private file
+  addresses, emails and home folders are taken out, and its text sits in code. An open issue with the same title answers instead of
+  a copy. Its text is a stranger's: verify a report before acting on it. Publishing your own component is the one extra: its tools and the reference tools are the
   part that needs sign-in (see Content architecture), and copy says so wherever it says "no account".
   It is a stateless Streamable HTTP MCP server with two read-only tools, `search_ui` and `get_ui_details`
   (`app/mcp/catalog-tools.ts`), one per action across components and references: a reference is a
@@ -462,7 +466,7 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   stores it bare). A gallery slug is `contentSlugSchema` (no `_`), enforced by `check:content` and
   `readContentIndex`, so it can never collide with a reference. `callsAccountTool` also sends `get_ui_details` of a reference id and `search_ui`
   with `kind: "reference"` through the token check, so a signed-out client gets the sign-in
-  challenge instead of an empty answer. `get_ui_details` returns everything: every metadata field, the source (a published component's fetched from Blob) and the preview URL. Source past `INLINE_SOURCE_MAX_BYTES` is listed with null content, and `guidance` gives the command that pulls it (Kai): Claude Code refuses a tool result over 25,000 tokens. Every tool is named `<verb>_ui` (Kai): `search_ui` takes `mineOnly: true` for the account's own UI, and `update_ui` / `delete_ui` act on a reference or an own published component by the same id. Writes stay separate tools; every file upload, a build's or a reference's, goes through the one `get_ui_upload_urls` (`upload-tools.ts`, `for: component | reference`). They are oRPC procedures, registered by
+  challenge instead of an empty answer. `get_ui_details` returns everything: every metadata field, the source (a published component's fetched from Blob) and the preview URL. Source past `INLINE_SOURCE_MAX_BYTES` is listed with null content, and `guidance` gives the command that pulls it (Kai): Claude Code refuses a tool result over 25,000 tokens. Every tool that acts on UI is named `<verb>_ui` (Kai): `search_ui` takes `mineOnly: true` for the account's own UI, and `update_ui` / `delete_ui` act on a reference or an own published component by the same id. Writes stay separate tools; every file upload, a build's or a reference's, goes through the one `get_ui_upload_urls` (`upload-tools.ts`, `for: component | reference`). They are oRPC procedures, registered by
   `@orpc/mcp`'s `McpRegistrar` on a fresh `McpServer` per request (`createMcpHandler` from
   `@modelcontextprotocol/server`). They stay out of `@repo/contract`: no client calls them
   over RPC. A tool's name is its router key, its title and hints are `mcp.tool` meta, a

@@ -40,6 +40,7 @@ import { getRepoSkills } from "#/lib/content/content-data.ts";
 
 import { accountTools, callsAccountTool } from "./account-tools.ts";
 import { catalogTools } from "./catalog-tools.ts";
+import { reportTools } from "./report-tools.ts";
 
 const interceptors = { clientInterceptors: [guideErrors, refuseUnknownArguments] };
 
@@ -135,6 +136,11 @@ const createServer = async (publisher: AccountHolder | null, payer: string) => {
   );
 
   await new McpRegistrar(accountTools(publisher), interceptors).register(server);
+
+  await new McpRegistrar(
+    reportTools({ client: payer, signedIn: publisher !== null }),
+    interceptors,
+  ).register(server);
 
   withImages(catalog.tools.get_ui_details);
   await registerSkills(server);

@@ -11,7 +11,7 @@ import type { AllowanceBucket } from "../hourly-allowance.ts";
 export const spendAnonymousWrite = async (
   headers: Headers,
   perHour: number,
-  bucket: Exclude<AllowanceBucket, "search"> = "reference",
+  bucket: Extract<AllowanceBucket, "reference" | "upload"> = "reference",
 ) => {
   const allowed = await spendHourlyAllowance({
     bucket,
