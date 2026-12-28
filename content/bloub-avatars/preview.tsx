@@ -1,29 +1,22 @@
 "use client";
 
 import { BloubAvatars } from "./bloub-avatars";
-import type { BloubLook, BloubView } from "./bloub-avatars";
+import type { BloubMaterial, BloubView } from "./bloub-avatars";
 
 const EXPRESSIONS = [
-  "neutral",
-  "attentive",
-  "surprised",
-  "excited",
-  "happy",
-  "laughing",
-  "angry",
-  "sad",
-  "scared",
-  "wary",
-  "confused",
+  "natural",
+  "focus",
   "curious",
-  "proud",
-  "shy",
-  "unimpressed",
-  "sleepy",
+  "unsure",
+  "smile",
+  "surprise",
+  "concern",
+  "firm",
+  "drowsy",
 ] as const;
 
 const COLORS = [
-  "cream",
+  "ink",
   "brown",
   "red",
   "orange",
@@ -48,19 +41,21 @@ export const controls = {
     ],
     type: "select",
   },
-  look: {
-    default: "both",
+  material: {
+    default: "cycle",
     group: "Demo",
-    label: "Style",
+    label: "Material",
     options: [
+      { label: "Cycle all four", value: "cycle" },
       { label: "Flat", value: "flat" },
       { label: "Plush", value: "plush" },
-      { label: "Flat ↔ plush", value: "both" },
+      { label: "Sticker", value: "sticker" },
+      { label: "Matrix", value: "matrix" },
     ],
     type: "select",
   },
   gestureEvery: {
-    default: 0.9,
+    default: 0.8,
     group: "Demo",
     label: "Gesture every (s)",
     max: 4,
@@ -69,20 +64,21 @@ export const controls = {
     type: "number",
   },
   swapEvery: {
-    default: 6,
+    default: 4,
     group: "Demo",
-    label: "Swap style every (s)",
+    label: "Swap material every (s)",
     max: 15,
     min: 2,
     step: 0.5,
     type: "number",
   },
   follow: { default: true, group: "Demo", label: "Watch the cursor", type: "boolean" },
+  brush: { default: false, group: "Demo", label: "Brush plush fur", type: "boolean" },
   size: {
-    default: 112,
+    default: 136,
     group: "Avatar",
     label: "Size",
-    max: 160,
+    max: 200,
     min: 40,
     step: 4,
     type: "number",
@@ -98,67 +94,66 @@ export const controls = {
     default: "mixed",
     group: "Avatar",
     label: "Body color",
-    options: [{ label: "Mixed", value: "mixed" }, ...COLORS],
+    options: [{ label: "Each shape's own", value: "mixed" }, ...COLORS],
     type: "select",
   },
-  transition: {
-    default: "flip",
-    group: "Avatar",
-    label: "Plush transition",
-    options: ["flip", "pop", "warp", "dissolve", "cut"],
+  theme: {
+    default: "dark",
+    group: "Color",
+    label: "Avatar theme",
+    options: ["dark", "light"],
     type: "select",
   },
-  paper: { default: "#f9f9f9", group: "Color", label: "Flat eyes", type: "color" },
   backdrop: { default: "#141218", group: "Color", label: "Backdrop", type: "color" },
 } as const;
 
 type Expression = (typeof EXPRESSIONS)[number] | "mixed";
 
-type Transition = (typeof controls.transition.options)[number];
+type Color = (typeof COLORS)[number] | "mixed";
 
 interface PreviewProps {
   backdrop: string;
-  color: string;
+  brush: boolean;
+  color: Color;
   expression: Expression;
   follow: boolean;
   gestureEvery: number;
-  look: BloubLook;
-  paper: string;
+  material: BloubMaterial;
   size: number;
   swapEvery: number;
-  transition: Transition;
+  theme: "dark" | "light";
   view: BloubView;
 }
 
 const Preview = ({
   backdrop = controls.backdrop.default,
+  brush = controls.brush.default,
   color = controls.color.default,
   expression = controls.expression.default,
   follow = controls.follow.default,
   gestureEvery = controls.gestureEvery.default,
-  look = controls.look.default,
-  paper = controls.paper.default,
+  material = controls.material.default,
   size = controls.size.default,
   swapEvery = controls.swapEvery.default,
-  transition = controls.transition.default,
+  theme = controls.theme.default,
   view = controls.view.default,
 }: Partial<PreviewProps>) => (
   <main
     className="flex min-h-dvh w-full items-center justify-center overflow-hidden p-6"
     style={{
-      background: `radial-gradient(ellipse at 50% 40%, color-mix(in oklab, ${backdrop} 80%, white) 0%, ${backdrop} 70%)`,
+      background: `radial-gradient(ellipse 85% 70% at 50% 45%, color-mix(in oklab, ${backdrop} 72%, white) 0%, ${backdrop} 80%)`,
     }}
   >
     <BloubAvatars
+      brush={brush}
       color={color}
       expression={expression}
       follow={follow}
       gestureEvery={gestureEvery}
-      look={look}
-      paper={paper}
+      material={material}
       size={size}
       swapEvery={swapEvery}
-      transition={transition}
+      theme={theme}
       view={view}
     />
   </main>
