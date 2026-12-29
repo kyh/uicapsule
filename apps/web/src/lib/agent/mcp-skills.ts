@@ -50,6 +50,7 @@ export const REPO_SKILLS = [
   "remove-animations",
   "review-animations",
   "state-machine",
+  "unslop-ui",
   "variant",
   "vercel-composition-patterns",
   "vercel-react-best-practices",
