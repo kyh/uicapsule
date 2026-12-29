@@ -77,7 +77,7 @@ export const Window = ({
 export const AddressBar = ({ url }: { url: string }) => (
   <span className="bg-background text-muted-foreground absolute top-1.5 left-1/2 flex h-6 w-72 -translate-x-1/2 items-center justify-center gap-1.5 rounded-md border text-xs">
     <LockIcon className="size-3" strokeWidth={2} />
-    {url}
+    <span className="cap-center">{url}</span>
   </span>
 );
 

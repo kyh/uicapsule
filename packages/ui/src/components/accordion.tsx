@@ -3,6 +3,7 @@
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
 import { PlusIcon } from "lucide-react";
 
+import { CapText } from "#/components/cap-text.tsx";
 import { cn } from "cn";
 
 const Accordion = ({ className, ...props }: AccordionPrimitive.Root.Props) => (
@@ -33,7 +34,7 @@ const AccordionTrigger = ({
       )}
       {...props}
     >
-      {children}
+      <CapText>{children}</CapText>
       <PlusIcon
         aria-hidden="true"
         className="text-muted-foreground size-4 shrink-0 transition-transform duration-200 ease-out-quint group-data-panel-open/accordion-trigger:rotate-45"

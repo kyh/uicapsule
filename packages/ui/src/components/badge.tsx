@@ -5,6 +5,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 
+import { CapText } from "#/components/cap-text.tsx";
 import { cn } from "cn";
 
 const badgeVariants = cva(
@@ -28,6 +29,7 @@ const badgeVariants = cva(
 
 const Badge = ({
   className,
+  children,
   variant = "default",
   render,
   ...props
@@ -36,6 +38,7 @@ const Badge = ({
     defaultTagName: "span",
     props: mergeProps<"span">(
       {
+        children: <CapText>{children}</CapText>,
         className: cn(badgeVariants({ variant }), className),
       },
       props,

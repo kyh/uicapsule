@@ -3,6 +3,7 @@
 import type { ComponentProps } from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 
+import { CapText } from "#/components/cap-text.tsx";
 import { cn } from "cn";
 import { ChevronRightIcon, CheckIcon } from "lucide-react";
 
@@ -68,6 +69,7 @@ const DropdownMenuLabel = ({
 
 const DropdownMenuItem = ({
   className,
+  children,
   inset,
   variant = "default",
   ...props
@@ -84,10 +86,12 @@ const DropdownMenuItem = ({
       className,
     )}
     {...props}
-  />
+  >
+    <CapText>{children}</CapText>
+  </MenuPrimitive.Item>
 );
 
-const DropdownMenuLinkItem = ({ className, ...props }: MenuPrimitive.LinkItem.Props) => (
+const DropdownMenuLinkItem = ({ className, children, ...props }: MenuPrimitive.LinkItem.Props) => (
   <MenuPrimitive.LinkItem
     data-slot="dropdown-menu-link-item"
     className={cn(
@@ -95,7 +99,9 @@ const DropdownMenuLinkItem = ({ className, ...props }: MenuPrimitive.LinkItem.Pr
       className,
     )}
     {...props}
-  />
+  >
+    <CapText>{children}</CapText>
+  </MenuPrimitive.LinkItem>
 );
 
 const DropdownMenuSub = ({ ...props }: MenuPrimitive.SubmenuRoot.Props) => (
@@ -119,7 +125,7 @@ const DropdownMenuSubTrigger = ({
     )}
     {...props}
   >
-    {children}
+    <CapText>{children}</CapText>
     <ChevronRightIcon className="ml-auto" />
   </MenuPrimitive.SubmenuTrigger>
 );
@@ -170,7 +176,7 @@ const DropdownMenuCheckboxItem = ({
         <CheckIcon />
       </MenuPrimitive.CheckboxItemIndicator>
     </span>
-    {children}
+    <CapText>{children}</CapText>
   </MenuPrimitive.CheckboxItem>
 );
 
@@ -203,7 +209,7 @@ const DropdownMenuRadioItem = ({
         <CheckIcon />
       </MenuPrimitive.RadioItemIndicator>
     </span>
-    {children}
+    <CapText>{children}</CapText>
   </MenuPrimitive.RadioItem>
 );
 
@@ -219,7 +225,7 @@ const DropdownMenuShortcut = ({ className, ...props }: ComponentProps<"span">) =
   <span
     data-slot="dropdown-menu-shortcut"
     className={cn(
-      "ml-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground",
+      "cap-center ml-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground",
       className,
     )}
     {...props}

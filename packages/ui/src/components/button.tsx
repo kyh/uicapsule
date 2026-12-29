@@ -5,6 +5,7 @@ import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 
 import { Spinner } from "#/components/spinner.tsx";
+import { CapText } from "#/components/cap-text.tsx";
 import { triggerHaptic } from "#/lib/haptics.ts";
 import { cn } from "cn";
 
@@ -90,7 +91,7 @@ const Button = ({
         <Spinner className="size-4" />
       </span>
     )}
-    {children}
+    <CapText>{children}</CapText>
   </ButtonPrimitive>
 );
 

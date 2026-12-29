@@ -3,6 +3,7 @@
 import type { ComponentProps } from "react";
 import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar";
 
+import { CapText } from "#/components/cap-text.tsx";
 import { cn } from "cn";
 
 const Avatar = ({
@@ -31,7 +32,7 @@ const AvatarImage = ({ className, ...props }: AvatarPrimitive.Image.Props) => (
   />
 );
 
-const AvatarFallback = ({ className, ...props }: AvatarPrimitive.Fallback.Props) => (
+const AvatarFallback = ({ className, children, ...props }: AvatarPrimitive.Fallback.Props) => (
   <AvatarPrimitive.Fallback
     data-slot="avatar-fallback"
     className={cn(
@@ -39,7 +40,9 @@ const AvatarFallback = ({ className, ...props }: AvatarPrimitive.Fallback.Props)
       className,
     )}
     {...props}
-  />
+  >
+    <CapText>{children}</CapText>
+  </AvatarPrimitive.Fallback>
 );
 
 const AvatarBadge = ({ className, ...props }: ComponentProps<"span">) => (

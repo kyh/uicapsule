@@ -8,7 +8,7 @@ import { Badge } from "@repo/ui/components/badge";
 import { cn } from "cn";
 
 import { BuildingDot, SettlingDot } from "#/components/building-dot.tsx";
-import { ReferenceBuildActions, buildLabel } from "#/components/reference-build.tsx";
+import { ReferenceBuildActions } from "#/components/reference-build.tsx";
 import { LINK_CLASS, SECTION_CLASS, Section } from "./info-panel.tsx";
 
 const hostOf = (url: string) => {
@@ -30,7 +30,7 @@ export const ReferenceInfo = ({ handle, reference }: { handle: string; reference
     <header className="flex flex-col gap-1 border-b px-4 py-4">
       <p className="text-muted-foreground text-[13px]">Reference</p>
       <div className="flex items-center gap-2">
-        <h1 className="min-w-0 text-lg font-semibold select-text">{reference.name}</h1>
+        <h1 className="cap-center min-w-0 text-lg font-semibold select-text">{reference.name}</h1>
         {inFlightBuilds(reference.builds).length > 0 ? <BuildingDot /> : null}
         {inFlightBuilds(reference.builds).length === 0 && isSettling(reference.status) ? (
           <SettlingDot />
@@ -49,7 +49,6 @@ export const ReferenceInfo = ({ handle, reference }: { handle: string; reference
     </header>
     <section className={SECTION_CLASS}>
       <h2 className="text-muted-foreground text-[13px]">Build this</h2>
-      <p className="text-sm">{buildLabel(reference.builds)}</p>
       <ReferenceBuildActions handle={handle} reference={reference} />
     </section>
     {reference.tags.length === 0 ? null : (
@@ -87,7 +86,7 @@ export const ReferenceInfo = ({ handle, reference }: { handle: string; reference
           rel="noreferrer"
           className={cn(LINK_CLASS, "flex items-center gap-1 text-sm")}
         >
-          {hostOf(reference.source.url)}
+          <span className="cap-center">{hostOf(reference.source.url)}</span>
           <ExternalLinkIcon className="size-3.5" />
         </a>
         {reference.source.selector === null ? null : (
@@ -113,7 +112,7 @@ export const ReferenceInfo = ({ handle, reference }: { handle: string; reference
                 rel="noreferrer"
                 className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 break-all transition-colors"
               >
-                {hostOf(link)}
+                <span className="cap-center">{hostOf(link)}</span>
                 <ExternalLinkIcon className="size-3 shrink-0" />
               </a>
             </li>

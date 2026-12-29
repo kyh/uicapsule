@@ -6,13 +6,12 @@ import { referenceBuildState } from "@repo/contract/reference/build-status";
 import type { ReferenceBuild, ReferenceSummary } from "@repo/contract/reference/reference-contract";
 import { referenceSlug } from "@repo/contract/reference/reference-schema";
 import { Button } from "@repo/ui/components/button";
-import { ButtonGroup } from "@repo/ui/components/button-group";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@repo/ui/components/collapsible";
-import { CopyButton } from "@repo/ui/components/copy-button";
+import { CopyStateIcon, useCopyToClipboard } from "@repo/ui/components/copy-button";
 import { toast } from "@repo/ui/components/toast";
 import { cn } from "cn";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -40,13 +39,13 @@ const buildOutcome = (build: ReferenceBuild) => {
   return build.target === "repository" ? "Pull request open" : "Built";
 };
 
-/** Where a reference stands across its builds, in a few words. */
+/** Where a reference stands across its builds, in a few words, or `null` before its first. */
 export const buildLabel = (builds: readonly ReferenceBuild[]) => {
   const state = referenceBuildState(builds);
   const [latest] = builds;
 
   if (state === "saved" || latest === undefined) {
-    return "Not built";
+    return null;
   }
 
   if (state === "building") {
@@ -179,6 +178,34 @@ const BuildItem = ({
   );
 };
 
+const OwnAgentButton = ({ id }: { id: string }) => {
+  const { copy, isCopied } = useCopyToClipboard({
+    onCopy: () => {
+      toast.success("Copied prompt", { description: "Paste it into your agent." });
+    },
+    onError: () => {
+      toast.error("Failed to copy prompt to clipboard.");
+    },
+    value: buildPrompt(id),
+  });
+
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      aria-label={isCopied ? "Copied" : "Build with your agent (copies a prompt)"}
+      onClick={() => {
+        void copy();
+      }}
+    >
+      Build with your agent
+      <span data-icon="inline-end" className="inline-flex">
+        <CopyStateIcon copied={isCopied} className="size-3 [&_svg]:size-3!" />
+      </span>
+    </Button>
+  );
+};
+
 /**
  * A reference's ways to become a component, where a component's install command would be: build it
  * with the UICapsule agent or copy a prompt for your own, as many times as you like. Below, every
@@ -199,7 +226,7 @@ export const ReferenceBuildActions = ({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
-        <ButtonGroup>
+        <div className="flex flex-wrap gap-1.5">
           <Button
             size="sm"
             loading={build.isPending}
@@ -207,23 +234,10 @@ export const ReferenceBuildActions = ({
               build.mutate({ id: reference.id });
             }}
           >
-            {builds.length === 0 ? "Build with agent" : "Build again"}
+            Build with UIC agent
           </Button>
-          <CopyButton
-            size="sm"
-            variant="outline"
-            label="Copy prompt for your agent"
-            value={buildPrompt(reference.id)}
-            onCopy={() => {
-              toast.success("Copied prompt", { description: "Paste it into your agent." });
-            }}
-            onError={() => {
-              toast.error("Failed to copy prompt to clipboard.");
-            }}
-          >
-            Copy prompt
-          </CopyButton>
-        </ButtonGroup>
+          <OwnAgentButton id={reference.id} />
+        </div>
         {build.error ? (
           <span className="text-destructive text-xs">{build.error.message}</span>
         ) : null}

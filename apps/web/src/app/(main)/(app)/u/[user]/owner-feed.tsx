@@ -133,7 +133,7 @@ const OwnReference = ({ handle, reference }: { handle: string; reference: Refere
   const building = inFlightBuilds(reference.builds).length > 0;
 
   const facts = [
-    reference.builds.length > 0 && !building ? buildLabel(reference.builds) : "",
+    building ? "" : (buildLabel(reference.builds) ?? ""),
     reference.author === null || reference.author.name === "" ? "" : `by ${reference.author.name}`,
   ].filter((fact) => fact !== "");
 

@@ -154,7 +154,7 @@ const ToastItem = ({
             <span className="flex h-9 w-4 shrink-0 items-center justify-center">{icon}</span>
           )}
           <div className="min-w-0 flex-1">
-            <ToastPrimitive.Title className={cn("py-2", detailed && "font-bold")} />
+            <ToastPrimitive.Title className={cn("cap-center my-2", detailed && "font-bold")} />
             <ToastPrimitive.Description className="text-muted-foreground -mt-1.5 pb-2.25 text-pretty" />
           </div>
           {actionProps === undefined ? null : (

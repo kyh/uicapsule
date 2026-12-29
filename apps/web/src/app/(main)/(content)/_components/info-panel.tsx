@@ -45,7 +45,7 @@ const InfoPanelBase = ({ component }: { component: ContentComponentSummary }) =>
           rel="noreferrer"
           className={cn(LINK_CLASS, "flex items-center gap-1 text-sm")}
         >
-          View source on GitHub
+          <span className="cap-center">View source on GitHub</span>
           <ExternalLinkIcon className="size-3.5" />
         </a>
       </Section>
@@ -84,7 +84,7 @@ const InfoPanelBase = ({ component }: { component: ContentComponentSummary }) =>
                 rel="noreferrer"
                 className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 transition-colors"
               >
-                {link.label}
+                <span className="cap-center">{link.label}</span>
                 <ExternalLinkIcon className="size-3 shrink-0" />
               </a>
             </li>
@@ -145,7 +145,7 @@ const PagerButton = ({ direction, component, onSelect }: PagerButtonProps) => {
       }}
     >
       {direction === "prev" && icon}
-      <span className="truncate">{component?.name ?? label}</span>
+      <span className="cap-center truncate">{component?.name ?? label}</span>
       {direction === "next" && icon}
     </Button>
   );

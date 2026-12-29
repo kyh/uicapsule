@@ -106,20 +106,22 @@ const Identity = ({ user }: { user: SessionUser }) => (
 );
 
 const themeSegmentClassName =
-  "text-muted-foreground data-checked:bg-foreground/8 data-checked:text-foreground size-7 min-h-0 justify-center rounded-md p-0 *:data-[slot=dropdown-menu-radio-item-indicator]:hidden";
+  "text-muted-foreground data-checked:bg-accent data-checked:text-foreground size-6 min-h-0 justify-center rounded-full p-0 *:data-[slot=dropdown-menu-radio-item-indicator]:hidden";
 
 const MenuThemeRow = () => {
   const { theme, setTheme } = useTheme();
 
   return (
     <DropdownMenuGroup className="flex h-8 items-center gap-2 px-2.5 text-sm">
-      <DropdownMenuLabel className="text-foreground flex-1 p-0 text-sm">Theme</DropdownMenuLabel>
+      <DropdownMenuLabel className="text-foreground flex-1 p-0 text-sm">
+        <span className="cap-center block">Theme</span>
+      </DropdownMenuLabel>
       <DropdownMenuRadioGroup
         value={theme ?? "system"}
         onValueChange={(value: string) => {
           setTheme(value);
         }}
-        className="-mr-1 flex items-center"
+        className="bg-background flex items-center gap-0.5 rounded-full border"
       >
         {THEMES.map(({ value, label, Icon }) => (
           <DropdownMenuRadioItem
@@ -128,7 +130,7 @@ const MenuThemeRow = () => {
             aria-label={label}
             className={themeSegmentClassName}
           >
-            <Icon aria-hidden="true" />
+            <Icon aria-hidden="true" className="size-3" />
           </DropdownMenuRadioItem>
         ))}
       </DropdownMenuRadioGroup>
@@ -141,10 +143,10 @@ const DrawerThemeRow = () => {
 
   return (
     <div className="flex h-10 items-center gap-2 px-2.5 text-sm">
-      <span className="flex-1">Theme</span>
+      <span className="cap-center flex-1">Theme</span>
       <SegmentedControl
         label="Theme"
-        className="-mr-1"
+        variant="pill"
         options={THEMES.map(({ value, label, Icon }) => ({ icon: <Icon />, label, value }))}
         value={THEMES.find(({ value }) => value === theme)?.value ?? "system"}
         onChange={setTheme}
@@ -267,7 +269,7 @@ const MobileDrawer = ({ user, signedIn }: ProfileMenuProps) => {
                   onClick={close}
                 >
                   <LinkIcon icon={link.icon} />
-                  {link.label}
+                  <span className="cap-center">{link.label}</span>
                 </Link>
               ))}
             </Fragment>
@@ -285,7 +287,7 @@ const MobileDrawer = ({ user, signedIn }: ProfileMenuProps) => {
                 }}
               >
                 <LogOutIcon aria-hidden="true" className={iconClassName} />
-                Sign out
+                <span className="cap-center">Sign out</span>
               </ButtonPrimitive>
             </>
           )}

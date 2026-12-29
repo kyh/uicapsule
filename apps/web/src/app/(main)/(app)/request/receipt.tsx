@@ -406,7 +406,7 @@ export const Receipt = ({ filed }: { filed: Filed }) => {
                         href={copy.href}
                         className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 flex h-9 items-center justify-center gap-1 rounded-full text-sm font-medium transition-colors"
                       >
-                        {copy.action}
+                        <span className="cap-center">{copy.action}</span>
                         <ArrowRightIcon className="size-3.5" aria-hidden />
                       </Link>
                     </div>

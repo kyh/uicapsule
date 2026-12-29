@@ -33,7 +33,9 @@ const InstallCommand = ({ entry }: { entry: ComponentEntry }) => {
   if (entry.install !== null) {
     return (
       <div className="bg-muted flex items-center gap-2 rounded-md py-1 pr-1 pl-3">
-        <code className="min-w-0 flex-1 truncate text-xs select-all">{entry.install}</code>
+        <code className="cap-center min-w-0 flex-1 truncate text-xs select-all">
+          {entry.install}
+        </code>
         <CopyButton label="Copy install command" size="icon-sm" value={entry.install} />
       </div>
     );
@@ -98,7 +100,7 @@ export const ComponentDetail = ({
         <Button aria-label="Back to the gallery" onClick={onBack} size="icon-sm" variant="ghost">
           <ArrowLeftIcon />
         </Button>
-        <h1 className="truncate font-mono text-sm uppercase">{entry.name}</h1>
+        <h1 className="cap-center truncate font-mono text-sm uppercase">{entry.name}</h1>
       </div>
       <div className="grid md:grid-cols-[3fr_2fr]">
         <div className="p-3">

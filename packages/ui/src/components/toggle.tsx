@@ -4,6 +4,7 @@ import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 
+import { CapText } from "#/components/cap-text.tsx";
 import { cn } from "cn";
 
 const toggleVariants = cva(
@@ -28,6 +29,7 @@ const toggleVariants = cva(
 
 const Toggle = ({
   className,
+  children,
   size,
   variant,
   ...props
@@ -36,7 +38,9 @@ const Toggle = ({
     data-slot="toggle"
     className={cn(toggleVariants({ size, variant }), className)}
     {...props}
-  />
+  >
+    <CapText>{children}</CapText>
+  </TogglePrimitive>
 );
 
 export { Toggle };

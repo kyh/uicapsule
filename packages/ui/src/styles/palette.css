@@ -12,6 +12,16 @@
   --radius-3xl: 24px;
 }
 
+/* Centers text on its capitals, so it lines up with an icon beside it in any font. `text-box`
+   trims the box to the letters; the padding gives the line height back, so rows keep their height
+   and nothing clips. */
+@utility cap-center {
+  @supports (text-box: trim-both cap alphabetic) {
+    padding-block: calc((1lh - 1cap) / 2);
+    text-box: trim-both cap alphabetic;
+  }
+}
+
 @theme inline {
   --color-info: var(--info);
   --color-success: var(--success);

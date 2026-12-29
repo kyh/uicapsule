@@ -6,6 +6,7 @@ import { inspectorCss } from "@repo/inspector/styles";
 import { Avatar, AvatarFallback } from "@repo/ui/components/avatar";
 import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
+import { CopyStateIcon } from "@repo/ui/components/copy-button";
 import { Logo } from "@repo/ui/components/logo";
 
 import { BuildingDot } from "#/components/building-dot.tsx";
@@ -83,13 +84,6 @@ const paths = {
   reference: "/ui/ref_4f1c9a7e2b60d835",
 } satisfies Record<ProfileScene["page"], string>;
 
-const buildLabels = {
-  building: "Building",
-  built: "Built",
-  none: "Not built",
-  starting: "Not built",
-} satisfies Record<ProfileScene["build"], string>;
-
 const SiteHeader = () => (
   <div className="bg-background relative z-10 grid h-16 w-full grid-cols-[1fr_auto_1fr] items-center gap-2 border-b px-4">
     <div className="flex items-center justify-start">
@@ -98,9 +92,9 @@ const SiteHeader = () => (
     <div className="bg-muted flex h-9 w-75 items-center rounded-full px-3">
       <span className="flex grow items-center gap-1.5">
         <SearchIcon className="text-muted-foreground size-4" />
-        <span className="text-muted-foreground text-sm">Search</span>
+        <span className="cap-center text-muted-foreground text-sm">Search</span>
       </span>
-      <kbd className="text-muted-foreground font-sans text-xs">⌘K</kbd>
+      <kbd className="cap-center text-muted-foreground font-sans text-xs">⌘K</kbd>
     </div>
     <div className="flex items-center justify-end">
       <span className="flex size-9 items-center justify-center">
@@ -247,31 +241,35 @@ const Profile = ({ live, scene }: { live: boolean; scene: ProfileScene }) => (
 
 const ReferencePage = ({ build }: Pick<ProfileScene, "build">) => (
   <div className="flex h-99 w-full">
-    <div className="flex w-76 shrink-0 flex-col border-r">
+    <div className="flex w-85 shrink-0 flex-col border-r">
       <span className="flex flex-col gap-1 border-b p-4">
         <span className="text-muted-foreground text-xs font-medium">Reference</span>
         <span className="flex items-center gap-2">
-          <span className="text-lg font-medium">{NAME}</span>
+          <span className="cap-center text-lg font-medium">{NAME}</span>
           {build === "building" ? <BuildingDot /> : null}
         </span>
       </span>
-      <span className="flex h-31 flex-col gap-2 border-b p-4">
+      <span className="flex h-39 flex-col gap-2 border-b p-4">
         <span className="text-muted-foreground text-xs font-medium">Build this</span>
-        <span className="text-sm">{buildLabels[build]}</span>
-        {build === "none" || build === "starting" ? (
-          <span className="flex gap-2">
-            <Button data-target="build" loading={build === "starting"} size="sm" tabIndex={-1}>
-              Build with UICapsule
-            </Button>
-            <Button size="sm" tabIndex={-1} variant="outline">
-              Copy prompt
-            </Button>
-          </span>
-        ) : null}
-        {build === "built" ? (
-          <Button className="w-fit" data-target="view" size="sm" tabIndex={-1} variant="outline">
-            View component
+        <span className="flex flex-wrap gap-1.5">
+          <Button data-target="build" loading={build === "starting"} size="sm" tabIndex={-1}>
+            Build with UIC agent
           </Button>
+          <Button size="sm" tabIndex={-1} variant="outline">
+            Build with your agent
+            <span data-icon="inline-end" className="inline-flex">
+              <CopyStateIcon copied={false} className="size-3 [&_svg]:size-3!" />
+            </span>
+          </Button>
+        </span>
+        {build === "building" ? <span className="pt-2 text-sm">Building</span> : null}
+        {build === "built" ? (
+          <>
+            <span className="text-muted-foreground pt-2 text-xs">Built</span>
+            <Button className="w-fit" data-target="view" size="sm" tabIndex={-1} variant="outline">
+              View component
+            </Button>
+          </>
         ) : null}
       </span>
       <span className="flex flex-col gap-2 border-b p-4">
@@ -327,7 +325,7 @@ const ProfileBuildScene = ({ onLoop, playing }: SceneProps) => {
   return (
     <DemoStage
       height={STAGE_HEIGHT}
-      label="A UICapsule profile, with the saved Springy mini player among its cards. Its page opens, Build with UICapsule is pressed, and the agent builds it. Back on the profile the card is now the running component, private. Make public is picked from its menu, and its page shows the component running."
+      label="A UICapsule profile, with the saved Springy mini player among its cards. Its page opens, Build with UIC agent is pressed, and the agent builds it. Back on the profile the card is now the running component, private. Make public is picked from its menu, and its page shows the component running."
       width={STAGE_WIDTH}
     >
       <style>{inspectorCss}</style>
