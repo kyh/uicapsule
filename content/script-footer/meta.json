@@ -1,0 +1,12 @@
+{
+  "name": "Script Footer",
+  "description": "A site footer signed by hand: the wordmark is penned as it scrolls into view, and its ink underlines the link you point at.",
+  "addedAt": "2026-12-29",
+  "tags": ["navigation", "minimal", "hover", "svg"],
+  "inspiredBy": [
+    {
+      "label": "Explore Layouts 2 by v051a48023986 on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
