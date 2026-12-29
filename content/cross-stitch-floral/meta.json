@@ -1,0 +1,12 @@
+{
+  "name": "Cross-Stitch Floral",
+  "description": "A cross-stitch sampler you unpick and restitch, one half stitch at a time, with the pointer as the needle.",
+  "addedAt": "2026-12-29",
+  "tags": ["effects", "pixel-art", "skeuomorphism", "hover"],
+  "inspiredBy": [
+    {
+      "label": "pixel floral background 4 by csoup1654 on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
