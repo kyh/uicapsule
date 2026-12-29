@@ -1,0 +1,12 @@
+{
+  "name": "ASCII Cake",
+  "description": "A line printer types out a birthday cake, then you swipe across the candles to blow them out",
+  "addedAt": "2026-12-29",
+  "tags": ["effects", "pixel-art", "paper", "swipe", "silly"],
+  "inspiredBy": [
+    {
+      "label": "Explore Views 4 by ninalle65 on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
