@@ -1,0 +1,9 @@
+{
+  "name": "Guesthouse Cards",
+  "description": "A fan of guesthouse stationery: pull any card out and it springs to the front.",
+  "addedAt": "2026-12-29",
+  "tags": ["cards-grids", "skeuomorphism", "drag", "spring", "paper"],
+  "inspiredBy": [
+    { "label": "Make from image 2 by tylers on Variant", "url": "https://variant.com/community" }
+  ]
+}
