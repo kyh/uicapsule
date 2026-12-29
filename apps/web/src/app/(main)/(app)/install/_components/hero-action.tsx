@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRightIcon, CheckIcon, ChevronDownIcon, CopyIcon } from "lucide-react";
+import { ArrowUpRightIcon, ChevronDownIcon, CopyIcon } from "lucide-react";
 import { Button, ButtonPrimitive, buttonVariants } from "@repo/ui/components/button";
 import {
   DropdownMenu,
@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@repo/ui/components/dropdown-menu";
-import { useCopyToClipboard } from "@repo/ui/components/copy-button";
+import { CopyStateIcon, useCopyToClipboard } from "@repo/ui/components/copy-button";
 import { toast } from "@repo/ui/components/toast";
 
 import type { GuideInstall } from "#/lib/agent/site-pages.ts";
@@ -36,11 +36,9 @@ const CopyActionButton = ({ label, value }: { label: string; value: string }) =>
 
   return (
     <Button size="lg" variant="outline" onClick={copy}>
-      {copied ? (
-        <CheckIcon aria-hidden="true" data-icon="inline-start" />
-      ) : (
-        <CopyIcon aria-hidden="true" data-icon="inline-start" />
-      )}
+      <span aria-hidden="true" data-icon="inline-start" className="inline-flex">
+        <CopyStateIcon copied={copied} className="size-4 text-current" />
+      </span>
       {label}
       <span className="sr-only" aria-live="polite">
         {copied ? "Copied" : ""}
@@ -186,7 +184,7 @@ const CopyRow = ({
     <ButtonPrimitive className={rowClassName} onClick={copy}>
       <RowText install={install} />
       <span className={hintClassName}>
-        {copied ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
+        <CopyStateIcon copied={copied} className="block size-4 text-current" />
         <span className="sr-only" aria-live="polite">
           {copied ? "Copied" : label}
         </span>
