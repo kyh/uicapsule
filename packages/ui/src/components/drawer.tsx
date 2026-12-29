@@ -32,6 +32,10 @@ const DrawerOverlay = ({ className, ...props }: DrawerPrimitive.Backdrop.Props) 
   />
 );
 
+/**
+ * Moves with `transform`, never Tailwind's `translate-*`: Base UI writes an inline `transform` while
+ * a finger drags, and `translate` is a separate property that adds to it, doubling the distance.
+ */
 const DrawerContent = ({ className, children, ...props }: DrawerPrimitive.Popup.Props) => (
   <DrawerPortal>
     <DrawerOverlay />
@@ -43,10 +47,10 @@ const DrawerContent = ({ className, children, ...props }: DrawerPrimitive.Popup.
         data-slot="drawer-content"
         className={cn(
           "group/drawer-content fixed z-50 flex h-auto flex-col bg-popover text-sm text-popover-foreground shadow-dialog outline-hidden transition-transform duration-450 ease-drawer data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-swiping:duration-0 data-swiping:select-none",
-          "data-[swipe-direction=down]:inset-x-0 data-[swipe-direction=down]:bottom-0 data-[swipe-direction=down]:mt-24 data-[swipe-direction=down]:max-h-[80vh] data-[swipe-direction=down]:translate-y-(--drawer-swipe-movement-y) data-[swipe-direction=down]:rounded-t-3xl data-[swipe-direction=down]:data-starting-style:translate-y-full data-[swipe-direction=down]:data-ending-style:translate-y-full",
-          "data-[swipe-direction=up]:inset-x-0 data-[swipe-direction=up]:top-0 data-[swipe-direction=up]:mb-24 data-[swipe-direction=up]:max-h-[80vh] data-[swipe-direction=up]:translate-y-(--drawer-swipe-movement-y) data-[swipe-direction=up]:rounded-b-3xl data-[swipe-direction=up]:data-starting-style:-translate-y-full data-[swipe-direction=up]:data-ending-style:-translate-y-full",
-          "data-[swipe-direction=left]:inset-y-2 data-[swipe-direction=left]:left-2 data-[swipe-direction=left]:w-3/4 data-[swipe-direction=left]:translate-x-(--drawer-swipe-movement-x) data-[swipe-direction=left]:rounded-xl data-[swipe-direction=left]:data-starting-style:translate-x-[calc(-100%-0.5rem-2px)] data-[swipe-direction=left]:data-ending-style:translate-x-[calc(-100%-0.5rem-2px)] data-[swipe-direction=left]:sm:max-w-sm",
-          "data-[swipe-direction=right]:inset-y-2 data-[swipe-direction=right]:right-2 data-[swipe-direction=right]:w-3/4 data-[swipe-direction=right]:translate-x-(--drawer-swipe-movement-x) data-[swipe-direction=right]:rounded-xl data-[swipe-direction=right]:data-starting-style:translate-x-[calc(100%+0.5rem+2px)] data-[swipe-direction=right]:data-ending-style:translate-x-[calc(100%+0.5rem+2px)] data-[swipe-direction=right]:sm:max-w-sm",
+          "data-[swipe-direction=down]:inset-x-0 data-[swipe-direction=down]:bottom-0 data-[swipe-direction=down]:mt-24 data-[swipe-direction=down]:max-h-[80vh] data-[swipe-direction=down]:transform-[translateY(var(--drawer-swipe-movement-y))] data-[swipe-direction=down]:rounded-t-3xl data-[swipe-direction=down]:data-starting-style:transform-[translateY(100%)] data-[swipe-direction=down]:data-ending-style:transform-[translateY(100%)]",
+          "data-[swipe-direction=up]:inset-x-0 data-[swipe-direction=up]:top-0 data-[swipe-direction=up]:mb-24 data-[swipe-direction=up]:max-h-[80vh] data-[swipe-direction=up]:transform-[translateY(var(--drawer-swipe-movement-y))] data-[swipe-direction=up]:rounded-b-3xl data-[swipe-direction=up]:data-starting-style:transform-[translateY(-100%)] data-[swipe-direction=up]:data-ending-style:transform-[translateY(-100%)]",
+          "data-[swipe-direction=left]:inset-y-2 data-[swipe-direction=left]:left-2 data-[swipe-direction=left]:w-3/4 data-[swipe-direction=left]:transform-[translateX(var(--drawer-swipe-movement-x))] data-[swipe-direction=left]:rounded-xl data-[swipe-direction=left]:data-starting-style:transform-[translateX(calc(-100%-0.5rem-2px))] data-[swipe-direction=left]:data-ending-style:transform-[translateX(calc(-100%-0.5rem-2px))] data-[swipe-direction=left]:sm:max-w-sm",
+          "data-[swipe-direction=right]:inset-y-2 data-[swipe-direction=right]:right-2 data-[swipe-direction=right]:w-3/4 data-[swipe-direction=right]:transform-[translateX(var(--drawer-swipe-movement-x))] data-[swipe-direction=right]:rounded-xl data-[swipe-direction=right]:data-starting-style:transform-[translateX(calc(100%+0.5rem+2px))] data-[swipe-direction=right]:data-ending-style:transform-[translateX(calc(100%+0.5rem+2px))] data-[swipe-direction=right]:sm:max-w-sm",
           "data-[swipe-direction=left]:[&_[data-slot=card]]:border-0 data-[swipe-direction=left]:[&_[data-slot=card]]:bg-transparent data-[swipe-direction=right]:[&_[data-slot=card]]:border-0 data-[swipe-direction=right]:[&_[data-slot=card]]:bg-transparent",
           className,
         )}
