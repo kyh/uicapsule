@@ -190,20 +190,6 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
           placeholder="Search components…"
           className="placeholder:text-muted-foreground/70 h-full min-w-0 flex-1 bg-transparent text-base text-ellipsis outline-none md:text-xl [&::-webkit-search-cancel-button]:hidden"
         />
-        {query.trim() !== "" && (
-          <Button
-            variant="outline"
-            className="ml-1.5"
-            disabled={reading}
-            title="A model reads your words and any screenshot, then reranks the matches"
-            onClick={() => {
-              apply("ai");
-            }}
-          >
-            <SparklesIcon data-icon="inline-start" aria-hidden="true" />
-            AI Search
-          </Button>
-        )}
         <label
           className={buttonVariants({
             className: "text-muted-foreground relative",
@@ -241,9 +227,23 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
         />
       )}
       <SearchFilters filters={filters} tagCounts={tagCounts} />
-      <div className="flex shrink-0 items-center justify-end border-t px-4 py-3 md:px-6">
+      <div className="flex shrink-0 items-center justify-end gap-2 border-t px-4 py-3 md:px-6">
+        {query.trim() !== "" && (
+          <Button
+            variant="outline"
+            className="max-md:flex-1"
+            disabled={reading}
+            title="A model reads your words and any screenshot, then reranks the matches"
+            onClick={() => {
+              apply("ai");
+            }}
+          >
+            <SparklesIcon data-icon="inline-start" aria-hidden="true" />
+            AI Search
+          </Button>
+        )}
         <Button
-          className="max-md:w-full"
+          className="max-md:flex-1"
           disabled={reading}
           onClick={() => {
             apply(refinedMode);
