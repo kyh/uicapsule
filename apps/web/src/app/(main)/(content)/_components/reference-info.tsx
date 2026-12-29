@@ -8,7 +8,7 @@ import { Badge } from "@repo/ui/components/badge";
 import { cn } from "cn";
 
 import { BuildingDot, SettlingDot } from "#/components/building-dot.tsx";
-import { ReferenceBuildActions, buildLabel } from "#/components/reference-build.tsx";
+import { ReferenceBuildActions } from "#/components/reference-build.tsx";
 import { LINK_CLASS, SECTION_CLASS, Section } from "./info-panel.tsx";
 
 const hostOf = (url: string) => {
@@ -49,9 +49,6 @@ export const ReferenceInfo = ({ handle, reference }: { handle: string; reference
     </header>
     <section className={SECTION_CLASS}>
       <h2 className="text-muted-foreground text-[13px]">Build this</h2>
-      {reference.builds.length === 0 ? null : (
-        <p className="text-sm">{buildLabel(reference.builds)}</p>
-      )}
       <ReferenceBuildActions handle={handle} reference={reference} />
     </section>
     {reference.tags.length === 0 ? null : (
