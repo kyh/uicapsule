@@ -8,7 +8,7 @@ const Switch = ({ className, ...props }: SwitchPrimitive.Root.Props) => (
   <SwitchPrimitive.Root
     data-slot="switch"
     className={cn(
-      "peer focus-visible:ring-ring/50 inline-flex h-[18px] w-[33px] p-0.5 shrink-0 items-center rounded-full outline-none transition-[background-color,box-shadow] focus-visible:ring-3 disabled:cursor-not-allowed disabled:opacity-50 data-checked:bg-primary data-unchecked:bg-input dark:data-unchecked:bg-input",
+      "peer focus-visible:ring-ring/50 inline-flex h-[18px] w-[33px] p-0.5 shrink-0 items-center rounded-full outline-none transition-[background-color,box-shadow] focus-visible:ring-3 data-disabled:cursor-not-allowed data-disabled:opacity-50 data-checked:bg-primary data-unchecked:bg-input dark:data-unchecked:bg-input",
       className,
     )}
     {...props}

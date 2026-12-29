@@ -29,7 +29,9 @@ export const PageDraw = ({ children }: { children: ReactNode }) => (
       // oxlint-disable-next-line react/no-danger -- a constant that must run before first paint
       dangerouslySetInnerHTML={{ __html: HIDE_UNTIL_DRAWN_SCRIPT }}
     />
-    <div data-draw-page>{children}</div>
+    <div data-draw-page className="isolate">
+      {children}
+    </div>
     <Drawing />
   </>
 );
