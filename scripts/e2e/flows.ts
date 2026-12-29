@@ -39,6 +39,40 @@ const SHEET_AT_REST = `(() => {
     && sheet.getAnimations().length === 0;
 })()`;
 
+const DIALOG_AT_REST = `(() => {
+  const dialog = document.querySelector("[data-slot=dialog-content]");
+
+  return dialog !== null && dialog.getAnimations().length === 0;
+})()`;
+
+const WATCH_DIALOG_CLOSE = `(() => {
+  const popup = document.querySelector("[data-slot=dialog-content]");
+  const backdrop = document.querySelector("[data-slot=dialog-overlay]");
+
+  const afterFade = (part) => {
+    for (const animation of part.getAnimations()) {
+      animation.finish();
+    }
+
+    return getComputedStyle(part).opacity;
+  };
+
+  new MutationObserver((_, observer) => {
+    if (!popup.hasAttribute("data-closed")) {
+      return;
+    }
+
+    observer.disconnect();
+    window.dialogClose = {
+      flaws: [
+        popup.querySelector("input[type=search]") === null && "the dialog emptied before it was gone",
+        afterFade(backdrop) !== "0" && "the backdrop came back after its fade",
+        afterFade(popup) !== "0" && "the dialog came back after its fade",
+      ].filter(Boolean).join(", "),
+    };
+  }).observe(popup, { attributes: true });
+})()`;
+
 const PANEL_SLID = `(async () => {
   const transitions = document.getAnimations().filter((one) => one instanceof CSSTransition);
 
@@ -313,6 +347,32 @@ export const FLOWS = {
       return [await see(page, `Saved ${stamp}`), await see(page, "Saved as a link")];
     },
     summary: "Share a link to the site and land on the reference it became",
+    surface: "web",
+  },
+  "search-close": {
+    account: "none",
+    files: ["packages/ui/src/components/dialog.tsx", "apps/web/src/components/search-button.tsx"],
+    route: "/",
+    run: async ({ baseUrl, page }) => {
+      await openHydrated(page, baseUrl);
+      await page.getByRole("button", { name: "Search" }).click();
+      await page.getByRole("searchbox", { name: "Search components" }).waitFor();
+      await page.waitForFunction(DIALOG_AT_REST, undefined, { timeout: SEEN_WITHIN_MS });
+      await page.evaluate(WATCH_DIALOG_CLOSE);
+      await page.keyboard.press("Escape");
+      await page.waitForFunction("window.dialogClose", undefined, { timeout: SEEN_WITHIN_MS });
+
+      const flaws = await page.evaluate<string>("window.dialogClose.flaws");
+
+      await page.locator("[data-slot=dialog-content]").waitFor({ state: "detached" });
+
+      if (flaws !== "") {
+        throw new Error(flaws);
+      }
+
+      return ["the search dialog faded out whole, without a flash"];
+    },
+    summary: "Close the search dialog and see it fade out without a flash",
     surface: "web",
   },
   "sheet-drag": {
