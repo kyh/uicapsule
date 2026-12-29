@@ -1,0 +1,14 @@
+{
+  "name": "Floating Cards Agency",
+  "description": "Agency landing page whose pastel cards have weight: grab one, toss it into its neighbours, and it drifts home.",
+  "addedAt": "2026-12-29",
+  "tags": ["pages", "landing-pages", "physics", "drag", "colorful"],
+  "category": "marketing",
+  "defaultSize": "full",
+  "inspiredBy": [
+    {
+      "label": "Growth Agency Site by avirallakhanpau on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
