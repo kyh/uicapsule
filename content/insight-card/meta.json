@@ -1,0 +1,12 @@
+{
+  "name": "Insight Card",
+  "description": "A summary that reads itself: an eye scans the text, then each claim points at the sentence that backs it.",
+  "addedAt": "2026-12-29",
+  "tags": ["cards-grids", "ai", "hover", "svg"],
+  "inspiredBy": [
+    {
+      "label": "Character Insight Card 1 by vcontrerassaave on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
