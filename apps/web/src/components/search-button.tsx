@@ -43,7 +43,7 @@ const wantsDrawer = () => window.matchMedia("(max-width: 767px)").matches;
 const searchTitle = "Search components";
 
 const searchDescription =
-  "Type, add a screenshot, or pick tags and colors, then apply to the gallery. Once you type, AI Search has a model read your words and any screenshot, then rerank the matches.";
+  "Type, add a screenshot, or pick tags and colors, then apply to the gallery. Once you type, AI Search has a model read your words and any screenshot, then rerank the matches. Apply searches without it.";
 
 const homeFilter = () => {
   const params = new URLSearchParams(
@@ -60,7 +60,6 @@ const startingSearch = () => {
   return {
     colors: search.colors,
     image: readScreenshot(search.image),
-    mode: search.mode,
     query: search.query,
     tags: includedTags(filter),
   };
@@ -147,8 +146,7 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
   const { filters, query, update, reset, choose, image, error, reading } = useFilters(starting);
   const empty = !image && !filters.tags.length && !filters.colors.length;
 
-  const refinedMode =
-    query.trim() === starting.query && image === starting.image ? starting.mode : "standard";
+  const typed = query.trim() !== "";
 
   const apply = (mode: SearchMode) => {
     if (reading) {
@@ -184,7 +182,7 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
           }}
           onKeyDown={(event) => {
             if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-              apply(refinedMode);
+              apply(typed ? "ai" : "standard");
             }
           }}
           placeholder="Search components…"
@@ -228,9 +226,18 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
       )}
       <SearchFilters filters={filters} tagCounts={tagCounts} />
       <div className="flex shrink-0 items-center justify-end gap-2 border-t px-4 py-3 md:px-6">
-        {query.trim() !== "" && (
+        <Button
+          variant={typed ? "outline" : "default"}
+          className="max-md:flex-1"
+          disabled={reading}
+          onClick={() => {
+            apply("standard");
+          }}
+        >
+          Apply
+        </Button>
+        {typed && (
           <Button
-            variant="outline"
             className="max-md:flex-1"
             disabled={reading}
             title="A model reads your words and any screenshot, then reranks the matches"
@@ -242,15 +249,6 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
             AI Search
           </Button>
         )}
-        <Button
-          className="max-md:flex-1"
-          disabled={reading}
-          onClick={() => {
-            apply(refinedMode);
-          }}
-        >
-          Apply
-        </Button>
       </div>
     </div>
   );

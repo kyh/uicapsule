@@ -112,7 +112,14 @@ export const FLOWS = {
       await action.click();
       await page.waitForURL("**/?q=dynamic+island&mode=ai", { timeout: SEEN_WITHIN_MS });
 
-      return [await see(page, "“dynamic island”"), "the search ran in AI mode"];
+      const chip = await see(page, "“dynamic island”");
+
+      await page.getByRole("button", { exact: true, name: "Search ⌘K" }).click();
+      await words.fill("dial");
+      await page.getByRole("button", { name: "Apply" }).click();
+      await page.waitForURL("**/?q=dial", { timeout: SEEN_WITHIN_MS });
+
+      return [chip, "AI Search ran in AI mode", "Apply ran a standard search"];
     },
     summary: "Type in the search dialog and run it as an AI search",
     surface: "web",
