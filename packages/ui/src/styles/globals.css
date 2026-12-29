@@ -5,6 +5,12 @@
    root, and each content preview compiles its own stylesheet from theme.css. */
 @source "../**/*.{ts,tsx}";
 
+/* An exit holds its last frame. Without this it snaps back to full for as long as the element takes
+   to unmount, which shows when parts that leave together run for different times. */
+@utility animate-out {
+  --tw-animation-fill-mode: forwards;
+}
+
 @keyframes otp-glow {
   0%,
   100% {

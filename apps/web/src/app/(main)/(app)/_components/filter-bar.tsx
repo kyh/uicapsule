@@ -259,7 +259,10 @@ const FacetDrawer = ({ facet, filter }: { facet: Facet; filter: GalleryFilter })
       open={open}
       onOpenChange={(nextOpen) => {
         setOpen(nextOpen);
-        setQuery("");
+
+        if (nextOpen) {
+          setQuery("");
+        }
       }}
     >
       <DrawerTrigger
@@ -302,13 +305,14 @@ export const FilterBar = ({
   collapsed?: boolean;
 }) => {
   const [query, setQuery] = useState("");
-  const [openKey, setOpenKey] = useState<Facet["key"] | null>(null);
-  const activeFacet = facets.find((facet) => facet.key === openKey);
+  const [open, setOpen] = useState(false);
+  const [activeKey, setActiveKey] = useState<Facet["key"] | null>(null);
+  const activeFacet = facets.find((facet) => facet.key === activeKey);
 
   const selectedFor = (facet: Facet) =>
     facet.mode === "multi" ? new Set<string>() : selectionFor(filter, facet.key);
 
-  if (!facets.length || (collapsed && openKey === null)) {
+  if (!facets.length || (collapsed && !open)) {
     return null;
   }
 
@@ -331,7 +335,7 @@ export const FilterBar = ({
           filter={filter}
           query={query}
           onNavigate={() => {
-            setOpenKey(null);
+            setOpen(false);
           }}
         />
       </NavigationMenuContent>
@@ -342,10 +346,14 @@ export const FilterBar = ({
     <div className={cn("flex shrink-0 items-center gap-2", className)}>
       <NavigationMenu
         className="max-md:hidden"
-        value={openKey}
-        onValueChange={(value) => {
-          setOpenKey(value);
-          setQuery("");
+        value={open ? activeKey : null}
+        onValueChange={(value: Facet["key"] | null) => {
+          setOpen(value !== null);
+
+          if (value !== null) {
+            setActiveKey(value);
+            setQuery("");
+          }
         }}
       >
         <NavigationMenuList render={<div />} className="gap-2">

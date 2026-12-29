@@ -73,6 +73,19 @@ const WATCH_DIALOG_CLOSE = `(() => {
   }).observe(popup, { attributes: true });
 })()`;
 
+const WATCH_FILTER_CLOSE = `(() => {
+  const menu = document.querySelector("[data-slot=navigation-menu-popup]");
+  const shown = () => [menu.innerText, menu.querySelectorAll("input").length].join();
+  const before = shown();
+
+  new MutationObserver((_, observer) => {
+    if (menu.hasAttribute("data-closed") || menu.hasAttribute("data-ending-style")) {
+      observer.disconnect();
+      window.filterClose = { kept: shown() === before };
+    }
+  }).observe(menu, { attributes: true });
+})()`;
+
 const PANEL_SLID = `(async () => {
   const transitions = document.getAnimations().filter((one) => one instanceof CSSTransition);
 
@@ -300,6 +313,33 @@ export const FLOWS = {
     },
     summary: "Point the extension at the site, pick a heading and reach the save dialog, signed in",
     surface: "extension",
+  },
+  "filter-close": {
+    account: "none",
+    files: [`${APP}/_components/filter-bar.tsx`, "packages/ui/src/components/navigation-menu.tsx"],
+    route: "/",
+    run: async ({ baseUrl, page }) => {
+      await openHydrated(page, baseUrl);
+      await page.getByRole("button", { name: "Components" }).click();
+
+      const menu = page.locator("[data-slot=navigation-menu-popup]");
+
+      await menu.getByRole("textbox").fill("navigation");
+      await menu.getByText("Controls").waitFor({ state: "detached" });
+      await page.evaluate(WATCH_FILTER_CLOSE);
+      await page.keyboard.press("Escape");
+      await page.waitForFunction("window.filterClose", undefined, { timeout: SEEN_WITHIN_MS });
+
+      if (!(await page.evaluate<boolean>("window.filterClose.kept"))) {
+        throw new Error("the filter menu dropped its search while closing");
+      }
+
+      await menu.waitFor({ state: "detached" });
+
+      return ["the filter menu kept its search until it was gone"];
+    },
+    summary: "Search a filter menu, close it and see it leave as it was",
+    surface: "web",
   },
   "gallery-search": {
     account: "none",
