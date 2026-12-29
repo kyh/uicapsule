@@ -2,11 +2,11 @@ import { SegmentedControl } from "@repo/ui/components/segmented-control";
 import { useId, useRef } from "react";
 import type { PointerEvent } from "react";
 import { spring } from "motion";
-import { ButtonPrimitive } from "@repo/ui/components/button";
+import { CurveHandle } from "#/components/control-buttons.tsx";
 import { cn } from "cn";
 
 import type { ControlEntry } from "./control-format.ts";
-import { PROP_ROW, ROW_LABEL } from "./control-row.ts";
+import { PROP_ROW, ROW_LABEL } from "#/components/control-row.ts";
 import {
   Collapsible,
   CollapsibleContent,
@@ -48,7 +48,7 @@ const SpringPlot = ({ value }: { value: Spring }) => {
 
   return (
     <svg
-      className="h-[72px] w-full overflow-visible px-2 pt-1 pb-3"
+      className="h-18 w-full overflow-visible px-2 pt-1 pb-3"
       viewBox="0 0 160 80"
       preserveAspectRatio="none"
       aria-hidden
@@ -130,7 +130,7 @@ export const MotionField = ({ label, value, onChange }: MotionProps) => {
 
   return (
     <Collapsible defaultOpen className="bg-background pt-1">
-      <CollapsibleTrigger className="group flex h-9 w-full cursor-pointer items-center justify-between px-0.5 text-[13px] font-semibold text-foreground/70 hover:text-foreground">
+      <CollapsibleTrigger className="group flex h-9 w-full cursor-pointer items-center justify-between px-0.5 text-(length:--text-ui) font-semibold text-foreground/70 hover:text-foreground">
         <span className="cap-center">{label}</span>
         <ChevronDownIcon className="size-3.5 -rotate-90 transition-transform group-data-panel-open:rotate-0" />
       </CollapsibleTrigger>
@@ -169,10 +169,9 @@ export const MotionField = ({ label, value, onChange }: MotionProps) => {
             >
               <SelectTrigger
                 aria-label={`${label} ease`}
-                className={cn(
-                  PROP_ROW,
-                  "w-full rounded-none border-0 not-last:border-b border-foreground/6 bg-transparent shadow-none dark:bg-transparent [&>svg]:hidden",
-                )}
+                className="gap-3"
+                icon={false}
+                variant="row"
               >
                 <span>Ease</span>
                 <span className="truncate text-xs tabular-nums">{value.ease.join(", ")}</span>
@@ -229,10 +228,8 @@ const EasePlot = ({ label, value, onChange }: MotionProps & { value: Easing }) =
     };
 
     return (
-      <ButtonPrimitive
-        type="button"
+      <CurveHandle
         aria-label={`${label} handle ${first ? 1 : 2}`}
-        className="absolute size-4 -translate-1/2 cursor-grab touch-none rounded-full border-[3px] border-transparent bg-foreground bg-clip-padding hover:scale-110 active:cursor-grabbing"
         style={{ left: `${x * 100}%`, top: `${top(y)}%` }}
         onPointerDown={(event) => {
           const rect = event.currentTarget.parentElement?.getBoundingClientRect();
@@ -264,7 +261,7 @@ const EasePlot = ({ label, value, onChange }: MotionProps & { value: Easing }) =
   };
 
   return (
-    <div className="h-[148px] px-6 bg-[radial-gradient(currentColor_0.7px,transparent_0.8px)] bg-size-[14px_14px] text-foreground/15">
+    <div className="h-37 px-6 bg-[radial-gradient(currentColor_0.7px,transparent_0.8px)] bg-size-[14px_14px] text-foreground/15">
       <div className="relative h-full text-foreground">
         <svg
           aria-hidden

@@ -9,3 +9,10 @@
     pointer-events: none;
   }
 }
+
+/* The drawing shows its canvas with an inline style, which only !important can undo on paper. */
+@media print {
+  canvas[data-page-draw] {
+    display: none !important;
+  }
+}

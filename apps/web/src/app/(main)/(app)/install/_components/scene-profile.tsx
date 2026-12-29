@@ -2,6 +2,7 @@
 
 import { EllipsisIcon, SearchIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { Kbd } from "@repo/ui/components/kbd";
 import { inspectorCss } from "@repo/inspector/styles";
 import { Avatar, AvatarFallback } from "@repo/ui/components/avatar";
 import { Badge } from "@repo/ui/components/badge";
@@ -94,7 +95,7 @@ const SiteHeader = () => (
         <SearchIcon className="text-muted-foreground size-4" />
         <span className="cap-center text-muted-foreground text-sm">Search</span>
       </span>
-      <kbd className="cap-center text-muted-foreground font-sans text-xs">⌘K</kbd>
+      <Kbd variant="plain">⌘K</Kbd>
     </div>
     <div className="flex items-center justify-end">
       <span className="flex size-9 items-center justify-center">
@@ -159,7 +160,7 @@ const ReferenceCard = () => (
       </>
     }
     menu={
-      <Button size="icon-xs" tabIndex={-1} variant="ghost">
+      <Button aria-label="More" size="icon-xs" tabIndex={-1} variant="ghost">
         <EllipsisIcon />
       </Button>
     }
@@ -194,6 +195,7 @@ const ComponentCard = ({
     menu={
       <span className="relative">
         <Button
+          aria-label="More"
           data-target="menu"
           loading={visibility === "changing"}
           size="icon-xs"
@@ -258,7 +260,7 @@ const ReferencePage = ({ build }: Pick<ProfileScene, "build">) => (
           <Button size="sm" tabIndex={-1} variant="outline">
             Build with your agent
             <span data-icon="inline-end" className="inline-flex">
-              <CopyStateIcon copied={false} className="size-3 [&_svg]:size-3!" />
+              <CopyStateIcon copied={false} size="sm" />
             </span>
           </Button>
         </span>

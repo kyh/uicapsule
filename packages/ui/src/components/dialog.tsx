@@ -27,7 +27,7 @@ const DialogOverlay = ({ className, ...props }: DialogPrimitive.Backdrop.Props) 
   <DialogPrimitive.Backdrop
     data-slot="dialog-overlay"
     className={cn(
-      "fixed inset-0 z-50 min-h-dvh bg-linear-to-b from-black/20 to-black/25 dark:from-black/45 dark:to-black/55 supports-[-webkit-touch-callout:none]:absolute supports-backdrop-filter:backdrop-blur-[2px] transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0",
+      "fixed inset-0 z-50 min-h-dvh bg-linear-to-b from-black/20 to-black/25 dark:from-black/45 dark:to-black/55 supports-[-webkit-touch-callout:none]:absolute supports-backdrop-filter:backdrop-blur-2xs transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0",
       className,
     )}
     {...props}
@@ -37,12 +37,15 @@ const DialogOverlay = ({ className, ...props }: DialogPrimitive.Backdrop.Props) 
 const DialogContent = ({
   className,
   container,
+  flush = false,
   overlayClassName,
   children,
   showCloseButton = true,
   ...props
 }: DialogPrimitive.Popup.Props &
   Pick<DialogPrimitive.Portal.Props, "container"> & {
+    /** No padding or gaps, for content that brings its own. */
+    flush?: boolean;
     showCloseButton?: boolean;
     overlayClassName?: string;
   }) => (
@@ -52,6 +55,7 @@ const DialogContent = ({
       data-slot="dialog-content"
       className={cn(
         "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 max-h-[calc(100dvh-2rem)] overflow-y-auto gap-4 rounded-3xl bg-popover p-6 text-sm text-popover-foreground shadow-dialog outline-hidden transition-[scale,opacity] duration-200 ease-out-quint sm:max-w-md data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
+        flush && "gap-0 p-0",
         className,
       )}
       {...props}
@@ -82,15 +86,22 @@ const DialogHeader = ({ className, ...props }: ComponentProps<"div">) => (
 
 const DialogFooter = ({
   className,
+  divided = false,
   showCloseButton = false,
   children,
   ...props
 }: ComponentProps<"div"> & {
+  /** A rule between the footer and what is above it. */
+  divided?: boolean;
   showCloseButton?: boolean;
 }) => (
   <div
     data-slot="dialog-footer"
-    className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)}
+    className={cn(
+      "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
+      divided && "border-t pt-3",
+      className,
+    )}
     {...props}
   >
     {children}

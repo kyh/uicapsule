@@ -5,9 +5,10 @@ import { AngleField } from "./angle-field.tsx";
 import { useId, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import { Trash2Icon, PlusIcon } from "lucide-react";
-import { Button, ButtonPrimitive } from "@repo/ui/components/button";
+import { Button } from "@repo/ui/components/button";
+import { PathHandle, RowButton, StopHandle } from "#/components/control-buttons.tsx";
 import { cn } from "cn";
-import { PROP_ROW, ROW_LABEL, ROW_GROUP } from "./control-row.ts";
+import { PROP_ROW, ROW_LABEL, ROW_GROUP } from "#/components/control-row.ts";
 
 interface VisualProps {
   label: string;
@@ -182,16 +183,10 @@ export const CurveField = ({ label, value, onChange }: VisualProps) => {
           </svg>
           {mode === "edit" &&
             points.map(({ x, y }, i) => (
-              <ButtonPrimitive
+              <PathHandle
+                anchor={i % 3 === 0}
                 key={i}
-                type="button"
                 aria-label={`${label} point ${i + 1}, ${x}, ${y}`}
-                className={cn(
-                  "absolute grid size-4 -translate-1/2 cursor-grab touch-none place-items-center rounded-full before:size-2 before:rounded-full before:border before:border-foreground hover:before:scale-125 active:cursor-grabbing",
-                  i % 3 === 0
-                    ? "before:rounded-[2px] before:bg-foreground"
-                    : "before:bg-background",
-                )}
                 style={{ left: `${x}%`, top: `${y}%` }}
                 onPointerDown={(e) => {
                   e.currentTarget.setPointerCapture(e.pointerId);
@@ -312,10 +307,10 @@ export const GradientField = ({ label, value, onChange }: VisualProps) => {
 
   return (
     <Popover>
-      <PopoverTrigger className={cn(PROP_ROW, "w-full cursor-pointer hover:bg-foreground/5")}>
+      <PopoverTrigger render={<RowButton />}>
         <span className={ROW_LABEL}>{label}</span>
         <span
-          className="h-[18px] w-[84px] rounded-[5px] border border-foreground/10"
+          className="h-4.5 w-21 rounded-sm border border-foreground/10"
           style={{ backgroundImage: value }}
         />
       </PopoverTrigger>
@@ -341,8 +336,7 @@ export const GradientField = ({ label, value, onChange }: VisualProps) => {
               style={{ backgroundImage: fill(90, stops, "linear") }}
             >
               {stops.map(({ color, position }, i) => (
-                <ButtonPrimitive
-                  type="button"
+                <StopHandle
                   key={i}
                   aria-label={`${label} stop ${i + 1}`}
                   aria-pressed={index === i}
@@ -358,7 +352,6 @@ export const GradientField = ({ label, value, onChange }: VisualProps) => {
                       );
                     }
                   }}
-                  className="absolute top-1/2 h-5 w-3 -translate-1/2 cursor-ew-resize touch-none rounded-sm aria-pressed:h-6 aria-pressed:w-4 border-2 border-white shadow-sm aria-pressed:z-10 aria-pressed:ring-2 aria-pressed:ring-foreground"
                   style={{ left: `${position}%`, backgroundColor: color }}
                   onClick={() => {
                     setActive(i);

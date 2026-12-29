@@ -32,11 +32,22 @@ const AvatarImage = ({ className, ...props }: AvatarPrimitive.Image.Props) => (
   />
 );
 
-const AvatarFallback = ({ className, children, ...props }: AvatarPrimitive.Fallback.Props) => (
+const AvatarFallback = ({
+  className,
+  children,
+  variant = "default",
+  ...props
+}: AvatarPrimitive.Fallback.Props & {
+  /** `tinted` sits on a colour the caller sets. */
+  variant?: "default" | "tinted";
+}) => (
   <AvatarPrimitive.Fallback
     data-slot="avatar-fallback"
     className={cn(
-      "flex size-full items-center justify-center rounded-full bg-muted text-sm text-muted-foreground group-data-[size=sm]/avatar:text-xs",
+      "flex size-full items-center justify-center rounded-full",
+      variant === "tinted"
+        ? "text-xs font-medium text-background"
+        : "bg-muted text-sm text-muted-foreground group-data-[size=sm]/avatar:text-xs",
       className,
     )}
     {...props}

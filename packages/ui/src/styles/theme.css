@@ -28,6 +28,10 @@
 }
 
 @theme inline {
+  --blur-2xs: 2px;
+  --text-2xs: 0.6875rem;
+  --text-3xs: 0.625rem;
+  --text-4xs: 0.5625rem;
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -70,6 +74,9 @@
 }
 
 :root {
+  /* Read as text-(length:--text-ui): a class named text-ui looks like a colour to cn. */
+  --text-ui: 0.8125rem;
+  --text-lead: 0.9375rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.005 285.823);
   --card: oklch(1 0 0);
@@ -158,6 +165,17 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
   }
 
   ::-webkit-scrollbar {

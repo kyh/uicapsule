@@ -13,6 +13,7 @@
     "./geometry": "./src/geometry.ts",
     "./inspect-bar": "./src/inspect-bar.tsx",
     "./inspector-root": "./src/inspector-root.tsx",
+    "./key": "./src/key.tsx",
     "./selection": "./src/selection.ts",
     "./styles": "./src/styles.ts",
     "./use-annotations": "./src/use-annotations.ts",

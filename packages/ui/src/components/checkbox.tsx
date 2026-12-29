@@ -5,7 +5,7 @@ import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
 import { cn } from "cn";
 
 const checkControlClassname = cn(
-  "peer group/check relative size-4 shrink-0 rounded-[4px] border border-input bg-card dark:bg-input/30 transition-colors outline-none",
+  "peer group/check relative size-4 shrink-0 rounded border border-input bg-card dark:bg-input/30 transition-colors outline-none",
   "after:absolute after:-inset-x-3 after:-inset-y-2",
   "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
   "data-disabled:cursor-not-allowed data-disabled:opacity-50 group-has-disabled/field:opacity-50",

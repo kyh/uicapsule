@@ -25,7 +25,7 @@ const TICK = 3;
 
 const LINE = "fill-none stroke-primary/35";
 const EXT = "fill-none stroke-primary/20 [stroke-dasharray:2_3]";
-const LABEL = "fill-primary/50 font-mono text-[9px] tracking-[0.15em] uppercase";
+const LABEL = "fill-primary/50 font-mono text-4xs tracking-[0.15em] uppercase";
 
 const EASE: Transition["ease"] = [0.22, 1, 0.36, 1];
 const shift: Transition = { bounce: 0.15, type: "spring", visualDuration: 0.6 };
@@ -413,7 +413,7 @@ export const ReceiptSpecNotes = ({
       initial={reducedMotion ? false : "hidden"}
       animate="shown"
       variants={sequence(0.12, 1.9)}
-      className="text-muted-foreground grid max-w-3xl gap-6 font-mono text-[10px] tracking-[0.15em] uppercase sm:grid-cols-3"
+      className="text-muted-foreground grid max-w-3xl gap-6 font-mono text-3xs tracking-[0.15em] uppercase sm:grid-cols-3"
     >
       <Note
         title="Tilt · underdamped spring"

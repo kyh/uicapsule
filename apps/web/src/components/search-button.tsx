@@ -26,7 +26,8 @@ import {
   DialogTitle,
 } from "@repo/ui/components/dialog";
 import { Button, buttonVariants } from "@repo/ui/components/button";
-import { InputPrimitive } from "@repo/ui/components/input";
+import { BareInput } from "@repo/ui/components/input";
+import { Kbd } from "@repo/ui/components/kbd";
 import { tagLabel } from "#/lib/content/content-categories.ts";
 import {
   galleryParams,
@@ -120,7 +121,7 @@ const Selection = ({
         {tagLabel(tag)}
       </RemovableChip>
     ))}
-    <Button variant="ghost" size="xs" className="text-muted-foreground ml-auto" onClick={reset}>
+    <Button variant="quiet" size="xs" className="ml-auto" onClick={reset}>
       Clear all
     </Button>
   </div>
@@ -170,7 +171,8 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex h-16 shrink-0 items-center gap-1.5 px-4 md:h-20 md:px-6">
         <SearchIcon className="text-muted-foreground mr-1 size-5 shrink-0 md:hidden" />
-        <InputPrimitive
+        <BareInput
+          variant="search"
           autoFocus
           aria-label="Search components"
           type="search"
@@ -186,13 +188,13 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
             }
           }}
           placeholder="Search components…"
-          className="placeholder:text-muted-foreground/70 h-full min-w-0 flex-1 bg-transparent text-base text-ellipsis outline-none md:text-xl [&::-webkit-search-cancel-button]:hidden"
+          className="h-full flex-1"
         />
         <label
           className={buttonVariants({
-            className: "text-muted-foreground relative",
+            className: "relative",
             size: "icon",
-            variant: "ghost",
+            variant: "quiet",
           })}
           title="Search by screenshot"
         >
@@ -289,9 +291,10 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchMenu }) =
   return (
     <>
       <Button
-        variant="ghost"
+        variant="field"
+        size="pill"
         aria-expanded={open}
-        className="bg-muted hover:bg-muted group h-9 w-full justify-start rounded-full px-3 sm:w-75 active:not-aria-[haspopup]:scale-100"
+        className="group w-full justify-start sm:w-75"
         onClick={() => {
           setOpen(true);
         }}
@@ -300,7 +303,9 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchMenu }) =
         <span className="cap-center text-muted-foreground group-hover:text-primary transition-colors">
           Search
         </span>
-        <kbd className="cap-center text-muted-foreground ml-auto font-sans text-xs">⌘K</kbd>
+        <Kbd variant="plain" className="ml-auto">
+          ⌘K
+        </Kbd>
       </Button>
       <Drawer open={open && state.drawer} onOpenChange={setOpen}>
         <DrawerContent className="data-[swipe-direction=down]:h-[88dvh] data-[swipe-direction=down]:max-h-[88dvh]">
@@ -315,8 +320,9 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchMenu }) =
       </Drawer>
       <Dialog open={open && !state.drawer} onOpenChange={setOpen}>
         <DialogContent
+          flush
           showCloseButton={false}
-          className="flex h-[min(84dvh,720px)] flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl"
+          className="flex h-[min(84dvh,720px)] flex-col overflow-hidden sm:max-w-4xl"
         >
           <DialogHeader className="sr-only">
             <DialogTitle>{searchTitle}</DialogTitle>

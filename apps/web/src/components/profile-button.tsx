@@ -19,7 +19,7 @@ import {
   SunMoonIcon,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@repo/ui/components/avatar";
-import { Button, ButtonPrimitive } from "@repo/ui/components/button";
+import { Button } from "@repo/ui/components/button";
 import {
   Drawer,
   DrawerContent,
@@ -112,28 +112,32 @@ const MenuThemeRow = () => {
   const { theme, setTheme } = useTheme();
 
   return (
-    <DropdownMenuGroup className="flex h-8 items-center gap-2 px-2.5 text-sm">
-      <DropdownMenuLabel className="text-foreground flex-1 p-0 text-sm">
-        <span className="cap-center block">Theme</span>
-      </DropdownMenuLabel>
-      <DropdownMenuRadioGroup
-        value={theme ?? "system"}
-        onValueChange={(value: string) => {
-          setTheme(value);
-        }}
-        className="bg-background flex items-center gap-0.5 rounded-full border"
-      >
-        {THEMES.map(({ value, label, Icon }) => (
-          <DropdownMenuRadioItem
-            key={value}
-            value={value}
-            aria-label={label}
-            className={themeSegmentClassName}
+    <DropdownMenuGroup>
+      <div className="flex h-8 items-center gap-2 px-2.5 text-sm">
+        <DropdownMenuLabel variant="row" className="flex-1">
+          <span className="cap-center block">Theme</span>
+        </DropdownMenuLabel>
+        <div className="bg-background rounded-full border">
+          <DropdownMenuRadioGroup
+            value={theme ?? "system"}
+            onValueChange={(value: string) => {
+              setTheme(value);
+            }}
+            className="flex items-center gap-0.5"
           >
-            <Icon aria-hidden="true" className="size-3" />
-          </DropdownMenuRadioItem>
-        ))}
-      </DropdownMenuRadioGroup>
+            {THEMES.map(({ value, label, Icon }) => (
+              <DropdownMenuRadioItem
+                key={value}
+                value={value}
+                aria-label={label}
+                className={themeSegmentClassName}
+              >
+                <Icon aria-hidden="true" className="size-3" />
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </div>
+      </div>
     </DropdownMenuGroup>
   );
 };
@@ -165,7 +169,7 @@ const useSignOut = () => {
     mutationFn: async () => await authClient.signOut(),
     networkMode: "always",
     onError: () => {
-      toast.error("You're still signed in. Try signing out again.");
+      toast.error("You’re still signed in. Try signing out again.");
     },
     onSuccess: () => {
       window.location.reload();
@@ -195,7 +199,7 @@ const DesktopMenu = ({ user, signedIn }: ProfileMenuProps) => {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Account menu"
-        render={<Button variant="ghost" size="icon" className="rounded-full max-sm:hidden" />}
+        render={<Button variant="ghost" size="icon-round" className="max-sm:hidden" />}
       >
         <AccountAvatar user={user} />
       </DropdownMenuTrigger>
@@ -247,7 +251,7 @@ const MobileDrawer = ({ user, signedIn }: ProfileMenuProps) => {
     <Drawer open={open} onOpenChange={setOpen}>
       <DrawerTrigger
         aria-label="Account menu"
-        render={<Button variant="ghost" size="icon" className="rounded-full sm:hidden" />}
+        render={<Button variant="ghost" size="icon-round" className="sm:hidden" />}
       >
         <AccountAvatar user={user} />
       </DrawerTrigger>
@@ -279,7 +283,8 @@ const MobileDrawer = ({ user, signedIn }: ProfileMenuProps) => {
           {user && (
             <>
               <Separator className="my-1" />
-              <ButtonPrimitive
+              <button
+                type="button"
                 className={cn(drawerRowClassName, "text-left")}
                 onClick={() => {
                   close();
@@ -288,7 +293,7 @@ const MobileDrawer = ({ user, signedIn }: ProfileMenuProps) => {
               >
                 <LogOutIcon aria-hidden="true" className={iconClassName} />
                 <span className="cap-center">Sign out</span>
-              </ButtonPrimitive>
+              </button>
             </>
           )}
         </nav>

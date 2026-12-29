@@ -56,7 +56,7 @@ export const MediaReveal = ({
     <div ref={rootRef} className={cn("bg-muted relative overflow-hidden", className)}>
       {image !== undefined && image !== "" && seen && (
         <Image
-          className="absolute inset-0 h-full w-full object-cover"
+          className="absolute inset-0 size-full object-cover"
           src={image}
           alt=""
           fill
@@ -71,7 +71,7 @@ export const MediaReveal = ({
         <video
           ref={videoRef}
           preload="auto"
-          className="absolute inset-0 h-full w-full object-cover"
+          className="absolute inset-0 size-full object-cover"
           loop
           muted
           playsInline
@@ -88,7 +88,7 @@ export const MediaReveal = ({
       {iframe && seen && (
         <iframe
           ref={frameRef}
-          className="bg-background absolute inset-0 h-full w-full"
+          className="bg-background absolute inset-0 size-full"
           title={iframe.title}
           src={iframe.src}
           sandbox={frameSandbox(iframe.type)}

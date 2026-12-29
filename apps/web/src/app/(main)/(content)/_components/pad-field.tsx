@@ -3,7 +3,7 @@ import type { PointerEvent } from "react";
 import { cn } from "cn";
 
 import type { ControlEntry } from "./control-format.ts";
-import { PROP_ROW, ROW_LABEL } from "./control-row.ts";
+import { PROP_ROW, ROW_LABEL } from "#/components/control-row.ts";
 import { NumericInput } from "./numeric-input.tsx";
 
 type PadProps = Extract<ControlEntry, { type: "pad" }> & {
@@ -30,7 +30,7 @@ export const PadField = ({ label, value, onChange }: PadProps) => {
   const top = `${(1 - value.y) * 50}%`;
 
   return (
-    <div className={cn(PROP_ROW, "h-[72px] gap-1.5 pr-1.5")}>
+    <div className={cn(PROP_ROW, "h-18 gap-1.5 pr-1.5")}>
       <span className={cn(ROW_LABEL, "mr-auto")} title={label}>
         {label}
       </span>
@@ -38,7 +38,7 @@ export const PadField = ({ label, value, onChange }: PadProps) => {
         {(["x", "y"] as const).map((axis) => (
           <label
             key={axis}
-            className="bg-foreground/5 flex h-7 w-[72px] items-center justify-between rounded-md pl-2 text-[10px] uppercase"
+            className="bg-foreground/5 flex h-7 w-18 items-center justify-between rounded-md pl-2 text-3xs uppercase"
           >
             {axis}
             <NumericInput
@@ -56,7 +56,7 @@ export const PadField = ({ label, value, onChange }: PadProps) => {
       </div>
       <div
         aria-hidden
-        className="relative size-[60px] shrink-0 cursor-crosshair touch-none rounded-md bg-foreground/5 bg-[linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] bg-size-[10px_10px] text-foreground/6 select-none"
+        className="relative size-15 shrink-0 cursor-crosshair touch-none rounded-md bg-foreground/5 bg-[linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] bg-size-[10px_10px] text-foreground/6 select-none"
         title="Shift locks one axis. Double-click to center."
         onPointerDown={(event) => {
           if (event.button === 0) {

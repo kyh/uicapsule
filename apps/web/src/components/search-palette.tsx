@@ -17,8 +17,9 @@ export const SearchPalette = ({
         onPressedChange={() => {
           toggleColor(color);
         }}
+        size="swatch"
         variant="plain"
-        className="group size-8 rounded-full p-0"
+        className="group"
       >
         <span
           className="size-7 rounded-full border border-black/10 transition-transform dark:border-white/25 group-aria-pressed:ring-2 group-aria-pressed:ring-foreground group-aria-pressed:ring-offset-2 group-aria-pressed:ring-offset-popover group-hover:scale-110"

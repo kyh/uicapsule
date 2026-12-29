@@ -114,8 +114,8 @@ const Profile = async ({ params }: ProfileProps) => {
 
 const ProfileLoader = () => (
   <>
-    <div className="px-4 py-8 lg:py-12">
-      <WireframeLoader className="h-[1.375em] w-48 text-3xl lg:text-4xl" />
+    <div className="px-4 py-8 text-3xl lg:py-12 lg:text-4xl">
+      <WireframeLoader className="h-[1.375em] w-48" />
     </div>
     <div className="rule-t flex flex-1 p-4">
       <WireframeLoader className="flex-1" />

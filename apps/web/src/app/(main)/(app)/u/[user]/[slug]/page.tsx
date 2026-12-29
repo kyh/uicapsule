@@ -66,7 +66,7 @@ const Component = async ({ params }: ComponentPageProps) => {
       </header>
       <div className="bg-background aspect-video w-full overflow-hidden rounded-lg border">
         <MediaReveal
-          className="h-full w-full"
+          className="size-full"
           iframe={{
             src: componentPreviewFrameSrc(component.handle, component.slug),
             title: component.name,

@@ -5,7 +5,9 @@ import { BlueprintFrame } from "#/components/site-frame.tsx";
 const Layout = ({ children }: LayoutProps<"/">) => (
   <div className="overflow-x-clip">
     <div className="bg-background sticky top-0 z-10 border-b">
-      <Header className="mx-auto max-w-[1440px] lg:px-14" />
+      <div className="mx-auto max-w-360 lg:px-10">
+        <Header />
+      </div>
     </div>
     <BlueprintFrame>
       {children}

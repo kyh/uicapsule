@@ -1,6 +1,8 @@
 "use client";
 
 import { Slider as SliderPrimitive } from "@base-ui/react/slider";
+import { cva } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
 
 import { cn } from "cn";
 
@@ -54,6 +56,32 @@ const Slider = ({
   );
 };
 
-export { Slider };
+const sliderThumbVariants = cva("outline-none", {
+  variants: {
+    variant: {
+      edge: "h-full w-px bg-foreground/10 after:absolute after:bottom-0 after:h-2 after:w-px after:bg-foreground/70 has-focus-visible:ring-2 has-focus-visible:ring-ring",
+      hidden: "size-px opacity-0",
+      swatch:
+        "h-6 w-4 cursor-ew-resize rounded-sm border-2 border-white shadow-md has-focus-visible:ring-2 has-focus-visible:ring-ring",
+    },
+  },
+});
+
+/** The thumb of a slider built from parts: a range's `edge`, a `swatch` of the picked colour, or `hidden` where the row draws its own. */
+const SliderThumb = ({
+  className,
+  variant,
+  ...props
+}: SliderPrimitive.Thumb.Props &
+  Required<Pick<VariantProps<typeof sliderThumbVariants>, "variant">>) => (
+  <SliderPrimitive.Thumb className={cn(sliderThumbVariants({ variant }), className)} {...props} />
+);
+
+/** The filled part of a slider that is a whole row. */
+const SliderFill = ({ className, ...props }: SliderPrimitive.Indicator.Props) => (
+  <SliderPrimitive.Indicator className={cn("h-full bg-foreground/10", className)} {...props} />
+);
+
+export { Slider, SliderFill, SliderThumb };
 
 export { Slider as SliderPrimitive } from "@base-ui/react/slider";

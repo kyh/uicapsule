@@ -58,7 +58,7 @@ const PreviewStageBase = ({
       }
     },
     onInspectFailed: () => {
-      toast.error("Couldn't load the inspector", { description: "Reload the page and try again." });
+      toast.error("Couldn’t load the inspector", { description: "Reload the page and try again." });
       onInspectEnd();
     },
     values,
@@ -96,10 +96,10 @@ const PreviewStageBase = ({
         maxWidth={PREVIEW_WIDTH.full}
         onWidthChange={onWidthChange}
       >
-        <div className="bg-background h-full w-full overflow-hidden rounded-lg border">
+        <div className="bg-background size-full overflow-hidden rounded-lg border">
           <MediaReveal
             key={component.slug}
-            className="h-full w-full"
+            className="size-full"
             frameRef={setFrame}
             iframe={{ src, title: component.name, type: component.type }}
           />

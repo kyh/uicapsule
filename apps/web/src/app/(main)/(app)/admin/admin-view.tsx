@@ -13,7 +13,7 @@ import { WireframeLoader } from "#/components/wireframe-loader.tsx";
 import { orpc } from "#/orpc/react.tsx";
 
 const Message = ({ children }: { children: string }) => (
-  <Empty className="border">
+  <Empty variant="outline">
     <EmptyDescription>{children}</EmptyDescription>
   </Empty>
 );

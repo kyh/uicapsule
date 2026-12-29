@@ -6,6 +6,7 @@ import { profilePath } from "@repo/contract/component/component-schema";
 import { useMediaQuery } from "@repo/ui/hooks/use-media-query";
 import { cn } from "cn";
 import { ArrowRightIcon } from "lucide-react";
+import { ArtButton, TearButton } from "#/components/request-buttons.tsx";
 import Link from "next/link";
 import {
   animate,
@@ -287,7 +288,7 @@ export const Receipt = ({ filed }: { filed: Filed }) => {
                 <div
                   style={holeStyle}
                   className={cn(
-                    "bg-muted text-card-foreground dark:bg-card relative flex min-w-0 flex-1 flex-col rounded-[7px] [--hole-r:11px] [--hole-a:-1px_calc(100%_+_1px)] [--hole-b:calc(100%_+_1px)_calc(100%_+_1px)] [--perf-r:4px] [--perf-at:50%_calc(100%_+_1px)] [--perf-pos:-1px_0] sm:[--hole-a:calc(100%_+_1px)_-1px] sm:[--hole-b:calc(100%_+_1px)_calc(100%_+_1px)] sm:[--perf-at:calc(100%_+_1px)_50%] sm:[--perf-pos:0_-1px]",
+                    "bg-muted text-card-foreground dark:bg-card relative flex min-w-0 flex-1 flex-col rounded-[calc(var(--radius-md)-1px)] [--hole-r:11px] [--hole-a:-1px_calc(100%_+_1px)] [--hole-b:calc(100%_+_1px)_calc(100%_+_1px)] [--perf-r:4px] [--perf-at:50%_calc(100%_+_1px)] [--perf-pos:-1px_0] sm:[--hole-a:calc(100%_+_1px)_-1px] sm:[--hole-b:calc(100%_+_1px)_calc(100%_+_1px)] sm:[--perf-at:calc(100%_+_1px)_50%] sm:[--perf-pos:0_-1px]",
                     PERF,
                   )}
                 >
@@ -300,7 +301,7 @@ export const Receipt = ({ filed }: { filed: Filed }) => {
                     ref={headRef}
                     variants={reveal}
                     transition={revealTransition}
-                    className="flex items-center justify-between border-b border-dashed px-4 py-2.5 font-mono text-[10px] tracking-[0.2em] uppercase"
+                    className="flex items-center justify-between border-b border-dashed px-4 py-2.5 font-mono text-3xs tracking-[0.2em] uppercase"
                   >
                     <span className="text-muted-foreground">Component request</span>
                     <span>{number}</span>
@@ -319,19 +320,14 @@ export const Receipt = ({ filed }: { filed: Filed }) => {
                           className={cn("border-foreground/40 absolute size-2", corner)}
                         />
                       ))}
-                      <button
-                        type="button"
-                        aria-label="Show another artwork"
-                        onClick={handleNextArt}
-                        className="focus-visible:ring-ring/50 cursor-pointer rounded-md outline-none focus-visible:ring-3"
-                      >
+                      <ArtButton aria-label="Show another artwork" onClick={handleNextArt}>
                         <motion.div style={{ x: artX, y: artY }}>
                           <ReceiptArt
                             variant={art.variant}
                             tempo={art.swapped ? "swap" : "arrive"}
                           />
                         </motion.div>
-                      </button>
+                      </ArtButton>
                     </motion.div>
                     <dl className="flex min-w-0 flex-col gap-1.5 px-4 pb-4 sm:flex-1 sm:justify-center sm:py-4 sm:pl-2">
                       {rows.map(({ label, value }) =>
@@ -383,11 +379,11 @@ export const Receipt = ({ filed }: { filed: Filed }) => {
                   <div
                     style={holeStyle}
                     className={cn(
-                      "bg-primary text-primary-foreground relative flex flex-1 flex-col rounded-[7px] [--hole-r:11px] [--hole-a:-1px_-1px] [--hole-b:calc(100%_+_1px)_-1px] [--perf-r:4px] [--perf-at:50%_-1px] [--perf-pos:-1px_0] sm:[--hole-a:-1px_-1px] sm:[--hole-b:-1px_calc(100%_+_1px)] sm:[--perf-at:-1px_50%] sm:[--perf-pos:0_-1px]",
+                      "bg-primary text-primary-foreground relative flex flex-1 flex-col rounded-[calc(var(--radius-md)-1px)] [--hole-r:11px] [--hole-a:-1px_-1px] [--hole-b:calc(100%_+_1px)_-1px] [--perf-r:4px] [--perf-at:50%_-1px] [--perf-pos:-1px_0] sm:[--hole-a:-1px_-1px] sm:[--hole-b:-1px_calc(100%_+_1px)] sm:[--perf-at:-1px_50%] sm:[--perf-pos:0_-1px]",
                       PERF,
                     )}
                   >
-                    <div className="border-primary-foreground/30 flex items-center justify-between border-b border-dashed px-4 py-2.5 font-mono text-[10px] tracking-[0.2em] uppercase">
+                    <div className="border-primary-foreground/30 flex items-center justify-between border-b border-dashed px-4 py-2.5 font-mono text-3xs tracking-[0.2em] uppercase">
                       <span className="opacity-70">Stub</span>
                       <span>{number}</span>
                     </div>
@@ -410,15 +406,7 @@ export const Receipt = ({ filed }: { filed: Filed }) => {
                         <ArrowRightIcon className="size-3.5" aria-hidden />
                       </Link>
                     </div>
-                    {torn ? null : (
-                      <button
-                        type="button"
-                        onClick={handleTear}
-                        className="focus-visible:ring-primary-foreground/60 sr-only rounded-full focus-visible:not-sr-only focus-visible:absolute focus-visible:top-2 focus-visible:right-2 focus-visible:px-2 focus-visible:py-1 focus-visible:font-mono focus-visible:text-[10px] focus-visible:tracking-[0.2em] focus-visible:uppercase focus-visible:ring-2 focus-visible:outline-none"
-                      >
-                        Tear off the stub
-                      </button>
-                    )}
+                    {torn ? null : <TearButton onClick={handleTear}>Tear off the stub</TearButton>}
                   </div>
                 </TicketShell>
                 <motion.div

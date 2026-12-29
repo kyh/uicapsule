@@ -1,3 +1,5 @@
+import { Separator } from "@repo/ui/components/separator";
+import { cn } from "cn";
 import { Fragment } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -119,11 +121,11 @@ const ProseBlockView = ({ block, id }: { block: ProseBlock; id?: string }) => {
   switch (block.kind) {
     case "heading": {
       return block.level === 3 ? (
-        <h3 id={id} className={`${headingClassName} mt-2`}>
+        <h3 id={id} className={cn(headingClassName, "mt-2")}>
           {block.text}
         </h3>
       ) : (
-        <h2 id={id} className={`${headingClassName} mt-4 text-lg`}>
+        <h2 id={id} className={cn(headingClassName, "mt-4 text-lg")}>
           {block.text}
         </h2>
       );
@@ -156,7 +158,7 @@ const ProseBlockView = ({ block, id }: { block: ProseBlock; id?: string }) => {
     }
 
     case "divider": {
-      return <hr className="my-2" />;
+      return <Separator className="my-2" />;
     }
 
     case "code": {

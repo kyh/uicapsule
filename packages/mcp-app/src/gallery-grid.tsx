@@ -1,4 +1,4 @@
-import { ButtonPrimitive } from "@repo/ui/components/button";
+import { TileButton } from "@repo/ui/components/tile-button";
 
 import { CoverMedia } from "./cover-media.tsx";
 
@@ -13,8 +13,7 @@ const GalleryCard = ({
   index: number;
   onOpen: (entry: GalleryEntry) => void;
 }) => (
-  <ButtonPrimitive
-    className="bg-background group flex shadow-[0_0_0_1px_var(--color-border)] flex-col justify-between gap-3 p-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+  <TileButton
     onClick={() => {
       onOpen(entry);
     }}
@@ -26,7 +25,7 @@ const GalleryCard = ({
         {entry.kind === "reference" ? "Reference" : String(index + 1).padStart(3, "0")}
       </span>
     </span>
-  </ButtonPrimitive>
+  </TileButton>
 );
 
 /** The site's gallery grid: hairline gaps, the first card featured at twice the size. */

@@ -1,11 +1,11 @@
 import { SegmentedControl } from "@repo/ui/components/segmented-control";
 import { useId, useState } from "react";
 import type { PointerEvent } from "react";
-import { InputPrimitive } from "@repo/ui/components/input";
-import { SliderPrimitive as Slider } from "@repo/ui/components/slider";
+import { BareInput } from "@repo/ui/components/input";
+import { SliderPrimitive as Slider, SliderThumb } from "@repo/ui/components/slider";
 import { cn } from "cn";
 import { fullHex, parseHexInput } from "./control-format.ts";
-import { PROP_ROW, ROW_INPUT } from "./control-row.ts";
+import { PROP_ROW } from "#/components/control-row.ts";
 
 export const PICKER = "w-[280px] max-w-[calc(100vw-16px)] max-h-(--available-height) overflow-auto";
 
@@ -157,12 +157,14 @@ export const ColorPicker = ({ label, value, alpha = false, onChange }: PickerPro
       value={Math.round(amount)}
       onValueChange={update}
     >
-      <Slider.Label className="w-[60px]">{name}</Slider.Label>
+      <Slider.Label className="w-15">{name}</Slider.Label>
       <Slider.Control className="relative flex h-full flex-1 touch-none items-center">
-        <Slider.Track className="h-4 w-full rounded-sm" style={{ background }} />
-        <Slider.Thumb
+        <Slider.Track className="h-4 w-full">
+          <div className="size-full rounded-sm" style={{ background }} />
+        </Slider.Track>
+        <SliderThumb
           aria-label={`${label} ${name}`}
-          className="h-6 w-4 cursor-ew-resize rounded-[5px] border-2 border-white shadow-md has-focus-visible:ring-2 has-focus-visible:ring-ring"
+          variant="swatch"
           style={{ backgroundColor: thumb }}
         />
       </Slider.Control>
@@ -176,7 +178,7 @@ export const ColorPicker = ({ label, value, alpha = false, onChange }: PickerPro
     <>
       <div
         aria-hidden
-        className={cn("relative touch-none cursor-crosshair", alpha ? "h-[132px]" : "h-40")}
+        className={cn("relative touch-none cursor-crosshair", alpha ? "h-33" : "h-40")}
         style={{
           background: `linear-gradient(transparent,black),linear-gradient(to right,white,transparent),${pure}`,
         }}
@@ -235,9 +237,11 @@ export const ColorPicker = ({ label, value, alpha = false, onChange }: PickerPro
           },
         )}
       <div className={PROP_ROW}>
-        <InputPrimitive
+        <BareInput
           aria-label={`${label} ${format}`}
-          className={cn(ROW_INPUT, "text-left text-xs", format === "hex" && "uppercase")}
+          align="start"
+          uppercase={format === "hex"}
+          variant="code"
           value={draft ?? formatColor(hex, format)}
           maxLength={96}
           onChange={(event) => {

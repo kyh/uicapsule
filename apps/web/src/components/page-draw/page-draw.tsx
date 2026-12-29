@@ -17,7 +17,8 @@ const Drawing = () => {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="text-muted-foreground pointer-events-none fixed inset-0 z-50 hidden size-full font-mono print:hidden!"
+      className="text-muted-foreground pointer-events-none fixed inset-0 z-50 hidden size-full font-mono"
+      data-page-draw
     />
   );
 };

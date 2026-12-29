@@ -32,7 +32,7 @@ export const PersonAvatar = ({ person }: { person: Person }) => {
       <Avatar>
         {src !== undefined && src !== "" && <AvatarImage src={src} alt={person.name} />}
         <AvatarFallback
-          className="text-background text-xs font-medium"
+          variant="tinted"
           style={{ backgroundColor: `oklch(0.7 0.14 ${hueFor(person.name)})` }}
         >
           {person.name.charAt(0).toUpperCase()}

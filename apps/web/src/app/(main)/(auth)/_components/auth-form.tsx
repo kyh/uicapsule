@@ -18,7 +18,7 @@ import { claudeFailureOf, signInEntryOf } from "#/lib/claude-sign-in.ts";
 import { nextPath } from "#/lib/next-path.ts";
 
 import { AuthPanel, authAsideClassName } from "./auth-panel.tsx";
-import { ClaudeButton } from "./claude-button.tsx";
+import { ClaudeButton } from "#/components/claude-button.tsx";
 
 const CODE_LENGTH = 6;
 
@@ -144,10 +144,7 @@ const EmailStep = ({ onSent }: { onSent: (email: string) => void }) => {
     >
       <Field>
         <div className="relative">
-          <FieldLabel
-            htmlFor="email"
-            className="text-muted-foreground absolute top-2 left-2.75 text-xs leading-4"
-          >
+          <FieldLabel htmlFor="email" variant="inset" className="absolute top-2 left-2.75">
             Email
           </FieldLabel>
           <Input
@@ -159,14 +156,14 @@ const EmailStep = ({ onSent }: { onSent: (email: string) => void }) => {
             autoCapitalize="none"
             autoComplete="email"
             autoCorrect="off"
-            className="bg-card dark:bg-card h-13 pt-6 pb-2"
+            variant="inset-label"
             aria-invalid={errors.email ? true : undefined}
             {...register("email")}
           />
         </div>
-        <FieldError className="text-center" errors={errors.email ? [errors.email] : undefined} />
+        <FieldError align="center" errors={errors.email ? [errors.email] : undefined} />
       </Field>
-      <FieldError className="text-center" errors={errors.root ? [errors.root] : undefined} />
+      <FieldError align="center" errors={errors.root ? [errors.root] : undefined} />
       <Button type="submit" size="lg" className="w-full" loading={isSubmitting}>
         Continue with email
       </Button>
@@ -248,16 +245,16 @@ const CodeStep = ({
           }}
         />
         <FieldError
-          className="text-center"
+          align="center"
           errors={failure === undefined ? undefined : [{ message: failure }]}
         />
       </Field>
       <p className="text-muted-foreground flex flex-wrap items-center justify-center gap-1 text-sm">
         Didn&apos;t receive a code?
         <Button
-          variant="link"
+          variant="link-underline"
+          size="inline"
           type="button"
-          className="text-foreground decoration-foreground/40 h-auto p-0 text-sm font-medium underline underline-offset-4"
           loading={resending}
           onClick={onResend}
         >
@@ -318,10 +315,7 @@ const ClaudeChoice = ({ failure }: { failure: string | null }) => {
           claude.signIn();
         }}
       />
-      <FieldError
-        className="text-center"
-        errors={shown === undefined ? undefined : [{ message: shown }]}
-      />
+      <FieldError align="center" errors={shown === undefined ? undefined : [{ message: shown }]} />
     </div>
   );
 };

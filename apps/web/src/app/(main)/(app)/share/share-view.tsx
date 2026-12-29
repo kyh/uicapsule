@@ -83,7 +83,7 @@ const offerUndo = (id: string, leave: () => void) => {
             leave();
             toast("Removed from your references");
           } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Couldn't undo. Try again.");
+            toast.error(error instanceof Error ? error.message : "Couldn’t undo. Try again.");
           }
         })();
       },
@@ -213,7 +213,7 @@ const ShareSave = ({ link, saveAtOnce }: { link: SharedLink; saveAtOnce: boolean
           <p className="text-muted-foreground text-sm">
             {signedIn
               ? "It goes into your references, ready to build."
-              : "You're signed out. Sign in to keep it in your references, or file it as a public request anyone can read on GitHub."}
+              : "You’re signed out. Sign in to keep it in your references, or file it as a public request anyone can read on GitHub."}
           </p>
           {state.status === "failed" ? (
             <p role="alert" className="text-destructive text-sm">

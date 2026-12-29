@@ -49,7 +49,7 @@ const REST = { left: STAGE_WIDTH + 60, top: STAGE_HEIGHT + 60 };
 /** Where the pointer waits: off the stage's bottom-right corner. */
 export const Rest = () => <span className="absolute size-0" data-target="rest" style={REST} />;
 
-const dotClassName = "bg-foreground/15 size-2.5 rounded-full";
+const dotClassName = "shrink-0 bg-foreground/15 size-2.5 rounded-full";
 
 /** A window in the site's own tokens, so it follows light and dark like the app it shows. */
 export const Window = ({
@@ -76,7 +76,7 @@ export const Window = ({
 
 export const AddressBar = ({ url }: { url: string }) => (
   <span className="bg-background text-muted-foreground absolute top-1.5 left-1/2 flex h-6 w-72 -translate-x-1/2 items-center justify-center gap-1.5 rounded-md border text-xs">
-    <LockIcon className="size-3" strokeWidth={2} />
+    <LockIcon className="size-3 shrink-0" strokeWidth={2} />
     <span className="cap-center">{url}</span>
   </span>
 );

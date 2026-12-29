@@ -232,6 +232,7 @@ export const ElementPicker = ({
   return (
     <div
       className="uic-surface uic-chrome"
+      style={{ touchAction: "none" }}
       data-active={active ? "" : undefined}
       data-dim={active && box === null ? "" : undefined}
       data-hovering={highlighted ? "" : undefined}

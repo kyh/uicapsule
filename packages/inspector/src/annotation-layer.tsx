@@ -1,3 +1,4 @@
+/* oxlint-disable outtrue/no-rebuilt-primitives -- drawn over other people's pages from the inspector's own stylesheet, where packages/ui and Tailwind don't reach */
 import { useState } from "react";
 import type { PointerEvent as ReactPointerEvent, Ref } from "react";
 
@@ -264,6 +265,7 @@ export const AnnotationLayer = ({
     <div
       ref={ref}
       className="uic-marks"
+      style={{ touchAction: "none" }}
       data-tool={tool ?? undefined}
       onPointerCancel={onUp}
       onPointerDown={onDown}
@@ -289,6 +291,7 @@ export const AnnotationLayer = ({
             className="uic-note"
             data-selected={annotation.id === selectedId ? "" : undefined}
             style={{
+              touchAction: "none",
               left: annotation.at.x - window.scrollX,
               top: annotation.at.y - window.scrollY,
             }}

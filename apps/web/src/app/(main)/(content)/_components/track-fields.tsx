@@ -1,9 +1,9 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { PlayIcon, PauseIcon } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
-import { SliderPrimitive as Slider } from "@repo/ui/components/slider";
+import { SliderFill, SliderPrimitive as Slider, SliderThumb } from "@repo/ui/components/slider";
 import { cn } from "cn";
-import { PROP_ROW, ROW_LABEL } from "./control-row.ts";
+import { PROP_ROW, ROW_LABEL } from "#/components/control-row.ts";
 import type { ControlEntry } from "./control-format.ts";
 import { snapNumber } from "./control-format.ts";
 import { NumericInput } from "./numeric-input.tsx";
@@ -17,9 +17,6 @@ export const RangeField = ({ control, value: [low, high], label, onChange }: Fie
   const span = max - min || 1;
 
   const band = useRef<{ startX: number; low: number; width: number; scale: number } | null>(null);
-
-  const thumb =
-    "h-full w-px bg-foreground/10 after:absolute after:bottom-0 after:h-2 after:w-px after:bg-foreground/70 outline-none has-focus-visible:ring-2 has-focus-visible:ring-ring";
 
   return (
     <div className="relative h-9">
@@ -70,11 +67,11 @@ export const RangeField = ({ control, value: [low, high], label, onChange }: Fie
         className="relative h-full cursor-ew-resize touch-none"
       >
         <Slider.Control className="flex h-full items-center">
-          <Slider.Track className="h-full w-full">
-            <Slider.Indicator className="h-full bg-foreground/10" />
+          <Slider.Track className="size-full">
+            <SliderFill />
           </Slider.Track>
-          <Slider.Thumb index={0} aria-label={`${label} lower handle`} className={thumb} />
-          <Slider.Thumb index={1} aria-label={`${label} upper handle`} className={thumb} />
+          <SliderThumb index={0} aria-label={`${label} lower handle`} variant="edge" />
+          <SliderThumb index={1} aria-label={`${label} upper handle`} variant="edge" />
         </Slider.Control>
         <div
           aria-hidden
@@ -157,33 +154,34 @@ export const ProgressField = ({ label, value, control, onChange }: Field<"progre
 
   return (
     <div className={cn(PROP_ROW, "gap-0 px-0")}>
-      <Slider.Root
-        value={value}
-        min={0}
-        max={1}
-        step={0.001}
-        onValueChange={(next) => {
-          setPlayback(null);
-          onChange(next);
-        }}
-        className="relative h-full min-w-0 flex-1 has-focus-visible:ring-2 has-focus-visible:ring-inset has-focus-visible:ring-ring/50"
-      >
-        <Slider.Control className="relative flex h-full cursor-ew-resize touch-none items-center select-none">
-          <Slider.Track className="h-full w-full">
-            <Slider.Indicator className="h-full bg-foreground/10" />
-          </Slider.Track>
-          <span className="pointer-events-none absolute inset-x-2.5 truncate">{label}</span>
-          <Slider.Thumb
-            aria-label={label}
-            aria-valuetext={`${Math.round(value * 100)}%`}
-            className="size-px opacity-0"
-          />
-        </Slider.Control>
-      </Slider.Root>
+      <div className="relative h-full min-w-0 flex-1 has-focus-visible:ring-2 has-focus-visible:ring-inset has-focus-visible:ring-ring/50">
+        <Slider.Root
+          value={value}
+          min={0}
+          max={1}
+          step={0.001}
+          onValueChange={(next) => {
+            setPlayback(null);
+            onChange(next);
+          }}
+          className="h-full"
+        >
+          <Slider.Control className="relative flex h-full cursor-ew-resize touch-none items-center select-none">
+            <Slider.Track className="size-full">
+              <SliderFill />
+            </Slider.Track>
+            <span className="pointer-events-none absolute inset-x-2.5 truncate">{label}</span>
+            <SliderThumb
+              aria-label={label}
+              aria-valuetext={`${Math.round(value * 100)}%`}
+              variant="hidden"
+            />
+          </Slider.Control>
+        </Slider.Root>
+      </div>
       <Button
         variant="ghost"
-        size="icon-xs"
-        className="border-foreground/5 h-full w-8 rounded-none border-l [&>svg]:fill-current"
+        size="panel-cell"
         aria-label={(playback ? "Pause " : "Play ") + label}
         onClick={() => {
           setPlayback(
@@ -226,7 +224,7 @@ export const MonitorField = ({ label, value }: Extract<ControlEntry, { type: "mo
       </div>
       <svg
         aria-hidden
-        className="pointer-events-none absolute inset-0 h-full w-full text-foreground/50"
+        className="pointer-events-none absolute inset-0 size-full text-foreground/50"
         viewBox="0 0 59 36"
         preserveAspectRatio="none"
       >

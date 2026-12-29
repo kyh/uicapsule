@@ -52,7 +52,7 @@ const Field = ({
   <UiField className="gap-1.5" data-invalid={error !== undefined}>
     {children}
     {error === undefined ? null : (
-      <FieldError className="text-xs" id={errorId(field)}>
+      <FieldError size="xs" id={errorId(field)}>
         {error}
       </FieldError>
     )}
@@ -168,7 +168,7 @@ export const SaveDialog = ({
       }}
     >
       <DialogContent
-        className="gap-4 sm:max-w-[440px]"
+        className="gap-4 sm:max-w-110"
         container={container}
         initialFocus={name}
         onKeyDown={onKeyDown}
@@ -176,17 +176,17 @@ export const SaveDialog = ({
         <DialogHeader>
           <DialogTitle>Save a component</DialogTitle>
         </DialogHeader>
-        <div className="relative flex h-[200px] items-center justify-center overflow-hidden rounded-lg bg-muted p-3">
+        <div className="relative flex h-50 items-center justify-center overflow-hidden rounded-lg bg-muted p-3">
           <img
             alt="Captured area"
-            className="block max-h-[176px] max-w-full rounded-sm"
+            className="block max-h-44 max-w-full rounded-sm"
             src={shot.url}
           />
-          <Badge className="absolute bottom-2 left-2 bg-black/65 text-white shadow-none tabular-nums">
+          <Badge className="absolute bottom-2 left-2" variant="overlay">
             {Math.round(shot.width)} × {Math.round(shot.height)}
           </Badge>
           {video ? (
-            <Badge className="absolute right-2 bottom-2 gap-1.5 bg-black/65 text-white">
+            <Badge className="absolute right-2 bottom-2 gap-1.5" variant="overlay">
               <span
                 className="size-1.5 rounded-full bg-zinc-400 data-[state=attached]:bg-white data-[state=working]:animate-pulse data-[state=working]:bg-white"
                 data-state={video.state}
@@ -257,7 +257,7 @@ export const SaveDialog = ({
             {problem}
           </p>
         )}
-        <DialogFooter className="items-center border-t pt-3 sm:justify-between">
+        <DialogFooter divided className="items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground [&>span]:truncate">
             <Account session={session} />
             {signedIn ? <Kbd>↵</Kbd> : null}

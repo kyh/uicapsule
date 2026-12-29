@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "cn";
 import { Heart, Play } from "lucide-react";
 import { motion } from "motion/react";
 import { arrowHead } from "@repo/inspector/annotations";
@@ -47,14 +48,14 @@ const FILL_KEYFRAMES = POSITIONS.map((position) => `${(position / OVERSHOOT) * 1
  */
 export const PlayerCard = ({ live = false, style }: { live?: boolean; style?: CSSProperties }) => (
   <div
-    className="absolute flex flex-col rounded-2xl bg-white p-4 shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_8px_24px_-8px_rgb(0_0_0/0.18)]"
+    className="absolute flex flex-col rounded-2xl bg-white p-4 shadow-(--shadow-player-card)"
     data-target="card"
     style={style ?? placed(CARD)}
   >
     <div className="flex items-center gap-3">
-      <span className="size-14 shrink-0 rounded-xl bg-[linear-gradient(135deg,#0ea5e9,#1e3a8a_70%)]" />
+      <span className="size-14 shrink-0 rounded-xl bg-linear-135/srgb from-sky-500 to-blue-900 to-70%" />
       <span className="flex min-w-0 flex-1 flex-col gap-2">
-        <span className="text-[15px] leading-5 font-semibold tracking-tight text-zinc-900">
+        <span className="text-(length:--text-lead) leading-5 font-semibold tracking-tight text-zinc-900">
           Night Drive
         </span>
         <Line width={84} />
@@ -86,7 +87,7 @@ export const PlayerCard = ({ live = false, style }: { live?: boolean; style?: CS
           <span className="absolute top-1/2 left-0 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-zinc-900 ring-2 ring-white" />
         </motion.span>
       </span>
-      <span className="flex justify-between font-mono text-[11px] text-zinc-500 tabular-nums">
+      <span className="flex justify-between font-mono text-2xs text-zinc-500 tabular-nums">
         <span>1:24</span>
         <span>-2:28</span>
       </span>
@@ -119,7 +120,7 @@ const StaticMarks = () => (
 /** The capture: the card and the marks on it, cropped to `SHOT` and drawn `scale` times its size. */
 export const Shot = ({ className, scale }: { className?: string; scale: number }) => (
   <span
-    className={`relative block overflow-hidden bg-white ${className ?? ""}`}
+    className={cn("relative block overflow-hidden bg-white", className)}
     style={{ height: SHOT.height * scale, width: SHOT.width * scale }}
   >
     <span

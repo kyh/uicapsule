@@ -67,7 +67,7 @@ const AuthorAndTags = ({
         aria-invalid={errors.tags ? true : undefined}
         {...register("tags")}
       />
-      <FieldDescription className="text-xs">
+      <FieldDescription size="xs">
         Comma separated. Left blank, they&apos;re picked from what you save. Your agent can search
         your references by tag.
       </FieldDescription>
@@ -137,7 +137,7 @@ export const RequestFields = ({
         aria-invalid={errors.description ? true : undefined}
         {...register("description")}
       />
-      <FieldDescription className={cn("text-xs", !filesRequest && "hidden")}>
+      <FieldDescription size="xs" className={cn(!filesRequest && "hidden")}>
         The best entries import an interaction from outside the web and read from motion alone. A
         nicer dropdown won&apos;t make it.
       </FieldDescription>
@@ -152,7 +152,7 @@ export const RequestFields = ({
         aria-invalid={errors.links ? true : undefined}
         {...register("links", { onBlur: onLinksBlur })}
       />
-      <FieldDescription className="text-xs">{linkHint ?? linksHelp(filesRequest)}</FieldDescription>
+      <FieldDescription size="xs">{linkHint ?? linksHelp(filesRequest)}</FieldDescription>
       <FieldError errors={errors.links ? [errors.links] : undefined} />
     </Field>
     <AuthorAndTags register={register} errors={errors} filesRequest={filesRequest} />

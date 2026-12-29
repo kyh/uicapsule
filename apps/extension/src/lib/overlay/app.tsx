@@ -1,3 +1,4 @@
+import { Key } from "@repo/inspector/key";
 import { useEffect, useEffectEvent, useReducer, useRef } from "react";
 import { flushSync } from "react-dom";
 import { ArrowUp } from "lucide-react";
@@ -194,7 +195,7 @@ export const OverlayApp = ({
 
     if (!result.ok) {
       dispatch({ run, type: "capture-failed" });
-      toast.error("Couldn't capture this", { description: result.reason });
+      toast.error("Couldn’t capture this", { description: result.reason });
 
       return;
     }
@@ -317,7 +318,7 @@ export const OverlayApp = ({
             active={editing && capture.tool === "inspect"}
             hint={
               <>
-                Click an element or drag an area. <kbd>Esc</kbd> to close.
+                Click an element or drag an area. <Key>Esc</Key> to close.
               </>
             }
             labelFor={pickLabel}

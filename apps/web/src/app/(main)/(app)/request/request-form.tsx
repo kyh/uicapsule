@@ -12,7 +12,7 @@ import {
 } from "@repo/contract/reference/reference-schema";
 import type { SavedReference } from "@repo/contract/reference/reference-contract";
 import { saveReference } from "@repo/contract/reference/save-reference";
-import { ButtonPrimitive } from "@repo/ui/components/button";
+import { DropzoneButton, RemoveAttachmentButton } from "#/components/request-buttons.tsx";
 import { cn } from "cn";
 import { UploadIcon, XIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -198,7 +198,9 @@ export const RequestForm = ({ className }: { className?: string }) => {
           }}
         >
           <div className="flex flex-col gap-3 max-lg:order-first lg:sticky lg:top-24 lg:self-start lg:order-last">
-            <ButtonPrimitive
+            <DropzoneButton
+              dragging={dragging}
+              filled={featured !== undefined}
               aria-label="Attach a recording or screenshot"
               onClick={() => fileInputRef.current?.click()}
               onDragOver={(event) => {
@@ -216,12 +218,6 @@ export const RequestForm = ({ className }: { className?: string }) => {
                 setDragging(false);
               }}
               onDrop={handleDrop}
-              className={cn(
-                "bg-background group relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-md border border-dashed transition-colors outline-none",
-                "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-3",
-                dragging ? "border-primary bg-primary/5" : "hover:border-foreground/40",
-                featured && "border-solid",
-              )}
             >
               {featured ? (
                 <AttachmentMedia attachment={featured} autoPlay />
@@ -231,7 +227,7 @@ export const RequestForm = ({ className }: { className?: string }) => {
                   <span className="text-sm">Drop a recording or screenshot</span>
                 </div>
               )}
-            </ButtonPrimitive>
+            </DropzoneButton>
             <input
               ref={fileInputRef}
               type="file"
@@ -259,15 +255,14 @@ export const RequestForm = ({ className }: { className?: string }) => {
                     title={attachment.error ?? attachment.name}
                   >
                     <AttachmentMedia attachment={attachment} />
-                    <ButtonPrimitive
+                    <RemoveAttachmentButton
                       aria-label={`Remove ${attachment.name}`}
                       onClick={() => {
                         removeAttachment(attachment.id);
                       }}
-                      className="bg-background/80 text-foreground absolute top-0.5 right-0.5 rounded-full p-0.5 opacity-0 transition group-hover/thumb:opacity-100 focus-visible:opacity-100"
                     >
                       <XIcon className="size-3" aria-hidden />
-                    </ButtonPrimitive>
+                    </RemoveAttachmentButton>
                   </li>
                 ))}
               </ul>

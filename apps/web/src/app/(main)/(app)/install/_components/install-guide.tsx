@@ -172,7 +172,7 @@ const CardRow = ({ row }: { row: GuideCard["rows"][number] }) => (
           <span className="flex flex-wrap gap-x-1">
             {(row.names ?? []).map((name, index, names) => (
               <span key={name}>
-                <code className="text-[0.8125rem]">{name}</code>
+                <code className="text-(length:--text-ui)">{name}</code>
                 {index < names.length - 1 ? "," : ""}
               </span>
             ))}
@@ -180,7 +180,7 @@ const CardRow = ({ row }: { row: GuideCard["rows"][number] }) => (
         ))
       ) : (
         <>
-          <code className="cap-center truncate text-[0.8125rem]">{row.copy}</code>
+          <code className="cap-center truncate text-(length:--text-ui)">{row.copy}</code>
           <CopyButton value={row.copy} label={`Copy the ${row.label}`} size="icon-sm" />
         </>
       )}
@@ -191,7 +191,7 @@ const CardRow = ({ row }: { row: GuideCard["rows"][number] }) => (
 const Card = ({ card }: { card: GuideCard }) => (
   <div className="bg-muted rounded-xl border">
     <div className="flex items-center gap-3 border-b px-5 py-3.5">
-      <span className="bg-background flex size-7 items-center justify-center rounded-md border">
+      <span className="bg-background flex size-7 items-center justify-center rounded-md border shrink-0">
         <Logo aria-hidden="true" className="text-foreground size-5" />
       </span>
       <span className="cap-center text-foreground font-medium">{siteConfig.name}</span>
@@ -249,16 +249,20 @@ const Shortcuts = ({ rows }: { rows: NonNullable<InstallGuide["shortcuts"]> }) =
 );
 
 const Questions = ({ faq }: { faq: InstallGuide["faq"] }) => (
-  <Accordion multiple keepMounted hiddenUntilFound className="border-y">
-    {faq.map((entry) => (
-      <AccordionItem key={entry.title} value={entry.title}>
-        <AccordionTrigger id={slugifyHeading(entry.title)}>{entry.title}</AccordionTrigger>
-        <AccordionContent className="text-muted-foreground max-w-2xl leading-relaxed text-pretty">
-          <Inline text={entry.text} />
-        </AccordionContent>
-      </AccordionItem>
-    ))}
-  </Accordion>
+  <div className="border-y">
+    <Accordion multiple keepMounted hiddenUntilFound>
+      {faq.map((entry) => (
+        <AccordionItem key={entry.title} value={entry.title}>
+          <AccordionTrigger id={slugifyHeading(entry.title)}>{entry.title}</AccordionTrigger>
+          <AccordionContent>
+            <div className="text-muted-foreground max-w-2xl leading-relaxed text-pretty">
+              <Inline text={entry.text} />
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+      ))}
+    </Accordion>
+  </div>
 );
 
 const Aside = ({ guide }: { guide: InstallGuide }) => (
@@ -274,7 +278,7 @@ const Aside = ({ guide }: { guide: InstallGuide }) => (
       </ul>
       {guide.address !== undefined && (
         <div className="bg-muted flex items-center gap-1 border-t py-1.5 pr-2.5 pl-4">
-          <code className="cap-center text-foreground min-w-0 flex-1 truncate text-[0.8125rem]">
+          <code className="cap-center text-foreground min-w-0 flex-1 truncate text-(length:--text-ui)">
             {guide.address}
           </code>
           <CopyButton value={guide.address} label="Copy the server URL" size="icon-sm" />
@@ -317,13 +321,15 @@ export const InstallGuideView = ({
         {showcase}
       </section>
       <Tabs defaultValue="overview" className="gap-10">
-        <TabsList variant="line" className="rule-b">
-          <TabsIndicator />
-          <TabsTrigger value="overview">{installSectionHeadings.overview}</TabsTrigger>
-          <TabsTrigger value="install">{installSectionHeadings.install}</TabsTrigger>
-          <TabsTrigger value="permissions">{installSectionHeadings.permissions}</TabsTrigger>
-          <TabsTrigger value="faq">{installSectionHeadings.faq}</TabsTrigger>
-        </TabsList>
+        <div className="rule-b flex">
+          <TabsList variant="line">
+            <TabsIndicator />
+            <TabsTrigger value="overview">{installSectionHeadings.overview}</TabsTrigger>
+            <TabsTrigger value="install">{installSectionHeadings.install}</TabsTrigger>
+            <TabsTrigger value="permissions">{installSectionHeadings.permissions}</TabsTrigger>
+            <TabsTrigger value="faq">{installSectionHeadings.faq}</TabsTrigger>
+          </TabsList>
+        </div>
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-12">
           <div className="min-w-0">
             <TabsContent value="overview" keepMounted className="flex flex-col gap-12">

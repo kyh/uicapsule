@@ -57,7 +57,7 @@ export const NumericInput = ({
       {stepper && <NumberFieldDecrement aria-label={`Decrease ${label}`} />}
       <NumberFieldInput
         aria-label={label}
-        className={stepper ? "bg-foreground/10 text-center" : "text-right"}
+        variant={stepper ? "boxed" : "end"}
         style={{
           width: `${compact ? Math.max(2, String(value).length, step < 1 ? 4 : 0) + 1.25 : Math.max(5, String(value).length + 2)}ch`,
         }}

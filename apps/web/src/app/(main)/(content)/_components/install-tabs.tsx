@@ -23,9 +23,6 @@ const LABELS = { download: "Download", install: "Install", prompt: "Prompt" } as
 const FADE_RIGHT =
   "[scrollbar-width:none] [mask-image:linear-gradient(to_right,black_calc(100%-1.5rem),transparent)]";
 
-const FIELD_CLASS =
-  "group/field bg-muted h-auto w-full cursor-pointer gap-2 border px-3 text-left whitespace-normal hover:bg-accent disabled:cursor-progress";
-
 const FieldIcon = ({ children }: { children: ReactNode }) => (
   <span className="group-hover/field:[&>*]:text-foreground flex size-4 shrink-0 items-center justify-center [&>*]:transition-colors">
     {children}
@@ -52,9 +49,10 @@ const CopyField = ({ label, value, toastMessage, multiline = false }: CopyFieldP
 
   return (
     <Button
-      variant="ghost"
+      variant="snippet"
+      size={multiline ? "snippet-tall" : "snippet"}
       aria-label={isCopied ? "Copied" : label}
-      className={cn(FIELD_CLASS, multiline ? "items-start py-2.5" : "h-10")}
+      className="w-full cursor-pointer"
       onClick={() => {
         void copy();
       }}
@@ -98,10 +96,11 @@ const DownloadField = ({ slug }: { slug: string }) => {
 
   return (
     <Button
-      variant="ghost"
+      variant="snippet"
+      size="snippet"
       aria-label={`Download ${slug}.zip`}
       disabled={download.isPending}
-      className={cn(FIELD_CLASS, "h-10")}
+      className="w-full cursor-pointer"
       onClick={() => {
         download.mutate();
       }}
@@ -197,7 +196,7 @@ const InstallTabsBox = ({ component, className }: InstallTabsProps) => {
 };
 
 export const InstallTabs = ({ component, className }: InstallTabsProps) => (
-  <Suspense fallback={<section aria-busy="true" className={cn("h-[4.75rem]", className)} />}>
+  <Suspense fallback={<section aria-busy="true" className={cn("h-19", className)} />}>
     <InstallTabsBox component={component} className={className} />
   </Suspense>
 );

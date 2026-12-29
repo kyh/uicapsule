@@ -174,7 +174,7 @@ export const DemoCursor = ({
     >
       <motion.svg
         animate={{ scale: pressed ? 0.86 : 1 }}
-        className="-mt-px -ml-px block origin-top-left drop-shadow-[0_1px_2px_rgb(0_0_0/0.25)]"
+        className="-mt-px -ml-px block origin-top-left drop-shadow-sm drop-shadow-black/25"
         fill="none"
         height="22"
         transition={{ duration: 0.12 }}
@@ -183,8 +183,7 @@ export const DemoCursor = ({
       >
         <path
           d="M1.5 1.5v16.6l4.3-4.1 2.8 6.4 2.9-1.3-2.8-6.3h6z"
-          fill="#111"
-          stroke="#fff"
+          className="fill-zinc-950 stroke-white"
           strokeLinejoin="round"
           strokeWidth="1.4"
         />

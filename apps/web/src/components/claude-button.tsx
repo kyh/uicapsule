@@ -25,7 +25,7 @@ export const ClaudeButton = ({
     onClick={onClick}
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
-      <path fill="#D97757" d={CLAUDE_LOGO} />
+      <path d={CLAUDE_LOGO} />
     </svg>
     {label}
   </button>
