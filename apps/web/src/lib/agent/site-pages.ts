@@ -441,7 +441,6 @@ export interface GuideInstall extends GuideStep {
 export interface InstallGuide extends PageCopy {
   /** The listing's name: the page's `<h1>`. */
   heading: string;
-  icon: "plug" | "puzzle";
   /** The first step of the Install tab, above the picker. */
   installHeading: string;
   /** Every way to install: the aside's list and the Install tab's picker. The header offers them too. */
@@ -667,7 +666,6 @@ export const mcpGuide: InstallGuide = {
   ],
   guaranteesHeading: "No key to start",
   heading: "UICapsule MCP",
-  icon: "plug",
   address: mcpServerUrl,
   installHeading: "Add to your agent",
   installs: [
@@ -822,7 +820,6 @@ export const extensionGuide: InstallGuide = {
   ],
   guaranteesHeading: "Only what you capture",
   heading: "UICapsule for Chrome",
-  icon: "puzzle",
   installHeading: "Add it to Chrome",
   installs: [
     {
