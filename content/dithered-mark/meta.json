@@ -1,0 +1,12 @@
+{
+  "name": "Dithered Mark",
+  "description": "A logo construction sheet with a stippled sphere you relight by dragging and an S-curve you bend by its handles.",
+  "addedAt": "2026-12-29",
+  "tags": ["effects", "geometric", "minimal", "orbs", "drag"],
+  "inspiredBy": [
+    {
+      "label": "Dithered Z Mark 2 by brentakamine on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
