@@ -47,6 +47,7 @@ Vendored from upstream at the commits below, then run through `oxfmt` (except `l
 | `shadcn`                       | [shadcn-ui/ui](https://github.com/shadcn-ui/ui)                                   | `98a1fe6` | MIT        |
 | `stageshow`                    | [benjitaylor/skills](https://github.com/benjitaylor/skills)                       | `299140f` | MIT        |
 | `state-machine`                | [jakubkrehel/skills](https://github.com/jakubkrehel/skills)                       | lock      | MIT        |
+| `unslop-ui`                    | [una's gist](https://gist.github.com/una/0d38779ee4957903d0f20098c2126cd2)        | lock      | none       |
 | `variant`                      | [jakubkrehel/skills](https://github.com/jakubkrehel/skills)                       | lock      | MIT        |
 | `vercel-composition-patterns`  | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)           | lock      | MIT        |
 | `vercel-react-best-practices`  | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)           | lock      | MIT        |
@@ -76,6 +77,8 @@ Local deviations:
   so it is a plain copy in `.claude/skills/`, outside the lock. Its bundled app icons are not
   MIT; see its `NOTICE.md`.
 - `better-*` siblings are included because `better-interface` only orchestrates them.
+- `unslop-ui` is a gist, not a repo, so its lock entry has a `git` source and the gist's clone URL.
+  The gist states no license.
 - `create-canvas` is included because `extract-taste` links to it.
 - Upstream `agents/`, `evals/` and `demo/` folders were omitted, except in `lock` rows, which
   keep upstream's tree as is.
