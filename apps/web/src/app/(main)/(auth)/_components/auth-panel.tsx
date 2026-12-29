@@ -54,7 +54,7 @@ export const authAsideClassName =
 /** A link in the stack under an auth form, marked with an up-right arrow. */
 export const AuthLink = ({ children, href }: { children: ReactNode; href: string }) => (
   <Link href={href} className={authAsideClassName}>
-    {children}
+    <span className="cap-center">{children}</span>
     <ArrowUpRightIcon aria-hidden="true" className="size-3.5" />
   </Link>
 );

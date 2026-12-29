@@ -1,8 +1,9 @@
 import type { ComponentProps } from "react";
 
+import { CapText } from "#/components/cap-text.tsx";
 import { cn } from "cn";
 
-const Kbd = ({ className, ...props }: ComponentProps<"kbd">) => (
+const Kbd = ({ className, children, ...props }: ComponentProps<"kbd">) => (
   <kbd
     data-slot="kbd"
     className={cn(
@@ -10,7 +11,9 @@ const Kbd = ({ className, ...props }: ComponentProps<"kbd">) => (
       className,
     )}
     {...props}
-  />
+  >
+    <CapText>{children}</CapText>
+  </kbd>
 );
 
 export { Kbd };

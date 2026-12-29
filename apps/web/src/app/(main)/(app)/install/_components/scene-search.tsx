@@ -181,7 +181,7 @@ const Detail = ({ handoff, live }: { handoff: SearchState["handoff"]; live: bool
       <Button size="icon-sm" tabIndex={-1} variant="ghost">
         <ArrowLeftIcon />
       </Button>
-      <span className="truncate font-mono text-sm uppercase">{PICK.name}</span>
+      <span className="cap-center truncate font-mono text-sm uppercase">{PICK.name}</span>
     </div>
     <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <div className="p-3">
@@ -197,7 +197,7 @@ const Detail = ({ handoff, live }: { handoff: SearchState["handoff"]; live: bool
           ))}
         </ul>
         <div className="bg-muted flex items-center gap-2 rounded-md py-1 pr-1 pl-3">
-          <code className="min-w-0 flex-1 truncate text-xs">{PICK.install}</code>
+          <code className="cap-center min-w-0 flex-1 truncate text-xs">{PICK.install}</code>
           <Button size="icon-sm" tabIndex={-1} variant="ghost">
             <CopyIcon className="text-muted-foreground size-3.5" />
           </Button>
@@ -249,8 +249,8 @@ const ToolCall = ({ name, step }: { name: string; step: Step }) => (
     <span className="bg-background flex size-6 items-center justify-center rounded-md border">
       <Logo className="text-foreground size-4" />
     </span>
-    <span className="text-foreground">UICapsule</span>
-    <code className="text-xs">{name}</code>
+    <span className="text-foreground cap-center">UICapsule</span>
+    <code className="cap-center text-xs">{name}</code>
     {step === "run" ? <Spinner className="size-3.5" /> : <CheckIcon className="size-3.5" />}
   </span>
 );

@@ -113,7 +113,9 @@ const MenuThemeRow = () => {
 
   return (
     <DropdownMenuGroup className="flex h-8 items-center gap-2 px-2.5 text-sm">
-      <DropdownMenuLabel className="text-foreground flex-1 p-0 text-sm">Theme</DropdownMenuLabel>
+      <DropdownMenuLabel className="text-foreground flex-1 p-0 text-sm">
+        <span className="cap-center block">Theme</span>
+      </DropdownMenuLabel>
       <DropdownMenuRadioGroup
         value={theme ?? "system"}
         onValueChange={(value: string) => {
@@ -141,7 +143,7 @@ const DrawerThemeRow = () => {
 
   return (
     <div className="flex h-10 items-center gap-2 px-2.5 text-sm">
-      <span className="flex-1">Theme</span>
+      <span className="cap-center flex-1">Theme</span>
       <SegmentedControl
         label="Theme"
         className="-mr-1"
@@ -267,7 +269,7 @@ const MobileDrawer = ({ user, signedIn }: ProfileMenuProps) => {
                   onClick={close}
                 >
                   <LinkIcon icon={link.icon} />
-                  {link.label}
+                  <span className="cap-center">{link.label}</span>
                 </Link>
               ))}
             </Fragment>
@@ -285,7 +287,7 @@ const MobileDrawer = ({ user, signedIn }: ProfileMenuProps) => {
                 }}
               >
                 <LogOutIcon aria-hidden="true" className={iconClassName} />
-                Sign out
+                <span className="cap-center">Sign out</span>
               </ButtonPrimitive>
             </>
           )}

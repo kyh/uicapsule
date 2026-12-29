@@ -122,12 +122,12 @@ const SelectField = ({ control, label, value, onChange }: FieldProps<"select">) 
           "hover:bg-foreground/5 data-popup-open:bg-foreground/10 dark:hover:bg-foreground/5 w-full gap-2 rounded-none border-0 not-last:border-b border-foreground/6 bg-transparent py-0 shadow-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-inset dark:bg-transparent [&>svg]:transition-transform [&>svg]:duration-200 data-popup-open:[&>svg]:rotate-180",
         )}
       >
-        <span id={labelId} className="max-w-[48%] truncate" title={label}>
+        <span id={labelId} className="cap-center max-w-[48%] truncate" title={label}>
           {label}
         </span>
         <SelectValue className="min-w-0 justify-end overflow-hidden text-right">
           {(selected) => (
-            <span className="truncate">
+            <span className="cap-center truncate">
               {options.find((option) => option.value === selected)?.label}
             </span>
           )}
@@ -293,7 +293,7 @@ const Folder = ({
   ) : (
     <Collapsible defaultOpen className="flex flex-col">
       <CollapsibleTrigger className="group/trigger text-foreground/70 hover:text-foreground focus-visible:ring-ring/50 flex h-8 items-center justify-between rounded-md pl-0.5 pr-1 text-[13px] font-semibold outline-none focus-visible:ring-2">
-        {name}
+        <span className="cap-center">{name}</span>
         <ChevronDownIcon
           aria-hidden
           className={cn(

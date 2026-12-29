@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { CapText } from "#/components/cap-text.tsx";
 import { cn } from "cn";
 import { RadioGroup, RadioGroupItem } from "#/components/radio-group.tsx";
 
@@ -82,7 +83,7 @@ export const SegmentedControl = <Value extends string>({
                   option.icon === undefined ? "px-2" : "w-7",
                 )}
               >
-                {option.icon ?? option.label}
+                {option.icon ?? <CapText>{option.label}</CapText>}
               </span>
             )}
           />

@@ -131,7 +131,7 @@ export const MotionField = ({ label, value, onChange }: MotionProps) => {
   return (
     <Collapsible defaultOpen className="bg-background pt-1">
       <CollapsibleTrigger className="group flex h-9 w-full cursor-pointer items-center justify-between px-0.5 text-[13px] font-semibold text-foreground/70 hover:text-foreground">
-        {label}
+        <span className="cap-center">{label}</span>
         <ChevronDownIcon className="size-3.5 -rotate-90 transition-transform group-data-panel-open:rotate-0" />
       </CollapsibleTrigger>
       <CollapsibleContent className="divide-y divide-foreground/5 overflow-hidden rounded-lg bg-muted">

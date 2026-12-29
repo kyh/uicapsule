@@ -249,7 +249,7 @@ export const CodeDock = ({ component, onClose }: CodeDockProps) => {
               nativeButton={false}
               render={
                 <a href={elsewhere.url} target="_blank" rel="noreferrer">
-                  {elsewhere.label}
+                  <span className="cap-center">{elsewhere.label}</span>
                   <ExternalLinkIcon data-icon="inline-end" />
                 </a>
               }

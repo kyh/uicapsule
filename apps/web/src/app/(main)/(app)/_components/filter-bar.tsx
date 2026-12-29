@@ -91,7 +91,7 @@ export const useGalleryNavigation = () => {
 
 const FacetCount = ({ count }: { count?: number }) =>
   count === undefined ? null : (
-    <span className="text-muted-foreground font-mono text-xs tabular-nums">{count}</span>
+    <span className="cap-center text-muted-foreground font-mono text-xs tabular-nums">{count}</span>
   );
 
 const FacetRows = ({ empty, children }: { empty: boolean; children: React.ReactNode }) => (
@@ -128,14 +128,15 @@ const FacetLabel = ({ facet, selected }: FacetProps) => {
   if (names.length === 1) {
     return (
       <>
-        {names[0]} <ChevronDownIcon data-icon="inline-end" />
+        <span className="cap-center">{names[0]}</span>
+        <ChevronDownIcon data-icon="inline-end" />
       </>
     );
   }
 
   return (
     <>
-      {facet.label}{" "}
+      <span className="cap-center">{facet.label}</span>
       {names.length > 1 ? (
         <Badge variant="secondary" className="h-4 px-1.5 text-current">
           {names.length}
@@ -203,7 +204,7 @@ export const FacetList = ({
                 toggle(option.slug);
               }}
             />
-            <span className="flex-1">{option.name}</span>
+            <span className="cap-center flex-1">{option.name}</span>
             <FacetCount count={option.count} />
           </label>
         ))}
@@ -240,7 +241,7 @@ export const FacetList = ({
             data-empty={row.count === 0 || undefined}
           >
             <RadioGroupItem value={row.slug ?? DEFAULT_ROW} />
-            <span className="flex-1">{row.name}</span>
+            <span className="cap-center flex-1">{row.name}</span>
             <FacetCount count={row.count} />
           </label>
         ))}

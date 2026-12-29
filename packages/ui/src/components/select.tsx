@@ -3,6 +3,7 @@
 import type { ComponentProps } from "react";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 
+import { CapText } from "#/components/cap-text.tsx";
 import { cn } from "cn";
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react";
 
@@ -41,7 +42,7 @@ const SelectTrigger = ({
     )}
     {...props}
   >
-    {children}
+    <CapText>{children}</CapText>
     <SelectPrimitive.Icon
       render={<ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />}
     />
@@ -138,7 +139,7 @@ const SelectItem = ({ className, children, ...props }: SelectPrimitive.Item.Prop
     {...props}
   >
     <SelectPrimitive.ItemText className="flex flex-1 shrink-0 gap-2 whitespace-nowrap">
-      {children}
+      <CapText>{children}</CapText>
     </SelectPrimitive.ItemText>
     <SelectPrimitive.ItemIndicator
       render={

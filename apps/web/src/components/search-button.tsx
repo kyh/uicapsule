@@ -195,7 +195,7 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
           title="AI search: a model reads your words or screenshot and reranks the matches"
         >
           <SparklesIcon aria-hidden="true" />
-          <span className="max-sm:sr-only">AI search</span>
+          <span className="cap-center max-sm:sr-only">AI search</span>
         </Toggle>
         <label
           className={buttonVariants({
@@ -289,10 +289,10 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchMenu }) =
         }}
       >
         <SearchIcon className="text-muted-foreground group-hover:text-primary transition-colors" />
-        <span className="text-muted-foreground group-hover:text-primary transition-colors">
+        <span className="cap-center text-muted-foreground group-hover:text-primary transition-colors">
           Search
         </span>
-        <kbd className="text-muted-foreground ml-auto font-sans text-xs">⌘K</kbd>
+        <kbd className="cap-center text-muted-foreground ml-auto font-sans text-xs">⌘K</kbd>
       </Button>
       <Drawer open={open && state.drawer} onOpenChange={setOpen}>
         <DrawerContent className="data-[swipe-direction=down]:h-[88dvh] data-[swipe-direction=down]:max-h-[88dvh]">

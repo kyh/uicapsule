@@ -66,7 +66,7 @@ const CopyField = ({ label, value, toastMessage, multiline = false }: CopyFieldP
       ) : (
         <code
           className={cn(
-            "min-w-0 flex-1 overflow-x-auto font-[monospace] text-xs whitespace-nowrap",
+            "cap-center min-w-0 flex-1 overflow-x-auto font-[monospace] text-xs whitespace-nowrap",
             FADE_RIGHT,
           )}
         >
@@ -108,7 +108,7 @@ const DownloadField = ({ slug }: { slug: string }) => {
     >
       <code
         className={cn(
-          "min-w-0 flex-1 overflow-x-auto font-[monospace] text-xs whitespace-nowrap",
+          "cap-center min-w-0 flex-1 overflow-x-auto font-[monospace] text-xs whitespace-nowrap",
           FADE_RIGHT,
         )}
       >
@@ -136,7 +136,7 @@ const UpstreamNote = ({ upstream }: { upstream: Upstream }) => (
       rel="noreferrer"
       className="hover:text-foreground inline-flex items-center gap-1 underline decoration-dotted underline-offset-4 transition-colors"
     >
-      {upstreamHost(upstream)}
+      <span className="cap-center">{upstreamHost(upstream)}</span>
       <ExternalLinkIcon className="size-3 shrink-0" />
     </a>
   </p>

@@ -180,7 +180,7 @@ const CardRow = ({ row }: { row: GuideCard["rows"][number] }) => (
         ))
       ) : (
         <>
-          <code className="truncate text-[0.8125rem]">{row.copy}</code>
+          <code className="cap-center truncate text-[0.8125rem]">{row.copy}</code>
           <CopyButton value={row.copy} label={`Copy the ${row.label}`} size="icon-sm" />
         </>
       )}
@@ -194,8 +194,8 @@ const Card = ({ card }: { card: GuideCard }) => (
       <span className="bg-background flex size-7 items-center justify-center rounded-md border">
         <Logo aria-hidden="true" className="text-foreground size-5" />
       </span>
-      <span className="text-foreground font-medium">{siteConfig.name}</span>
-      <span className="text-muted-foreground ml-auto text-sm">{card.note}</span>
+      <span className="cap-center text-foreground font-medium">{siteConfig.name}</span>
+      <span className="cap-center text-muted-foreground ml-auto text-sm">{card.note}</span>
     </div>
     <dl className="flex flex-col gap-4 px-5 py-4 text-sm">
       {card.rows.map((row) => (
@@ -274,7 +274,7 @@ const Aside = ({ guide }: { guide: InstallGuide }) => (
       </ul>
       {guide.address !== undefined && (
         <div className="bg-muted flex items-center gap-1 border-t py-1.5 pr-2.5 pl-4">
-          <code className="text-foreground min-w-0 flex-1 truncate text-[0.8125rem]">
+          <code className="cap-center text-foreground min-w-0 flex-1 truncate text-[0.8125rem]">
             {guide.address}
           </code>
           <CopyButton value={guide.address} label="Copy the server URL" size="icon-sm" />

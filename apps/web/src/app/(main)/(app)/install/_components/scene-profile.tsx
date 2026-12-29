@@ -92,9 +92,9 @@ const SiteHeader = () => (
     <div className="bg-muted flex h-9 w-75 items-center rounded-full px-3">
       <span className="flex grow items-center gap-1.5">
         <SearchIcon className="text-muted-foreground size-4" />
-        <span className="text-muted-foreground text-sm">Search</span>
+        <span className="cap-center text-muted-foreground text-sm">Search</span>
       </span>
-      <kbd className="text-muted-foreground font-sans text-xs">⌘K</kbd>
+      <kbd className="cap-center text-muted-foreground font-sans text-xs">⌘K</kbd>
     </div>
     <div className="flex items-center justify-end">
       <span className="flex size-9 items-center justify-center">
@@ -245,7 +245,7 @@ const ReferencePage = ({ build }: Pick<ProfileScene, "build">) => (
       <span className="flex flex-col gap-1 border-b p-4">
         <span className="text-muted-foreground text-xs font-medium">Reference</span>
         <span className="flex items-center gap-2">
-          <span className="text-lg font-medium">{NAME}</span>
+          <span className="cap-center text-lg font-medium">{NAME}</span>
           {build === "building" ? <BuildingDot /> : null}
         </span>
       </span>

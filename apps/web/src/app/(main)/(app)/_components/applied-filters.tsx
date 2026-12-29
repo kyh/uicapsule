@@ -35,7 +35,7 @@ const ValueLabel = ({ item, ai }: { item: GalleryFilterItem; ai: boolean }) => {
     return (
       <>
         {ai && <AiMark />}
-        <span className="max-w-40 truncate">“{values[0]}”</span>
+        <span className="cap-center max-w-40 truncate">“{values[0]}”</span>
       </>
     );
   }
@@ -44,7 +44,7 @@ const ValueLabel = ({ item, ai }: { item: GalleryFilterItem; ai: boolean }) => {
     return (
       <>
         {ai ? <AiMark /> : <ImageIcon data-icon="inline-start" />}
-        Screenshot
+        <span className="cap-center">Screenshot</span>
       </>
     );
   }

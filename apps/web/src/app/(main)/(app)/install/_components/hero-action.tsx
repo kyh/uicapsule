@@ -60,7 +60,7 @@ export const InstallButton = ({ install }: { install: GuideInstall }) => {
         rel="noreferrer"
         className={buttonVariants({ size: "lg" })}
       >
-        {install.link.label}
+        <span className="cap-center">{install.link.label}</span>
         <ArrowUpRightIcon aria-hidden="true" data-icon="inline-end" />
       </a>
     );
@@ -117,7 +117,7 @@ export const InstallMenu = ({ installs, label }: { installs: GuideInstall[]; lab
   return (
     <DropdownMenu>
       <DropdownMenuTrigger openOnHover delay={80} className={buttonVariants({ size: "lg" })}>
-        {label}
+        <span className="cap-center">{label}</span>
         <ChevronDownIcon
           aria-hidden="true"
           data-icon="inline-end"

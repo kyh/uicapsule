@@ -4,6 +4,7 @@ import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 
+import { CapText } from "#/components/cap-text.tsx";
 import { cn } from "cn";
 
 const Tabs = ({ className, ...props }: TabsPrimitive.Root.Props) => (
@@ -57,7 +58,7 @@ const TabsIndicator = ({ className, ...props }: TabsPrimitive.Indicator.Props) =
   />
 );
 
-const TabsTrigger = ({ className, ...props }: TabsPrimitive.Tab.Props) => (
+const TabsTrigger = ({ className, children, ...props }: TabsPrimitive.Tab.Props) => (
   <TabsPrimitive.Tab
     data-slot="tabs-trigger"
     className={cn(
@@ -68,7 +69,9 @@ const TabsTrigger = ({ className, ...props }: TabsPrimitive.Tab.Props) => (
       className,
     )}
     {...props}
-  />
+  >
+    <CapText>{children}</CapText>
+  </TabsPrimitive.Tab>
 );
 
 const TabsContent = ({ className, ...props }: TabsPrimitive.Panel.Props) => (
