@@ -1,0 +1,12 @@
+{
+  "name": "Radial Dial Menu",
+  "description": "Pull the knob toward a tool and let go, or turn it and feel each one click past.",
+  "addedAt": "2026-12-29",
+  "tags": ["navigation", "menus", "skeuomorphism", "drag", "spring"],
+  "inspiredBy": [
+    {
+      "label": "Interactive Radial Dial 1 by syadykeren57 on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
