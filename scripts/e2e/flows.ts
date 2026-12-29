@@ -92,6 +92,31 @@ const CLICK_TOOLBAR_ICON = `(async () => {
 
 /** Every flow `pnpm e2e` can drive, by name. `pnpm e2e --list` prints this map. */
 export const FLOWS = {
+  "ai-search": {
+    account: "none",
+    files: ["apps/web/src/components/search-button.tsx", "apps/web/src/lib/search/"],
+    route: "/?q=<words>&mode=ai",
+    run: async ({ baseUrl, page }) => {
+      await openHydrated(page, baseUrl);
+      await page.getByRole("button", { name: "Search" }).click();
+
+      const words = page.getByRole("searchbox", { name: "Search components" });
+      const action = page.getByRole("button", { name: "AI Search" });
+      await words.waitFor();
+
+      if (await action.isVisible()) {
+        throw new Error("AI Search shows before anything is typed");
+      }
+
+      await words.fill("dynamic island");
+      await action.click();
+      await page.waitForURL("**/?q=dynamic+island&mode=ai", { timeout: SEEN_WITHIN_MS });
+
+      return [await see(page, "“dynamic island”"), "the search ran in AI mode"];
+    },
+    summary: "Type in the search dialog and run it as an AI search",
+    surface: "web",
+  },
   "component-props": {
     account: "none",
     files: [
