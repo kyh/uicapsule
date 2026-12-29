@@ -1,0 +1,12 @@
+{
+  "name": "Oracle Card",
+  "description": "A parchment tarot deck where each drawn card flips over and its woodcut lines grow outward from a watching eye.",
+  "addedAt": "2026-12-29",
+  "tags": ["cards-grids", "paper", "3d", "swipe", "spring"],
+  "inspiredBy": [
+    {
+      "label": "Future Medieval Card 4 by jordaloo on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
