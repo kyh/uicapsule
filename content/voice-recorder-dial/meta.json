@@ -1,0 +1,12 @@
+{
+  "name": "Voice Recorder Dial",
+  "description": "A round voice recorder: each moment of sound leaves a tick around the dial, and the finished take can be scrubbed.",
+  "addedAt": "2026-12-29",
+  "tags": ["controls", "sliders", "canvas", "minimal", "spring"],
+  "inspiredBy": [
+    {
+      "label": "Voice Recording Widget 1 on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}

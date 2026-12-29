@@ -1,0 +1,12 @@
+{
+  "name": "Camera Keypad",
+  "description": "A soft white pan, tilt, zoom and focus pad whose keys sink under your finger and steer a live viewfinder.",
+  "addedAt": "2026-12-29",
+  "tags": ["controls", "buttons", "skeuomorphism", "long-press", "spring"],
+  "inspiredBy": [
+    {
+      "label": "3D Camera Buttons 6 by hello57745 on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
