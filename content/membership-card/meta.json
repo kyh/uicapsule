@@ -1,0 +1,12 @@
+{
+  "name": "Membership Card",
+  "description": "A subscription card with a holographic foil plan switch, prices that roll digit by digit and a button that turns you into a member.",
+  "addedAt": "2026-12-29",
+  "tags": ["cards-grids", "toggles", "metallic", "spring", "minimal"],
+  "inspiredBy": [
+    {
+      "label": "Membership Card Redesigns 1 by lucianliao7 on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
