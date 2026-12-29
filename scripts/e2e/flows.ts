@@ -29,8 +29,15 @@ export interface Flow {
 
 const SEEN_WITHIN_MS = 30_000;
 const PANEL_TOGGLES = 4;
-const SHEET_SLIDE_MS = 600;
 const SHEET_DRAG_PX = 60;
+
+const SHEET_AT_REST = `(() => {
+  const sheet = document.querySelector("[data-slot=drawer-content]");
+
+  return sheet !== null
+    && !sheet.hasAttribute("data-starting-style")
+    && sheet.getAnimations().length === 0;
+})()`;
 
 const PANEL_SLID = `(async () => {
   const transitions = document.getAnimations().filter((one) => one instanceof CSSTransition);
@@ -330,7 +337,7 @@ export const FLOWS = {
       };
 
       await sheet.waitFor({ timeout: SEEN_WITHIN_MS });
-      await page.waitForTimeout(SHEET_SLIDE_MS);
+      await page.waitForFunction(SHEET_AT_REST, undefined, { timeout: SEEN_WITHIN_MS });
 
       const x = 195;
       const y = (await top()) + 8;
