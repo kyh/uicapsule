@@ -1,17 +1,27 @@
 import type { ReactNode } from "react";
 import { SlidersHorizontalIcon } from "lucide-react";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@repo/ui/components/empty";
 
 import type { ControlValue } from "#/lib/preview-controls.ts";
 import { PropControls } from "./prop-controls.tsx";
 import type { LiveProps } from "./live-props-state.ts";
 
 const NoProps = () => (
-  <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-10 text-center">
-    <SlidersHorizontalIcon aria-hidden className="text-muted-foreground size-5" />
-    <p className="text-muted-foreground max-w-56 text-sm text-pretty">
-      This component doesn’t expose any props yet.
-    </p>
-  </div>
+  <Empty>
+    <EmptyHeader>
+      <EmptyMedia variant="icon">
+        <SlidersHorizontalIcon aria-hidden />
+      </EmptyMedia>
+      <EmptyTitle>No props yet</EmptyTitle>
+      <EmptyDescription>This component doesn’t expose any props.</EmptyDescription>
+    </EmptyHeader>
+  </Empty>
 );
 
 interface PropsBodyProps {

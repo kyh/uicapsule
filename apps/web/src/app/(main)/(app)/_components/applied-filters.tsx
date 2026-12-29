@@ -1,7 +1,7 @@
 "use client";
 
 import { ImageIcon, SparklesIcon, XIcon } from "lucide-react";
-import { buttonVariants } from "@repo/ui/components/button";
+import { Button, ButtonPrimitive, buttonVariants } from "@repo/ui/components/button";
 import { cn } from "cn";
 import { Popover, PopoverContent, PopoverTrigger } from "@repo/ui/components/popover";
 
@@ -13,7 +13,7 @@ import { FacetList, useGalleryNavigation } from "./filter-bar.tsx";
 import type { Facet } from "./filter-bar.tsx";
 
 const chipClassname = buttonVariants({
-  className: "shrink-0 gap-0 p-0 font-normal",
+  className: "shrink-0 gap-0 p-0",
   size: "sm",
   variant: "outline",
 });
@@ -70,7 +70,7 @@ const ValueLabel = ({ item, ai }: { item: GalleryFilterItem; ai: boolean }) => {
 };
 
 const triggerClassname =
-  "flex h-full min-w-0 items-center gap-1.5 rounded-l-full pr-1 pl-3 outline-none focus-visible:underline";
+  "flex h-full min-w-0 items-center gap-1.5 rounded-l-md pr-1 pl-2.5 outline-none focus-visible:underline";
 
 const ChipLabel = ({
   item,
@@ -101,26 +101,18 @@ const ChipTrigger = ({
 }) => {
   if (!facet) {
     return (
-      <button type="button" className={triggerClassname} onClick={requestSearch}>
+      <ButtonPrimitive className={triggerClassname} onClick={requestSearch}>
         <ChipLabel item={item} label={label} ai={filter.mode === "ai"} />
-      </button>
+      </ButtonPrimitive>
     );
   }
 
   return (
     <Popover>
-      <PopoverTrigger
-        render={
-          <button
-            type="button"
-            aria-label={`Change ${label} filter`}
-            className={triggerClassname}
-          />
-        }
-      >
+      <PopoverTrigger aria-label={`Change ${label} filter`} className={triggerClassname}>
         <ChipLabel item={item} label={label} ai={filter.mode === "ai"} />
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-64 gap-0 p-0">
+      <PopoverContent align="start" className="w-64 p-0">
         <FacetList facet={facet} filter={filter} operator={item.operator} query="" />
       </PopoverContent>
     </Popover>
@@ -151,16 +143,17 @@ const AppliedFilter = ({
       className={cn(chipClassname, "m-0 min-w-0", className)}
     >
       <ChipTrigger item={item} label={column.label} filter={filter} facet={facet} />
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="icon-xs"
         aria-label={`Remove ${column.label} filter`}
-        className="text-muted-foreground hover:bg-muted hover:text-foreground mr-1 flex size-6 shrink-0 items-center justify-center rounded-full"
+        className="text-muted-foreground mr-0.5"
         onClick={() => {
           navigate(withFilter(filter, item.id, []));
         }}
       >
-        <XIcon className="size-3.5" />
-      </button>
+        <XIcon />
+      </Button>
     </fieldset>
   );
 };

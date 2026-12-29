@@ -24,7 +24,7 @@ const AlertDialogOverlay = ({ className, ...props }: AlertDialogPrimitive.Backdr
   <AlertDialogPrimitive.Backdrop
     data-slot="alert-dialog-overlay"
     className={cn(
-      "fixed inset-0 isolate z-50 bg-black/10 duration-100 dark:bg-black/50 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+      "fixed inset-0 isolate z-50 bg-linear-to-b from-black/20 to-black/25 dark:from-black/45 dark:to-black/55 duration-150 supports-backdrop-filter:backdrop-blur-[2px] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
       className,
     )}
     {...props}
@@ -44,7 +44,7 @@ const AlertDialogContent = ({
       data-slot="alert-dialog-content"
       data-size={size}
       className={cn(
-        "group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid w-full -translate-x-1/2 -translate-y-1/2 max-h-[calc(100dvh-2rem)] overflow-y-auto gap-6 rounded-xl bg-popover p-6 text-popover-foreground shadow-popup duration-100 outline-hidden data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-lg data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+        "group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid w-full -translate-x-1/2 -translate-y-1/2 max-h-[calc(100dvh-2rem)] overflow-y-auto gap-4 rounded-3xl bg-popover p-6 text-popover-foreground shadow-dialog duration-200 ease-out-quint outline-hidden data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:sm:max-w-lg data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
         className,
       )}
       {...props}
@@ -56,7 +56,7 @@ const AlertDialogHeader = ({ className, ...props }: ComponentProps<"div">) => (
   <div
     data-slot="alert-dialog-header"
     className={cn(
-      "grid grid-rows-[auto_1fr] place-items-center gap-1.5 text-center has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr] has-data-[slot=alert-dialog-media]:gap-x-6 sm:group-data-[size=default]/alert-dialog-content:place-items-start sm:group-data-[size=default]/alert-dialog-content:text-left sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_1fr]",
+      "grid grid-rows-[auto_1fr] gap-1.5 has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr] has-data-[slot=alert-dialog-media]:gap-x-6 sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_1fr]",
       className,
     )}
     {...props}
@@ -92,7 +92,7 @@ const AlertDialogTitle = ({
   <AlertDialogPrimitive.Title
     data-slot="alert-dialog-title"
     className={cn(
-      "font-heading text-lg font-medium sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2",
+      "font-heading text-lg leading-tight font-semibold sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2",
       className,
     )}
     {...props}
@@ -106,7 +106,7 @@ const AlertDialogDescription = ({
   <AlertDialogPrimitive.Description
     data-slot="alert-dialog-description"
     className={cn(
-      "text-sm text-balance text-muted-foreground md:text-pretty *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+      "text-sm text-pretty text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
       className,
     )}
     {...props}
@@ -168,21 +168,10 @@ export const GlobalAlertDialog = () => {
           <AlertDialogDescription>{alertState.description}</AlertDialogDescription>
         )}
         <AlertDialogFooter>
-          {alertState.action?.hidden !== true && (
-            <Button
-              onClick={() => {
-                void alertDialogStore.choose("action");
-              }}
-              loading={pending === "action"}
-              disabled={pending === "cancel"}
-            >
-              {alertState.action?.label ?? "Confirm"}
-            </Button>
-          )}
           {alertState.cancel?.hidden !== true && (
             <Button
               ref={cancelRef}
-              variant="secondary"
+              variant="outline"
               onClick={() => {
                 void alertDialogStore.choose("cancel");
               }}
@@ -190,6 +179,18 @@ export const GlobalAlertDialog = () => {
               disabled={pending === "action"}
             >
               {alertState.cancel?.label ?? "Close"}
+            </Button>
+          )}
+          {alertState.action?.hidden !== true && (
+            <Button
+              variant={alertState.action?.destructive === true ? "destructive" : "default"}
+              onClick={() => {
+                void alertDialogStore.choose("action");
+              }}
+              loading={pending === "action"}
+              disabled={pending === "cancel"}
+            >
+              {alertState.action?.label ?? "Confirm"}
             </Button>
           )}
         </AlertDialogFooter>

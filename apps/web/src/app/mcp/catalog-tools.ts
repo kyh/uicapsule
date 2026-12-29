@@ -4,6 +4,7 @@ import { os } from "@orpc/server";
 import { getReference, listReferences } from "@repo/service/reference/reference-service";
 import { visibleComponent, visibleComponents } from "@repo/service/component/component-showcase";
 import type { AccountHolder } from "@repo/service/account/account-holder";
+import { getAccount } from "@repo/service/user/account-service";
 import { track } from "@vercel/analytics/server";
 import { after } from "next/server";
 import { z } from "zod";
@@ -16,6 +17,7 @@ import {
   galleryEntry,
   INLINE_SOURCE_MAX_BYTES,
   mergeSearch,
+  ownAccount,
   parseEntryId,
   publishedEntry,
   publishedId,
@@ -68,7 +70,7 @@ const searchUiInput = searchInput.omit({ offset: true }).extend({
     .boolean()
     .optional()
     .describe(
-      "Only the account's own UI: its references and the components it published, private ones included, each with its visibility. Asks the user to sign in.",
+      "Only the account's own UI: its references and the components it published, private ones included, each with its visibility. The answer's account has its username and the UICapsule agent builds it has left this month. Asks the user to sign in.",
     ),
   query: searchInput.shape.query.describe(
     'Free text describing what it does or looks like, e.g. "rotary dial" or "ios volume slider". Gallery search uses AI through Vercel AI Gateway when enabled. Image, color and installability filters search only the curated gallery. Account entries use text and tag matching. Omit it to list newest first.',
@@ -272,7 +274,7 @@ export const catalogTools = (viewer: AccountHolder | null, payer: string) => ({
       mcp.tool({
         ...readCatalog("Search UI"),
         _meta: { ...galleryToolMeta, ...signInOptional },
-        description: `Search ${siteConfig.name} by what a component does or looks like: gallery components and components accounts published, and, signed in, the user's own references (components they saved and haven't built yet) and private components. Each result is tagged component or reference. Pass mineOnly for only the account's own UI. An empty query lists everything, newest first. Hosts that render MCP Apps show the results as a browsable gallery.`,
+        description: `Search ${siteConfig.name} by what a component does or looks like: gallery components and components accounts published, and, signed in, the user's own references (components they saved and haven't built yet) and private components. Each result is tagged component or reference. Pass mineOnly for only the account's own UI, with its username and how many UICapsule agent builds it has left this month. An empty query lists everything, newest first. Hosts that render MCP Apps show the results as a browsable gallery.`,
       }),
     )
     .input(searchUiInput)
@@ -293,6 +295,11 @@ export const catalogTools = (viewer: AccountHolder | null, payer: string) => ({
       const entries = visual
         ? []
         : await (input.mineOnly === true ? ownSearchable : accountEntries)(viewer, input.kind);
+
+      const account =
+        input.mineOnly === true && viewer !== null
+          ? ownAccount(await getAccount(viewer))
+          : undefined;
 
       const indexed = accountOnly
         ? null
@@ -316,6 +323,7 @@ export const catalogTools = (viewer: AccountHolder | null, payer: string) => ({
 
       return {
         ...found,
+        account,
         guidance: searchGuidance(found.total, viewer, input.kind),
         signedIn: viewer !== null,
       };

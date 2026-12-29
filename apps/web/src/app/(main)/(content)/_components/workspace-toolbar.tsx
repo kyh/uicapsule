@@ -1,6 +1,7 @@
 "use client";
 
 import { memo } from "react";
+import type { ReactNode } from "react";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -12,20 +13,19 @@ import {
   SquareTerminalIcon,
   TabletIcon,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { Tabs, TabsIndicator, TabsList, TabsTrigger } from "@repo/ui/components/tabs";
+import { SegmentedControl } from "@repo/ui/components/segmented-control";
 
 import type { ContentComponentSummary, DefaultSize } from "#/lib/content/content-schema.ts";
 import { dispatchPanel } from "./panel-layout.ts";
 import { PREVIEW_WIDTH } from "./preview-stage.tsx";
-import { ToolbarButton } from "./toolbar-button.tsx";
+import { TooltipButton } from "@repo/ui/components/tooltip-button";
 
 const Divider = () => <span aria-hidden className="bg-border mx-1 h-4 w-px max-md:hidden" />;
 
-const WIDTH_PRESETS: { size: DefaultSize; label: string; Icon: LucideIcon }[] = [
-  { Icon: SmartphoneIcon, label: "Phone width", size: "sm" },
-  { Icon: TabletIcon, label: "Tablet width", size: "md" },
-  { Icon: MonitorIcon, label: "Full width", size: "full" },
+const WIDTH_PRESETS: { value: DefaultSize; label: string; icon: ReactNode }[] = [
+  { icon: <SmartphoneIcon />, label: "Phone width", value: "sm" },
+  { icon: <TabletIcon />, label: "Tablet width", value: "md" },
+  { icon: <MonitorIcon />, label: "Full width", value: "full" },
 ];
 
 const toggleCode = () => {
@@ -46,21 +46,21 @@ const PanelActionsBase = ({
   onToggleInspect,
 }: PanelActionsProps) => (
   <>
-    <ToolbarButton
+    <TooltipButton
       label={inspect ? "Stop inspecting" : "Inspect elements"}
       pressed={inspect}
       disabled={!inspectable}
       onClick={onToggleInspect}
     >
       <SquareDashedMousePointerIcon />
-    </ToolbarButton>
-    <ToolbarButton
+    </TooltipButton>
+    <TooltipButton
       label={codeOpen ? "Hide code" : "Show code"}
       pressed={codeOpen}
       onClick={toggleCode}
     >
       <SquareTerminalIcon />
-    </ToolbarButton>
+    </TooltipButton>
   </>
 );
 
@@ -77,27 +77,15 @@ interface WidthPresetsProps {
 }
 
 const WidthPresetsBase = ({ width, onWidthChange }: WidthPresetsProps) => (
-  <Tabs
-    value={WIDTH_PRESETS.find(({ size }) => PREVIEW_WIDTH[size] === width)?.size ?? null}
+  <SegmentedControl
+    label="Preview width"
     className="max-md:hidden"
-    onValueChange={(size: DefaultSize) => {
+    options={WIDTH_PRESETS}
+    value={WIDTH_PRESETS.find(({ value }) => PREVIEW_WIDTH[value] === width)?.value ?? null}
+    onChange={(size) => {
       onWidthChange(PREVIEW_WIDTH[size]);
     }}
-  >
-    <TabsList aria-label="Preview width" className="relative h-7 gap-0.5 bg-transparent p-0">
-      <TabsIndicator className="bg-accent rounded-md shadow-none" />
-      {WIDTH_PRESETS.map(({ size, label, Icon }) => (
-        <TabsTrigger
-          key={size}
-          value={size}
-          aria-label={label}
-          className="text-muted-foreground hover:text-foreground data-active:text-foreground relative size-7 flex-none rounded-md border-0 p-0"
-        >
-          <Icon className="size-4" />
-        </TabsTrigger>
-      ))}
-    </TabsList>
-  </Tabs>
+  />
 );
 
 /** Phone, tablet and full width for the preview; none is active at a dragged width. */
@@ -115,7 +103,7 @@ interface StageActionsProps {
 
 const StageActionsBase = ({ prev, next, previewHref, propsOpen, onSelect }: StageActionsProps) => (
   <>
-    <ToolbarButton
+    <TooltipButton
       label={prev ? `Previous: ${prev.name}` : "Previous"}
       disabled={!prev}
       className="md:hidden"
@@ -126,8 +114,8 @@ const StageActionsBase = ({ prev, next, previewHref, propsOpen, onSelect }: Stag
       }}
     >
       <ArrowLeftIcon />
-    </ToolbarButton>
-    <ToolbarButton
+    </TooltipButton>
+    <TooltipButton
       label={next ? `Next: ${next.name}` : "Next"}
       disabled={!next}
       className="md:hidden"
@@ -138,8 +126,8 @@ const StageActionsBase = ({ prev, next, previewHref, propsOpen, onSelect }: Stag
       }}
     >
       <ArrowRightIcon />
-    </ToolbarButton>
-    <ToolbarButton
+    </TooltipButton>
+    <TooltipButton
       label={OPEN_IN_NEW_TAB}
       nativeButton={false}
       render={
@@ -147,16 +135,16 @@ const StageActionsBase = ({ prev, next, previewHref, propsOpen, onSelect }: Stag
       }
     >
       <ExternalLinkIcon />
-    </ToolbarButton>
+    </TooltipButton>
     <Divider />
-    <ToolbarButton
+    <TooltipButton
       label={propsOpen ? "Hide props" : "Show props"}
       pressed={propsOpen}
       className="max-md:hidden"
       onClick={toggleProps}
     >
       <PanelRightIcon />
-    </ToolbarButton>
+    </TooltipButton>
   </>
 );
 

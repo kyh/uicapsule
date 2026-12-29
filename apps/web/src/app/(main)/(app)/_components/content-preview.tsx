@@ -44,11 +44,13 @@ const ContentPreviewBase = ({ slug, name, index, tags, isNew, cover }: ContentPr
           </Badge>
         )}
       </div>
-      <div className="flex justify-between font-mono text-xs">
+      <div className="flex items-center justify-between font-mono text-xs">
         <p>{name}</p>
         <p className="text-muted-foreground group-hover:text-primary transition">
           {badge !== undefined && badge !== "" ? (
-            <Badge variant="secondary">{badge}</Badge>
+            <Badge variant="secondary" className="-my-0.5">
+              {badge}
+            </Badge>
           ) : (
             String(index).padStart(3, "0")
           )}

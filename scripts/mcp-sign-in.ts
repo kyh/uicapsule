@@ -12,6 +12,21 @@ const searchResult = z.object({
   result: z.object({ structuredContent: z.object({ signedIn: z.boolean() }) }),
 });
 
+const accountResult = z.object({
+  result: z.object({
+    structuredContent: z.object({
+      account: z.object({
+        builds: z.object({
+          left: z.number(),
+          perMonth: z.number(),
+          resetsAt: z.coerce.date(),
+        }),
+        username: z.string().nullable(),
+      }),
+    }),
+  }),
+});
+
 const signInResult = z.object({
   result: z.object({
     _meta: z.object({ "mcp/www_authenticate": z.tuple([z.string()], z.string()) }),
@@ -93,6 +108,15 @@ export const searchSignedIn = async (
   const { result } = await readRpc(searchResult, response);
 
   return result.structuredContent.signedIn;
+};
+
+/** The account `search_ui` answers for a token: its username and UICapsule agent builds left. */
+export const searchedAccount = async (baseUrl: string, token: string) => {
+  const response = await searchUi(baseUrl, { limit: 1, mineOnly: true }, token);
+
+  const { result } = await readRpc(accountResult, response);
+
+  return result.structuredContent.account;
 };
 
 /** Makes an anonymous account call and follows its 401 to the OAuth server, as a client does. */

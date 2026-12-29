@@ -16,6 +16,7 @@
     "./reference/reference-search": "./src/reference/reference-search.ts",
     "./reference/save-reference": "./src/reference/save-reference.ts",
     "./reference/stale-after": "./src/reference/stale-after.ts",
+    "./surface-parity": "./src/surface-parity.ts",
     "./component/component-contract": "./src/component/component-contract.ts",
     "./component/component-schema": "./src/component/component-schema.ts",
     "./user/user-contract": "./src/user/user-contract.ts",

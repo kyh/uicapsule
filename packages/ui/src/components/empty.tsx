@@ -8,7 +8,7 @@ const Empty = ({ className, ...props }: ComponentProps<"div">) => (
   <div
     data-slot="empty"
     className={cn(
-      "flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-4 rounded-lg border-dashed p-12 text-center text-balance",
+      "flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-4 rounded-lg border-dashed p-6 text-center text-balance",
       className,
     )}
     {...props}
@@ -52,11 +52,7 @@ const EmptyMedia = ({
 );
 
 const EmptyTitle = ({ className, ...props }: ComponentProps<"div">) => (
-  <div
-    data-slot="empty-title"
-    className={cn("text-lg font-medium tracking-tight", className)}
-    {...props}
-  />
+  <div data-slot="empty-title" className={cn("text-base font-semibold", className)} {...props} />
 );
 
 const EmptyDescription = ({ className, ...props }: ComponentProps<"div">) => (

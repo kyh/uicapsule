@@ -138,14 +138,16 @@ The same text in every kyh repo with more than one way in, up to the list of sur
 - **Define it once, in the contract**: input, output, permission, errors. A command and a tool for
   the same thing share its name and field names.
 - **The words move too**: docs, skills, tool descriptions, `--help`, `/llms.txt`.
-- **A gap needs its reason in the list.** Fix one your change caused; report any other.
+- **A gap needs its reason, in the surface's parity test.** The test fails on a capability the
+  surface lacks, or has alone, without one. Fix a gap your change caused; report any other.
 
-The surfaces here:
+The surfaces here, the first three each held to `@repo/contract` by a parity test (`git ls-files '*parity.test.ts'`):
 
-- **Web, extension and `/mcp`** call the same `@repo/service` functions. A new `reference.*` or `component.*` procedure decides its tool in the same change (`apps/web/src/lib/agent/mcp-tools.ts`).
+- **Web, extension and `/mcp`** call the same `@repo/service` functions. A new `reference.*` or `component.*` procedure decides its tool in the same change (`apps/web/src/lib/agent/mcp-tools.ts`). `mcp-parity.test.ts` beside it names the procedures each tool does.
 - **Tools say `ui`** for a reference and a component alike, so one tool can cover both.
-- **The site alone**: `/settings` and `/admin`.
+- **The site alone**: `/admin`, and in `/settings` the connected apps and Delete account, since an app acting for the account has no say over either. What else `/settings` shows, the username and agent builds left, `search_ui` answers with `mineOnly`.
 - **`/mcp` and the request builder alone**: publishing, since it uploads a build an agent made.
+- **`/mcp` alone**: `report_issue`, a fault of the server an agent ran into. A person has `/contact`.
 - **The extension** only saves references.
 - **`apps/openai-plugin`** ships the same `/mcp` and `skills/`, so it needs a new zip and no code.
 

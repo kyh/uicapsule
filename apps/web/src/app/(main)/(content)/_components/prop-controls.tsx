@@ -1,5 +1,6 @@
 "use client";
 
+import { SegmentedControl } from "@repo/ui/components/segmented-control";
 import { Popover, PopoverTrigger, PopoverContent } from "@repo/ui/components/popover";
 import { ColorPicker, PICKER } from "./color-picker.tsx";
 
@@ -35,7 +36,6 @@ import { PANEL_BOUNDS } from "./panel-layout-state.ts";
 import { FIELD_SURFACE, PROP_ROW, ROW_INPUT, ROW_LABEL, ROW_GROUP } from "./control-row.ts";
 import { ValueField } from "./value-field.tsx";
 import { ScrubSlider } from "./scrub-slider.tsx";
-import { SegmentedControl } from "./segmented-control.tsx";
 
 const PANEL_PADDING_X = 12;
 const ROW_GAP = 12;
@@ -75,7 +75,13 @@ const SegmentedRow = ({
       <span id={labelId} className={ROW_LABEL} title={label}>
         {label}
       </span>
-      <SegmentedControl labelId={labelId} options={options} value={value} onChange={onChange} />
+      <SegmentedControl
+        className="-mr-1.5"
+        labelId={labelId}
+        options={options}
+        value={value}
+        onChange={onChange}
+      />
     </div>
   );
 };
@@ -113,7 +119,7 @@ const SelectField = ({ control, label, value, onChange }: FieldProps<"select">) 
         aria-labelledby={labelId}
         className={cn(
           PROP_ROW,
-          "hover:bg-foreground/5 data-popup-open:bg-foreground/10 dark:hover:bg-foreground/5 w-full gap-2 rounded-none border-0 bg-transparent py-0 shadow-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-inset dark:bg-transparent [&>svg]:transition-transform [&>svg]:duration-200 data-popup-open:[&>svg]:rotate-180",
+          "hover:bg-foreground/5 data-popup-open:bg-foreground/10 dark:hover:bg-foreground/5 w-full gap-2 rounded-none border-0 not-last:border-b border-foreground/6 bg-transparent py-0 shadow-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-inset dark:bg-transparent [&>svg]:transition-transform [&>svg]:duration-200 data-popup-open:[&>svg]:rotate-180",
         )}
       >
         <span id={labelId} className="max-w-[48%] truncate" title={label}>
@@ -127,13 +133,9 @@ const SelectField = ({ control, label, value, onChange }: FieldProps<"select">) 
           )}
         </SelectValue>
       </SelectTrigger>
-      <SelectContent alignItemWithTrigger={false} className="rounded-xl p-1">
+      <SelectContent alignItemWithTrigger={false}>
         {options.map((option) => (
-          <SelectItem
-            key={option.value}
-            value={option.value}
-            className="text-foreground/70 focus:bg-muted focus:text-foreground data-selected:bg-muted data-selected:text-foreground min-h-8 rounded-md py-1.5 pr-8 pl-2 text-[13px] transition-colors duration-150"
-          >
+          <SelectItem key={option.value} value={option.value} className="text-[13px]">
             {option.label}
           </SelectItem>
         ))}
@@ -290,7 +292,7 @@ const Folder = ({
     </div>
   ) : (
     <Collapsible defaultOpen className="flex flex-col">
-      <CollapsibleTrigger className="group/trigger text-foreground/70 hover:text-foreground focus-visible:ring-ring/50 flex h-8 items-center justify-between rounded-md pl-0.5 pr-1 text-[13px] font-[550] tracking-[-0.01em] outline-none focus-visible:ring-2">
+      <CollapsibleTrigger className="group/trigger text-foreground/70 hover:text-foreground focus-visible:ring-ring/50 flex h-8 items-center justify-between rounded-md pl-0.5 pr-1 text-[13px] font-semibold outline-none focus-visible:ring-2">
         {name}
         <ChevronDownIcon
           aria-hidden
@@ -340,7 +342,7 @@ export const PropControls = ({ controls, values, onChange, onReset }: PropContro
           <Button
             variant="ghost"
             size="sm"
-            className="text-muted-foreground hover:bg-foreground/8 hover:text-foreground active:bg-foreground/10 data-disabled:text-foreground/30 focus-visible:ring-ring/50 -ml-2 h-7 gap-1.5 rounded-md px-2 text-[12px] font-medium transition-colors duration-150 focus-visible:ring-2 active:not-aria-[haspopup]:scale-100 data-disabled:pointer-events-none [&_svg:not([class*='size-'])]:size-3"
+            className="text-muted-foreground -ml-2"
             disabled={atDefaults(entries)}
             focusableWhenDisabled
             onClick={() => {

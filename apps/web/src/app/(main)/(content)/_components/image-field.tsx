@@ -2,7 +2,7 @@ import { Popover, PopoverTrigger, PopoverContent, PopoverTitle } from "@repo/ui/
 import { useRef, useState } from "react";
 import { ImageIcon, UploadIcon } from "lucide-react";
 import * as z from "zod/mini";
-import { ButtonPrimitive } from "@repo/ui/components/button";
+import { Button, ButtonPrimitive } from "@repo/ui/components/button";
 import { cn } from "cn";
 
 import { MAX_IMAGE_BYTES } from "#/lib/preview-controls.ts";
@@ -116,19 +116,20 @@ export const ImageField = ({ control, label, value, onChange }: ImageProps) => {
             {!value && <ImageIcon className="size-3.5" />}
           </span>
         </PopoverTrigger>
-        <PopoverContent align="end" className="w-80 max-w-[calc(100vw-16px)] gap-3 rounded-xl p-3">
+        <PopoverContent align="end" className="w-80 max-w-[calc(100vw-16px)]">
           <div className="flex items-center justify-between">
             <PopoverTitle>{label}</PopoverTitle>
-            <ButtonPrimitive
-              type="button"
-              className="cursor-pointer text-xs text-muted-foreground hover:text-foreground disabled:opacity-50"
+            <Button
+              variant="ghost"
+              size="xs"
+              className="text-muted-foreground"
               disabled={!value}
               onClick={() => {
                 choose("");
               }}
             >
               Remove
-            </ButtonPrimitive>
+            </Button>
           </div>
           <div className="grid grid-cols-3 gap-2 empty:hidden">
             {value && !selected && (
@@ -152,14 +153,10 @@ export const ImageField = ({ control, label, value, onChange }: ImageProps) => {
               />
             ))}
           </div>
-          <ButtonPrimitive
-            type="button"
-            className="flex h-9 cursor-pointer items-center justify-center gap-2 rounded-lg bg-muted text-[13px] hover:bg-foreground/10"
-            onClick={() => input.current?.click()}
-          >
-            <UploadIcon className="size-3.5" />
+          <Button variant="outline" onClick={() => input.current?.click()}>
+            <UploadIcon data-icon="inline-start" />
             Upload image
-          </ButtonPrimitive>
+          </Button>
         </PopoverContent>
       </Popover>
       {error && (

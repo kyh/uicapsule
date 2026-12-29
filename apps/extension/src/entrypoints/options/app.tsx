@@ -108,6 +108,7 @@ export const App = () => {
             />
             <Button
               variant="outline"
+              size="lg"
               disabled={parseServiceUrl(serviceUrl) === null}
               onClick={() => {
                 void save();

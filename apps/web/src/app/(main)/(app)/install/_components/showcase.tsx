@@ -2,6 +2,7 @@
 
 import { useReducer } from "react";
 import { motion } from "motion/react";
+import { ButtonPrimitive } from "@repo/ui/components/button";
 import { cn } from "@repo/ui/lib/utils";
 
 import { useStagePlayback } from "./demo-stage.tsx";
@@ -56,9 +57,8 @@ export const Showcase = ({ features }: { features: GuideFeature[] }) => {
           const current = index === state.active;
 
           return (
-            <button
+            <ButtonPrimitive
               key={feature.title}
-              type="button"
               aria-pressed={current}
               className="group focus-visible:ring-ring/50 relative flex flex-col border-l py-3 pl-5 text-left outline-none focus-visible:ring-3"
               onClick={() => {
@@ -85,7 +85,7 @@ export const Showcase = ({ features }: { features: GuideFeature[] }) => {
               <span
                 aria-hidden={!current}
                 className={cn(
-                  "grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]",
+                  "grid transition-[grid-template-rows,opacity] duration-300 ease-out-quint",
                   current ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
                 )}
               >
@@ -109,7 +109,7 @@ export const Showcase = ({ features }: { features: GuideFeature[] }) => {
                   </span>
                 </span>
               </span>
-            </button>
+            </ButtonPrimitive>
           );
         })}
       </div>
