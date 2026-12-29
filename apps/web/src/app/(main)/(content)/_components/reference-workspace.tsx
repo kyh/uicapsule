@@ -14,7 +14,7 @@ import { referencePollMs } from "#/lib/reference-poll.ts";
 import { orpc } from "#/orpc/react.tsx";
 import { usePanelLayout } from "./panel-layout.ts";
 import { ReferenceInfo } from "./reference-info.tsx";
-import { ToolbarButton } from "./toolbar-button.tsx";
+import { TooltipButton } from "@repo/ui/components/tooltip-button";
 import { WorkspaceShell } from "./workspace-shell.tsx";
 
 const WORKSPACE_ID = "reference-workspace";
@@ -80,14 +80,10 @@ const Stage = ({ reference }: { reference: Reference }) => {
             setShown(index);
           }}
         >
-          <TabsList aria-label="Saved files" className="relative h-7 gap-0.5 bg-transparent p-0">
-            <TabsIndicator className="bg-accent rounded-md shadow-none" />
+          <TabsList aria-label="Saved files" variant="ghost">
+            <TabsIndicator />
             {reference.files.map((entry, index) => (
-              <TabsTrigger
-                key={entry.url}
-                value={index}
-                className="text-muted-foreground hover:text-foreground data-active:text-foreground relative h-7 flex-none rounded-md border-0 px-2.5 text-xs"
-              >
+              <TabsTrigger key={entry.url} value={index}>
                 {entry.contentType.startsWith("video/") ? "Recording" : "Screenshot"} {index + 1}
               </TabsTrigger>
             ))}
@@ -111,7 +107,7 @@ const ReferenceView = ({ handle, reference }: { handle: string; reference: Refer
       info={<ReferenceInfo handle={handle} reference={reference} />}
       toolbarEnd={
         original === undefined ? null : (
-          <ToolbarButton
+          <TooltipButton
             label={OPEN_ORIGINAL}
             nativeButton={false}
             render={
@@ -119,7 +115,7 @@ const ReferenceView = ({ handle, reference }: { handle: string; reference: Refer
             }
           >
             <ExternalLinkIcon />
-          </ToolbarButton>
+          </TooltipButton>
         )
       }
     >
@@ -160,7 +156,7 @@ export const ReferenceWorkspace = ({ id, handle, initialData }: ReferenceWorkspa
   if (initialData === null || reference.isError) {
     return (
       <Notice>
-        <h1 className="text-lg font-medium">Reference not found</h1>
+        <h1 className="text-lg font-semibold">Reference not found</h1>
         <p className="text-muted-foreground text-sm">
           It was deleted, or it belongs to another account. References are private to whoever saved
           them.

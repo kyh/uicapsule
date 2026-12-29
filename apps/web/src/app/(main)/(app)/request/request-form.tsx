@@ -12,6 +12,7 @@ import {
 } from "@repo/contract/reference/reference-schema";
 import type { SavedReference } from "@repo/contract/reference/reference-contract";
 import { saveReference } from "@repo/contract/reference/save-reference";
+import { ButtonPrimitive } from "@repo/ui/components/button";
 import { cn } from "cn";
 import { UploadIcon, XIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -197,8 +198,7 @@ export const RequestForm = ({ className }: { className?: string }) => {
           }}
         >
           <div className="flex flex-col gap-3 max-lg:order-first lg:sticky lg:top-24 lg:self-start lg:order-last">
-            <button
-              type="button"
+            <ButtonPrimitive
               aria-label="Attach a recording or screenshot"
               onClick={() => fileInputRef.current?.click()}
               onDragOver={(event) => {
@@ -231,7 +231,7 @@ export const RequestForm = ({ className }: { className?: string }) => {
                   <span className="text-sm">Drop a recording or screenshot</span>
                 </div>
               )}
-            </button>
+            </ButtonPrimitive>
             <input
               ref={fileInputRef}
               type="file"
@@ -253,14 +253,13 @@ export const RequestForm = ({ className }: { className?: string }) => {
                   <li
                     key={attachment.id}
                     className={cn(
-                      "group/thumb relative size-14 overflow-hidden rounded-md border",
+                      "group/thumb relative size-14 overflow-hidden rounded-lg border",
                       attachment.error !== undefined && "border-destructive opacity-60",
                     )}
                     title={attachment.error ?? attachment.name}
                   >
                     <AttachmentMedia attachment={attachment} />
-                    <button
-                      type="button"
+                    <ButtonPrimitive
                       aria-label={`Remove ${attachment.name}`}
                       onClick={() => {
                         removeAttachment(attachment.id);
@@ -268,7 +267,7 @@ export const RequestForm = ({ className }: { className?: string }) => {
                       className="bg-background/80 text-foreground absolute top-0.5 right-0.5 rounded-full p-0.5 opacity-0 transition group-hover/thumb:opacity-100 focus-visible:opacity-100"
                     >
                       <XIcon className="size-3" aria-hidden />
-                    </button>
+                    </ButtonPrimitive>
                   </li>
                 ))}
               </ul>

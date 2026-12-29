@@ -29,7 +29,7 @@ export const AuthPanel = ({
       <header className="flex flex-col gap-2 text-center">
         <h1
           className={cn(
-            "text-xl font-medium tracking-tight text-balance",
+            "text-xl font-semibold tracking-tight text-balance",
             titleHidden && "sr-only",
           )}
         >

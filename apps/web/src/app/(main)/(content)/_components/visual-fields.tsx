@@ -1,14 +1,13 @@
+import { SegmentedControl } from "@repo/ui/components/segmented-control";
 import { Popover, PopoverTrigger, PopoverContent } from "@repo/ui/components/popover";
 import { ColorPicker, PICKER } from "./color-picker.tsx";
 import { AngleField } from "./angle-field.tsx";
-import { SegmentedControl } from "./segmented-control.tsx";
 import { useId, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import { Trash2Icon, PlusIcon } from "lucide-react";
-import { ButtonPrimitive } from "@repo/ui/components/button";
+import { Button, ButtonPrimitive } from "@repo/ui/components/button";
 import { cn } from "cn";
 import { PROP_ROW, ROW_LABEL, ROW_GROUP } from "./control-row.ts";
-import { ICON_BUTTON } from "./numeric-input.tsx";
 
 interface VisualProps {
   label: string;
@@ -243,6 +242,7 @@ export const CurveField = ({ label, value, onChange }: VisualProps) => {
           {label}
         </span>
         <SegmentedControl
+          className="-mr-1.5"
           labelId={id}
           value={mode}
           options={[
@@ -326,6 +326,7 @@ export const GradientField = ({ label, value, onChange }: VisualProps) => {
               Gradient type
             </span>
             <SegmentedControl
+              className="-mr-1.5"
               labelId={id}
               options={gradients}
               value={kind ?? "linear"}
@@ -376,9 +377,9 @@ export const GradientField = ({ label, value, onChange }: VisualProps) => {
                 />
               ))}
             </div>
-            <ButtonPrimitive
-              type="button"
-              className={ICON_BUTTON}
+            <Button
+              variant="ghost"
+              size="icon-xs"
               aria-label="Add stop"
               disabled={stops.length >= 8}
               onClick={() => {
@@ -393,10 +394,11 @@ export const GradientField = ({ label, value, onChange }: VisualProps) => {
               }}
             >
               <PlusIcon />
-            </ButtonPrimitive>
-            <ButtonPrimitive
-              type="button"
-              className={cn(ICON_BUTTON, "ml-auto")}
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              className="ml-auto"
               aria-label="Remove stop"
               disabled={stops.length <= 2}
               onClick={() => {
@@ -404,7 +406,7 @@ export const GradientField = ({ label, value, onChange }: VisualProps) => {
               }}
             >
               <Trash2Icon />
-            </ButtonPrimitive>
+            </Button>
           </div>
           {kind !== "radial" && (
             <AngleField

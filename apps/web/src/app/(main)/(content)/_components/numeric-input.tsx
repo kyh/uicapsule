@@ -1,10 +1,11 @@
 import { useRef } from "react";
-import { MinusIcon, PlusIcon } from "lucide-react";
-import { NumberField } from "@repo/ui/components/number-field";
+import {
+  NumberField,
+  NumberFieldDecrement,
+  NumberFieldIncrement,
+  NumberFieldInput,
+} from "@repo/ui/components/number-field";
 import { snapNumber } from "./control-format.ts";
-
-export const ICON_BUTTON =
-  "grid size-[26px] shrink-0 cursor-pointer place-items-center rounded-md transition-colors enabled:hover:bg-foreground/10 enabled:hover:text-foreground disabled:cursor-default disabled:opacity-30 aria-pressed:bg-foreground/10 [&>svg]:size-3.5";
 
 interface NumericProps {
   label: string;
@@ -30,9 +31,8 @@ export const NumericInput = ({
   const cancelled = useRef(false);
 
   return (
-    <NumberField.Root
+    <NumberField
       render={<span />}
-      className="inline-flex min-w-0 items-center gap-0.5"
       value={value}
       min={min}
       max={max}
@@ -54,18 +54,10 @@ export const NumericInput = ({
         }
       }}
     >
-      {stepper && (
-        <NumberField.Decrement aria-label={`Decrease ${label}`} className={ICON_BUTTON}>
-          <MinusIcon />
-        </NumberField.Decrement>
-      )}
-      <NumberField.Input
+      {stepper && <NumberFieldDecrement aria-label={`Decrease ${label}`} />}
+      <NumberFieldInput
         aria-label={label}
-        className={
-          stepper
-            ? "h-[26px] rounded-md bg-foreground/10 text-center text-xs tabular-nums"
-            : "hover:bg-foreground/5 focus:bg-foreground/10 focus:text-foreground h-[26px] min-w-0 rounded-md bg-transparent px-1 text-right text-xs tabular-nums"
-        }
+        className={stepper ? "bg-foreground/10 text-center" : "text-right"}
         style={{
           width: `${compact ? Math.max(2, String(value).length, step < 1 ? 4 : 0) + 1.25 : Math.max(5, String(value).length + 2)}ch`,
         }}
@@ -82,11 +74,7 @@ export const NumericInput = ({
           }
         }}
       />
-      {stepper && (
-        <NumberField.Increment aria-label={`Increase ${label}`} className={ICON_BUTTON}>
-          <PlusIcon />
-        </NumberField.Increment>
-      )}
-    </NumberField.Root>
+      {stepper && <NumberFieldIncrement aria-label={`Increase ${label}`} />}
+    </NumberField>
   );
 };

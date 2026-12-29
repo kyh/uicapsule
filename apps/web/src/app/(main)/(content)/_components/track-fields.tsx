@@ -1,12 +1,12 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { PlayIcon, PauseIcon } from "lucide-react";
-import { ButtonPrimitive } from "@repo/ui/components/button";
+import { Button } from "@repo/ui/components/button";
 import { SliderPrimitive as Slider } from "@repo/ui/components/slider";
 import { cn } from "cn";
 import { PROP_ROW, ROW_LABEL } from "./control-row.ts";
 import type { ControlEntry } from "./control-format.ts";
 import { snapNumber } from "./control-format.ts";
-import { ICON_BUTTON, NumericInput } from "./numeric-input.tsx";
+import { NumericInput } from "./numeric-input.tsx";
 
 type Field<T extends "progress" | "range"> = Extract<ControlEntry, { type: T }> & {
   onChange: (value: Extract<ControlEntry, { type: T }>["value"]) => void;
@@ -180,12 +180,10 @@ export const ProgressField = ({ label, value, control, onChange }: Field<"progre
           />
         </Slider.Control>
       </Slider.Root>
-      <ButtonPrimitive
-        className={cn(
-          ICON_BUTTON,
-          "h-full w-8 rounded-none border-l border-foreground/5 [&>svg]:size-3 [&>svg]:fill-current",
-        )}
-        type="button"
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        className="border-foreground/5 h-full w-8 rounded-none border-l [&>svg]:fill-current"
         aria-label={(playback ? "Pause " : "Play ") + label}
         onClick={() => {
           setPlayback(
@@ -194,7 +192,7 @@ export const ProgressField = ({ label, value, control, onChange }: Field<"progre
         }}
       >
         {playback ? <PauseIcon /> : <PlayIcon />}
-      </ButtonPrimitive>
+      </Button>
     </div>
   );
 };

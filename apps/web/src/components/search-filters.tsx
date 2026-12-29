@@ -13,8 +13,8 @@ import {
   WavesIcon,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { Button } from "@repo/ui/components/button";
 import { Toggle } from "@repo/ui/components/toggle";
-import { cn } from "cn";
 
 import { discoveryGroups } from "#/lib/content/content-categories.ts";
 import type { ContentFilter, DiscoveryKey } from "#/lib/content/content-categories.ts";
@@ -22,7 +22,6 @@ import type { SearchMenu } from "#/lib/content/content-data.ts";
 import type { Refinements } from "#/lib/search/use-search.ts";
 
 import { SearchPalette } from "./search-palette.tsx";
-import { pill } from "./search-styles.ts";
 
 const swatches = [
   "#171717",
@@ -77,7 +76,7 @@ const ColorPicker = ({ filters }: { filters: Refinements }) => (
   <div className="flex flex-wrap items-center gap-2">
     <SearchPalette {...filters} options={swatches} />
     <label
-      className="bg-muted hover:bg-accent focus-within:ring-ring relative grid size-9 place-items-center rounded-full transition-colors focus-within:ring-2"
+      className="bg-muted hover:bg-accent focus-within:ring-ring/50 relative grid size-8 place-items-center rounded-full transition-colors focus-within:ring-3"
       title="Custom color"
     >
       <PipetteIcon className="size-4" aria-hidden="true" />
@@ -171,21 +170,18 @@ const SearchFiltersBase = ({
           const Icon = icons[key];
 
           return (
-            <button
+            <Button
               key={key}
-              type="button"
+              variant="ghost"
               aria-current={active === key ? "true" : undefined}
-              className={cn(
-                "text-muted-foreground hover:text-foreground flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 md:gap-3 md:rounded-lg md:py-2.5 md:text-[15px]",
-                "aria-[current]:bg-muted aria-[current]:text-foreground",
-              )}
+              className="text-muted-foreground aria-[current]:bg-foreground/8 aria-[current]:text-foreground justify-start gap-2"
               onClick={() => {
                 jump(key);
               }}
             >
-              <Icon className="size-4 md:size-[18px]" aria-hidden="true" />
+              <Icon aria-hidden="true" />
               {labels.get(key)}
-            </button>
+            </Button>
           );
         })}
       </nav>
@@ -196,10 +192,7 @@ const SearchFiltersBase = ({
       >
         {sections.map(({ key, options }) => (
           <section key={key} id={sectionId(key)} aria-labelledby={`${sectionId(key)}-label`}>
-            <h3
-              id={`${sectionId(key)}-label`}
-              className="text-muted-foreground mb-3 text-sm font-medium"
-            >
+            <h3 id={`${sectionId(key)}-label`} className="text-muted-foreground mb-3 text-[13px]">
               {labels.get(key)}
             </h3>
             {key === "color" ? (
@@ -210,13 +203,14 @@ const SearchFiltersBase = ({
                   <Toggle
                     key={slug}
                     pressed={filters.tags.includes(slug)}
-                    className={pill}
                     onPressedChange={() => {
                       filters.toggleTag(slug);
                     }}
                   >
                     {name}
-                    <span className="text-xs tabular-nums opacity-50">{tagCounts[slug]}</span>
+                    <span className="text-muted-foreground group-data-pressed/toggle:text-primary-foreground/70 text-xs tabular-nums">
+                      {tagCounts[slug]}
+                    </span>
                   </Toggle>
                 ))}
               </div>

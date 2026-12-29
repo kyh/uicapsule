@@ -1,3 +1,4 @@
+import { SegmentedControl } from "@repo/ui/components/segmented-control";
 import { useId, useRef } from "react";
 import type { PointerEvent } from "react";
 import { spring } from "motion";
@@ -14,7 +15,6 @@ import {
 import { ChevronDownIcon } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@repo/ui/components/select";
 import { ScrubSlider } from "./scrub-slider.tsx";
-import { SegmentedControl } from "./segmented-control.tsx";
 
 type MotionValue = Extract<ControlEntry, { type: "spring" }>["value"];
 
@@ -145,6 +145,7 @@ export const MotionField = ({ label, value, onChange }: MotionProps) => {
             Type
           </span>
           <SegmentedControl
+            className="-mr-1.5"
             labelId={id}
             options={modes}
             value={current}
@@ -170,7 +171,7 @@ export const MotionField = ({ label, value, onChange }: MotionProps) => {
                 aria-label={`${label} ease`}
                 className={cn(
                   PROP_ROW,
-                  "w-full rounded-none border-0 bg-transparent shadow-none dark:bg-transparent [&>svg]:hidden",
+                  "w-full rounded-none border-0 not-last:border-b border-foreground/6 bg-transparent shadow-none dark:bg-transparent [&>svg]:hidden",
                 )}
               >
                 <span>Ease</span>

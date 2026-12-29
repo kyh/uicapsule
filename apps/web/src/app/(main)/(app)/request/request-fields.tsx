@@ -166,7 +166,7 @@ export const RequestFields = ({
       {...register("website")}
     />
     <FieldError errors={errors.root ? [errors.root] : undefined} />
-    <Button type="submit" loading={isSubmitting} className="self-start rounded-full">
+    <Button type="submit" loading={isSubmitting} size="lg" className="self-start">
       {filesRequest ? "File request" : "Save to your references"}
     </Button>
   </FieldGroup>

@@ -14,7 +14,7 @@ const RadioGroup = <Value,>({ className, ...props }: RadioGroupPrimitive.Props<V
 const RadioGroupItem = ({ className, ...props }: RadioPrimitive.Root.Props) => (
   <RadioPrimitive.Root
     data-slot="radio-group-item"
-    className={cn(checkControlClassname, "data-checked:border-primary rounded-full", className)}
+    className={cn(checkControlClassname, "rounded-full", className)}
     {...props}
   >
     <RadioPrimitive.Indicator
@@ -22,7 +22,7 @@ const RadioGroupItem = ({ className, ...props }: RadioPrimitive.Root.Props) => (
       keepMounted
       className={checkIndicatorClassname}
     >
-      <span className="bg-primary size-[7px] scale-0 rounded-full transition-transform duration-150 ease-out group-data-checked/check:scale-100" />
+      <span className="bg-primary size-2 scale-0 rounded-full transition-transform duration-150 ease-out group-data-checked/check:scale-100" />
     </RadioPrimitive.Indicator>
   </RadioPrimitive.Root>
 );

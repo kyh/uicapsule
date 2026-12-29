@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { DownloadIcon, ExternalLinkIcon } from "lucide-react";
+import { Button } from "@repo/ui/components/button";
 import { CopyStateIcon, useCopyToClipboard } from "@repo/ui/components/copy-button";
 import { Spinner } from "@repo/ui/components/spinner";
 import { Tabs, TabsIndicator, TabsList, TabsContent, TabsTrigger } from "@repo/ui/components/tabs";
@@ -23,7 +24,7 @@ const FADE_RIGHT =
   "[scrollbar-width:none] [mask-image:linear-gradient(to_right,black_calc(100%-1.5rem),transparent)]";
 
 const FIELD_CLASS =
-  "group/field bg-muted hover:bg-accent focus-visible:ring-ring/50 flex w-full cursor-pointer gap-2 rounded-lg border pr-3 pl-3 text-left transition-colors outline-none focus-visible:ring-3 disabled:cursor-progress";
+  "group/field bg-muted h-auto w-full cursor-pointer gap-2 border px-3 text-left whitespace-normal hover:bg-accent disabled:cursor-progress";
 
 const FieldIcon = ({ children }: { children: ReactNode }) => (
   <span className="group-hover/field:[&>*]:text-foreground flex size-4 shrink-0 items-center justify-center [&>*]:transition-colors">
@@ -50,10 +51,10 @@ const CopyField = ({ label, value, toastMessage, multiline = false }: CopyFieldP
   });
 
   return (
-    <button
-      type="button"
+    <Button
+      variant="ghost"
       aria-label={isCopied ? "Copied" : label}
-      className={cn(FIELD_CLASS, multiline ? "items-start py-2.5" : "h-10 items-center")}
+      className={cn(FIELD_CLASS, multiline ? "items-start py-2.5" : "h-10")}
       onClick={() => {
         void copy();
       }}
@@ -75,7 +76,7 @@ const CopyField = ({ label, value, toastMessage, multiline = false }: CopyFieldP
       <FieldIcon>
         <CopyStateIcon copied={isCopied} />
       </FieldIcon>
-    </button>
+    </Button>
   );
 };
 
@@ -96,11 +97,11 @@ const DownloadField = ({ slug }: { slug: string }) => {
   });
 
   return (
-    <button
-      type="button"
+    <Button
+      variant="ghost"
       aria-label={`Download ${slug}.zip`}
       disabled={download.isPending}
-      className={cn(FIELD_CLASS, "h-10 items-center")}
+      className={cn(FIELD_CLASS, "h-10")}
       onClick={() => {
         download.mutate();
       }}
@@ -120,7 +121,7 @@ const DownloadField = ({ slug }: { slug: string }) => {
           <DownloadIcon className="text-muted-foreground size-3.5" />
         )}
       </FieldIcon>
-    </button>
+    </Button>
   );
 };
 
@@ -164,14 +165,10 @@ const InstallTabsBox = ({ component, className }: InstallTabsProps) => {
       render={<section />}
       className={className}
     >
-      <TabsList aria-label="Get the code" className="-ml-2 h-6 gap-0.5 bg-transparent p-0">
-        <TabsIndicator className="bg-accent rounded-md shadow-none" />
+      <TabsList variant="ghost" aria-label="Get the code" className="-ml-2">
+        <TabsIndicator />
         {(upstream ? UPSTREAM_TABS : INSTALL_TABS).map((value) => (
-          <TabsTrigger
-            key={value}
-            value={value}
-            className="text-muted-foreground data-active:text-foreground not-data-active:hover:text-primary h-6 flex-none px-2 text-xs font-medium transition-colors"
-          >
+          <TabsTrigger key={value} value={value}>
             {LABELS[value]}
           </TabsTrigger>
         ))}
@@ -200,7 +197,7 @@ const InstallTabsBox = ({ component, className }: InstallTabsProps) => {
 };
 
 export const InstallTabs = ({ component, className }: InstallTabsProps) => (
-  <Suspense fallback={<section aria-busy="true" className={cn("h-[4.5rem]", className)} />}>
+  <Suspense fallback={<section aria-busy="true" className={cn("h-[4.75rem]", className)} />}>
     <InstallTabsBox component={component} className={className} />
   </Suspense>
 );

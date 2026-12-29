@@ -10,8 +10,8 @@ export const CodeSnippet = ({
   label?: string;
   wrap?: boolean;
 }) => (
-  <figure className="bg-muted min-w-0 overflow-hidden rounded-lg border">
-    <figcaption className="text-muted-foreground flex h-9 items-center justify-between border-b pr-1 pl-3 font-mono text-xs">
+  <figure className="bg-muted min-w-0 overflow-hidden rounded-xl border">
+    <figcaption className="text-muted-foreground flex h-9 items-center justify-between border-b pr-1 pl-3 text-[13px]">
       {label}
       <CopyButton
         value={text}

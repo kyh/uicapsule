@@ -1,7 +1,14 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { PlugIcon, PlusIcon, PuzzleIcon } from "lucide-react";
+import { PlugIcon, PuzzleIcon } from "lucide-react";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@repo/ui/components/accordion";
 import { CopyButton } from "@repo/ui/components/copy-button";
+import { Kbd } from "@repo/ui/components/kbd";
 import { Logo } from "@repo/ui/components/logo";
 import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@repo/ui/components/tabs";
 import { CodeSnippet } from "#/components/code-snippet.tsx";
@@ -46,7 +53,7 @@ const icons = { plug: PlugIcon, puzzle: PuzzleIcon } satisfies Record<
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className="flex flex-col gap-4">
-    <h2 id={slugifyHeading(title)} className="text-foreground scroll-mt-20 text-lg font-medium">
+    <h2 id={slugifyHeading(title)} className="text-foreground scroll-mt-20 text-lg font-semibold">
       {title}
     </h2>
     {children}
@@ -62,7 +69,7 @@ const Listing = ({ guide }: { guide: InstallGuide }) => {
         <Icon aria-hidden="true" className="size-6" strokeWidth={1.5} />
       </span>
       <div className="flex min-w-0 flex-col gap-1">
-        <h1 className="text-2xl leading-tight font-medium">{guide.heading}</h1>
+        <h1 className="text-2xl leading-tight font-semibold">{guide.heading}</h1>
         <p className="text-muted-foreground max-w-2xl text-pretty">{guide.description}</p>
       </div>
       <div className="col-start-2 flex items-center lg:col-start-3 lg:self-center">
@@ -75,9 +82,6 @@ const Listing = ({ guide }: { guide: InstallGuide }) => {
     </header>
   );
 };
-
-const tabClassName =
-  "text-muted-foreground data-active:text-foreground dark:data-active:text-foreground h-auto flex-none rounded-none px-1 pt-0 pb-3 text-base font-normal";
 
 const Step = ({
   number,
@@ -117,14 +121,10 @@ const StepBody = ({ step }: { step: InstallGuide["steps"][number] }) => (
 const Picker = ({ installs }: { installs: InstallGuide["installs"] }) => (
   <Tabs defaultValue={installs[0]?.title} className="gap-4">
     {installs.length > 1 && (
-      <TabsList className="h-auto max-w-full flex-wrap justify-start rounded-xl p-1">
-        <TabsIndicator className="rounded-lg" />
+      <TabsList>
+        <TabsIndicator />
         {installs.map((install) => (
-          <TabsTrigger
-            key={install.title}
-            value={install.title}
-            className="h-auto flex-none rounded-lg px-3 py-1.5"
-          >
+          <TabsTrigger key={install.title} value={install.title}>
             {install.title}
           </TabsTrigger>
         ))}
@@ -255,15 +255,7 @@ const Shortcuts = ({ rows }: { rows: NonNullable<InstallGuide["shortcuts"]> }) =
       <div key={row.label} className="flex flex-wrap items-center gap-x-6 gap-y-1.5 px-4 py-3">
         <dt className="text-foreground flex-1">{row.label}</dt>
         <dd className="text-muted-foreground flex flex-wrap gap-1.5">
-          {row.text ??
-            (row.names ?? []).map((name) => (
-              <kbd
-                key={name}
-                className="bg-muted text-foreground rounded px-1.5 py-0.5 font-sans text-xs"
-              >
-                {name}
-              </kbd>
-            ))}
+          {row.text ?? (row.names ?? []).map((name) => <Kbd key={name}>{name}</Kbd>)}
         </dd>
       </div>
     ))}
@@ -271,24 +263,16 @@ const Shortcuts = ({ rows }: { rows: NonNullable<InstallGuide["shortcuts"]> }) =
 );
 
 const Questions = ({ faq }: { faq: InstallGuide["faq"] }) => (
-  <div className="divide-y border-y">
+  <Accordion multiple keepMounted hiddenUntilFound className="border-y">
     {faq.map((entry) => (
-      <details key={entry.title} className="group">
-        <summary className="focus-visible:ring-ring/50 flex cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-4 outline-none focus-visible:ring-3 [&::-webkit-details-marker]:hidden">
-          <h3 id={slugifyHeading(entry.title)} className="text-foreground font-medium">
-            {entry.title}
-          </h3>
-          <PlusIcon
-            aria-hidden="true"
-            className="text-muted-foreground size-4 shrink-0 transition-transform duration-200 ease-out group-open:rotate-45"
-          />
-        </summary>
-        <p className="text-muted-foreground max-w-2xl pb-5 leading-relaxed text-pretty">
+      <AccordionItem key={entry.title} value={entry.title}>
+        <AccordionTrigger id={slugifyHeading(entry.title)}>{entry.title}</AccordionTrigger>
+        <AccordionContent className="text-muted-foreground max-w-2xl leading-relaxed text-pretty">
           <Inline text={entry.text} />
-        </p>
-      </details>
+        </AccordionContent>
+      </AccordionItem>
     ))}
-  </div>
+  </Accordion>
 );
 
 const Aside = ({ guide }: { guide: InstallGuide }) => (
@@ -303,7 +287,7 @@ const Aside = ({ guide }: { guide: InstallGuide }) => (
         ))}
       </ul>
       {guide.address !== undefined && (
-        <div className="bg-muted flex items-center gap-1 border-t py-1.5 pr-1.5 pl-4">
+        <div className="bg-muted flex items-center gap-1 border-t py-1.5 pr-2.5 pl-4">
           <code className="text-foreground min-w-0 flex-1 truncate text-[0.8125rem]">
             {guide.address}
           </code>
@@ -347,20 +331,12 @@ export const InstallGuideView = ({
         {showcase}
       </section>
       <Tabs defaultValue="overview" className="gap-10">
-        <TabsList className="h-auto w-full justify-start rule-b gap-4 rounded-none bg-transparent p-0 sm:gap-6">
-          <TabsIndicator className="bg-foreground top-auto -bottom-px h-0.5 translate-y-0 rounded-none shadow-none" />
-          <TabsTrigger value="overview" className={tabClassName}>
-            {installSectionHeadings.overview}
-          </TabsTrigger>
-          <TabsTrigger value="install" className={tabClassName}>
-            {installSectionHeadings.install}
-          </TabsTrigger>
-          <TabsTrigger value="permissions" className={tabClassName}>
-            {installSectionHeadings.permissions}
-          </TabsTrigger>
-          <TabsTrigger value="faq" className={tabClassName}>
-            {installSectionHeadings.faq}
-          </TabsTrigger>
+        <TabsList variant="line" className="rule-b">
+          <TabsIndicator />
+          <TabsTrigger value="overview">{installSectionHeadings.overview}</TabsTrigger>
+          <TabsTrigger value="install">{installSectionHeadings.install}</TabsTrigger>
+          <TabsTrigger value="permissions">{installSectionHeadings.permissions}</TabsTrigger>
+          <TabsTrigger value="faq">{installSectionHeadings.faq}</TabsTrigger>
         </TabsList>
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-12">
           <div className="min-w-0">

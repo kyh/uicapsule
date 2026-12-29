@@ -6,9 +6,14 @@ interface AlertButton {
   onClick?: () => void | Promise<void>;
 }
 
+interface AlertAction extends AlertButton {
+  /** Colors the button as a warning, for work that can't be undone. */
+  destructive?: boolean;
+}
+
 export interface AlertOptions {
   description?: ReactNode;
-  action?: AlertButton;
+  action?: AlertAction;
   cancel?: AlertButton;
 }
 

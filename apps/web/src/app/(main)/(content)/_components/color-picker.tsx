@@ -1,4 +1,4 @@
-import { SegmentedControl } from "./segmented-control.tsx";
+import { SegmentedControl } from "@repo/ui/components/segmented-control";
 import { useId, useState } from "react";
 import type { PointerEvent } from "react";
 import { InputPrimitive } from "@repo/ui/components/input";
@@ -7,8 +7,7 @@ import { cn } from "cn";
 import { fullHex, parseHexInput } from "./control-format.ts";
 import { PROP_ROW, ROW_INPUT } from "./control-row.ts";
 
-export const PICKER =
-  "w-[280px] max-w-[calc(100vw-16px)] max-h-[var(--available-height)] overflow-auto rounded-xl p-[11px] gap-0";
+export const PICKER = "w-[280px] max-w-[calc(100vw-16px)] max-h-(--available-height) overflow-auto";
 
 const byte = (n: number) =>
   Math.round(n * 255)
@@ -206,7 +205,13 @@ export const ColorPicker = ({ label, value, alpha = false, onChange }: PickerPro
         <span id={id} className="sr-only">
           Color format
         </span>
-        <SegmentedControl labelId={id} options={formats} value={format} onChange={setFormat} />
+        <SegmentedControl
+          className="-mr-1.5"
+          labelId={id}
+          options={formats}
+          value={format}
+          onChange={setFormat}
+        />
       </div>
       {track(
         "Hue",

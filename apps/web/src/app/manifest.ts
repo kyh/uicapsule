@@ -11,7 +11,7 @@ const icon = (size: number, purpose: "any" | "maskable") => ({
 
 const manifest = () =>
   ({
-    background_color: "#121212",
+    background_color: "#191919",
     categories: ["design", "developer", "productivity"],
     description: siteConfig.description,
     display: "standalone",
@@ -27,7 +27,7 @@ const manifest = () =>
     short_name: siteConfig.shortName,
     shortcuts: [{ name: "Request a component", short_name: "Request", url: "/request" }],
     start_url: "/",
-    theme_color: "#121212",
+    theme_color: "#191919",
   }) satisfies MetadataRoute.Manifest;
 
 export default manifest;

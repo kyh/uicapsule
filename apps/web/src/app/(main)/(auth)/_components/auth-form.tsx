@@ -167,7 +167,7 @@ const EmailStep = ({ onSent }: { onSent: (email: string) => void }) => {
         <FieldError className="text-center" errors={errors.email ? [errors.email] : undefined} />
       </Field>
       <FieldError className="text-center" errors={errors.root ? [errors.root] : undefined} />
-      <Button type="submit" className="w-full" loading={isSubmitting}>
+      <Button type="submit" size="lg" className="w-full" loading={isSubmitting}>
         Continue with email
       </Button>
     </form>
@@ -266,6 +266,7 @@ const CodeStep = ({
       </p>
       <Button
         type="button"
+        size="lg"
         className="w-full"
         loading={checking}
         onClick={() => {

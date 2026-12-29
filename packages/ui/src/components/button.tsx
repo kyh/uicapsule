@@ -9,12 +9,12 @@ import { triggerHaptic } from "#/lib/haptics.ts";
 import { cn } from "cn";
 
 const buttonVariants = cva(
-  "group/button relative inline-flex shrink-0 items-center justify-center rounded-full bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,scale] outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button relative inline-flex shrink-0 items-center justify-center text-sm font-normal whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,scale] outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     compoundVariants: [
-      { className: "[&>:first-child]:[background:inherit]", loading: true, variant: "default" },
-      { className: "[&>:first-child]:bg-destructive/10", loading: true, variant: "destructive" },
-      { className: "[&>:first-child]:[background:inherit]", loading: true, variant: "outline" },
+      { className: "[&>:first-child]:bg-primary", loading: true, variant: "default" },
+      { className: "[&>:first-child]:bg-destructive", loading: true, variant: "destructive" },
+      { className: "[&>:first-child]:bg-card", loading: true, variant: "outline" },
       { className: "[&>:first-child]:bg-secondary", loading: true, variant: "secondary" },
       { className: "[&>:first-child]:bg-background", loading: true, variant: "ghost" },
       { className: "[&>:first-child]:bg-background", loading: true, variant: "link" },
@@ -29,27 +29,27 @@ const buttonVariants = cva(
       },
       size: {
         default:
-          "h-9 gap-2 px-4 py-2 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
-        icon: "size-9",
-        "icon-lg": "size-10",
-        "icon-sm": "size-8",
-        "icon-xs": "size-6 [&_svg:not([class*='size-'])]:size-3",
-        lg: "h-10 gap-1.5 px-4 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
-        sm: "h-8 gap-1 px-2.5 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5",
-        xs: "h-6 gap-1 px-2 text-xs has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
+          "h-8 gap-1.5 rounded-lg px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+        icon: "size-8 rounded-lg",
+        "icon-lg": "size-9 rounded-lg",
+        "icon-sm": "size-7 rounded-md",
+        "icon-xs": "size-6 rounded-sm [&_svg:not([class*='size-'])]:size-3",
+        lg: "h-9 gap-2 rounded-full px-4 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
+        sm: "h-7 gap-1 rounded-md px-2 text-[13px] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+        xs: "h-6 gap-1 rounded-sm px-2 text-xs has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
       },
       variant: {
         default:
-          "bg-primary [background-image:linear-gradient(var(--button-tint,transparent),var(--button-tint,transparent)),var(--button-primary-gradient)] text-primary-foreground shadow-(--button-primary-shadow) hover:[--button-tint:var(--button-primary-hover)]",
+          "bg-primary text-primary-foreground shadow-(--surface-primary) hover:bg-[color-mix(in_oklab,var(--primary),var(--background)_12%)]",
         destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
+          "bg-destructive text-white shadow-(--surface-destructive) hover:bg-[color-mix(in_oklab,var(--destructive),var(--color-black)_10%)] focus-visible:ring-destructive/30 dark:bg-[color-mix(in_oklab,var(--destructive),var(--color-black)_28%)] dark:hover:bg-[color-mix(in_oklab,var(--destructive),var(--color-black)_18%)]",
         ghost:
           "hover:bg-foreground/8 hover:text-foreground aria-expanded:bg-foreground/8 aria-expanded:text-foreground dark:hover:bg-foreground/10 dark:aria-expanded:bg-foreground/10",
         link: "text-primary underline-offset-4 hover:underline",
         outline:
-          "bg-card [background-image:linear-gradient(var(--button-tint,transparent),var(--button-tint,transparent)),var(--button-outline-gradient)] shadow-(--button-outline-shadow) hover:text-foreground hover:[--button-tint:var(--button-outline-hover)] aria-expanded:text-foreground aria-expanded:[--button-tint:var(--button-outline-hover)]",
+          "bg-card shadow-(--surface-outline) hover:text-foreground hover:shadow-(--surface-outline-hover) aria-expanded:text-foreground aria-expanded:shadow-(--surface-outline-hover)",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+          "bg-secondary text-secondary-foreground shadow-(--surface-secondary) hover:bg-[color-mix(in_oklab,var(--secondary),var(--foreground)_4%)]",
       },
     },
   },
@@ -85,7 +85,7 @@ const Button = ({
     {loading === true && (
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-0 grid place-items-center rounded-full"
+        className="pointer-events-none absolute inset-0 grid place-items-center rounded-[inherit]"
       >
         <Spinner className="size-4" />
       </span>

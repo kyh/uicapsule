@@ -11,6 +11,7 @@ import {
 } from "@repo/ui/components/dialog";
 import { Field as UiField, FieldError } from "@repo/ui/components/field";
 import { Input } from "@repo/ui/components/input";
+import { Kbd } from "@repo/ui/components/kbd";
 import { Textarea } from "@repo/ui/components/textarea";
 
 import type { Session } from "../messages.ts";
@@ -181,7 +182,7 @@ export const SaveDialog = ({
             className="block max-h-[176px] max-w-full rounded-sm"
             src={shot.url}
           />
-          <Badge className="absolute bottom-2 left-2 bg-black/65 text-white tabular-nums">
+          <Badge className="absolute bottom-2 left-2 bg-black/65 text-white shadow-none tabular-nums">
             {Math.round(shot.width)} × {Math.round(shot.height)}
           </Badge>
           {video ? (
@@ -259,9 +260,7 @@ export const SaveDialog = ({
         <DialogFooter className="items-center border-t pt-3 sm:justify-between">
           <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground [&>span]:truncate">
             <Account session={session} />
-            {signedIn ? (
-              <kbd className="flex-none rounded border px-1.5 font-sans text-[11px]">↵</kbd>
-            ) : null}
+            {signedIn ? <Kbd>↵</Kbd> : null}
           </div>
           <Button className="flex-none" disabled={blocked} size="sm" onClick={submit}>
             {busy ?? (session?.state === "signed-out" ? "Send" : "Save")}
