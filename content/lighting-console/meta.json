@@ -1,0 +1,14 @@
+{
+  "name": "Lighting Console",
+  "description": "Light aluminium DMX desk where faders and scene keys drive a live rig of eight moving heads on the wall behind.",
+  "addedAt": "2026-12-29",
+  "category": "application",
+  "defaultSize": "full",
+  "tags": ["pages", "sliders", "webgl", "drag", "skeuomorphism"],
+  "inspiredBy": [
+    {
+      "label": "DMX Controller Interface on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
