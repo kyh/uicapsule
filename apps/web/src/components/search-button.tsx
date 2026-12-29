@@ -7,7 +7,6 @@ import type { Refinements } from "#/lib/search/use-search.ts";
 import { onSearchRequest } from "./search-request.ts";
 import { closedSearch, reduceSearch } from "./search-state.ts";
 import { SearchFilters } from "./search-filters.tsx";
-import { chip } from "./search-styles.ts";
 import { useReducer, useMemo, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
@@ -26,8 +25,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@repo/ui/components/dialog";
-import { Badge } from "@repo/ui/components/badge";
 import { Button, buttonVariants } from "@repo/ui/components/button";
+import { InputPrimitive } from "@repo/ui/components/input";
+import { Kbd } from "@repo/ui/components/kbd";
 import { Toggle } from "@repo/ui/components/toggle";
 import { tagLabel } from "#/lib/content/content-categories.ts";
 import {
@@ -76,14 +76,10 @@ const RemovableChip = ({
   onRemove: () => void;
   children: ReactNode;
 }) => (
-  <Badge
-    variant="outline"
-    className={chip}
-    render={<button type="button" aria-label={`Remove ${label}`} onClick={onRemove} />}
-  >
+  <Button variant="outline" size="xs" aria-label={`Remove ${label}`} onClick={onRemove}>
     {children}
-    <XIcon />
-  </Badge>
+    <XIcon data-icon="inline-end" />
+  </Button>
 );
 
 const Selection = ({
@@ -97,7 +93,7 @@ const Selection = ({
   removeImage: () => void;
   reset: () => void;
 }) => (
-  <div className="flex max-h-28 shrink-0 flex-wrap items-center gap-1.5 overflow-y-auto px-4 pb-3 md:px-6">
+  <div className="flex -mt-1 max-h-28 shrink-0 flex-wrap items-center gap-1.5 overflow-y-auto px-4 pt-1 pb-3 md:px-6">
     {image && (
       <RemovableChip label="the screenshot" onRemove={removeImage}>
         Screenshot
@@ -126,12 +122,7 @@ const Selection = ({
         {tagLabel(tag)}
       </RemovableChip>
     ))}
-    <Button
-      variant="ghost"
-      size="xs"
-      className="text-muted-foreground ml-auto font-normal"
-      onClick={reset}
-    >
+    <Button variant="ghost" size="xs" className="text-muted-foreground ml-auto" onClick={reset}>
       Clear all
     </Button>
   </div>
@@ -180,7 +171,7 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex h-16 shrink-0 items-center gap-1.5 px-4 md:h-20 md:px-6">
         <SearchIcon className="text-muted-foreground mr-1 size-5 shrink-0 md:hidden" />
-        <input
+        <InputPrimitive
           autoFocus
           aria-label="Search components"
           type="search"
@@ -195,21 +186,20 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
               apply();
             }
           }}
-          placeholder={ai ? "Describe what you’re looking for…" : "Search components…"}
-          className="placeholder:text-muted-foreground/70 h-full min-w-0 flex-1 bg-transparent text-base outline-none md:text-xl [&::-webkit-search-cancel-button]:hidden"
+          placeholder={ai ? "Describe what you want…" : "Search components…"}
+          className="placeholder:text-muted-foreground/70 h-full min-w-0 flex-1 bg-transparent text-base text-ellipsis outline-none md:text-xl [&::-webkit-search-cancel-button]:hidden"
         />
         <Toggle
           pressed={ai}
           onPressedChange={setAi}
           title="AI search: a model reads your words or screenshot and reranks the matches"
-          className="text-muted-foreground hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-background inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-sm sm:px-3 font-medium transition-colors focus-visible:ring-2"
         >
-          <SparklesIcon className="size-4" aria-hidden="true" />
+          <SparklesIcon aria-hidden="true" />
           <span className="max-sm:sr-only">AI search</span>
         </Toggle>
         <label
           className={buttonVariants({
-            className: "text-muted-foreground hover:text-foreground relative rounded-full",
+            className: "text-muted-foreground relative",
             size: "icon",
             variant: "ghost",
           })}
@@ -246,7 +236,7 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
       <SearchFilters filters={filters} tagCounts={tagCounts} />
       <div className="flex shrink-0 items-center justify-end gap-3 border-t px-4 py-3 md:px-6">
         <span className="text-muted-foreground text-xs max-md:hidden">
-          <kbd className="font-sans">↵</kbd> to apply
+          <Kbd>↵</Kbd> to apply
         </span>
         <Button className="max-md:w-full" disabled={reading} onClick={apply}>
           Apply
@@ -293,7 +283,7 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchMenu }) =
       <Button
         variant="ghost"
         aria-expanded={open}
-        className="bg-muted hover:bg-muted group h-9 w-full justify-start gap-1.5 px-3 font-normal sm:w-75 active:not-aria-[haspopup]:scale-100"
+        className="bg-muted hover:bg-muted group h-9 w-full justify-start rounded-full px-3 sm:w-75 active:not-aria-[haspopup]:scale-100"
         onClick={() => {
           setOpen(true);
         }}
@@ -320,7 +310,7 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchMenu }) =
       <Dialog open={open && !state.drawer} onOpenChange={setOpen}>
         <DialogContent
           showCloseButton={false}
-          className="flex h-[min(84dvh,720px)] flex-col gap-0 overflow-hidden rounded-3xl p-0 sm:max-w-4xl"
+          className="flex h-[min(84dvh,720px)] flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl"
         >
           <DialogHeader className="sr-only">
             <DialogTitle>{searchTitle}</DialogTitle>

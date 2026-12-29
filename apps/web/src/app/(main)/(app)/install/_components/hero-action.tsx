@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpRightIcon, CheckIcon, ChevronDownIcon, CopyIcon } from "lucide-react";
-import { Button, buttonVariants } from "@repo/ui/components/button";
+import { Button, ButtonPrimitive, buttonVariants } from "@repo/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -77,12 +77,12 @@ export const InstallButton = ({ install }: { install: GuideInstall }) => {
 
 const MenuText = ({ install }: { install: GuideInstall }) => (
   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-    <span className="font-medium">{install.title}</span>
+    <span>{install.title}</span>
     <span className="text-muted-foreground text-xs leading-snug text-pretty">{install.blurb}</span>
   </span>
 );
 
-const menuItemClassName = "items-center gap-4 px-3 py-2";
+const menuItemClassName = "gap-4 py-2";
 
 const CopyMenuItem = ({
   install,
@@ -126,7 +126,7 @@ export const InstallMenu = ({ installs, label }: { installs: GuideInstall[]; lab
           className="transition-transform duration-200 ease-out group-data-popup-open/button:rotate-180"
         />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" sideOffset={8} className="w-80 p-1.5">
+      <DropdownMenuContent align="end" sideOffset={8} className="w-80">
         {listings.map((install) =>
           install.link === undefined ? null : (
             <DropdownMenuLinkItem
@@ -183,7 +183,7 @@ const CopyRow = ({
   const { copied, copy } = useCopy(label, value);
 
   return (
-    <button type="button" className={rowClassName} onClick={copy}>
+    <ButtonPrimitive className={rowClassName} onClick={copy}>
       <RowText install={install} />
       <span className={hintClassName}>
         {copied ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
@@ -191,7 +191,7 @@ const CopyRow = ({
           {copied ? "Copied" : label}
         </span>
       </span>
-    </button>
+    </ButtonPrimitive>
   );
 };
 

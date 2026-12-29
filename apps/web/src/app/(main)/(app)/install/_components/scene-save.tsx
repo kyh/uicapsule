@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { noop } from "@tanstack/react-query";
 import { ArrowUp, Check, X } from "lucide-react";
+import { Kbd } from "@repo/ui/components/kbd";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react";
 import { arrowHead } from "@repo/inspector/annotations";
 import { CaptureBar } from "@repo/inspector/capture-bar";
@@ -307,16 +308,11 @@ const SaveDialog = ({ instant, scene }: { instant: boolean; scene: SaveState }) 
           <div className="flex items-center justify-between gap-3 border-t border-(--uic-border) pt-3">
             <span className="flex min-w-0 items-center gap-2 text-xs text-(--uic-fg-2)">
               <span className="truncate">Saves to your references</span>
-              <kbd className="flex-none rounded-[5px] border border-(--uic-border) px-[5px] font-[inherit] text-[11px]">
-                ↵
-              </kbd>
+              <Kbd>↵</Kbd>
             </span>
             <span className="flex flex-none gap-1.5">
-              <span className="flex h-8 items-center rounded-full bg-(--uic-bg-2) px-3.5 text-[13px] font-medium">
-                Back
-              </span>
               <span
-                className="flex h-8 items-center rounded-full bg-(--uic-accent) px-3.5 text-[13px] font-medium text-(--uic-accent-fg)"
+                className="flex h-7 items-center rounded-md bg-(--uic-accent) px-2 text-[13px] text-(--uic-accent-fg)"
                 data-target="save"
               >
                 Save

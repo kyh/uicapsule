@@ -19,7 +19,7 @@ import {
   SunMoonIcon,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@repo/ui/components/avatar";
-import { Button } from "@repo/ui/components/button";
+import { Button, ButtonPrimitive } from "@repo/ui/components/button";
 import {
   Drawer,
   DrawerContent,
@@ -41,7 +41,7 @@ import {
   DropdownMenuTrigger,
 } from "@repo/ui/components/dropdown-menu";
 import { Separator } from "@repo/ui/components/separator";
-import { Tabs, TabsIndicator, TabsList, TabsTrigger } from "@repo/ui/components/tabs";
+import { SegmentedControl } from "@repo/ui/components/segmented-control";
 import { cn } from "cn";
 
 import { useMutation } from "@tanstack/react-query";
@@ -99,29 +99,27 @@ const linkProps = (link: ProfileLink) =>
     : { href: link.href };
 
 const Identity = ({ user }: { user: SessionUser }) => (
-  <div className="flex flex-col px-2 py-1.5 text-sm">
+  <div className="flex flex-col px-2.5 py-1.5 text-sm">
     <span className="truncate">{accountHandle(user)}</span>
     <span className="text-muted-foreground truncate text-xs">{user.email}</span>
   </div>
 );
 
 const themeSegmentClassName =
-  "text-muted-foreground focus:text-foreground data-checked:bg-accent data-checked:text-foreground size-6 justify-center rounded-full p-0 *:data-[slot=dropdown-menu-radio-item-indicator]:hidden";
+  "text-muted-foreground data-checked:bg-foreground/8 data-checked:text-foreground size-7 min-h-0 justify-center rounded-md p-0 *:data-[slot=dropdown-menu-radio-item-indicator]:hidden";
 
 const MenuThemeRow = () => {
   const { theme, setTheme } = useTheme();
 
   return (
-    <DropdownMenuGroup className="flex items-center gap-2 px-2 py-1.5 text-sm">
-      <DropdownMenuLabel className="text-foreground flex-1 p-0 text-sm font-normal">
-        Theme
-      </DropdownMenuLabel>
+    <DropdownMenuGroup className="flex h-8 items-center gap-2 px-2.5 text-sm">
+      <DropdownMenuLabel className="text-foreground flex-1 p-0 text-sm">Theme</DropdownMenuLabel>
       <DropdownMenuRadioGroup
         value={theme ?? "system"}
         onValueChange={(value: string) => {
           setTheme(value);
         }}
-        className="bg-background flex items-center gap-0.5 rounded-full border"
+        className="-mr-1 flex items-center"
       >
         {THEMES.map(({ value, label, Icon }) => (
           <DropdownMenuRadioItem
@@ -130,7 +128,7 @@ const MenuThemeRow = () => {
             aria-label={label}
             className={themeSegmentClassName}
           >
-            <Icon aria-hidden="true" className="size-3 shrink-0" />
+            <Icon aria-hidden="true" />
           </DropdownMenuRadioItem>
         ))}
       </DropdownMenuRadioGroup>
@@ -142,26 +140,15 @@ const DrawerThemeRow = () => {
   const { theme, setTheme } = useTheme();
 
   return (
-    <div className="flex items-center gap-2 px-2 py-1.5 text-sm">
+    <div className="flex h-10 items-center gap-2 px-2.5 text-sm">
       <span className="flex-1">Theme</span>
-      <Tabs value={theme ?? "system"} onValueChange={setTheme}>
-        <TabsList
-          aria-label="Theme"
-          className="bg-background relative flex h-fit items-center gap-0.5 rounded-full border p-0"
-        >
-          <TabsIndicator className="bg-accent rounded-full" />
-          {THEMES.map(({ value, label, Icon }) => (
-            <TabsTrigger
-              key={value}
-              value={value}
-              aria-label={label}
-              className="text-muted-foreground data-active:text-foreground relative inline-flex size-6 items-center justify-center rounded-full p-0"
-            >
-              <Icon className="size-3 shrink-0" />
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      <SegmentedControl
+        label="Theme"
+        className="-mr-1"
+        options={THEMES.map(({ value, label, Icon }) => ({ icon: <Icon />, label, value }))}
+        value={THEMES.find(({ value }) => value === theme)?.value ?? "system"}
+        onChange={setTheme}
+      />
     </div>
   );
 };
@@ -206,11 +193,11 @@ const DesktopMenu = ({ user, signedIn }: ProfileMenuProps) => {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Account menu"
-        render={<Button variant="ghost" size="icon" className="max-sm:hidden" />}
+        render={<Button variant="ghost" size="icon" className="rounded-full max-sm:hidden" />}
       >
         <AccountAvatar user={user} />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-40">
+      <DropdownMenuContent align="end" className="w-48">
         {user && <Identity user={user} />}
         {profileSections(user, signedIn).map((section, index) => (
           <Fragment key={section[0]?.href}>
@@ -244,7 +231,7 @@ const DesktopMenu = ({ user, signedIn }: ProfileMenuProps) => {
   );
 };
 
-const drawerRowClassName = "group flex w-full items-center gap-2 px-2 py-1.5 text-sm";
+const drawerRowClassName = "group flex h-10 w-full items-center gap-2 px-2.5 text-sm";
 
 const MobileDrawer = ({ user, signedIn }: ProfileMenuProps) => {
   const signOut = useSignOut();
@@ -258,7 +245,7 @@ const MobileDrawer = ({ user, signedIn }: ProfileMenuProps) => {
     <Drawer open={open} onOpenChange={setOpen}>
       <DrawerTrigger
         aria-label="Account menu"
-        render={<Button variant="ghost" size="icon" className="sm:hidden" />}
+        render={<Button variant="ghost" size="icon" className="rounded-full sm:hidden" />}
       >
         <AccountAvatar user={user} />
       </DrawerTrigger>
@@ -267,7 +254,7 @@ const MobileDrawer = ({ user, signedIn }: ProfileMenuProps) => {
           <DrawerTitle>Account</DrawerTitle>
           <DrawerDescription>Your account, the site and its theme</DrawerDescription>
         </DrawerHeader>
-        <nav aria-label="Account" className="flex flex-col">
+        <nav aria-label="Account" className="flex flex-col p-2 pb-4">
           {user && <Identity user={user} />}
           {profileSections(user, signedIn).map((section, index) => (
             <Fragment key={section[0]?.href}>
@@ -290,8 +277,7 @@ const MobileDrawer = ({ user, signedIn }: ProfileMenuProps) => {
           {user && (
             <>
               <Separator className="my-1" />
-              <button
-                type="button"
+              <ButtonPrimitive
                 className={cn(drawerRowClassName, "text-left")}
                 onClick={() => {
                   close();
@@ -300,7 +286,7 @@ const MobileDrawer = ({ user, signedIn }: ProfileMenuProps) => {
               >
                 <LogOutIcon aria-hidden="true" className={iconClassName} />
                 Sign out
-              </button>
+              </ButtonPrimitive>
             </>
           )}
         </nav>

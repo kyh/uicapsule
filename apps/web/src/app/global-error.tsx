@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 
+import { Button } from "@repo/ui/components/button";
+
 import "./styles/globals.css";
 
 interface GlobalErrorProps {
@@ -22,13 +24,9 @@ const GlobalError = ({ error, retry }: GlobalErrorProps) => {
             <h1 className="text-2xl font-semibold">Something went wrong</h1>
             <p className="text-muted-foreground">The application failed to load.</p>
           </div>
-          <button
-            type="button"
-            onClick={retry}
-            className="inline-flex h-9 items-center rounded-full bg-primary text-primary-foreground hover:bg-primary/80 px-4 text-sm font-medium transition-colors"
-          >
+          <Button size="lg" onClick={retry}>
             Try again
-          </button>
+          </Button>
         </main>
       </body>
     </html>

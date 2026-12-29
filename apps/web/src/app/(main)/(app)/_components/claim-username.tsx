@@ -40,7 +40,7 @@ export const ClaimUsername = ({ onClaimed }: { onClaimed: () => void }) => {
             setUsername(event.currentTarget.value.toLowerCase());
           }}
         />
-        <Button type="submit" loading={claim.isPending} disabled={username === ""}>
+        <Button type="submit" size="lg" loading={claim.isPending} disabled={username === ""}>
           Claim
         </Button>
       </div>

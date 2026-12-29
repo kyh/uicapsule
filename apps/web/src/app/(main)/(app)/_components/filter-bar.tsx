@@ -13,6 +13,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@repo/ui/components/drawer";
+import { InputPrimitive } from "@repo/ui/components/input";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -75,7 +76,7 @@ const triggerClassname = (highlighted: boolean) => cn("shrink-0", highlighted &&
 const DEFAULT_ROW = "default";
 
 const rowClassname =
-  "flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none hover:bg-muted focus-visible:bg-muted data-[empty]:text-muted-foreground [&:hover_[data-slot=checkbox]]:border-muted-foreground/60 [&:hover_[data-slot=radio-group-item]]:border-muted-foreground/60";
+  "flex w-full items-center gap-2 min-h-8 rounded-lg px-2.5 py-1.5 text-sm outline-none select-none hover:bg-muted focus-visible:bg-muted data-[empty]:text-muted-foreground [&:hover_[data-slot=checkbox]]:border-muted-foreground/60 [&:hover_[data-slot=radio-group-item]]:border-muted-foreground/60";
 
 /** Moves the gallery to another filter, writing it to the address. */
 export const useGalleryNavigation = () => {
@@ -94,7 +95,7 @@ const FacetCount = ({ count }: { count?: number }) =>
   );
 
 const FacetRows = ({ empty, children }: { empty: boolean; children: React.ReactNode }) => (
-  <div className="max-h-72 overflow-y-auto p-1">
+  <div className="max-h-72 overflow-y-auto p-1.5">
     {empty ? <div className="py-6 text-center text-sm">No results found.</div> : children}
   </div>
 );
@@ -105,9 +106,9 @@ interface FilterInputProps {
 }
 
 const FilterInput = ({ value, onChange }: FilterInputProps) => (
-  <div className="border-border/60 flex h-9 shrink-0 items-center gap-2 border-b px-3">
+  <div className="flex h-10 w-0 min-w-full shrink-0 items-center gap-2 border-b px-3">
     <SearchIcon className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
-    <input
+    <InputPrimitive
       value={value}
       onChange={(event) => {
         onChange(event.target.value);
@@ -127,7 +128,7 @@ const FacetLabel = ({ facet, selected }: FacetProps) => {
   if (names.length === 1) {
     return (
       <>
-        {names[0]} <ChevronDownIcon className="size-4" data-icon="inline-end" />
+        {names[0]} <ChevronDownIcon data-icon="inline-end" />
       </>
     );
   }
@@ -136,11 +137,11 @@ const FacetLabel = ({ facet, selected }: FacetProps) => {
     <>
       {facet.label}{" "}
       {names.length > 1 ? (
-        <Badge variant="secondary" className="text-current">
+        <Badge variant="secondary" className="h-4 px-1.5 text-current">
           {names.length}
         </Badge>
       ) : (
-        <ChevronDownIcon className="size-4" data-icon="inline-end" />
+        <ChevronDownIcon data-icon="inline-end" />
       )}
     </>
   );

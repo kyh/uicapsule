@@ -4,6 +4,12 @@
   --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
 }
 
 @theme inline {
@@ -11,48 +17,88 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --shadow-popup: var(--popup-shadow);
+  --shadow-dialog: var(--dialog-shadow);
   --shadow-toast:
     0 1px 2px --alpha(var(--color-black) / 18%), 0 8px 24px --alpha(var(--color-black) / 20%),
     0 0 0 1px --alpha(var(--color-white) / 10%);
 }
 
 :root {
-  --background: #fdfdfd;
-  --foreground: #0d0d0d;
+  --background: #fafafa;
+  --foreground: #171717;
   --card: #ffffff;
   --card-foreground: var(--foreground);
-  --popover: var(--background);
+  --popover: #ffffff;
   --popover-foreground: var(--foreground);
   --primary: #171717;
-  --primary-foreground: #ffffff;
-  /* Buttons: a slight top-lit gradient, a hairline edge and a soft lift. Hover lays a tint over it. */
-  --button-primary-gradient: linear-gradient(to bottom, #2b2b2b, var(--primary) 55%, #101010);
-  --button-primary-shadow:
-    inset 0 1px 0 --alpha(var(--color-white) / 18%),
-    inset 0 -2px 3px -2px --alpha(var(--color-black) / 50%), 0 0 0 1px #0a0a0a,
-    0 1px 1px --alpha(var(--color-black) / 8%), 0 2px 3px -1px --alpha(var(--color-black) / 10%),
-    0 6px 8px -4px --alpha(var(--color-black) / 8%);
-  --button-primary-hover: --alpha(var(--color-white) / 8%);
-  --button-outline-gradient: linear-gradient(to bottom, #ffffff, #f6f6f6);
-  --button-outline-shadow:
-    inset 0 -1px 0 --alpha(var(--color-black) / 5%), 0 0 0 1px --alpha(var(--color-black) / 9%),
-    0 1px 1px --alpha(var(--color-black) / 4%), 0 2px 3px -1px --alpha(var(--color-black) / 6%);
-  --button-outline-hover: --alpha(var(--color-black) / 3%);
+  --primary-foreground: #fafafa;
   --secondary: var(--muted);
   --secondary-foreground: var(--foreground);
-  --muted: #ebebeb;
-  --muted-foreground: #636363;
+  --muted: #f0f0f0;
+  --muted-foreground: #5c5c5c;
   --accent: var(--muted);
   --accent-foreground: var(--foreground);
-  --border: #e2e2e2;
+  --border: #e6e6e6;
   --input: #cfcfcf;
   --ring: #8f8f8f;
+  --destructive: oklch(0.55 0.22 27.3);
   --info: oklch(0.5 0.17 255);
-  --success: #2563eb;
+  --success: oklch(0.5 0.13 152);
   --warning: oklch(0.5 0.14 70);
+  /* Raised surfaces: a flat fill lit by inset highlights, a 1px edge, then a stepped drop. */
+  --surface-drop:
+    0 0.5px 0.5px --alpha(var(--color-black) / 8%), 0 2px 2px -1px --alpha(var(--color-black) / 8%),
+    0 3px 3px -1.5px --alpha(var(--color-black) / 8%),
+    0 5px 5px -2.5px --alpha(var(--color-black) / 7%),
+    0 8px 8px -3px --alpha(var(--color-black) / 6%),
+    0 12px 12px -6px --alpha(var(--color-black) / 5%);
+  --surface-sheen:
+    inset 0 1px 0 --alpha(var(--color-white) / 14%),
+    inset 0 1px 2px -0.5px --alpha(var(--color-white) / 12%),
+    inset 0 8px 24px -4px --alpha(var(--color-white) / 10%),
+    inset 0 -4px 12px -4px --alpha(var(--color-white) / 6%);
+  --surface-primary: var(--surface-sheen), 0 0 0 1px #030303, var(--surface-drop);
+  --surface-destructive: var(--surface-sheen), 0 0 0 1px oklch(0.45 0.19 27.3), var(--surface-drop);
+  --surface-outline:
+    inset 0 -1px 0 --alpha(var(--color-black) / 5%),
+    inset 0 -6px 12px -6px --alpha(var(--color-black) / 3.5%),
+    0 0 0 1px --alpha(var(--color-black) / 7%), 0 0.5px 0.5px --alpha(var(--color-black) / 5%),
+    0 2px 2px -1px --alpha(var(--color-black) / 3.5%),
+    0 3px 3px -1.5px --alpha(var(--color-black) / 3%),
+    0 5px 5px -2.5px --alpha(var(--color-black) / 2.4%),
+    0 8px 8px -3px --alpha(var(--color-black) / 1.6%),
+    0 12px 12px -6px --alpha(var(--color-black) / 1%);
+  --surface-outline-hover:
+    inset 0 -1px 0 --alpha(var(--color-black) / 5%),
+    inset 0 -6px 12px -6px --alpha(var(--color-black) / 3.5%),
+    0 0 0 1px --alpha(var(--color-black) / 9%), 0 1px 1px -0.5px --alpha(var(--color-black) / 5%),
+    0 3px 3px -1.5px --alpha(var(--color-black) / 4%),
+    0 5px 5px -2.5px --alpha(var(--color-black) / 3.5%),
+    0 8px 8px -4px --alpha(var(--color-black) / 3%),
+    0 12px 12px -6px --alpha(var(--color-black) / 2.4%),
+    0 16px 16px -8px --alpha(var(--color-black) / 2%);
+  --surface-secondary:
+    inset 0 1px 0 --alpha(var(--color-white) / 90%),
+    inset 0 1px 2px -0.5px --alpha(var(--color-white) / 70%),
+    inset 0 -6px 12px -6px --alpha(var(--color-black) / 4%),
+    inset 0 -1px 0 --alpha(var(--color-black) / 5%), 0 0 0 1px --alpha(var(--color-black) / 8%),
+    0 1px 1px -0.5px --alpha(var(--color-black) / 5%),
+    0 3px 3px -1.5px --alpha(var(--color-black) / 4%),
+    0 5px 5px -2.5px --alpha(var(--color-black) / 3.5%),
+    0 8px 8px -4px --alpha(var(--color-black) / 3%),
+    0 12px 12px -6px --alpha(var(--color-black) / 2.4%),
+    0 16px 16px -8px --alpha(var(--color-black) / 2%);
+  --surface-badge:
+    inset 0 1px 0 --alpha(var(--color-white) / 90%),
+    inset 0 -1px 0 --alpha(var(--color-black) / 5%), 0 0 0 1px --alpha(var(--color-black) / 6%),
+    0 0.5px 0.5px --alpha(var(--color-black) / 5%), 0 2px 2px -1px --alpha(var(--color-black) / 5%);
   --popup-shadow:
-    0 0 2px --alpha(var(--color-black) / 16%), 0 2px 6px --alpha(var(--color-black) / 8%),
-    0 12px 36px --alpha(var(--color-black) / 14%);
+    0 0 0 1px --alpha(var(--color-black) / 8%), 0 4px 6px -1px --alpha(var(--color-black) / 10%),
+    0 2px 4px -2px --alpha(var(--color-black) / 10%);
+  --tooltip-shadow:
+    0 2px 4px --alpha(var(--color-black) / 10%), 0 8px 20px --alpha(var(--color-black) / 14%);
+  --dialog-shadow:
+    0 0 0 1px --alpha(var(--color-black) / 8%), 0 25px 50px -12px --alpha(var(--color-black) / 25%);
   --background-stripe: repeating-linear-gradient(
     315deg,
     --alpha(var(--color-black) / 8%) 0 1px,
@@ -61,43 +107,66 @@
 }
 
 .dark {
-  --background: #121212;
-  --foreground: #ffffff;
-  --card: #1a1a1a;
+  --background: #191919;
+  --foreground: #ededed;
+  --card: #1c1c1c;
   --card-foreground: var(--foreground);
-  --popover: var(--background);
+  --popover: #1c1c1c;
   --popover-foreground: var(--foreground);
-  --primary: #ffffff;
+  --primary: #e5e5e5;
   --primary-foreground: #171717;
-  --button-primary-gradient: linear-gradient(to bottom, #ffffff, #f2f2f2 50%, #d9d9d9);
-  --button-primary-shadow:
-    inset 0 1px 0 --alpha(var(--color-white) / 90%),
-    inset 0 -2px 3px -2px --alpha(var(--color-black) / 25%),
-    0 0 0 1px --alpha(var(--color-black) / 50%), 0 1px 1px --alpha(var(--color-black) / 20%),
-    0 2px 4px -1px --alpha(var(--color-black) / 25%),
-    0 6px 10px -4px --alpha(var(--color-black) / 20%);
-  --button-primary-hover: --alpha(var(--color-black) / 6%);
-  --button-outline-gradient: linear-gradient(to bottom, #242424, #1a1a1a);
-  --button-outline-shadow:
-    inset 0 1px 0 --alpha(var(--color-white) / 6%),
-    inset 0 0 0 1px --alpha(var(--color-white) / 10%), 0 1px 1px --alpha(var(--color-black) / 20%),
-    0 2px 4px -1px --alpha(var(--color-black) / 25%);
-  --button-outline-hover: --alpha(var(--color-white) / 4%);
   --secondary: var(--muted);
   --secondary-foreground: var(--foreground);
-  --muted: #2a2a2a;
-  --muted-foreground: #999999;
+  --muted: #262626;
+  --muted-foreground: #a3a3a3;
   --accent: var(--muted);
   --accent-foreground: var(--foreground);
   --border: --alpha(var(--color-white) / 10%);
   --input: --alpha(var(--color-white) / 15%);
-  --ring: #767676;
+  --ring: #737373;
+  --destructive: oklch(0.704 0.191 22.216);
   --info: oklch(0.704 0.15 255);
-  --success: #2563eb;
+  --success: oklch(0.704 0.15 152);
   --warning: oklch(0.704 0.15 75);
+  --surface-drop:
+    0 0.5px 0.5px --alpha(var(--color-black) / 16%),
+    0 2px 2px -1px --alpha(var(--color-black) / 12%),
+    0 3px 3px -1.5px --alpha(var(--color-black) / 10%),
+    0 5px 5px -2.5px --alpha(var(--color-black) / 8%),
+    0 8px 8px -3px --alpha(var(--color-black) / 6%),
+    0 12px 12px -6px --alpha(var(--color-black) / 5%);
+  --surface-primary:
+    inset 0 1px 0 --alpha(var(--color-white) / 95%),
+    inset 0 1px 2px -0.5px --alpha(var(--color-white) / 80%),
+    inset 0 12px 16px -10px --alpha(var(--color-white) / 70%),
+    inset 0 -12px 16px -10px --alpha(var(--color-black) / 24%),
+    inset 0 -1px 2px -1px --alpha(var(--color-black) / 14%),
+    0 0 0 1px --alpha(var(--color-black) / 40%), var(--surface-drop);
+  --surface-destructive:
+    var(--surface-sheen), 0 0 0 1px --alpha(var(--color-black) / 40%), var(--surface-drop);
+  --surface-outline:
+    inset 0 8px 24px -4px --alpha(var(--color-white) / 4%),
+    inset 0 -4px 12px -4px --alpha(var(--color-white) / 5%),
+    inset 0 0 0 1px --alpha(var(--color-white) / 10%), var(--surface-drop);
+  --surface-outline-hover:
+    inset 0 8px 24px -4px --alpha(var(--color-white) / 6%),
+    inset 0 -4px 12px -4px --alpha(var(--color-white) / 8%),
+    inset 0 0 0 1px --alpha(var(--color-white) / 13%), var(--surface-drop);
+  --surface-secondary:
+    inset 0 1px 0 --alpha(var(--color-white) / 12%),
+    inset 0 1px 2px -0.5px --alpha(var(--color-white) / 10%),
+    inset 0 8px 24px -4px --alpha(var(--color-white) / 6%),
+    inset 0 -4px 12px -4px --alpha(var(--color-white) / 8%),
+    0 0 0 1px --alpha(var(--color-black) / 35%), var(--surface-drop);
+  --surface-badge: inset 0 0 0 1px --alpha(var(--color-white) / 10%);
   --popup-shadow:
-    0 0 2px var(--color-black), 0 4px 12px --alpha(var(--color-black) / 60%),
-    0 12px 40px 4px --alpha(var(--color-black) / 80%);
+    0 0 0 1px --alpha(var(--color-white) / 10%), 0 4px 6px -1px --alpha(var(--color-black) / 30%),
+    0 8px 24px -4px --alpha(var(--color-black) / 40%);
+  --tooltip-shadow:
+    0 0 0 1px --alpha(var(--color-white) / 15%), 0 2px 4px --alpha(var(--color-black) / 24%),
+    0 8px 20px --alpha(var(--color-black) / 32%);
+  --dialog-shadow:
+    0 0 0 1px --alpha(var(--color-white) / 10%), 0 25px 50px -12px --alpha(var(--color-black) / 60%);
   --background-stripe: repeating-linear-gradient(
     315deg,
     --alpha(var(--color-white) / 10%) 0 1px,

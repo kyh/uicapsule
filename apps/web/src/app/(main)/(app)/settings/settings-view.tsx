@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import type { Account, ConnectedApp } from "@repo/contract/user/user-contract";
 import { alertDialog } from "@repo/ui/lib/alert-dialog";
 import { Button } from "@repo/ui/components/button";
+import { Empty, EmptyDescription } from "@repo/ui/components/empty";
 import { toast } from "@repo/ui/components/toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -27,7 +28,7 @@ const Section = ({
 }) => (
   <section className="flex flex-col gap-3">
     <div className="flex flex-col gap-1">
-      <h2 className="font-medium">{title}</h2>
+      <h2 className="font-semibold">{title}</h2>
       {description === undefined ? null : (
         <p className="text-muted-foreground text-sm">{description}</p>
       )}
@@ -115,6 +116,7 @@ const DeleteAccount = () => {
         onClick={() => {
           alertDialog.open("Delete your account?", {
             action: {
+              destructive: true,
               label: "Delete account",
               onClick: async () => {
                 await Promise.allSettled([remove.mutateAsync()]);
@@ -150,7 +152,7 @@ export const SettingsLoader = () => (
       <WireframeLoader className="h-17.5" />
     </Section>
     <Section title="Delete account" description={DELETE_DESCRIPTION}>
-      <WireframeLoader className="h-9 w-32" />
+      <WireframeLoader className="h-8 w-28" />
     </Section>
   </>
 );
@@ -187,15 +189,13 @@ export const SettingsView = ({ initialAccount }: { initialAccount: Account }) =>
       </Section>
       <Section title="Connected apps" description={APPS_DESCRIPTION}>
         {apps.length === 0 ? (
-          <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-sm">
-            None yet.{" "}
-            <Link className="underline" href="/install/mcp">
-              Connect an agent
-            </Link>
-            .
-          </p>
+          <Empty className="border">
+            <EmptyDescription>
+              None yet. <Link href="/install/mcp">Connect an agent</Link>.
+            </EmptyDescription>
+          </Empty>
         ) : (
-          <ul className="divide-y rounded-lg border">
+          <ul className="bg-card divide-y rounded-xl border">
             {apps.map((app) => (
               <AppRow key={app.clientId} app={app} />
             ))}

@@ -30,13 +30,13 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@repo/ui/components/empty";
+import { Tabs, TabsIndicator, TabsList, TabsTrigger } from "@repo/ui/components/tabs";
 import { toast } from "@repo/ui/components/toast";
-import { cn } from "cn";
 
 import type { ContentComponentSummary, SourceFile } from "#/lib/content/content-schema.ts";
 import { upstreamHost } from "#/lib/content/upstream.ts";
 import { sourceFilesQuery } from "./source-files.ts";
-import { ToolbarButton } from "./toolbar-button.tsx";
+import { TooltipButton } from "@repo/ui/components/tooltip-button";
 
 const extensionToLanguageMap = {
   cjs: "javascript",
@@ -155,45 +155,34 @@ const LocalCodeDock = ({ slug, onClose }: { slug: string; onClose: () => void })
       className="flex h-full flex-col rounded-none border-0 bg-transparent"
     >
       <div className="flex h-10 shrink-0 items-center gap-2 border-b px-2">
-        <div
-          role="tablist"
-          aria-label="Source files"
-          className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto pr-6 [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_calc(100%-1.5rem),transparent)]"
+        <Tabs
+          value={file?.path ?? null}
+          className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_calc(100%-1.5rem),transparent)]"
+          onValueChange={(path: string) => {
+            setSelected(path);
+          }}
         >
-          {files.map(({ path }) => {
-            const active = path === file?.path;
-
-            return (
-              <button
-                key={path}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                className={cn(
-                  "text-muted-foreground hover:text-foreground flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs transition-colors",
-                  active && "bg-accent text-foreground",
-                )}
-                onClick={() => {
-                  setSelected(path);
-                }}
-              >
+          <TabsList variant="ghost" aria-label="Source files" className="max-w-none pr-6">
+            <TabsIndicator />
+            {files.map(({ path }) => (
+              <TabsTrigger key={path} value={path}>
                 <FileIcon path={path} />
                 {path}
-              </button>
-            );
-          })}
-        </div>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
         <div className="flex shrink-0 items-center gap-0.5">
           <CodeBlockCopyButton
-            className="size-7"
+            size="icon-sm"
             disabled={!file}
             onCopy={() => {
               toast.success(`Copied ${file?.path ?? "file"}`);
             }}
           />
-          <ToolbarButton label="Hide code" onClick={onClose}>
+          <TooltipButton label="Hide code" onClick={onClose}>
             <XIcon />
-          </ToolbarButton>
+          </TooltipButton>
         </div>
       </div>
       {isError && <DockMessage>Couldn&apos;t load the source. Try again later.</DockMessage>}
@@ -239,9 +228,9 @@ export const CodeDock = ({ component, onClose }: CodeDockProps) => {
   return (
     <div className="flex h-full flex-col">
       <div className="flex h-10 shrink-0 items-center justify-end border-b px-2">
-        <ToolbarButton label="Hide code" onClick={onClose}>
+        <TooltipButton label="Hide code" onClick={onClose}>
           <XIcon />
-        </ToolbarButton>
+        </TooltipButton>
       </div>
       <div className="flex min-h-0 flex-1 overflow-y-auto">
         <Empty className="m-auto flex-none p-4">

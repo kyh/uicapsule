@@ -6,7 +6,7 @@ import { useState } from "react";
 import type { PointerEvent } from "react";
 import { Dice5Icon, Link2Icon, Unlink2Icon } from "lucide-react";
 import { Toggle } from "@repo/ui/components/toggle";
-import { ButtonPrimitive } from "@repo/ui/components/button";
+import { Button, ButtonPrimitive } from "@repo/ui/components/button";
 import { cn } from "cn";
 import { ANCHORS } from "#/lib/preview-controls.ts";
 import type { ControlValue } from "#/lib/preview-controls.ts";
@@ -18,7 +18,7 @@ import { PadField } from "./pad-field.tsx";
 import { MotionField } from "./motion-fields.tsx";
 import { CurveField, GradientField } from "./visual-fields.tsx";
 import { MonitorField, ProgressField, RangeField } from "./track-fields.tsx";
-import { NumericInput, ICON_BUTTON } from "./numeric-input.tsx";
+import { NumericInput } from "./numeric-input.tsx";
 
 type ValueEntry = Exclude<
   ControlEntry,
@@ -160,7 +160,9 @@ const VectorField = ({
         })}
         {control.linked !== undefined && (
           <Toggle
-            className={cn(ICON_BUTTON, "-order-1")}
+            variant="ghost"
+            size="icon-xs"
+            className="-order-1"
             aria-label={`Link ${label}`}
             pressed={linked}
             onPressedChange={setLinked}
@@ -260,9 +262,9 @@ export const ValueField = ({ entry, onChange }: Props) => {
             onChange={onChange}
           />
           {entry.type === "seed" ? (
-            <ButtonPrimitive
-              type="button"
-              className={ICON_BUTTON}
+            <Button
+              variant="ghost"
+              size="icon-xs"
               aria-label={`Roll ${label}`}
               disabled={min === max}
               onClick={() => {
@@ -271,7 +273,7 @@ export const ValueField = ({ entry, onChange }: Props) => {
               }}
             >
               <Dice5Icon />
-            </ButtonPrimitive>
+            </Button>
           ) : null}
         </div>
       );

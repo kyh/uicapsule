@@ -1,18 +1,21 @@
 "use client";
 
-import type { ReactElement, ReactNode } from "react";
+import type { ReactElement } from "react";
 import type { OwnComponent } from "@repo/contract/component/component-contract";
 import type { RequestIssue } from "@repo/contract/reference/reference-contract";
 import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
+import { Empty, EmptyDescription } from "@repo/ui/components/empty";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 
 import { WireframeLoader } from "#/components/wireframe-loader.tsx";
 import { orpc } from "#/orpc/react.tsx";
 
-const Empty = ({ children }: { children: ReactNode }) => (
-  <p className="text-muted-foreground rounded-lg border border-dashed p-6 text-sm">{children}</p>
+const Message = ({ children }: { children: string }) => (
+  <Empty className="border">
+    <EmptyDescription>{children}</EmptyDescription>
+  </Empty>
 );
 
 const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
@@ -20,13 +23,11 @@ const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
 const ComponentRow = ({ component }: { component: OwnComponent }) => (
   <li className="flex flex-col gap-1 p-4 text-sm">
     <div className="flex flex-wrap items-center gap-2">
-      <span className="font-medium">{component.name}</span>
+      <span className="font-semibold">{component.name}</span>
       <Link className="text-muted-foreground hover:text-foreground" href={`/u/${component.handle}`}>
         @{component.handle}
       </Link>
-      <span className="text-muted-foreground rounded border px-1.5 text-xs">
-        {component.visibility}
-      </span>
+      <Badge variant="outline">{component.visibility}</Badge>
       <a className="ml-auto underline" href={component.previewUrl} rel="noreferrer" target="_blank">
         Preview
       </a>
@@ -96,7 +97,7 @@ const RequestActions = ({ request }: { request: RequestIssue }) => {
 const RequestRow = ({ request }: { request: RequestIssue }) => (
   <li className="flex flex-col gap-1 p-4 text-sm">
     <div className="flex flex-wrap items-center gap-2">
-      <span className="font-medium">{request.name}</span>
+      <span className="font-semibold">{request.name}</span>
       <Badge variant={statusBadge[request.status].variant}>
         {statusBadge[request.status].label}
       </Badge>
@@ -128,9 +129,9 @@ const RequestRow = ({ request }: { request: RequestIssue }) => (
 
 const RequestList = ({ requests }: { requests: RequestIssue[] }) =>
   requests.length === 0 ? (
-    <Empty>No open requests here.</Empty>
+    <Message>No open requests here.</Message>
   ) : (
-    <ul className="divide-y rounded-lg border">
+    <ul className="divide-y bg-card rounded-xl border">
       {requests.map((request) => (
         <RequestRow key={request.number} request={request} />
       ))}
@@ -139,18 +140,18 @@ const RequestList = ({ requests }: { requests: RequestIssue[] }) =>
 
 const OpenRequests = ({ requests }: { requests: RequestIssue[] }) => (
   <section className="flex flex-col gap-4">
-    <h2 className="font-medium">Open requests ({requests.length})</h2>
+    <h2 className="font-semibold">Open requests ({requests.length})</h2>
     <RequestList requests={requests} />
   </section>
 );
 
 const AllComponents = ({ components }: { components: OwnComponent[] }) =>
   components.length === 0 ? (
-    <Empty>Nobody has published a component yet.</Empty>
+    <Message>Nobody has published a component yet.</Message>
   ) : (
     <section className="flex flex-col gap-4">
-      <h2 className="font-medium">All components ({components.length})</h2>
-      <ul className="divide-y rounded-lg border">
+      <h2 className="font-semibold">All components ({components.length})</h2>
+      <ul className="divide-y bg-card rounded-xl border">
         {components.map((component) => (
           <ComponentRow key={`${component.handle}/${component.slug}`} component={component} />
         ))}
@@ -168,7 +169,7 @@ const Loaded = <T,>({
   error: Error | null;
 }) => {
   if (error) {
-    return <Empty>{error.message}</Empty>;
+    return <Message>{error.message}</Message>;
   }
 
   return data === undefined ? <WireframeLoader className="h-40" /> : children(data);
@@ -200,4 +201,4 @@ export const AdminView = ({
   );
 };
 
-export const AdminsOnly = () => <Empty>Admins only.</Empty>;
+export const AdminsOnly = () => <Message>Admins only.</Message>;

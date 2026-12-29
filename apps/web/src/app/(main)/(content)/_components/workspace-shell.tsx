@@ -10,7 +10,7 @@ import { DockedPanel, PANEL_SLIDE } from "./docked-panel.tsx";
 import { MobileSheet } from "./mobile-sheet.tsx";
 import { dispatchPanel, panelLayoutScript } from "./panel-layout.ts";
 import type { usePanelLayout } from "./panel-layout.ts";
-import { ToolbarButton } from "./toolbar-button.tsx";
+import { TooltipButton } from "@repo/ui/components/tooltip-button";
 
 const DESKTOP_QUERY = "(min-width: 768px)";
 
@@ -99,7 +99,7 @@ export const WorkspaceShell = ({
         <div className="@container/stage flex min-w-0 flex-col max-md:contents md:min-h-0">
           <div className="flex shrink-0 items-center gap-1 p-4 [scrollbar-width:none] max-md:overflow-x-auto @max-xs/stage:overflow-x-auto md:grid md:grid-cols-[1fr_auto_1fr]">
             <div className={cn("flex shrink-0 items-center gap-1", PANEL_SLIDE, GLIDE.start)}>
-              <ToolbarButton
+              <TooltipButton
                 label={infoOpen ? "Hide details" : "Show details"}
                 pressed={infoOpen}
                 onClick={() => {
@@ -111,7 +111,7 @@ export const WorkspaceShell = ({
                 }}
               >
                 <PanelLeftIcon />
-              </ToolbarButton>
+              </TooltipButton>
             </div>
             <div className={cn("contents md:block", PANEL_SLIDE, GLIDE.center)}>
               {toolbarCenter}

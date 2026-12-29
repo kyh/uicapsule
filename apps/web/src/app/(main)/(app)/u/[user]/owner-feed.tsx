@@ -20,6 +20,7 @@ import {
   DropdownMenuTrigger,
 } from "@repo/ui/components/dropdown-menu";
 import { Input } from "@repo/ui/components/input";
+import { Toggle } from "@repo/ui/components/toggle";
 import { useMutation, useQuery } from "@tanstack/react-query";
 
 import { BuildLinks, buildLabel, useInvalidateReferences } from "#/components/reference-build.tsx";
@@ -85,7 +86,7 @@ const TagEditor = ({ onDone, reference }: { onDone: () => void; reference: Refer
         <Input
           aria-label={`Tags for ${reference.name}`}
           autoFocus
-          className="h-7 text-xs"
+          className="h-7 rounded-md text-xs"
           placeholder="hover, onboarding, picker"
           value={value}
           onChange={(event) => {
@@ -113,6 +114,7 @@ const useRemoveReference = () => {
   const confirm = ({ id, name }: ReferenceSummary, description: string) => {
     alertDialog.open(`Delete ${name}?`, {
       action: {
+        destructive: true,
         label: "Delete",
         onClick: () => {
           remove.mutate({ id });
@@ -214,6 +216,7 @@ const OwnComponentCard = ({
   const confirmUnpublish = () => {
     alertDialog.open(`Unpublish ${component.name}?`, {
       action: {
+        destructive: true,
         label: "Unpublish",
         onClick: () => {
           unpublish.mutate({ slug: component.slug });
@@ -359,18 +362,15 @@ export const OwnerFeed = ({
           }}
         />
         {tagCounts(all).map((entry) => (
-          <Button
+          <Toggle
             key={entry.tag}
-            aria-pressed={tag === entry.tag}
-            className="shrink-0"
-            size="xs"
-            variant={tag === entry.tag ? "default" : "outline"}
-            onClick={() => {
-              setTag((current) => (current === entry.tag ? null : entry.tag));
+            pressed={tag === entry.tag}
+            onPressedChange={(pressed) => {
+              setTag(pressed ? entry.tag : null);
             }}
           >
             {entry.tag} <span className="opacity-60">{entry.count}</span>
-          </Button>
+          </Toggle>
         ))}
       </div>
       {shown.length === 0 ? (

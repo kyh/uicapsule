@@ -22,7 +22,7 @@ export const SECTION_CLASS = "flex flex-col gap-2 border-b px-4 py-4";
 /** A titled section of a detail panel, a component's or a reference's. */
 export const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className={SECTION_CLASS}>
-    <h2 className="text-muted-foreground text-xs font-medium">{title}</h2>
+    <h2 className="text-muted-foreground text-[13px]">{title}</h2>
     {children}
   </section>
 );
@@ -30,7 +30,7 @@ export const Section = ({ title, children }: { title: string; children: ReactNod
 const InfoPanelBase = ({ component }: { component: ContentComponentSummary }) => (
   <div className="flex flex-col">
     <header className="flex flex-col gap-1 border-b px-4 py-4">
-      <h1 className="text-lg font-medium select-text">{component.name}</h1>
+      <h1 className="text-lg font-semibold select-text">{component.name}</h1>
       <p className="text-muted-foreground text-sm text-pretty select-text">
         {component.description}
       </p>
@@ -135,7 +135,7 @@ const PagerButton = ({ direction, component, onSelect }: PagerButtonProps) => {
       aria-label={component ? `${label}: ${component.name}` : label}
       aria-keyshortcuts={shortcut}
       className={cn(
-        "text-muted-foreground hover:text-foreground max-w-full min-w-0 rounded-md font-normal",
+        "text-muted-foreground max-w-full min-w-0",
         direction === "prev" ? "justify-self-start" : "justify-self-end",
       )}
       onClick={() => {

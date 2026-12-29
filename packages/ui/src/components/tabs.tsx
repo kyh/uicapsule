@@ -1,6 +1,8 @@
 "use client";
 
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
+import { cva } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
 
 import { cn } from "cn";
 
@@ -12,13 +14,30 @@ const Tabs = ({ className, ...props }: TabsPrimitive.Root.Props) => (
   />
 );
 
-const TabsList = ({ className, ...props }: TabsPrimitive.List.Props) => (
+const tabsListVariants = cva(
+  "group/tabs-list text-muted-foreground relative inline-flex w-fit max-w-full items-center",
+  {
+    defaultVariants: { variant: "pill" },
+    variants: {
+      variant: {
+        ghost: "h-7 gap-0.5",
+        line: "w-full gap-6",
+        pill: "bg-muted h-10 [scrollbar-width:none] overflow-x-auto rounded-full p-1",
+      },
+    },
+  },
+);
+
+/** `pill` raises the open tab on a grey track, `ghost` tints it inside a toolbar, `line` underlines it. */
+const TabsList = ({
+  className,
+  variant = "pill",
+  ...props
+}: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) => (
   <TabsPrimitive.List
     data-slot="tabs-list"
-    className={cn(
-      "bg-muted text-muted-foreground relative inline-flex h-9 w-fit items-center justify-center rounded-lg p-[3px]",
-      className,
-    )}
+    data-variant={variant}
+    className={cn(tabsListVariants({ variant }), className)}
     {...props}
   />
 );
@@ -27,8 +46,11 @@ const TabsIndicator = ({ className, ...props }: TabsPrimitive.Indicator.Props) =
   <TabsPrimitive.Indicator
     data-slot="tabs-indicator"
     className={cn(
-      "bg-background pointer-events-none absolute rounded-md shadow-sm transition-[translate,width,height] duration-200 ease-out",
-      "top-0 left-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top)",
+      "pointer-events-none absolute left-0 w-(--active-tab-width) translate-x-(--active-tab-left) transition-[translate,width,height] duration-200 ease-out-quint",
+      "not-group-data-[variant=line]/tabs-list:top-0 not-group-data-[variant=line]/tabs-list:h-(--active-tab-height) not-group-data-[variant=line]/tabs-list:translate-y-(--active-tab-top)",
+      "group-data-[variant=pill]/tabs-list:bg-card group-data-[variant=pill]/tabs-list:rounded-full group-data-[variant=pill]/tabs-list:shadow-(--surface-outline) dark:group-data-[variant=pill]/tabs-list:bg-foreground/10",
+      "group-data-[variant=ghost]/tabs-list:bg-foreground/8 group-data-[variant=ghost]/tabs-list:rounded-md",
+      "group-data-[variant=line]/tabs-list:bg-foreground group-data-[variant=line]/tabs-list:-bottom-px group-data-[variant=line]/tabs-list:h-0.5",
       className,
     )}
     {...props}
@@ -39,7 +61,10 @@ const TabsTrigger = ({ className, ...props }: TabsPrimitive.Tab.Props) => (
   <TabsPrimitive.Tab
     data-slot="tabs-trigger"
     className={cn(
-      "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-ring text-foreground dark:text-muted-foreground dark:data-active:text-foreground relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:ring-[3px] focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+      "hover:text-foreground data-active:text-foreground focus-visible:ring-ring/50 relative inline-flex shrink-0 items-center justify-center gap-1.5 text-sm whitespace-nowrap transition-[color,box-shadow] outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+      "group-data-[variant=pill]/tabs-list:h-8 group-data-[variant=pill]/tabs-list:rounded-full group-data-[variant=pill]/tabs-list:px-4",
+      "group-data-[variant=ghost]/tabs-list:h-7 group-data-[variant=ghost]/tabs-list:rounded-md group-data-[variant=ghost]/tabs-list:px-2.5 group-data-[variant=ghost]/tabs-list:text-xs",
+      "group-data-[variant=line]/tabs-list:rounded-sm group-data-[variant=line]/tabs-list:pb-3",
       className,
     )}
     {...props}
