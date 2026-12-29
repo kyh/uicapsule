@@ -73,6 +73,8 @@ const WATCH_DIALOG_CLOSE = `(() => {
   }).observe(popup, { attributes: true });
 })()`;
 
+const PATIENT_CLICK_MS = 600;
+
 const WATCH_FILTER_CLOSE = `(() => {
   const menu = document.querySelector("[data-slot=navigation-menu-popup]");
   const shown = () => [menu.innerText, menu.querySelectorAll("input").length].join();
@@ -339,6 +341,35 @@ export const FLOWS = {
       return ["the filter menu kept its search until it was gone"];
     },
     summary: "Search a filter menu, close it and see it leave as it was",
+    surface: "web",
+  },
+  "filter-pin": {
+    account: "none",
+    files: [`${APP}/_components/filter-bar.tsx`, "packages/ui/src/components/navigation-menu.tsx"],
+    route: "/",
+    run: async ({ baseUrl, page }) => {
+      await page.clock.install();
+      await openHydrated(page, baseUrl);
+
+      const styles = page.getByRole("button", { name: "Styles" });
+      const opened = page.locator("[data-slot=navigation-menu-trigger][data-popup-open]");
+
+      await page.getByRole("button", { name: "Components" }).click();
+      await styles.hover();
+      await opened.filter({ hasText: "Styles" }).waitFor({ timeout: SEEN_WITHIN_MS });
+      await page.clock.fastForward(PATIENT_CLICK_MS);
+      await styles.click();
+
+      if ((await opened.count()) !== 1) {
+        throw new Error("clicking the hovered filter menu closed it");
+      }
+
+      await styles.click();
+      await opened.waitFor({ state: "detached", timeout: SEEN_WITHIN_MS });
+
+      return ["a click kept the hovered filter menu open, and a second click closed it"];
+    },
+    summary: "Hover to a second filter menu, click it and see it stay open until clicked again",
     surface: "web",
   },
   "gallery-search": {

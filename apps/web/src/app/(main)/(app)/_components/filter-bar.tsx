@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
+import { useOptimistic, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
@@ -293,6 +293,10 @@ const FacetDrawer = ({ facet, filter }: { facet: Facet; filter: GalleryFilter })
   );
 };
 
+/**
+ * Menus open on hover, and a click on an open one keeps it: it then stays until a second click,
+ * Escape or a click elsewhere. Base UI alone would close it on that first click.
+ */
 export const FilterBar = ({
   facets,
   filter,
@@ -307,6 +311,7 @@ export const FilterBar = ({
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [activeKey, setActiveKey] = useState<Facet["key"] | null>(null);
+  const pinnedKey = useRef<Facet["key"] | null>(null);
   const activeFacet = facets.find((facet) => facet.key === activeKey);
 
   const selectedFor = (facet: Facet) =>
@@ -326,6 +331,12 @@ export const FilterBar = ({
             className={triggerClassname(selectedFor(facet).size > 0)}
           />
         }
+        onClick={(event) => {
+          if (open && activeKey === facet.key && pinnedKey.current !== facet.key) {
+            pinnedKey.current = facet.key;
+            event.preventBaseUIHandler();
+          }
+        }}
       >
         <FacetLabel facet={facet} selected={selectedFor(facet)} />
       </NavigationMenuTrigger>
@@ -347,7 +358,16 @@ export const FilterBar = ({
       <NavigationMenu
         className="max-md:hidden"
         value={open ? activeKey : null}
-        onValueChange={(value: Facet["key"] | null) => {
+        onValueChange={(value: Facet["key"] | null, details) => {
+          const hovered = details.reason === "trigger-hover";
+
+          if (value === null && hovered && pinnedKey.current !== null) {
+            details.cancel();
+
+            return;
+          }
+
+          pinnedKey.current = hovered ? null : value;
           setOpen(value !== null);
 
           if (value !== null) {
