@@ -1,0 +1,12 @@
+{
+  "name": "Annotation Card",
+  "description": "An issue pinned to the spot it is about: the pin unfolds into a card, and holding resolve drains its light to green.",
+  "addedAt": "2026-12-29",
+  "tags": ["cards-grids", "long-press", "morph", "spring"],
+  "inspiredBy": [
+    {
+      "label": "Annotation Card Component 1 by thedolapo on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
