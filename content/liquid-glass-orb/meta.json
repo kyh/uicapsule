@@ -1,0 +1,12 @@
+{
+  "name": "Liquid Glass Orb",
+  "description": "An iridescent liquid-glass blob in a specimen frame: poke or drag it and the surface ripples, wobbles and settles.",
+  "addedAt": "2026-12-29",
+  "tags": ["effects", "orbs", "glass", "physics", "webgl"],
+  "inspiredBy": [
+    {
+      "label": "Liquid Glass Variations 1 by matthewwhe32040 on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
