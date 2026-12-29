@@ -1,0 +1,12 @@
+{
+  "name": "Blob Image Loader",
+  "description": "An image-generation placeholder: a hot pink blob kneads itself while you wait, then bursts open into the finished picture.",
+  "addedAt": "2026-12-29",
+  "tags": ["effects", "loading", "ai", "morph", "webgl"],
+  "inspiredBy": [
+    {
+      "label": "Image Loading State 1 by nish14548 on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
