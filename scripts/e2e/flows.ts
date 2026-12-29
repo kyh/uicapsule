@@ -30,6 +30,8 @@ export interface Flow {
 const SEEN_WITHIN_MS = 30_000;
 const PANEL_SLIDE_MS = 500;
 const PANEL_TOGGLES = 4;
+const SHEET_SLIDE_MS = 600;
+const SHEET_DRAG_PX = 60;
 
 const COUNT_PREVIEW_RESIZES = `(() => {
   const frame = document.querySelector("iframe");
@@ -290,6 +292,54 @@ export const FLOWS = {
       return [await see(page, `Saved ${stamp}`), await see(page, "Saved as a link")];
     },
     summary: "Share a link to the site and land on the reference it became",
+    surface: "web",
+  },
+  "sheet-drag": {
+    account: "none",
+    files: ["packages/ui/src/components/drawer.tsx", "apps/web/src/components/search-button.tsx"],
+    route: "/",
+    run: async ({ baseUrl, page }) => {
+      await page.setViewportSize({ height: 844, width: 390 });
+      await openHydrated(page, baseUrl);
+      await page.getByRole("button", { name: "Search" }).click();
+
+      const sheet = page.locator("[data-slot=drawer-content]");
+
+      const top = async () => {
+        const box = await sheet.boundingBox();
+
+        if (box === null) {
+          throw new Error("the search sheet is not on screen");
+        }
+
+        return box.y;
+      };
+
+      await sheet.waitFor({ timeout: SEEN_WITHIN_MS });
+      await page.waitForTimeout(SHEET_SLIDE_MS);
+
+      const x = 195;
+      const y = (await top()) + 8;
+
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x, y + 1);
+
+      const from = await top();
+
+      await page.mouse.move(x, y + 1 + SHEET_DRAG_PX, { steps: 6 });
+
+      const moved = Math.round((await top()) - from);
+
+      await page.mouse.up();
+
+      if (moved !== SHEET_DRAG_PX) {
+        throw new Error(`a ${SHEET_DRAG_PX}px drag moved the sheet ${moved}px`);
+      }
+
+      return [`a ${SHEET_DRAG_PX}px drag moved the sheet ${moved}px`];
+    },
+    summary: "Drag a phone's bottom sheet and see it keep to the finger",
     surface: "web",
   },
   "sign-in": {
