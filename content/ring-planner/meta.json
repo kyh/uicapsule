@@ -1,0 +1,14 @@
+{
+  "name": "Ring Planner",
+  "description": "A ring-bound day planner whose leaves curl over the rings, with entries you write, tick and move.",
+  "addedAt": "2026-12-29",
+  "category": "application",
+  "defaultSize": "full",
+  "inspiredBy": [
+    {
+      "label": "Explore More by katelyndayley1 on Variant",
+      "url": "https://variant.com/community"
+    }
+  ],
+  "tags": ["pages", "skeuomorphism", "paper", "drag", "3d"]
+}
