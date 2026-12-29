@@ -1,0 +1,12 @@
+{
+  "name": "Dot Matrix Presence",
+  "description": "An AI's presence on a matrix of rings: it idles, listens, thinks and speaks, and its gaze follows your pointer.",
+  "addedAt": "2026-12-29",
+  "tags": ["effects", "ai", "hover", "morph", "canvas"],
+  "inspiredBy": [
+    {
+      "label": "AI Matrix Variations 2 by xandermay1 on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
