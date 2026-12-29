@@ -1,11 +1,11 @@
 import { Header } from "#/components/header.tsx";
-import { SiteFrame } from "#/components/site-frame.tsx";
 
+/** The workspace spans the window, so nothing here caps its width. */
 const Layout = ({ children }: LayoutProps<"/">) => (
-  <SiteFrame>
+  <>
     <Header />
     {children}
-  </SiteFrame>
+  </>
 );
 
 export default Layout;
