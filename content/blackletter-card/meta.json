@@ -1,0 +1,12 @@
+{
+  "name": "Blackletter Card",
+  "description": "A contact card whose blackletter name is inked by a broad nib, and whose black arch opens like a gatefold.",
+  "addedAt": "2026-12-29",
+  "tags": ["cards-grids", "paper", "3d", "stagger", "hover"],
+  "inspiredBy": [
+    {
+      "label": "Future Medieval Card 3 by jordaloo on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
