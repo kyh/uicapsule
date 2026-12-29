@@ -1,0 +1,12 @@
+{
+  "name": "Halftone Ticket",
+  "description": "An event ticket with a living halftone field. Stir the dots, then tear the stub off along the perforation.",
+  "addedAt": "2026-12-29",
+  "tags": ["cards-grids", "webgl", "drag", "physics", "paper"],
+  "inspiredBy": [
+    {
+      "label": "Explore Colors 6 by tylers on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
