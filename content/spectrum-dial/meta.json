@@ -1,0 +1,12 @@
+{
+  "name": "Spectrum Dial",
+  "description": "A card of rainbow light that is its own dial: turn it anywhere and the spectrum swings through the hours of a day.",
+  "addedAt": "2026-12-29",
+  "tags": ["controls", "colorful", "sliders", "drag", "shaders"],
+  "inspiredBy": [
+    {
+      "label": "Rainbow Audio Dials 4 by maxim on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
