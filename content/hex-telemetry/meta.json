@@ -1,0 +1,12 @@
+{
+  "name": "Hex Telemetry",
+  "description": "A machine readout of a training run: hold a hex row to find its step on the loss curve, or drag the curve to scrub back.",
+  "addedAt": "2026-12-29",
+  "tags": ["data", "charts", "dashboards", "drag", "svg"],
+  "inspiredBy": [
+    {
+      "label": "Surprise Design Concepts 4 on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
