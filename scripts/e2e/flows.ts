@@ -179,6 +179,35 @@ export const FLOWS = {
     summary: "Allow an agent on the consent screen, call /mcp as it, and find it in Settings",
     surface: "web",
   },
+  "copy-button": {
+    account: "none",
+    files: [
+      "packages/ui/src/components/copy-button.tsx",
+      `${APP}/install/_components/install-guide.tsx`,
+    ],
+    route: "/install/mcp",
+    run: async ({ baseUrl, page }) => {
+      await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+      await openHydrated(page, `${baseUrl}/install/mcp`);
+
+      const idle = page.getByRole("button", { exact: true, name: "Copy the server URL" });
+      const copied = page.getByRole("button", { exact: true, name: "Copied" });
+
+      await idle.click();
+      await copied.waitFor({ timeout: SEEN_WITHIN_MS });
+      const text = await page.evaluate<string>("navigator.clipboard.readText()");
+
+      if (!text.endsWith("/mcp")) {
+        throw new Error(`The clipboard holds "${text}", not the server URL`);
+      }
+
+      await idle.waitFor({ timeout: SEEN_WITHIN_MS });
+
+      return [`copied ${text}`, "the button went back to its copy icon"];
+    },
+    summary: "Copy the server URL, see the button confirm it, then reset",
+    surface: "web",
+  },
   "delete-account": {
     account: "signed-in",
     files: [`${APP}/settings/settings-view.tsx`, "packages/service/src/account/account-files.ts"],
