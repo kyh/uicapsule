@@ -8,6 +8,7 @@ import {
   galleryEntry,
   INLINE_SOURCE_MAX_BYTES,
   mergeSearch,
+  ownAccount,
   parseEntryId,
   publishedEntry,
   referenceEntry,
@@ -245,6 +246,20 @@ describe("referenceEntry", () => {
     assert.match(entry.url, /\/ui\/ref_0123456789abcdef$/u);
     assert.deepEqual(entry.cover, { type: "image", url: "https://assets.example.com/a.png" });
     assert.equal(entry.build, "saved");
+  });
+});
+
+test("a mineOnly search answers with the account's username and agent builds left", () => {
+  const account = ownAccount({
+    builds: { left: 2, perMonth: 3, resetsAt: new Date("2027-01-01T00:00:00Z") },
+    username: "maker",
+  });
+
+  const answer = { account, results: [], signedIn: true, total: 0 };
+
+  assert.deepEqual(searchResultSchema.parse(answer).account, {
+    builds: { left: 2, perMonth: 3, resetsAt: "2027-01-01T00:00:00.000Z" },
+    username: "maker",
   });
 });
 

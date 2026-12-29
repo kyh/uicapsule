@@ -221,6 +221,25 @@ const saveForOwner = async (owner: AccountHolder, input: CreateReferenceInput, e
   return { existing: true, reference: await readReference(owner, kept.id) };
 };
 
+const addTags = async (owner: AccountHolder, kept: Reference, tags: string[]) => {
+  const added = tags.filter((tag) => !kept.tags.includes(tag));
+
+  if (added.length === 0) {
+    return { added, reference: kept };
+  }
+
+  const tagged = await addOwnTags(owner.id, kept.id, added);
+  const reference = await readReference(owner, kept.id);
+
+  if (!tagged) {
+    throw new ORPCError("BAD_REQUEST", {
+      message: `This is already in your references, which keep at most ${REFERENCE_MAX_TAGS} tags each. Remove some of its tags first, or save without new ones.`,
+    });
+  }
+
+  return { added, reference };
+};
+
 /**
  * Saves a reference once every file it names is uploaded under its id: into the owner's account
  * (every signed-in account, the admin's too), or, for a visitor, into a GitHub issue. A filled
@@ -231,8 +250,8 @@ const saveForOwner = async (owner: AccountHolder, input: CreateReferenceInput, e
  * What the extension captured off the page (`source.post`) is kept as it came and fills blanks
  * first. A link-only save (no files, no picked element) is kept once per page (`linkKey`, settled
  * by the `(user, link_key)` unique index even for two saves at once), so one of a page the account
- * already keeps returns that reference, as `saveLink` does; two captures of one page stay two. A
- * visitor's request is filed once its media is in, since its issue carries it, and every one
+ * already keeps returns that reference with any of `tags` it lacked added, as `saveLink` does; two
+ * captures of one page stay two. A visitor's request is filed once its media is in, since its issue carries it, and every one
  * filed spends its hourly allowance, however often its upload URLs are used. An account at its
  * cap is refused, the check made after the row is written so racing saves can't overshoot it.
  */
@@ -269,7 +288,9 @@ export const createReference = async (
     return await fileRequest(prefix, input);
   }
 
-  const { reference } = await saveForOwner(saver, input, enrich);
+  const saved = await saveForOwner(saver, input, enrich);
+
+  const { reference } = saved.existing ? await addTags(saver, saved.reference, input.tags) : saved;
 
   return { reference, savedTo: "account" } satisfies SavedReference;
 };
@@ -286,25 +307,6 @@ const previewOf = (post: SourcePost) => {
     url: post.url,
     video: video?.sources[0] ?? null,
   } satisfies LinkPreview;
-};
-
-const addTags = async (owner: AccountHolder, kept: Reference, tags: string[]) => {
-  const added = tags.filter((tag) => !kept.tags.includes(tag));
-
-  if (added.length === 0) {
-    return { added, reference: kept };
-  }
-
-  const tagged = await addOwnTags(owner.id, kept.id, added);
-  const reference = await readReference(owner, kept.id);
-
-  if (!tagged) {
-    throw new ORPCError("BAD_REQUEST", {
-      message: `This is already in your references, which keep at most ${REFERENCE_MAX_TAGS} tags each. Remove some of its tags first, or save without new ones.`,
-    });
-  }
-
-  return { added, reference };
 };
 
 /**
