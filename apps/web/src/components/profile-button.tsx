@@ -106,7 +106,7 @@ const Identity = ({ user }: { user: SessionUser }) => (
 );
 
 const themeSegmentClassName =
-  "text-muted-foreground data-checked:bg-foreground/8 data-checked:text-foreground size-7 min-h-0 justify-center rounded-md p-0 *:data-[slot=dropdown-menu-radio-item-indicator]:hidden";
+  "text-muted-foreground focus:text-foreground data-checked:bg-accent data-checked:text-foreground size-6 min-h-0 justify-center rounded-full p-0 *:data-[slot=dropdown-menu-radio-item-indicator]:hidden";
 
 const MenuThemeRow = () => {
   const { theme, setTheme } = useTheme();
@@ -121,7 +121,7 @@ const MenuThemeRow = () => {
         onValueChange={(value: string) => {
           setTheme(value);
         }}
-        className="-mr-1 flex items-center"
+        className="bg-background flex items-center gap-0.5 rounded-full border"
       >
         {THEMES.map(({ value, label, Icon }) => (
           <DropdownMenuRadioItem
@@ -130,7 +130,7 @@ const MenuThemeRow = () => {
             aria-label={label}
             className={themeSegmentClassName}
           >
-            <Icon aria-hidden="true" />
+            <Icon aria-hidden="true" className="size-3" />
           </DropdownMenuRadioItem>
         ))}
       </DropdownMenuRadioGroup>
@@ -146,7 +146,7 @@ const DrawerThemeRow = () => {
       <span className="cap-center flex-1">Theme</span>
       <SegmentedControl
         label="Theme"
-        className="-mr-1"
+        variant="pill"
         options={THEMES.map(({ value, label, Icon }) => ({ icon: <Icon />, label, value }))}
         value={THEMES.find(({ value }) => value === theme)?.value ?? "system"}
         onChange={setTheme}
