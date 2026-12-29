@@ -49,7 +49,9 @@ export const ReferenceInfo = ({ handle, reference }: { handle: string; reference
     </header>
     <section className={SECTION_CLASS}>
       <h2 className="text-muted-foreground text-[13px]">Build this</h2>
-      <p className="text-sm">{buildLabel(reference.builds)}</p>
+      {reference.builds.length === 0 ? null : (
+        <p className="text-sm">{buildLabel(reference.builds)}</p>
+      )}
       <ReferenceBuildActions handle={handle} reference={reference} />
     </section>
     {reference.tags.length === 0 ? null : (
