@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { PlugIcon, PuzzleIcon } from "lucide-react";
 import {
   Accordion,
   AccordionContent,
@@ -27,7 +26,6 @@ import { Inline } from "../../_components/prose-page.tsx";
 import { InstallButton, InstallMenu, InstallRow } from "./hero-action.tsx";
 
 import type { InstallGuide, PageCopy, ProsePage } from "#/lib/agent/site-pages.ts";
-import type { LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 
 export const installMetadata = (guide: PageCopy) => {
@@ -46,11 +44,6 @@ export const installMetadata = (guide: PageCopy) => {
   } satisfies Metadata;
 };
 
-const icons = { plug: PlugIcon, puzzle: PuzzleIcon } satisfies Record<
-  InstallGuide["icon"],
-  LucideIcon
->;
-
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className="flex flex-col gap-4">
     <h2 id={slugifyHeading(title)} className="text-foreground scroll-mt-20 text-lg font-semibold">
@@ -60,28 +53,21 @@ const Section = ({ title, children }: { title: string; children: ReactNode }) =>
   </section>
 );
 
-const Listing = ({ guide }: { guide: InstallGuide }) => {
-  const Icon = icons[guide.icon];
-
-  return (
-    <header className="rule-t rule-b grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-5 py-6 lg:grid-cols-[auto_minmax(0,1fr)_auto]">
-      <span className="bg-muted flex size-14 items-center justify-center rounded-xl border">
-        <Icon aria-hidden="true" className="size-6" strokeWidth={1.5} />
-      </span>
-      <div className="flex min-w-0 flex-col gap-1">
-        <h1 className="text-2xl leading-tight font-semibold">{guide.heading}</h1>
-        <p className="text-muted-foreground max-w-2xl text-pretty">{guide.description}</p>
-      </div>
-      <div className="col-start-2 flex items-center lg:col-start-3 lg:self-center">
-        {guide.installs.length > 1 ? (
-          <InstallMenu installs={guide.installs} label={guide.installHeading} />
-        ) : (
-          guide.installs.map((install) => <InstallButton key={install.title} install={install} />)
-        )}
-      </div>
-    </header>
-  );
-};
+const Listing = ({ guide }: { guide: InstallGuide }) => (
+  <header className="rule-t rule-b flex flex-col items-start gap-5 py-6 lg:flex-row lg:items-center lg:justify-between">
+    <div className="flex min-w-0 flex-col gap-1">
+      <h1 className="text-2xl leading-tight font-semibold">{guide.heading}</h1>
+      <p className="text-muted-foreground max-w-2xl text-pretty">{guide.description}</p>
+    </div>
+    <div className="flex shrink-0 items-center">
+      {guide.installs.length > 1 ? (
+        <InstallMenu installs={guide.installs} label={guide.installHeading} />
+      ) : (
+        guide.installs.map((install) => <InstallButton key={install.title} install={install} />)
+      )}
+    </div>
+  </header>
+);
 
 const Step = ({
   number,
