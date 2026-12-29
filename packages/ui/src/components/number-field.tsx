@@ -15,11 +15,20 @@ const NumberField = ({ className, ...props }: NumberFieldPrimitive.Root.Props) =
   />
 );
 
-const NumberFieldInput = ({ className, ...props }: NumberFieldPrimitive.Input.Props) => (
+const NumberFieldInput = ({
+  className,
+  variant = "default",
+  ...props
+}: NumberFieldPrimitive.Input.Props & {
+  /** `boxed` is a filled box between step buttons; `end` sets the number against the row's edge. */
+  variant?: "boxed" | "default" | "end";
+}) => (
   <NumberFieldPrimitive.Input
     data-slot="number-field-input"
     className={cn(
-      "focus-visible:ring-ring/50 h-[26px] min-w-0 rounded-md bg-transparent px-1 text-xs tabular-nums transition-colors outline-none hover:bg-foreground/5 focus:bg-foreground/10 focus-visible:ring-2",
+      "focus-visible:ring-ring/50 h-6.5 min-w-0 rounded-md bg-transparent px-1 text-xs tabular-nums transition-colors outline-none hover:bg-foreground/5 focus:bg-foreground/10 focus-visible:ring-2",
+      variant === "boxed" && "bg-foreground/10 text-center",
+      variant === "end" && "text-right",
       className,
     )}
     {...props}

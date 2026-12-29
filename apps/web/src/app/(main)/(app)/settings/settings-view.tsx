@@ -100,7 +100,7 @@ const DeleteAccount = () => {
       toast.error(
         failure?.code === "SESSION_EXPIRED"
           ? "Sign in again, then delete: deleting needs a sign-in from the last day."
-          : (failure?.message ?? "Your account wasn't deleted. Try again."),
+          : (failure?.message ?? "Your account wasn’t deleted. Try again."),
       );
     },
     onSuccess: () => {
@@ -189,7 +189,7 @@ export const SettingsView = ({ initialAccount }: { initialAccount: Account }) =>
       </Section>
       <Section title="Connected apps" description={APPS_DESCRIPTION}>
         {apps.length === 0 ? (
-          <Empty className="border">
+          <Empty variant="outline">
             <EmptyDescription>
               None yet. <Link href="/install/mcp">Connect an agent</Link>.
             </EmptyDescription>

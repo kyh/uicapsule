@@ -15,7 +15,9 @@ export const FeedLayout = ({
   children: (item: FeedItem) => ReactNode;
   items: FeedItem[];
 }) => (
-  <Masonry className="hatch rule-t isolate flex-1" heightOf={cardHeight} items={items}>
-    {children}
-  </Masonry>
+  <div className="hatch rule-t isolate flex-1">
+    <Masonry heightOf={cardHeight} items={items}>
+      {children}
+    </Masonry>
+  </div>
 );

@@ -129,7 +129,7 @@ const Content = async ({ params }: Props) => {
 
 const WorkspaceSkeleton = () => (
   <div className="h-[calc(100dvh-(--spacing(16)))] border-t p-3">
-    <WireframeLoader className="h-full w-full" />
+    <WireframeLoader className="size-full" />
   </div>
 );
 

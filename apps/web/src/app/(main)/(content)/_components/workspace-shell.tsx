@@ -80,7 +80,7 @@ export const WorkspaceShell = ({
           props === undefined
             ? "md:grid-cols-[auto_minmax(0,1fr)]"
             : "md:grid-cols-[auto_minmax(0,1fr)_auto]",
-          "data-dragging:select-none data-dragging:transition-none data-dragging:[&_*]:transition-none! data-dragging:[&_iframe]:pointer-events-none",
+          "data-dragging:select-none data-dragging:transition-none data-dragging:[&_*]:transition-none data-dragging:[&_iframe]:pointer-events-none",
         )}
       >
         <DockedPanel

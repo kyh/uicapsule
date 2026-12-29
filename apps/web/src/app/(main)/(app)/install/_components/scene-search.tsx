@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import Image from "next/image";
 import { ArrowLeftIcon, ArrowUpRightIcon, CheckIcon, CopyIcon, SparklesIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -8,6 +9,7 @@ import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 import { Logo } from "@repo/ui/components/logo";
 import { Spinner } from "@repo/ui/components/spinner";
+import { useVideoPlayback } from "@repo/ui/hooks/use-video-playback";
 import { cn } from "@repo/ui/lib/utils";
 import { mcpTool } from "#/lib/agent/mcp-tools.ts";
 import { assetUrl } from "#/lib/assets.ts";
@@ -97,6 +99,22 @@ const beats: Beat<SearchState>[] = [
   { at: 10_800, set: { answer: true } },
 ];
 
+const CoverClip = ({ src }: { src: string }) => {
+  const video = useRef<HTMLVideoElement>(null);
+  useVideoPlayback(video, true);
+
+  return (
+    <video
+      ref={video}
+      className="absolute inset-0 size-full object-cover"
+      loop
+      muted
+      playsInline
+      src={src}
+    />
+  );
+};
+
 const Cover = ({
   className,
   cover,
@@ -108,16 +126,7 @@ const Cover = ({
 }) => (
   <div className={cn("bg-muted relative aspect-video w-full overflow-hidden", className)}>
     <Image alt="" className="object-cover" fill sizes="440px" src={assetUrl(`${cover}.jpg`)} />
-    {live ? (
-      <video
-        autoPlay
-        className="absolute inset-0 size-full object-cover"
-        loop
-        muted
-        playsInline
-        src={assetUrl(`${cover}.mp4`)}
-      />
-    ) : null}
+    {live ? <CoverClip src={assetUrl(`${cover}.mp4`)} /> : null}
   </div>
 );
 
@@ -154,7 +163,9 @@ const Grid = ({ hover, live }: { hover: boolean; live: boolean }) => (
   <>
     <div className="flex h-12 items-center gap-2 border-b bg-(image:--background-stripe) bg-size-[10px_10px] px-2">
       <Input
-        className="bg-background dark:bg-background h-8 flex-1 text-sm"
+        size="sm"
+        className="h-8 flex-1"
+        variant="solid"
         readOnly
         tabIndex={-1}
         value="volume slider"
@@ -178,7 +189,7 @@ const Grid = ({ hover, live }: { hover: boolean; live: boolean }) => (
 const Detail = ({ handoff, live }: { handoff: SearchState["handoff"]; live: boolean }) => (
   <div className="flex flex-col">
     <div className="flex h-12 items-center gap-2 border-b px-2">
-      <Button size="icon-sm" tabIndex={-1} variant="ghost">
+      <Button aria-label="Back" size="icon-sm" tabIndex={-1} variant="ghost">
         <ArrowLeftIcon />
       </Button>
       <span className="cap-center truncate font-mono text-sm uppercase">{PICK.name}</span>
@@ -198,7 +209,7 @@ const Detail = ({ handoff, live }: { handoff: SearchState["handoff"]; live: bool
         </ul>
         <div className="bg-muted flex items-center gap-2 rounded-md py-1 pr-1 pl-3">
           <code className="cap-center min-w-0 flex-1 truncate text-xs">{PICK.install}</code>
-          <Button size="icon-sm" tabIndex={-1} variant="ghost">
+          <Button aria-label="Copy" size="icon-sm" tabIndex={-1} variant="ghost">
             <CopyIcon className="text-muted-foreground size-3.5" />
           </Button>
         </div>
@@ -246,12 +257,16 @@ const Bubble = ({ children }: { children: ReactNode }) => (
 
 const ToolCall = ({ name, step }: { name: string; step: Step }) => (
   <span className="text-muted-foreground flex items-center gap-2 text-sm">
-    <span className="bg-background flex size-6 items-center justify-center rounded-md border">
+    <span className="bg-background flex size-6 items-center justify-center rounded-md border shrink-0">
       <Logo className="text-foreground size-4" />
     </span>
     <span className="text-foreground cap-center">UICapsule</span>
     <code className="cap-center text-xs">{name}</code>
-    {step === "run" ? <Spinner className="size-3.5" /> : <CheckIcon className="size-3.5" />}
+    {step === "run" ? (
+      <Spinner className="size-3.5" />
+    ) : (
+      <CheckIcon className="size-3.5 shrink-0" />
+    )}
   </span>
 );
 

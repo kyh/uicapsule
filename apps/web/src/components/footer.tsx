@@ -17,8 +17,7 @@ const FooterIcon = ({
 }) => (
   <Button
     variant="ghost"
-    size="icon"
-    className="h-16 w-full rounded-none border-l lg:w-16"
+    size="tile"
     render={<Link href={href} target="_blank" />}
     nativeButton={false}
     aria-label={label}

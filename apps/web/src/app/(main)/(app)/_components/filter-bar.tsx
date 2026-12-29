@@ -13,7 +13,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@repo/ui/components/drawer";
-import { InputPrimitive } from "@repo/ui/components/input";
+import { BareInput } from "@repo/ui/components/input";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -108,14 +108,15 @@ interface FilterInputProps {
 const FilterInput = ({ value, onChange }: FilterInputProps) => (
   <div className="flex h-10 w-0 min-w-full shrink-0 items-center gap-2 border-b px-3">
     <SearchIcon className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
-    <InputPrimitive
+    <BareInput
+      variant="filter"
       value={value}
       onChange={(event) => {
         onChange(event.target.value);
       }}
-      placeholder="Filter..."
+      placeholder="Filter…"
       aria-label="Filter options"
-      className="placeholder:text-muted-foreground h-full w-full bg-transparent text-sm outline-none"
+      className="size-full"
     />
   </div>
 );
@@ -138,9 +139,7 @@ const FacetLabel = ({ facet, selected }: FacetProps) => {
     <>
       <span className="cap-center">{facet.label}</span>
       {names.length > 1 ? (
-        <Badge variant="secondary" className="h-4 px-1.5 text-current">
-          {names.length}
-        </Badge>
+        <Badge variant="count">{names.length}</Badge>
       ) : (
         <ChevronDownIcon data-icon="inline-end" />
       )}

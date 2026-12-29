@@ -6,7 +6,8 @@ import { ColorPicker, PICKER } from "./color-picker.tsx";
 
 import { createContext, memo, use, useId, useState } from "react";
 import { ChevronDownIcon, RotateCcwIcon } from "lucide-react";
-import { InputPrimitive } from "@repo/ui/components/input";
+import { ColorSwatchButton } from "#/components/control-buttons.tsx";
+import { BareInput } from "@repo/ui/components/input";
 import { Button } from "@repo/ui/components/button";
 import {
   Collapsible,
@@ -33,7 +34,7 @@ import {
 } from "./control-format.ts";
 import type { ControlEntry, ControlGroup } from "./control-format.ts";
 import { PANEL_BOUNDS } from "./panel-layout-state.ts";
-import { FIELD_SURFACE, PROP_ROW, ROW_INPUT, ROW_LABEL, ROW_GROUP } from "./control-row.ts";
+import { FIELD_SURFACE, PROP_ROW, ROW_LABEL, ROW_GROUP } from "#/components/control-row.ts";
 import { ValueField } from "./value-field.tsx";
 import { ScrubSlider } from "./scrub-slider.tsx";
 
@@ -115,17 +116,11 @@ const SelectField = ({ control, label, value, onChange }: FieldProps<"select">) 
         }
       }}
     >
-      <SelectTrigger
-        aria-labelledby={labelId}
-        className={cn(
-          PROP_ROW,
-          "hover:bg-foreground/5 data-popup-open:bg-foreground/10 dark:hover:bg-foreground/5 w-full gap-2 rounded-none border-0 not-last:border-b border-foreground/6 bg-transparent py-0 shadow-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-inset dark:bg-transparent [&>svg]:transition-transform [&>svg]:duration-200 data-popup-open:[&>svg]:rotate-180",
-        )}
-      >
+      <SelectTrigger aria-labelledby={labelId} className="gap-2" variant="row">
         <span id={labelId} className="cap-center max-w-[48%] truncate" title={label}>
           {label}
         </span>
-        <SelectValue className="min-w-0 justify-end overflow-hidden text-right">
+        <SelectValue className="min-w-0 justify-end overflow-hidden">
           {(selected) => (
             <span className="cap-center truncate">
               {options.find((option) => option.value === selected)?.label}
@@ -135,7 +130,7 @@ const SelectField = ({ control, label, value, onChange }: FieldProps<"select">) 
       </SelectTrigger>
       <SelectContent alignItemWithTrigger={false}>
         {options.map((option) => (
-          <SelectItem key={option.value} value={option.value} className="text-[13px]">
+          <SelectItem key={option.value} value={option.value} size="sm">
             {option.label}
           </SelectItem>
         ))}
@@ -164,17 +159,17 @@ const ColorField = ({ label, value, onChange }: FieldProps<"color">) => {
       <label htmlFor={inputId} className={ROW_LABEL} title={label}>
         {label}
       </label>
-      <InputPrimitive
+      <BareInput
         id={inputId}
         value={draft ?? value}
         aria-invalid={invalid}
         autoComplete="off"
         spellCheck={false}
         maxLength={7}
-        className={cn(
-          ROW_INPUT,
-          "aria-invalid:text-destructive min-w-[8ch] text-xs uppercase tabular-nums",
-        )}
+        className="min-w-[8ch]"
+        align="end"
+        uppercase
+        variant="code"
         onChange={(event) => {
           setDraft(event.currentTarget.value);
         }}
@@ -192,8 +187,7 @@ const ColorField = ({ label, value, onChange }: FieldProps<"color">) => {
       <Popover>
         <PopoverTrigger
           aria-label={`${label} picker`}
-          className="size-5 shrink-0 cursor-pointer rounded-[5px] border border-foreground/10 transition-transform hover:scale-105"
-          style={{ backgroundColor: value }}
+          render={<ColorSwatchButton style={{ backgroundColor: value }} />}
         />
         <PopoverContent aria-label={label} align="end" className={PICKER}>
           <div className={ROW_GROUP}>
@@ -213,12 +207,13 @@ const TextField = ({ control, label, value, onChange }: FieldProps<"text">) => {
       <label htmlFor={inputId} className={ROW_LABEL} title={label}>
         {label}
       </label>
-      <InputPrimitive
+      <BareInput
         id={inputId}
         value={value}
         placeholder={control.placeholder}
         autoComplete="off"
-        className={cn(ROW_INPUT, "min-w-[45%]")}
+        className="min-w-[45%]"
+        variant="row"
         onChange={(event) => {
           onChange(event.currentTarget.value);
         }}
@@ -292,7 +287,7 @@ const Folder = ({
     </div>
   ) : (
     <Collapsible defaultOpen className="flex flex-col">
-      <CollapsibleTrigger className="group/trigger text-foreground/70 hover:text-foreground focus-visible:ring-ring/50 flex h-8 items-center justify-between rounded-md pl-0.5 pr-1 text-[13px] font-semibold outline-none focus-visible:ring-2">
+      <CollapsibleTrigger className="group/trigger text-foreground/70 hover:text-foreground focus-visible:ring-ring/50 flex h-8 items-center justify-between rounded-md pl-0.5 pr-1 text-(length:--text-ui) font-semibold outline-none focus-visible:ring-2">
         <span className="cap-center">{name}</span>
         <ChevronDownIcon
           aria-hidden
@@ -334,15 +329,15 @@ export const PropControls = ({ controls, values, onChange, onReset }: PropContro
 
   return (
     <ResetGeneration value={generation}>
-      <div className="flex flex-col gap-[5px] p-3 tabular-nums">
+      <div className="flex flex-col gap-1.25 p-3 tabular-nums">
         {groupEntries(entries).map((group) => (
           <Folder depth={0} key={group.name ?? ""} group={group} onChange={onChange} />
         ))}
         <div className="flex px-2 pt-1">
           <Button
-            variant="ghost"
+            variant="quiet"
             size="sm"
-            className="text-muted-foreground -ml-2"
+            className="-ml-2"
             disabled={atDefaults(entries)}
             focusableWhenDisabled
             onClick={() => {

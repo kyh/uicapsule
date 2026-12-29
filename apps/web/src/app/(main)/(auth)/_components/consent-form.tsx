@@ -130,7 +130,7 @@ export const ConsentForm = () => {
           ))}
         </dl>
         <FieldError
-          className="text-center"
+          align="center"
           errors={error === undefined ? undefined : [{ message: error }]}
         />
         <Button

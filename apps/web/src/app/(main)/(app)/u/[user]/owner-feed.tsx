@@ -86,7 +86,7 @@ const TagEditor = ({ onDone, reference }: { onDone: () => void; reference: Refer
         <Input
           aria-label={`Tags for ${reference.name}`}
           autoFocus
-          className="h-7 rounded-md text-xs"
+          size="sm"
           placeholder="hover, onboarding, picker"
           value={value}
           onChange={(event) => {
@@ -353,7 +353,8 @@ export const OwnerFeed = ({
       <div className="rule-t hatch flex h-14 shrink-0 items-center gap-3 overflow-x-auto px-4 sm:h-16">
         <Input
           aria-label="Search your profile"
-          className="bg-background dark:bg-background w-56 shrink-0"
+          className="w-56 shrink-0"
+          variant="solid"
           placeholder="Search"
           type="search"
           value={query}

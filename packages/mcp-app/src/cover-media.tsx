@@ -18,7 +18,7 @@ const CoverVideo = ({ poster, url }: { poster: string; url: string }) => {
       {playable ? (
         <video
           ref={videoRef}
-          className="h-full w-full object-cover"
+          className="size-full object-cover"
           loop
           muted
           playsInline
@@ -27,7 +27,7 @@ const CoverVideo = ({ poster, url }: { poster: string; url: string }) => {
           src={url}
         />
       ) : (
-        <img alt="" className="h-full w-full object-cover" loading="lazy" src={poster} />
+        <img alt="" className="size-full object-cover" loading="lazy" src={poster} />
       )}
     </div>
   );
@@ -46,7 +46,7 @@ export const CoverMedia = ({
     {cover?.type === "image" && (
       <img
         alt=""
-        className="absolute inset-0 h-full w-full object-cover"
+        className="absolute inset-0 size-full object-cover"
         loading="lazy"
         src={cover.url}
       />

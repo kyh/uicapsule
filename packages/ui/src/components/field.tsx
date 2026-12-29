@@ -85,13 +85,22 @@ const FieldContent = ({ className, ...props }: ComponentProps<"div">) => (
   />
 );
 
-const FieldLabel = ({ className, htmlFor, ...props }: ComponentProps<typeof Label>) => (
+const FieldLabel = ({
+  className,
+  htmlFor,
+  variant = "default",
+  ...props
+}: ComponentProps<typeof Label> & {
+  /** `inset` sits inside an `inset-label` input, above what is typed. */
+  variant?: "default" | "inset";
+}) => (
   <Label
     data-slot="field-label"
     htmlFor={htmlFor}
     className={cn(
       "group/field-label peer/field-label flex w-fit gap-2 leading-snug group-data-[disabled=true]/field:opacity-50 has-data-checked:border-primary/30 has-data-checked:bg-primary/5 has-[>[data-slot=field]]:rounded-md has-[>[data-slot=field]]:border *:data-[slot=field]:p-3 dark:has-data-checked:border-primary/20 dark:has-data-checked:bg-primary/10",
       "has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col",
+      variant === "inset" && "text-xs leading-4 text-muted-foreground",
       className,
     )}
     {...props}
@@ -109,13 +118,18 @@ const FieldTitle = ({ className, ...props }: ComponentProps<"div">) => (
   />
 );
 
-const FieldDescription = ({ className, ...props }: ComponentProps<"p">) => (
+const FieldDescription = ({
+  className,
+  size = "default",
+  ...props
+}: ComponentProps<"p"> & { size?: "default" | "xs" }) => (
   <p
     data-slot="field-description"
     className={cn(
       "text-left text-sm leading-normal font-normal text-muted-foreground group-has-data-horizontal/field:text-balance [[data-variant=legend]+&]:-mt-1.5",
       "last:mt-0 nth-last-2:-mt-1",
       "[&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
+      size === "xs" && "text-xs",
       className,
     )}
     {...props}
@@ -151,11 +165,15 @@ const FieldSeparator = ({
 );
 
 const FieldError = ({
+  align = "start",
   className,
   children,
   errors,
+  size = "default",
   ...props
 }: ComponentProps<"div"> & {
+  align?: "center" | "start";
+  size?: "default" | "xs";
   errors?: ({ message?: string } | undefined)[];
 }) => {
   const messages = [
@@ -190,7 +208,12 @@ const FieldError = ({
     <div
       role="alert"
       data-slot="field-error"
-      className={cn("text-sm font-normal text-destructive", className)}
+      className={cn(
+        "text-sm font-normal text-destructive",
+        size === "xs" && "text-xs",
+        align === "center" && "text-center",
+        className,
+      )}
       {...props}
     >
       {content}

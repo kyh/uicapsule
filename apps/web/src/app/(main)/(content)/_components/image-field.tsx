@@ -2,13 +2,14 @@ import { Popover, PopoverTrigger, PopoverContent, PopoverTitle } from "@repo/ui/
 import { useRef, useState } from "react";
 import { ImageIcon, UploadIcon } from "lucide-react";
 import * as z from "zod/mini";
-import { Button, ButtonPrimitive } from "@repo/ui/components/button";
+import { Button } from "@repo/ui/components/button";
+import { PictureButton, RowButton } from "#/components/control-buttons.tsx";
 import { cn } from "cn";
 
 import { MAX_IMAGE_BYTES } from "#/lib/preview-controls.ts";
 import { selectOptions } from "./control-format.ts";
 import type { ControlEntry } from "./control-format.ts";
-import { PROP_ROW, ROW_LABEL } from "./control-row.ts";
+import { ROW_LABEL } from "#/components/control-row.ts";
 
 const supported = ["image/png", "image/jpeg", "image/gif", "image/webp", "image/avif"];
 
@@ -101,16 +102,13 @@ export const ImageField = ({ control, label, value, onChange }: ImageProps) => {
         }}
       />
       <Popover>
-        <PopoverTrigger
-          className={cn(PROP_ROW, "w-full cursor-pointer gap-2 pr-1.5 hover:bg-foreground/5")}
-          aria-label={label}
-        >
+        <PopoverTrigger aria-label={label} render={<RowButton className="gap-2" />}>
           <span className={cn(ROW_LABEL, "mr-auto")}>{label}</span>
           <span className="max-w-[45%] truncate text-xs">
             {selected?.label.split("/").at(-1) ?? (value ? "Custom" : "None")}
           </span>
           <span
-            className="grid h-[26px] w-[38px] place-items-center rounded-md bg-foreground/10 bg-cover bg-center ring-1 ring-foreground/10"
+            className="-mr-1 grid h-6.5 w-9.5 place-items-center rounded-md bg-foreground/10 bg-cover bg-center ring-1 ring-foreground/10"
             style={{ backgroundImage: value ? `url("${value}")` : undefined }}
           >
             {!value && <ImageIcon className="size-3.5" />}
@@ -120,9 +118,8 @@ export const ImageField = ({ control, label, value, onChange }: ImageProps) => {
           <div className="flex items-center justify-between">
             <PopoverTitle>{label}</PopoverTitle>
             <Button
-              variant="ghost"
+              variant="quiet"
               size="xs"
-              className="text-muted-foreground"
               disabled={!value}
               onClick={() => {
                 choose("");
@@ -139,10 +136,8 @@ export const ImageField = ({ control, label, value, onChange }: ImageProps) => {
               />
             )}
             {choices.map((option) => (
-              <ButtonPrimitive
-                type="button"
+              <PictureButton
                 key={option.value}
-                className="aspect-4/3 cursor-pointer rounded-md bg-foreground/10 bg-cover bg-center ring-1 ring-foreground/10 transition-shadow hover:ring-foreground/50 aria-pressed:ring-2 aria-pressed:ring-foreground"
                 title={option.label}
                 aria-label={option.label}
                 aria-pressed={value === option.value}

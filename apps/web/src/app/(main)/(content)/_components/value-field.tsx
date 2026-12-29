@@ -6,13 +6,14 @@ import { useState } from "react";
 import type { PointerEvent } from "react";
 import { Dice5Icon, Link2Icon, Unlink2Icon } from "lucide-react";
 import { Toggle } from "@repo/ui/components/toggle";
-import { Button, ButtonPrimitive } from "@repo/ui/components/button";
+import { Button } from "@repo/ui/components/button";
+import { AnchorButton, RowButton } from "#/components/control-buttons.tsx";
 import { cn } from "cn";
 import { ANCHORS } from "#/lib/preview-controls.ts";
 import type { ControlValue } from "#/lib/preview-controls.ts";
 import { nextAnchor } from "./control-format.ts";
 import type { ControlEntry } from "./control-format.ts";
-import { PROP_ROW, ROW_LABEL } from "./control-row.ts";
+import { PROP_ROW, ROW_LABEL } from "#/components/control-row.ts";
 import { ImageField } from "./image-field.tsx";
 import { PadField } from "./pad-field.tsx";
 import { MotionField } from "./motion-fields.tsx";
@@ -75,9 +76,8 @@ const AnchorField = ({
         }}
       >
         {ANCHORS.map((position) => (
-          <ButtonPrimitive
+          <AnchorButton
             key={position}
-            type="button"
             disabled={control.options !== undefined && !control.options.includes(position)}
             aria-label={position}
             title={position}
@@ -97,7 +97,6 @@ const AnchorField = ({
             onClick={() => {
               onChange(position);
             }}
-            className="grid cursor-pointer place-items-center rounded-sm outline-offset-0 before:size-[5px] before:rounded-[2px] before:bg-foreground/35 enabled:hover:before:bg-foreground/75 disabled:cursor-default disabled:opacity-20 aria-pressed:before:size-2 aria-pressed:before:bg-foreground"
           />
         ))}
       </fieldset>
@@ -119,14 +118,14 @@ const VectorField = ({
       className={cn(PROP_ROW, "flex-wrap gap-1 py-1.5 pr-1.5", value.length > 2 ? "h-auto" : "h-9")}
     >
       <span className={cn(ROW_LABEL, "mr-auto", value.length > 2 && "w-full")}>{label}</span>
-      <div className={cn("flex min-w-0 gap-1", value.length > 2 ? "w-full" : "max-w-[75%]")}>
+      <div className={cn("flex min-w-0 gap-1", value.length > 2 ? "w-full" : "max-w-3/4")}>
         {value.map((v, index) => {
           const axis = control.labels?.[index] ?? "XYZW".charAt(index);
 
           return (
             <label
               key={axis}
-              className="bg-foreground/5 flex min-w-0 flex-1 items-center rounded-md pl-1 text-[10px]"
+              className="bg-foreground/5 flex min-w-0 flex-1 items-center rounded-md pl-1 text-3xs"
             >
               {axis}
               <NumericInput
@@ -181,18 +180,14 @@ export const ValueField = ({ entry, onChange }: Props) => {
   switch (entry.type) {
     case "action": {
       return (
-        <ButtonPrimitive
-          type="button"
-          className={cn(
-            PROP_ROW,
-            "w-full cursor-pointer justify-center transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset active:bg-foreground/10",
-          )}
+        <RowButton
+          className="justify-center"
           onClick={() => {
             onChange(entry.value + 1);
           }}
         >
           {label}
-        </ButtonPrimitive>
+        </RowButton>
       );
     }
 

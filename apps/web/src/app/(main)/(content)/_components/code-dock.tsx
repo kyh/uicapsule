@@ -152,26 +152,30 @@ const LocalCodeDock = ({ slug, onClose }: { slug: string; onClose: () => void })
     <CodeBlock
       data={file ? [{ code: file.code, filename: file.path, language }] : []}
       value={language}
-      className="flex h-full flex-col rounded-none border-0 bg-transparent"
+      variant="bare"
+      className="flex h-full flex-col"
     >
       <div className="flex h-10 shrink-0 items-center gap-2 border-b px-2">
-        <Tabs
-          value={file?.path ?? null}
-          className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_calc(100%-1.5rem),transparent)]"
-          onValueChange={(path: string) => {
-            setSelected(path);
-          }}
-        >
-          <TabsList variant="ghost" aria-label="Source files" className="max-w-none pr-6">
-            <TabsIndicator />
-            {files.map(({ path }) => (
-              <TabsTrigger key={path} value={path}>
-                <FileIcon path={path} />
-                {path}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+        <div className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_calc(100%-1.5rem),transparent)]">
+          <div className="w-max pr-6">
+            <Tabs
+              value={file?.path ?? null}
+              onValueChange={(path: string) => {
+                setSelected(path);
+              }}
+            >
+              <TabsList variant="ghost" aria-label="Source files" className="max-w-none">
+                <TabsIndicator />
+                {files.map(({ path }) => (
+                  <TabsTrigger key={path} value={path}>
+                    <FileIcon path={path} />
+                    {path}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+          </div>
+        </div>
         <div className="flex shrink-0 items-center gap-0.5">
           <CodeBlockCopyButton
             size="icon-sm"
@@ -188,7 +192,7 @@ const LocalCodeDock = ({ slug, onClose }: { slug: string; onClose: () => void })
       {isError && <DockMessage>Couldn&apos;t load the source. Try again later.</DockMessage>}
       {!isError && !file && <DockMessage>Loading source…</DockMessage>}
       {file && (
-        <CodeBlockBody className="min-h-0 flex-1 overflow-auto text-[13px] select-text">
+        <CodeBlockBody className="min-h-0 flex-1 overflow-auto select-text">
           {(item) => (
             <CodeBlockItem key={item.filename} value={item.language} className="min-h-full">
               <CodeBlockContent language={language}>{item.code}</CodeBlockContent>
@@ -233,19 +237,18 @@ export const CodeDock = ({ component, onClose }: CodeDockProps) => {
         </TooltipButton>
       </div>
       <div className="flex min-h-0 flex-1 overflow-y-auto">
-        <Empty className="m-auto flex-none p-4">
+        <Empty size="sm" className="m-auto flex-none">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <CodeXmlIcon />
             </EmptyMedia>
-            <EmptyTitle className="text-base">Code isn&apos;t hosted here</EmptyTitle>
+            <EmptyTitle>Code isn&apos;t hosted here</EmptyTitle>
             <EmptyDescription>{elsewhere.description}</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button
-              variant="link"
+              variant="link-dotted"
               size="sm"
-              className="text-foreground underline decoration-dotted hover:decoration-solid"
               nativeButton={false}
               render={
                 <a href={elsewhere.url} target="_blank" rel="noreferrer">

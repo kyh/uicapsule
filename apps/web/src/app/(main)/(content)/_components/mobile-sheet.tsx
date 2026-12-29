@@ -27,7 +27,7 @@ export const MobileSheet = ({ open, title, description, onClose, children }: Mob
       }
     }}
   >
-    <DrawerContent className="bg-background">
+    <DrawerContent surface="page">
       <DrawerHeader className="sr-only">
         <DrawerTitle>{title}</DrawerTitle>
         <DrawerDescription>{description}</DrawerDescription>

@@ -22,7 +22,7 @@ export const AuthPanel = ({
   title: string;
   titleHidden?: boolean;
 }) => (
-  <div data-slot="auth-panel" className={cn("flex w-full max-w-[300px] flex-col gap-8", className)}>
+  <div data-slot="auth-panel" className={cn("flex w-full max-w-75 flex-col gap-8", className)}>
     {titleHidden && lead === undefined ? (
       <h1 className="sr-only">{title}</h1>
     ) : (

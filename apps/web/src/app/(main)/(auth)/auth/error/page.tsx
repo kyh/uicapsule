@@ -33,7 +33,7 @@ const codeOf = (value: string | string[] | undefined) => {
 
 const ErrorPanel = ({ code }: { code: string | undefined }) => (
   <AuthPanel
-    title="Sign-in didn't go through"
+    title="Sign-in didn’t go through"
     lead={(code === undefined ? undefined : messages.get(code.toLowerCase())) ?? fallback}
     asides={
       <>

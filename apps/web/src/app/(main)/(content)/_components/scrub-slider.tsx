@@ -3,8 +3,8 @@
 import { useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import { createPortal } from "react-dom";
-import { InputPrimitive } from "@repo/ui/components/input";
-import { SliderPrimitive as Slider } from "@repo/ui/components/slider";
+import { BareInput } from "@repo/ui/components/input";
+import { SliderPrimitive as Slider, SliderThumb } from "@repo/ui/components/slider";
 import { cn } from "cn";
 
 import {
@@ -21,7 +21,7 @@ import {
   snapNumber,
 } from "./control-format.ts";
 import type { NumberControl } from "./control-format.ts";
-import { PROP_ROW, ROW_LABEL } from "./control-row.ts";
+import { PROP_ROW, ROW_LABEL } from "#/components/control-row.ts";
 
 const CLICK_SLOP = 3;
 
@@ -345,12 +345,12 @@ export const ScrubSlider = ({ control, label, value, onChange }: ScrubSliderProp
       }}
     >
       <Slider.Control className="pointer-events-none absolute inset-0">
-        <Slider.Thumb
+        <SliderThumb
           inputRef={rangeRef}
           tabIndex={editing ? -1 : 0}
           aria-labelledby={labelId}
           aria-valuetext={text}
-          className="size-px opacity-0"
+          variant="hidden"
           onKeyDown={onRangeKeyDown}
         />
       </Slider.Control>
@@ -381,7 +381,7 @@ export const ScrubSlider = ({ control, label, value, onChange }: ScrubSliderProp
         />
         <div
           className={cn(
-            "bg-foreground group-has-focus-visible:bg-primary group-data-dragging:bg-primary absolute top-1/2 h-5 w-[3px] -translate-y-1/2 scale-x-25 rounded-full opacity-0",
+            "bg-foreground group-has-focus-visible:bg-primary group-data-dragging:bg-primary absolute top-1/2 h-5 w-0.75 -translate-y-1/2 scale-x-25 rounded-full opacity-0",
             "group-hover:scale-x-100 group-has-focus-visible:scale-x-100 group-data-dragging:scale-x-100",
             crowded ? HANDLE_CROWDED : HANDLE_CLEAR,
             dragging
@@ -403,7 +403,7 @@ export const ScrubSlider = ({ control, label, value, onChange }: ScrubSliderProp
         ref={valueRef}
         aria-hidden
         className={cn(
-          "hover:bg-foreground/10 relative -mr-[5px] min-w-[5ch] shrink-0 cursor-text rounded-[6px] px-[5px] py-1 text-right text-xs leading-[18px] transition-colors duration-150",
+          "hover:bg-foreground/10 relative -mr-1.25 min-w-[5ch] shrink-0 cursor-text rounded-sm px-1.25 py-1 text-right text-xs leading-4.5 transition-colors duration-150",
           ACTIVE_TEXT,
           editing && "invisible min-w-[9ch]",
         )}
@@ -415,9 +415,13 @@ export const ScrubSlider = ({ control, label, value, onChange }: ScrubSliderProp
         {text}
       </span>
       {dragging &&
-        createPortal(<div className="fixed inset-0 z-50 cursor-ew-resize" />, document.body)}
+        createPortal(
+          // oxlint-disable-next-line outtrue/no-rebuilt-primitives -- empty and only there during a drag, to hold the resize cursor over the whole page: not a dialog
+          <div className="fixed inset-0 z-50 cursor-ew-resize" />,
+          document.body,
+        )}
       {mode.kind === "editing" && (
-        <InputPrimitive
+        <BareInput
           ref={draftRef}
           type="text"
           inputMode="decimal"
@@ -425,7 +429,8 @@ export const ScrubSlider = ({ control, label, value, onChange }: ScrubSliderProp
           value={mode.draft}
           autoComplete="off"
           spellCheck={false}
-          className="text-foreground bg-foreground/10 absolute right-[5px] w-[9ch] rounded-[6px] px-[5px] py-1 text-right text-xs leading-[18px] outline-none"
+          className="absolute right-1.25 w-[9ch]"
+          variant="value"
           onChange={(event) => {
             dispatch({ draft: event.currentTarget.value, type: "edit" });
           }}

@@ -112,7 +112,7 @@ const ChipTrigger = ({
       <PopoverTrigger aria-label={`Change ${label} filter`} className={triggerClassname}>
         <ChipLabel item={item} label={label} ai={filter.mode === "ai"} />
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-64 p-0">
+      <PopoverContent flush align="start" className="w-64">
         <FacetList facet={facet} filter={filter} operator={item.operator} query="" />
       </PopoverContent>
     </Popover>
@@ -144,10 +144,10 @@ const AppliedFilter = ({
     >
       <ChipTrigger item={item} label={column.label} filter={filter} facet={facet} />
       <Button
-        variant="ghost"
+        variant="quiet"
         size="icon-xs"
         aria-label={`Remove ${column.label} filter`}
-        className="text-muted-foreground mr-0.5"
+        className="mr-0.5"
         onClick={() => {
           navigate(withFilter(filter, item.id, []));
         }}

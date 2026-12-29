@@ -120,7 +120,7 @@ export const Resizable = ({
   return (
     <div ref={box} className={cn("relative max-w-full", className)} style={{ width }}>
       {handle("left")}
-      <div className={cn("h-full w-full", dragging && "pointer-events-none")}>{children}</div>
+      <div className={cn("size-full", dragging && "pointer-events-none")}>{children}</div>
       {handle("right")}
     </div>
   );

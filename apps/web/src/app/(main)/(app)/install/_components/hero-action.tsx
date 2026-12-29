@@ -17,7 +17,7 @@ import type { GuideInstall } from "#/lib/agent/site-pages.ts";
 
 const copyFailed = (label: string) => (error: Error) => {
   console.error(`Failed to copy "${label}":`, error);
-  toast.error("Couldn't copy to the clipboard.");
+  toast.error("Couldn’t copy to the clipboard.");
 };
 
 const useCopy = (label: string, value: string, onCopy?: () => void) => {

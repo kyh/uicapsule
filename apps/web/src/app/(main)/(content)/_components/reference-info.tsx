@@ -28,7 +28,7 @@ const savedOn = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
 export const ReferenceInfo = ({ handle, reference }: { handle: string; reference: Reference }) => (
   <div className="flex flex-col">
     <header className="flex flex-col gap-1 border-b px-4 py-4">
-      <p className="text-muted-foreground text-[13px]">Reference</p>
+      <p className="text-muted-foreground text-(length:--text-ui)">Reference</p>
       <div className="flex items-center gap-2">
         <h1 className="cap-center min-w-0 text-lg font-semibold select-text">{reference.name}</h1>
         {inFlightBuilds(reference.builds).length > 0 ? <BuildingDot /> : null}
@@ -48,7 +48,7 @@ export const ReferenceInfo = ({ handle, reference }: { handle: string; reference
       )}
     </header>
     <section className={SECTION_CLASS}>
-      <h2 className="text-muted-foreground text-[13px]">Build this</h2>
+      <h2 className="text-muted-foreground text-(length:--text-ui)">Build this</h2>
       <ReferenceBuildActions handle={handle} reference={reference} />
     </section>
     {reference.tags.length === 0 ? null : (

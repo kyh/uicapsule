@@ -165,12 +165,9 @@ const BuildItem = ({
             Show the agent&rsquo;s steps
           </CollapsibleTrigger>
           <CollapsibleContent>
-            <AgentSteps
-              className="pt-3"
-              live={false}
-              referenceId={referenceId}
-              sessionId={build.sessionId}
-            />
+            <div className="pt-3">
+              <AgentSteps live={false} referenceId={referenceId} sessionId={build.sessionId} />
+            </div>
           </CollapsibleContent>
         </Collapsible>
       ) : null}
@@ -200,7 +197,7 @@ const OwnAgentButton = ({ id }: { id: string }) => {
     >
       Build with your agent
       <span data-icon="inline-end" className="inline-flex">
-        <CopyStateIcon copied={isCopied} className="size-3 [&_svg]:size-3!" />
+        <CopyStateIcon copied={isCopied} size="sm" />
       </span>
     </Button>
   );

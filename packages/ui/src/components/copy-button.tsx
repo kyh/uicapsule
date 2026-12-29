@@ -55,20 +55,36 @@ export const useCopyToClipboard = ({ value, onCopy, onError, timeout = 1500 }: C
 };
 
 /** The copy glyph, which blurs into a check while `copied`. */
-export const CopyStateIcon = ({ copied, className }: { copied: boolean; className?: string }) => (
-  <span className={cn("text-muted-foreground relative inline-block size-3.5", className)}>
+export const CopyStateIcon = ({
+  copied,
+  size = "default",
+  className,
+}: {
+  copied: boolean;
+  size?: "sm" | "default";
+  className?: string;
+}) => (
+  <span
+    className={cn(
+      "text-muted-foreground relative inline-block",
+      size === "sm" ? "size-3" : "size-3.5",
+      className,
+    )}
+  >
     <CopyIcon
       size={14}
       className={cn(
         "absolute inset-0 transition-[scale,opacity,filter] duration-300 ease-out-quint",
-        copied ? "scale-25 opacity-0 blur-[4px]" : "blur-0 scale-100 opacity-100",
+        size === "sm" && "size-3",
+        copied ? "scale-25 opacity-0 blur-xs" : "blur-0 scale-100 opacity-100",
       )}
     />
     <CheckIcon
       size={14}
       className={cn(
         "absolute inset-0 transition-[scale,opacity,filter] duration-300 ease-out-quint",
-        copied ? "blur-0 scale-100 opacity-100" : "scale-25 opacity-0 blur-[4px]",
+        size === "sm" && "size-3",
+        copied ? "blur-0 scale-100 opacity-100" : "scale-25 opacity-0 blur-xs",
       )}
     />
   </span>

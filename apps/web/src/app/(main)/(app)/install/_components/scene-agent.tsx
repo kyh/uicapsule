@@ -69,7 +69,7 @@ const Call = ({ done, line }: { done: boolean; line: Extract<Line, { kind: "call
     <span className="flex gap-2.5">
       <motion.span
         animate={done ? { opacity: 1 } : { opacity: [1, 0.25, 1] }}
-        className="mt-[7px] size-1.5 shrink-0 rounded-full"
+        className="mt-1.75 size-1.5 shrink-0 rounded-full"
         style={{ background: done ? "#4ade80" : "#a1a1aa" }}
         transition={done ? { duration: 0.2 } : { duration: 0.9, repeat: Infinity }}
       />
@@ -109,7 +109,7 @@ const Transcript = ({
   return (
     <div
       ref={setViewport}
-      className="absolute inset-x-6 top-[54px] bottom-2 overflow-hidden font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-[13px] leading-[21px] text-zinc-300"
+      className="absolute inset-x-6 top-13.5 bottom-2 overflow-hidden font-[ui-monospace,SFMono-Regular,Menlo,monospace] text-(length:--text-ui) leading-5.25 text-zinc-300"
       style={{
         maskImage: offset < 0 ? "linear-gradient(to bottom, transparent, black 28px)" : undefined,
       }}
@@ -169,7 +169,7 @@ const AgentScene = ({
 
   return (
     <DemoStage height={STAGE_HEIGHT} label={label} width={STAGE_WIDTH}>
-      <div className="absolute inset-0 overflow-hidden rounded-xl bg-[#0b0b0c] shadow-[0_0_0_1px_rgb(0_0_0/0.08)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.12)]">
+      <div className="absolute inset-0 overflow-hidden rounded-xl bg-zinc-950 ring-1 ring-black/8 dark:ring-white/12">
         <div className="relative flex h-9 items-center gap-2 border-b border-white/[0.07] px-3.5">
           <span className="size-2.5 rounded-full bg-white/15" />
           <span className="size-2.5 rounded-full bg-white/15" />

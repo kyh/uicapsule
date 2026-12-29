@@ -8,6 +8,7 @@ import { labelFor, selectorFor } from "@repo/inspector/element";
 import { ElementPicker } from "@repo/inspector/element-picker";
 import type { Point, Rect } from "@repo/inspector/geometry";
 import { Inspector } from "@repo/inspector/inspector-root";
+import { Key } from "@repo/inspector/key";
 import { selectionBox } from "@repo/inspector/selection";
 import type { Selection } from "@repo/inspector/selection";
 import { inspectorCss } from "@repo/inspector/styles";
@@ -168,7 +169,7 @@ const PreviewInspector = ({ name, onClose, onCopied, siteUrl, slug }: InspectorO
         active={capture.tool === "inspect"}
         hint={
           <>
-            Click an element or drag an area. <kbd>Esc</kbd> to close.
+            Click an element or drag an area. <Key>Esc</Key> to close.
           </>
         }
         labelFor={labelFor}

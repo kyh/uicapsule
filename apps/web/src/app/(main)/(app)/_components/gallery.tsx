@@ -142,9 +142,9 @@ const GalleryGrid = ({
           className="ml-auto"
         />
       </div>
-      <div className={gridClassname} aria-busy={pending}>
+      <div className={visible.length === 0 ? undefined : gridClassname} aria-busy={pending}>
         {visible.length === 0 ? (
-          <div className="bg-background text-muted-foreground col-span-full! flex min-h-[calc(100dvh-(--spacing(48)))] items-center justify-center">
+          <div className="bg-background text-muted-foreground flex min-h-[calc(100dvh-(--spacing(48)))] items-center justify-center">
             <div className="flex flex-col items-center gap-4">
               <h1>{empty}</h1>
               {!pending && (

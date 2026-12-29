@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "cn";
 import { useEffect } from "react";
 import { noop } from "@tanstack/react-query";
 import { ArrowUp, Check, X } from "lucide-react";
@@ -7,6 +8,7 @@ import { Kbd } from "@repo/ui/components/kbd";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react";
 import { arrowHead } from "@repo/inspector/annotations";
 import { CaptureBar } from "@repo/inspector/capture-bar";
+import { Key } from "@repo/inspector/key";
 import { inspectorCss } from "@repo/inspector/styles";
 
 import { DemoCursor, DemoStage } from "./demo-stage.tsx";
@@ -134,7 +136,7 @@ const beats: Beat<SaveState>[] = [
 ];
 
 const Line = ({ className, width }: { className?: string; width: number }) => (
-  <span className={`block h-2 rounded-full bg-zinc-200 ${className ?? ""}`} style={{ width }} />
+  <span className={cn("block h-2 rounded-full bg-zinc-200", className)} style={{ width }} />
 );
 
 const Page = () => (
@@ -149,7 +151,7 @@ const Page = () => (
       <span className="h-7 w-16 rounded-full bg-zinc-100" />
     </div>
     <div className="absolute flex flex-col gap-3" data-target="headline" style={placed(HEADLINE)}>
-      <span className="text-[30px] leading-10 font-semibold tracking-tight text-zinc-900">
+      <span className="text-3xl leading-10 font-semibold tracking-tight text-zinc-900">
         Listen together.
       </span>
       <Line width={220} />
@@ -159,7 +161,7 @@ const Page = () => (
     {[48, 262, 476].map((left) => (
       <div
         key={left}
-        className="absolute top-[268px] flex h-40 w-[196px] flex-col gap-2.5 rounded-2xl bg-zinc-50 p-3"
+        className="absolute top-67 flex h-40 w-49 flex-col gap-2.5 rounded-2xl bg-zinc-50 p-3"
         style={{ left }}
       >
         <span className="h-20 rounded-lg bg-zinc-200/70" />
@@ -216,7 +218,7 @@ const Arrow = ({ instant, state }: { instant: boolean; state: SaveState["arrow"]
 };
 
 const fieldClassName =
-  "flex min-h-10 items-center rounded-[10px] border border-transparent bg-(--uic-bg-2) px-3 py-[9px] text-sm leading-5";
+  "flex min-h-10 items-center rounded-lg border border-transparent bg-(--uic-bg-2) px-3 py-2.25 text-sm leading-5";
 
 const Field = ({
   children,
@@ -232,7 +234,7 @@ const Field = ({
   placeholder: string;
 }) => (
   <span
-    className={`${fieldClassName} ${className ?? ""}`}
+    className={cn(fieldClassName, className)}
     style={
       focused
         ? { borderColor: "var(--uic-focus)", boxShadow: "0 0 0 3px var(--uic-focus-soft)" }
@@ -240,7 +242,7 @@ const Field = ({
     }
   >
     {children ?? (
-      <span className={`text-(--uic-fg-2) ${multiline ? "" : "truncate"}`}>{placeholder}</span>
+      <span className={cn("text-(--uic-fg-2)", !multiline && "truncate")}>{placeholder}</span>
     )}
   </span>
 );
@@ -260,7 +262,7 @@ const SaveDialog = ({ instant, scene }: { instant: boolean; scene: SaveState }) 
       <motion.div
         ref={setViewport}
         animate={{ filter: "blur(0px)", opacity: 1, scale: 1 }}
-        className="absolute top-1/2 left-1/2 w-[440px] -translate-1/2 overflow-hidden rounded-2xl bg-(--uic-bg) text-(--uic-fg) shadow-(--uic-shadow)"
+        className="absolute top-1/2 left-1/2 w-110 -translate-1/2 overflow-hidden rounded-2xl bg-(--uic-bg) text-(--uic-fg) shadow-(--uic-shadow)"
         exit={{ filter: "blur(2px)", opacity: 0, scale: 0.96 }}
         initial={{ filter: "blur(2px)", opacity: 0, scale: 0.96 }}
         style={{ height: DIALOG_HEIGHT }}
@@ -274,14 +276,16 @@ const SaveDialog = ({ instant, scene }: { instant: boolean; scene: SaveState }) 
           transition={{ duration: 0.55, ease: [0.32, 0.72, 0, 1] }}
         >
           <div className="flex items-center justify-between gap-3">
-            <span className="text-[15px] font-semibold tracking-[-0.01em]">Save a component</span>
-            <span className="grid size-7 place-items-center text-(--uic-fg-2)">
+            <span className="text-(length:--text-lead) font-semibold tracking-[-0.01em]">
+              Save a component
+            </span>
+            <span className="grid size-7 place-items-center text-(--uic-fg-2) shrink-0">
               <X size={16} strokeWidth={1.8} />
             </span>
           </div>
-          <div className="relative flex h-[200px] items-center justify-center overflow-hidden rounded-xl bg-(--uic-bg-2) p-3">
+          <div className="relative flex h-50 items-center justify-center overflow-hidden rounded-xl bg-(--uic-bg-2) p-3">
             <Shot className="rounded" scale={SHOT_SCALE} />
-            <span className="absolute bottom-2 left-2 rounded-md bg-black/65 px-2 py-0.5 font-[ui-monospace,SFMono-Regular,monospace] text-[11px] leading-4 font-medium text-white tabular-nums">
+            <span className="absolute bottom-2 left-2 rounded-md bg-black/65 px-2 py-0.5 font-[ui-monospace,SFMono-Regular,monospace] text-2xs leading-4 font-medium text-white tabular-nums">
               {SHOT.width} × {SHOT.height}
             </span>
           </div>
@@ -292,7 +296,7 @@ const SaveDialog = ({ instant, scene }: { instant: boolean; scene: SaveState }) 
             Mini player
           </Field>
           <Field
-            className="min-h-[84px] items-start"
+            className="min-h-21 items-start"
             multiline
             placeholder="Notes for your agent (optional): what moves, what it responds to."
           />
@@ -312,7 +316,7 @@ const SaveDialog = ({ instant, scene }: { instant: boolean; scene: SaveState }) 
             </span>
             <span className="flex flex-none gap-1.5">
               <span
-                className="flex h-7 items-center rounded-md bg-(--uic-accent) px-2 text-[13px] text-(--uic-accent-fg)"
+                className="flex h-7 items-center rounded-md bg-(--uic-accent) px-2 text-(length:--text-ui) text-(--uic-accent-fg)"
                 data-target="save"
               >
                 Save
@@ -328,12 +332,12 @@ const SaveDialog = ({ instant, scene }: { instant: boolean; scene: SaveState }) 
 const Toast = () => (
   <motion.div
     animate={{ opacity: 1, scale: 1, y: 0 }}
-    className="absolute right-6 bottom-6 flex max-w-[360px] items-center gap-3 rounded-[14px] bg-(--uic-bg) py-3 pr-3 pl-3.5 text-(--uic-fg) shadow-(--uic-shadow)"
+    className="absolute right-6 bottom-6 flex max-w-90 items-center gap-3 rounded-xl bg-(--uic-bg) py-3 pr-3 pl-3.5 text-(--uic-fg) shadow-(--uic-shadow)"
     exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.2, ease: "easeIn" }, y: 6 }}
     initial={{ opacity: 0, scale: 0.97, y: 12 }}
     transition={{ duration: 0.3, ease: EASE_OUT }}
   >
-    <span className="grid size-[22px] flex-none place-items-center rounded-full bg-(--uic-accent) text-(--uic-accent-fg)">
+    <span className="grid size-5.5 flex-none place-items-center rounded-full bg-(--uic-accent) text-(--uic-accent-fg)">
       <Check className="size-3.5" strokeWidth={2.4} />
     </span>
     <span className="flex min-w-0 flex-1 flex-col">
@@ -357,12 +361,9 @@ const Keys = () => (
     transition={{ duration: 0.2, ease: EASE_OUT }}
   >
     {["⌥", "⇧", "R"].map((key) => (
-      <kbd
-        key={key}
-        className="grid h-7 min-w-7 place-items-center rounded-md bg-white/15 px-1.5 font-sans text-sm text-white"
-      >
+      <Kbd key={key} variant="overlay">
         {key}
-      </kbd>
+      </Kbd>
     ))}
   </motion.div>
 );
@@ -376,7 +377,10 @@ const Note = ({ instant, state }: { instant: boolean; state: SaveState["note"] }
 
   if (state === "empty") {
     return (
-      <span className="uic-note-input" style={{ ...at, color: "rgb(255 255 255 / 0.7)" }}>
+      <span
+        className="uic-note-input"
+        style={{ ...at, color: "color-mix(in srgb, var(--color-white) 70%, transparent)" }}
+      >
         Add a note
       </span>
     );
@@ -408,7 +412,7 @@ const Overlay = ({ instant, scene }: { instant: boolean; scene: SaveState }) => 
         >
           {capturing && !scene.picked ? (
             <div className="uic-hint">
-              Click an element or drag an area. <kbd>Esc</kbd> to close.
+              Click an element or drag an area. <Key>Esc</Key> to close.
             </div>
           ) : null}
           {scene.hover === "none" || scene.picked ? null : (

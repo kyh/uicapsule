@@ -15,6 +15,7 @@ const toggleVariants = cva(
       size: {
         default: "h-8 rounded-lg px-2.5",
         "icon-xs": "size-6 rounded-sm [&_svg:not([class*='size-'])]:size-3.5",
+        swatch: "size-8 rounded-full",
       },
       variant: {
         ghost:

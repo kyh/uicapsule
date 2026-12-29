@@ -33,23 +33,30 @@ const lineNumberClassNames = cn(
   "[&_.line]:before:[counter-increment:line]",
   "[&_.line]:before:w-4",
   "[&_.line]:before:mr-4",
-  "[&_.line]:before:text-[13px]",
+  "[&_.line]:before:text-(length:--text-ui)",
   "[&_.line]:before:text-right",
   "[&_.line]:before:text-muted-foreground",
   "[&_.line]:before:font-mono",
   "[&_.line]:before:select-none",
 );
 
-const darkModeClassNames = cn(
-  "dark:[&_.shiki]:!text-[var(--shiki-dark)]",
-  "dark:[&_.shiki]:!bg-transparent",
-  "dark:[&_.shiki]:![font-style:var(--shiki-dark-font-style)]",
-  "dark:[&_.shiki]:![font-weight:var(--shiki-dark-font-weight)]",
-  "dark:[&_.shiki]:![text-decoration:var(--shiki-dark-text-decoration)]",
-  "dark:[&_.shiki_span]:!text-[var(--shiki-dark)]",
-  "dark:[&_.shiki_span]:![font-style:var(--shiki-dark-font-style)]",
-  "dark:[&_.shiki_span]:![font-weight:var(--shiki-dark-font-weight)]",
-  "dark:[&_.shiki_span]:![text-decoration:var(--shiki-dark-text-decoration)]",
+const themeClassNames = cn(
+  "[&_.shiki]:text-(--shiki-light)",
+  "[&_.shiki]:[font-style:var(--shiki-light-font-style)]",
+  "[&_.shiki]:[font-weight:var(--shiki-light-font-weight)]",
+  "[&_.shiki]:[text-decoration:var(--shiki-light-text-decoration)]",
+  "[&_.shiki_span]:text-(--shiki-light)",
+  "[&_.shiki_span]:[font-style:var(--shiki-light-font-style)]",
+  "[&_.shiki_span]:[font-weight:var(--shiki-light-font-weight)]",
+  "[&_.shiki_span]:[text-decoration:var(--shiki-light-text-decoration)]",
+  "dark:[&_.shiki]:text-(--shiki-dark)",
+  "dark:[&_.shiki]:[font-style:var(--shiki-dark-font-style)]",
+  "dark:[&_.shiki]:[font-weight:var(--shiki-dark-font-weight)]",
+  "dark:[&_.shiki]:[text-decoration:var(--shiki-dark-text-decoration)]",
+  "dark:[&_.shiki_span]:text-(--shiki-dark)",
+  "dark:[&_.shiki_span]:[font-style:var(--shiki-dark-font-style)]",
+  "dark:[&_.shiki_span]:[font-weight:var(--shiki-dark-font-weight)]",
+  "dark:[&_.shiki_span]:[text-decoration:var(--shiki-dark-text-decoration)]",
 );
 
 const lineHighlightClassNames = cn(
@@ -60,7 +67,7 @@ const lineHighlightClassNames = cn(
   "[&_.line.highlighted]:after:top-0",
   "[&_.line.highlighted]:after:bottom-0",
   "[&_.line.highlighted]:after:w-0.5",
-  "dark:[&_.line.highlighted]:!bg-blue-500/10",
+  "dark:[&_.line.highlighted]:bg-blue-500/10",
 );
 
 const lineDiffClassNames = cn(
@@ -73,24 +80,23 @@ const lineDiffClassNames = cn(
   "[&_.line.diff.add]:after:bg-emerald-500",
   "[&_.line.diff.remove]:bg-rose-50",
   "[&_.line.diff.remove]:after:bg-rose-500",
-  "dark:[&_.line.diff.add]:!bg-emerald-500/10",
-  "dark:[&_.line.diff.remove]:!bg-rose-500/10",
+  "dark:[&_.line.diff.add]:bg-emerald-500/10",
+  "dark:[&_.line.diff.remove]:bg-rose-500/10",
 );
 
 const lineFocusedClassNames = cn(
-  "[&_code:has(.focused)_.line]:blur-[2px]",
+  "[&_code:has(.focused)_.line]:blur-2xs",
   "[&_code:has(.focused)_.line.focused]:blur-none",
 );
 
 const wordHighlightClassNames = cn(
   "[&_.highlighted-word]:bg-blue-50",
-  "dark:[&_.highlighted-word]:!bg-blue-500/10",
+  "dark:[&_.highlighted-word]:bg-blue-500/10",
 );
 
 const codeBlockClassName = cn(
   "bg-background mt-0 text-sm",
   "[&_pre]:py-4",
-  "[&_.shiki]:!bg-[var(--shiki-bg)]",
   "[&_code]:w-full",
   "[&_code]:grid",
   "[&_code]:overflow-x-auto",
@@ -106,6 +112,7 @@ const highlight = async (
   themes?: CodeOptionsMultipleThemes["themes"],
 ) =>
   await codeToHast(code, {
+    defaultColor: false,
     lang: language ?? "typescript",
     themes: themes ?? {
       dark: "github-dark-default",
@@ -149,6 +156,8 @@ const CodeBlockContext = createContext<CodeBlockContextType>({
 });
 
 export type CodeBlockProps = HTMLAttributes<HTMLDivElement> & {
+  /** `bare` leaves the box to the panel it fills. */
+  variant?: "bare" | "default";
   defaultValue?: string;
   value?: string;
   onValueChange?: (value: string) => void;
@@ -161,6 +170,7 @@ export const CodeBlock = ({
   defaultValue,
   className,
   data,
+  variant = "default",
   ...props
 }: CodeBlockProps) => {
   const [value, onValueChange] = useControllableState({
@@ -173,7 +183,14 @@ export const CodeBlock = ({
 
   return (
     <CodeBlockContext.Provider value={context}>
-      <div className={cn("size-full overflow-hidden rounded-md border", className)} {...props} />
+      <div
+        className={cn(
+          "size-full overflow-hidden",
+          variant === "default" && "rounded-md border",
+          className,
+        )}
+        {...props}
+      />
     </CodeBlockContext.Provider>
   );
 };
@@ -230,7 +247,7 @@ export const CodeBlockFilename = ({
       )}
       {...props}
     >
-      {Icon && <Icon className="h-4 w-4 shrink-0" />}
+      {Icon && <Icon className="size-4 shrink-0" />}
       <span className="flex-1 truncate">{children}</span>
     </div>
   );
@@ -299,7 +316,7 @@ export const CodeBlockItem = ({
         lineDiffClassNames,
         lineFocusedClassNames,
         wordHighlightClassNames,
-        darkModeClassNames,
+        themeClassNames,
         lineNumbers && lineNumberClassNames,
         className,
       )}

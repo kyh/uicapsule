@@ -101,7 +101,7 @@ export const inspectorCss = `
 .uic-tool:hover .uic-tip, .uic-tool:focus-visible .uic-tip, .uic-switch-option:hover .uic-tip, .uic-switch-option:focus-visible .uic-tip { opacity: 1; }
 
 
-.uic-surface { position: absolute; inset: 0; overflow: hidden; pointer-events: none; user-select: none; touch-action: none; }
+.uic-surface { position: absolute; inset: 0; overflow: hidden; pointer-events: none; user-select: none; }
 .uic-surface[data-active] { pointer-events: auto; cursor: crosshair; }
 .uic-surface[data-dim] { background: var(--uic-scrim); transition: background 200ms ease-out; }
 .uic-surface[data-dim][data-hovering] { background: transparent; }

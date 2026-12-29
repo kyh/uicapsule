@@ -24,7 +24,7 @@ const AlertDialogOverlay = ({ className, ...props }: AlertDialogPrimitive.Backdr
   <AlertDialogPrimitive.Backdrop
     data-slot="alert-dialog-overlay"
     className={cn(
-      "fixed inset-0 z-50 min-h-dvh bg-linear-to-b from-black/20 to-black/25 dark:from-black/45 dark:to-black/55 supports-[-webkit-touch-callout:none]:absolute supports-backdrop-filter:backdrop-blur-[2px] transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0",
+      "fixed inset-0 z-50 min-h-dvh bg-linear-to-b from-black/20 to-black/25 dark:from-black/45 dark:to-black/55 supports-[-webkit-touch-callout:none]:absolute supports-backdrop-filter:backdrop-blur-2xs transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0",
       className,
     )}
     {...props}

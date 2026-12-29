@@ -25,7 +25,7 @@ const DrawerOverlay = ({ className, ...props }: DrawerPrimitive.Backdrop.Props) 
   <DrawerPrimitive.Backdrop
     data-slot="drawer-overlay"
     className={cn(
-      "fixed inset-0 z-50 min-h-dvh supports-[-webkit-touch-callout:none]:absolute bg-linear-to-b from-black/20 to-black/25 dark:from-black/45 dark:to-black/55 opacity-[calc(1-var(--drawer-swipe-progress))] transition-opacity duration-450 ease-drawer supports-backdrop-filter:backdrop-blur-[2px] data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-starting-style:opacity-0 data-swiping:duration-0",
+      "fixed inset-0 z-50 min-h-dvh supports-[-webkit-touch-callout:none]:absolute bg-linear-to-b from-black/20 to-black/25 dark:from-black/45 dark:to-black/55 opacity-[calc(1-var(--drawer-swipe-progress))] transition-opacity duration-450 ease-drawer supports-backdrop-filter:backdrop-blur-2xs data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-starting-style:opacity-0 data-swiping:duration-0",
       className,
     )}
     {...props}
@@ -36,7 +36,15 @@ const DrawerOverlay = ({ className, ...props }: DrawerPrimitive.Backdrop.Props) 
  * Moves with `transform`, never Tailwind's `translate-*`: Base UI writes an inline `transform` while
  * a finger drags, and `translate` is a separate property that adds to it, doubling the distance.
  */
-const DrawerContent = ({ className, children, ...props }: DrawerPrimitive.Popup.Props) => (
+const DrawerContent = ({
+  className,
+  children,
+  surface = "popover",
+  ...props
+}: DrawerPrimitive.Popup.Props & {
+  /** `page` matches the page behind it, for a panel that is part of the page on a wide screen. */
+  surface?: "page" | "popover";
+}) => (
   <DrawerPortal>
     <DrawerOverlay />
     <DrawerPrimitive.Viewport
@@ -52,11 +60,12 @@ const DrawerContent = ({ className, children, ...props }: DrawerPrimitive.Popup.
           "data-[swipe-direction=left]:inset-y-2 data-[swipe-direction=left]:left-2 data-[swipe-direction=left]:w-3/4 data-[swipe-direction=left]:transform-[translateX(var(--drawer-swipe-movement-x))] data-[swipe-direction=left]:rounded-xl data-[swipe-direction=left]:data-starting-style:transform-[translateX(calc(-100%-0.5rem-2px))] data-[swipe-direction=left]:data-ending-style:transform-[translateX(calc(-100%-0.5rem-2px))] data-[swipe-direction=left]:sm:max-w-sm",
           "data-[swipe-direction=right]:inset-y-2 data-[swipe-direction=right]:right-2 data-[swipe-direction=right]:w-3/4 data-[swipe-direction=right]:transform-[translateX(var(--drawer-swipe-movement-x))] data-[swipe-direction=right]:rounded-xl data-[swipe-direction=right]:data-starting-style:transform-[translateX(calc(100%+0.5rem+2px))] data-[swipe-direction=right]:data-ending-style:transform-[translateX(calc(100%+0.5rem+2px))] data-[swipe-direction=right]:sm:max-w-sm",
           "data-[swipe-direction=left]:[&_[data-slot=card]]:border-0 data-[swipe-direction=left]:[&_[data-slot=card]]:bg-transparent data-[swipe-direction=right]:[&_[data-slot=card]]:border-0 data-[swipe-direction=right]:[&_[data-slot=card]]:bg-transparent",
+          surface === "page" && "bg-background",
           className,
         )}
         {...props}
       >
-        <div className="mx-auto mt-4 hidden h-1.5 w-[100px] shrink-0 rounded-full bg-muted group-data-[swipe-direction=down]/drawer-content:block" />
+        <div className="mx-auto mt-4 hidden h-1.5 w-25 shrink-0 rounded-full bg-muted group-data-[swipe-direction=down]/drawer-content:block" />
         <DrawerPrimitive.Content className="contents">{children}</DrawerPrimitive.Content>
       </DrawerPrimitive.Popup>
     </DrawerPrimitive.Viewport>

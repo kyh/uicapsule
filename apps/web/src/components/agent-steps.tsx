@@ -144,14 +144,16 @@ export const AgentSteps = ({
 
   return (
     <div data-slot="agent-steps" className={cn("flex flex-col gap-2", className)}>
-      {running ? (
-        <p className="flex items-center gap-2 text-sm" aria-live="polite">
-          <DotGrid />
-          <span className="agent-steps-shimmer min-w-0 truncate font-medium">
-            {doing(last, agent.status === "resuming")}
-          </span>
-        </p>
-      ) : null}
+      <p className={running ? "flex items-center gap-2 text-sm" : "sr-only"} aria-live="polite">
+        {running ? (
+          <>
+            <DotGrid />
+            <span className="agent-steps-shimmer min-w-0 truncate font-medium">
+              {doing(last, agent.status === "resuming")}
+            </span>
+          </>
+        ) : null}
+      </p>
       {steps.length === 0 ? null : (
         <ol
           className={cn(

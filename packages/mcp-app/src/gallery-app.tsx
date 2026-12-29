@@ -152,7 +152,8 @@ const Gallery = ({ app, context, initialQuery, kind, results, setResults }: Gall
           >
             <Input
               aria-label="Search components and references"
-              className="bg-background dark:bg-background h-8 flex-1"
+              className="h-8 flex-1"
+              variant="solid"
               onChange={(event) => {
                 setQuery(event.target.value);
               }}

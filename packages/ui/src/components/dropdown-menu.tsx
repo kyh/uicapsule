@@ -39,7 +39,7 @@ const DropdownMenuContent = ({
       <MenuPrimitive.Popup
         data-slot="dropdown-menu-content"
         className={cn(
-          "max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-xl bg-popover p-1.5 text-popover-foreground shadow-popup outline-hidden transition-[translate,scale,opacity] duration-150 ease-out-quint data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 data-[side=bottom]:data-starting-style:-translate-y-2 data-[side=inline-end]:data-starting-style:-translate-x-2 data-[side=inline-start]:data-starting-style:translate-x-2 data-[side=left]:data-starting-style:translate-x-2 data-[side=right]:data-starting-style:-translate-x-2 data-[side=top]:data-starting-style:translate-y-2 data-closed:overflow-hidden",
+          "max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl bg-popover p-1.5 text-popover-foreground shadow-popup outline-hidden transition-[translate,scale,opacity] duration-150 ease-out-quint data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 data-[side=bottom]:data-starting-style:-translate-y-2 data-[side=inline-end]:data-starting-style:-translate-x-2 data-[side=inline-start]:data-starting-style:translate-x-2 data-[side=left]:data-starting-style:translate-x-2 data-[side=right]:data-starting-style:-translate-x-2 data-[side=top]:data-starting-style:translate-y-2 data-closed:overflow-hidden",
           className,
         )}
         {...props}
@@ -55,14 +55,21 @@ const DropdownMenuGroup = ({ ...props }: MenuPrimitive.Group.Props) => (
 const DropdownMenuLabel = ({
   className,
   inset,
+  variant = "default",
   ...props
 }: MenuPrimitive.GroupLabel.Props & {
   inset?: boolean;
+  /** `row` reads like an item, beside the controls it names. */
+  variant?: "default" | "row";
 }) => (
   <MenuPrimitive.GroupLabel
     data-slot="dropdown-menu-label"
     data-inset={inset}
-    className={cn("px-2.5 py-1.5 text-xs text-muted-foreground data-inset:pl-8", className)}
+    className={cn(
+      "px-2.5 py-1.5 text-xs text-muted-foreground data-inset:pl-8",
+      variant === "row" && "p-0 text-sm text-foreground",
+      className,
+    )}
     {...props}
   />
 );
@@ -140,7 +147,7 @@ const DropdownMenuSubContent = ({
 }: ComponentProps<typeof DropdownMenuContent>) => (
   <DropdownMenuContent
     data-slot="dropdown-menu-sub-content"
-    className={cn("w-auto min-w-[96px]", className)}
+    className={cn("w-auto min-w-24", className)}
     align={align}
     alignOffset={alignOffset}
     side={side}

@@ -37,8 +37,8 @@ const ContentPreviewBase = ({ slug, name, index, tags, isNew, cover }: ContentPr
         />
         {isNew && (
           <Badge
-            className="bg-background/80 relative col-start-1 row-start-1 m-2 self-start justify-self-start backdrop-blur-sm"
-            variant="outline"
+            className="relative col-start-1 row-start-1 m-2 self-start justify-self-start"
+            variant="glass"
           >
             New
           </Badge>

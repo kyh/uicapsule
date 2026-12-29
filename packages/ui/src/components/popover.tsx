@@ -19,6 +19,7 @@ const PopoverContent = ({
   alignOffset = 0,
   anchor,
   container,
+  flush = false,
   side = "bottom",
   sideOffset = 4,
   ...props
@@ -27,7 +28,10 @@ const PopoverContent = ({
     PopoverPrimitive.Positioner.Props,
     "align" | "alignOffset" | "anchor" | "side" | "sideOffset"
   > &
-  Pick<PopoverPrimitive.Portal.Props, "container">) => (
+  Pick<PopoverPrimitive.Portal.Props, "container"> & {
+    /** No padding, for content that brings its own. */
+    flush?: boolean;
+  }) => (
   <PopoverPrimitive.Portal container={container}>
     <PopoverPrimitive.Positioner
       align={align}
@@ -41,6 +45,7 @@ const PopoverContent = ({
         data-slot="popover-content"
         className={cn(
           "flex w-72 origin-(--transform-origin) flex-col gap-3 rounded-xl bg-popover p-3 text-sm text-popover-foreground shadow-popup outline-hidden transition-[translate,scale,opacity] duration-150 ease-out-quint data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 data-[side=bottom]:data-starting-style:-translate-y-2 data-[side=inline-end]:data-starting-style:-translate-x-2 data-[side=inline-start]:data-starting-style:translate-x-2 data-[side=left]:data-starting-style:translate-x-2 data-[side=right]:data-starting-style:-translate-x-2 data-[side=top]:data-starting-style:translate-y-2",
+          flush && "p-0",
           className,
         )}
         {...props}

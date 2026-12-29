@@ -1,12 +1,14 @@
+/* oxlint-disable outtrue/no-rebuilt-primitives -- drawn over other people's pages from the inspector's own stylesheet, where packages/ui and Tailwind don't reach */
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
+import { Key } from "./key.tsx";
 import { toolbarTarget } from "./toolbar-focus.ts";
 
 const Tip = ({ label, shortcut }: { label: string; shortcut?: string }) => (
   <span className="uic-tip" role="tooltip">
     {label}
-    {shortcut === undefined ? null : <kbd>{shortcut}</kbd>}
+    {shortcut === undefined ? null : <Key>{shortcut}</Key>}
   </span>
 );
 

@@ -89,7 +89,7 @@ export const SegmentedControl = <Value extends string>({
               <span
                 {...props}
                 className={cn(
-                  "text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 data-checked:text-foreground relative flex min-w-0 cursor-pointer items-center justify-center text-[13px] whitespace-nowrap transition-colors duration-150 outline-none select-none focus-visible:ring-2",
+                  "text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 data-checked:text-foreground relative flex min-w-0 cursor-pointer items-center justify-center text-(length:--text-ui) whitespace-nowrap transition-colors duration-150 outline-none select-none focus-visible:ring-2",
                   pill ? "h-8 rounded-full [&_svg]:size-4" : "h-7 rounded-md [&_svg]:size-4",
                   option.icon === undefined ? "px-2" : "aspect-square",
                 )}

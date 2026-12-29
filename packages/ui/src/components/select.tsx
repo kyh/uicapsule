@@ -27,25 +27,35 @@ const SelectValue = ({ className, ...props }: SelectPrimitive.Value.Props) => (
 
 const SelectTrigger = ({
   className,
+  icon = true,
   size = "default",
+  variant = "default",
   children,
   ...props
 }: SelectPrimitive.Trigger.Props & {
+  /** The chevron, left out where the row already shows it can be opened. */
+  icon?: boolean;
   size?: "sm" | "default";
+  /** `row` is one row of a settings panel: no box, the full width, and a tint on hover. */
+  variant?: "default" | "row";
 }) => (
   <SelectPrimitive.Trigger
     data-slot="select-trigger"
     data-size={size}
     className={cn(
       "flex w-fit items-center justify-between gap-1.5 rounded-md border border-input bg-transparent py-2 pr-2 pl-2.5 text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+      variant === "row" &&
+        "w-full min-w-0 rounded-none border-0 border-foreground/6 bg-transparent px-2.5 py-0 text-(length:--text-ui) text-foreground/80 shadow-none transition-colors duration-150 not-last:border-b hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-inset data-popup-open:bg-foreground/10 dark:bg-transparent dark:hover:bg-foreground/5 [&>svg]:transition-transform [&>svg]:duration-200 data-popup-open:[&>svg]:rotate-180",
       className,
     )}
     {...props}
   >
     <CapText>{children}</CapText>
-    <SelectPrimitive.Icon
-      render={<ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />}
-    />
+    {icon && (
+      <SelectPrimitive.Icon
+        render={<ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />}
+      />
+    )}
   </SelectPrimitive.Trigger>
 );
 
@@ -113,7 +123,7 @@ const SelectContent = ({
         {...props}
       >
         <SelectScrollUpButton />
-        <SelectPrimitive.List className="relative max-h-(--available-height) scroll-py-6 overflow-x-hidden overflow-y-auto p-1.5">
+        <SelectPrimitive.List className="relative max-h-(--available-height) scroll-py-6 overflow-x-hidden overflow-y-auto overscroll-contain p-1.5">
           {children}
         </SelectPrimitive.List>
         <SelectScrollDownButton />
@@ -130,11 +140,17 @@ const SelectLabel = ({ className, ...props }: SelectPrimitive.GroupLabel.Props) 
   />
 );
 
-const SelectItem = ({ className, children, ...props }: SelectPrimitive.Item.Props) => (
+const SelectItem = ({
+  className,
+  children,
+  size = "default",
+  ...props
+}: SelectPrimitive.Item.Props & { size?: "default" | "sm" }) => (
   <SelectPrimitive.Item
     data-slot="select-item"
     className={cn(
       "relative flex w-full cursor-default items-center min-h-8 gap-2 rounded-lg py-1.5 pr-8 pl-2.5 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+      size === "sm" && "text-(length:--text-ui)",
       className,
     )}
     {...props}

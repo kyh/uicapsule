@@ -87,10 +87,12 @@ export const ComponentCard = ({
       }
       media={
         <div inert className="overflow-hidden" style={{ aspectRatio: PREVIEW_RATIO }}>
-          <MediaReveal
-            className="size-[200%] origin-top-left scale-50"
-            iframe={{ src: component.previewUrl, title: component.name, type: "local" }}
-          />
+          <div className="size-[200%] origin-top-left scale-50">
+            <MediaReveal
+              className="size-full"
+              iframe={{ src: component.previewUrl, title: component.name, type: "local" }}
+            />
+          </div>
         </div>
       }
       menu={menu}

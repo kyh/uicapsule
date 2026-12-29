@@ -172,9 +172,9 @@ const SearchFiltersBase = ({
           return (
             <Button
               key={key}
-              variant="ghost"
+              variant="quiet"
               aria-current={active === key ? "true" : undefined}
-              className="text-muted-foreground aria-[current]:bg-foreground/8 aria-[current]:text-foreground justify-start gap-2"
+              className="justify-start gap-2"
               onClick={() => {
                 jump(key);
               }}
@@ -192,7 +192,10 @@ const SearchFiltersBase = ({
       >
         {sections.map(({ key, options }) => (
           <section key={key} id={sectionId(key)} aria-labelledby={`${sectionId(key)}-label`}>
-            <h3 id={`${sectionId(key)}-label`} className="text-muted-foreground mb-3 text-[13px]">
+            <h3
+              id={`${sectionId(key)}-label`}
+              className="text-muted-foreground mb-3 text-(length:--text-ui)"
+            >
               {labels.get(key)}
             </h3>
             {key === "color" ? (
@@ -217,7 +220,7 @@ const SearchFiltersBase = ({
             )}
           </section>
         ))}
-        <div aria-hidden="true" className="h-[40%]" />
+        <div aria-hidden="true" className="h-2/5" />
       </div>
     </div>
   );

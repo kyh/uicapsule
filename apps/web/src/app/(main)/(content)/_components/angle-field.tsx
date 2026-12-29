@@ -1,6 +1,6 @@
 import type { PointerEvent } from "react";
 import { cn } from "cn";
-import { PROP_ROW, ROW_LABEL } from "./control-row.ts";
+import { PROP_ROW, ROW_LABEL } from "#/components/control-row.ts";
 import { NumericInput } from "./numeric-input.tsx";
 
 export const AngleField = ({
@@ -44,7 +44,7 @@ export const AngleField = ({
         }}
       >
         <span
-          className="absolute inset-0 before:absolute before:top-1/2 before:right-[3px] before:h-0.5 before:w-2 before:-translate-y-1/2 before:rounded-full before:bg-foreground"
+          className="absolute inset-0 before:absolute before:top-1/2 before:right-0.75 before:h-0.5 before:w-2 before:-translate-y-1/2 before:rounded-full before:bg-foreground"
           style={{ transform: `rotate(${value - 90}deg)` }}
         />
       </div>
