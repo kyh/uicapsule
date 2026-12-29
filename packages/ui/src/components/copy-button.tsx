@@ -16,7 +16,7 @@ interface CopyOptions {
 }
 
 /** Copies `value` on `copy()`; `isCopied` stays true for `timeout` ms after a copy. */
-export const useCopyToClipboard = ({ value, onCopy, onError, timeout = 2000 }: CopyOptions) => {
+export const useCopyToClipboard = ({ value, onCopy, onError, timeout = 1500 }: CopyOptions) => {
   const [isCopied, setIsCopied] = useState(false);
   const resetTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -60,14 +60,14 @@ export const CopyStateIcon = ({ copied, className }: { copied: boolean; classNam
     <CopyIcon
       size={14}
       className={cn(
-        "absolute inset-0 transition-[scale,opacity,filter] duration-300 ease-out",
+        "absolute inset-0 transition-[scale,opacity,filter] duration-300 ease-out-quint",
         copied ? "scale-25 opacity-0 blur-[4px]" : "blur-0 scale-100 opacity-100",
       )}
     />
     <CheckIcon
       size={14}
       className={cn(
-        "absolute inset-0 transition-[scale,opacity,filter] duration-300 ease-out",
+        "absolute inset-0 transition-[scale,opacity,filter] duration-300 ease-out-quint",
         copied ? "blur-0 scale-100 opacity-100" : "scale-25 opacity-0 blur-[4px]",
       )}
     />
