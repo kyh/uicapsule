@@ -1,0 +1,14 @@
+{
+  "name": "Pixel Flower Portfolio",
+  "description": "A blue portfolio page whose name grows a pixel flower that leans, sheds and blooms again.",
+  "addedAt": "2026-12-29",
+  "tags": ["pages", "pixel-art", "physics", "hover"],
+  "category": "marketing",
+  "defaultSize": "full",
+  "inspiredBy": [
+    {
+      "label": "Stephanie Portfolio Website by stephjivoderova on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
