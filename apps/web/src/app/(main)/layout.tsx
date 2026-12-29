@@ -90,7 +90,7 @@ export const viewport: Viewport = {
 
 const RootLayout = (props: LayoutProps<"/">) => (
   <html lang="en" className={monoFont.variable} suppressHydrationWarning>
-    <body className="bg-background text-foreground font-sans antialiased select-none">
+    <body className="bg-background text-foreground relative font-sans antialiased select-none">
       <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
         <MotionProvider>
           <TooltipProvider>

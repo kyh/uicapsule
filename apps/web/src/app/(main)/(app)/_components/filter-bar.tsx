@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
+import { useOptimistic, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
@@ -259,7 +259,10 @@ const FacetDrawer = ({ facet, filter }: { facet: Facet; filter: GalleryFilter })
       open={open}
       onOpenChange={(nextOpen) => {
         setOpen(nextOpen);
-        setQuery("");
+
+        if (nextOpen) {
+          setQuery("");
+        }
       }}
     >
       <DrawerTrigger
@@ -290,6 +293,10 @@ const FacetDrawer = ({ facet, filter }: { facet: Facet; filter: GalleryFilter })
   );
 };
 
+/**
+ * Menus open on hover, and a click on an open one keeps it: it then stays until a second click,
+ * Escape or a click elsewhere. Base UI alone would close it on that first click.
+ */
 export const FilterBar = ({
   facets,
   filter,
@@ -302,13 +309,15 @@ export const FilterBar = ({
   collapsed?: boolean;
 }) => {
   const [query, setQuery] = useState("");
-  const [openKey, setOpenKey] = useState<Facet["key"] | null>(null);
-  const activeFacet = facets.find((facet) => facet.key === openKey);
+  const [open, setOpen] = useState(false);
+  const [activeKey, setActiveKey] = useState<Facet["key"] | null>(null);
+  const pinnedKey = useRef<Facet["key"] | null>(null);
+  const activeFacet = facets.find((facet) => facet.key === activeKey);
 
   const selectedFor = (facet: Facet) =>
     facet.mode === "multi" ? new Set<string>() : selectionFor(filter, facet.key);
 
-  if (!facets.length || (collapsed && openKey === null)) {
+  if (!facets.length || (collapsed && !open)) {
     return null;
   }
 
@@ -322,6 +331,12 @@ export const FilterBar = ({
             className={triggerClassname(selectedFor(facet).size > 0)}
           />
         }
+        onClick={(event) => {
+          if (open && activeKey === facet.key && pinnedKey.current !== facet.key) {
+            pinnedKey.current = facet.key;
+            event.preventBaseUIHandler();
+          }
+        }}
       >
         <FacetLabel facet={facet} selected={selectedFor(facet)} />
       </NavigationMenuTrigger>
@@ -331,7 +346,7 @@ export const FilterBar = ({
           filter={filter}
           query={query}
           onNavigate={() => {
-            setOpenKey(null);
+            setOpen(false);
           }}
         />
       </NavigationMenuContent>
@@ -342,10 +357,23 @@ export const FilterBar = ({
     <div className={cn("flex shrink-0 items-center gap-2", className)}>
       <NavigationMenu
         className="max-md:hidden"
-        value={openKey}
-        onValueChange={(value) => {
-          setOpenKey(value);
-          setQuery("");
+        value={open ? activeKey : null}
+        onValueChange={(value: Facet["key"] | null, details) => {
+          const hovered = details.reason === "trigger-hover";
+
+          if (value === null && hovered && pinnedKey.current !== null) {
+            details.cancel();
+
+            return;
+          }
+
+          pinnedKey.current = hovered ? null : value;
+          setOpen(value !== null);
+
+          if (value !== null) {
+            setActiveKey(value);
+            setQuery("");
+          }
         }}
       >
         <NavigationMenuList render={<div />} className="gap-2">

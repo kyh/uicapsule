@@ -41,7 +41,10 @@ const setState = (next: AlertState) => {
 };
 
 export const alertDialogStore = {
-  /** Runs a button's work, then closes the dialog it belongs to, unless another has replaced it. */
+  /**
+   * Runs a button's work, then closes the dialog it belongs to, unless another has replaced it.
+   * `pending` outlives the close, so the button keeps its spinner while the dialog fades.
+   */
   choose: async (choice: AlertChoice) => {
     const { id, open, pending } = state;
 
@@ -49,14 +52,17 @@ export const alertDialogStore = {
       return;
     }
 
-    const onClick = state[choice]?.onClick;
-    setState({ ...state, pending: choice });
-
     try {
-      await onClick?.();
+      const work = state[choice]?.onClick?.();
+
+      if (work !== undefined && state.id === id) {
+        setState({ ...state, pending: choice });
+      }
+
+      await work;
     } finally {
       if (state.id === id) {
-        setState({ ...state, open: false, pending: null });
+        setState({ ...state, open: false });
       }
     }
   },

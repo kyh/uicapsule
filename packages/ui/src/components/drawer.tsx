@@ -25,7 +25,7 @@ const DrawerOverlay = ({ className, ...props }: DrawerPrimitive.Backdrop.Props) 
   <DrawerPrimitive.Backdrop
     data-slot="drawer-overlay"
     className={cn(
-      "fixed inset-0 z-50 min-h-dvh bg-linear-to-b from-black/20 to-black/25 dark:from-black/45 dark:to-black/55 opacity-[calc(1-var(--drawer-swipe-progress))] transition-opacity duration-450 ease-drawer supports-backdrop-filter:backdrop-blur-[2px] data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-starting-style:opacity-0 data-swiping:duration-0",
+      "fixed inset-0 z-50 min-h-dvh supports-[-webkit-touch-callout:none]:absolute bg-linear-to-b from-black/20 to-black/25 dark:from-black/45 dark:to-black/55 opacity-[calc(1-var(--drawer-swipe-progress))] transition-opacity duration-450 ease-drawer supports-backdrop-filter:backdrop-blur-[2px] data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-starting-style:opacity-0 data-swiping:duration-0",
       className,
     )}
     {...props}

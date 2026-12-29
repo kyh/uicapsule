@@ -27,7 +27,7 @@ describe("alertDialog", () => {
 
     work.dispatchEvent(new Event("done"));
     await chosen;
-    assert.deepEqual(shown(), { open: false, pending: null, title: "Delete one?" });
+    assert.deepEqual(shown(), { open: false, pending: "action", title: "Delete one?" });
   });
 
   it("leaves a newer dialog open and locked when an older one's action finishes late", async () => {
@@ -59,7 +59,22 @@ describe("alertDialog", () => {
 
     second.dispatchEvent(new Event("done"));
     await newer;
-    assert.deepEqual(shown(), { open: false, pending: null, title: "Delete two?" });
+    assert.deepEqual(shown(), { open: false, pending: "action", title: "Delete two?" });
+  });
+
+  it("closes without a spinner when a button has nothing to wait for", async () => {
+    const seen: (string | null)[] = [];
+
+    const stop = alertDialogStore.subscribe(() => {
+      seen.push(alertDialogStore.getSnapshot().pending);
+    });
+
+    alertDialog.open("Delete one?", {});
+    await alertDialogStore.choose("cancel");
+    stop();
+
+    assert.deepEqual(seen, [null, null]);
+    assert.equal(shown().open, false);
   });
 
   it("runs one button's work once, however often either is pressed", async () => {

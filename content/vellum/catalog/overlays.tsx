@@ -36,6 +36,7 @@ export const Overlays = () => {
           <Button
             disabled={access === "revoked"}
             onClick={() => {
+              setRevoking(false);
               setDialog(true);
             }}
             variant="secondary"
@@ -72,7 +73,6 @@ export const Overlays = () => {
                 onClick={() => {
                   setRevoking(true);
                   later(() => {
-                    setRevoking(false);
                     setAccess("revoked");
                     setDialog(false);
                   }, 900);
