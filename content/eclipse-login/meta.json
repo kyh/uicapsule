@@ -1,0 +1,14 @@
+{
+  "name": "Eclipse Login",
+  "description": "Black sign-in page lit by a WebGL plasma arc that tightens as you type and closes into an eclipse on success.",
+  "addedAt": "2026-12-29",
+  "tags": ["pages", "inputs", "webgl", "glass", "neon"],
+  "category": "application",
+  "defaultSize": "full",
+  "inspiredBy": [
+    {
+      "label": "Sci-Fi SSO Login 3 by shukaizhang on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
