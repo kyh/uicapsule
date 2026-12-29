@@ -7,7 +7,7 @@ import type { Refinements } from "#/lib/search/use-search.ts";
 import { onSearchRequest } from "./search-request.ts";
 import { closedSearch, reduceSearch } from "./search-state.ts";
 import { SearchFilters } from "./search-filters.tsx";
-import { useReducer, useMemo, useEffect, useState } from "react";
+import { useReducer, useMemo, useEffect } from "react";
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ImagePlusIcon, SearchIcon, SparklesIcon, XIcon } from "lucide-react";
@@ -27,8 +27,6 @@ import {
 } from "@repo/ui/components/dialog";
 import { Button, buttonVariants } from "@repo/ui/components/button";
 import { InputPrimitive } from "@repo/ui/components/input";
-import { Kbd } from "@repo/ui/components/kbd";
-import { Toggle } from "@repo/ui/components/toggle";
 import { tagLabel } from "#/lib/content/content-categories.ts";
 import {
   galleryParams,
@@ -37,6 +35,7 @@ import {
   searchOf,
   withSearch,
 } from "#/lib/content/gallery-filters.ts";
+import type { SearchMode } from "#/lib/content/gallery-filters.ts";
 import type { SearchMenu } from "#/lib/content/content-data.ts";
 
 const wantsDrawer = () => window.matchMedia("(max-width: 767px)").matches;
@@ -44,7 +43,7 @@ const wantsDrawer = () => window.matchMedia("(max-width: 767px)").matches;
 const searchTitle = "Search components";
 
 const searchDescription =
-  "Type, add a screenshot, or pick tags and colors, then apply to the gallery. Turn on AI search to have a model read your words or screenshot and rerank the matches.";
+  "Type, add a screenshot, or pick tags and colors, then apply to the gallery. Once you type, AI Search has a model read your words and any screenshot, then rerank the matches. Apply searches without it.";
 
 const homeFilter = () => {
   const params = new URLSearchParams(
@@ -61,7 +60,6 @@ const startingSearch = () => {
   return {
     colors: search.colors,
     image: readScreenshot(search.image),
-    mode: search.mode,
     query: search.query,
     tags: includedTags(filter),
   };
@@ -146,10 +144,11 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
 
   const starting = useMemo(() => startingSearch(), []);
   const { filters, query, update, reset, choose, image, error, reading } = useFilters(starting);
-  const [ai, setAi] = useState(starting.mode === "ai");
   const empty = !image && !filters.tags.length && !filters.colors.length;
 
-  const apply = () => {
+  const typed = query.trim() !== "";
+
+  const apply = (mode: SearchMode) => {
     if (reading) {
       return;
     }
@@ -157,7 +156,7 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
     const next = withSearch(homeFilter(), {
       colors: filters.colors,
       image: storeScreenshot(image),
-      mode: ai ? "ai" : "standard",
+      mode,
       query: query.trim(),
       tags: filters.tags,
     });
@@ -183,20 +182,12 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
           }}
           onKeyDown={(event) => {
             if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-              apply();
+              apply(typed ? "ai" : "standard");
             }
           }}
-          placeholder={ai ? "Describe what you want…" : "Search components…"}
+          placeholder="Search components…"
           className="placeholder:text-muted-foreground/70 h-full min-w-0 flex-1 bg-transparent text-base text-ellipsis outline-none md:text-xl [&::-webkit-search-cancel-button]:hidden"
         />
-        <Toggle
-          pressed={ai}
-          onPressedChange={setAi}
-          title="AI search: a model reads your words or screenshot and reranks the matches"
-        >
-          <SparklesIcon aria-hidden="true" />
-          <span className="max-sm:sr-only">AI search</span>
-        </Toggle>
         <label
           className={buttonVariants({
             className: "text-muted-foreground relative",
@@ -234,13 +225,30 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
         />
       )}
       <SearchFilters filters={filters} tagCounts={tagCounts} />
-      <div className="flex shrink-0 items-center justify-end gap-3 border-t px-4 py-3 md:px-6">
-        <span className="text-muted-foreground text-xs max-md:hidden">
-          <Kbd>↵</Kbd> to apply
-        </span>
-        <Button className="max-md:w-full" disabled={reading} onClick={apply}>
+      <div className="flex shrink-0 items-center justify-end gap-2 border-t px-4 py-3 md:px-6">
+        <Button
+          variant={typed ? "outline" : "default"}
+          className="max-md:flex-1"
+          disabled={reading}
+          onClick={() => {
+            apply("standard");
+          }}
+        >
           Apply
         </Button>
+        {typed && (
+          <Button
+            className="max-md:flex-1"
+            disabled={reading}
+            title="A model reads your words and any screenshot, then reranks the matches"
+            onClick={() => {
+              apply("ai");
+            }}
+          >
+            <SparklesIcon data-icon="inline-start" aria-hidden="true" />
+            AI Search
+          </Button>
+        )}
       </div>
     </div>
   );
