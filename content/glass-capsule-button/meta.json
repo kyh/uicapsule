@@ -1,0 +1,12 @@
+{
+  "name": "Glass Capsule Button",
+  "description": "A blown-glass capsule button over dark caustics: press squashes the glass and sends a ripple through the light.",
+  "addedAt": "2026-12-29",
+  "tags": ["controls", "buttons", "glass", "webgl", "loading"],
+  "inspiredBy": [
+    {
+      "label": "liquid glass button 1 on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
