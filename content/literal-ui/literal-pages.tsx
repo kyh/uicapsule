@@ -948,9 +948,11 @@ const PunPage = (props: PunPageProps) => {
       </header>
       <section
         aria-label="Example"
-        className="@container relative flex min-h-[18rem] items-center justify-center rounded-sm border border-[var(--literal-line)] bg-[var(--literal-surface)] bg-[linear-gradient(#5b91bf22_1px,transparent_1px),linear-gradient(90deg,#5b91bf22_1px,transparent_1px)] [background-size:20px_20px] px-4 py-8 shadow-[1px_3px_5px_#44291124] before:absolute before:-top-2 before:-left-3 before:h-7 before:w-20 before:-rotate-12 before:bg-[#e6cb7a99] after:pointer-events-none after:absolute after:-right-3 after:-bottom-2 after:h-7 after:w-20 after:-rotate-12 after:bg-[#e6cb7a99] @md:px-8"
+        className="relative flex min-h-[18rem] items-center justify-center rounded-sm border border-[var(--literal-line)] bg-[var(--literal-surface)] bg-[linear-gradient(#5b91bf22_1px,transparent_1px),linear-gradient(90deg,#5b91bf22_1px,transparent_1px)] [background-size:20px_20px] px-4 py-8 shadow-[1px_3px_5px_#44291124] before:absolute before:-top-2 before:-left-3 before:h-7 before:w-20 before:-rotate-12 before:bg-[#e6cb7a99] after:pointer-events-none after:absolute after:-right-3 after:-bottom-2 after:h-7 after:w-20 after:-rotate-12 after:bg-[#e6cb7a99] @md:px-8"
       >
-        <Example {...props} />
+        <div className="@container flex w-full items-center justify-center">
+          <Example {...props} />
+        </div>
       </section>
       <section aria-label="Usage" className="flex flex-col gap-2">
         <h2 className="w-fit -rotate-1 bg-[#ffc648] px-2 font-serif text-xl font-black text-[#37281a] italic">

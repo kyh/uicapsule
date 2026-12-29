@@ -28,10 +28,23 @@ export interface Flow {
 }
 
 const SEEN_WITHIN_MS = 30_000;
-const PANEL_SLIDE_MS = 500;
 const PANEL_TOGGLES = 4;
-const SHEET_SLIDE_MS = 600;
 const SHEET_DRAG_PX = 60;
+
+const SHEET_AT_REST = `(() => {
+  const sheet = document.querySelector("[data-slot=drawer-content]");
+
+  return sheet !== null
+    && !sheet.hasAttribute("data-starting-style")
+    && sheet.getAnimations().length === 0;
+})()`;
+
+const PANEL_SLID = `(async () => {
+  const transitions = document.getAnimations().filter((one) => one instanceof CSSTransition);
+
+  await Promise.allSettled(transitions.map(({ finished }) => finished));
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+})()`;
 
 const COUNT_PREVIEW_RESIZES = `(() => {
   const frame = document.querySelector("iframe");
@@ -52,8 +65,16 @@ const see = async (scope: Pick<Page, "getByText">, text: string) => {
   return text;
 };
 
+const CONTROLS_HYDRATED = `(() => {
+  const controls = [...document.querySelectorAll("button, input")];
+
+  return controls.length > 0 && controls.every((control) =>
+    Object.keys(control).some((key) => key.startsWith("__reactProps$")));
+})()`;
+
 const openHydrated = async (page: Page, url: string) => {
-  await page.goto(url, { waitUntil: "networkidle" });
+  await page.goto(url);
+  await page.waitForFunction(CONTROLS_HYDRATED, undefined, { timeout: SEEN_WITHIN_MS });
 };
 
 const wrongCodeFor = (code: string) => (code === "000000" ? "111111" : "000000");
@@ -316,7 +337,7 @@ export const FLOWS = {
       };
 
       await sheet.waitFor({ timeout: SEEN_WITHIN_MS });
-      await page.waitForTimeout(SHEET_SLIDE_MS);
+      await page.waitForFunction(SHEET_AT_REST, undefined, { timeout: SEEN_WITHIN_MS });
 
       const x = 195;
       const y = (await top()) + 8;
@@ -348,7 +369,7 @@ export const FLOWS = {
     route: "/settings",
     run: async ({ email, page }) => {
       await page.waitForURL(/\/auth\/login/u, { timeout: SEEN_WITHIN_MS });
-      await page.waitForLoadState("networkidle");
+      await page.waitForFunction(CONTROLS_HYDRATED, undefined, { timeout: SEEN_WITHIN_MS });
       await page.locator("[data-test='email-input']").fill(email);
       await page.getByRole("button", { name: "Continue with email" }).click();
       const sent = await see(page, "Didn't receive a code?");
@@ -386,7 +407,7 @@ export const FLOWS = {
       await menu.click();
       const signedIn = await see(page, email);
       await Promise.all([page.waitForEvent("load"), signOut.click()]);
-      await page.waitForLoadState("networkidle");
+      await page.waitForFunction(CONTROLS_HYDRATED, undefined, { timeout: SEEN_WITHIN_MS });
       await menu.click();
 
       return [signedIn, await see(page, "Login")];
@@ -450,7 +471,7 @@ export const FLOWS = {
 
       const toggle = async (name: string) => {
         await page.getByRole("button", { exact: true, name }).click({ timeout: SEEN_WITHIN_MS });
-        await page.waitForTimeout(PANEL_SLIDE_MS);
+        await page.evaluate(PANEL_SLID);
       };
 
       await toggle("Hide details");

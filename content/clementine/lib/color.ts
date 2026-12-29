@@ -15,7 +15,7 @@ export const parseHex = (value: string) => {
 };
 
 const toHex = (rgb: readonly number[]) =>
-  `#${rgb.map((channel) => Math.round(channel).toString(16).padStart(2, "0")).join("")}`;
+  `#${Uint8Array.from(rgb, (channel) => Math.round(channel)).toHex()}`;
 
 /** Moves `from` toward `to` by `amount` (0–1) in sRGB; returns `from` unchanged if either is not hex. */
 export const mixHex = (from: string, to: string, amount: number) => {

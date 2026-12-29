@@ -3,6 +3,7 @@
   "compilerOptions": {
     "incremental": false,
     "jsx": "preserve",
+    "lib": ["ES2023", "ES2026.TypedArrays", "dom", "dom.iterable"],
     "types": ["node"],
     "plugins": [{ "name": "next" }],
     "module": "esnext",

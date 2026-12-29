@@ -61,9 +61,8 @@ export const skillUri = (skill: Skill, path = "SKILL.md") => `skill://${skill.na
 const fileEntry = async (uri: string, text: string) => {
   const bytes = new TextEncoder().encode(text);
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-  const hex = [...digest].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 
-  return { digest: `sha256:${hex}`, size: bytes.byteLength, uri };
+  return { digest: `sha256:${digest.toHex()}`, size: bytes.byteLength, uri };
 };
 
 const entryOf = async (skill: Skill) => ({

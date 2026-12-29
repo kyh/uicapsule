@@ -150,24 +150,25 @@ export const VoiceDictator = ({
   const wordTimeoutRef = useRef<TimeoutHandle>(null);
   const pulseTimeoutRef = useRef<TimeoutHandle>(null);
 
-  const initialiseWebGL = useCallback(() => {
-    const canvas = canvasRef.current;
+  useEffect(() => {
+    const initialiseWebGL = () => {
+      const canvas = canvasRef.current;
 
-    if (!canvas) {
-      return null;
-    }
+      if (!canvas) {
+        return null;
+      }
 
-    const gl = canvas.getContext("webgl", {
-      antialias: false,
-      premultipliedAlpha: false,
-      preserveDrawingBuffer: false,
-    });
+      const gl = canvas.getContext("webgl", {
+        antialias: false,
+        premultipliedAlpha: false,
+        preserveDrawingBuffer: false,
+      });
 
-    if (!gl) {
-      return null;
-    }
+      if (!gl) {
+        return null;
+      }
 
-    const vertexShaderSource = `
+      const vertexShaderSource = `
       attribute vec2 aPosition;
 
       void main() {
@@ -175,7 +176,7 @@ export const VoiceDictator = ({
       }
     `;
 
-    const fragmentShaderSource = `
+      const fragmentShaderSource = `
       precision highp float;
 
       uniform float uTime;
@@ -229,163 +230,162 @@ export const VoiceDictator = ({
       }
     `;
 
-    const createShader = (type: GLenum, source: string) => {
-      const shader = gl.createShader(type);
+      const createShader = (type: GLenum, source: string) => {
+        const shader = gl.createShader(type);
 
-      if (!shader) {
-        throw new Error("Unable to create shader");
+        if (!shader) {
+          throw new Error("Unable to create shader");
+        }
+
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        const compiled = gl.getShaderParameter(shader, gl.COMPILE_STATUS) === true;
+
+        if (!compiled) {
+          const info = gl.getShaderInfoLog(shader);
+          gl.deleteShader(shader);
+          throw new Error(info ?? "Unknown shader compilation error");
+        }
+
+        return shader;
+      };
+
+      const vertexShader = createShader(gl.VERTEX_SHADER, vertexShaderSource);
+      const fragmentShader = createShader(gl.FRAGMENT_SHADER, fragmentShaderSource);
+
+      const program = gl.createProgram();
+
+      if (program === null) {
+        throw new Error("Unable to create WebGL program");
       }
 
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      const compiled = gl.getShaderParameter(shader, gl.COMPILE_STATUS) === true;
+      gl.attachShader(program, vertexShader);
+      gl.attachShader(program, fragmentShader);
+      gl.linkProgram(program);
 
-      if (!compiled) {
-        const info = gl.getShaderInfoLog(shader);
-        gl.deleteShader(shader);
-        throw new Error(info ?? "Unknown shader compilation error");
+      const linked = gl.getProgramParameter(program, gl.LINK_STATUS) === true;
+
+      if (!linked) {
+        const info = gl.getProgramInfoLog(program);
+        gl.deleteProgram(program);
+        gl.deleteShader(vertexShader);
+        gl.deleteShader(fragmentShader);
+        throw new Error(info ?? "Unknown WebGL linking error");
       }
 
-      return shader;
-    };
-
-    const vertexShader = createShader(gl.VERTEX_SHADER, vertexShaderSource);
-    const fragmentShader = createShader(gl.FRAGMENT_SHADER, fragmentShaderSource);
-
-    const program = gl.createProgram();
-
-    if (program === null) {
-      throw new Error("Unable to create WebGL program");
-    }
-
-    gl.attachShader(program, vertexShader);
-    gl.attachShader(program, fragmentShader);
-    gl.linkProgram(program);
-
-    const linked = gl.getProgramParameter(program, gl.LINK_STATUS) === true;
-
-    if (!linked) {
-      const info = gl.getProgramInfoLog(program);
-      gl.deleteProgram(program);
       gl.deleteShader(vertexShader);
       gl.deleteShader(fragmentShader);
-      throw new Error(info ?? "Unknown WebGL linking error");
-    }
 
-    gl.deleteShader(vertexShader);
-    gl.deleteShader(fragmentShader);
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      const vertices = new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]);
+      gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
 
-    const buffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    const vertices = new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]);
-    gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
-
-    const positionLocation = gl.getAttribLocation(program, "aPosition");
-    gl.enableVertexAttribArray(positionLocation);
-    gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
-
-    // oxlint-disable-next-line react/hooks -- WebGL method, not a React hook.
-    gl.useProgram(program);
-    gl.disable(gl.DEPTH_TEST);
-    gl.disable(gl.CULL_FACE);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-
-    const uniforms = {
-      amplitude: gl.getUniformLocation(program, "uAmplitude"),
-      background: gl.getUniformLocation(program, "uBackground"),
-      ditherSize: gl.getUniformLocation(program, "uDitherSize"),
-      glow: gl.getUniformLocation(program, "uGlow"),
-      radius: gl.getUniformLocation(program, "uRadius"),
-      resolution: gl.getUniformLocation(program, "uResolution"),
-      ringColor: gl.getUniformLocation(program, "uRingColor"),
-      thickness: gl.getUniformLocation(program, "uThickness"),
-      time: gl.getUniformLocation(program, "uTime"),
-    };
-
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      const pixelRatio = window.devicePixelRatio || 1;
-      const width = Math.round(rect.width * pixelRatio);
-      const height = Math.round(rect.height * pixelRatio);
-
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
-      }
-
-      gl.viewport(0, 0, width, height);
-    };
-
-    resize();
-    const resizeObserver = new ResizeObserver(resize);
-    resizeObserver.observe(canvas);
-
-    const render = (time: number) => {
-      animationFrameRef.current = requestAnimationFrame(render);
+      const positionLocation = gl.getAttribLocation(program, "aPosition");
+      gl.enableVertexAttribArray(positionLocation);
+      gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
 
       // oxlint-disable-next-line react/hooks -- WebGL method, not a React hook.
       gl.useProgram(program);
-      const config = configRef.current;
-      const [bgR, bgG, bgB] = hexToRgb(config.background);
-      const [ringR, ringG, ringB] = hexToRgb(config.ringColor);
-      gl.clearColor(bgR / 255, bgG / 255, bgB / 255, 1);
-      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.CULL_FACE);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
-      const amplitude =
-        amplitudeRef.current +
-        (targetAmplitudeRef.current * config.reactivity - amplitudeRef.current) *
-          (1 - config.smoothing);
+      const uniforms = {
+        amplitude: gl.getUniformLocation(program, "uAmplitude"),
+        background: gl.getUniformLocation(program, "uBackground"),
+        ditherSize: gl.getUniformLocation(program, "uDitherSize"),
+        glow: gl.getUniformLocation(program, "uGlow"),
+        radius: gl.getUniformLocation(program, "uRadius"),
+        resolution: gl.getUniformLocation(program, "uResolution"),
+        ringColor: gl.getUniformLocation(program, "uRingColor"),
+        thickness: gl.getUniformLocation(program, "uThickness"),
+        time: gl.getUniformLocation(program, "uTime"),
+      };
 
-      amplitudeRef.current = amplitude;
+      const resize = () => {
+        const rect = canvas.getBoundingClientRect();
+        const pixelRatio = window.devicePixelRatio || 1;
+        const width = Math.round(rect.width * pixelRatio);
+        const height = Math.round(rect.height * pixelRatio);
 
-      if (uniforms.time) {
-        gl.uniform1f(uniforms.time, time * 0.001);
-      }
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+        }
 
-      if (uniforms.amplitude) {
-        gl.uniform1f(uniforms.amplitude, amplitude);
-      }
+        gl.viewport(0, 0, width, height);
+      };
 
-      if (uniforms.resolution) {
-        gl.uniform2f(uniforms.resolution, gl.drawingBufferWidth, gl.drawingBufferHeight);
-      }
+      resize();
+      const resizeObserver = new ResizeObserver(resize);
+      resizeObserver.observe(canvas);
 
-      gl.uniform1f(uniforms.radius, config.ringRadius);
-      gl.uniform1f(uniforms.thickness, config.ringThickness);
-      gl.uniform1f(uniforms.glow, config.glow);
-      gl.uniform1f(uniforms.ditherSize, Math.max(1, config.ditherSize));
-      gl.uniform3f(uniforms.ringColor, ringR / 255, ringG / 255, ringB / 255);
-      gl.uniform3f(uniforms.background, bgR / 255, bgG / 255, bgB / 255);
+      const render = (time: number) => {
+        animationFrameRef.current = requestAnimationFrame(render);
 
-      const button = buttonRef.current;
+        // oxlint-disable-next-line react/hooks -- WebGL method, not a React hook.
+        gl.useProgram(program);
+        const config = configRef.current;
+        const [bgR, bgG, bgB] = hexToRgb(config.background);
+        const [ringR, ringG, ringB] = hexToRgb(config.ringColor);
+        gl.clearColor(bgR / 255, bgG / 255, bgB / 255, 1);
+        gl.clear(gl.COLOR_BUFFER_BIT);
 
-      if (button) {
-        const scale = 1 + amplitude * 0.12;
-        const shadowBlur = 12 + amplitude * 80;
-        const opacity = 0.08 + amplitude * 0.22;
-        button.style.transform = `scale(${scale})`;
-        button.style.boxShadow = `0 0 ${shadowBlur.toFixed(1)}px rgba(${ringR}, ${ringG}, ${ringB}, ${opacity.toFixed(3)})`;
-      }
+        const amplitude =
+          amplitudeRef.current +
+          (targetAmplitudeRef.current * config.reactivity - amplitudeRef.current) *
+            (1 - config.smoothing);
 
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
+        amplitudeRef.current = amplitude;
+
+        if (uniforms.time) {
+          gl.uniform1f(uniforms.time, time * 0.001);
+        }
+
+        if (uniforms.amplitude) {
+          gl.uniform1f(uniforms.amplitude, amplitude);
+        }
+
+        if (uniforms.resolution) {
+          gl.uniform2f(uniforms.resolution, gl.drawingBufferWidth, gl.drawingBufferHeight);
+        }
+
+        gl.uniform1f(uniforms.radius, config.ringRadius);
+        gl.uniform1f(uniforms.thickness, config.ringThickness);
+        gl.uniform1f(uniforms.glow, config.glow);
+        gl.uniform1f(uniforms.ditherSize, Math.max(1, config.ditherSize));
+        gl.uniform3f(uniforms.ringColor, ringR / 255, ringG / 255, ringB / 255);
+        gl.uniform3f(uniforms.background, bgR / 255, bgG / 255, bgB / 255);
+
+        const button = buttonRef.current;
+
+        if (button) {
+          const scale = 1 + amplitude * 0.12;
+          const shadowBlur = 12 + amplitude * 80;
+          const opacity = 0.08 + amplitude * 0.22;
+          button.style.transform = `scale(${scale})`;
+          button.style.boxShadow = `0 0 ${shadowBlur.toFixed(1)}px rgba(${ringR}, ${ringG}, ${ringB}, ${opacity.toFixed(3)})`;
+        }
+
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      };
+
+      render(0);
+
+      return () => {
+        if (animationFrameRef.current !== null && animationFrameRef.current !== 0) {
+          cancelAnimationFrame(animationFrameRef.current);
+        }
+
+        animationFrameRef.current = null;
+        resizeObserver.disconnect();
+        gl.deleteProgram(program);
+        gl.deleteBuffer(buffer);
+      };
     };
 
-    render(0);
-
-    return () => {
-      if (animationFrameRef.current !== null && animationFrameRef.current !== 0) {
-        cancelAnimationFrame(animationFrameRef.current);
-      }
-
-      animationFrameRef.current = null;
-      resizeObserver.disconnect();
-      gl.deleteProgram(program);
-      gl.deleteBuffer(buffer);
-    };
-  }, []);
-
-  useEffect(() => {
     try {
       return initialiseWebGL() ?? noop;
     } catch (error) {
@@ -393,7 +393,7 @@ export const VoiceDictator = ({
 
       return noop;
     }
-  }, [initialiseWebGL]);
+  }, []);
 
   const stopDictation = useCallback(() => {
     listeningRef.current = false;

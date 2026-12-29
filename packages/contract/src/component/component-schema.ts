@@ -153,10 +153,7 @@ export const setVisibilitySchema = z.object({
 });
 
 /** A fresh build id. */
-export const newComponentBuild = () =>
-  Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) =>
-    byte.toString(16).padStart(2, "0"),
-  ).join("");
+export const newComponentBuild = () => crypto.getRandomValues(new Uint8Array(8)).toHex();
 
 /** Blob key prefix of every component one user published. */
 export const componentUserKey = (userId: string) => `components/${userId}`;

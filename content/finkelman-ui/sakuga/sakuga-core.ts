@@ -82,14 +82,7 @@ export const toRgb = (hex: string) => {
 };
 
 export const toHex = (rgb: readonly number[]) =>
-  `#${rgb
-    .slice(0, 3)
-    .map((v) =>
-      Math.round(clamp(v, 0, 255))
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("")}`;
+  `#${Uint8Array.from(rgb.slice(0, 3), (v) => Math.round(clamp(v, 0, 255))).toHex()}`;
 
 type Draw = (k: number, t: number, dt: number) => void;
 

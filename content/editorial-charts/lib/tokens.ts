@@ -22,13 +22,9 @@ const mix = (from: string, to: string, t: number) => {
   const a = channels(from);
   const b = channels(to);
 
-  const out = a.map((v, i) =>
-    Math.round(v + ((b[i] ?? v) - v) * t)
-      .toString(16)
-      .padStart(2, "0"),
-  );
+  const out = Uint8Array.from(a, (v, i) => Math.round(v + ((b[i] ?? v) - v) * t));
 
-  return `#${out.join("")}`;
+  return `#${out.toHex()}`;
 };
 
 const derive = (paper: string, ink: string) => {

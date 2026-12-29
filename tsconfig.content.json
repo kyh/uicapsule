@@ -3,6 +3,7 @@
   "compilerOptions": {
     "incremental": false,
     "jsx": "react-jsx",
+    "lib": ["ES2023", "ES2026.TypedArrays", "dom", "dom.iterable"],
     "types": [],
     "incremental": false,
     "noEmit": true

@@ -128,13 +128,17 @@ export const AgentSteps = ({
     agent.status === "idle" &&
     activeTurn(agent.view) === undefined;
 
-  const finish = useEffectEvent(() => {
-    onFinish?.().catch(() => null);
+  const finish = useEffectEvent(async () => {
+    try {
+      await onFinish?.();
+    } catch (error) {
+      console.error("Could not finish the run:", error);
+    }
   });
 
   useEffect(() => {
     if (ended) {
-      finish();
+      void finish();
     }
   }, [ended]);
 
