@@ -1,0 +1,14 @@
+{
+  "name": "Ember Branding Studio",
+  "description": "Branding studio page where client marks are thrown into a live WebGL fire and read in its embers.",
+  "addedAt": "2026-12-29",
+  "category": "marketing",
+  "defaultSize": "full",
+  "tags": ["pages", "landing-pages", "webgl", "particles", "drag"],
+  "inspiredBy": [
+    {
+      "label": "Symbolon Branding Site by reficulgr on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}

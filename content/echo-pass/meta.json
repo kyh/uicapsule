@@ -1,0 +1,12 @@
+{
+  "name": "Echo Pass",
+  "description": "An access pass on a lanyard you can grab, swing and flip; tap it on the reader and its name echoes outward.",
+  "addedAt": "2026-12-29",
+  "tags": ["cards-grids", "drag", "physics", "3d"],
+  "inspiredBy": [
+    {
+      "label": "Surprising Digital Experience 3 on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
