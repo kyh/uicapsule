@@ -1,0 +1,12 @@
+{
+  "name": "Drafting Ruler",
+  "description": "A frosted acrylic ruler on drafting paper: slide it, swing it, and pencil a line along either edge to measure it.",
+  "addedAt": "2026-12-29",
+  "tags": ["controls", "skeuomorphism", "drag", "glass", "paper"],
+  "inspiredBy": [
+    {
+      "label": "Drafting Ruler 1 by clzhang on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
