@@ -1,0 +1,14 @@
+{
+  "name": "Mars Poster",
+  "description": "A screen-printed Mars poster whose globe you throw; it lands on a named site and the figures follow.",
+  "addedAt": "2026-12-29",
+  "category": "marketing",
+  "defaultSize": "full",
+  "inspiredBy": [
+    {
+      "label": "Explore Like This on Variant",
+      "url": "https://variant.com/community"
+    }
+  ],
+  "tags": ["pages", "landing-pages", "drag", "inertia", "webgl"]
+}
