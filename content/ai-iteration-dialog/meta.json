@@ -1,0 +1,12 @@
+{
+  "name": "AI Iteration Dialog",
+  "description": "A design chat where each reply redraws a wireframe, and a timeline scrubs it back through every version.",
+  "addedAt": "2026-12-29",
+  "tags": ["controls", "ai", "inputs", "morph", "spring"],
+  "inspiredBy": [
+    {
+      "label": "AI Dialog Interface 2 by nikitatreptsov on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
