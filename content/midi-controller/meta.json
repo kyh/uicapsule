@@ -1,0 +1,12 @@
+{
+  "name": "MIDI Controller",
+  "description": "A hardware controller that plays itself back: record a take and the faders, knob and pads move on their own.",
+  "addedAt": "2026-12-29",
+  "tags": ["controls", "skeuomorphism", "sliders", "drag", "plastic"],
+  "inspiredBy": [
+    {
+      "label": "Realistic MIDI Controller 4 on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
