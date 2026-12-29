@@ -241,7 +241,7 @@ export const privacyPage: ProsePage = {
     ),
 
     p(
-      "When you search the gallery on the site or through an agent, we receive the words you type and any screenshot you select. When AI search is enabled, OpenAI processes the query, resized screenshot and public component information through Vercel AI Gateway to find and rank matches. We don’t add your search screenshots to the index or analytics. Your saved references and private components stay out of AI search.",
+      "When you search the gallery on the site or through an agent, we receive the words you type and any screenshot you select. When you use AI Search, OpenAI processes the query, resized screenshot and public component information through Vercel AI Gateway to find and rank matches. We don’t add your search screenshots to the index or analytics. Your saved references and private components stay out of AI search.",
     ),
     h2("What we don't do"),
     p(
