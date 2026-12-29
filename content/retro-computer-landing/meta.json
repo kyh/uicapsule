@@ -1,0 +1,14 @@
+{
+  "name": "Retro Computer Landing",
+  "description": "Product page for a beige all-in-one computer whose tiny OS, keyboard, floppy drive and stickers all work.",
+  "addedAt": "2026-12-29",
+  "tags": ["pages", "landing-pages", "skeuomorphism", "3d", "drag"],
+  "category": "marketing",
+  "defaultSize": "full",
+  "inspiredBy": [
+    {
+      "label": "Fig Mint Computer 1 by bensouth on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
