@@ -67,7 +67,7 @@ const NavigationMenuPositioner = ({
     sideOffset={4}
     collisionPadding={8}
     className={cn(
-      "z-50 transition-[top,left] duration-200 ease-out data-instant:transition-none",
+      "isolate z-50 h-(--positioner-height) w-(--positioner-width) max-w-(--available-width) transition-[top,left,right,bottom] duration-200 ease-out data-instant:transition-none",
       className,
     )}
     {...props}

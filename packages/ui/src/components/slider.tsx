@@ -46,7 +46,7 @@ const Slider = ({
             data-slot="slider-thumb"
             key={index}
             index={index}
-            className="ring-ring/50 block h-4 w-6 shrink-0 rounded-full bg-white shadow-(--surface-outline) transition-shadow focus-visible:ring-3 dark:bg-foreground focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
+            className="ring-ring/50 block h-4 w-6 shrink-0 rounded-full bg-white shadow-(--surface-outline) transition-shadow has-focus-visible:ring-3 dark:bg-foreground data-disabled:pointer-events-none"
           />
         ))}
       </SliderPrimitive.Control>

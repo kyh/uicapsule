@@ -39,6 +39,55 @@ const SHEET_AT_REST = `(() => {
     && sheet.getAnimations().length === 0;
 })()`;
 
+const DIALOG_AT_REST = `(() => {
+  const dialog = document.querySelector("[data-slot=dialog-content]");
+
+  return dialog !== null && dialog.getAnimations().length === 0;
+})()`;
+
+const WATCH_DIALOG_CLOSE = `(() => {
+  const popup = document.querySelector("[data-slot=dialog-content]");
+  const backdrop = document.querySelector("[data-slot=dialog-overlay]");
+
+  const afterFade = (part) => {
+    for (const animation of part.getAnimations()) {
+      animation.finish();
+    }
+
+    return getComputedStyle(part).opacity;
+  };
+
+  new MutationObserver((_, observer) => {
+    if (!popup.hasAttribute("data-closed")) {
+      return;
+    }
+
+    observer.disconnect();
+    window.dialogClose = {
+      flaws: [
+        popup.querySelector("input[type=search]") === null && "the dialog emptied before it was gone",
+        afterFade(backdrop) !== "0" && "the backdrop came back after its fade",
+        afterFade(popup) !== "0" && "the dialog came back after its fade",
+      ].filter(Boolean).join(", "),
+    };
+  }).observe(popup, { attributes: true });
+})()`;
+
+const PATIENT_CLICK_MS = 600;
+
+const WATCH_FILTER_CLOSE = `(() => {
+  const menu = document.querySelector("[data-slot=navigation-menu-popup]");
+  const shown = () => [menu.innerText, menu.querySelectorAll("input").length].join();
+  const before = shown();
+
+  new MutationObserver((_, observer) => {
+    if (menu.hasAttribute("data-closed") || menu.hasAttribute("data-ending-style")) {
+      observer.disconnect();
+      window.filterClose = { kept: shown() === before };
+    }
+  }).observe(menu, { attributes: true });
+})()`;
+
 const PANEL_SLID = `(async () => {
   const transitions = document.getAnimations().filter((one) => one instanceof CSSTransition);
 
@@ -328,6 +377,62 @@ export const FLOWS = {
     summary: "Point the extension at the site, pick a heading and reach the save dialog, signed in",
     surface: "extension",
   },
+  "filter-close": {
+    account: "none",
+    files: [`${APP}/_components/filter-bar.tsx`, "packages/ui/src/components/navigation-menu.tsx"],
+    route: "/",
+    run: async ({ baseUrl, page }) => {
+      await openHydrated(page, baseUrl);
+      await page.getByRole("button", { name: "Components" }).click();
+
+      const menu = page.locator("[data-slot=navigation-menu-popup]");
+
+      await menu.getByRole("textbox").fill("navigation");
+      await menu.getByText("Controls").waitFor({ state: "detached" });
+      await page.evaluate(WATCH_FILTER_CLOSE);
+      await page.keyboard.press("Escape");
+      await page.waitForFunction("window.filterClose", undefined, { timeout: SEEN_WITHIN_MS });
+
+      if (!(await page.evaluate<boolean>("window.filterClose.kept"))) {
+        throw new Error("the filter menu dropped its search while closing");
+      }
+
+      await menu.waitFor({ state: "detached" });
+
+      return ["the filter menu kept its search until it was gone"];
+    },
+    summary: "Search a filter menu, close it and see it leave as it was",
+    surface: "web",
+  },
+  "filter-pin": {
+    account: "none",
+    files: [`${APP}/_components/filter-bar.tsx`, "packages/ui/src/components/navigation-menu.tsx"],
+    route: "/",
+    run: async ({ baseUrl, page }) => {
+      await page.clock.install();
+      await openHydrated(page, baseUrl);
+
+      const styles = page.getByRole("button", { name: "Styles" });
+      const opened = page.locator("[data-slot=navigation-menu-trigger][data-popup-open]");
+
+      await page.getByRole("button", { name: "Components" }).click();
+      await styles.hover();
+      await opened.filter({ hasText: "Styles" }).waitFor({ timeout: SEEN_WITHIN_MS });
+      await page.clock.fastForward(PATIENT_CLICK_MS);
+      await styles.click();
+
+      if ((await opened.count()) !== 1) {
+        throw new Error("clicking the hovered filter menu closed it");
+      }
+
+      await styles.click();
+      await opened.waitFor({ state: "detached", timeout: SEEN_WITHIN_MS });
+
+      return ["a click kept the hovered filter menu open, and a second click closed it"];
+    },
+    summary: "Hover to a second filter menu, click it and see it stay open until clicked again",
+    surface: "web",
+  },
   "gallery-search": {
     account: "none",
     files: [
@@ -374,6 +479,32 @@ export const FLOWS = {
       return [await see(page, `Saved ${stamp}`), await see(page, "Saved as a link")];
     },
     summary: "Share a link to the site and land on the reference it became",
+    surface: "web",
+  },
+  "search-close": {
+    account: "none",
+    files: ["packages/ui/src/components/dialog.tsx", "apps/web/src/components/search-button.tsx"],
+    route: "/",
+    run: async ({ baseUrl, page }) => {
+      await openHydrated(page, baseUrl);
+      await page.getByRole("button", { name: "Search" }).click();
+      await page.getByRole("searchbox", { name: "Search components" }).waitFor();
+      await page.waitForFunction(DIALOG_AT_REST, undefined, { timeout: SEEN_WITHIN_MS });
+      await page.evaluate(WATCH_DIALOG_CLOSE);
+      await page.keyboard.press("Escape");
+      await page.waitForFunction("window.dialogClose", undefined, { timeout: SEEN_WITHIN_MS });
+
+      const flaws = await page.evaluate<string>("window.dialogClose.flaws");
+
+      await page.locator("[data-slot=dialog-content]").waitFor({ state: "detached" });
+
+      if (flaws !== "") {
+        throw new Error(flaws);
+      }
+
+      return ["the search dialog faded out whole, without a flash"];
+    },
+    summary: "Close the search dialog and see it fade out without a flash",
     surface: "web",
   },
   "sheet-drag": {

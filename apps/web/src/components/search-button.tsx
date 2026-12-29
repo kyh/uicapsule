@@ -309,9 +309,7 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchMenu }) =
             <DrawerDescription>{searchDescription}</DrawerDescription>
           </DrawerHeader>
           <div className="mt-2 flex min-h-0 flex-1 flex-col">
-            {state.status === "open" && state.drawer && (
-              <SearchPanel menu={searchEntries} close={close} />
-            )}
+            <SearchPanel menu={searchEntries} close={close} />
           </div>
         </DrawerContent>
       </Drawer>
@@ -324,9 +322,7 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchMenu }) =
             <DialogTitle>{searchTitle}</DialogTitle>
             <DialogDescription>{searchDescription}</DialogDescription>
           </DialogHeader>
-          {state.status === "open" && !state.drawer && (
-            <SearchPanel menu={searchEntries} close={close} />
-          )}
+          <SearchPanel menu={searchEntries} close={close} />
         </DialogContent>
       </Dialog>
     </>

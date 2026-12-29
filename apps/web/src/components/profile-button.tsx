@@ -106,7 +106,7 @@ const Identity = ({ user }: { user: SessionUser }) => (
 );
 
 const themeSegmentClassName =
-  "text-muted-foreground focus:text-foreground data-checked:bg-accent data-checked:text-foreground size-6 min-h-0 justify-center rounded-full p-0 *:data-[slot=dropdown-menu-radio-item-indicator]:hidden";
+  "text-muted-foreground data-checked:bg-accent data-checked:text-foreground size-6 min-h-0 justify-center rounded-full p-0 *:data-[slot=dropdown-menu-radio-item-indicator]:hidden";
 
 const MenuThemeRow = () => {
   const { theme, setTheme } = useTheme();

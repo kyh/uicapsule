@@ -62,7 +62,7 @@ const TabsTrigger = ({ className, children, ...props }: TabsPrimitive.Tab.Props)
   <TabsPrimitive.Tab
     data-slot="tabs-trigger"
     className={cn(
-      "hover:text-foreground data-active:text-foreground focus-visible:ring-ring/50 relative inline-flex shrink-0 items-center justify-center gap-1.5 text-sm whitespace-nowrap transition-[color,box-shadow] outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+      "hover:text-foreground data-active:text-foreground focus-visible:ring-ring/50 relative inline-flex shrink-0 items-center justify-center gap-1.5 text-sm whitespace-nowrap transition-[color,box-shadow] outline-none focus-visible:ring-3 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
       "group-data-[variant=pill]/tabs-list:h-8 group-data-[variant=pill]/tabs-list:rounded-full group-data-[variant=pill]/tabs-list:px-4",
       "group-data-[variant=ghost]/tabs-list:h-7 group-data-[variant=ghost]/tabs-list:rounded-md group-data-[variant=ghost]/tabs-list:px-2.5 group-data-[variant=ghost]/tabs-list:text-xs",
       "group-data-[variant=line]/tabs-list:rounded-sm group-data-[variant=line]/tabs-list:pb-3",

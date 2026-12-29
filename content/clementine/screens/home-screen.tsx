@@ -116,7 +116,6 @@ export const HomeScreen = () => {
   const add = () => {
     setBalance((value) => value + amount);
     setTopUp(false);
-    setTyped("");
     toast.show({
       action: {
         label: "Undo",
@@ -183,6 +182,7 @@ export const HomeScreen = () => {
               icon={Plus}
               label="Add money"
               onClick={() => {
+                setTyped("");
                 setTopUp(true);
               }}
             />

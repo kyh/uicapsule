@@ -238,6 +238,7 @@ const Cost = () => {
         ) : (
           <Button
             onClick={() => {
+              setPausing(false);
               setConfirm(true);
             }}
             size="sm"
@@ -286,7 +287,6 @@ const Cost = () => {
                 setPausing(true);
                 later(() => {
                   setPaused(true);
-                  setPausing(false);
                   setConfirm(false);
                 }, 900);
               }}
