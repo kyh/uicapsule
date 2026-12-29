@@ -1,0 +1,12 @@
+{
+  "name": "Glass Search",
+  "description": "A liquid-glass search pill that stretches on focus and drips its results out of the same glass.",
+  "addedAt": "2026-12-29",
+  "tags": ["controls", "inputs", "glass", "spring", "morph"],
+  "inspiredBy": [
+    {
+      "label": "Liquid Glass Search 6 by seanmrock on Variant",
+      "url": "https://variant.com/community"
+    }
+  ]
+}
