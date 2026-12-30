@@ -23,6 +23,7 @@ import {
 } from "./claude-sign-in.ts";
 import { clientDiscovery, logRefusedToken } from "./client-discovery.ts";
 import { clientIpOptionsOf } from "./client-ip.ts";
+import { defaultResource } from "./default-resource.ts";
 import { reviewerCodeOf, reviewerSignInOf } from "./reviewer-sign-in.ts";
 import { claimUnsetUsername, lockUsername, usernameFieldSchema } from "./username-lock.ts";
 import {
@@ -121,6 +122,7 @@ export const authOptionsOf = (
         rateLimit: { register: { max: 3, window: 60 } },
         resource: mcpResourceOf(source),
       }),
+      defaultResource(mcpResourceOf(source)),
       clientDiscovery(fetchClientMetadata),
       genericOAuth({ config: claudeSignIn === null ? [] : [claudeSignIn] }),
       username({

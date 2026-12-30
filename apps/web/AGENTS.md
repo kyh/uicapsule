@@ -181,7 +181,8 @@ The gallery is filesystem-driven; the web app never depends on a component's pac
     `@better-auth/cimd`, PKCE, JWT access tokens from the `jwt` plugin, `/token` disabled in
     favour of `/oauth2/token`). `packages/service/src/auth/client-discovery.ts` wraps CIMD so that a
     client whose document lists `none` (ChatGPT's names `private_key_jwt` and lists both) may trade
-    its code unsigned, and logs every refused token request as `[oauth] token refused`. Its pages are
+    its code unsigned, and logs every refused token request as `[oauth] token refused`; `default-resource.ts` binds a sign-in that names
+    no `resource` to `/mcp`, or its token would be refused there. Its pages are
     `/auth/login` → `/auth/consent`, and `/auth/error` for what it can't hand back. The route
     verifies tokens with `createMcpProtectedRequestHandler` against the JWKS (audience
     `MCP_RESOURCE`) and answers a missing token with the `WWW-Authenticate` challenge that

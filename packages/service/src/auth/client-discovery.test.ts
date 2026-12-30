@@ -9,6 +9,7 @@ import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts"
 import { createAuth } from "./auth.ts";
 
 const ORIGIN = "http://localhost:3000";
+const MCP = `${ORIGIN}/mcp`;
 const TOKEN_ENDPOINT = `${ORIGIN}/api/auth/oauth2/token`;
 const CLIENT_ID = "https://chatgpt.com/oauth/client.json";
 const JWKS_URI = "https://chatgpt.com/oauth/jwks.json";
@@ -80,7 +81,7 @@ const signIn = async (auth: Auth) => {
 
 const redirectSchema = z.object({ url: z.string() });
 
-const approvedCode = async (auth: Auth) => {
+const approvedCode = async (auth: Auth, target: { resource?: string }) => {
   const cookie = await signIn(auth);
   const verifier = randomBytes(32).toString("base64url");
   const authorize = new URL(`${ORIGIN}/api/auth/oauth2/authorize`);
@@ -90,7 +91,7 @@ const approvedCode = async (auth: Auth) => {
     code_challenge: createHash("sha256").update(verifier).digest("base64url"),
     code_challenge_method: "S256",
     redirect_uri: REDIRECT_URI,
-    resource: `${ORIGIN}/mcp`,
+    ...target,
     response_type: "code",
     scope: "openid offline_access",
     state: "state",
@@ -121,7 +122,7 @@ const approvedCode = async (auth: Auth) => {
     code_verifier: verifier,
     grant_type: "authorization_code",
     redirect_uri: REDIRECT_URI,
-    resource: `${ORIGIN}/mcp`,
+    ...target,
   };
 };
 
@@ -141,6 +142,11 @@ const redeem = async (auth: Auth, body: Record<string, string>) => {
     status: response.status,
   };
 };
+
+const audienceOf = (token = "") =>
+  z
+    .object({ aud: z.union([z.string(), z.array(z.string())]).optional() })
+    .parse(JSON.parse(Buffer.from(token.split(".")[1] ?? "e30", "base64url").toString())).aud;
 
 const encode = (value: Record<string, number | string>) =>
   Buffer.from(JSON.stringify(value)).toString("base64url");
@@ -162,7 +168,7 @@ describe("a client that signs in with its metadata document", () => {
 
   test("redeems and refreshes without a signature when its document lists `none`", async () => {
     const auth = authFor(chatGptDocument);
-    const issued = await redeem(auth, await approvedCode(auth));
+    const issued = await redeem(auth, await approvedCode(auth, { resource: MCP }));
 
     assert.equal(issued.status, 200, JSON.stringify(issued.body));
     assert.notEqual(issued.body.access_token, undefined);
@@ -176,8 +182,24 @@ describe("a client that signs in with its metadata document", () => {
     assert.equal(refreshed.status, 200, JSON.stringify(refreshed.body));
   });
 
+  test("gets a token for /mcp when it names no resource, and keeps it on refresh", async () => {
+    const auth = authFor(chatGptDocument);
+    const issued = await redeem(auth, await approvedCode(auth, {}));
+
+    assert.equal(issued.status, 200, JSON.stringify(issued.body));
+    assert.ok([audienceOf(issued.body.access_token)].flat().includes(MCP));
+
+    const refreshed = await redeem(auth, {
+      client_id: CLIENT_ID,
+      grant_type: "refresh_token",
+      refresh_token: issued.body.refresh_token ?? "",
+    });
+
+    assert.ok([audienceOf(refreshed.body.access_token)].flat().includes(MCP));
+  });
+
   test("redeems on another instance than the one that approved it", async () => {
-    const code = await approvedCode(authFor(chatGptDocument));
+    const code = await approvedCode(authFor(chatGptDocument), { resource: MCP });
     const issued = await redeem(authFor(chatGptDocument), code);
 
     assert.equal(issued.status, 200, JSON.stringify(issued.body));
@@ -185,7 +207,11 @@ describe("a client that signs in with its metadata document", () => {
 
   test("redeems with a signature", async () => {
     const auth = authFor(chatGptDocument);
-    const issued = await redeem(auth, { ...(await approvedCode(auth)), ...signedAssertion() });
+
+    const issued = await redeem(auth, {
+      ...(await approvedCode(auth, { resource: MCP })),
+      ...signedAssertion(),
+    });
 
     assert.equal(issued.status, 200, JSON.stringify(issued.body));
   });
@@ -193,7 +219,11 @@ describe("a client that signs in with its metadata document", () => {
   test("is refused on another key's signature", async () => {
     const auth = authFor(chatGptDocument);
     const other = generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey;
-    const issued = await redeem(auth, { ...(await approvedCode(auth)), ...signedAssertion(other) });
+
+    const issued = await redeem(auth, {
+      ...(await approvedCode(auth, { resource: MCP })),
+      ...signedAssertion(other),
+    });
 
     assert.equal(issued.status, 401);
     assert.equal(issued.body.error, "invalid_client");
@@ -202,7 +232,7 @@ describe("a client that signs in with its metadata document", () => {
   test("is refused without a signature when its document lists only `private_key_jwt`", async (t) => {
     const warn = t.mock.method(console, "warn", () => {});
     const auth = authFor(signedOnlyDocument);
-    const code = await approvedCode(auth);
+    const code = await approvedCode(auth, { resource: MCP });
     const issued = await redeem(auth, code);
 
     assert.equal(issued.status, 400);
@@ -217,7 +247,7 @@ describe("a client that signs in with its metadata document", () => {
 
   test("is refused without the verifier its code was asked for with", async () => {
     const auth = authFor(chatGptDocument);
-    const { code_verifier: _verifier, ...unproved } = await approvedCode(auth);
+    const { code_verifier: _verifier, ...unproved } = await approvedCode(auth, { resource: MCP });
     const issued = await redeem(auth, unproved);
 
     assert.equal(issued.status, 400);

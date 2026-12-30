@@ -118,8 +118,8 @@ const clientDiscoveryOf = (fetchClientMetadata: ClientMetadataResourceFetch) => 
 /**
  * `@better-auth/cimd`'s client discovery, which also reads `token_endpoint_auth_methods_supported`.
  *
- * ChatGPT's document names `private_key_jwt` as its method and lists `none` beside it, so it may
- * ask either way. better-auth holds a client to the one method it names, and refuses an unsigned
+ * ChatGPT's document names `private_key_jwt` as its method and lists `none` beside it, and it asks
+ * both ways: its plugin dashboard with PKCE alone, live ChatGPT with a signature. better-auth holds a client to the one method it names, and refuses an unsigned
  * exchange. A token request with no credential, from a
  * client whose document lists `none`, is answered as a public client's: PKCE is still required, a
  * signature that is sent is still checked, and the stored client keeps its method.
