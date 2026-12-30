@@ -7,6 +7,7 @@ import type { CoverCopy } from "./cover-art";
 import { createCoverRenderer } from "./cover-renderer";
 import type { CoverLook, CoverRenderer } from "./cover-renderer";
 import { createPress, stepPress } from "./foil-press";
+import { createFramePacer } from "./frame-pacer";
 
 const FOLLOW = { damping: 26, stiffness: 120 };
 const THUD = { damping: 13, stiffness: 420 };
@@ -37,6 +38,7 @@ export const useFoilPress = ({
 }: FoilPressOptions) => {
   const isStill = useReducedMotion() ?? false;
   const renderer = useRef<CoverRenderer | null>(null);
+  const pace = useRef(createFramePacer());
   const press = useRef(createPress(1));
   const isHeld = useRef(false);
   const wasTapped = useRef(false);
@@ -115,7 +117,8 @@ export const useFoilPress = ({
   }, [canvasRef]);
 
   useAnimationFrame((time) => {
-    const dt = Math.min(Math.max(0, time - lastTime.current) / 1000, MAX_STEP);
+    const elapsed = Math.max(0, time - lastTime.current) / 1000;
+    const dt = Math.min(elapsed, MAX_STEP);
 
     const isIdle = idle.current > IDLE_SECONDS && !isHeld.current;
     const canDream = autoPlay && !isStill && isIdle;
@@ -162,6 +165,7 @@ export const useFoilPress = ({
       light: { x: lightX.get(), y: lightY.get() },
       look,
       press: press.current,
+      quality: pace.current(elapsed),
       tilt: { x: tiltX.get(), y: tiltY.get() },
     });
   });
