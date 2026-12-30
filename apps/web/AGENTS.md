@@ -179,9 +179,10 @@ The gallery is filesystem-driven; the web app never depends on a component's pac
     OAuth 2.1 resource for that: better-auth's `@better-auth/mcp` plugin
     is the authorization server (dynamic client registration, CIMD client ids via
     `@better-auth/cimd`, PKCE, JWT access tokens from the `jwt` plugin, `/token` disabled in
-    favour of `/oauth2/token`). `packages/service/src/auth/client-discovery.ts` wraps CIMD so that a
-    client whose document lists `none` (ChatGPT's names `private_key_jwt` and lists both) may trade
-    its code unsigned, and logs every refused token request as `[oauth] token refused`; `default-resource.ts` binds a sign-in that names
+    favour of `/oauth2/token`). ChatGPT may trade its code signed or
+    unsigned only because of the two `patches/` on better-auth, which wait on
+    better-auth/better-auth#10660 (why is in `pnpm-workspace.yaml`). In `packages/service/src/auth/`,
+    `token-refusal-log.ts` logs every refused token request as `[oauth] token refused`, and `default-resource.ts` binds a sign-in that names
     no `resource` to `/mcp`, or its token would be refused there. Its pages are
     `/auth/login` → `/auth/consent`, and `/auth/error` for what it can't hand back. The route
     verifies tokens with `createMcpProtectedRequestHandler` against the JWKS (audience

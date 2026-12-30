@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash, generateKeyPairSync, randomBytes, randomUUID, sign } from "node:crypto";
 import { describe, test } from "node:test";
 import { getDb } from "@repo/db/drizzle-client";
+import { oauthClient } from "@repo/db/drizzle-schema-auth";
 import { z } from "zod";
 
 import { parseEnv } from "../env.ts";
@@ -81,6 +82,23 @@ const signIn = async (auth: Auth) => {
 
 const redirectSchema = z.object({ url: z.string() });
 
+const consentedCode = async (auth: Auth, cookie: string, consentUrl: string) => {
+  const approved = await auth.handler(
+    new Request(`${ORIGIN}/api/auth/oauth2/consent`, {
+      body: JSON.stringify({
+        accept: true,
+        oauth_query: new URL(consentUrl, ORIGIN).search.slice(1),
+      }),
+      headers: { "content-type": "application/json", cookie, origin: ORIGIN },
+      method: "POST",
+    }),
+  );
+
+  const consented = redirectSchema.parse(await approved.json());
+
+  return new URL(consented.url).searchParams.get("code") ?? "";
+};
+
 const approvedCode = async (auth: Auth, target: { resource?: string }) => {
   const cookie = await signIn(auth);
   const verifier = randomBytes(32).toString("base64url");
@@ -101,24 +119,14 @@ const approvedCode = async (auth: Auth, target: { resource?: string }) => {
     new Request(authorize, { headers: { accept: "application/json", cookie } }),
   );
 
-  const toConsent = redirectSchema.parse(await authorized.json());
+  const { url } = redirectSchema.parse(await authorized.json());
 
-  const approved = await auth.handler(
-    new Request(`${ORIGIN}/api/auth/oauth2/consent`, {
-      body: JSON.stringify({
-        accept: true,
-        oauth_query: new URL(toConsent.url, ORIGIN).search.slice(1),
-      }),
-      headers: { "content-type": "application/json", cookie, origin: ORIGIN },
-      method: "POST",
-    }),
-  );
-
-  const consented = redirectSchema.parse(await approved.json());
+  const code =
+    new URL(url, ORIGIN).searchParams.get("code") ?? (await consentedCode(auth, cookie, url));
 
   return {
     client_id: CLIENT_ID,
-    code: new URL(consented.url).searchParams.get("code") ?? "",
+    code,
     code_verifier: verifier,
     grant_type: "authorization_code",
     redirect_uri: REDIRECT_URI,
@@ -196,6 +204,19 @@ describe("a client that signs in with its metadata document", () => {
     });
 
     assert.ok([audienceOf(refreshed.body.access_token)].flat().includes(MCP));
+  });
+
+  test("redeems unsigned when it was first stored as a client that signs", async () => {
+    await approvedCode(authFor(signedOnlyDocument), { resource: MCP });
+
+    const [stored] = await getDb().select().from(oauthClient);
+
+    assert.equal(stored?.tokenEndpointAuthMethod, "private_key_jwt");
+
+    const auth = authFor(chatGptDocument);
+    const issued = await redeem(auth, await approvedCode(auth, { resource: MCP }));
+
+    assert.equal(issued.status, 200, JSON.stringify(issued.body));
   });
 
   test("redeems on another instance than the one that approved it", async () => {

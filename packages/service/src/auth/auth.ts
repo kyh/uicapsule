@@ -8,6 +8,7 @@ import type { BetterAuthOptions } from "better-auth";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import { createAuthMiddleware } from "better-auth/api";
 import { admin, emailOTP, genericOAuth, jwt, username } from "better-auth/plugins";
+import { cimd } from "@better-auth/cimd";
 import { fetchClientMetadataResource } from "@better-auth/cimd/node";
 import { mcp } from "@better-auth/mcp";
 import type { ClientMetadataResourceFetch } from "@better-auth/oauth-provider";
@@ -21,10 +22,10 @@ import {
   refuseUnprovedClaudeEmail,
   requireClaudeIssuer,
 } from "./claude-sign-in.ts";
-import { clientDiscovery, logRefusedToken } from "./client-discovery.ts";
 import { clientIpOptionsOf } from "./client-ip.ts";
 import { defaultResource } from "./default-resource.ts";
 import { reviewerCodeOf, reviewerSignInOf } from "./reviewer-sign-in.ts";
+import { logRefusedToken } from "./token-refusal-log.ts";
 import { claimUnsetUsername, lockUsername, usernameFieldSchema } from "./username-lock.ts";
 import {
   SIGN_IN_CODE_OFF_WARNING,
@@ -123,7 +124,7 @@ export const authOptionsOf = (
         resource: mcpResourceOf(source),
       }),
       defaultResource(mcpResourceOf(source)),
-      clientDiscovery(fetchClientMetadata),
+      cimd({ fetchClientMetadataResource: fetchClientMetadata, metadataProfile: "mcp-2026-07-28" }),
       genericOAuth({ config: claudeSignIn === null ? [] : [claudeSignIn] }),
       username({
         displayUsername: false,
