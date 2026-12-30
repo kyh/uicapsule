@@ -1,0 +1,67 @@
+/* The home page's hero: a headline whose agent icon changes, over a prompt box. */
+.hero-sticker {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 0.5px rgb(0 0 0 / 0.35)) drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.18));
+
+  & > path:first-of-type {
+    stroke: #fff;
+    stroke-width: 4px;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+
+  & > circle {
+    fill: #fff;
+  }
+
+  &[data-agent="claude"] {
+    color: #d97757;
+  }
+
+  &[data-agent="grok"] {
+    color: #0f0f0f;
+  }
+
+  &[data-agent="gemini"] {
+    fill: #3186ff;
+  }
+}
+
+#hero-codex {
+  & > :nth-child(1) {
+    stop-color: #b1a7ff;
+  }
+
+  & > :nth-child(2) {
+    stop-color: #7a9dff;
+  }
+
+  & > :nth-child(3) {
+    stop-color: #3941ff;
+  }
+}
+
+#hero-gemini-green > * {
+  stop-color: #08b962;
+}
+
+#hero-gemini-red > * {
+  stop-color: #f94543;
+}
+
+#hero-gemini-yellow > * {
+  stop-color: #fabc12;
+}
+
+[data-header-search] {
+  transition:
+    opacity 0.2s var(--ease-out-quint),
+    visibility 0.2s;
+}
+
+body:has(.hero-search:not([data-away])) [data-header-search] {
+  visibility: hidden;
+  opacity: 0;
+}

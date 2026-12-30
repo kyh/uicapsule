@@ -1,30 +1,25 @@
 "use client";
 
-import { Suspense, useMemo, useEffect, useState } from "react";
-import type { Dispatch, SetStateAction } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { useIndexedTags } from "#/lib/search/use-indexed-tags.ts";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { Button } from "@repo/ui/components/button";
 import { SlidersHorizontalIcon } from "lucide-react";
+import { GALLERY_ID } from "#/components/apply-search.ts";
 import { requestSearch } from "#/components/search-request.ts";
 
 import { discoveryGroups } from "#/lib/content/content-categories.ts";
 import type { ContentFilter, DiscoveryKey } from "#/lib/content/content-categories.ts";
-import {
-  galleryParams,
-  isSearching,
-  parseGalleryFilter,
-  searchOf,
-} from "#/lib/content/gallery-filters.ts";
+import { isSearching, searchOf } from "#/lib/content/gallery-filters.ts";
 import type { GalleryFilter } from "#/lib/content/gallery-filters.ts";
 import { useSearchRanking } from "#/lib/search/use-search.ts";
 import { AppliedFilters } from "./applied-filters.tsx";
 import { countFilters, DEFAULT_GALLERY_FILTER, filterGallery } from "#/lib/content/gallery.ts";
 import type { GalleryCard } from "#/lib/content/gallery.ts";
-import { ContentPreview } from "./content-preview.tsx";
+import { ContentPreview, ContentPreviewSkeleton } from "./content-preview.tsx";
 import { FilterBar } from "./filter-bar.tsx";
 import type { Facet } from "./filter-bar.tsx";
+import { UrlFilter } from "./url-filter.tsx";
 
 const gridClassname =
   "hatch isolate grid gap-px *:shadow-[0_0_0_1px_var(--rule)] md:h-auto md:grid-cols-10 md:grid-rows-2 md:*:col-span-2 md:[&>*:nth-child(10n+1)]:col-span-4 md:[&>*:nth-child(10n+1)]:row-span-2 md:[&>*:nth-child(10n+1)]:h-auto";
@@ -61,33 +56,18 @@ const groupFacets = (cards: GalleryCard[], filter: GalleryFilter) => {
   );
 };
 
-const sameFilter = (a: GalleryFilter, b: GalleryFilter) =>
-  galleryParams(a).toString() === galleryParams(b).toString();
+const SKELETON_CARDS = 14;
 
-const UrlFilter = ({ onChange }: { onChange: Dispatch<SetStateAction<GalleryFilter>> }) => {
-  const searchParams = useSearchParams();
-  const query = searchParams.toString();
-  useEffect(() => {
-    const params = new URLSearchParams(query);
-    const next = parseGalleryFilter((key) => params.get(key));
-    onChange((current) => (sameFilter(current, next) ? current : next));
-  }, [query, onChange]);
-
-  return null;
-};
+const skeletonCards = Array.from({ length: SKELETON_CARDS }, (_, index) => index);
 
 const noMatches = "No content found with the selected filters.";
 
-const rankingMessage = (ranking?: { pending: boolean; error: boolean; missing: boolean }) => {
-  if (!ranking || ranking.pending) {
-    return "Searching…";
-  }
-
-  if (ranking.missing) {
+const rankingMessage = (ranking?: { error: boolean; missing: boolean }) => {
+  if (ranking?.missing === true) {
     return "That screenshot is no longer in this tab. Search with it again.";
   }
 
-  return ranking.error ? "Search is unavailable right now." : noMatches;
+  return ranking?.error === true ? "Search is unavailable right now." : noMatches;
 };
 
 const GalleryGrid = ({
@@ -103,11 +83,11 @@ const GalleryGrid = ({
   empty?: string;
   notice?: string;
 }) => {
-  const visible = filterGallery(
-    cards,
-    isSearching(filter) ? { ...filter, view: "recent" } : filter,
-  );
+  const visible = pending
+    ? []
+    : filterGallery(cards, isSearching(filter) ? { ...filter, view: "recent" } : filter);
 
+  const blank = visible.length === 0 && !pending;
   const groups = groupFacets(cards, filter);
   const pinned = groups.filter((facet) => pinnedFacets.has(facet.key));
 
@@ -142,31 +122,30 @@ const GalleryGrid = ({
           className="ml-auto"
         />
       </div>
-      <div className={visible.length === 0 ? undefined : gridClassname} aria-busy={pending}>
-        {visible.length === 0 ? (
+      <output className="sr-only">{pending && "Searching…"}</output>
+      <div className={blank ? undefined : gridClassname} aria-busy={pending}>
+        {pending && skeletonCards.map((card) => <ContentPreviewSkeleton key={card} />)}
+        {blank && (
           <div className="bg-background text-muted-foreground flex min-h-[calc(100dvh-(--spacing(48)))] items-center justify-center">
             <div className="flex flex-col items-center gap-4">
-              <h1>{empty}</h1>
-              {!pending && (
-                <Button variant="outline" render={<Link href="/" />} nativeButton={false}>
-                  Reset Filters
-                </Button>
-              )}
+              <h2>{empty}</h2>
+              <Button variant="outline" render={<Link href="/" />} nativeButton={false}>
+                Reset Filters
+              </Button>
             </div>
           </div>
-        ) : (
-          visible.map((card, index) => (
-            <ContentPreview
-              key={card.slug}
-              slug={card.slug}
-              name={card.name}
-              index={index}
-              tags={card.tags}
-              isNew={card.isNew}
-              cover={card.cover}
-            />
-          ))
         )}
+        {visible.map((card, index) => (
+          <ContentPreview
+            key={card.slug}
+            slug={card.slug}
+            name={card.name}
+            index={index}
+            tags={card.tags}
+            isNew={card.isNew}
+            cover={card.cover}
+          />
+        ))}
       </div>
     </>
   );
@@ -213,7 +192,7 @@ export const Gallery = ({ cards: original }: { cards: GalleryCard[] }) => {
   const [filter, setFilter] = useState(DEFAULT_GALLERY_FILTER);
 
   return (
-    <main>
+    <div id={GALLERY_ID} className="min-h-[calc(100dvh-(--spacing(16)))] scroll-mt-16">
       <Suspense>
         <UrlFilter onChange={setFilter} />
       </Suspense>
@@ -222,6 +201,6 @@ export const Gallery = ({ cards: original }: { cards: GalleryCard[] }) => {
       ) : (
         <GalleryGrid cards={cards} filter={filter} />
       )}
-    </main>
+    </div>
   );
 };

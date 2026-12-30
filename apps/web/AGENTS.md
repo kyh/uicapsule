@@ -6,7 +6,7 @@ The Next.js app, the request builder agent it serves, and the machine-readable s
 
 | Route                         | Proves                                                                |
 | ----------------------------- | --------------------------------------------------------------------- |
-| `/`                           | gallery grid, filters, search (`⌘K`)                                  |
+| `/`                           | hero prompt box, gallery grid, filters, search (`⌘K`)                 |
 | `/ui/<slug>`                  | detail page, live preview iframe, source-code drawer                  |
 | `/preview-frame/<slug>`       | the bare preview — what the cover-video skill records                 |
 | `/r/<slug>.json`              | shadcn registry item (external CLI contract)                          |
@@ -47,6 +47,10 @@ Content is filesystem-driven; the web app never depends on content packages by n
 - The home gallery ships every card in the static shell and filters in the browser
   (`content/gallery.ts`, pure). Only a leaf reading `useSearchParams` suspends; don't wrap
   the grid in that Suspense boundary or hydration remounts every card.
+- The home hero's prompt box and the `⌘K` panel run a search through one hook
+  (`components/apply-search.ts`): it writes the filter to the address and lands on `#gallery`, the
+  toolbar under the hero. The hero stays mounted above the results, so nothing shifts. The
+  header's search pill is hidden (`hero.css`) until the prompt box scrolls away; `⌘K` always works.
 - `partialPrefetching` is on: a default `<Link>` prefetches only its route's shared App
   Shell. Gallery cards are `PrefetchLink` (`components/prefetch-link.tsx`), upgrading to
   `prefetch={true}` on hover/focus/touch; viewport `prefetch={true}` would cost one request

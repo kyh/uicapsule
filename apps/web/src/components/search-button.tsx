@@ -1,16 +1,17 @@
 "use client";
 
 import { useIndexedTags } from "#/lib/search/use-indexed-tags.ts";
-import { readScreenshot, storeScreenshot, useFilters } from "#/lib/search/use-search.ts";
+import { useFilters } from "#/lib/search/use-search.ts";
 import type { Refinements } from "#/lib/search/use-search.ts";
 
+import { currentSearch, useApplySearch } from "./apply-search.ts";
+import { RemovableChip } from "./removable-chip.tsx";
+import { ScreenshotButton } from "./screenshot-button.tsx";
 import { onSearchRequest } from "./search-request.ts";
 import { closedSearch, reduceSearch } from "./search-state.ts";
 import { SearchFilters } from "./search-filters.tsx";
 import { useReducer, useMemo, useEffect } from "react";
-import type { ReactNode } from "react";
-import { useRouter } from "next/navigation";
-import { ImagePlusIcon, SearchIcon, SparklesIcon, XIcon } from "lucide-react";
+import { SearchIcon, SparklesIcon } from "lucide-react";
 import {
   Drawer,
   DrawerContent,
@@ -25,17 +26,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@repo/ui/components/dialog";
-import { Button, buttonVariants } from "@repo/ui/components/button";
+import { Button } from "@repo/ui/components/button";
 import { BareInput } from "@repo/ui/components/input";
 import { Kbd } from "@repo/ui/components/kbd";
 import { tagLabel } from "#/lib/content/content-categories.ts";
-import {
-  galleryParams,
-  includedTags,
-  parseGalleryFilter,
-  searchOf,
-  withSearch,
-} from "#/lib/content/gallery-filters.ts";
 import type { SearchMode } from "#/lib/content/gallery-filters.ts";
 import type { SearchMenu } from "#/lib/content/content-data.ts";
 
@@ -45,41 +39,6 @@ const searchTitle = "Search components";
 
 const searchDescription =
   "Type, add a screenshot, or pick tags and colors, then apply to the gallery. Once you type, AI Search has a model read your words and any screenshot, then rerank the matches. Apply searches without it.";
-
-const homeFilter = () => {
-  const params = new URLSearchParams(
-    window.location.pathname === "/" ? window.location.search : "",
-  );
-
-  return parseGalleryFilter((key) => params.get(key));
-};
-
-const startingSearch = () => {
-  const filter = homeFilter();
-  const search = searchOf(filter);
-
-  return {
-    colors: search.colors,
-    image: readScreenshot(search.image),
-    query: search.query,
-    tags: includedTags(filter),
-  };
-};
-
-const RemovableChip = ({
-  label,
-  onRemove,
-  children,
-}: {
-  label: string;
-  onRemove: () => void;
-  children: ReactNode;
-}) => (
-  <Button variant="outline" size="xs" aria-label={`Remove ${label}`} onClick={onRemove}>
-    {children}
-    <XIcon data-icon="inline-end" />
-  </Button>
-);
 
 const Selection = ({
   image,
@@ -128,7 +87,7 @@ const Selection = ({
 );
 
 const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) => {
-  const router = useRouter();
+  const applySearch = useApplySearch();
   const extras = useIndexedTags();
 
   const tagCounts = useMemo(() => {
@@ -143,7 +102,7 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
     return counts;
   }, [menu.tagCounts, extras]);
 
-  const starting = useMemo(() => startingSearch(), []);
+  const starting = useMemo(() => currentSearch(), []);
   const { filters, query, update, reset, choose, image, error, reading } = useFilters(starting);
   const empty = !image && !filters.tags.length && !filters.colors.length;
 
@@ -154,16 +113,7 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
       return;
     }
 
-    const next = withSearch(homeFilter(), {
-      colors: filters.colors,
-      image: storeScreenshot(image),
-      mode,
-      query: query.trim(),
-      tags: filters.tags,
-    });
-
-    const search = galleryParams(next).toString();
-    router.push(search ? `/?${search}` : "/");
+    applySearch({ colors: filters.colors, image, mode, query, tags: filters.tags });
     close();
   };
 
@@ -190,26 +140,7 @@ const SearchPanel = ({ menu, close }: { menu: SearchMenu; close: () => void }) =
           placeholder="Search components…"
           className="h-full flex-1"
         />
-        <label
-          className={buttonVariants({
-            className: "relative",
-            size: "icon",
-            variant: "quiet",
-          })}
-          title="Search by screenshot"
-        >
-          <ImagePlusIcon className="size-5" />
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            aria-label="Search by screenshot"
-            className="absolute inset-0 size-full cursor-pointer opacity-0"
-            onChange={(event) => {
-              choose(event.target.files?.[0]);
-              event.target.value = "";
-            }}
-          />
-        </label>
+        <ScreenshotButton label="Search by screenshot" onChoose={choose} />
       </div>
       {error && (
         <p role="alert" className="text-destructive px-4 pb-3 text-xs md:px-6">
