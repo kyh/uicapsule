@@ -1,6 +1,17 @@
 # AGENTS.md
 
-**uicapsule** is a curated gallery of UI components: a pnpm/Turborepo monorepo with one Next.js 16 app (`apps/web`) that renders the self-contained component packages under `content/`. This is the root instruction file for every coding agent, meant to be _run_, not just read. Claude Code, Codex and the rest all load `AGENTS.md`, here and in the directories that carry their own. Don't add a `CLAUDE.md`: Claude Code then reads that file instead of this one.
+**UICapsule** is a platform that helps AI agents build high-quality, well-designed UI. The repo is a pnpm/Turborepo monorepo with one Next.js 16 app (`apps/web`) that renders the self-contained component packages under `content/`. This is the root instruction file for every coding agent, meant to be _run_, not just read. Claude Code, Codex and the rest all load `AGENTS.md`, here and in the directories that carry their own. Don't add a `CLAUDE.md`: Claude Code then reads that file instead of this one.
+
+## Why UICapsule exists
+
+The tagline is **"Give your agent an eye for design"**. An agent needs two things to build UI well, and everything here supplies one of them:
+
+- **Terminology**: the words that direct it. "Make it feel better" gives an agent nothing to act on; "stagger the list", "rubber-band the drag" and "optically align the icon" do. The skills in `skills/` teach it these words, when each applies and the values to use.
+- **References**: work it can look at and build from, in two forms. Prebuilt components come with live motion and real source: the gallery in `content/`, and what accounts publish. Screenshots and recordings show UI that isn't built here yet: people save them from the extension, the site or their agent.
+
+`/mcp` brings both to any agent, in any project. When you weigh a feature, ask which of the two it improves for the agent on the other end.
+
+In code, tools and UI copy, **reference** is narrower: a saved capture that isn't built yet (`reference.*`, `ref_<id>`). A built one is a **component**.
 
 ## How we work
 

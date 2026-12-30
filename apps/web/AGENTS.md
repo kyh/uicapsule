@@ -445,7 +445,8 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   an empty page without JavaScript, and only unsuspended cached data lands in the static
   shell. Anything added to it costs roughly 2.5× its size in HTML, because a server
   component's markup is duplicated in the RSC flight payload.
-- **`/mcp` has three jobs**, and copy that describes it (server instructions, `server.json`,
+- **`/mcp` has three jobs**, which deliver the terminology (skills) and references (components and
+  saved references) of root `AGENTS.md` → Why UICapsule exists, and copy that describes it (server instructions, `server.json`,
   README, install prompt, `/install/mcp`, `/llms.txt`, about page) names them: **skills** help an agent build
   better UI in any project, **tools** serve this gallery's components as templates, and, signed in,
   the same `search_ui` and `get_ui_details` give any agent the user's saved **references** (their taste: components

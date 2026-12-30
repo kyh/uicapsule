@@ -1,6 +1,19 @@
 # UICapsule
 
-A curated collection of components that spark joy
+Give your agent an eye for design.
+
+UICapsule is a platform that helps AI agents build high-quality, well-designed UI. For that, an
+agent needs two things:
+
+- **Terminology.** The right words point an agent at the right result: "stagger the list" or
+  "rubber-band the drag" instead of "make it feel better". Our [skills](skills) teach it those words,
+  when each applies and the values to use.
+- **References.** An agent builds better from an example than from a description. It gets
+  prebuilt components with live motion and real source, plus the screenshots and recordings you save
+  of UI you like.
+
+Your agent gets both through the [MCP server](#mcp). You can also browse the components at
+[www.uicapsule.com](https://www.uicapsule.com).
 
 ## Install a component
 
@@ -14,7 +27,8 @@ way: each one ships its tokens, foundations and components in one package
 
 ## MCP
 
-One server, three jobs for your agent:
+One server brings your agent the terminology (skills) and the references (components, and what you
+saved). It has three jobs:
 
 - **Build better UI.** Skills for motion, gestures, accessibility, typography, color, layout,
   copy, interface review and React performance and composition, served over MCP's skills
