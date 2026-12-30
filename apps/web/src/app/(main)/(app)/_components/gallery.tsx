@@ -83,13 +83,11 @@ const GalleryGrid = ({
   empty?: string;
   notice?: string;
 }) => {
-  const visible = filterGallery(
-    cards,
-    isSearching(filter) ? { ...filter, view: "recent" } : filter,
-  );
+  const visible = pending
+    ? []
+    : filterGallery(cards, isSearching(filter) ? { ...filter, view: "recent" } : filter);
 
-  const blank = visible.length === 0;
-  const searching = blank && pending;
+  const blank = visible.length === 0 && !pending;
   const groups = groupFacets(cards, filter);
   const pinned = groups.filter((facet) => pinnedFacets.has(facet.key));
 
@@ -124,10 +122,10 @@ const GalleryGrid = ({
           className="ml-auto"
         />
       </div>
-      <output className="sr-only">{searching && "Searching…"}</output>
-      <div className={blank && !searching ? undefined : gridClassname} aria-busy={pending}>
-        {searching && skeletonCards.map((card) => <ContentPreviewSkeleton key={card} />)}
-        {blank && !searching && (
+      <output className="sr-only">{pending && "Searching…"}</output>
+      <div className={blank ? undefined : gridClassname} aria-busy={pending}>
+        {pending && skeletonCards.map((card) => <ContentPreviewSkeleton key={card} />)}
+        {blank && (
           <div className="bg-background text-muted-foreground flex min-h-[calc(100dvh-(--spacing(48)))] items-center justify-center">
             <div className="flex flex-col items-center gap-4">
               <h2>{empty}</h2>
