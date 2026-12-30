@@ -9,13 +9,25 @@ import { noop } from "#/lib/noop.ts";
 const HOLD_MS = 2500;
 
 const agents = [
-  { Logo: RiClaudeFill, name: "claude" },
-  { Logo: RiOpenaiFill, name: "codex" },
-  { Logo: RiGrokAiFill, name: "grok" },
-  { Logo: RiGeminiFill, name: "gemini" },
+  { Logo: RiClaudeFill, name: "claude", tilt: 8 },
+  { Logo: RiOpenaiFill, name: "codex", tilt: -9 },
+  { Logo: RiGrokAiFill, name: "grok", tilt: 6 },
+  { Logo: RiGeminiFill, name: "gemini", tilt: -7 },
 ];
 
-/** The headline's icon: an agent's logo on a tile, swapped for the next agent's while `playing`. */
+const pop = {
+  opacity: { duration: 0.16, ease: "easeOut" },
+  transform: { bounce: 0.5, type: "spring", visualDuration: 0.36 },
+} as const;
+
+const drop = { duration: 0.2, ease: "easeIn" } as const;
+
+const pose = (scale: number, tilt: number) => `scale(${scale}) rotate(${tilt}deg)`;
+
+/**
+ * The headline's icon: an agent's logo on a tilted tile, popped out for the next agent's while
+ * `playing`. Whole `transform` strings keep the swap on the compositor.
+ */
 export const HeroAgent = ({ playing }: { playing: boolean }) => {
   const [index, setIndex] = useState(0);
 
@@ -36,16 +48,16 @@ export const HeroAgent = ({ playing }: { playing: boolean }) => {
   return (
     <span aria-hidden="true" className="relative inline-block size-[0.82em] align-[-0.05em]">
       <AnimatePresence initial={false}>
-        {agents.map(({ Logo, name }, at) =>
+        {agents.map(({ Logo, name, tilt }, at) =>
           at === index ? (
             <motion.span
               key={name}
               data-agent={name}
               className="hero-agent absolute inset-0 grid place-items-center rounded-[0.2em]"
-              initial={{ filter: "blur(6px)", opacity: 0, rotate: -14, scale: 0.5 }}
-              animate={{ filter: "blur(0px)", opacity: 1, rotate: 0, scale: 1 }}
-              exit={{ filter: "blur(6px)", opacity: 0, rotate: 14, scale: 0.5 }}
-              transition={{ bounce: 0.25, duration: 0.45, type: "spring" }}
+              initial={{ opacity: 0, transform: pose(0.4, tilt - 24) }}
+              animate={{ opacity: 1, transform: pose(1, tilt) }}
+              exit={{ opacity: 0, transform: pose(0.5, tilt + 12), transition: drop }}
+              transition={pop}
             >
               <Logo className="size-[0.6em]" />
             </motion.span>
