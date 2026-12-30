@@ -27,7 +27,7 @@ const Page = async () => {
   return (
     <main>
       <GalleryStructuredData />
-      <Hero count={cards.length} />
+      <Hero />
       <GalleryOutline />
       <Gallery cards={cards} />
     </main>

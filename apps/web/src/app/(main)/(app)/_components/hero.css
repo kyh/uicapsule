@@ -1,7 +1,11 @@
-/* The home page's hero: a headline whose icon is a small component at work, and a prompt box in a
-   slow colored glow. Everything that loops moves only transform or opacity, and stops off screen. */
+/* The home page's hero: a headline whose agent changes, and a prompt box in a slow colored
+   glow. The glow moves only transform and opacity, and stops off screen. */
 .hero[data-paused] * {
   animation-play-state: paused;
+}
+
+.hero-claude {
+  color: #d97757;
 }
 
 [data-header-search] {
@@ -80,81 +84,5 @@ body:has(.hero-search:not([data-away])) [data-header-search] {
   to {
     opacity: 0.5;
     transform: scale(1.1);
-  }
-}
-
-.hero-tile {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.35),
-    0 0 0 1px rgb(0 0 0 / 0.06),
-    0 4px 10px -3px rgb(0 0 0 / 0.25);
-}
-
-.hero-toggle {
-  animation: hero-toggle 1.4s var(--ease-out-quint) infinite alternate;
-}
-
-.hero-loader {
-  animation: hero-loader 0.9s linear infinite;
-}
-
-.hero-bar {
-  transform-origin: bottom;
-  animation: hero-bar 0.7s ease-in-out infinite alternate;
-
-  &:nth-child(2) {
-    animation-delay: -0.45s;
-  }
-
-  &:nth-child(3) {
-    animation-delay: -0.9s;
-  }
-}
-
-.hero-bell {
-  transform-origin: 50% 10%;
-  animation: hero-bell 0.35s ease-in-out infinite alternate;
-}
-
-.hero-press {
-  animation: hero-press 0.6s ease-in-out infinite alternate;
-}
-
-@keyframes hero-toggle {
-  30% {
-    transform: none;
-  }
-
-  70%,
-  to {
-    transform: translateX(12px);
-  }
-}
-
-@keyframes hero-loader {
-  to {
-    transform: rotate(1turn);
-  }
-}
-
-@keyframes hero-bar {
-  from {
-    transform: scaleY(0.45);
-  }
-}
-
-@keyframes hero-bell {
-  from {
-    transform: rotate(-14deg);
-  }
-
-  to {
-    transform: rotate(14deg);
-  }
-}
-
-@keyframes hero-press {
-  to {
-    transform: scale(0.82);
   }
 }
