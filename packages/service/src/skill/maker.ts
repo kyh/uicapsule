@@ -6,19 +6,18 @@ const TIMEOUT_MS = 10_000;
 const BODY_LIMIT = 20 * 1024 * 1024;
 
 /** A skill as its maker serves it to a member: its folder's files, text ones only. */
-export interface MemberSkill {
-  files: { path: string; text: string }[];
-  name: string;
-}
+export const memberSkillSchema = z.object({
+  files: z.array(z.object({ path: z.string(), text: z.string() })),
+  name: z.string(),
+});
+
+export type MemberSkill = z.infer<typeof memberSkillSchema>;
 
 /** What asking a maker for a member's skills came to. `refused` is its answer to the token; `unavailable` is anything else that went wrong. */
 export type MemberSkillsAnswer =
   | { kind: "refused"; reason: "membership" | "token" }
   | { kind: "skills"; skills: MemberSkill[] }
   | { kind: "unavailable"; reason: string };
-
-/** Asks a maker for the skills one member's token opens. */
-export type ReadSkills = (token: string) => Promise<MemberSkillsAnswer>;
 
 const safePath = (path: string) =>
   !/[\p{Cc}\\:]/u.test(path) &&
@@ -41,7 +40,7 @@ export const textFile = (path: string, content: string) => {
 
 /**
  * Asks a maker for its members' skills with one member's own token: the request its installer makes,
- * and never written down. Redirects are refused, so the token goes to no other host.
+ * and sent to nobody else. Redirects are refused, so the token goes to no other host.
  */
 export const askMaker = async (
   url: string,

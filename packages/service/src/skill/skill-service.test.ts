@@ -14,6 +14,7 @@ import { readAnimationsDev } from "./animations-dev.ts";
 import { readInterfaceCraft } from "./interface-craft.ts";
 import { connectSkills, disconnectSkills, memberSkills } from "./skill-service.ts";
 import type { SkillReaders } from "./skill-service.ts";
+import type { SkillReader } from "./skill-reader.ts";
 import { connectedSkills } from "./skill-store.ts";
 
 resetDatabaseBeforeEach();
@@ -43,6 +44,8 @@ interface Maker {
   seen: (string | undefined)[];
 }
 
+const keepingNothing = (ask: SkillReader["ask"]) => ({ ask, read: ask });
+
 const openMaker = async (context: TestContext) => {
   const maker: Pick<Maker, "answer" | "seen"> = { answer: { body: SKILLS, status: 200 }, seen: [] };
 
@@ -68,8 +71,8 @@ const openMaker = async (context: TestContext) => {
 
   return Object.assign(maker, {
     readers: {
-      "animations-dev": async (token: string) => await readAnimationsDev(token, url),
-      [SOURCE]: async (token: string) => await readInterfaceCraft(token, url),
+      "animations-dev": keepingNothing(async (token) => await readAnimationsDev(token, url)),
+      [SOURCE]: keepingNothing(async (token) => await readInterfaceCraft(token, url)),
     },
   }) satisfies Maker;
 };

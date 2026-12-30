@@ -6,15 +6,16 @@ import { ORPCError } from "@orpc/server";
 import type { AccountHolder } from "../account/account-holder.ts";
 import { readAnimationsDev } from "./animations-dev.ts";
 import { readInterfaceCraft } from "./interface-craft.ts";
-import type { MemberSkill, ReadSkills } from "./maker.ts";
-import { rememberAnswers } from "./remember-answers.ts";
+import type { MemberSkill } from "./maker.ts";
+import { skillReader } from "./skill-reader.ts";
+import type { SkillReader } from "./skill-reader.ts";
 import { deleteSkillToken, keepSkillToken, skillTokens } from "./skill-store.ts";
 
-export type SkillReaders = Readonly<Record<SkillSourceId, ReadSkills>>;
+export type SkillReaders = Readonly<Record<SkillSourceId, SkillReader>>;
 
 const makers: SkillReaders = {
-  "animations-dev": rememberAnswers(async (token) => await readAnimationsDev(token)),
-  "interface-craft": rememberAnswers(async (token) => await readInterfaceCraft(token)),
+  "animations-dev": skillReader(async (token) => await readAnimationsDev(token)),
+  "interface-craft": skillReader(async (token) => await readInterfaceCraft(token)),
 };
 
 /** Keeps a member's token once its maker has accepted it, and answers the names of the skills it opens. */
@@ -24,7 +25,7 @@ export const connectSkills = async (
   readers: SkillReaders = makers,
 ) => {
   const { name } = SKILL_SOURCES[source];
-  const answer = await readers[source](token);
+  const answer = await readers[source].ask(token);
 
   if (answer.kind === "refused") {
     throw new ORPCError("BAD_REQUEST", {
@@ -60,14 +61,17 @@ export const disconnectSkills = async (owner: AccountHolder, source: SkillSource
 };
 
 /**
- * The members' skills an account's tokens open, asked of their makers, so a membership that ended
- * opens nothing within minutes (`rememberAnswers`). A maker that refuses or doesn't answer adds none, and the rest are still served.
+ * The members' skills an account's tokens open, asked of their makers once a day (`skillReader`),
+ * so a membership that ended opens nothing by the next. A maker that refuses or doesn't answer adds none, and the rest are still served.
  */
 export const memberSkills = async (owner: AccountHolder, readers: SkillReaders = makers) => {
   const tokens = await skillTokens(owner.id);
 
   const answers = await Promise.all(
-    tokens.map(async ({ source, token }) => ({ answer: await readers[source](token), source })),
+    tokens.map(async ({ source, token }) => ({
+      answer: await readers[source].read(token),
+      source,
+    })),
   );
 
   return answers.flatMap<MemberSkill>(({ answer, source }) => {
