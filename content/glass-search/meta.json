@@ -2,6 +2,7 @@
   "name": "Glass Search",
   "description": "A liquid-glass search pill that stretches on focus and drips its results out of the same glass.",
   "addedAt": "2026-12-29",
+  "cover": "glass-search/glass-search.20261230.mp4",
   "tags": ["controls", "inputs", "glass", "spring", "morph"],
   "inspiredBy": [
     {

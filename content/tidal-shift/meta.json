@@ -2,6 +2,7 @@
   "name": "Tidal Shift",
   "description": "A pixel-art tide table: drag through the day and the sea rises and falls under a moon that keeps real time.",
   "addedAt": "2026-12-29",
+  "cover": "tidal-shift/tidal-shift.20261230.mp4",
   "tags": ["data", "pixel-art", "canvas", "drag", "inertia"],
   "inspiredBy": [
     {

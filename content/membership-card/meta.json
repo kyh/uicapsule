@@ -2,6 +2,7 @@
   "name": "Membership Card",
   "description": "A subscription card with a holographic foil plan switch, prices that roll digit by digit and a button that turns you into a member.",
   "addedAt": "2026-12-29",
+  "cover": "membership-card/membership-card.20261230.mp4",
   "tags": ["cards-grids", "toggles", "metallic", "spring", "minimal"],
   "inspiredBy": [
     {

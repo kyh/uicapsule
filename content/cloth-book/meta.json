@@ -2,6 +2,7 @@
   "name": "Cloth Book",
   "description": "A linen-bound book you stamp yourself: hold to press gold foil into the weave, then watch it catch the light.",
   "addedAt": "2026-12-29",
+  "cover": "cloth-book/cloth-book.20261230.mp4",
   "tags": ["effects", "skeuomorphism", "metallic", "long-press", "webgl"],
   "inspiredBy": [
     {

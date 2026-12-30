@@ -2,6 +2,7 @@
   "name": "Camera Keypad",
   "description": "A soft white pan, tilt, zoom and focus pad whose keys sink under your finger and steer a live viewfinder.",
   "addedAt": "2026-12-29",
+  "cover": "camera-keypad/camera-keypad.20261230.mp4",
   "tags": ["controls", "buttons", "skeuomorphism", "long-press", "spring"],
   "inspiredBy": [
     {

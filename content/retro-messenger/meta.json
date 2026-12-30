@@ -2,6 +2,7 @@
   "name": "Retro Messenger",
   "description": "An early-2000s instant messenger on a teal desktop: drag the windows, chat, change status and send a nudge that shakes the window.",
   "addedAt": "2026-12-29",
+  "cover": "retro-messenger/retro-messenger.20261230.mp4",
   "tags": ["effects", "skeuomorphism", "menus", "drag"],
   "inspiredBy": [
     {

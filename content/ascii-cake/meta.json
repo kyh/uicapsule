@@ -2,6 +2,7 @@
   "name": "ASCII Cake",
   "description": "A line printer types out a birthday cake, then you swipe across the candles to blow them out",
   "addedAt": "2026-12-29",
+  "cover": "ascii-cake/ascii-cake.20261230.mp4",
   "tags": ["effects", "pixel-art", "paper", "swipe", "silly"],
   "inspiredBy": [
     {
