@@ -1,6 +1,6 @@
 # UICapsule
 
-Give your agent an eye for design.
+> Give your agent an eye for design.
 
 UICapsule is a platform that helps AI agents build high-quality, well-designed UI. For that, an
 agent needs two things:
