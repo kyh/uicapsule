@@ -136,9 +136,10 @@ type Entry = GalleryEntry & { addedAt: string };
 
 /**
  * What `/settings` shows of the account, for an agent. The connected apps stay on the site: an app
- * acting for the account has no say over which apps may.
+ * acting for the account has no say over which apps may. So do the skill libraries: `skills/list`
+ * already carries what they open.
  */
-type OwnAccount = Omit<Account, "apps">;
+type OwnAccount = Omit<Account, "apps" | "skills">;
 
 const ownAccountSchema = z.object({
   builds: z.object({

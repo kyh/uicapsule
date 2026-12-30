@@ -1,4 +1,5 @@
-export const readBody = async (request: Request, limit: number) => {
+/** A request's or a response's body, or null when it is larger than `limit` bytes. */
+export const readBody = async (request: Pick<Request, "body" | "headers">, limit: number) => {
   if (Number(request.headers.get("content-length") ?? 0) > limit) {
     return null;
   }

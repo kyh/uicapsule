@@ -158,7 +158,7 @@ The surfaces here, the first three each held to `@repo/contract` by a parity tes
 
 - **Web, extension and `/mcp`** call the same `@repo/service` functions. A new `reference.*` or `component.*` procedure decides its tool in the same change (`apps/web/src/lib/agent/mcp-tools.ts`). `mcp-parity.test.ts` beside it names the procedures each tool does.
 - **Tools say `ui`** for a reference and a component alike, so one tool can cover both.
-- **The site alone**: `/admin`, and in `/settings` the connected apps and Delete account, since an app acting for the account has no say over either. What else `/settings` shows, the username and agent builds left, `search_ui` answers with `mineOnly`.
+- **The site alone**: `/admin`, and in `/settings` the connected apps, private skill tokens and Delete account, since an app acting for the account has no say over them and a token is never pasted into a chat. What else `/settings` shows, the username and agent builds left, `search_ui` answers with `mineOnly`.
 - **`/mcp` and the request builder alone**: publishing, since it uploads a build an agent made.
 - **`/mcp` alone**: `report_issue`, a fault of the server an agent ran into. A person has `/contact`.
 - **The extension** only saves references.

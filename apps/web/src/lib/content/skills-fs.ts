@@ -1,56 +1,20 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
+import { frontmatterField, inSkillOrder, skillMimeType } from "./skill-files.ts";
+
 const skillsRoot = path.resolve(process.cwd(), "..", "..", "skills");
 
 const SKILL_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 
-const MIME_TYPES = new Map([
-  [".html", "text/html"],
-  [".js", "text/javascript"],
-  [".md", "text/markdown"],
-  [".mjs", "text/javascript"],
-  [".txt", "text/plain"],
-  [".yaml", "application/yaml"],
-]);
-
 const mimeTypeOf = (file: string) => {
-  const mimeType = MIME_TYPES.get(path.extname(file));
+  const mimeType = skillMimeType(file);
 
-  if (mimeType === undefined) {
+  if (mimeType === null) {
     throw new Error(`${file}: add its extension to MIME_TYPES, text formats only`);
   }
 
   return mimeType;
-};
-
-const unquote = (value: string) =>
-  /^'(?<body>.*)'$/u.exec(value)?.groups?.body?.replaceAll("''", "'") ?? value;
-
-const frontmatterField = (text: string, field: string) => {
-  const block = /^---\n(?<body>[\s\S]*?)\n---\n/u.exec(text)?.groups?.body ?? "";
-  const lines = block.split("\n");
-  const start = lines.findIndex((entry) => entry === `${field}:` || entry.startsWith(`${field}: `));
-
-  if (start === -1) {
-    return null;
-  }
-
-  const continuation = lines.slice(start + 1);
-  const end = continuation.findIndex((entry) => !/^\s+\S/u.test(entry));
-
-  const value = [
-    lines[start]?.slice(field.length + 1),
-    ...continuation.slice(0, end === -1 ? undefined : end),
-  ]
-    .flatMap((part) => {
-      const trimmed = part?.trim() ?? "";
-
-      return trimmed === "" ? [] : [trimmed];
-    })
-    .join(" ");
-
-  return value === "" ? null : unquote(value);
 };
 
 const readSkillFiles = async (root: string) => {
@@ -78,10 +42,7 @@ const readSkillFiles = async (root: string) => {
 
   await walk(root);
 
-  return files.toSorted(
-    (a, b) =>
-      Number(b.path === "SKILL.md") - Number(a.path === "SKILL.md") || a.path.localeCompare(b.path),
-  );
+  return inSkillOrder(files);
 };
 
 /** Reads `skills/<name>/`: every file, SKILL.md first, and the name and description its frontmatter declares. */

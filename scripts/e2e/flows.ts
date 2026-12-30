@@ -604,6 +604,27 @@ export const FLOWS = {
     summary: "Drag a phone's bottom sheet and see it keep to the finger",
     surface: "web",
   },
+  "private-skills": {
+    account: "signed-in",
+    files: [
+      `${APP}/settings/member-skills.tsx`,
+      "packages/service/src/skill/",
+      "apps/web/src/lib/agent/mcp-member-skills.ts",
+    ],
+    route: "/settings",
+    run: async ({ baseUrl, page }) => {
+      await openHydrated(page, `${baseUrl}/settings`);
+      const offered = await see(page, "Private skills");
+      const field = page.getByLabel("Interface Craft token");
+
+      await field.fill("npx @interfacecraft/install@latest --token=not-a-real-token");
+      await page.getByRole("button", { name: "Connect Interface Craft" }).click();
+
+      return [offered, await see(page, "Interface Craft didn't accept that token")];
+    },
+    summary: "Paste a skill library's install command in Settings, and see a wrong token refused",
+    surface: "web",
+  },
   "sign-in": {
     account: "signs-in",
     files: [`${AUTH}/_components/auth-form.tsx`, "apps/web/src/lib/next-path.ts"],

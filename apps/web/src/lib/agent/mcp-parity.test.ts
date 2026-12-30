@@ -21,6 +21,9 @@ const PROCEDURES_OF: Record<Tool, readonly Capability[]> = {
 
 const ADMIN = "Running the gallery is the owner's job on /admin. No app is allowed it.";
 
+const SECRET =
+  "A maker's token is a secret: the person pastes it on /settings, never into an agent's chat.";
+
 const EXCEPTIONS: SurfaceExceptions = {
   extras: {
     publish_ui: "It makes a bundle an agent built and uploaded live. The site builds nothing.",
@@ -33,6 +36,8 @@ const EXCEPTIONS: SurfaceExceptions = {
     "admin.requests": ADMIN,
     "reference.preview":
       "It prefills the site's form. save_ui reads the link and fills the blanks.",
+    "user.connectSkills": SECRET,
+    "user.disconnectSkills": SECRET,
     "user.me": "It is the session's user. An app's token already names its account.",
     "user.revokeApp": "An app acting for the account has no say over which apps may.",
   },

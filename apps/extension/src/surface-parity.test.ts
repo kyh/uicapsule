@@ -24,6 +24,8 @@ const EXCEPTIONS: SurfaceExceptions = {
     "reference.remove": SAVES_ONLY,
     "reference.update": SAVES_ONLY,
     "user.account": SAVES_ONLY,
+    "user.connectSkills": SAVES_ONLY,
+    "user.disconnectSkills": SAVES_ONLY,
     "user.revokeApp": SAVES_ONLY,
   },
 };
