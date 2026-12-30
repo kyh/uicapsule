@@ -22,8 +22,8 @@ export const Hero = () => {
       className="hero rule-b flex flex-col items-center px-4 py-14 text-center sm:py-18"
     >
       <h1 className="text-4xl leading-[1.1] font-medium tracking-tighter sm:text-5xl">
-        Teach your <br className="sm:hidden" />
-        <HeroAgent playing={playing} /> agent taste
+        Give your <HeroAgent playing={playing} /> agent
+        <br /> an eye for design
       </h1>
       <p className="text-muted-foreground mt-4 max-w-md text-base leading-6 text-balance">
         Hand-picked components that show it what quality looks like.{" "}
