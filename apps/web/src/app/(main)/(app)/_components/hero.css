@@ -1,11 +1,33 @@
-/* The home page's hero: a headline whose agent changes, and a prompt box in a slow colored
+/* The home page's hero: a headline whose agent icon changes, and a prompt box in a slow colored
    glow. The glow moves only transform and opacity, and stops off screen. */
 .hero[data-paused] * {
   animation-play-state: paused;
 }
 
-.hero-claude {
-  color: #d97757;
+.hero-agent {
+  color: #fff;
+  background: #0f0f0f;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.1),
+    0 4px 10px -3px rgb(0 0 0 / 0.2);
+
+  .dark & {
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16);
+  }
+
+  &[data-agent="claude"] {
+    background: #d97757;
+  }
+
+  &[data-agent="codex"] {
+    color: #0f0f0f;
+    background: #fff;
+  }
+
+  &[data-agent="gemini"] {
+    color: #3b82f6;
+    background: #fff;
+  }
 }
 
 [data-header-search] {
