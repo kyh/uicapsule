@@ -48,29 +48,29 @@ export const GalleryOutline = async () => {
 
   return (
     <section aria-labelledby="gallery-outline-heading" className="sr-only">
-      <h1 id="gallery-outline-heading">{`${siteConfig.name} — ${siteConfig.description}`}</h1>
+      <h2 id="gallery-outline-heading">{`${siteConfig.name} — ${siteConfig.description}`}</h2>
       {siteIntroParagraphs.map((paragraph) => (
         <p key={paragraph}>{paragraph}</p>
       ))}
 
-      <h2>When to use this</h2>
+      <h3>When to use this</h3>
       <OutlineList items={whenToUse} />
 
-      <h2>How to use it</h2>
+      <h3>How to use it</h3>
       {siteUsageParagraphs.map((paragraph) => (
         <p key={paragraph}>{paragraph}</p>
       ))}
 
-      <h2>Machine-readable endpoints</h2>
+      <h3>Machine-readable endpoints</h3>
       <OutlineList items={agentEndpoints} />
 
-      <h2>Browse by element</h2>
+      <h3>Browse by element</h3>
       <OutlineList items={filterItems(contentElements, "element")} />
 
-      <h2>Browse by style</h2>
+      <h3>Browse by style</h3>
       <OutlineList items={filterItems(contentStyles, "style")} />
 
-      <h2>All {components.length} components</h2>
+      <h3>All {components.length} components</h3>
       <ul>
         {components.map((component) => (
           <li key={component.slug}>
@@ -83,7 +83,7 @@ export const GalleryOutline = async () => {
         ))}
       </ul>
 
-      <h2>More about {siteConfig.name}</h2>
+      <h3>More about {siteConfig.name}</h3>
       <OutlineList
         items={[
           { href: "/about", label: "About", text: "what this is and how to install a component" },

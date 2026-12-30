@@ -1,22 +1,16 @@
 "use client";
 
-import { Suspense, useMemo, useEffect, useState } from "react";
-import type { Dispatch, SetStateAction } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { useIndexedTags } from "#/lib/search/use-indexed-tags.ts";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { Button } from "@repo/ui/components/button";
 import { SlidersHorizontalIcon } from "lucide-react";
+import { GALLERY_ID } from "#/components/apply-search.ts";
 import { requestSearch } from "#/components/search-request.ts";
 
 import { discoveryGroups } from "#/lib/content/content-categories.ts";
 import type { ContentFilter, DiscoveryKey } from "#/lib/content/content-categories.ts";
-import {
-  galleryParams,
-  isSearching,
-  parseGalleryFilter,
-  searchOf,
-} from "#/lib/content/gallery-filters.ts";
+import { isSearching, searchOf } from "#/lib/content/gallery-filters.ts";
 import type { GalleryFilter } from "#/lib/content/gallery-filters.ts";
 import { useSearchRanking } from "#/lib/search/use-search.ts";
 import { AppliedFilters } from "./applied-filters.tsx";
@@ -25,6 +19,7 @@ import type { GalleryCard } from "#/lib/content/gallery.ts";
 import { ContentPreview } from "./content-preview.tsx";
 import { FilterBar } from "./filter-bar.tsx";
 import type { Facet } from "./filter-bar.tsx";
+import { UrlFilter } from "./url-filter.tsx";
 
 const gridClassname =
   "hatch isolate grid gap-px *:shadow-[0_0_0_1px_var(--rule)] md:h-auto md:grid-cols-10 md:grid-rows-2 md:*:col-span-2 md:[&>*:nth-child(10n+1)]:col-span-4 md:[&>*:nth-child(10n+1)]:row-span-2 md:[&>*:nth-child(10n+1)]:h-auto";
@@ -59,21 +54,6 @@ const groupFacets = (cards: GalleryCard[], filter: GalleryFilter) => {
         searchable: true,
       }) satisfies Facet,
   );
-};
-
-const sameFilter = (a: GalleryFilter, b: GalleryFilter) =>
-  galleryParams(a).toString() === galleryParams(b).toString();
-
-const UrlFilter = ({ onChange }: { onChange: Dispatch<SetStateAction<GalleryFilter>> }) => {
-  const searchParams = useSearchParams();
-  const query = searchParams.toString();
-  useEffect(() => {
-    const params = new URLSearchParams(query);
-    const next = parseGalleryFilter((key) => params.get(key));
-    onChange((current) => (sameFilter(current, next) ? current : next));
-  }, [query, onChange]);
-
-  return null;
 };
 
 const noMatches = "No content found with the selected filters.";
@@ -146,7 +126,7 @@ const GalleryGrid = ({
         {visible.length === 0 ? (
           <div className="bg-background text-muted-foreground flex min-h-[calc(100dvh-(--spacing(48)))] items-center justify-center">
             <div className="flex flex-col items-center gap-4">
-              <h1>{empty}</h1>
+              <h2>{empty}</h2>
               {!pending && (
                 <Button variant="outline" render={<Link href="/" />} nativeButton={false}>
                   Reset Filters
@@ -213,7 +193,7 @@ export const Gallery = ({ cards: original }: { cards: GalleryCard[] }) => {
   const [filter, setFilter] = useState(DEFAULT_GALLERY_FILTER);
 
   return (
-    <main>
+    <div id={GALLERY_ID} className="min-h-[calc(100dvh-(--spacing(16)))] scroll-mt-16">
       <Suspense>
         <UrlFilter onChange={setFilter} />
       </Suspense>
@@ -222,6 +202,6 @@ export const Gallery = ({ cards: original }: { cards: GalleryCard[] }) => {
       ) : (
         <GalleryGrid cards={cards} filter={filter} />
       )}
-    </main>
+    </div>
   );
 };
