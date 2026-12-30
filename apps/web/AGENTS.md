@@ -49,7 +49,8 @@ Content is filesystem-driven; the web app never depends on content packages by n
   the grid in that Suspense boundary or hydration remounts every card.
 - The home hero's prompt box and the `⌘K` panel run a search through one hook
   (`components/apply-search.ts`): it writes the filter to the address and lands on `#gallery`, the
-  toolbar under the hero. The hero stays mounted above the results, so nothing shifts.
+  toolbar under the hero. The hero stays mounted above the results, so nothing shifts. The
+  header's search pill is hidden (`hero.css`) until the prompt box scrolls away; `⌘K` always works.
 - `partialPrefetching` is on: a default `<Link>` prefetches only its route's shared App
   Shell. Gallery cards are `PrefetchLink` (`components/prefetch-link.tsx`), upgrading to
   `prefetch={true}` on hover/focus/touch; viewport `prefetch={true}` would cost one request

@@ -33,7 +33,7 @@ export const HeaderNav = ({ className, searchEntries, profile }: HeaderNavProps)
         <Logo />
       </Link>
     </div>
-    <div className="flex flex-1 items-center justify-center gap-2">
+    <div data-header-search className="flex flex-1 items-center justify-center gap-2">
       <SearchButton searchEntries={searchEntries} />
     </div>
     <div className="flex items-center justify-end gap-2">{profile}</div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { ArrowUpIcon } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import { Textarea } from "@repo/ui/components/textarea";
@@ -10,8 +10,37 @@ import { RemovableChip } from "#/components/removable-chip.tsx";
 import { ScreenshotButton } from "#/components/screenshot-button.tsx";
 import { searchOf } from "#/lib/content/gallery-filters.ts";
 import { DEFAULT_GALLERY_FILTER } from "#/lib/content/gallery.ts";
+import { noop } from "#/lib/noop.ts";
 import { readScreenshot, useFilters } from "#/lib/search/use-search.ts";
 import { UrlFilter } from "./url-filter.tsx";
+
+const HEADER_PX = 64;
+
+const useScrolledAway = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [away, setAway] = useState(false);
+
+  useEffect(() => {
+    if (ref.current === null) {
+      return noop;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setAway(entries.at(-1)?.isIntersecting === false);
+      },
+      { rootMargin: `-${HEADER_PX}px 0px 0px` },
+    );
+
+    observer.observe(ref.current);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  return { away, ref };
+};
 
 const glows = ["rose", "violet", "sky", "amber", "teal"];
 
@@ -98,13 +127,18 @@ const PromptBox = ({ applied }: { applied: { image: string; query: string } }) =
   );
 };
 
-/** The hero's prompt box: words, a screenshot or both, run as an AI search on the gallery below. */
+/** The hero's prompt box: words, a screenshot or both, run as an AI search on the gallery below. The header's own search stays hidden until this one scrolls away. */
 export const HeroSearch = () => {
   const [filter, setFilter] = useState(DEFAULT_GALLERY_FILTER);
   const { image, query } = searchOf(filter);
+  const { away, ref } = useScrolledAway();
 
   return (
-    <div className="relative isolate mt-10 w-full max-w-120">
+    <div
+      ref={ref}
+      data-away={away ? "" : undefined}
+      className="hero-search relative isolate mt-10 w-full max-w-120"
+    >
       <Suspense>
         <UrlFilter onChange={setFilter} />
       </Suspense>
