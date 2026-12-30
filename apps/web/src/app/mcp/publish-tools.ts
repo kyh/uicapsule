@@ -1,7 +1,7 @@
 import { mcp } from "@orpc/mcp";
 import { os } from "@orpc/server";
-import { bundleIdSchema, publishSchema } from "@repo/contract/build/build-schema";
-import { publishBuild } from "@repo/service/build/build-publish";
+import { bundleIdSchema, publishSchema } from "@repo/contract/reference/component-schema";
+import { publishComponent } from "@repo/service/reference/component-publish";
 import type { AccountHolder } from "@repo/service/account/account-holder";
 import { z } from "zod";
 
@@ -9,7 +9,7 @@ import { destroys, openWorld } from "#/lib/agent/mcp-annotations.ts";
 import { SIGN_IN_NOTE } from "#/lib/agent/mcp-publish.ts";
 import { signInRequired } from "#/lib/agent/mcp-sign-in.ts";
 
-const { build: _build, referenceIds, ...component } = publishSchema.shape;
+const { bundle: _bundle, referenceIds, ...component } = publishSchema.shape;
 
 const publishInput = z.object({
   ...component,
@@ -30,9 +30,9 @@ export const publishTools = (account: () => AccountHolder) => ({
     )
     .input(publishInput)
     .handler(async ({ input: { captureIds, upload, ...rest } }) => {
-      const published = await publishBuild(account(), {
+      const published = await publishComponent(account(), {
         ...rest,
-        build: upload,
+        bundle: upload,
         referenceIds: captureIds,
       });
 

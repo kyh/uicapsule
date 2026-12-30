@@ -6,7 +6,11 @@ import { reference } from "@repo/db/drizzle-schema-reference";
 import { newReferenceId } from "@repo/contract/reference/reference-schema";
 import { eq } from "drizzle-orm";
 
-import { deleteOwnBuild, setVisibility, upsertBuild } from "../build/build-store.ts";
+import {
+  deleteOwnComponent,
+  setVisibility,
+  upsertComponent,
+} from "../reference/component-store.ts";
 import { insertReference } from "../reference/reference-store.ts";
 import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
 import { embeddingModel } from "./embed.ts";
@@ -42,8 +46,8 @@ const account = async (id: string) => {
   return id;
 };
 
-const build = async (userId: string, slug: string, visibility: "private" | "public") => {
-  const row = await upsertBuild({
+const component = async (userId: string, slug: string, visibility: "private" | "public") => {
+  const row = await upsertComponent({
     bundle: "b".repeat(16),
     description: "",
     name: `Dial ${slug}`,
@@ -107,24 +111,24 @@ describe("what a search may find", () => {
       },
     ]);
 
-    const shownBuild = await build(maker, "shown", "public");
-    const hiddenBuild = await build(maker, "hidden", "private");
+    const shownComponent = await component(maker, "shown", "public");
+    const hiddenComponent = await component(maker, "hidden", "private");
     const shown = await save(maker, "Dial shown", { visibility: "public" });
     const hidden = await save(maker, "Dial hidden");
     await indexReference(shown, embedding().indexing);
     await indexReference(hidden, embedding().indexing);
 
-    const everyone = sorted("volume-dial", shownBuild, shown);
+    const everyone = sorted("volume-dial", shownComponent, shown);
     assert.deepEqual(await search("dial"), ["volume-dial"]);
     assert.deepEqual(await search("dial", { viewerId: null }), everyone);
     assert.deepEqual(await search("dial", { viewerId: other }), everyone);
     assert.deepEqual(
       await search("dial", { viewerId: maker }),
-      sorted("volume-dial", shownBuild, hiddenBuild, shown, hidden),
+      sorted("volume-dial", shownComponent, hiddenComponent, shown, hidden),
     );
     assert.deepEqual(
       await search("dial", { mineOnly: true, viewerId: maker }),
-      sorted(shownBuild, hiddenBuild, shown, hidden),
+      sorted(shownComponent, hiddenComponent, shown, hidden),
     );
     assert.deepEqual(await search("dial", { mineOnly: true, viewerId: null }), []);
     assert.deepEqual(
@@ -133,20 +137,20 @@ describe("what a search may find", () => {
     );
     assert.deepEqual(
       await search("dial", { kind: "component", viewerId: null }),
-      sorted("volume-dial", shownBuild),
+      sorted("volume-dial", shownComponent),
     );
   });
 
   test("an entry made private, taken down or deleted leaves everyone's search at once", async () => {
     const maker = await account("maker");
-    const id = await build(maker, "shown", "public");
+    const id = await component(maker, "shown", "public");
     const saved = await save(maker, "Dial", { visibility: "public" });
     await indexReference(saved, embedding().indexing);
 
     await setVisibility(id, "private");
     assert.deepEqual(await search("dial", { viewerId: null }), [saved]);
 
-    await deleteOwnBuild(maker, "shown");
+    await deleteOwnComponent(maker, "shown");
     await getDb().delete(reference).where(eq(reference.id, saved));
     assert.deepEqual(await search("dial", { viewerId: maker }), []);
   });
@@ -205,12 +209,12 @@ describe("indexing what accounts keep", () => {
     assert.deepEqual(await syncEntries(indexing), { failed: [], total: 1, updated: 0 });
   });
 
-  test("the sync indexes every published build and settled reference that is missing", async () => {
+  test("the sync indexes every published component and settled reference that is missing", async () => {
     const maker = await account("maker");
     const id = await save(maker, "Dial");
     await save(maker, "Dial arriving", { status: "enriching" });
 
-    const row = await upsertBuild({
+    const row = await upsertComponent({
       bundle: "b".repeat(16),
       description: "",
       name: "Dial",

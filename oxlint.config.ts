@@ -91,7 +91,7 @@ export default defineConfig({
       rules: { "no-restricted-imports": ["error", { patterns: [noDatabase, noService, noNode] }] },
     },
     {
-      files: ["builds/**", "scripts/templates/**"],
+      files: ["references/**", "scripts/templates/**"],
       rules: { "import/extensions": "off" },
     },
     {

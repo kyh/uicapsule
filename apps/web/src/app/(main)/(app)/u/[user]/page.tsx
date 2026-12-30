@@ -2,11 +2,11 @@ import { Suspense } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { handleSchema } from "@repo/contract/build/build-schema";
+import { handleSchema } from "@repo/contract/reference/component-schema";
 import { AGENT_BUILDS_PER_MONTH } from "@repo/contract/reference/reference-schema";
-import { listPublished } from "@repo/service/build/build-publish";
+import { listPublished } from "@repo/service/reference/component-publish";
 import type { AccountHolder } from "@repo/service/account/account-holder";
-import { publicBuilds } from "@repo/service/build/build-showcase";
+import { publicComponents } from "@repo/service/reference/component-showcase";
 import { publicReferences } from "@repo/service/reference/reference-showcase";
 import { listReferenceSummaries } from "@repo/service/reference/reference-service";
 import { Button } from "@repo/ui/components/button";
@@ -83,7 +83,7 @@ const OwnerProfile = async ({ handle, owner }: { handle: string; owner: AccountH
 
 const PublicProfile = async ({ handle }: { handle: string }) => {
   const [components, references] = await Promise.all([
-    publicBuilds(handle),
+    publicComponents(handle),
     publicReferences(handle),
   ]);
 

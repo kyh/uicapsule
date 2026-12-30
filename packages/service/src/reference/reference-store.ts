@@ -8,7 +8,7 @@ import { STALE_AFTER_MS } from "@repo/contract/reference/stale-after";
 import { and, desc, eq, inArray, lt, ne, sql } from "drizzle-orm";
 import type { SQLiteUpdateSetSource } from "drizzle-orm/sqlite-core";
 
-import { failStrandedRuns } from "../build/run-store.ts";
+import { failStrandedRuns } from "../agent-build/run-store.ts";
 import { savedUpTo } from "../save-order.ts";
 import type { Saved } from "../save-order.ts";
 

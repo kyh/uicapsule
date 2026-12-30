@@ -1,5 +1,5 @@
 import type { AccountHolder } from "@repo/service/account/account-holder";
-import { visibleBuilds } from "@repo/service/build/build-showcase";
+import { visibleComponents } from "@repo/service/reference/component-showcase";
 import { visibleReferences } from "@repo/service/reference/reference-showcase";
 
 import type { SearchResult } from "./service.ts";
@@ -11,21 +11,21 @@ const idsOf = (results: SearchResult[], kind: "capture" | "component") =>
 
 const load = async (results: SearchResult[], viewer: Viewer) => {
   const viewerId = viewer?.id ?? null;
-  const buildIds = idsOf(results, "component");
+  const componentIds = idsOf(results, "component");
 
-  const [builds, references] = await Promise.all([
-    buildIds.length === 0 ? [] : visibleBuilds(viewerId, buildIds),
+  const [components, captures] = await Promise.all([
+    componentIds.length === 0 ? [] : visibleComponents(viewerId, componentIds),
     visibleReferences(viewerId, idsOf(results, "capture")),
   ]);
 
   const entries = [
-    ...builds.map((build) => ({ build, id: build.id, kind: "component" as const })),
-    ...references.own.map((reference) => ({
+    ...components.map((component) => ({ component, id: component.id, kind: "component" as const })),
+    ...captures.own.map((reference) => ({
       id: reference.id,
       kind: "own-capture" as const,
       reference,
     })),
-    ...references.others.map((reference) => ({
+    ...captures.others.map((reference) => ({
       id: reference.id,
       kind: "public-capture" as const,
       reference,

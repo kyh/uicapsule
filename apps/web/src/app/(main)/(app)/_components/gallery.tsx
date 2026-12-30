@@ -8,15 +8,15 @@ import { SlidersHorizontalIcon } from "lucide-react";
 import { GALLERY_ID } from "#/components/apply-search.ts";
 import { requestSearch } from "#/components/search-request.ts";
 
-import { discoveryGroups } from "#/lib/builds/gallery-categories.ts";
-import type { FacetOption, DiscoveryKey } from "#/lib/builds/gallery-categories.ts";
-import { isSearching, searchOf } from "#/lib/builds/gallery-filters.ts";
-import type { GalleryFilter } from "#/lib/builds/gallery-filters.ts";
+import { discoveryGroups } from "#/lib/references/gallery-categories.ts";
+import type { FacetOption, DiscoveryKey } from "#/lib/references/gallery-categories.ts";
+import { isSearching, searchOf } from "#/lib/references/gallery-filters.ts";
+import type { GalleryFilter } from "#/lib/references/gallery-filters.ts";
 import { useSearchRanking } from "#/lib/search/use-search.ts";
 import { AppliedFilters } from "./applied-filters.tsx";
-import { countFilters, DEFAULT_GALLERY_FILTER, filterGallery } from "#/lib/builds/gallery.ts";
-import type { GalleryCard } from "#/lib/builds/gallery.ts";
-import { BuildPreview, BuildPreviewSkeleton } from "./build-preview.tsx";
+import { countFilters, DEFAULT_GALLERY_FILTER, filterGallery } from "#/lib/references/gallery.ts";
+import type { GalleryCard } from "#/lib/references/gallery.ts";
+import { ComponentPreview, ComponentPreviewSkeleton } from "./component-preview.tsx";
 import { FilterBar } from "./filter-bar.tsx";
 import type { Facet } from "./filter-bar.tsx";
 import { UrlFilter } from "./url-filter.tsx";
@@ -126,7 +126,7 @@ const GalleryGrid = ({
       </div>
       <output className="sr-only">{searching && "Searching…"}</output>
       <div className={blank && !searching ? undefined : gridClassname} aria-busy={pending}>
-        {searching && skeletonCards.map((card) => <BuildPreviewSkeleton key={card} />)}
+        {searching && skeletonCards.map((card) => <ComponentPreviewSkeleton key={card} />)}
         {blank && !searching && (
           <div className="bg-background text-muted-foreground flex min-h-[calc(100dvh-(--spacing(48)))] items-center justify-center">
             <div className="flex flex-col items-center gap-4">
@@ -138,7 +138,7 @@ const GalleryGrid = ({
           </div>
         )}
         {visible.map((card, index) => (
-          <BuildPreview
+          <ComponentPreview
             key={card.slug}
             slug={card.slug}
             name={card.name}

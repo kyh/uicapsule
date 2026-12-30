@@ -1,5 +1,5 @@
-import type { BuildSummary } from "#/lib/builds/build-schema.ts";
-import { upstreamGuide, upstreamOf } from "#/lib/builds/upstream.ts";
+import type { ComponentSummary } from "#/lib/references/component-schema.ts";
+import { upstreamGuide, upstreamOf } from "#/lib/references/upstream.ts";
 import { siteConfig } from "#/lib/site-config.ts";
 
 export const mcpServerUrl = `${siteConfig.url}/mcp`;
@@ -34,7 +34,7 @@ It gives you an eye for design, in two ways: skills that help you make better UI
  * from the shadcn registry, points at its demo for usage, and puts it to work in the project. A
  * component whose source is its author's sends the agent to their registries instead.
  */
-export const componentAgentPrompt = (component: BuildSummary) => {
+export const componentAgentPrompt = (component: ComponentSummary) => {
   const { name, slug } = component;
   const upstream = upstreamOf(component);
 

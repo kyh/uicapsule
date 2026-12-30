@@ -172,13 +172,13 @@ test("raw keys, link signatures and home folders are taken out", async () => {
 
 test("package versions and source paths are kept", async () => {
   const { body } = await fileOne({
-    problem: "motion@12.4.1 is missing from builds/clementine/components/amount.tsx",
+    problem: "motion@12.4.1 is missing from references/clementine/components/amount.tsx",
     title: "Missing dependency",
   });
 
   assert.match(
     body,
-    /motion＠12\.4\.1 is missing from builds\/clementine\/components\/amount\.tsx/u,
+    /motion＠12\.4\.1 is missing from references\/clementine\/components\/amount\.tsx/u,
   );
 });
 

@@ -1,5 +1,5 @@
 import { bareReferenceIdSchema } from "@repo/contract/reference/reference-schema";
-import { agentRecordPullRequest } from "@repo/service/build/agent-build";
+import { agentRecordPullRequest } from "@repo/service/agent-build/agent-build";
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 

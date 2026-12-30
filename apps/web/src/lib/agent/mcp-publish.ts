@@ -1,4 +1,7 @@
-import { BUNDLE_MAX_FILE_BYTES, BUNDLE_SHARED_MODULES } from "@repo/contract/build/build-schema";
+import {
+  BUNDLE_MAX_FILE_BYTES,
+  BUNDLE_SHARED_MODULES,
+} from "@repo/contract/reference/component-schema";
 
 import { siteConfig } from "../site-config.ts";
 
@@ -14,7 +17,7 @@ export const publishInstructions = [
   "An upload never changes once published: to change a component, start a new one. A new component is private: update_ui with visibility makes it public, on the user's profile and in everyone's search. search_ui with mineOnly: true lists the account's own references with each one's visibility, and delete_ui takes one down and deletes its files.",
 ].join(" ");
 
-/** The bundle contract a published build must follow, with an esbuild command that meets it. */
+/** The bundle contract a published bundle must follow, with an esbuild command that meets it. */
 export const bundleRules = (assetBase: string) => ({
   command: [
     "npx esbuild@0.28 <entry>.tsx --bundle --format=esm --jsx=automatic --minify",

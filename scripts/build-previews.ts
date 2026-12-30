@@ -2,7 +2,7 @@ import { mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promise
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { BUNDLE_SHARED_MODULES } from "@repo/contract/build/build-schema";
+import { BUNDLE_SHARED_MODULES } from "@repo/contract/reference/component-schema";
 import react from "@vitejs/plugin-react";
 import { defineCommand, runMain } from "citty";
 import { consola } from "consola";
@@ -11,13 +11,13 @@ import { build, createServer, isRunnableDevEnvironment } from "vite";
 import type { InlineConfig, Plugin, Rollup } from "vite";
 import * as z from "zod/mini";
 
-import { buildMetaSchema } from "../apps/web/src/lib/builds/build-schema.ts";
+import { componentMetaSchema } from "../apps/web/src/lib/references/component-schema.ts";
 import {
   PREVIEW_DEV_ORIGIN,
   COMPONENT_BASE_STYLESHEET_PATH,
   COMPONENT_BOOT_PATH,
   componentSharedModulePath,
-} from "../apps/web/src/lib/builds/preview-shell.ts";
+} from "../apps/web/src/lib/references/preview-shell.ts";
 import { previewControlsSchema } from "../apps/web/src/lib/preview-controls.ts";
 import {
   EXTRA_ASSET_GLOBS,
@@ -30,7 +30,7 @@ import {
   webRoot,
 } from "./preview-bundle.ts";
 
-const buildsRoot = path.join(repoRoot, "builds");
+const referencesRoot = path.join(repoRoot, "references");
 const outRoot = path.join(webRoot, "public/previews");
 
 const ENTRY_PREFIX = "preview-entry:";
@@ -39,21 +39,21 @@ const DEV_ENTRY = /^\/@preview\/(?<slug>[\w-]+)\.js$/u;
 const STYLESHEET_NAME = "__preview__.tailwind.css";
 
 const isLocalPreview = async (slug: string) => {
-  const meta = await readFile(path.join(buildsRoot, slug, "meta.json"), "utf-8")
-    .then((source) => buildMetaSchema.safeParse(JSON.parse(source)))
+  const meta = await readFile(path.join(referencesRoot, slug, "meta.json"), "utf-8")
+    .then((source) => componentMetaSchema.safeParse(JSON.parse(source)))
     .catch(() => null);
 
   if (meta?.success !== true || meta.data.type !== "local") {
     return false;
   }
 
-  const preview = await stat(path.join(buildsRoot, slug, "preview.tsx")).catch(() => null);
+  const preview = await stat(path.join(referencesRoot, slug, "preview.tsx")).catch(() => null);
 
   return Boolean(preview?.isFile());
 };
 
 const readLocalSlugs = async () => {
-  const entries = await readdir(buildsRoot, { withFileTypes: true });
+  const entries = await readdir(referencesRoot, { withFileTypes: true });
 
   const slugs = entries
     .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
@@ -65,12 +65,12 @@ const readLocalSlugs = async () => {
   return slugs.filter((_, index) => local[index] === true);
 };
 
-const previewFile = (slug: string) => path.join(buildsRoot, slug, "preview.tsx");
+const previewFile = (slug: string) => path.join(referencesRoot, slug, "preview.tsx");
 
-const stylesheetId = (slug: string) => path.join(buildsRoot, slug, STYLESHEET_NAME);
+const stylesheetId = (slug: string) => path.join(referencesRoot, slug, STYLESHEET_NAME);
 
 const slugOfFile = (file: string) => {
-  const relative = path.relative(buildsRoot, file);
+  const relative = path.relative(referencesRoot, file);
 
   return relative.startsWith("..") ? undefined : relative.split(path.sep)[0];
 };
@@ -195,7 +195,7 @@ const sharedConfig = (slugs: string[], dev: boolean) =>
     logLevel: "warn",
     plugins: [previewPlugin(slugs, dev), react()],
     publicDir: false,
-    root: buildsRoot,
+    root: referencesRoot,
   }) satisfies InlineConfig;
 
 const IGNORED_WARNINGS = new Set(["INVALID_ANNOTATION", "MODULE_LEVEL_DIRECTIVE"]);
@@ -254,7 +254,7 @@ const checkPreviewControls = async (slugs: string[]) => {
     assetsInclude: EXTRA_ASSET_GLOBS,
     configFile: false,
     logLevel: "warn",
-    root: buildsRoot,
+    root: referencesRoot,
     server: { hmr: false, middlewareMode: true, ws: false },
   });
 
@@ -343,7 +343,10 @@ const buildComponentRuntime = async () => {
       reportCompressedSize: false,
       rolldownOptions: {
         input: {
-          [outName(COMPONENT_BOOT_PATH)]: path.join(webRoot, "src/lib/builds/component-boot.ts"),
+          [outName(COMPONENT_BOOT_PATH)]: path.join(
+            webRoot,
+            "src/lib/references/component-boot.ts",
+          ),
           ...Object.fromEntries(
             BUNDLE_SHARED_MODULES.map((specifier) => [
               outName(componentSharedModulePath(specifier)),

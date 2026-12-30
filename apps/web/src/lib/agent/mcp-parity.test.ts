@@ -9,14 +9,14 @@ type Tool = (typeof MCP_TOOLS)[keyof typeof MCP_TOOLS][number];
 
 const PROCEDURES_OF: Record<Tool, readonly Capability[]> = {
   build_ui: ["reference.build"],
-  delete_ui: ["build.unpublish", "reference.remove"],
+  delete_ui: ["reference.unpublish", "reference.remove"],
   get_ui_details: ["reference.get"],
   get_ui_upload_urls: ["reference.prepare"],
   publish_ui: [],
   report_issue: [],
   save_ui: ["reference.create", "reference.saveLink"],
-  search_ui: ["build.list", "reference.list", "user.account"],
-  update_ui: ["build.setVisibility", "reference.update"],
+  search_ui: ["reference.components", "reference.list", "user.account"],
+  update_ui: ["reference.setComponentVisibility", "reference.update"],
 };
 
 const ADMIN = "Running the gallery is the owner's job on /admin. No app is allowed it.";

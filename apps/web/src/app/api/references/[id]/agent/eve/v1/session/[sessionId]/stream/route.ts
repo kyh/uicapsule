@@ -1,4 +1,4 @@
-import { referenceBuildStream } from "@repo/service/build/build-stream";
+import { referenceBuildStream } from "@repo/service/agent-build/build-stream";
 
 /**
  * A reference's agent build as eve's session stream, for its owner. The path mirrors eve's own

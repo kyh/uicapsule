@@ -614,2715 +614,6 @@ importers:
         specifier: 'catalog:'
         version: 7.1.2
 
-  builds/airdrop-radar:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/annotation-card:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/ascii-cake:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      class-variance-authority:
-        specifier: ^0.7.1
-        version: 0.7.1
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/ascii-renderer:
-    dependencies:
-      '@react-three/drei':
-        specifier: ^10.7.9
-        version: 10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.4)(@types/three@0.187.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
-      '@react-three/fiber':
-        specifier: ^9.8.2
-        version: 9.8.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-      three:
-        specifier: ^0.187.0
-        version: 0.187.0
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-      '@types/three':
-        specifier: ^0.187.0
-        version: 0.187.0
-
-  builds/background-pixel-stars:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/background-shapes:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/bloub-avatars:
-    dependencies:
-      '@meowsora/bloub-react':
-        specifier: ^3.0.0
-        version: 3.0.0(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/camera-keypad:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      class-variance-authority:
-        specifier: ^0.7.1
-        version: 0.7.1
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/card-stack:
-    dependencies:
-      '@gsap/react':
-        specifier: ^2.1.2
-        version: 2.1.2(gsap@3.15.1)(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      gsap:
-        specifier: ^3.15.1
-        version: 3.15.1
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/carousel-3d:
-    dependencies:
-      '@react-three/fiber':
-        specifier: ^9.8.2
-        version: 9.8.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-      three:
-        specifier: ^0.187.0
-        version: 0.187.0
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-      '@types/three':
-        specifier: ^0.187.0
-        version: 0.187.0
-
-  builds/cat-lettering:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/chibi-plants:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-      three:
-        specifier: ^0.187.0
-        version: 0.187.0
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-      '@types/three':
-        specifier: ^0.187.0
-        version: 0.187.0
-
-  builds/circle-to-search:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/clementine:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/cloth-book:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/coffee-label:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/context-menu-peek:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/cross-stitch-floral:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/desktop-os:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      gsap:
-        specifier: ^3.15.1
-        version: 3.15.1
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/dither-book:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/dither-upload:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/dot-matrix-presence:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/drafting-ruler:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/drum-picker:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/dynamic-ai-composer:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/dynamic-island:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/echo-pass:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/eclipse-login:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/editorial-charts:
-    dependencies:
-      '@tanstack/charts':
-        specifier: ^1.6.1
-        version: 1.6.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/effort-picker:
-    dependencies:
-      '@mediapipe/tasks-vision':
-        specifier: ^1.5.0
-        version: 1.5.0
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/ember-branding:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/emerald-template:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@icons-pack/react-simple-icons':
-        specifier: ^13.16.0
-        version: 13.16.0(react@19.3.1)
-      class-variance-authority:
-        specifier: ^0.7.1
-        version: 0.7.1
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/eye-tuner:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/filter-bar:
-    dependencies:
-      '@ai-sdk/react':
-        specifier: ^4.0.217
-        version: 4.0.217(react@19.3.1)(zod@4.6.7)
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@loremllm/transport':
-        specifier: ^0.7.2
-        version: 0.7.2(ai@7.1.21(zod@4.6.7))
-      class-variance-authority:
-        specifier: ^0.7.1
-        version: 0.7.1
-      cmdk:
-        specifier: ^1.1.1
-        version: 1.1.1(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      date-fns:
-        specifier: ^4.4.0
-        version: 4.4.0
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-day-picker:
-        specifier: ^10.0.3
-        version: 10.0.3(@types/react@19.3.4)(react@19.3.1)
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/finance-charts:
-    dependencies:
-      '@tanstack/charts':
-        specifier: ^1.6.1
-        version: 1.6.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      d3-shape:
-        specifier: ^3.2.1
-        version: 3.2.1
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/d3-shape':
-        specifier: ^3.2.0
-        version: 3.2.0
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/finkelman-ui:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      class-variance-authority:
-        specifier: ^0.7.1
-        version: 0.7.1
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/fjord:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/floating-cards-agency:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      class-variance-authority:
-        specifier: ^0.7.1
-        version: 0.7.1
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/formation:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      gsap:
-        specifier: ^3.15.1
-        version: 3.15.1
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/geometric-orb:
-    dependencies:
-      '@react-three/drei':
-        specifier: ^10.7.9
-        version: 10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.4)(@types/three@0.187.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
-      '@react-three/fiber':
-        specifier: ^9.8.2
-        version: 9.8.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-      three:
-        specifier: ^0.187.0
-        version: 0.187.0
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-      '@types/three':
-        specifier: ^0.187.0
-        version: 0.187.0
-
-  builds/glass-capsule-button:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      class-variance-authority:
-        specifier: ^0.7.1
-        version: 0.7.1
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/glass-search:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/gooey-chart:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/gradient-orb:
-    dependencies:
-      '@react-three/fiber':
-        specifier: ^9.8.2
-        version: 9.8.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-      three:
-        specifier: ^0.187.0
-        version: 0.187.0
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-      '@types/three':
-        specifier: ^0.187.0
-        version: 0.187.0
-
-  builds/gravity-wall:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      gsap:
-        specifier: ^3.15.1
-        version: 3.15.1
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/guesthouse-cards:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/halogen:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/helix-landing:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/hex-telemetry:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/image-canvas-viewer:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/infinite-grid:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/ios-volume-slider:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/jiggle-mode:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/light-dark-toggle:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/lighting-console:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      class-variance-authority:
-        specifier: ^0.7.1
-        version: 0.7.1
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/like-button:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@number-flow/react':
-        specifier: ^0.6.2
-        version: 0.6.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/line-chart: {}
-
-  builds/liquid-glass-orb:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/liquid-orb:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/literal-ui:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      class-variance-authority:
-        specifier: ^0.7.1
-        version: 0.7.1
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/loaders:
-    dependencies:
-      cn:
-        specifier: ^0.5.2
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/lookbook-camera:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      gsap:
-        specifier: ^3.15.1
-        version: 3.15.1
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/mars-poster:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      class-variance-authority:
-        specifier: ^0.7.1
-        version: 0.7.1
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/material-you-theming:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/membership-card:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/metal-card:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      class-variance-authority:
-        specifier: ^0.7.1
-        version: 0.7.1
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/oracle-card:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/paper-roll:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-      three:
-        specifier: ^0.187.0
-        version: 0.187.0
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-      '@types/three':
-        specifier: ^0.187.0
-        version: 0.187.0
-
-  builds/particle-orb:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-      three:
-        specifier: ^0.187.0
-        version: 0.187.0
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-      '@types/three':
-        specifier: ^0.187.0
-        version: 0.187.0
-
-  builds/pattern-unlock:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/pip-window:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/pixel-flower-portfolio:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/playful-icons:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/popup-book:
-    dependencies:
-      '@react-three/drei':
-        specifier: ^10.7.9
-        version: 10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.4)(@types/three@0.187.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
-      '@react-three/fiber':
-        specifier: ^9.8.2
-        version: 9.8.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-      three:
-        specifier: ^0.187.0
-        version: 0.187.0
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-      '@types/three':
-        specifier: ^0.187.0
-        version: 0.187.0
-
-  builds/predictive-back:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/radial-dial-menu:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/radial-slider:
-    dependencies:
-      '@number-flow/react':
-        specifier: ^0.6.2
-        version: 0.6.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/retro-computer-landing:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      class-variance-authority:
-        specifier: ^0.7.1
-        version: 0.7.1
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/retro-messenger:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      class-variance-authority:
-        specifier: ^0.7.1
-        version: 0.7.1
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/ring-planner:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      class-variance-authority:
-        specifier: ^0.7.1
-        version: 0.7.1
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/scratch-gift-card:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/screenshot-capture:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/script-footer:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/seek-filmstrip:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/sidebar:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/signal-noise-landing:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/snail-timer:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/spectrum-dial:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/split-button:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/spreadsheet:
-    dependencies:
-      '@ai-sdk/react':
-        specifier: ^4.0.217
-        version: 4.0.217(react@19.3.1)(zod@4.6.7)
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@loremllm/transport':
-        specifier: ^0.7.2
-        version: 0.7.2(ai@7.1.21(zod@4.6.7))
-      '@tanstack/react-table':
-        specifier: ^9.3.8
-        version: 9.3.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/react-virtual':
-        specifier: ^3.15.4
-        version: 3.15.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      class-variance-authority:
-        specifier: ^0.7.1
-        version: 0.7.1
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
-      zustand:
-        specifier: ^5.1.1
-        version: 5.1.1(@types/react@19.3.4)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/stat-reel:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      gsap:
-        specifier: ^3.15.1
-        version: 3.15.1
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/terminal-disintegrate:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/tesla-climate:
-    dependencies:
-      '@number-flow/react':
-        specifier: ^0.6.2
-        version: 0.6.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/tidal-shift:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/tooltip-grid:
-    dependencies:
-      '@floating-ui/react':
-        specifier: ^0.27.20
-        version: 0.27.20(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/vellum:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/vibe-dial:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/voice-dictator:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/voice-recorder-dial:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/volume-control:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/voxel-landing:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/widget-stack:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  builds/wireframe-orb:
-    dependencies:
-      '@react-three/drei':
-        specifier: ^10.7.9
-        version: 10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.4)(@types/three@0.187.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
-      '@react-three/fiber':
-        specifier: ^9.8.2
-        version: 9.8.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
-      '@react-three/postprocessing':
-        specifier: ^3.2.2
-        version: 3.2.2(@react-three/fiber@9.8.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/three@0.187.0)(postprocessing@6.39.6(three@0.187.0))(react@19.3.1)(three@0.187.0)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      postprocessing:
-        specifier: ^6.39.6
-        version: 6.39.6(three@0.187.0)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-      three:
-        specifier: ^0.187.0
-        version: 0.187.0
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-      '@types/three':
-        specifier: ^0.187.0
-        version: 0.187.0
-
-  builds/wireframe-ziggurats:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
   packages/contract:
     dependencies:
       '@orpc/contract':
@@ -3580,6 +871,2715 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
+
+  references/airdrop-radar:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/annotation-card:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/ascii-cake:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      class-variance-authority:
+        specifier: ^0.7.1
+        version: 0.7.1
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/ascii-renderer:
+    dependencies:
+      '@react-three/drei':
+        specifier: ^10.7.9
+        version: 10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.4)(@types/three@0.187.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
+      '@react-three/fiber':
+        specifier: ^9.8.2
+        version: 9.8.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+      '@types/three':
+        specifier: ^0.187.0
+        version: 0.187.0
+
+  references/background-pixel-stars:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/background-shapes:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/bloub-avatars:
+    dependencies:
+      '@meowsora/bloub-react':
+        specifier: ^3.0.0
+        version: 3.0.0(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/camera-keypad:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      class-variance-authority:
+        specifier: ^0.7.1
+        version: 0.7.1
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/card-stack:
+    dependencies:
+      '@gsap/react':
+        specifier: ^2.1.2
+        version: 2.1.2(gsap@3.15.1)(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      gsap:
+        specifier: ^3.15.1
+        version: 3.15.1
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/carousel-3d:
+    dependencies:
+      '@react-three/fiber':
+        specifier: ^9.8.2
+        version: 9.8.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+      '@types/three':
+        specifier: ^0.187.0
+        version: 0.187.0
+
+  references/cat-lettering:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/chibi-plants:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+      '@types/three':
+        specifier: ^0.187.0
+        version: 0.187.0
+
+  references/circle-to-search:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/clementine:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/cloth-book:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/coffee-label:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/context-menu-peek:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/cross-stitch-floral:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/desktop-os:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      gsap:
+        specifier: ^3.15.1
+        version: 3.15.1
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/dither-book:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/dither-upload:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/dot-matrix-presence:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/drafting-ruler:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/drum-picker:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/dynamic-ai-composer:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/dynamic-island:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/echo-pass:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/eclipse-login:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/editorial-charts:
+    dependencies:
+      '@tanstack/charts':
+        specifier: ^1.6.1
+        version: 1.6.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/effort-picker:
+    dependencies:
+      '@mediapipe/tasks-vision':
+        specifier: ^1.5.0
+        version: 1.5.0
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/ember-branding:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/emerald-template:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@icons-pack/react-simple-icons':
+        specifier: ^13.16.0
+        version: 13.16.0(react@19.3.1)
+      class-variance-authority:
+        specifier: ^0.7.1
+        version: 0.7.1
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/eye-tuner:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/filter-bar:
+    dependencies:
+      '@ai-sdk/react':
+        specifier: ^4.0.217
+        version: 4.0.217(react@19.3.1)(zod@4.6.7)
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@loremllm/transport':
+        specifier: ^0.7.2
+        version: 0.7.2(ai@7.1.21(zod@4.6.7))
+      class-variance-authority:
+        specifier: ^0.7.1
+        version: 0.7.1
+      cmdk:
+        specifier: ^1.1.1
+        version: 1.1.1(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      date-fns:
+        specifier: ^4.4.0
+        version: 4.4.0
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-day-picker:
+        specifier: ^10.0.3
+        version: 10.0.3(@types/react@19.3.4)(react@19.3.1)
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/finance-charts:
+    dependencies:
+      '@tanstack/charts':
+        specifier: ^1.6.1
+        version: 1.6.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      d3-shape:
+        specifier: ^3.2.1
+        version: 3.2.1
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/d3-shape':
+        specifier: ^3.2.0
+        version: 3.2.0
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/finkelman-ui:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      class-variance-authority:
+        specifier: ^0.7.1
+        version: 0.7.1
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/fjord:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/floating-cards-agency:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      class-variance-authority:
+        specifier: ^0.7.1
+        version: 0.7.1
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/formation:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      gsap:
+        specifier: ^3.15.1
+        version: 3.15.1
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/geometric-orb:
+    dependencies:
+      '@react-three/drei':
+        specifier: ^10.7.9
+        version: 10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.4)(@types/three@0.187.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
+      '@react-three/fiber':
+        specifier: ^9.8.2
+        version: 9.8.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+      '@types/three':
+        specifier: ^0.187.0
+        version: 0.187.0
+
+  references/glass-capsule-button:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      class-variance-authority:
+        specifier: ^0.7.1
+        version: 0.7.1
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/glass-search:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/gooey-chart:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/gradient-orb:
+    dependencies:
+      '@react-three/fiber':
+        specifier: ^9.8.2
+        version: 9.8.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+      '@types/three':
+        specifier: ^0.187.0
+        version: 0.187.0
+
+  references/gravity-wall:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      gsap:
+        specifier: ^3.15.1
+        version: 3.15.1
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/guesthouse-cards:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/halogen:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/helix-landing:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/hex-telemetry:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/image-canvas-viewer:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/infinite-grid:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/ios-volume-slider:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/jiggle-mode:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/light-dark-toggle:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/lighting-console:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      class-variance-authority:
+        specifier: ^0.7.1
+        version: 0.7.1
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/like-button:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@number-flow/react':
+        specifier: ^0.6.2
+        version: 0.6.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/line-chart: {}
+
+  references/liquid-glass-orb:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/liquid-orb:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/literal-ui:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      class-variance-authority:
+        specifier: ^0.7.1
+        version: 0.7.1
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/loaders:
+    dependencies:
+      cn:
+        specifier: ^0.5.2
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/lookbook-camera:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      gsap:
+        specifier: ^3.15.1
+        version: 3.15.1
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/mars-poster:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      class-variance-authority:
+        specifier: ^0.7.1
+        version: 0.7.1
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/material-you-theming:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/membership-card:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/metal-card:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      class-variance-authority:
+        specifier: ^0.7.1
+        version: 0.7.1
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/oracle-card:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/paper-roll:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+      '@types/three':
+        specifier: ^0.187.0
+        version: 0.187.0
+
+  references/particle-orb:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+      '@types/three':
+        specifier: ^0.187.0
+        version: 0.187.0
+
+  references/pattern-unlock:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/pip-window:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/pixel-flower-portfolio:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/playful-icons:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/popup-book:
+    dependencies:
+      '@react-three/drei':
+        specifier: ^10.7.9
+        version: 10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.4)(@types/three@0.187.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
+      '@react-three/fiber':
+        specifier: ^9.8.2
+        version: 9.8.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+      '@types/three':
+        specifier: ^0.187.0
+        version: 0.187.0
+
+  references/predictive-back:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/radial-dial-menu:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/radial-slider:
+    dependencies:
+      '@number-flow/react':
+        specifier: ^0.6.2
+        version: 0.6.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/retro-computer-landing:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      class-variance-authority:
+        specifier: ^0.7.1
+        version: 0.7.1
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/retro-messenger:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      class-variance-authority:
+        specifier: ^0.7.1
+        version: 0.7.1
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/ring-planner:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      class-variance-authority:
+        specifier: ^0.7.1
+        version: 0.7.1
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/scratch-gift-card:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/screenshot-capture:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/script-footer:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/seek-filmstrip:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/sidebar:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/signal-noise-landing:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/snail-timer:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/spectrum-dial:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/split-button:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/spreadsheet:
+    dependencies:
+      '@ai-sdk/react':
+        specifier: ^4.0.217
+        version: 4.0.217(react@19.3.1)(zod@4.6.7)
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@loremllm/transport':
+        specifier: ^0.7.2
+        version: 0.7.2(ai@7.1.21(zod@4.6.7))
+      '@tanstack/react-table':
+        specifier: ^9.3.8
+        version: 9.3.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@tanstack/react-virtual':
+        specifier: ^3.15.4
+        version: 3.15.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      class-variance-authority:
+        specifier: ^0.7.1
+        version: 0.7.1
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+      zustand:
+        specifier: ^5.1.1
+        version: 5.1.1(@types/react@19.3.4)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/stat-reel:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      gsap:
+        specifier: ^3.15.1
+        version: 3.15.1
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/terminal-disintegrate:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/tesla-climate:
+    dependencies:
+      '@number-flow/react':
+        specifier: ^0.6.2
+        version: 0.6.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/tidal-shift:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/tooltip-grid:
+    dependencies:
+      '@floating-ui/react':
+        specifier: ^0.27.20
+        version: 0.27.20(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/vellum:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/vibe-dial:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/voice-dictator:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/voice-recorder-dial:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/volume-control:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/voxel-landing:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/widget-stack:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  references/wireframe-orb:
+    dependencies:
+      '@react-three/drei':
+        specifier: ^10.7.9
+        version: 10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.4)(@types/three@0.187.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
+      '@react-three/fiber':
+        specifier: ^9.8.2
+        version: 9.8.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
+      '@react-three/postprocessing':
+        specifier: ^3.2.2
+        version: 3.2.2(@react-three/fiber@9.8.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/three@0.187.0)(postprocessing@6.39.6(three@0.187.0))(react@19.3.1)(three@0.187.0)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      postprocessing:
+        specifier: ^6.39.6
+        version: 6.39.6(three@0.187.0)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+      '@types/three':
+        specifier: ^0.187.0
+        version: 0.187.0
+
+  references/wireframe-ziggurats:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
 
 packages:
 

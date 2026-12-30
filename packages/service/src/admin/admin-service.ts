@@ -1,13 +1,13 @@
 import "server-only";
 
-import { ownBuildView } from "../build/build-publish.ts";
-import { listAllBuilds } from "../build/build-store.ts";
+import { ownComponentView } from "../reference/component-publish.ts";
+import { listAllComponents } from "../reference/component-store.ts";
 
-/** Every account's published builds, newest first. */
-export const listAllBuildViews = async () => {
-  const rows = await listAllBuilds();
+/** Every account's published components, newest first. */
+export const listAllComponentViews = async () => {
+  const rows = await listAllComponents();
 
   return await Promise.all(
-    rows.flatMap(({ handle, ...row }) => (handle === null ? [] : [ownBuildView(handle, row)])),
+    rows.flatMap(({ handle, ...row }) => (handle === null ? [] : [ownComponentView(handle, row)])),
   );
 };

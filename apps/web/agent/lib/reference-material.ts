@@ -1,5 +1,5 @@
-import type { agentSessionReference } from "@repo/service/build/agent-build";
-import { REFERENCE_MATERIAL_DIR } from "@repo/service/build/agent-build";
+import type { agentSessionReference } from "@repo/service/agent-build/agent-build";
+import { REFERENCE_MATERIAL_DIR } from "@repo/service/agent-build/agent-build";
 import type { SandboxSession } from "eve/sandbox";
 
 /** Everything saved with the reference an agent session builds, as `agentSessionReference` reads it. */
@@ -20,7 +20,7 @@ const list = (items: string[]) => items.map((item) => `- ${item}`).join("\n");
 const whereItGoes = ({ owner, reference, target }: ReferenceMaterial) =>
   target === "repository"
     ? `\`repository\`: an admin's reference. Build it into the repository, open a pull request, and record it with \`report-pull-request\` (referenceId \`${reference.id}\`).`
-    : `\`account\`: publish it, private, into ${owner?.username ?? "its owner"}'s account with \`start-publish\`, \`get-upload-urls\` and \`publish-build\` (referenceId \`${reference.id}\`).`;
+    : `\`account\`: publish it, private, into ${owner?.username ?? "its owner"}'s account with \`start-publish\`, \`get-upload-urls\` and \`publish-component\` (referenceId \`${reference.id}\`).`;
 
 const fileLine = (file: ReferenceMaterial["reference"]["files"][number], failed: Set<string>) =>
   failed.has(file.name)

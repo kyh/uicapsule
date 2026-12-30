@@ -6,13 +6,11 @@ import type {
 
 import { adminContract } from "./admin/admin-contract.ts";
 import { referenceContract } from "./reference/reference-contract.ts";
-import { buildContract } from "./build/build-contract.ts";
 import { userContract } from "./user/user-contract.ts";
 
 /** The API's single source of truth: @repo/service implements it, clients type against it. */
 export const contract = {
   admin: adminContract,
-  build: buildContract,
   reference: referenceContract,
   user: userContract,
 };

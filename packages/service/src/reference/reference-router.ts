@@ -1,4 +1,5 @@
 import { optionalSession, os, requireSession } from "../orpc.ts";
+import { changeVisibility, listPublished, unpublish } from "./component-publish.ts";
 import {
   buildReference,
   createReference,
@@ -17,6 +18,10 @@ const anyone = os.reference.use(optionalSession);
 export const referenceRouter = {
   build: authed.build.handler(
     async ({ context, input }) => await buildReference(context.session.user, input.id),
+  ),
+
+  components: authed.components.handler(
+    async ({ context }) => await listPublished(context.session.user),
   ),
 
   create: anyone.create.handler(
@@ -52,5 +57,14 @@ export const referenceRouter = {
 
   remove: authed.remove.handler(
     async ({ context, input }) => await removeReference(context.session.user, input.id),
+  ),
+
+  setComponentVisibility: authed.setComponentVisibility.handler(
+    async ({ context, input }) =>
+      await changeVisibility(context.session.user, input.slug, input.visibility),
+  ),
+
+  unpublish: authed.unpublish.handler(
+    async ({ context, input }) => await unpublish(context.session.user, input.slug),
   ),
 };

@@ -3,9 +3,9 @@ import { describe, test } from "node:test";
 
 import { renderLlmsTxt } from "./llms-txt.ts";
 
-import type { BuildSummary } from "#/lib/builds/build-schema.ts";
+import type { ComponentSummary } from "#/lib/references/component-schema.ts";
 
-const components: BuildSummary[] = [
+const components: ComponentSummary[] = [
   {
     addedAt: "2026-01-02",
     description: "A springy Dynamic Island interaction with ring and timer states.",

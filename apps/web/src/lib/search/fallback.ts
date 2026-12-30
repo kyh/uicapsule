@@ -1,13 +1,13 @@
 import { galleryEntry, searchEntries } from "../agent/mcp-catalog.ts";
 
-import type { BuildSummary } from "../builds/build-schema.ts";
+import type { ComponentSummary } from "../references/component-schema.ts";
 import type { SearchInput } from "./query.ts";
 
 /**
  * Gallery results ranked by their words, for when the search index is unavailable. A visual
  * search (an image or colours) has nothing to rank by without the index, so it finds nothing.
  */
-export const fallbackResults = (all: BuildSummary[], input: SearchInput) => {
+export const fallbackResults = (all: ComponentSummary[], input: SearchInput) => {
   if (input.image !== undefined || (input.colors?.length ?? 0) > 0) {
     return [];
   }

@@ -3,8 +3,8 @@ import type { Account } from "@repo/contract/user/user-contract";
 import { ORPCError } from "@orpc/server";
 
 import type { AccountHolder } from "../account/account-holder.ts";
-import { agentBuildsLeft } from "../build/build-quota.ts";
-import { findPublisher } from "../build/build-store.ts";
+import { agentBuildsLeft } from "../agent-build/build-quota.ts";
+import { findPublisher } from "../reference/component-store.ts";
 import { allowsApp, deleteAppGrant, listConnectedApps } from "./account-store.ts";
 
 /** The settings page's view of an account. */

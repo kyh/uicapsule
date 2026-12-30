@@ -1,7 +1,7 @@
 import { mcp } from "@orpc/mcp";
 import { os } from "@orpc/server";
 import { updateReferenceSchema } from "@repo/contract/reference/reference-schema";
-import { changeVisibility, unpublish } from "@repo/service/build/build-publish";
+import { changeVisibility, unpublish } from "@repo/service/reference/component-publish";
 import type { AccountHolder } from "@repo/service/account/account-holder";
 import { removeReference, updateReference } from "@repo/service/reference/reference-service";
 import { z } from "zod";

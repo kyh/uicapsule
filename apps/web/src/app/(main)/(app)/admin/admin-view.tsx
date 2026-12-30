@@ -1,8 +1,7 @@
 "use client";
 
 import type { ReactElement } from "react";
-import type { OwnBuild } from "@repo/contract/build/build-contract";
-import type { RequestIssue } from "@repo/contract/reference/reference-contract";
+import type { OwnComponent, RequestIssue } from "@repo/contract/reference/reference-contract";
 import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
 import { Empty, EmptyDescription } from "@repo/ui/components/empty";
@@ -20,7 +19,7 @@ const Message = ({ children }: { children: string }) => (
 
 const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
 
-const ComponentRow = ({ component }: { component: OwnBuild }) => (
+const ComponentRow = ({ component }: { component: OwnComponent }) => (
   <li className="flex flex-col gap-1 p-4 text-sm">
     <div className="flex flex-wrap items-center gap-2">
       <span className="font-semibold">{component.name}</span>
@@ -145,7 +144,7 @@ const OpenRequests = ({ requests }: { requests: RequestIssue[] }) => (
   </section>
 );
 
-const AllComponents = ({ components }: { components: OwnBuild[] }) =>
+const AllComponents = ({ components }: { components: OwnComponent[] }) =>
   components.length === 0 ? (
     <Message>Nobody has published a component yet.</Message>
   ) : (
@@ -180,7 +179,7 @@ export const AdminView = ({
   initialComponents,
   initialRequests,
 }: {
-  initialComponents: OwnBuild[] | undefined;
+  initialComponents: OwnComponent[] | undefined;
   initialRequests: RequestIssue[] | undefined;
 }) => {
   const requests = useQuery(orpc.admin.requests.queryOptions({ initialData: initialRequests }));

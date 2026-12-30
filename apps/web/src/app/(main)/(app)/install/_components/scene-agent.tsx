@@ -231,7 +231,7 @@ const buildLines: Line[] = [
     kind: "call",
     mcp: true,
     name: mcpTool.uploads,
-    result: "Build reserved, with the bundling rules",
+    result: "Upload reserved, with the bundling rules",
     runMs: 600,
   },
   {
@@ -242,7 +242,7 @@ const buildLines: Line[] = [
     runMs: 900,
   },
   {
-    args: 'for: "component", build: "…", files: 3',
+    args: 'for: "component", upload: "…", files: 3',
     kind: "call",
     mcp: true,
     name: mcpTool.uploads,

@@ -4,13 +4,13 @@ description: >
   Build one request into a component: a GitHub issue the owner labelled `ready`, or an
   admin's reference, into a PR against the repo; or a user's reference into their own account. Run by the
   UICapsule eve agent on the label or the Build button; locally, drains open `ready` issues. Not for
-  an ad-hoc idea (use new-build) or a single cover (cover-video).
+  an ad-hoc idea (use new-reference) or a single cover (cover-video).
 ---
 
 # Build References
 
-read the request → new-build → cover-video → a PR (an issue or an admin's reference) or
-publish-build (a user's reference).
+read the request → new-reference → cover-video → a PR (an issue or an admin's reference) or
+publish-component (a user's reference).
 
 A request comes from one of two places, and the opening message says which:
 
@@ -47,11 +47,11 @@ the agent, whose tools are bound to its session.
   `repository` reference, `gh` and pushing need the `refresh-github-access` tool, at the start of every
   turn, after any long step, and on a 401/403; an `account` reference's session is refused it. From the
   second turn of an issue on, `git switch kyh/<slug>` first.
-- This skill, `new-build` and `cover-video` are loaded with `eve__skill`; the
+- This skill, `new-reference` and `cover-video` are loaded with `eve__skill`; the
   `../<skill>/SKILL.md` links below name those skills.
 - Set up the checkout yourself, once per session: `pnpm install --frozen-lockfile`,
   `cp .env.example .env`, then `pnpm dev:web` in the background (`nohup … > /tmp/dev.log 2>&1 &`)
-  and wait until :3000 answers. `pnpm new:build` adds a slug the preview server picks up
+  and wait until :3000 answers. `pnpm new:reference` adds a slug the preview server picks up
   without a restart. Sandboxes keep files but not processes across idle stops, so check :3000
   again at the start of every later turn.
 - Nobody is watching: never ask a question. When the request is too vague to build, fail it
@@ -88,12 +88,12 @@ must match what was asked for, not a generic cousin.
 
 ## 2. Build
 
-Follow `../new-build/SKILL.md` (scaffold with `pnpm new:build <slug>`, build, verify,
+Follow `../new-reference/SKILL.md` (scaffold with `pnpm new:reference <slug>`, build, verify,
 record). Then by source:
 
 ### A PR (an issue, or a `repository` reference)
 
-Branch `kyh/<slug>`, open the PR as `new-build` says, with:
+Branch `kyh/<slug>`, open the PR as `new-reference` says, with:
 
 - `meta.json` provenance:
   - `inspiredBy`: one `{ label, url }` per link and the page it was saved from, when
@@ -117,9 +117,9 @@ Every agent PR carries the request plus two alternatives, each with its own vide
   then two alternatives that answer the same brief differently, following the `variant`
   skill's rule: one axis (usually the interaction or motion idea, not color), each direction
   named for what it is (`Spring`, `Magnetic`, never `B`). They ship behind one `variant`
-  select control, primary as its default, per `new-build`'s controls rule: no in-frame
+  select control, primary as its default, per `new-reference`'s controls rule: no in-frame
   picker. All three clear the same floor; one that can't is dropped and replaced.
-- **One take per variant.** Record each per `new-build` §4 (1280×800, 60fps), switching
+- **One take per variant.** Record each per `new-reference` §4 (1280×800, 60fps), switching
   with `eval "window.postMessage({type:'uicapsule:props',values:{variant:'<name>'}},'*')"`
   before `record start`, and frame-check each take the same way.
 - **Videos, not the GIF.** Skip `publish-recording.sh`. Encode each take for the PR, under
@@ -127,7 +127,7 @@ Every agent PR carries the request plus two alternatives, each with its own vide
   `ffmpeg -y -v error -i <raw>.mp4 -vf scale=1280:-2 -c:v libx264 -crf 26 -preset slow -pix_fmt yuv420p -an -movflags +faststart <scratch>/<slug>-<variant>.mp4`
   then upload each with the `attach-video` tool. Its URL, alone on a line, is a video player in
   the PR body.
-- **PR body:** replace `new-build`'s "Preview recording" section with "Preview
+- **PR body:** replace `new-reference`'s "Preview recording" section with "Preview
   recordings": a `### <Variant>` heading per variant (primary first, marked as the default),
   one sentence on how it differs, then its URL on its own line. End with: "Comment
   `@<bot> keep <variant>` to drop the others."
@@ -138,15 +138,15 @@ Every agent PR carries the request plus two alternatives, each with its own vide
 
 ### A user's reference (`account`)
 
-Nothing is committed or pushed, and there is no cover. Build in `builds/<slug>` in the sandbox,
+Nothing is committed or pushed, and there is no cover. Build in `references/<slug>` in the sandbox,
 as for a PR, with one variant: the best reading of the reference. Then:
 
-1. `start-publish` with the reference id and the slug → `build` and `assetBase`.
-2. `pnpm bundle:component builds/<slug> --asset-base <assetBase> --out /tmp/dist`
+1. `start-publish` with the reference id and the slug → `bundle` and `assetBase`.
+2. `pnpm bundle:component references/<slug> --asset-base <assetBase> --out /tmp/dist`
    bundles it and copies its source into `/tmp/dist/source/`.
 3. `get-upload-urls` with every file under `/tmp/dist` (paths relative to it, with sizes), then run
    each returned `curl` from `/tmp/dist`.
-4. `publish-build` with the reference id, slug, build, name, a one-sentence description and up to
+4. `publish-component` with the reference id, slug, bundle, name, a one-sentence description and up to
    five tags. Reply with the preview URL it returns.
 
 ## 3. Cover
@@ -156,7 +156,7 @@ ships with `cover` already wired. Follow it exactly — dedicated
 `--session covers`, native `.mp4` at `--fps 60`, 1600×900, frame-check, Blob
 upload, gallery confirm. Every shortcut it warns about has already cost a take.
 
-## 4. Done gate — every line must pass before `gh pr create` or `publish-build`
+## 4. Done gate — every line must pass before `gh pr create` or `publish-component`
 
 Nothing here is optional. A user's reference runs line 1; the rest check a PR. A request build that fails one of these is not done; fix it
 or fail it (§5). Print each result in the run log.
@@ -179,7 +179,7 @@ curl -s -o /dev/null -w "%{http_code} %{content_type}\n" \
   "$NEXT_PUBLIC_ASSETS_URL/<slug>/<slug>.mp4"   # 200 video/mp4
 
 # 5. meta.json carries everything the gallery + detail page need
-python3 -c "import json; m=json.load(open('builds/<slug>/meta.json')); \
+python3 -c "import json; m=json.load(open('references/<slug>/meta.json')); \
   assert m['cover']=='<slug>/<slug>.mp4'; \
   assert m['addedAt'] and m['tags'] and m['inspiredBy']; print('meta ok')"
 

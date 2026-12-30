@@ -1,7 +1,7 @@
 import { createEmbedder, postToGateway } from "@repo/service/search/embed";
 import type { GatewayAccess } from "@repo/service/search/embed";
 import { z } from "zod";
-import { discoveryGroups, discoverySlugs } from "../builds/gallery-categories.ts";
+import { discoveryGroups, discoverySlugs } from "../references/gallery-categories.ts";
 
 export const visionModel = "gpt-6-luna";
 

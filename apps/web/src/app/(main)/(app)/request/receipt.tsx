@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { profilePath } from "@repo/contract/build/build-schema";
+import { profilePath } from "@repo/contract/reference/component-schema";
 import { useMediaQuery } from "@repo/ui/hooks/use-media-query";
 import { cn } from "cn";
 import { ArrowRightIcon } from "lucide-react";

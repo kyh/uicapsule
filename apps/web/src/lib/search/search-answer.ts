@@ -8,8 +8,8 @@ const cardSchema = z.object({
 });
 
 /**
- * One result as `/api/search` answers it. A featured build is named by its `slug`, whose card the
- * page already has; an account's build or reference brings its own (`card`).
+ * One result as `/api/search` answers it. A featured component is named by its `slug`, whose card the
+ * page already has; an account's component or capture brings its own (`card`).
  */
 export const searchAnswerSchema = z.object({
   card: cardSchema.optional(),

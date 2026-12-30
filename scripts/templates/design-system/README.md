@@ -1,6 +1,6 @@
 # Design system template
 
-`pnpm new:build <slug> --design-system` copies this directory into `builds/<slug>`,
+`pnpm new:reference <slug> --design-system` copies this directory into `references/<slug>`,
 rewrites the `ds-template` scope class to `ds-<slug>`, and writes `system.ts` and `meta.json`.
 
 This is a starting point, not a shared showcase. A finished entry owns its whole page, the way

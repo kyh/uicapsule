@@ -1,7 +1,10 @@
 import { existsSync } from "node:fs";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { BUNDLE_SHARED_MODULES, BUNDLE_SOURCE_DIR } from "@repo/contract/build/build-schema";
+import {
+  BUNDLE_SHARED_MODULES,
+  BUNDLE_SOURCE_DIR,
+} from "@repo/contract/reference/component-schema";
 import react from "@vitejs/plugin-react";
 import { defineCommand, runMain } from "citty";
 import { consola } from "consola";

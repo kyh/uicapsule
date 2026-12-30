@@ -81,7 +81,7 @@ export const agentEndpoints: ProseListItem[] = [
     text: "one shadcn registry item, including the complete source of every file it ships",
   },
   {
-    label: "/api/builds/<slug>",
+    label: "/api/references/<slug>",
     text: "the raw source files of one component as JSON, the same payload the source drawer reads; 404 for one whose source is its author's",
   },
   {

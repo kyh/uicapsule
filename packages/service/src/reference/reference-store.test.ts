@@ -3,13 +3,13 @@ import { test } from "node:test";
 import { user } from "@repo/db/drizzle-schema-auth";
 import { agentRun, reference } from "@repo/db/drizzle-schema-reference";
 import { getDb } from "@repo/db/drizzle-client";
-import type { BuildStatus } from "@repo/contract/build/build-status";
+import type { BuildStatus } from "@repo/contract/reference/build-status";
 import type { ReferenceStatus } from "@repo/contract/reference/reference-schema";
 import { STALE_AFTER_MS } from "@repo/contract/reference/stale-after";
 import { eq } from "drizzle-orm";
 
 import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
-import { findRun } from "../build/run-store.ts";
+import { findRun } from "../agent-build/run-store.ts";
 import { failStranded } from "./reference-store.ts";
 
 const NOW = Date.UTC(2026, 11, 16, 12);

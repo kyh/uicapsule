@@ -1,5 +1,5 @@
-import { referenceBuildState } from "@repo/contract/build/build-status";
-import { buildSlugSchema, handleSchema } from "@repo/contract/build/build-schema";
+import { referenceBuildState } from "@repo/contract/reference/build-status";
+import { componentSlugSchema, handleSchema } from "@repo/contract/reference/component-schema";
 import type {
   PublicReference,
   Reference,
@@ -18,16 +18,16 @@ import type {
 import { z } from "zod";
 
 import { assetUrl, resolveCover } from "#/lib/assets.ts";
-import { coverStillKey } from "#/lib/builds/build-schema.ts";
+import { coverStillKey } from "#/lib/references/component-schema.ts";
 import { siteConfig } from "#/lib/site-config.ts";
 
 import { absoluteUrl } from "./markdown.ts";
 
-import { forwardCommand, upstreamGuide, upstreamOf } from "#/lib/builds/upstream.ts";
+import { forwardCommand, upstreamGuide, upstreamOf } from "#/lib/references/upstream.ts";
 
-import type { BuildSummary } from "#/lib/builds/build-schema.ts";
+import type { ComponentSummary } from "#/lib/references/component-schema.ts";
 
-const installCommand = (component: BuildSummary) => {
+const installCommand = (component: ComponentSummary) => {
   if (component.type === "remote") {
     return null;
   }
@@ -56,7 +56,7 @@ const galleryCover = (key: string) => {
 };
 
 /** A gallery component as `search_ui` lists it: its id is its slug, `addedAt` when it joined. */
-export const galleryEntry = (component: BuildSummary) =>
+export const galleryEntry = (component: ComponentSummary) =>
   ({
     addedAt: component.addedAt,
     by: null,
@@ -294,7 +294,7 @@ const mergeNewestFirst = (left: Entry[], right: Entry[]) => {
 };
 
 /**
- * Lists the featured builds, as the index orders them, and account entries together, newest first,
+ * Lists the featured components, as the index orders them, and account entries together, newest first,
  * for a search with no words, image or colors to rank by. A search with any is ranked by the index,
  * over every kind at once.
  */
@@ -327,7 +327,7 @@ export interface RegistryFiles {
   files: { content: string; path: string; target: string }[];
 }
 
-const galleryMetadata = (component: BuildSummary) => ({
+const galleryMetadata = (component: ComponentSummary) => ({
   authors: component.authors ?? [],
   category: component.category ?? null,
   featured: component.featured ?? false,
@@ -343,7 +343,7 @@ const galleryMetadata = (component: BuildSummary) => ({
  * Everything about one gallery component: its search entry, every metadata field and its source, or
  * the command that pulls the source when it is large or its author's to serve.
  */
-export const componentDetail = (component: BuildSummary, registry: RegistryFiles | null) => {
+export const componentDetail = (component: ComponentSummary, registry: RegistryFiles | null) => {
   const detail = { ...galleryEntry(component), ...galleryMetadata(component) };
   const upstream = upstreamOf(component);
 
@@ -395,7 +395,7 @@ export const parseEntryId = (id: string) => {
 
   const published = publishedIdPattern.exec(id)?.groups;
   const handle = handleSchema.safeParse(published?.handle);
-  const slug = buildSlugSchema.safeParse(published?.slug);
+  const slug = componentSlugSchema.safeParse(published?.slug);
 
   if (handle.success && slug.success) {
     return { handle: handle.data, kind: "published", slug: slug.data } as const;

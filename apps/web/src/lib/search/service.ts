@@ -4,7 +4,7 @@ import { catalogSearch } from "@repo/service/search/search-store";
 import type { SearchScope, SearchStore } from "@repo/service/search/search-store";
 import { describeImage, fromHex } from "@repo/service/search/visual";
 import { z } from "zod";
-import { buildMetaSchema, coverStillKey } from "../builds/build-schema.ts";
+import { componentMetaSchema, coverStillKey } from "../references/component-schema.ts";
 import { assetUrl } from "../assets.ts";
 
 import { gateway } from "./gateway.ts";
@@ -32,7 +32,7 @@ const entrySchema = z.object({
   tags: z.array(z.string()),
 });
 
-const featuredSchema = buildMetaSchema.and(z.object({ slug: z.string() }));
+const featuredSchema = componentMetaSchema.and(z.object({ slug: z.string() }));
 
 type Row = Awaited<ReturnType<SearchStore["find"]>>[number];
 
@@ -63,14 +63,16 @@ const toResult = ({
     return { ...base, kind };
   }
 
-  const build = featuredSchema.parse(record);
+  const component = featuredSchema.parse(record);
 
   return {
     ...base,
-    build,
+    component,
     kind,
     preview:
-      preview === 1 && build.cover !== undefined ? assetUrl(coverStillKey(build.cover)) : undefined,
+      preview === 1 && component.cover !== undefined
+        ? assetUrl(coverStillKey(component.cover))
+        : undefined,
   };
 };
 
@@ -243,7 +245,7 @@ export const retrieveByEmbedding = async (
 
 /**
  * The basic search: searches the index with embedding search, or answers `null` before its first
- * sync. `scope` says whose entries it may find beside the featured builds; without one, none.
+ * sync. `scope` says whose entries it may find beside the featured components; without one, none.
  */
 export const embeddingSearch = async (input: SearchInput, scope?: SearchScope) => {
   const store = catalogSearch();

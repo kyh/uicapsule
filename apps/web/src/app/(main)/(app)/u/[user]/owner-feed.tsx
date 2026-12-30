@@ -4,9 +4,8 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { EllipsisIcon } from "lucide-react";
-import { inFlightBuilds } from "@repo/contract/build/build-status";
-import type { OwnBuild } from "@repo/contract/build/build-contract";
-import type { ReferenceSummary } from "@repo/contract/reference/reference-contract";
+import { inFlightBuilds } from "@repo/contract/reference/build-status";
+import type { OwnComponent, ReferenceSummary } from "@repo/contract/reference/reference-contract";
 import { referenceSlug, splitTags } from "@repo/contract/reference/reference-schema";
 import { matchReferences, tagCounts } from "@repo/contract/reference/reference-search";
 import { alertDialog } from "@repo/ui/lib/alert-dialog";
@@ -218,7 +217,7 @@ const OwnComponentCard = ({
   component,
   reference,
 }: {
-  component: OwnBuild;
+  component: OwnComponent;
   reference: ReferenceSummary | null;
 }) => {
   const invalidate = useInvalidateReferences();
@@ -227,10 +226,12 @@ const OwnComponentCard = ({
   const [editingTags, setEditingTags] = useState(false);
 
   const visibility = useMutation(
-    orpc.build.setVisibility.mutationOptions({ onSettled: invalidate }),
+    orpc.reference.setComponentVisibility.mutationOptions({ onSettled: invalidate }),
   );
 
-  const unpublish = useMutation(orpc.build.unpublish.mutationOptions({ onSettled: invalidate }));
+  const unpublish = useMutation(
+    orpc.reference.unpublish.mutationOptions({ onSettled: invalidate }),
+  );
 
   const isPublic = component.visibility === "public";
   const building = reference !== null && inFlightBuilds(reference.builds).length > 0;
@@ -244,7 +245,7 @@ const OwnComponentCard = ({
           unpublish.mutate({ slug: component.slug });
         },
       },
-      description: "Its page, preview link and every build are deleted. This can't be undone.",
+      description: "Its page, preview link and files are deleted. This can't be undone.",
     });
   };
 
@@ -345,11 +346,13 @@ export const OwnerFeed = ({
   handle,
   references,
 }: {
-  components: OwnBuild[];
+  components: OwnComponent[];
   handle: string;
   references: ReferenceSummary[];
 }) => {
-  const componentList = useQuery(orpc.build.list.queryOptions({ initialData: components }));
+  const componentList = useQuery(
+    orpc.reference.components.queryOptions({ initialData: components }),
+  );
 
   const referenceList = useQuery(
     orpc.reference.list.queryOptions({

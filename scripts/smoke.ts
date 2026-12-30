@@ -80,14 +80,14 @@ const pollHome: (startedAt: number, attempts: number, lastSeen: string) => Promi
 };
 
 const firstSlug = () => {
-  const buildsDir = path.join(import.meta.dirname, "..", "builds");
+  const referencesDir = path.join(import.meta.dirname, "..", "references");
 
   const slug = fs
-    .readdirSync(buildsDir)
+    .readdirSync(referencesDir)
     .toSorted()
-    .find((entry) => fs.existsSync(path.join(buildsDir, entry, "meta.json")));
+    .find((entry) => fs.existsSync(path.join(referencesDir, entry, "meta.json")));
 
-  return slug ?? fail(`no builds/<slug>/meta.json under ${buildsDir}`);
+  return slug ?? fail(`no references/<slug>/meta.json under ${referencesDir}`);
 };
 
 const refusalOfMe = async () => {

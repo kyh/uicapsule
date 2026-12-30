@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.references.json",
+  "include": ["**/*"],
+  "exclude": ["**/node_modules", "**/dist", "**/.cache", "**/.turbo"]
+}

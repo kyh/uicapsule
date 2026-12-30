@@ -1,4 +1,4 @@
-import { profilePath } from "@repo/contract/build/build-schema";
+import { profilePath } from "@repo/contract/reference/component-schema";
 import type { ReferenceFile } from "@repo/contract/reference/reference-contract";
 import { referenceSlug } from "@repo/contract/reference/reference-schema";
 
@@ -16,7 +16,7 @@ const coverOf = (files: ReferenceFile[]) => {
   );
 };
 
-/** A search result as `/api/search` answers it: a private build opens on its owner's profile. */
+/** A search result as `/api/search` answers it: a private component opens on its owner's profile. */
 export const answerOf = (found: ResolvedResult) => {
   if (found.kind === "featured") {
     const { colors, id, name, preview, tags } = found.result;
@@ -25,7 +25,7 @@ export const answerOf = (found: ResolvedResult) => {
   }
 
   if (found.kind === "component") {
-    const { handle, name, path, previewUrl, slug, tags, visibility } = found.build;
+    const { handle, name, path, previewUrl, slug, tags, visibility } = found.component;
     const isPublic = visibility === "public";
 
     return {

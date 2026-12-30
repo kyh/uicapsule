@@ -1,5 +1,5 @@
 import "server-only";
-import { handleSchema } from "@repo/contract/build/build-schema";
+import { handleSchema } from "@repo/contract/reference/component-schema";
 import { getDb } from "@repo/db/drizzle-client";
 import type { Db } from "@repo/db/drizzle-client";
 import { betterAuth } from "better-auth";

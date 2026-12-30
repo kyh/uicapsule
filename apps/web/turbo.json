@@ -3,7 +3,7 @@
   "extends": ["//"],
   "tasks": {
     "build": {
-      "dependsOn": ["^build", "//#check:builds", "//#build:previews"],
+      "dependsOn": ["^build", "//#check:references", "//#build:previews"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/.env",

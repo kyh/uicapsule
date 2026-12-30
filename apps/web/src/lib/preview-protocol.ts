@@ -1,4 +1,4 @@
-import { buildFramePath } from "@repo/contract/build/build-schema";
+import { componentFramePath } from "@repo/contract/reference/component-schema";
 import * as z from "zod/mini";
 
 import { publicPreviewUrl } from "./env.ts";
@@ -68,4 +68,4 @@ export const componentPreviewFrameSrc = (
   handle: string,
   slug: string,
   origin = publicPreviewUrl(),
-) => `${origin ?? ""}${buildFramePath(handle, slug)}`;
+) => `${origin ?? ""}${componentFramePath(handle, slug)}`;

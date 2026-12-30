@@ -30,7 +30,12 @@ const call = async (path: string, body: string, headers = new Headers()) => {
 resetDatabaseBeforeEach();
 
 test("an anonymous call to a protected procedure is UNAUTHORIZED before its input is validated", async () => {
-  const paths = ["reference/get", "build/setVisibility", "user/revokeApp", "admin/markReady"];
+  const paths = [
+    "reference/get",
+    "reference/setComponentVisibility",
+    "user/revokeApp",
+    "admin/markReady",
+  ];
 
   const answers = await Promise.all(
     paths.map(async (path) => await call(path, JSON.stringify({ json: { not: "valid input" } }))),

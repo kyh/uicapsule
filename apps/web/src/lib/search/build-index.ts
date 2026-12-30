@@ -1,20 +1,20 @@
 import { createHash } from "node:crypto";
 import { assetUrl } from "../assets.ts";
-import { coverStillKey } from "../builds/build-schema.ts";
-import { discoveryTags, deriveAdditionalTags, sourceTags } from "../builds/discovery-tags.ts";
+import { coverStillKey } from "../references/component-schema.ts";
+import { discoveryTags, deriveAdditionalTags, sourceTags } from "../references/discovery-tags.ts";
 import { embeddingModel } from "@repo/service/search/embed";
 import { catalogSearch } from "@repo/service/search/search-store";
 import { syncEntries } from "@repo/service/search/sync-entries";
 import { describeImage } from "@repo/service/search/visual";
-import { discoverySlugs } from "../builds/gallery-categories.ts";
-import { readBuildIndex, readSourceFiles } from "../builds/build-fs.ts";
+import { discoverySlugs } from "../references/gallery-categories.ts";
+import { readComponentIndex, readSourceFiles } from "../references/component-fs.ts";
 import { rebuildsSearch } from "../server/env.ts";
 import { gateway } from "./gateway.ts";
 import { visionModel } from "./providers.ts";
 import { galleryItem } from "./gallery-item.ts";
-import type { BuildSummary } from "../builds/build-schema.ts";
+import type { ComponentSummary } from "../references/component-schema.ts";
 
-const catalog = await readBuildIndex();
+const catalog = await readComponentIndex();
 
 const components = catalog.map((item) => ({
   ...item,
@@ -52,7 +52,7 @@ const loadPreview = async (cover: string) => {
     : await describeImage(Buffer.from(await response.arrayBuffer()));
 };
 
-const prepare = async (component: BuildSummary) => {
+const prepare = async (component: ComponentSummary) => {
   const signals = component.type === "local" ? sourceTags(await readSourceFiles(component)) : [];
 
   const stillMissing =
@@ -104,7 +104,7 @@ const prepare = async (component: BuildSummary) => {
 const accounts = await syncEntries();
 
 process.stdout.write(
-  `Account entries: ${accounts.total} builds and references, ${accounts.updated} updated.\n`,
+  `Account entries: ${accounts.total} references, ${accounts.updated} updated.\n`,
 );
 
 let updated = 0;

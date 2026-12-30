@@ -1,5 +1,5 @@
-import { galleryElements, galleryStyles } from "#/lib/builds/gallery-categories.ts";
-import { forwardCommand, forwardListCommand } from "#/lib/builds/upstream.ts";
+import { galleryElements, galleryStyles } from "#/lib/references/gallery-categories.ts";
+import { forwardCommand, forwardListCommand } from "#/lib/references/upstream.ts";
 import { siteConfig } from "#/lib/site-config.ts";
 
 import {
@@ -12,7 +12,7 @@ import {
 
 import { parseInline } from "./inline-markup.ts";
 
-import type { BuildSummary, Upstream } from "#/lib/builds/build-schema.ts";
+import type { ComponentSummary, Upstream } from "#/lib/references/component-schema.ts";
 import type { ProseBlock, ProseListItem, ProsePage } from "./site-pages.ts";
 
 /** Site paths become absolute URLs; off-site, `mailto:` and in-page `#anchor` hrefs pass through. */
@@ -102,7 +102,7 @@ const renderBlock = (block: ProseBlock) => {
 const withTrailingNewline = (body: string) => `${body.trimEnd()}\n`;
 
 /** One catalog entry, shared by the Markdown home page and `/llms.txt`. */
-export const componentLine = (component: BuildSummary) => {
+export const componentLine = (component: ComponentSummary) => {
   const link = `[${component.name}](${absoluteUrl(`/ui/${component.slug}`)})`;
   const tags = component.tags ?? [];
 
@@ -140,7 +140,7 @@ export const renderProsePageMarkdown = (page: ProsePage) =>
     ].join("\n"),
   );
 
-export const renderHomeMarkdown = (components: BuildSummary[]) =>
+export const renderHomeMarkdown = (components: ComponentSummary[]) =>
   withTrailingNewline(
     [
       `# ${siteConfig.name} — ${siteConfig.tagline}`,
@@ -205,10 +205,10 @@ const registryLinks = (slug: string) =>
       label: "Registry item",
       text: `install with \`npx shadcn@latest add ${siteConfig.url}/r/${slug}.json\``,
     },
-    { href: `/api/builds/${slug}`, label: "Raw source JSON", text: "every file, as JSON" },
+    { href: `/api/references/${slug}`, label: "Raw source JSON", text: "every file, as JSON" },
   ] satisfies ProseListItem[];
 
-const componentLinks = (component: BuildSummary) => {
+const componentLinks = (component: ComponentSummary) => {
   if (component.type === "remote") {
     return [
       { href: component.iframeUrl, label: "Live preview", text: "hosted by the original author" },
@@ -228,7 +228,7 @@ const componentLinks = (component: BuildSummary) => {
   ] satisfies ProseListItem[];
 };
 
-export const renderComponentMarkdown = (component: BuildSummary, sourcePaths: string[]) => {
+export const renderComponentMarkdown = (component: ComponentSummary, sourcePaths: string[]) => {
   const facts: ProseListItem[] = [
     { label: "Slug", text: `\`${component.slug}\`` },
     ...(component.category ? [{ label: "Category", text: component.category }] : []),

@@ -7,8 +7,8 @@ import { Button } from "@repo/ui/components/button";
 import { Textarea } from "@repo/ui/components/textarea";
 
 import { currentSearch, useApplySearch } from "#/components/apply-search.ts";
-import { searchOf } from "#/lib/builds/gallery-filters.ts";
-import { DEFAULT_GALLERY_FILTER } from "#/lib/builds/gallery.ts";
+import { searchOf } from "#/lib/references/gallery-filters.ts";
+import { DEFAULT_GALLERY_FILTER } from "#/lib/references/gallery.ts";
 import { noop } from "#/lib/noop.ts";
 import { HeroExamples, useExamples } from "./hero-examples.tsx";
 import { UrlFilter } from "./url-filter.tsx";

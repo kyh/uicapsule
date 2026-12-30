@@ -1,5 +1,5 @@
 import "server-only";
-import { buildPath } from "@repo/contract/build/build-schema";
+import { componentPath } from "@repo/contract/reference/component-schema";
 import type {
   PublicReference,
   Reference,
@@ -11,7 +11,7 @@ import { elementSpecSchema } from "@repo/contract/reference/element-spec";
 import { referenceContentType, referenceFileKey } from "@repo/contract/reference/reference-schema";
 
 import { assetsUrl } from "../storage/blob.ts";
-import type { RunRow } from "../build/run-store.ts";
+import type { RunRow } from "../agent-build/run-store.ts";
 import type { PublicReferenceRecord, ReferenceRecord } from "./reference-store.ts";
 
 type Component = ReferenceRecord["components"][number];
@@ -127,7 +127,7 @@ export const publicReferenceView = (record: PublicReferenceRecord) => {
   return {
     author: view.author,
     builds: record.components.flatMap(({ name, slug, visibility }) =>
-      slug !== null && visibility === "public" ? [{ name, path: buildPath(handle, slug) }] : [],
+      slug !== null && visibility === "public" ? [{ name, path: componentPath(handle, slug) }] : [],
     ),
     createdAt: view.createdAt,
     description: view.description,

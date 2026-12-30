@@ -1,4 +1,4 @@
-import { profilePath } from "@repo/contract/build/build-schema";
+import { profilePath } from "@repo/contract/reference/component-schema";
 
 export type ProfileIcon =
   | "login"

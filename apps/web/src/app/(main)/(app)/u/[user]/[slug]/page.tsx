@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { buildSlugSchema, handleSchema } from "@repo/contract/build/build-schema";
+import { componentSlugSchema, handleSchema } from "@repo/contract/reference/component-schema";
 import { referenceSlug } from "@repo/contract/reference/reference-schema";
-import { publicBuild } from "@repo/service/build/build-showcase";
+import { publicComponent } from "@repo/service/reference/component-showcase";
 import { Badge } from "@repo/ui/components/badge";
 
 import { MediaReveal } from "#/components/media-reveal.tsx";
@@ -21,7 +21,7 @@ interface ComponentPageProps {
 const parseParams = async (params: ComponentPageProps["params"]) => {
   const { slug, user } = await params;
   const handle = handleSchema.safeParse(user);
-  const name = buildSlugSchema.safeParse(slug);
+  const name = componentSlugSchema.safeParse(slug);
 
   return handle.success && name.success ? { handle: handle.data, slug: name.data } : null;
 };
@@ -38,7 +38,7 @@ export const generateMetadata = async ({ params }: ComponentPageProps) => {
 
 const Component = async ({ params }: ComponentPageProps) => {
   const parsed = await parseParams(params);
-  const component = parsed && (await publicBuild(parsed.handle, parsed.slug));
+  const component = parsed && (await publicComponent(parsed.handle, parsed.slug));
 
   if (!component) {
     notFound();

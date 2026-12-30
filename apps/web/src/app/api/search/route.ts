@@ -2,7 +2,7 @@ import { getAuth } from "@repo/service/auth";
 import { clientAddress } from "@repo/service/hourly-allowance";
 import { readBody } from "@repo/service/read-body";
 import { z } from "zod";
-import { getAllBuilds } from "#/lib/builds/build-data.ts";
+import { getAllComponents } from "#/lib/references/component-data.ts";
 import { refuseCrossOrigin } from "#/lib/request-origin.ts";
 import { resolveResults } from "#/lib/search/account-results.ts";
 import { answerOf } from "#/lib/search/answer-of.ts";
@@ -62,7 +62,7 @@ export const POST = async (request: Request) => {
 
     const results =
       indexed === null
-        ? fallbackResults(await getAllBuilds(), search)
+        ? fallbackResults(await getAllComponents(), search)
         : await answersFor(indexed.results, viewer);
 
     const headers = new Headers({ "Cache-Control": "no-store" });

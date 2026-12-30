@@ -1,7 +1,6 @@
 "use client";
 
-import type { OwnBuild } from "@repo/contract/build/build-contract";
-import type { PublicReference } from "@repo/contract/reference/reference-contract";
+import type { OwnComponent, PublicReference } from "@repo/contract/reference/reference-contract";
 
 import { ComponentCard, ReferenceCard } from "./feed-card.tsx";
 import { FeedLayout } from "./feed-layout.tsx";
@@ -12,7 +11,7 @@ export const PublicFeed = ({
   components,
   references,
 }: {
-  components: OwnBuild[];
+  components: OwnComponent[];
   references: PublicReference[];
 }) => (
   <FeedLayout items={publicFeedItems(components, references)}>

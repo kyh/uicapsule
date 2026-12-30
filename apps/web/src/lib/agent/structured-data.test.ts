@@ -11,8 +11,8 @@ import {
   serializeJsonLd,
 } from "./structured-data.ts";
 
-import type { BuildSummary } from "#/lib/builds/build-schema.ts";
-import type { SocialVideo } from "#/lib/builds/social-video.ts";
+import type { ComponentSummary } from "#/lib/references/component-schema.ts";
+import type { SocialVideo } from "#/lib/references/social-video.ts";
 
 const documentSchema = z.object({
   "@context": z.string(),
@@ -42,7 +42,7 @@ const nodeOf = (graph: Graph, type: string) =>
 
 const typesOf = (graph: Graph) => read(graph)["@graph"].map((node) => node["@type"]);
 
-const withDescription: BuildSummary = {
+const withDescription: ComponentSummary = {
   addedAt: "2026-01-02",
   description: "A springy Dynamic Island interaction.",
   name: "Dynamic Island",
@@ -51,7 +51,7 @@ const withDescription: BuildSummary = {
   type: "local",
 };
 
-const bare: BuildSummary = {
+const bare: ComponentSummary = {
   addedAt: "2026-01-01",
   description: "A vertical feed of cards.",
   name: "Feed",

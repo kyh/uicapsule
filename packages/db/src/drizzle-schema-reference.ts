@@ -13,14 +13,14 @@ import { nowMs } from "./now-ms.ts";
 // WARNING: keep in step with REFERENCE_STATUSES in @repo/contract/reference/reference-schema (db can't import contract); status-enums.test.ts in @repo/service fails on drift.
 const REFERENCE_STATUSES = ["saved", "enriching", "ready", "failed"] as const;
 
-// WARNING: keep in step with BUILD_STATUSES in @repo/contract/build/build-status (db can't import contract); status-enums.test.ts in @repo/service fails on drift.
+// WARNING: keep in step with BUILD_STATUSES in @repo/contract/reference/build-status (db can't import contract); status-enums.test.ts in @repo/service fails on drift.
 const RUN_STATUSES = ["queued", "building", "ready", "failed"] as const;
 
 /**
  * Everything an account keeps for an agent to work from, one row each, of either `kind`. Both have a
  * name, a note, tags and a `visibility`: a `private` one is its owner's alone; a `public` one is on
  * their profile and in everyone's search. The featured components are not rows: their source is the
- * repo's `builds/` folder.
+ * repo's `references/` folder.
  *
  * A `capture` is something seen on a page and saved: a screenshot, a video or a link, who made the
  * original (`author`), and where it came from, with the picked element's computed `spec` and what the
@@ -33,7 +33,7 @@ const RUN_STATUSES = ["queued", "building", "ready", "failed"] as const;
  * shares of one page, however close together, keep one capture. `visualDescription` is what the model
  * saw in its files, kept whatever the owner wrote, so a search by look or feel finds it.
  *
- * A `component` is a working build published to the account: its `slug` there and the uploaded
+ * A `component` is a working component published to the account: its `slug` there and the uploaded
  * `bundle` it serves, both always set, and always `ready`. Publishing the slug again points it at a new
  * bundle. A private one opens only through its owner's keyed link. `componentCapture` names the
  * captures it was made from, and `agentRun` the UICapsule agent's run that made it, if one did.
@@ -107,7 +107,7 @@ export const componentCapture = sqliteTable(
  *
  * `status` moves `queued` (row made, agent session not started) → `building` (session bound; one
  * session binds one run, so `session_id` is unique) → `ready` or `failed`, and never back: see
- * `@repo/contract/build/build-status`. `target` is where its result goes: the owner's account
+ * `@repo/contract/reference/build-status`. `target` is where its result goes: the owner's account
  * (`componentId` once published) or, for an admin's capture, a pull request on the repo
  * (`pullRequestUrl`).
  */

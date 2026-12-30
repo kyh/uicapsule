@@ -27,8 +27,8 @@ import { start as startRun } from "workflow/api";
 
 import { isAdmin, requireUsername } from "../account/account-holder.ts";
 import type { AccountHolder } from "../account/account-holder.ts";
-import { startAgentBuild } from "../build/agent-build.ts";
-import { admitAgentBuild, requireAgentBuildLeft } from "../build/build-quota.ts";
+import { startAgentBuild } from "../agent-build/agent-build.ts";
+import { admitAgentBuild, requireAgentBuildLeft } from "../agent-build/build-quota.ts";
 import { deletePrefix, listPathnames } from "../storage/blob.ts";
 import { signedUploadUrl } from "../storage/upload.ts";
 import { indexReference } from "../search/index-reference.ts";

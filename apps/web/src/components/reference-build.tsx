@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { profilePath } from "@repo/contract/build/build-schema";
-import { referenceBuildState } from "@repo/contract/build/build-status";
+import { profilePath } from "@repo/contract/reference/component-schema";
+import { referenceBuildState } from "@repo/contract/reference/build-status";
 import type { ReferenceBuild, ReferenceSummary } from "@repo/contract/reference/reference-contract";
 import { referenceSlug } from "@repo/contract/reference/reference-schema";
 import { Button } from "@repo/ui/components/button";
@@ -61,15 +61,12 @@ export const buildLabel = (builds: readonly ReferenceBuild[]) => {
   return ready.length > 1 ? `Built ${ready.length} times` : buildOutcome(ready[0] ?? latest);
 };
 
-/** Refreshes every reference and component query after one changes. */
+/** Refreshes every reference query, captures and components alike, after one changes. */
 export const useInvalidateReferences = () => {
   const queryClient = useQueryClient();
 
   return async () => {
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: orpc.reference.key() }),
-      queryClient.invalidateQueries({ queryKey: orpc.build.key() }),
-    ]);
+    await queryClient.invalidateQueries({ queryKey: orpc.reference.key() });
   };
 };
 

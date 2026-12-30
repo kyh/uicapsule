@@ -12,7 +12,7 @@ import {
 } from "@repo/contract/reference/reference-schema";
 import type { BuildTarget } from "@repo/contract/reference/reference-contract";
 
-import { insertRun } from "../build/run-store.ts";
+import { insertRun } from "../agent-build/run-store.ts";
 import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
 import {
   buildReference,

@@ -1,4 +1,4 @@
-import { sessionMayHoldCredentials } from "@repo/service/build/agent-build";
+import { sessionMayHoldCredentials } from "@repo/service/agent-build/agent-build";
 import { postUserAttachment } from "@repo/service/github/github-upload";
 import { defineTool } from "eve/tools";
 import path from "node:path";

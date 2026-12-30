@@ -2,9 +2,8 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import Link from "next/link";
-import { inFlightBuilds } from "@repo/contract/build/build-status";
-import type { OwnBuild } from "@repo/contract/build/build-contract";
-import type { ReferenceSummary } from "@repo/contract/reference/reference-contract";
+import { inFlightBuilds } from "@repo/contract/reference/build-status";
+import type { OwnComponent, ReferenceSummary } from "@repo/contract/reference/reference-contract";
 import { isSettling, referenceSlug } from "@repo/contract/reference/reference-schema";
 import { Badge } from "@repo/ui/components/badge";
 
@@ -72,7 +71,7 @@ export const ComponentCard = ({
 }: {
   building?: boolean;
   children?: ReactNode;
-  component: OwnBuild;
+  component: OwnComponent;
   menu?: ReactNode;
 }) => {
   const isPublic = component.visibility === "public";

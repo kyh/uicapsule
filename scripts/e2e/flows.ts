@@ -130,7 +130,7 @@ const wrongCodeFor = (code: string) => (code === "000000" ? "111111" : "000000")
 
 const APP = "apps/web/src/app/(main)/(app)";
 const AUTH = "apps/web/src/app/(main)/(auth)";
-const WORKSPACE = "apps/web/src/app/(main)/(builds)/_components";
+const WORKSPACE = "apps/web/src/app/(main)/(references)/_components";
 const OVERLAY = "apps/extension/src/lib/overlay";
 
 const CLICK_TOOLBAR_ICON = `(async () => {
@@ -201,7 +201,7 @@ export const FLOWS = {
   },
   "component-jump": {
     account: "none",
-    files: [`${WORKSPACE}/workspace-shell.tsx`, "builds/finkelman-ui/finkelman-ui.tsx"],
+    files: [`${WORKSPACE}/workspace-shell.tsx`, "references/finkelman-ui/finkelman-ui.tsx"],
     route: "/ui/finkelman-ui",
     run: async ({ baseUrl, page }) => {
       await openHydrated(page, `${baseUrl}/ui/finkelman-ui`);

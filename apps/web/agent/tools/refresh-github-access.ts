@@ -1,4 +1,4 @@
-import { sessionMayHoldCredentials } from "@repo/service/build/agent-build";
+import { sessionMayHoldCredentials } from "@repo/service/agent-build/agent-build";
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 

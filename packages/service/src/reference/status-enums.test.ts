@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { BUILD_STATUSES } from "@repo/contract/build/build-status";
+import { BUILD_STATUSES } from "@repo/contract/reference/build-status";
 import { REFERENCE_STATUSES } from "@repo/contract/reference/reference-schema";
 import { agentRun, reference } from "@repo/db/drizzle-schema-reference";
 

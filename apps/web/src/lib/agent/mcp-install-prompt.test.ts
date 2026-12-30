@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { siteConfig } from "#/lib/site-config.ts";
-import type { BuildSummary } from "#/lib/builds/build-schema.ts";
+import type { ComponentSummary } from "#/lib/references/component-schema.ts";
 import { componentAgentPrompt } from "./mcp-install-prompt.ts";
 
 const knob = {
@@ -12,7 +12,7 @@ const knob = {
   slug: "volume-knob",
   tags: ["controls"],
   type: "local",
-} satisfies BuildSummary;
+} satisfies ComponentSummary;
 
 test("a component prompt installs from the registry, points at the demo and asks for real use", () => {
   const prompt = componentAgentPrompt(knob);

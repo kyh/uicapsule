@@ -3,7 +3,7 @@ import { referenceSlug } from "@repo/contract/reference/reference-schema";
 import { ORPCError, os } from "@orpc/server";
 import { getReference, listReferences } from "@repo/service/reference/reference-service";
 import { othersReferences, publicReference } from "@repo/service/reference/reference-showcase";
-import { visibleBuild, visibleBuilds } from "@repo/service/build/build-showcase";
+import { visibleComponent, visibleComponents } from "@repo/service/reference/component-showcase";
 import type { AccountHolder } from "@repo/service/account/account-holder";
 import { getAccount } from "@repo/service/user/account-service";
 import { track } from "@vercel/analytics/server";
@@ -32,8 +32,8 @@ import type { SearchQuery } from "#/lib/agent/mcp-catalog.ts";
 import { toolError } from "#/lib/agent/mcp-guidance.ts";
 import { signInOptional } from "#/lib/agent/mcp-sign-in.ts";
 import { assetUrl } from "#/lib/assets.ts";
-import { discoverySlugs } from "#/lib/builds/gallery-categories.ts";
-import { getAllBuilds, getShadcnRegistryItem } from "#/lib/builds/build-data.ts";
+import { discoverySlugs } from "#/lib/references/gallery-categories.ts";
+import { getAllComponents, getShadcnRegistryItem } from "#/lib/references/component-data.ts";
 import { siteConfig } from "#/lib/site-config.ts";
 
 import { searchInput } from "#/lib/search/query.ts";
@@ -55,7 +55,7 @@ const staticGallery = async (skip: boolean) => {
     return [];
   }
 
-  const all = await getAllBuilds();
+  const all = await getAllComponents();
 
   return all.map(galleryEntry);
 };
@@ -100,7 +100,7 @@ const NOT_FOUND_ADVICE =
 
 const publishedFor = async (viewer: AccountHolder | null) => {
   try {
-    const components = await visibleBuilds(viewer?.id ?? null);
+    const components = await visibleComponents(viewer?.id ?? null);
 
     return components.map(publishedEntry);
   } catch (error) {
@@ -141,11 +141,11 @@ const accountEntries = async (
 
 const resolvedEntry = (found: ResolvedResult) => {
   if (found.kind === "featured") {
-    return galleryEntry(found.result.build);
+    return galleryEntry(found.result.component);
   }
 
   if (found.kind === "component") {
-    return publishedEntry(found.build);
+    return publishedEntry(found.component);
   }
 
   return found.kind === "own-capture"
@@ -164,7 +164,7 @@ const searchGuidance = (found: number, viewer: AccountHolder | null) => {
 };
 
 const galleryDetail = async (slug: string) => {
-  const all = await getAllBuilds();
+  const all = await getAllComponents();
   const component = all.find((c) => c.slug === slug);
 
   after(async () => {
@@ -208,7 +208,7 @@ const pullCommand = (files: { path: string; url: string }[]) =>
   `curl --fail --create-dirs ${files.map(({ path, url }) => `-o "${path}" "${url}"`).join(" ")}`;
 
 const publishedDetail = async (handle: string, slug: string, viewer: AccountHolder | null) => {
-  const component = await visibleBuild(handle, slug, viewer?.id ?? null);
+  const component = await visibleComponent(handle, slug, viewer?.id ?? null);
 
   if (!component) {
     throw toolError(
@@ -352,7 +352,7 @@ const searchUi = async (
   }
 
   const featured = indexed.results.map((result) =>
-    result.kind === "featured" ? [galleryEntry(result.build)] : [],
+    result.kind === "featured" ? [galleryEntry(result.component)] : [],
   );
 
   const listed = listNewest(featured.flat(), entries, input);

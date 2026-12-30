@@ -1,5 +1,4 @@
-import type { OwnBuild } from "@repo/contract/build/build-contract";
-import type { ReferenceSummary } from "@repo/contract/reference/reference-contract";
+import type { OwnComponent, ReferenceSummary } from "@repo/contract/reference/reference-contract";
 import { referenceSlug } from "@repo/contract/reference/reference-schema";
 import type { Searchable } from "@repo/contract/reference/reference-search";
 
@@ -31,7 +30,7 @@ export type FeedItem<R extends FeedReference = ReferenceSummary> = Searchable & 
   addedAt: Date;
   id: string;
 } & (
-    | { component: OwnBuild; kind: "component"; reference: R | null }
+    | { component: OwnComponent; kind: "component"; reference: R | null }
     | { kind: "reference"; reference: R }
   );
 
@@ -41,7 +40,7 @@ export const mediaRatio = (ratio: number | null) =>
     ? UNKNOWN_RATIO
     : Math.min(MAX_RATIO, Math.max(MIN_RATIO, ratio));
 
-const componentItem = <R extends FeedReference>(component: OwnBuild, reference: R | null) =>
+const componentItem = <R extends FeedReference>(component: OwnComponent, reference: R | null) =>
   ({
     addedAt: component.createdAt,
     author: reference?.author ?? null,
@@ -78,7 +77,7 @@ const newestFirst = <R extends FeedReference>(items: FeedItem<R>[]) =>
  * was built from are one item, found by the words and tags of either; a reference built many times
  * folds into each of its components, and one built from many folds in its newest.
  */
-export const feedItems = <R extends FeedReference>(components: OwnBuild[], references: R[]) => {
+export const feedItems = <R extends FeedReference>(components: OwnComponent[], references: R[]) => {
   const built = components.map((component) => {
     const madeFrom = new Set(component.references.map(({ id }) => id));
 
@@ -99,7 +98,10 @@ export const feedItems = <R extends FeedReference>(components: OwnBuild[], refer
 };
 
 /** A visitor's feed, newest first: every public component and every public reference on its own. */
-export const publicFeedItems = <R extends FeedReference>(components: OwnBuild[], references: R[]) =>
+export const publicFeedItems = <R extends FeedReference>(
+  components: OwnComponent[],
+  references: R[],
+) =>
   newestFirst<R>([
     ...components.map((component) => componentItem<R>(component, null)),
     ...references.map(referenceItem),

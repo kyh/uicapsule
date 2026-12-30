@@ -2,12 +2,12 @@ import { mcp } from "@orpc/mcp";
 import { ORPCError, os } from "@orpc/server";
 import {
   bundleIdSchema,
-  buildSlugSchema,
+  componentSlugSchema,
   createUploadSchema,
   handleSchema,
-} from "@repo/contract/build/build-schema";
+} from "@repo/contract/reference/component-schema";
 import { prepareReferenceSchema, referenceSlug } from "@repo/contract/reference/reference-schema";
-import { createUploads, startBundle } from "@repo/service/build/build-publish";
+import { createUploads, startBundle } from "@repo/service/reference/component-publish";
 import type { AccountHolder } from "@repo/service/account/account-holder";
 import { prepareReference } from "@repo/service/reference/reference-service";
 import { z } from "zod";
@@ -51,7 +51,7 @@ const uploadInput = z.object({
   for: z
     .enum(["component", "capture"])
     .describe("What the files are for: a component to publish, or a capture to save."),
-  slug: buildSlugSchema
+  slug: componentSlugSchema
     .optional()
     .describe(
       'For a component: its slug under /u/<username>/, e.g. "rotary-knob". Publishing an existing slug again replaces what it serves.',
@@ -87,34 +87,34 @@ const requireSlug = (slug: string | undefined) => {
 
 const reserveUpload = async (publisher: AccountHolder, input: UploadInput) => {
   const slug = requireSlug(input.slug);
-  const { assetBase, build } = await startBundle(publisher, slug, input.username);
+  const { assetBase, bundle } = await startBundle(publisher, slug, input.username);
 
   return {
     assetBase,
-    guidance: `Bundle the component by these rules into one directory, then call get_ui_upload_urls again with for "component", slug "${slug}", upload "${build}" and every file in it.`,
+    guidance: `Bundle the component by these rules into one directory, then call get_ui_upload_urls again with for "component", slug "${slug}", upload "${bundle}" and every file in it.`,
     slug,
-    upload: build,
+    upload: bundle,
     ...bundleRules(assetBase),
   };
 };
 
-const componentUploads = async (publisher: AccountHolder, build: string, input: UploadInput) => {
+const componentUploads = async (publisher: AccountHolder, bundle: string, input: UploadInput) => {
   const upload = parsed(createUploadSchema, {
-    build,
+    bundle,
     files: input.files ?? [],
     slug: requireSlug(input.slug),
   });
 
   const { uploads } = await createUploads(publisher, upload);
 
-  const publish = `call publish_ui with upload "${upload.build}", slug "${upload.slug}" and a name`;
+  const publish = `call publish_ui with upload "${upload.bundle}", slug "${upload.slug}" and a name`;
 
   return {
     guidance:
       uploads.length === 0
         ? `Every file is already uploaded: ${publish}.`
         : `Run every command from the bundle's directory within 15 minutes, then ${publish}.`,
-    upload: upload.build,
+    upload: upload.bundle,
     uploads: withCommands(uploads),
   };
 };

@@ -1,4 +1,4 @@
-import { sessionMayHoldCredentials } from "@repo/service/build/agent-build";
+import { sessionMayHoldCredentials } from "@repo/service/agent-build/agent-build";
 import { installCodeTooling } from "eve/extensions/code/sandbox";
 import { defineSandbox } from "eve/sandbox";
 import { VercelSandbox } from "eve/sandbox/vercel";

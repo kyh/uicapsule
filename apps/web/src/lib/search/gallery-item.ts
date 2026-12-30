@@ -1,20 +1,20 @@
 import type { SearchItem } from "@repo/service/search/search-store";
 
-import type { BuildSummary } from "../builds/build-schema.ts";
+import type { ComponentSummary } from "../references/component-schema.ts";
 
-/** A featured build as the search index reads it, with its whole metadata kept beside. */
-export const galleryItem = (build: BuildSummary) =>
+/** A featured component as the search index reads it, with its whole metadata kept beside. */
+export const galleryItem = (component: ComponentSummary) =>
   ({
-    addedAt: build.addedAt,
-    description: build.description,
-    id: build.slug,
-    installable: build.type === "local",
-    name: build.name,
-    record: build,
-    slug: build.slug,
-    tags: build.tags,
+    addedAt: component.addedAt,
+    description: component.description,
+    id: component.slug,
+    installable: component.type === "local",
+    name: component.name,
+    record: component,
+    slug: component.slug,
+    tags: component.tags,
     words: [
-      ...(build.authors ?? []).map((author) => author.name),
-      ...(build.inspiredBy ?? []).map((source) => source.label),
+      ...(component.authors ?? []).map((author) => author.name),
+      ...(component.inspiredBy ?? []).map((source) => source.label),
     ],
   }) satisfies SearchItem;

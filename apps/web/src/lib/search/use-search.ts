@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
 
-import { elementSlugs } from "../builds/gallery-categories.ts";
+import { elementSlugs } from "../references/gallery-categories.ts";
 import { searchAnswerSchema } from "./search-answer.ts";
 import type { SearchAnswer } from "./search-answer.ts";
 
