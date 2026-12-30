@@ -371,7 +371,7 @@ type McpRequest =
   | { method: "resources/read"; params: { uri: string } }
   | {
       method: "tools/call";
-      params: { arguments: Record<string, number | string>; name: string };
+      params: { arguments: Record<string, boolean | number | string>; name: string };
     };
 
 const mcpPayload = z.looseObject({
