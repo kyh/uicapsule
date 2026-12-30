@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { listAllComponentViews } from "@repo/service/admin/admin-service";
+import { listAllBuildViews } from "@repo/service/admin/admin-service";
 import { listRequestIssues } from "@repo/service/github/github-issue";
 
 import { WireframeLoader } from "#/components/wireframe-loader.tsx";
@@ -25,7 +25,7 @@ const Dashboard = async () => {
 
   const [requests, components] = await Promise.allSettled([
     listRequestIssues(),
-    listAllComponentViews(),
+    listAllBuildViews(),
   ]);
 
   return (

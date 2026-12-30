@@ -30,8 +30,10 @@ const referenceEntrySchema = z.looseObject({
   ...entryFields,
   author: z.string().nullable(),
   build: z.enum(["saved", "building", "built", "failed"]),
+  by: z.string().nullable(),
   kind: z.literal("reference"),
   pageUrl: z.string().nullable(),
+  visibility: z.enum(["private", "public"]),
 });
 
 const galleryEntrySchema = z.discriminatedUnion("kind", [

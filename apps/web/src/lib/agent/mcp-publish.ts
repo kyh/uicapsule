@@ -1,7 +1,4 @@
-import {
-  COMPONENT_MAX_FILE_BYTES,
-  COMPONENT_SHARED_MODULES,
-} from "@repo/contract/component/component-schema";
+import { BUNDLE_MAX_FILE_BYTES, BUNDLE_SHARED_MODULES } from "@repo/contract/build/build-schema";
 
 import { siteConfig } from "../site-config.ts";
 
@@ -22,7 +19,7 @@ export const bundleRules = (assetBase: string) => ({
   command: [
     "npx esbuild@0.28 <entry>.tsx --bundle --format=esm --jsx=automatic --minify",
     "--outfile=dist/index.js",
-    ...COMPONENT_SHARED_MODULES.filter((name) => !name.includes("/")).map(
+    ...BUNDLE_SHARED_MODULES.filter((name) => !name.includes("/")).map(
       (name) => `--external:${name}`,
     ),
     `--define:process.env.NODE_ENV='"production"'`,
@@ -32,11 +29,11 @@ export const bundleRules = (assetBase: string) => ({
   ].join(" "),
   rules: [
     "dist/index.js is an ES module whose default export is the React component to preview. The frame renders it with no props, centred in an empty page, so give it its own demo content.",
-    `Leave exactly these imports external; the frame supplies one shared copy of each, React 19: ${COMPONENT_SHARED_MODULES.join(", ")}. Bundle every other dependency in.`,
+    `Leave exactly these imports external; the frame supplies one shared copy of each, React 19: ${BUNDLE_SHARED_MODULES.join(", ")}. Bundle every other dependency in.`,
     "Build for production with the automatic JSX runtime. The frame has no Node globals, so define process.env.NODE_ENV.",
     "dist/source/ holds the component's source laid out like a uicapsule build package: its component files, a preview.tsx whose default export renders it with no props (and an optional controls export), and a package.json naming its dependencies. dist/source/preview.tsx is required. dist/index.css holds every style the component needs (compile Tailwind into it if you use it). It may be empty, but it must exist. The frame already loads Tailwind's preflight and the site's theme tokens, and toggles a light or dark class on <html>.",
     `Any other file (code-split chunks, images, fonts) may sit beside them in up to four folders. The bundle must load them by absolute URL under assetBase, so set the bundler's public path to ${assetBase}. File and folder names may use only letters, digits, dots, dashes and underscores, so name emitted files by content hash rather than by source file name.`,
-    `Each file is at most ${megabytes(COMPONENT_MAX_FILE_BYTES)}. Scripts run only from the frame's own host and the build's storage host, with no cookies or storage, so the component cannot fetch code from anywhere else.`,
+    `Each file is at most ${megabytes(BUNDLE_MAX_FILE_BYTES)}. Scripts run only from the frame's own host and the build's storage host, with no cookies or storage, so the component cannot fetch code from anywhere else.`,
   ],
 });
 

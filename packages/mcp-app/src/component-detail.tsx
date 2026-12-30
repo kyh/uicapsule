@@ -59,7 +59,8 @@ const InstallCommand = ({ entry }: { entry: ComponentEntry }) => {
 
 const ReferenceStatus = ({ entry }: { entry: ReferenceEntry }) => (
   <p className="text-muted-foreground text-sm">
-    Your reference, not a component yet: {BUILD_STATUS[entry.build].toLowerCase()}
+    {entry.by === null ? "Your reference" : `A reference by @${entry.by}`}, not a component yet:{" "}
+    {BUILD_STATUS[entry.build].toLowerCase()}
     {entry.author === null ? "" : `, made by ${entry.author}`}.
   </p>
 );

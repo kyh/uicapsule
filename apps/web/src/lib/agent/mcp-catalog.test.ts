@@ -7,9 +7,10 @@ import {
   componentDetail,
   galleryEntry,
   INLINE_SOURCE_MAX_BYTES,
-  mergeSearch,
+  listNewest,
   ownAccount,
   parseEntryId,
+  publicReferenceEntry,
   publishedEntry,
   referenceEntry,
   searchEntries,
@@ -66,6 +67,8 @@ const reference = (id: string, name: string, createdAt: string, extra: Partial<R
     source: null,
     status: "ready",
     tags: [],
+    visibility: "private",
+    visualDescription: null,
     ...extra,
   }) satisfies Reference;
 
@@ -244,6 +247,34 @@ describe("referenceEntry", () => {
     assert.match(entry.url, /\/ui\/ref_0123456789abcdef$/u);
     assert.deepEqual(entry.cover, { type: "image", url: "https://assets.example.com/a.png" });
     assert.equal(entry.build, "saved");
+    assert.equal(entry.by, null);
+    assert.equal(entry.visibility, "private");
+  });
+
+  test("names whose a public one is, and whether it has been built", () => {
+    const { author, createdAt, description, files, id, links, name, tags, visualDescription } =
+      reference("0123456789abcdef", "Picker", "2026-03-01");
+
+    const entry = publicReferenceEntry({
+      author,
+      builds: [{ name: "Picker", path: "/u/maker/picker" }],
+      createdAt,
+      description,
+      files,
+      handle: "maker",
+      id,
+      links,
+      name,
+      ratio: null,
+      source: null,
+      tags,
+      visualDescription,
+    });
+
+    assert.equal(entry.id, "ref_0123456789abcdef");
+    assert.equal(entry.by, "maker");
+    assert.equal(entry.build, "built");
+    assert.equal(entry.visibility, "public");
   });
 });
 
@@ -283,44 +314,36 @@ describe("parseEntryId", () => {
   });
 });
 
-describe("mergeSearch", () => {
+describe("listNewest", () => {
   const account = [
     publishedEntry(published("audio", "private")),
     referenceEntry(reference("0123456789abcdef", "Audio picker", "2026-03-01")),
   ];
 
-  const indexed = ["card-stack", "ios-volume-slider"].map((slug) =>
+  const featured = ["card-stack", "ios-volume-slider"].map((slug) =>
     galleryEntry(catalog.find((item) => item.slug === slug) ?? assert.fail()),
   );
 
-  test("puts the account's text matches first, then the gallery in the index's order", () => {
-    const found = mergeSearch(indexed, account, { limit: 10, query: "audio" });
+  test("merges both newest first and keeps the gallery's own order", () => {
+    const later = galleryEntry({ ...(catalog[0] ?? assert.fail()), addedAt: "2026-02-15" });
+    const found = listNewest([later, ...featured], account, { limit: 10 });
 
     assert.deepEqual(ids(found), [
-      "ref_0123456789abcdef",
-      "@maker/audio",
-      "card-stack",
-      "ios-volume-slider",
-    ]);
-    assert.equal(found.total, 4);
-  });
-
-  test("never lets an account entry's word score reorder the gallery", () => {
-    assert.deepEqual(ids(mergeSearch(indexed, [], { limit: 10, query: "slider" })), [
-      "card-stack",
-      "ios-volume-slider",
-    ]);
-  });
-
-  test("with no query, merges both newest first and keeps the gallery's own order", () => {
-    const later = galleryEntry({ ...(catalog[0] ?? assert.fail()), addedAt: "2026-02-15" });
-
-    assert.deepEqual(ids(mergeSearch([later, ...indexed], account, { limit: 10 })), [
       "ref_0123456789abcdef",
       "volume-knob",
       "@maker/audio",
       "card-stack",
       "ios-volume-slider",
+    ]);
+    assert.equal(found.total, 5);
+  });
+
+  test("keeps the account's entries to the kind and tags asked for", () => {
+    assert.deepEqual(ids(listNewest([], account, { kind: "component", limit: 10 })), [
+      "@maker/audio",
+    ]);
+    assert.deepEqual(ids(listNewest([], account, { limit: 10, tags: ["controls"] })), [
+      "@maker/audio",
     ]);
   });
 });

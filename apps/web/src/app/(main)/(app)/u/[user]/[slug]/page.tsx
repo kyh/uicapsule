@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { componentSlugSchema, handleSchema } from "@repo/contract/component/component-schema";
-import { publicComponent } from "@repo/service/component/component-showcase";
+import { buildSlugSchema, handleSchema } from "@repo/contract/build/build-schema";
+import { referenceSlug } from "@repo/contract/reference/reference-schema";
+import { publicBuild } from "@repo/service/build/build-showcase";
 import { Badge } from "@repo/ui/components/badge";
 
 import { MediaReveal } from "#/components/media-reveal.tsx";
@@ -20,7 +21,7 @@ interface ComponentPageProps {
 const parseParams = async (params: ComponentPageProps["params"]) => {
   const { slug, user } = await params;
   const handle = handleSchema.safeParse(user);
-  const name = componentSlugSchema.safeParse(slug);
+  const name = buildSlugSchema.safeParse(slug);
 
   return handle.success && name.success ? { handle: handle.data, slug: name.data } : null;
 };
@@ -37,7 +38,7 @@ export const generateMetadata = async ({ params }: ComponentPageProps) => {
 
 const Component = async ({ params }: ComponentPageProps) => {
   const parsed = await parseParams(params);
-  const component = parsed && (await publicComponent(parsed.handle, parsed.slug));
+  const component = parsed && (await publicBuild(parsed.handle, parsed.slug));
 
   if (!component) {
     notFound();
@@ -74,6 +75,23 @@ const Component = async ({ params }: ComponentPageProps) => {
           }}
         />
       </div>
+      {component.references.length === 0 ? null : (
+        <section className="flex flex-col gap-3">
+          <h2 className="font-medium">Built from</h2>
+          <ul className="flex flex-col gap-1 text-sm">
+            {component.references.map((reference) => (
+              <li key={reference.id}>
+                <Link
+                  className="text-muted-foreground hover:text-foreground underline"
+                  href={`/ui/${referenceSlug(reference.id)}`}
+                >
+                  {reference.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {component.source.length === 0 ? null : (
         <section className="flex flex-col gap-3">
           <h2 className="font-medium">Source</h2>

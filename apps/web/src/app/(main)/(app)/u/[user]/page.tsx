@@ -2,11 +2,12 @@ import { Suspense } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { handleSchema } from "@repo/contract/component/component-schema";
+import { handleSchema } from "@repo/contract/build/build-schema";
 import { AGENT_BUILDS_PER_MONTH } from "@repo/contract/reference/reference-schema";
-import { listPublished } from "@repo/service/component/component-publish";
+import { listPublished } from "@repo/service/build/build-publish";
 import type { AccountHolder } from "@repo/service/account/account-holder";
-import { publicComponents } from "@repo/service/component/component-showcase";
+import { publicBuilds } from "@repo/service/build/build-showcase";
+import { publicReferences } from "@repo/service/reference/reference-showcase";
 import { listReferenceSummaries } from "@repo/service/reference/reference-service";
 import { Button } from "@repo/ui/components/button";
 
@@ -28,7 +29,7 @@ export const generateMetadata = async ({ params }: ProfileProps) => {
 
   return {
     alternates: canonicalAlternates(`/u/${user}`),
-    description: `Components published by @${user} on UICapsule.`,
+    description: `Components and references @${user} made public on UICapsule.`,
     title: `@${user}`,
   } satisfies Metadata;
 };
@@ -60,7 +61,7 @@ const OwnerProfile = async ({ handle, owner }: { handle: string; owner: AccountH
           New reference
         </Button>
         <p className="text-muted-foreground w-full text-xs">
-          Only you see your references and private components.{" "}
+          What you save and build is private until you make it public.{" "}
           {admin ? (
             "As the admin, the UICapsule agent builds your references into pull requests on the repo, with no monthly limit."
           ) : (
@@ -81,16 +82,19 @@ const OwnerProfile = async ({ handle, owner }: { handle: string; owner: AccountH
 };
 
 const PublicProfile = async ({ handle }: { handle: string }) => {
-  const components = await publicComponents(handle);
+  const [components, references] = await Promise.all([
+    publicBuilds(handle),
+    publicReferences(handle),
+  ]);
 
-  if (components.length === 0) {
+  if (components.length === 0 && references.length === 0) {
     notFound();
   }
 
   return (
     <>
       <ProfileHeader handle={handle} />
-      <PublicFeed components={components} />
+      <PublicFeed components={components} references={references} />
     </>
   );
 };

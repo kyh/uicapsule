@@ -5,7 +5,11 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ExternalLinkIcon } from "lucide-react";
-import type { Reference, ReferenceFile } from "@repo/contract/reference/reference-contract";
+import type {
+  PublicReference,
+  Reference,
+  ReferenceFile,
+} from "@repo/contract/reference/reference-contract";
 import { Button } from "@repo/ui/components/button";
 import { Tabs, TabsIndicator, TabsList, TabsTrigger } from "@repo/ui/components/tabs";
 import { useQuery } from "@tanstack/react-query";
@@ -13,7 +17,7 @@ import { useQuery } from "@tanstack/react-query";
 import { referencePollMs } from "#/lib/reference-poll.ts";
 import { orpc } from "#/orpc/react.tsx";
 import { usePanelLayout } from "./panel-layout.ts";
-import { ReferenceInfo } from "./reference-info.tsx";
+import { PublicReferenceInfo, ReferenceInfo } from "./reference-info.tsx";
 import { TooltipButton } from "@repo/ui/components/tooltip-button";
 import { WorkspaceShell } from "./workspace-shell.tsx";
 
@@ -46,7 +50,9 @@ const FileMedia = ({ file, name }: { file: ReferenceFile; name: string }) =>
     />
   );
 
-const Stage = ({ reference }: { reference: Reference }) => {
+type Shown = Pick<Reference, "files" | "links" | "name"> & { source: { url: string } | null };
+
+const Stage = ({ reference }: { reference: Shown }) => {
   const [shown, setShown] = useState(0);
   const file = reference.files[shown] ?? reference.files[0];
   const original = reference.source?.url ?? reference.links[0];
@@ -94,7 +100,7 @@ const Stage = ({ reference }: { reference: Reference }) => {
   );
 };
 
-const ReferenceView = ({ handle, reference }: { handle: string; reference: Reference }) => {
+const ReferenceView = ({ info, reference }: { info: ReactNode; reference: Shown }) => {
   const panels = usePanelLayout();
   const original = reference.source?.url ?? reference.links[0];
 
@@ -104,7 +110,7 @@ const ReferenceView = ({ handle, reference }: { handle: string; reference: Refer
       panels={panels}
       infoLabel="Reference details"
       infoDescription={reference.name}
-      info={<ReferenceInfo handle={handle} reference={reference} />}
+      info={info}
       toolbarEnd={
         original === undefined ? null : (
           <TooltipButton
@@ -140,8 +146,8 @@ interface ReferenceWorkspaceProps {
 /**
  * One saved reference in the same workspace as a component's detail page: its capture where the
  * live preview would be, its details beside it, and Build this where the install command would be.
- * References are private, so the page reads it for the signed-in account; this keeps it fresh,
- * polling while it settles or a build is under way.
+ * This is its owner's view, which the page reads for the signed-in account and this keeps fresh,
+ * polling while it settles or a build is under way; anyone else gets `PublicReferenceWorkspace`.
  */
 export const ReferenceWorkspace = ({ id, handle, initialData }: ReferenceWorkspaceProps) => {
   const reference = useQuery(
@@ -158,8 +164,7 @@ export const ReferenceWorkspace = ({ id, handle, initialData }: ReferenceWorkspa
       <Notice>
         <h1 className="text-lg font-semibold">Reference not found</h1>
         <p className="text-muted-foreground text-sm">
-          It was deleted, or it belongs to another account. References are private to whoever saved
-          them.
+          It was deleted, or it is private to the account that saved it.
         </p>
         <Button variant="outline" nativeButton={false} render={<Link href="/" />}>
           Back to the gallery
@@ -168,5 +173,14 @@ export const ReferenceWorkspace = ({ id, handle, initialData }: ReferenceWorkspa
     );
   }
 
-  return <ReferenceView handle={handle} reference={reference.data ?? initialData} />;
+  const shown = reference.data ?? initialData;
+
+  return (
+    <ReferenceView info={<ReferenceInfo handle={handle} reference={shown} />} reference={shown} />
+  );
 };
+
+/** Someone's public reference, as anyone but its owner opens it: the same workspace, read only. */
+export const PublicReferenceWorkspace = ({ reference }: { reference: PublicReference }) => (
+  <ReferenceView info={<PublicReferenceInfo reference={reference} />} reference={reference} />
+);

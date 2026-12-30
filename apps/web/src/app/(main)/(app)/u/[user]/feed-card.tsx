@@ -2,8 +2,8 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import Link from "next/link";
-import { inFlightBuilds } from "@repo/contract/reference/build-status";
-import type { OwnComponent } from "@repo/contract/component/component-contract";
+import { inFlightBuilds } from "@repo/contract/build/build-status";
+import type { OwnBuild } from "@repo/contract/build/build-contract";
 import type { ReferenceSummary } from "@repo/contract/reference/reference-contract";
 import { isSettling, referenceSlug } from "@repo/contract/reference/reference-schema";
 import { Badge } from "@repo/ui/components/badge";
@@ -12,6 +12,7 @@ import { MediaReveal } from "#/components/media-reveal.tsx";
 import { BuildingDot, SettlingDot } from "#/components/building-dot.tsx";
 
 import { PREVIEW_RATIO, mediaRatio } from "./feed.ts";
+import type { FeedReference } from "./feed.ts";
 
 const Card = ({
   badge,
@@ -71,7 +72,7 @@ export const ComponentCard = ({
 }: {
   building?: boolean;
   children?: ReactNode;
-  component: OwnComponent;
+  component: OwnBuild;
   menu?: ReactNode;
 }) => {
   const isPublic = component.visibility === "public";
@@ -105,7 +106,7 @@ export const ComponentCard = ({
   );
 };
 
-const ReferenceMedia = ({ reference }: { reference: ReferenceSummary }) => {
+const ReferenceMedia = ({ reference }: { reference: FeedReference }) => {
   const [file] = reference.files;
 
   if (!file) {
@@ -126,7 +127,8 @@ const ReferenceMedia = ({ reference }: { reference: ReferenceSummary }) => {
   );
 };
 
-const ReferenceStatus = ({ reference }: { reference: ReferenceSummary }) => {
+/** The dot beside an owner's reference while it is being built or filled in. */
+export const ReferenceStatus = ({ reference }: { reference: ReferenceSummary }) => {
   if (inFlightBuilds(reference.builds).length > 0) {
     return <BuildingDot />;
   }
@@ -136,22 +138,26 @@ const ReferenceStatus = ({ reference }: { reference: ReferenceSummary }) => {
 
 /** Something saved to be built: its capture in a box sized before it loads, or only its note. */
 export const ReferenceCard = ({
+  badge = "Reference",
   children,
   menu,
   reference,
+  status,
 }: {
+  badge?: string;
   children?: ReactNode;
   menu?: ReactNode;
-  reference: ReferenceSummary;
+  reference: FeedReference;
+  status?: ReactNode;
 }) => (
   <Card
-    badge={<Badge variant="secondary">Reference</Badge>}
+    badge={<Badge variant="secondary">{badge}</Badge>}
     id={referenceSlug(reference.id)}
     link={{ href: `/ui/${referenceSlug(reference.id)}` }}
     media={<ReferenceMedia reference={reference} />}
     menu={menu}
     name={reference.name}
-    status={<ReferenceStatus reference={reference} />}
+    status={status}
   >
     {reference.files.length === 0 ? <Note>{reference.description}</Note> : null}
     {children}

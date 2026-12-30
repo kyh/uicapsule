@@ -1,4 +1,4 @@
-import { createUploadSchema } from "@repo/contract/component/component-schema";
+import { createUploadSchema } from "@repo/contract/build/build-schema";
 import { bareReferenceIdSchema } from "@repo/contract/reference/reference-schema";
 import { agentUploadUrls } from "@repo/service/build/agent-build";
 import { defineTool } from "eve/tools";

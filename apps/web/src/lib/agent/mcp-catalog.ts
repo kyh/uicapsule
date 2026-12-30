@@ -1,6 +1,10 @@
-import { referenceBuildState } from "@repo/contract/reference/build-status";
-import { componentSlugSchema, handleSchema } from "@repo/contract/component/component-schema";
-import type { Reference, ReferenceFile } from "@repo/contract/reference/reference-contract";
+import { referenceBuildState } from "@repo/contract/build/build-status";
+import { buildSlugSchema, handleSchema } from "@repo/contract/build/build-schema";
+import type {
+  PublicReference,
+  Reference,
+  ReferenceFile,
+} from "@repo/contract/reference/reference-contract";
 import type { Account } from "@repo/contract/user/user-contract";
 import { referenceIdSchema, referenceSlug } from "@repo/contract/reference/reference-schema";
 import { galleryResultSchema } from "@repo/mcp-app/gallery-schema";
@@ -115,21 +119,35 @@ const referenceCover = (files: ReferenceFile[]) => {
   return image ? ({ type: "image", url: image.url } satisfies GalleryCover) : undefined;
 };
 
-/** A reference, a component the user saved and has not built yet, as `search_ui` lists it. */
+const sharedReferenceFields = (reference: PublicReference | Reference) => ({
+  addedAt: reference.createdAt.toISOString(),
+  author: reference.author === null || reference.author.name === "" ? null : reference.author.name,
+  cover: referenceCover(reference.files),
+  description: reference.description || (reference.visualDescription ?? ""),
+  id: referenceSlug(reference.id),
+  kind: "reference" as const,
+  name: reference.name,
+  pageUrl: reference.source?.url ?? null,
+  tags: reference.tags,
+  url: absoluteUrl(`/ui/${referenceSlug(reference.id)}`),
+});
+
+/** One of the user's own references as `search_ui` lists it: `by` is null, since it is theirs. */
 export const referenceEntry = (reference: Reference) =>
   ({
-    addedAt: reference.createdAt.toISOString(),
-    author:
-      reference.author === null || reference.author.name === "" ? null : reference.author.name,
+    ...sharedReferenceFields(reference),
     build: referenceBuildState(reference.builds),
-    cover: referenceCover(reference.files),
-    description: reference.description,
-    id: referenceSlug(reference.id),
-    kind: "reference",
-    name: reference.name,
-    pageUrl: reference.source?.url ?? null,
-    tags: reference.tags,
-    url: absoluteUrl(`/ui/${referenceSlug(reference.id)}`),
+    by: null,
+    visibility: reference.visibility,
+  }) satisfies ReferenceEntry;
+
+/** A reference another account made public, as `search_ui` lists it, with whose it is in `by`. */
+export const publicReferenceEntry = (reference: PublicReference) =>
+  ({
+    ...sharedReferenceFields(reference),
+    build: reference.builds.length > 0 ? "built" : "saved",
+    by: reference.handle,
+    visibility: "public",
   }) satisfies ReferenceEntry;
 
 type Entry = GalleryEntry & { addedAt: string };
@@ -201,7 +219,10 @@ const hostOf = (url: string | null) => {
 
 const fieldsOf = (entry: GalleryEntry) =>
   entry.kind === "reference"
-    ? { by: `${entry.author ?? ""} ${hostOf(entry.pageUrl)}`, more: entry.pageUrl ?? "" }
+    ? {
+        by: `${entry.author ?? ""} ${entry.by ?? ""} ${hostOf(entry.pageUrl)}`,
+        more: entry.pageUrl ?? "",
+      }
     : { by: entry.by ?? "", more: "" };
 
 const tokenScore = (entry: GalleryEntry, token: string) => {
@@ -273,20 +294,21 @@ const mergeNewestFirst = (left: Entry[], right: Entry[]) => {
 };
 
 /**
- * Combines gallery results the search index ranked with account entries ranked here by their
- * words. The two rankers' scores are not comparable, so they never meet: with a query, the
- * account's matches come first, then the gallery's, each in its own ranker's order (account
- * entries qualify only by a literal match, while the index returns near matches for everything,
- * so the other way round would bury them); with none, both are newest first and merge by date.
+ * Lists the featured builds, as the index orders them, and account entries together, newest first,
+ * for a search with no words, image or colors to rank by. A search with any is ranked by the index,
+ * over every kind at once.
  */
-export const mergeSearch = (indexed: Entry[], account: Entry[], search: SearchQuery) => {
-  const gallery = indexed.filter((entry) => matches(entry, search));
-  const own = rankEntries(account, search);
+export const listNewest = (
+  featured: Entry[],
+  account: Entry[],
+  search: Omit<SearchQuery, "query">,
+) => {
+  const merged = mergeNewestFirst(
+    account.filter((entry) => matches(entry, search)).toSorted(newestFirst),
+    featured,
+  );
 
-  const ranked =
-    tokensOf(search.query).length > 0 ? [...own, ...gallery] : mergeNewestFirst(own, gallery);
-
-  return { results: ranked.slice(0, search.limit), total: ranked.length } satisfies GalleryResult;
+  return { results: merged.slice(0, search.limit), total: merged.length } satisfies GalleryResult;
 };
 
 export const serverInstructions = [
@@ -373,7 +395,7 @@ export const parseEntryId = (id: string) => {
 
   const published = publishedIdPattern.exec(id)?.groups;
   const handle = handleSchema.safeParse(published?.handle);
-  const slug = componentSlugSchema.safeParse(published?.slug);
+  const slug = buildSlugSchema.safeParse(published?.slug);
 
   if (handle.success && slug.success) {
     return { handle: handle.data, kind: "published", slug: slug.data } as const;

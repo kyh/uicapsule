@@ -97,7 +97,7 @@ The gallery is filesystem-driven; the web app never depends on a build's package
   separate registrable domain would also keep a flagged user preview off uicapsule.com's
   Safe Browsing reputation; it is the same one env var.
 - **Users publish builds to their account** (contract `component/`, service
-  `component/`, table `content_component` in `@repo/db/drizzle-schema-component`): the same thing
+  `component/`, table `content_component` in `@repo/db/drizzle-schema-build`): the same thing
   as a `builds/<slug>`, built from a reference but hosted rather than committed, so their code never
   enters the repo. **Visibility is the author's** (`private` by default, `public` = its page and a
   listing on `/u/<username>`). **The profile is one masonry feed and owner-aware**:
@@ -119,7 +119,7 @@ The gallery is filesystem-driven; the web app never depends on a build's package
     a component rendered with no props (an optional `controls` export is parsed and fed to it
     like a curated preview's); `index.css` is required (may be empty); other files sit
     in up to four folders, referenced by absolute URL under the `assetBase` the server hands out.
-    `COMPONENT_SHARED_MODULES` (react, react-dom, motion and their subpaths) stay external: the shell's
+    `BUNDLE_SHARED_MODULES` (react, react-dom, motion and their subpaths) stay external: the shell's
     import map points them at `/previews/_runtime/*`, which `build:previews` builds once
     (`buildComponentRuntime`), with `_runtime/boot.js` (`lib/builds/component-boot.ts`) importing the entry
     named in `<meta name="uicapsule-entry">` and handing it to `startPreview`, and `_runtime/base.css`
@@ -127,15 +127,15 @@ The gallery is filesystem-driven; the web app never depends on a build's package
   - **Flow** (MCP tool / agent tool): `get_ui_upload_urls` / `start-publish` with a slug (quota, server-generated build id, `assetBase`) →
     `get_ui_upload_urls` / `get-upload-urls` with the build and files (one signed URL per file not already stored) → `PUT`
     each file → `publish_ui` / `publish-build` (checks every file is in Blob, upserts the
-    row, marks its reference built). `component.setVisibility` / `update_ui` with `visibility` flips it public or
-    private. Logic lives once in `@repo/service/component/component-publish`; oRPC carries only the owner's
+    row, marks its reference built). `build.setVisibility` / `update_ui` with `visibility` flips it public or
+    private. Logic lives once in `@repo/service/build/build-publish`; oRPC carries only the owner's
     `list`, `setVisibility` and `unpublish`, and every caller is a thin wrapper. A signed URL is `/api/upload?token=<grant>.<HMAC>` (`service/src/storage/`,
     shared with references: `signedUploadUrl`, `upload-token.ts` keyed off the auth secret), pinning pathname, content type and size for 15 minutes; the route
     streams the body with a size cap and `put`s it with `allowOverwrite: false`, so a build is
     immutable (409 on a second write). Uploads pass through our function rather than Blob client
     tokens so a plain `curl` can do it, which caps a file at 4MB (Vercel's body limit). Blob keys
     use the user id, never the username: `components/<userId>/<slug>/<build>/<file>`.
-    `component.unpublish` / `delete_ui` deletes the row, then the slug's whole prefix. A
+    `build.unpublish` / `delete_ui` deletes the row, then the slug's whole prefix. A
     build published meanwhile comes down with it: unpublish deletes a row that points at a build it deleted, and a publish checks its files again inside its transaction, once it holds the database's write lock, so a refused one writes nothing.
   - **`/settings`** (`user.account`, `user.revokeApp`; `service/src/user/`) shows the username
     (claimable there, never changed once set), agent builds left this month, the
@@ -176,7 +176,7 @@ The gallery is filesystem-driven; the web app never depends on a build's package
     origin> <bundle origin> <inline hashes>` to the sandbox CSP, so a published bundle can't load
     code from anywhere else. Publishing goes through MCP or the agent only: `pnpm bundle:component`
     builds the files and holds no credentials.
-  - **Read side.** `@repo/service/component/component-showcase` is the public view: a profile's
+  - **Read side.** `@repo/service/build/build-showcase` is the public view: a profile's
     public components and one public component with its source keys.
     Pages under `app/(main)/(app)/u/` read it directly, like the frame route reads the store.
 - **A reference goes where its saver's work ends up** (contract `reference/`, service `reference/`, tables
@@ -193,7 +193,7 @@ The gallery is filesystem-driven; the web app never depends on a build's package
   `reference_build` rows are a reference's builds, as many as it has had (its own `id`; `reference_id`
   optional and `set null` on delete, so a build outlives its reference and still counts against the
   quota; `user_id` owns it). `status` is a one-way state machine, `queued` → `building` → `ready` |
-  `failed` (`@repo/contract/reference/build-status`; `moveBuild` refuses any other move), builder
+  `failed` (`@repo/contract/build/build-status`; `moveBuild` refuses any other move), builder
   `agent` | `owner`, target `account` | `repository`, `pull_request_url`. A reference reads as
   saved / building / built / failed from all of its builds (`referenceBuildState`). Logic lives once in `@repo/service/reference/reference-service` (an account's saves, reads and builds; beside it `reference-enrich.ts` the workflow that fills a save in, `reference-import.ts` reading a link, `reference-visitor.ts` the issue path); the oRPC router and the MCP
   write tools (`save_ui` / `build_ui`, and `update_ui` / `delete_ui`, which take any of the account's own ids, with uploads
@@ -464,7 +464,7 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   It is a stateless Streamable HTTP MCP server with two read-only tools, `search_ui` and `get_ui_details`
   (`app/mcp/catalog-tools.ts`), one per action across components and references: a reference is a
   component not built yet. Both answer anyone; with a token they also reach the caller's own
-  references and private components (`visibleComponents` / `visibleComponent` in
+  references and private components (`visibleBuilds` / `visibleBuild` in
   `component-showcase.ts`), never anyone else's. Results carry `kind` (`component` | `reference`)
   and an `id` `get_ui_details` takes: a gallery slug, `@<username>/<slug>` for a published component, or a
   reference's `ref_<id>` (`referenceSlug`; `referenceIdSchema` takes it with or without the prefix and

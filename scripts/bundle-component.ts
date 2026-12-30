@@ -1,10 +1,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import {
-  COMPONENT_SHARED_MODULES,
-  COMPONENT_SOURCE_DIR,
-} from "@repo/contract/component/component-schema";
+import { BUNDLE_SHARED_MODULES, BUNDLE_SOURCE_DIR } from "@repo/contract/build/build-schema";
 import react from "@vitejs/plugin-react";
 import { defineCommand, runMain } from "citty";
 import { consola } from "consola";
@@ -27,7 +24,7 @@ const sourceFiles = async (dir: string) => {
     paths.map(
       async (file) =>
         [
-          `${COMPONENT_SOURCE_DIR}/${file.split(path.sep).join("/")}`,
+          `${BUNDLE_SOURCE_DIR}/${file.split(path.sep).join("/")}`,
           new Uint8Array(await readFile(path.join(dir, file))),
         ] as const,
     ),
@@ -58,7 +55,7 @@ const bundle = async (dir: string, assetBase: string) => {
     },
     configFile: false,
     logLevel: "warn",
-    plugins: [react(), esmExternalRequirePlugin({ external: [...COMPONENT_SHARED_MODULES] })],
+    plugins: [react(), esmExternalRequirePlugin({ external: [...BUNDLE_SHARED_MODULES] })],
     publicDir: false,
     root: dir,
   });

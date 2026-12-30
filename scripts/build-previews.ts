@@ -2,7 +2,7 @@ import { mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promise
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { COMPONENT_SHARED_MODULES } from "@repo/contract/component/component-schema";
+import { BUNDLE_SHARED_MODULES } from "@repo/contract/build/build-schema";
 import react from "@vitejs/plugin-react";
 import { defineCommand, runMain } from "citty";
 import { consola } from "consola";
@@ -345,7 +345,7 @@ const buildComponentRuntime = async () => {
         input: {
           [outName(COMPONENT_BOOT_PATH)]: path.join(webRoot, "src/lib/builds/component-boot.ts"),
           ...Object.fromEntries(
-            COMPONENT_SHARED_MODULES.map((specifier) => [
+            BUNDLE_SHARED_MODULES.map((specifier) => [
               outName(componentSharedModulePath(specifier)),
               `${SHARED_PREFIX}${specifier}`,
             ]),

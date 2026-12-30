@@ -1,17 +1,21 @@
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ORPCError } from "@orpc/server";
 import {
   REFERENCE_ID_PREFIX,
   referenceIdSchema,
   referenceSlug,
 } from "@repo/contract/reference/reference-schema";
+import { publicReference } from "@repo/service/reference/reference-showcase";
 import { getReference } from "@repo/service/reference/reference-service";
 
 import { ComponentWorkspace } from "#/app/(main)/(builds)/_components/component-workspace.tsx";
 import { readInstallTab } from "#/app/(main)/(builds)/_components/install-tab-cookie.ts";
 import { InstallTabProvider } from "#/app/(main)/(builds)/_components/install-tab-store.tsx";
-import { ReferenceWorkspace } from "#/app/(main)/(builds)/_components/reference-workspace.tsx";
+import {
+  PublicReferenceWorkspace,
+  ReferenceWorkspace,
+} from "#/app/(main)/(builds)/_components/reference-workspace.tsx";
 import { JsonLd } from "#/components/json-ld.tsx";
 import { WireframeLoader } from "#/components/wireframe-loader.tsx";
 import {
@@ -23,7 +27,8 @@ import {
 } from "#/lib/agent/page-metadata.ts";
 import { buildComponentGraph } from "#/lib/agent/structured-data.ts";
 import { getAllBuilds } from "#/lib/builds/build-data.ts";
-import { requirePageSession } from "#/lib/page-session.ts";
+import { loginHref } from "#/lib/next-path.ts";
+import { pageSession } from "#/lib/page-session.ts";
 import { componentVideo } from "#/lib/builds/social-video.ts";
 
 import type { Metadata } from "next";
@@ -86,15 +91,19 @@ const readOwnReference = async (owner: { id: string }, id: string) => {
 };
 
 const SavedReference = async ({ id }: { id: string }) => {
-  const session = await requirePageSession(`/ui/${referenceSlug(id)}`);
+  const session = await pageSession();
+  const own = session && (await readOwnReference(session.user, id));
+  const shared = own ? null : await publicReference(id);
 
-  return (
-    <ReferenceWorkspace
-      id={id}
-      handle={session.user.username ?? ""}
-      initialData={await readOwnReference(session.user, id)}
-    />
-  );
+  if (shared) {
+    return <PublicReferenceWorkspace reference={shared} />;
+  }
+
+  if (!session) {
+    redirect(loginHref(`/ui/${referenceSlug(id)}`));
+  }
+
+  return <ReferenceWorkspace id={id} handle={session.user.username ?? ""} initialData={own} />;
 };
 
 const Content = async ({ params }: Props) => {

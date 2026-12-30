@@ -5,6 +5,7 @@ import { Badge } from "@repo/ui/components/badge";
 import { triggerHaptic } from "@repo/ui/lib/haptics";
 
 import type { Cover } from "#/lib/assets.ts";
+import type { AccountCard } from "#/lib/builds/gallery.ts";
 import { elementBadge } from "#/lib/builds/gallery-categories.ts";
 import { MediaReveal } from "#/components/media-reveal.tsx";
 import { PrefetchLink } from "#/components/prefetch-link.tsx";
@@ -16,25 +17,47 @@ interface BuildPreviewProps {
   tags: string[];
   isNew: boolean;
   cover?: Cover;
+  account?: AccountCard;
 }
 
-const BuildPreviewBase = ({ slug, name, index, tags, isNew, cover }: BuildPreviewProps) => {
-  const badge = elementBadge(tags);
+const FramePreview = ({ name, src }: { name: string; src: string }) => (
+  <div inert className="col-start-1 row-start-1 aspect-video w-full overflow-hidden">
+    <div className="size-[200%] origin-top-left scale-50">
+      <MediaReveal className="size-full" iframe={{ src, title: name, type: "local" }} />
+    </div>
+  </div>
+);
+
+const BuildPreviewBase = ({
+  slug,
+  name,
+  index,
+  tags,
+  isNew,
+  cover,
+  account,
+}: BuildPreviewProps) => {
+  const badge = account?.label ?? elementBadge(tags);
 
   return (
     <PrefetchLink
       className="bg-background rule-t group flex flex-col justify-between gap-3 p-4 text-lg transition-colors before:-top-px hover:bg-[color-mix(in_srgb,var(--primary)_5%,var(--background))]"
-      href={`/ui/${slug}`}
+      href={account?.href ?? `/ui/${slug}`}
       onClick={() => {
         void triggerHaptic("selection");
       }}
     >
       <div className="grid">
-        <MediaReveal
-          className="col-start-1 row-start-1 aspect-video w-full"
-          image={cover?.type === "image" ? cover.url : undefined}
-          video={cover?.type === "video" ? cover.url : undefined}
-        />
+        {account?.frame === undefined ? (
+          <MediaReveal
+            className="col-start-1 row-start-1 aspect-video w-full"
+            image={cover?.type === "image" ? cover.url : undefined}
+            unoptimized={account !== undefined}
+            video={cover?.type === "video" ? cover.url : undefined}
+          />
+        ) : (
+          <FramePreview name={name} src={account.frame} />
+        )}
         {isNew && (
           <Badge
             className="relative col-start-1 row-start-1 m-2 self-start justify-self-start"

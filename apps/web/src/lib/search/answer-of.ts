@@ -1,0 +1,55 @@
+import { profilePath } from "@repo/contract/build/build-schema";
+import type { ReferenceFile } from "@repo/contract/reference/reference-contract";
+import { referenceSlug } from "@repo/contract/reference/reference-schema";
+
+import type { ResolvedResult } from "./account-results.ts";
+import type { SearchAnswer } from "./search-answer.ts";
+
+const coverOf = (files: ReferenceFile[]) => {
+  const [file] = files;
+
+  return (
+    file && {
+      type: file.contentType.startsWith("video/") ? ("video" as const) : ("image" as const),
+      url: file.url,
+    }
+  );
+};
+
+/** A search result as `/api/search` answers it: a private build opens on its owner's profile. */
+export const answerOf = (found: ResolvedResult) => {
+  if (found.kind === "featured") {
+    const { colors, id, name, preview, tags } = found.result;
+
+    return { colors, name, preview, slug: id, tags };
+  }
+
+  if (found.kind === "build") {
+    const { handle, name, path, previewUrl, slug, tags, visibility } = found.build;
+    const isPublic = visibility === "public";
+
+    return {
+      card: {
+        frame: previewUrl,
+        href: isPublic ? path : `${profilePath(handle)}#${slug}`,
+        label: isPublic ? `@${handle}` : "Private",
+      },
+      name,
+      slug: found.id,
+      tags,
+    } satisfies SearchAnswer;
+  }
+
+  const { files, id, name, tags } = found.reference;
+
+  return {
+    card: {
+      cover: coverOf(files),
+      href: `/ui/${referenceSlug(id)}`,
+      label: found.kind === "own-reference" ? "Your reference" : "Reference",
+    },
+    name,
+    slug: referenceSlug(id),
+    tags,
+  } satisfies SearchAnswer;
+};

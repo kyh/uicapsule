@@ -1,5 +1,5 @@
-import { inFlightBuilds } from "@repo/contract/reference/build-status";
-import type { BuildStatus } from "@repo/contract/reference/build-status";
+import { inFlightBuilds } from "@repo/contract/build/build-status";
+import type { BuildStatus } from "@repo/contract/build/build-status";
 import { isSettling } from "@repo/contract/reference/reference-schema";
 import type { ReferenceStatus } from "@repo/contract/reference/reference-schema";
 

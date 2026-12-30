@@ -1,9 +1,9 @@
+import { createEmbedder, postToGateway } from "@repo/service/search/embed";
+import type { GatewayAccess } from "@repo/service/search/embed";
 import { z } from "zod";
 import { discoveryGroups, discoverySlugs } from "../builds/gallery-categories.ts";
 
-export const embeddingModel = "text-embedding-3-small";
 export const visionModel = "gpt-6-luna";
-const dimensions = 256;
 
 const analysis = z.object({
   colors: z.array(z.string().regex(/^#[0-9a-f]{6}$/iu)).max(5),
@@ -56,45 +56,14 @@ const decisionAnswers = z.object({
   ),
 });
 
-/** What a Gateway client runs on. `gateway.ts` builds the app's from the server environment. */
-export interface GatewayConfig {
-  /** Read on every call: on Vercel the OIDC token arrives with each request. */
-  token: () => string;
+/** What search's Gateway client runs on. `gateway.ts` builds the app's from the server environment. */
+export interface GatewayConfig extends GatewayAccess {
   /** Send candidate previews and the screenshot to the reranker, not only text. */
   rerankImages: boolean;
-  fetch: typeof fetch;
 }
 
 /** The AI Gateway calls search makes: query and index understanding, embeddings and reranking. */
 export const createGateway = ({ token, rerankImages, fetch: send }: GatewayConfig) => {
-  const post = async (
-    endpoint: "responses" | "embeddings" | "decisions",
-    key: string,
-    body: string,
-    timeout: number,
-  ) => {
-    const headers = new Headers({
-      Authorization: `Bearer ${key}`,
-      "Content-Type": "application/json",
-    });
-
-    const response = await send(`https://ai-gateway.vercel.sh/v1/${endpoint}`, {
-      body,
-      cache: "no-store",
-      headers,
-      method: "POST",
-      signal: AbortSignal.timeout(timeout),
-    });
-
-    if (!response.ok) {
-      throw new Error(`AI Gateway HTTP ${response.status}`);
-    }
-
-    const data: unknown = await response.json();
-
-    return data;
-  };
-
   const analyze = async (text: string, image?: string, mode: "index" | "query" = "query") => {
     const key = token();
 
@@ -104,7 +73,8 @@ export const createGateway = ({ token, rerankImages, fetch: send }: GatewayConfi
 
     const query = mode === "query";
 
-    const response = await post(
+    const response = await postToGateway(
+      send,
       "responses",
       key,
       JSON.stringify({
@@ -164,48 +134,7 @@ export const createGateway = ({ token, rerankImages, fetch: send }: GatewayConfi
     return analysis.parse(JSON.parse(result));
   };
 
-  const embed = async (input: string[], query = false) => {
-    const key = token();
-
-    if (!key || !input.length) {
-      return [];
-    }
-
-    const response = await post(
-      "embeddings",
-      key,
-      JSON.stringify({
-        dimensions,
-        encoding_format: "float",
-        input,
-        model: `openai/${embeddingModel}`,
-      }),
-      query ? 2200 : 30_000,
-    );
-
-    const { data } = z
-      .object({
-        data: z
-          .array(
-            z.object({
-              embedding: z.array(z.number()).length(dimensions),
-              index: z.number().int(),
-            }),
-          )
-          .length(input.length),
-      })
-      .parse(response);
-
-    return data
-      .toSorted((a, b) => a.index - b.index)
-      .map((item, i) => {
-        if (item.index !== i) {
-          throw new Error("Invalid OpenAI embedding index");
-        }
-
-        return item.embedding;
-      });
-  };
+  const embed = createEmbedder({ fetch: send, token });
 
   const judge = async (query: string, candidates: Candidate[], screenshot?: string) => {
     const key = token();
@@ -247,7 +176,8 @@ export const createGateway = ({ token, rerankImages, fetch: send }: GatewayConfi
           ]
         : evidence;
 
-    const response = await post(
+    const response = await postToGateway(
+      send,
       "decisions",
       key,
       JSON.stringify({

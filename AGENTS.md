@@ -154,7 +154,7 @@ The same text in every kyh repo with more than one way in, up to the list of sur
 
 The surfaces here, the first three each held to `@repo/contract` by a parity test (`git ls-files '*parity.test.ts'`):
 
-- **Web, extension and `/mcp`** call the same `@repo/service` functions. A new `reference.*` or `component.*` procedure decides its tool in the same change (`apps/web/src/lib/agent/mcp-tools.ts`). `mcp-parity.test.ts` beside it names the procedures each tool does.
+- **Web, extension and `/mcp`** call the same `@repo/service` functions. A new `reference.*` or `build.*` procedure decides its tool in the same change (`apps/web/src/lib/agent/mcp-tools.ts`). `mcp-parity.test.ts` beside it names the procedures each tool does.
 - **Tools say `ui`** for a reference and a component alike, so one tool can cover both.
 - **The site alone**: `/admin`, and in `/settings` the connected apps and Delete account, since an app acting for the account has no say over either. What else `/settings` shows, the username and agent builds left, `search_ui` answers with `mineOnly`.
 - **`/mcp` and the request builder alone**: publishing, since it uploads a build an agent made.
@@ -214,7 +214,7 @@ Clients type against `ContractClient` / `RouterInputs` / `RouterOutputs` and imp
 
 ## Decisions (do not re-litigate)
 
-- **auth + oRPC are kept.** oRPC serves `reference.*`, called by the `/request` form, the owner's feed on `/u/<username>` and the browser extension (with `user.me`), `component.*`, called by `/u/<username>`, `user.*`, called by `/settings`, and `admin.*`, called by `/admin`. Make them correct; don't propose deleting them.
+- **auth + oRPC are kept.** oRPC serves `reference.*`, called by the `/request` form, the owner's feed on `/u/<username>` and the browser extension (with `user.me`), `build.*`, called by `/u/<username>`, `user.*`, called by `/settings`, and `admin.*`, called by `/admin`. Make them correct; don't propose deleting them.
 - **Where a reference goes depends on who saves it, and where it builds on who builds it.** One client flow (`reference.prepare` → `PUT` → `reference.create`, `@repo/contract/reference/save-reference`) everywhere; the server routes it. Every signed-in account's reference, the admin's included, is kept in the account (the database). The UICapsule agent builds a user's into their account (Blob, never the repo) and an admin's into a pull request on the repo (`reference_build.target`). Only a visitor's is filed as a `request` issue on the repo (its files copied into GitHub's attachment store, the Blob uploads deleted), and the `ready` label builds it into a PR. Gallery components live only in the repo: there is no featuring of user components.
 - **Assets live in the `uicapsule-assets` Vercel Blob store.** Covers, illustrations, share stills and the home og video resolve against `NEXT_PUBLIC_ASSETS_URL`; `meta.json`, `cover-media.json` and `home-media.json` store bucket keys, never URLs. Nothing media goes in `apps/web/public`.
 - **Blob calls pass no token.** `@vercel/blob` finds it: `BLOB_READ_WRITE_TOKEN`, or in a cloud session a short-lived one for `BLOB_STORE_ID`, where that variable is a placeholder. An explicit `token` would win and break cloud sessions.

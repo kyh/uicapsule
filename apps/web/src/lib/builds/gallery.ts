@@ -4,6 +4,14 @@ import { parseGalleryFilter } from "./gallery-filters.ts";
 import type { GalleryFilter, GalleryFilterItem } from "./gallery-filters.ts";
 import type { Cover } from "#/lib/assets.ts";
 
+/** What a card of an account's build or reference shows beside a featured build's: search finds them, the home page never lists them. */
+export interface AccountCard {
+  /** A build's live preview, in place of a cover. */
+  frame?: string;
+  href: string;
+  label: string;
+}
+
 export interface GalleryCard {
   slug: string;
   name: string;
@@ -11,6 +19,7 @@ export interface GalleryCard {
   featured: boolean;
   isNew: boolean;
   cover?: Cover;
+  account?: AccountCard;
 }
 
 export const DEFAULT_GALLERY_FILTER = parseGalleryFilter(() => null);

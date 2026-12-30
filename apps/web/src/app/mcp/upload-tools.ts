@@ -1,13 +1,13 @@
 import { mcp } from "@orpc/mcp";
 import { ORPCError, os } from "@orpc/server";
 import {
-  componentBuildSchema,
-  componentSlugSchema,
+  bundleIdSchema,
+  buildSlugSchema,
   createUploadSchema,
   handleSchema,
-} from "@repo/contract/component/component-schema";
+} from "@repo/contract/build/build-schema";
 import { prepareReferenceSchema, referenceSlug } from "@repo/contract/reference/reference-schema";
-import { createUploads, startBuild } from "@repo/service/component/component-publish";
+import { createUploads, startBundle } from "@repo/service/build/build-publish";
 import type { AccountHolder } from "@repo/service/account/account-holder";
 import { prepareReference } from "@repo/service/reference/reference-service";
 import { z } from "zod";
@@ -31,7 +31,7 @@ const parsed = <T extends z.ZodType>(schema: T, value: z.input<T>) => {
 };
 
 const uploadInput = z.object({
-  build: componentBuildSchema
+  build: bundleIdSchema
     .optional()
     .describe(
       "For a component: the build id the first call returned. Leave it out to reserve one.",
@@ -56,7 +56,7 @@ const uploadInput = z.object({
   for: z
     .enum(["component", "reference"])
     .describe("What the files are for: a component to publish, or a reference to save."),
-  slug: componentSlugSchema
+  slug: buildSlugSchema
     .optional()
     .describe(
       'For a component: its slug under /u/<username>/, e.g. "rotary-knob". Publishing an existing slug again replaces its build.',
@@ -87,7 +87,7 @@ const requireSlug = (slug: string | undefined) => {
 
 const reserveBuild = async (publisher: AccountHolder, input: UploadInput) => {
   const slug = requireSlug(input.slug);
-  const { assetBase, build } = await startBuild(publisher, slug, input.username);
+  const { assetBase, build } = await startBundle(publisher, slug, input.username);
 
   return {
     assetBase,

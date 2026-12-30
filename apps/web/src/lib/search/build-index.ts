@@ -2,13 +2,16 @@ import { createHash } from "node:crypto";
 import { assetUrl } from "../assets.ts";
 import { coverStillKey } from "../builds/build-schema.ts";
 import { discoveryTags, deriveAdditionalTags, sourceTags } from "../builds/discovery-tags.ts";
-import { catalogSearch } from "@repo/service/search";
+import { embeddingModel } from "@repo/service/search/embed";
+import { catalogSearch } from "@repo/service/search/search-store";
+import { syncEntries } from "@repo/service/search/sync-entries";
+import { describeImage } from "@repo/service/search/visual";
 import { discoverySlugs } from "../builds/gallery-categories.ts";
 import { readBuildIndex, readSourceFiles } from "../builds/build-fs.ts";
 import { rebuildsSearch } from "../server/env.ts";
 import { gateway } from "./gateway.ts";
-import { embeddingModel, visionModel } from "./providers.ts";
-import { describeImage } from "./visual.ts";
+import { visionModel } from "./providers.ts";
+import { galleryItem } from "./gallery-item.ts";
 import type { BuildSummary } from "../builds/build-schema.ts";
 
 const catalog = await readBuildIndex();
@@ -58,7 +61,7 @@ const prepare = async (component: BuildSummary) => {
   const digest = createHash("sha256")
     .update(
       JSON.stringify([
-        "v5",
+        "v6",
         discoverySlugs,
         signals,
         component,
@@ -98,8 +101,18 @@ const prepare = async (component: BuildSummary) => {
   };
 };
 
+const accounts = await syncEntries();
+
+process.stdout.write(
+  `Account entries: ${accounts.total} builds and references, ${accounts.updated} updated.\n`,
+);
+
 let updated = 0;
-const failed: string[] = [];
+const failed = [...accounts.failed];
+
+for (const reason of accounts.failed) {
+  process.stderr.write(`${reason}\n`);
+}
 
 const syncBatch: (i: number) => Promise<void> = async (i) => {
   if (i >= components.length) {
@@ -132,11 +145,11 @@ const syncBatch: (i: number) => Promise<void> = async (i) => {
     changed.map(({ additionalTags, component, digest, preview, description }, position) => ({
       additionalTags,
       colors: preview?.colors,
-      component,
       description,
       digest,
       embedding: vectors[position],
       embeddingModel: vectors[position] ? embeddingModel : undefined,
+      item: galleryItem(component),
       jpeg: gateway.rerankImages ? preview?.jpeg : undefined,
       visual: preview?.visual,
     })),

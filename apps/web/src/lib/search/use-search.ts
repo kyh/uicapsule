@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
 
 import { elementSlugs } from "../builds/gallery-categories.ts";
+import { searchAnswerSchema } from "./search-answer.ts";
+import type { SearchAnswer } from "./search-answer.ts";
 
 const SCREENSHOT_PREFIX = "uicapsule:search-screenshot:";
 const SCREENSHOT_INDEX = "uicapsule:search-screenshots";
@@ -50,7 +52,7 @@ export const storeScreenshot = (image: string) => {
 export const readScreenshot = (id: string) =>
   id ? (session()?.getItem(SCREENSHOT_PREFIX + id) ?? "") : "";
 
-const fetchSlugs = async (body: string, signal: AbortSignal) => {
+const fetchResults = async (body: string, signal: AbortSignal) => {
   const response = await fetch("/api/search", {
     body,
     headers: { "Content-Type": "application/json" },
@@ -64,22 +66,19 @@ const fetchSlugs = async (body: string, signal: AbortSignal) => {
 
   return {
     limited: response.headers.get("X-Search-Limited") === "1",
-    slugs: z
-      .array(z.object({ slug: z.string() }))
-      .parse(await response.json())
-      .map(({ slug }) => slug),
+    results: searchAnswerSchema.array().parse(await response.json()),
   };
 };
 
 interface Ranking {
   key: string;
-  slugs: string[];
+  results: SearchAnswer[];
   error: boolean;
   missing: boolean;
   limited: boolean;
 }
 
-/** Ranked slugs for an applied search. Keeps the last answer while the next is `pending`; undefined before the first. `missing` means the search was only a screenshot that is no longer in this tab, so nothing ran. `limited` means AI search was asked for but this hour's allowance is spent, so embedding search answered. */
+/** Ranked results for an applied search. Keeps the last answer while the next is `pending`; undefined before the first. `missing` means the search was only a screenshot that is no longer in this tab, so nothing ran. `limited` means AI search was asked for but this hour's allowance is spent, so embedding search answered. */
 export const useSearchRanking = (search: {
   query: string;
   colors: string[];
@@ -103,8 +102,8 @@ export const useSearchRanking = (search: {
 
     const run = async () => {
       const found = missing
-        ? { limited: false, slugs: [] }
-        : await fetchSlugs(body, signal).catch(() => null);
+        ? { limited: false, results: [] }
+        : await fetchResults(body, signal).catch(() => null);
 
       if (!signal.aborted) {
         setResult({
@@ -112,7 +111,7 @@ export const useSearchRanking = (search: {
           key,
           limited: found?.limited ?? false,
           missing,
-          slugs: found?.slugs ?? [],
+          results: found?.results ?? [],
         });
       }
     };

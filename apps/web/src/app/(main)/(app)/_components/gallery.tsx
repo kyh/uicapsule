@@ -144,6 +144,7 @@ const GalleryGrid = ({
               tags={card.tags}
               isNew={card.isNew}
               cover={card.cover}
+              account={card.account}
             />
           ))
         )}
@@ -156,10 +157,14 @@ const RankedGrid = ({ cards, filter }: { cards: GalleryCard[]; filter: GalleryFi
   const ranking = useSearchRanking(searchOf(filter));
   const bySlug = useMemo(() => new Map(cards.map((card) => [card.slug, card])), [cards]);
 
-  const ranked = (ranking?.slugs ?? []).flatMap((slug) => {
-    const card = bySlug.get(slug);
+  const ranked = (ranking?.results ?? []).flatMap(({ card, name, slug, tags }) => {
+    if (card) {
+      const { cover, ...account } = card;
 
-    return card ? [card] : [];
+      return [{ account, cover, featured: false, isNew: false, name, slug, tags }];
+    }
+
+    return bySlug.get(slug) ?? [];
   });
 
   return (

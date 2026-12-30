@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { COMPONENT_SHARED_MODULES } from "@repo/contract/component/component-schema";
+import { BUNDLE_SHARED_MODULES } from "@repo/contract/build/build-schema";
 
 import { PREVIEW_SANDBOX } from "../preview-protocol.ts";
 
@@ -67,7 +67,7 @@ export const renderComponentShell = ({
 }) => {
   const importMap = JSON.stringify({
     imports: Object.fromEntries(
-      COMPONENT_SHARED_MODULES.map((specifier) => [
+      BUNDLE_SHARED_MODULES.map((specifier) => [
         specifier,
         `${shellOrigin}${componentSharedModulePath(specifier)}`,
       ]),

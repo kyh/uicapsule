@@ -1,6 +1,6 @@
+import { fromHex } from "@repo/service/search/visual";
 import { z } from "zod";
 import { discoverySlugs } from "../builds/gallery-categories.ts";
-import { fromHex } from "./visual.ts";
 
 const tags = discoverySlugs;
 const hex = /^#[0-9a-f]{6}$/iu;

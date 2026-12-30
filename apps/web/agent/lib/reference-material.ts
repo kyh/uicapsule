@@ -67,6 +67,15 @@ export const referenceBrief = (material: ReferenceMaterial, failed: readonly str
     section("Note", reference.description || "(none)"),
   ];
 
+  if (reference.visualDescription !== null && reference.visualDescription !== "") {
+    parts.push(
+      section(
+        "What it shows",
+        `${reference.visualDescription}\n\nA vision model wrote this from the files. Trust the files and the note over it.`,
+      ),
+    );
+  }
+
   if (reference.tags.length > 0) {
     parts.push(section("Tags", reference.tags.join(", ")));
   }

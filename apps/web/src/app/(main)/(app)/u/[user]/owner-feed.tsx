@@ -4,8 +4,8 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { EllipsisIcon } from "lucide-react";
-import { inFlightBuilds } from "@repo/contract/reference/build-status";
-import type { OwnComponent } from "@repo/contract/component/component-contract";
+import { inFlightBuilds } from "@repo/contract/build/build-status";
+import type { OwnBuild } from "@repo/contract/build/build-contract";
 import type { ReferenceSummary } from "@repo/contract/reference/reference-contract";
 import { referenceSlug, splitTags } from "@repo/contract/reference/reference-schema";
 import { matchReferences, tagCounts } from "@repo/contract/reference/reference-search";
@@ -27,7 +27,7 @@ import { BuildLinks, buildLabel, useInvalidateReferences } from "#/components/re
 import { referencesPollMs } from "#/lib/reference-poll.ts";
 import { orpc } from "#/orpc/react.tsx";
 
-import { ComponentCard, ReferenceCard } from "./feed-card.tsx";
+import { ComponentCard, ReferenceCard, ReferenceStatus } from "./feed-card.tsx";
 import { FeedLayout } from "./feed-layout.tsx";
 import { feedItems } from "./feed.ts";
 
@@ -54,7 +54,7 @@ const CardMenu = ({
     >
       <EllipsisIcon />
     </DropdownMenuTrigger>
-    <DropdownMenuContent align="end" className="w-40">
+    <DropdownMenuContent align="end" className="w-48">
       {children}
     </DropdownMenuContent>
   </DropdownMenu>
@@ -127,8 +127,26 @@ const useRemoveReference = () => {
   return { confirm, error: remove.error, isPending: remove.isPending };
 };
 
+const useReferenceVisibility = (reference: ReferenceSummary | null) => {
+  const invalidate = useInvalidateReferences();
+  const update = useMutation(orpc.reference.update.mutationOptions({ onSettled: invalidate }));
+  const isPublic = reference?.visibility === "public";
+
+  return {
+    error: update.error,
+    isPending: update.isPending,
+    isPublic,
+    handleToggle: () => {
+      if (reference) {
+        update.mutate({ id: reference.id, visibility: isPublic ? "private" : "public" });
+      }
+    },
+  };
+};
+
 const OwnReference = ({ handle, reference }: { handle: string; reference: ReferenceSummary }) => {
   const remove = useRemoveReference();
+  const visibility = useReferenceVisibility(reference);
   const [editingTags, setEditingTags] = useState(false);
   const building = inFlightBuilds(reference.builds).length > 0;
 
@@ -139,15 +157,20 @@ const OwnReference = ({ handle, reference }: { handle: string; reference: Refere
 
   return (
     <ReferenceCard
+      badge={visibility.isPublic ? "Public reference" : undefined}
       reference={reference}
+      status={<ReferenceStatus reference={reference} />}
       menu={
-        <CardMenu name={reference.name} pending={remove.isPending}>
+        <CardMenu name={reference.name} pending={remove.isPending || visibility.isPending}>
           <DropdownMenuItem
             onClick={() => {
               setEditingTags(true);
             }}
           >
             {reference.tags.length === 0 ? "Add tags" : "Edit tags"}
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={visibility.handleToggle}>
+            {visibility.isPublic ? "Make private" : "Make public"}
           </DropdownMenuItem>
           <DropdownMenuItem
             disabled={building}
@@ -186,7 +209,7 @@ const OwnReference = ({ handle, reference }: { handle: string; reference: Refere
         className="relative z-1 w-fit"
         handle={handle}
       />
-      <CardError error={remove.error} />
+      <CardError error={visibility.error ?? remove.error} />
     </ReferenceCard>
   );
 };
@@ -195,20 +218,19 @@ const OwnComponentCard = ({
   component,
   reference,
 }: {
-  component: OwnComponent;
+  component: OwnBuild;
   reference: ReferenceSummary | null;
 }) => {
   const invalidate = useInvalidateReferences();
   const removeReference = useRemoveReference();
+  const referenceVisibility = useReferenceVisibility(reference);
   const [editingTags, setEditingTags] = useState(false);
 
   const visibility = useMutation(
-    orpc.component.setVisibility.mutationOptions({ onSettled: invalidate }),
+    orpc.build.setVisibility.mutationOptions({ onSettled: invalidate }),
   );
 
-  const unpublish = useMutation(
-    orpc.component.unpublish.mutationOptions({ onSettled: invalidate }),
-  );
+  const unpublish = useMutation(orpc.build.unpublish.mutationOptions({ onSettled: invalidate }));
 
   const isPublic = component.visibility === "public";
   const building = reference !== null && inFlightBuilds(reference.builds).length > 0;
@@ -233,7 +255,12 @@ const OwnComponentCard = ({
       menu={
         <CardMenu
           name={component.name}
-          pending={visibility.isPending || unpublish.isPending || removeReference.isPending}
+          pending={
+            visibility.isPending ||
+            unpublish.isPending ||
+            removeReference.isPending ||
+            referenceVisibility.isPending
+          }
         >
           <DropdownMenuLinkItem
             render={<Link href={component.previewUrl} rel="noreferrer" target="_blank" />}
@@ -264,6 +291,11 @@ const OwnComponentCard = ({
           >
             {isPublic ? "Make private" : "Make public"}
           </DropdownMenuItem>
+          {reference ? (
+            <DropdownMenuItem onClick={referenceVisibility.handleToggle}>
+              {referenceVisibility.isPublic ? "Make reference private" : "Make reference public"}
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuItem variant="destructive" onClick={confirmUnpublish}>
             Unpublish
           </DropdownMenuItem>
@@ -292,7 +324,11 @@ const OwnComponentCard = ({
           }}
         />
       ) : null}
-      <CardError error={visibility.error ?? unpublish.error ?? removeReference.error} />
+      <CardError
+        error={
+          visibility.error ?? unpublish.error ?? removeReference.error ?? referenceVisibility.error
+        }
+      />
     </ComponentCard>
   );
 };
@@ -309,11 +345,11 @@ export const OwnerFeed = ({
   handle,
   references,
 }: {
-  components: OwnComponent[];
+  components: OwnBuild[];
   handle: string;
   references: ReferenceSummary[];
 }) => {
-  const componentList = useQuery(orpc.component.list.queryOptions({ initialData: components }));
+  const componentList = useQuery(orpc.build.list.queryOptions({ initialData: components }));
 
   const referenceList = useQuery(
     orpc.reference.list.queryOptions({

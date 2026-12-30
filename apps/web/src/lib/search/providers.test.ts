@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createGateway, embeddingModel, visionModel } from "./providers.ts";
+import { embeddingModel } from "@repo/service/search/embed";
+import { createGateway, visionModel } from "./providers.ts";
 
 interface Call {
   authorization: string | null;

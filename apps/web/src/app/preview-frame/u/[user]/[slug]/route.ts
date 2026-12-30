@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { framedComponent } from "@repo/service/component/preview-key";
+import { framedBuild } from "@repo/service/build/preview-key";
 
 import { assetUrl } from "#/lib/assets.ts";
 import { previewNotFound, renderComponentShell } from "#/lib/builds/preview-shell.ts";
@@ -9,14 +9,14 @@ export const GET = async (
   { params }: RouteContext<"/preview-frame/u/[user]/[slug]">,
 ) => {
   const { slug, user } = await params;
-  const component = await framedComponent(user, slug, request.nextUrl.searchParams.get("key"));
+  const component = await framedBuild(user, slug, request.nextUrl.searchParams.get("key"));
 
   if (!component) {
     return previewNotFound();
   }
 
   const { body, headers } = renderComponentShell({
-    entry: assetUrl(component.buildKey),
+    entry: assetUrl(component.bundleKey),
     name: component.name,
     shellOrigin: request.nextUrl.origin,
   });

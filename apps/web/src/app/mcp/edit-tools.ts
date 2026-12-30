@@ -1,7 +1,7 @@
 import { mcp } from "@orpc/mcp";
 import { os } from "@orpc/server";
 import { updateReferenceSchema } from "@repo/contract/reference/reference-schema";
-import { changeVisibility, unpublish } from "@repo/service/component/component-publish";
+import { changeVisibility, unpublish } from "@repo/service/build/build-publish";
 import type { AccountHolder } from "@repo/service/account/account-holder";
 import { removeReference, updateReference } from "@repo/service/reference/reference-service";
 import { z } from "zod";
@@ -43,7 +43,7 @@ const updateInput = updateReferenceSchema.omit({ id: true }).extend({
     .enum(["private", "public"])
     .optional()
     .describe(
-      "A published component only: public lists it on the user's profile; private leaves it reachable only by its keyed preview link.",
+      "public puts it on the user's profile and in everyone's search; private leaves a reference to the user alone, and a published component reachable only by its keyed preview link.",
     ),
 });
 
@@ -75,7 +75,7 @@ export const editTools = (account: () => AccountHolder) => ({
       mcp.tool({
         _meta: signInRequired,
         annotations: { ...destroys, ...openWorld, idempotentHint: true },
-        description: `${SIGN_IN_NOTE} Change one of the account's own UI. A reference's name, note, tags or author: a field left out stays as it is, and tags replace its tags. A published component's visibility: public lists it on the user's profile, private hides it behind its keyed link; publish again to change anything else. Only when the user asks, or to tag references they asked you to organize.`,
+        description: `${SIGN_IN_NOTE} Change one of the account's own UI. A reference's name, note, tags, author or visibility: a field left out stays as it is, and tags replace its tags. A public reference shows anyone its files, name, note, tags, author, links and page address, never the captured HTML, selector or styles. A published component's visibility: public lists it on the user's profile, private hides it behind its keyed link; publish again to change anything else. Make something public only when the user asks for that. Only when the user asks, or to tag references they asked you to organize.`,
         title: "Update UI",
       }),
     )
@@ -86,15 +86,7 @@ export const editTools = (account: () => AccountHolder) => ({
       const target = ownTarget(publisher, id);
 
       if (target.kind === "reference") {
-        if (visibility !== undefined) {
-          throw toolError(
-            "BAD_REQUEST",
-            "A reference has no visibility: it is always private to the account.",
-            "Call again without visibility.",
-          );
-        }
-
-        return await updateReference(publisher, { ...fields, id: target.id });
+        return await updateReference(publisher, { ...fields, id: target.id, visibility });
       }
 
       const fieldsGiven = Object.values(fields).some((value) => value !== undefined);
