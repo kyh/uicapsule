@@ -29,6 +29,8 @@ try {
     cpSync(path.join(PLUGIN_DIR, file), path.join(stage, file), { recursive: true });
   }
 
+  cpSync(path.join(SKILLS, "NOTICES.md"), path.join(stage, "NOTICES.md"));
+
   for (const name of skills) {
     cpSync(path.join(SKILLS, name), path.join(stage, "skills", name), {
       errorOnExist: true,
