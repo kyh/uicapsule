@@ -11,6 +11,7 @@ import {
   readContentIndex,
   readSourceFiles,
 } from "./content-fs.ts";
+import { mixBatches } from "./gallery.ts";
 import { readRepoSkill } from "./skills-fs.ts";
 import { upstreamOf } from "./upstream.ts";
 
@@ -47,7 +48,7 @@ export const getGalleryCards = async () => {
 
   const all = await getAllContent();
 
-  return all.map((component) => ({
+  return mixBatches(all).map((component) => ({
     cover: resolveCover(component.cover),
     featured: Boolean(component.featured),
     isNew: component.addedAt >= newSince,

@@ -10,7 +10,7 @@ import {
   withFilter,
   withSearch,
 } from "./gallery-filters.ts";
-import { countFilters, DEFAULT_GALLERY_FILTER, filterGallery } from "./gallery.ts";
+import { countFilters, DEFAULT_GALLERY_FILTER, filterGallery, mixBatches } from "./gallery.ts";
 import type { GalleryCard } from "./gallery.ts";
 
 const card = (slug: string, tags: string[], featured = false) =>
@@ -47,6 +47,29 @@ test("recommended floats featured cards and otherwise keeps newest-first", () =>
     filterGallery(cards, filter).map((c) => c.slug),
     ["middle", "newest", "oldest"],
   );
+});
+
+const added = (addedAt: string, slugs: string[], featured: string[] = []) =>
+  slugs.map((slug) => ({ addedAt, featured: featured.includes(slug), slug }));
+
+const mixed = (items: ReturnType<typeof added>) =>
+  mixBatches(items)
+    .map((item) => item.slug)
+    .join("");
+
+test("a big day leads with its featured components and spreads the rest through older ones", () => {
+  const older = added("2026-01-01", ["1", "2", "3", "4", "5"]);
+  const batch = added("2026-02-01", ["a", "b", "c", "d", "e", "f", "g"], ["b", "e"]);
+
+  assert.equal(mixed([...batch, ...older]), "be12a34c5dfg");
+});
+
+test("small days stay newest first, above an earlier mixed batch", () => {
+  const older = added("2026-01-01", ["1", "2"]);
+  const batch = added("2026-02-01", ["a", "b", "c", "d", "e", "f", "g"], ["g"]);
+
+  assert.equal(mixed([...added("2026-03-01", ["x"]), ...batch, ...older]), "xg12abcdef");
+  assert.equal(mixed([...added("2026-03-01", ["x", "y"], ["y"]), ...older]), "xy12");
 });
 
 test("each axis is counted against the other axis' selection", () => {

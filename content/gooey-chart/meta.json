@@ -2,6 +2,7 @@
   "name": "Gooey Chart",
   "description": "A share-of-total chart poured as four glowing blobs: hover a row and its mass pulls free, drag one and it stretches like honey.",
   "addedAt": "2026-12-29",
+  "featured": true,
   "cover": "gooey-chart/gooey-chart.20261230.mp4",
   "tags": ["data", "charts", "drag", "physics", "webgl"],
   "inspiredBy": [

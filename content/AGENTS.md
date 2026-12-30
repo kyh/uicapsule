@@ -73,7 +73,8 @@
   of the real page, not a scroll, with no overlay text and a camera grammar and re-skin no other
   system's trailer uses: `cover-video` skill, `trailer/shots/<slug>.js`.
 - `meta.json` carries provenance: `addedAt` (required, stamped by `new:content`, drives
-  gallery order newest-first), `inspiredBy` (where the idea came from), `requestedBy`
+  gallery order newest-first; a day with more than six leads with its `featured` ones and spreads
+  the rest through older work, `mixBatches` in `lib/content/gallery.ts`), `inspiredBy` (where the idea came from), `requestedBy`
   (who asked for it). Keep `inspiredBy` and `requestedBy` honest — they render on the detail page.
 - `upstream` in `meta.json` marks a component that only showcases someone else's library (Kai:
   "everything goes through us and we're just a proxy"). `registries` maps a short name to the author's

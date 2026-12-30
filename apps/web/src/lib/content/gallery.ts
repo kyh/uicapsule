@@ -15,6 +15,44 @@ export interface GalleryCard {
 
 export const DEFAULT_GALLERY_FILTER = parseGalleryFilter(() => null);
 
+interface Dated {
+  addedAt: string;
+  featured?: boolean;
+}
+
+const BATCH_SIZE = 6;
+const OLDER_PER_BATCH_ITEM = 2;
+
+const placeDay = <T extends Dated>(day: T[], older: T[]) => {
+  if (day.length <= BATCH_SIZE) {
+    return [...day, ...older];
+  }
+
+  const rest = day.filter((item) => item.featured !== true);
+
+  return [
+    ...day.filter((item) => item.featured === true),
+    ...rest.flatMap((item, index) => [
+      ...older.slice(index * OLDER_PER_BATCH_ITEM, (index + 1) * OLDER_PER_BATCH_ITEM),
+      item,
+    ]),
+    ...older.slice(rest.length * OLDER_PER_BATCH_ITEM),
+  ];
+};
+
+/**
+ * Orders newest-first components for the gallery. A day that added more than a handful leads with
+ * its featured ones, and spreads the rest through the older work instead of burying it.
+ */
+export const mixBatches = <T extends Dated>(newestFirst: T[]): T[] => {
+  const date = newestFirst[0]?.addedAt;
+  const next = newestFirst.findIndex((item) => item.addedAt !== date);
+
+  return next === -1
+    ? newestFirst
+    : placeDay(newestFirst.slice(0, next), mixBatches(newestFirst.slice(next)));
+};
+
 const groupKeys = new Set<string>(discoveryGroups.map(({ key }) => key));
 
 const tagFilters = (filter: GalleryFilter) =>
