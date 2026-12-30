@@ -8,9 +8,8 @@ agent needs two things:
 - **Terminology.** The right words point an agent at the right result: "stagger the list" or
   "rubber-band the drag" instead of "make it feel better". Our [skills](skills) teach it those words,
   when each applies and the values to use.
-- **References.** An agent builds better from an example than from a description. It gets
-  prebuilt components with live motion and real source, plus the screenshots and recordings you save
-  of UI you like.
+- **References.** An agent builds better from a reference than from a description. A reference can be a
+  screenshot, a video or a full working component with source: ours, and the ones you save.
 
 Your agent gets both through the [MCP server](#mcp). You can also browse the components at
 [www.uicapsule.com](https://www.uicapsule.com).
@@ -27,20 +26,18 @@ way: each one ships its tokens, foundations and components in one package
 
 ## MCP
 
-One server brings your agent the terminology (skills) and the references (components, and what you
-saved). It has three jobs:
+One server brings your agent both:
 
-- **Build better UI.** Skills for motion, gestures, accessibility, typography, color, layout,
+- **Terminology.** Skills for motion, gestures, accessibility, typography, color, layout,
   copy, interface review and React performance and composition, served over MCP's skills
   extension (`skills/list`).
-- **Start from a component.** `search_ui` finds UICapsule components by what they do, and
-  `get_ui_details` returns all of one's metadata, its shadcn install command and its source, or the command that
-  pulls the source when it is large. In clients that render MCP Apps, search results
+- **References.** `search_ui` finds them by what they do or look like, and `get_ui_details` opens one.
+  A working component comes with all its metadata, its shadcn install command and its source, or the
+  command that pulls the source when it is large. In clients that render MCP Apps, search results
   open as a browsable gallery.
-- **Build in your taste.** Signed in, the same `search_ui` and `get_ui_details` also reach your references: the
-  components you saved and haven't built yet (from the extension, the site, or a pasted link).
-  `get_ui_details` gives any agent their screenshots as images, your notes and tags, who made it,
-  and for a picked element its computed styles, state rules and keyframes.
+- **Your own references.** Signed in, the same tools also reach the screenshots and videos you saved
+  (from the extension, the site, or a pasted link). Your agent gets the screenshots as images, your
+  notes and tags, who made it, and for a picked element its computed styles, state rules and keyframes.
 
 Signed in, it also runs your account: `get_ui_upload_urls` → `publish_ui`
 puts your own component on your profile at `/u/<username>`, and `build_ui` turns references

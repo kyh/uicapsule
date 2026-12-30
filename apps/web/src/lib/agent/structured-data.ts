@@ -89,7 +89,7 @@ const buildSoftwareApplication = (componentCount: number) =>
       `${componentCount} live, self-contained React components`,
       "shadcn registry install for every component",
       "Full source and dependency list per component",
-      "Saved screenshots and recordings your agent can build from",
+      "Your own saved screenshots and videos as references for your agent",
       "Markdown representation of every page via Accept: text/markdown",
     ],
     isAccessibleForFree: true,

@@ -7,13 +7,13 @@
 The tagline is **"Give your agent an eye for design"**. An agent needs two things to build UI well, and everything here supplies one of them:
 
 - **Terminology**: the words that direct it. "Make it feel better" gives an agent nothing to act on; "stagger the list", "rubber-band the drag" and "optically align the icon" do. The skills in `skills/` teach it these words, when each applies and the values to use.
-- **References**: work it can look at and build from, in two forms. Prebuilt components come with live motion and real source: the gallery in `builds/`, and what accounts publish. Screenshots and recordings show UI that isn't built here yet: people save them from the extension, the site or their agent.
+- **References**: work it can look at and build from. A reference can be a screenshot, a video or a full working component with source. The components are the gallery in `builds/` and what accounts publish; the screenshots and videos are what people save from the extension, the site or their agent.
 
 `/mcp` brings both to any agent, in any project. When you weigh a feature, ask which of the two it improves for the agent on the other end.
 
-The product names those two forms **builds** (working components) and **references** (saved captures). So in code, tools and UI copy, **reference** is the narrower one: `reference.*`, `ref_<id>`, something saved and not built yet.
+To everyone outside this repo, all of it is a **reference**: site, MCP, tool and store copy never calls a thing "a build", a word its readers don't know (building something is fine). Inside, code and schema are narrower: `reference.*` and `ref_<id>` are the saved screenshots and videos, and a **build** is a working component.
 
-Site, MCP and store copy says this too. The headline is `siteConfig.tagline`, the one-sentence version `siteConfig.description`, and `/llms.txt` and the home page's Markdown read `lib/agent/site-overview.ts`.
+The headline is `siteConfig.tagline`, the one-sentence version `siteConfig.description`, and `/llms.txt` and the home page's Markdown read `lib/agent/site-overview.ts`.
 
 ## How we work
 
