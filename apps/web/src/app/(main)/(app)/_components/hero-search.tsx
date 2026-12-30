@@ -12,6 +12,7 @@ import { searchOf } from "#/lib/content/gallery-filters.ts";
 import { DEFAULT_GALLERY_FILTER } from "#/lib/content/gallery.ts";
 import { noop } from "#/lib/noop.ts";
 import { readScreenshot, useFilters } from "#/lib/search/use-search.ts";
+import { HeroExamples } from "./hero-examples.tsx";
 import { UrlFilter } from "./url-filter.tsx";
 
 const HEADER_PX = 64;
@@ -44,8 +45,15 @@ const useScrolledAway = () => {
 
 const glows = ["rose", "violet", "sky", "amber", "teal"];
 
-const PromptBox = ({ applied }: { applied: { image: string; query: string } }) => {
+const PromptBox = ({
+  applied,
+  playing,
+}: {
+  applied: { image: string; query: string };
+  playing: boolean;
+}) => {
   const applySearch = useApplySearch();
+  const [focused, setFocused] = useState(false);
 
   const { choose, error, image, query, reading, update } = useFilters({
     colors: [],
@@ -87,25 +95,33 @@ const PromptBox = ({ applied }: { applied: { image: string; query: string } }) =
           </RemovableChip>
         </div>
       )}
-      <Textarea
-        variant="prompt"
-        aria-label="Describe a component"
-        className="max-h-48 min-h-19"
-        enterKeyHint="search"
-        maxLength={400}
-        placeholder="Describe what you’re looking for"
-        rows={2}
-        value={query}
-        onChange={(event) => {
-          update(event.target.value);
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-            event.preventDefault();
-            submit();
-          }
-        }}
-      />
+      <div className="relative">
+        {query === "" && <HeroExamples playing={playing && !focused} />}
+        <Textarea
+          variant="prompt"
+          aria-label="Describe a component"
+          className="max-h-48 min-h-19"
+          enterKeyHint="search"
+          maxLength={400}
+          rows={2}
+          value={query}
+          onBlur={() => {
+            setFocused(false);
+          }}
+          onChange={(event) => {
+            update(event.target.value);
+          }}
+          onFocus={() => {
+            setFocused(true);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              submit();
+            }
+          }}
+        />
+      </div>
       {error && (
         <p role="alert" className="text-destructive px-4 pb-1 text-xs">
           {error}
@@ -128,7 +144,7 @@ const PromptBox = ({ applied }: { applied: { image: string; query: string } }) =
 };
 
 /** The hero's prompt box: words, a screenshot or both, run as an AI search on the gallery below. The header's own search stays hidden until this one scrolls away. */
-export const HeroSearch = () => {
+export const HeroSearch = ({ playing }: { playing: boolean }) => {
   const [filter, setFilter] = useState(DEFAULT_GALLERY_FILTER);
   const { image, query } = searchOf(filter);
   const { away, ref } = useScrolledAway();
@@ -147,7 +163,7 @@ export const HeroSearch = () => {
           <span key={glow} data-glow={glow} />
         ))}
       </div>
-      <PromptBox key={`${image} ${query}`} applied={{ image, query }} />
+      <PromptBox key={`${image} ${query}`} applied={{ image, query }} playing={playing} />
     </div>
   );
 };

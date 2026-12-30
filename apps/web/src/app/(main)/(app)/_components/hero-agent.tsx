@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
-import { noop } from "#/lib/noop.ts";
 import { ClaudeSticker, CodexSticker, GeminiSticker, GrokSticker } from "./hero-stickers.tsx";
+import { useRotation } from "./use-rotation.ts";
 
 const HOLD_MS = 2500;
 
@@ -29,21 +28,7 @@ const pose = (scale: number, tilt: number) => `scale(${scale}) rotate(${tilt}deg
  * `playing`. Whole `transform` strings keep the swap on the compositor.
  */
 export const HeroAgent = ({ playing }: { playing: boolean }) => {
-  const [index, setIndex] = useState(0);
-
-  useEffect(() => {
-    if (!playing) {
-      return noop;
-    }
-
-    const timer = setInterval(() => {
-      setIndex((current) => (current + 1) % agents.length);
-    }, HOLD_MS);
-
-    return () => {
-      clearInterval(timer);
-    };
-  }, [playing]);
+  const index = useRotation(agents.length, HOLD_MS, playing);
 
   return (
     <span aria-hidden="true" className="relative inline-block size-[0.96em] align-[-0.12em]">

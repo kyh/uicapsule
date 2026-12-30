@@ -13,6 +13,7 @@ import { HeroSearch } from "./hero-search.tsx";
 export const Hero = () => {
   const { inView, ref } = useInView<HTMLElement>("0px");
   const reducedMotion = useReducedMotion();
+  const playing = inView && !reducedMotion;
 
   return (
     <section
@@ -21,11 +22,11 @@ export const Hero = () => {
       className="hero rule-b flex flex-col items-center px-4 py-14 text-center sm:py-18"
     >
       <h1 className="text-4xl leading-[1.1] font-medium tracking-tighter sm:text-5xl">
-        Give your <HeroAgent playing={inView && !reducedMotion} /> agent
-        <br /> better taste
+        Teach your <br className="sm:hidden" />
+        <HeroAgent playing={playing} /> agent taste
       </h1>
       <p className="text-muted-foreground mt-4 max-w-md text-base leading-6 text-balance">
-        UICapsule is a curated collection of well-designed components for your agent to reference.{" "}
+        Hand-picked components that show it what quality looks like.{" "}
         <Link
           href="/install/mcp"
           className="text-foreground decoration-foreground/30 hover:decoration-foreground whitespace-nowrap underline underline-offset-4 transition-colors"
@@ -33,7 +34,7 @@ export const Hero = () => {
           Connect yours
         </Link>
       </p>
-      <HeroSearch />
+      <HeroSearch playing={playing} />
     </section>
   );
 };
