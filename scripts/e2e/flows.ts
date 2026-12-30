@@ -479,8 +479,10 @@ export const FLOWS = {
         throw new Error("the header search shows beside the prompt box");
       }
 
-      if (await find.isEnabled()) {
-        throw new Error("the prompt box can be sent while it is empty");
+      await find.click();
+
+      if (!(await words.evaluate((box) => box === document.activeElement))) {
+        throw new Error("the arrow did not lead to the empty prompt box");
       }
 
       await words.fill("dynamic island");
