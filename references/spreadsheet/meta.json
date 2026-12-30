@@ -1,8 +1,14 @@
 {
   "name": "Spreadsheet",
-  "description": "Spreadsheet data grid with AI enrichment — select cells, hit Enrich and each fills in after a Generating… beat; editable cells, drag/shift selection, arrow keys, resizable columns.",
+  "description": "Full spreadsheet grid with AI enrichment. Select cells and hit Enrich: each one shimmers, reveals a suggestion, and waits for you to accept or reject it. Typed cells, copy and paste, undo, sort, filter, search, pinned columns and 10,000 rows, on tablecn's data grid.",
   "addedAt": "2025-09-10",
-  "cover": "spreadsheet/spreadsheet-data-enrichment.mp4",
+  "inspiredBy": [
+    {
+      "label": "tablecn by Sadman Sakib",
+      "url": "https://github.com/sadmann7/tablecn"
+    }
+  ],
+  "cover": "spreadsheet/spreadsheet.20261230-2.mp4",
   "defaultSize": "full",
   "tags": ["data", "minimal"]
 }

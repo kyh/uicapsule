@@ -1,12 +1,12 @@
 .spreadsheet {
   --background: #fff;
   --foreground: #18181b;
-  --primary: #f66b2c;
+  --primary: #18181b;
   --primary-foreground: #fff;
   --secondary: #f4f4f5;
   --secondary-foreground: #27272a;
   --muted: #f4f4f5;
-  --muted-foreground: #71717a;
+  --muted-foreground: #62626b;
   --accent: #f4f4f5;
   --accent-foreground: #27272a;
   --popover: #fff;
@@ -14,21 +14,26 @@
   --border: #e4e4e7;
   --input: #e4e4e7;
   --ring: #a1a1aa;
-  --destructive: #dc2626;
+  --destructive: #c81e1e;
   --selection-tint: #3b82f6;
-  --selection: color-mix(in oklab, var(--selection-tint) 8%, var(--background));
+  --generated: #f66b2c;
+  --generated-ink: color-mix(in oklab, var(--generated) 72%, #000);
+  --suggestion-mix: 9%;
+  --selected-suggestion-mix: 17%;
+  --radius: 0.625rem;
   color: var(--foreground);
 }
 
 .dark .spreadsheet {
   --background: #18181b;
   --foreground: #fafafa;
-  --primary-foreground: #27272a;
+  --primary: #e4e4e7;
+  --primary-foreground: #18181b;
   --secondary: #27272a;
   --secondary-foreground: #fafafa;
   --muted: #27272a;
   --muted-foreground: #a1a1aa;
-  --accent: #27272a;
+  --accent: #323238;
   --accent-foreground: #fafafa;
   --popover: #27272a;
   --popover-foreground: #fafafa;
@@ -36,11 +41,143 @@
   --input: #ffffff26;
   --ring: #71717a;
   --destructive: #f87171;
-  --selection: color-mix(in oklab, var(--selection-tint) 18%, var(--background));
+  --generated-ink: color-mix(in oklab, var(--generated) 78%, #fff);
+  --suggestion-mix: 12%;
+  --selected-suggestion-mix: 21%;
 }
 
 @layer base {
   :where(.spreadsheet, .spreadsheet *) {
     border-color: var(--border);
+  }
+}
+
+.spreadsheet-generated {
+  --wash: 0%;
+  background:
+    linear-gradient(color-mix(in oklab, var(--generated) var(--wash), transparent) 0 0),
+    var(--cell-tint, var(--background));
+}
+
+[data-focused] > .spreadsheet-generated {
+  inset: 1px;
+  padding-inline: 7px;
+  padding-block: 6px;
+}
+
+.spreadsheet-generated[data-status="proposed"] {
+  --cell-tint: var(--background);
+  --wash: var(--suggestion-mix);
+}
+
+[data-selected] > .spreadsheet-generated[data-status="proposed"] {
+  --wash: var(--selected-suggestion-mix);
+}
+
+.spreadsheet-generated[data-status="accepted"] {
+  opacity: 0;
+  transition: opacity 260ms cubic-bezier(0.23, 1, 0.32, 1) var(--settle-delay, 0ms);
+  --cell-tint: var(--background);
+  --wash: 22%;
+}
+
+.spreadsheet-generated[data-status="rejected"] {
+  opacity: 0;
+  transition: opacity 140ms ease-out;
+}
+
+.spreadsheet-generated[data-status="proposed"] .group\/badge {
+  background: var(--background);
+}
+
+@media (pointer: coarse) {
+  .spreadsheet-generated-actions {
+    gap: 2px;
+  }
+
+  .spreadsheet-generated-actions > button {
+    width: 2rem;
+  }
+}
+
+.spreadsheet-queued {
+  animation: spreadsheet-queued 1.6s ease-in-out infinite alternate;
+}
+
+.spreadsheet-generating {
+  color: transparent;
+  background-image: linear-gradient(
+    100deg,
+    var(--muted-foreground) 38%,
+    var(--generated) 50%,
+    var(--muted-foreground) 62%
+  );
+  background-size: 300% 100%;
+  background-clip: text;
+  animation: spreadsheet-sweep 1.4s linear infinite;
+}
+
+.spreadsheet-reveal {
+  mask-image: linear-gradient(90deg, #000 42%, transparent 58%);
+  mask-size: 240% 100%;
+  animation: spreadsheet-reveal 520ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.spreadsheet-review {
+  transition:
+    opacity 200ms cubic-bezier(0.23, 1, 0.32, 1),
+    translate 260ms cubic-bezier(0.23, 1, 0.32, 1),
+    visibility 0ms;
+}
+
+.spreadsheet-review:not([data-open]) {
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 10px;
+  transition-duration: 140ms, 140ms, 0ms;
+  transition-delay: 0ms, 0ms, 140ms;
+}
+
+@keyframes spreadsheet-queued {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes spreadsheet-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+@keyframes spreadsheet-reveal {
+  from {
+    mask-position: 100% 0;
+  }
+  to {
+    mask-position: 0% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spreadsheet-queued,
+  .spreadsheet-generating {
+    animation: none;
+    background-position: 100% 0;
+  }
+
+  .spreadsheet-reveal {
+    animation: none;
+    mask-image: none;
+  }
+
+  .spreadsheet-review:not([data-open]) {
+    translate: none;
   }
 }
