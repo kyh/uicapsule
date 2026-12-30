@@ -1,6 +1,10 @@
 export const SKILLS_EXTENSION = "io.modelcontextprotocol/skills";
 
-export const SKILL_CACHE_HINT = { cacheScope: "public", ttlMs: 60 * 60 * 1000 } as const;
+/** What is listed, and which skill a name opens, depends on the account asking, so no cache may share either between two. */
+export const SKILL_CACHE_HINT = { cacheScope: "private", ttlMs: 5 * 60 * 1000 } as const;
+
+/** A member's skill is paid work, open to that member alone, so no cache on the way keeps it. */
+export const MEMBER_SKILL_CACHE_HINT = { cacheScope: "private", ttlMs: 0 } as const;
 
 interface SkillFile {
   mimeType: string;

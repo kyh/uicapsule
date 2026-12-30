@@ -8,7 +8,8 @@
     "./drizzle-schema-search": "./src/drizzle-schema-search.ts",
     "./drizzle-client": "./src/drizzle-client.ts",
     "./drizzle-schema-auth": "./src/drizzle-schema-auth.ts",
-    "./drizzle-schema-reference": "./src/drizzle-schema-reference.ts"
+    "./drizzle-schema-reference": "./src/drizzle-schema-reference.ts",
+    "./drizzle-schema-skill": "./src/drizzle-schema-skill.ts"
   },
   "scripts": {
     "clean": "git clean -xdf .cache .turbo node_modules",

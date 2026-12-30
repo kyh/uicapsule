@@ -19,5 +19,6 @@ export default {
     "./src/drizzle-schema-auth.ts",
     "./src/drizzle-schema-reference.ts",
     "./src/drizzle-schema-search.ts",
+    "./src/drizzle-schema-skill.ts",
   ],
 } satisfies Config;

@@ -25,6 +25,7 @@
     "./reference/component-publish": "./src/reference/component-publish.ts",
     "./reference/preview-key": "./src/reference/preview-key.ts",
     "./reference/component-showcase": "./src/reference/component-showcase.ts",
+    "./skill/skill-service": "./src/skill/skill-service.ts",
     "./user/account-service": "./src/user/account-service.ts",
     "./admin/admin-service": "./src/admin/admin-service.ts",
     "./github/github-issue": "./src/github/github-issue.ts"

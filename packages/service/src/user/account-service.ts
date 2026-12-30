@@ -5,18 +5,21 @@ import { ORPCError } from "@orpc/server";
 import type { AccountHolder } from "../account/account-holder.ts";
 import { agentBuildsLeft } from "../agent-build/build-quota.ts";
 import { findPublisher } from "../reference/component-store.ts";
+import { connectedSkills } from "../skill/skill-store.ts";
 import { allowsApp, deleteAppGrant, listConnectedApps } from "./account-store.ts";
 
 /** The settings page's view of an account. */
 export const getAccount = async (owner: AccountHolder) => {
-  const [builds, apps] = await Promise.all([
+  const [builds, apps, skills] = await Promise.all([
     agentBuildsLeft(owner.id),
     listConnectedApps(owner.id),
+    connectedSkills(owner.id),
   ]);
 
   return {
     apps: apps.map((app) => ({ ...app, grantedAt: app.grantedAt ?? null })),
     builds,
+    skills,
     username: owner.username ?? null,
   } satisfies Account;
 };

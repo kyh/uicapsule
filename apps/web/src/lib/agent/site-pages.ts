@@ -245,6 +245,9 @@ export const privacyPage: ProsePage = {
       "**Your agent's access**: when you connect Claude, ChatGPT, Cursor or another MCP client, the authorization it holds, and the UICapsule agent builds you start, to apply the monthly limit.",
     ),
     p(
+      "**Tokens for skills you pay for**: when you add a skill library's token in Settings, we store it encrypted and send it only to that library (today, animations.dev or Interface Craft at interfacecraft.dev): once to check it, then about once a day while a connected agent uses its skills. The library sees that UICapsule asked with your token. To answer your agent faster we keep a copy of its skills for up to a day, encrypted so that only your token opens it.",
+    ),
+    p(
       "**Technical data**: the IP address and browser each sign-in session started from; the logs our hosting keeps to run and protect the service (such as IP address, browser and time of a request); and short-lived counters that limit sign-in attempts, anonymous requests, problem reports and AI searches. The counters for anonymous requests, problem reports and AI searches keep only a one-way hash of your IP address, or of your account when an agent searches or reports signed in. When something fails, our logs also record the error, which can include the ID of the account, upload or agent session involved.",
     ),
 
@@ -288,7 +291,7 @@ export const privacyPage: ProsePage = {
 
     h2("How long we keep it"),
     p(
-      "Your account and everything in it stay until you delete them. Deleting your account in Settings erases your profile, sessions, connected apps, references and published components, and deletes their files. A session record goes when you sign out. Sign-in codes expire after five minutes, rate-limit counters after a minute, and anonymous request, problem report and AI search counters after an hour.",
+      "Your account and everything in it stay until you delete them. Deleting your account in Settings erases your profile, sessions, connected apps, skill library tokens, references and published components, and deletes their files. A session record goes when you sign out, and a skill library's token when you disconnect it in Settings. Sign-in codes expire after five minutes, rate-limit counters after a minute, and anonymous request, problem report and AI search counters after an hour.",
     ),
     p(
       "Files you attach to a request leave our storage once its GitHub issue is filed. The issue stays until we edit or delete it, and a credit on a component we built stays in the repository's history. Hosting logs are kept for a short period, and Web Analytics forgets the hash it counts a visitor by after 24 hours.",
@@ -634,6 +637,10 @@ export const mcpGuide: InstallGuide = {
     {
       text: `Open source skills we picked, served unchanged at a pinned version. Sources and licenses are listed [in our repository](${siteConfig.repository}/blob/main/skills/THIRD_PARTY.md).`,
       title: "Where do the skills come from?",
+    },
+    {
+      text: "Yes, for libraries we support, today [animations.dev](https://animations.dev) and [Interface Craft](https://www.interfacecraft.dev). Paste the token from your membership in [Settings](/settings) under Private skills, and agents signed in to your account get its skills beside ours. Where both have a skill by the same name, you get the library's. We fetch them with your token and keep a copy for up to a day, encrypted so that only your token opens it. To get a library's updates sooner, disconnect it and paste your token again. If your agent isn't signed in yet, ask it to show your UICapsule references: that asks you to sign in. Then reconnect the server so your agent lists the skills again.",
+      title: "Can it serve skills I pay for?",
     },
   ],
   features: [

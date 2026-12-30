@@ -14,7 +14,7 @@
       "inputs": [
         "references/**",
         "scripts/check-references.ts",
-        "apps/web/src/lib/references/gallery-categories.ts",
+        "packages/contract/src/reference/shared-tags.ts",
         "apps/web/src/lib/references/component-schema.ts",
         "scripts/component-validation.ts"
       ]
@@ -25,7 +25,7 @@
         "scripts/build-previews.ts",
         "scripts/preview-bundle.ts",
         "apps/web/src/lib/references/component-boot.ts",
-        "apps/web/src/lib/references/gallery-categories.ts",
+        "packages/contract/src/reference/shared-tags.ts",
         "apps/web/src/lib/references/component-schema.ts",
         "apps/web/src/lib/env.ts",
         "apps/web/src/lib/preview-controls.ts",

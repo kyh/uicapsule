@@ -4,6 +4,7 @@ import { getDb } from "@repo/db/drizzle-client";
 import * as schemaAuth from "@repo/db/drizzle-schema-auth";
 import * as schemaReference from "@repo/db/drizzle-schema-reference";
 import * as schemaSearch from "@repo/db/drizzle-schema-search";
+import * as schemaSkill from "@repo/db/drizzle-schema-skill";
 import { drizzle } from "drizzle-orm/libsql";
 import { reset } from "drizzle-seed";
 
@@ -40,6 +41,7 @@ export const resetDatabaseBeforeEach = () => {
       ...schemaAuth,
       ...schemaReference,
       ...schemaSearch,
+      ...schemaSkill,
     });
   });
 

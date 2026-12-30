@@ -20,6 +20,7 @@
     "./surface-parity": "./src/surface-parity.ts",
     "./reference/component-schema": "./src/reference/component-schema.ts",
     "./visibility": "./src/visibility.ts",
+    "./user/skill-source-schema": "./src/user/skill-source-schema.ts",
     "./user/user-contract": "./src/user/user-contract.ts",
     "./user/user-schema": "./src/user/user-schema.ts"
   },
