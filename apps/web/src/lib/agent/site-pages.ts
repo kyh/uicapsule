@@ -195,7 +195,7 @@ export const contactPage: ProsePage = {
   title: "Contact",
 };
 
-const LEGAL_DATE = "December 27, 2026";
+const LEGAL_DATE = "December 30, 2026";
 const EMAIL = `[${siteConfig.email}](mailto:${siteConfig.email})`;
 const LICENSE_URL = `${siteConfig.repository}/blob/main/LICENSE`;
 
@@ -235,6 +235,9 @@ export const privacyPage: ProsePage = {
     ),
     p(
       "**Your agent's access**: when you connect Claude, ChatGPT, Cursor or another MCP client, the authorization it holds, and the UICapsule agent builds you start, to apply the monthly limit.",
+    ),
+    p(
+      "**Tokens for skills you pay for**: when you add a skill library's token in Settings, we store it encrypted and send it only to that library (today, Interface Craft at interfacecraft.dev): once to check it, then each time a connected agent lists skills or opens one of the library's. The library sees that UICapsule asked with your token. We pass its skills on to your agent and don't store them.",
     ),
     p(
       "**Technical data**: the IP address and browser each sign-in session started from; the logs our hosting keeps to run and protect the service (such as IP address, browser and time of a request); and short-lived counters that limit sign-in attempts, anonymous requests, problem reports and AI searches. The counters for anonymous requests, problem reports and AI searches keep only a one-way hash of your IP address, or of your account when an agent searches or reports signed in. When something fails, our logs also record the error, which can include the ID of the account, upload or agent session involved.",
@@ -277,7 +280,7 @@ export const privacyPage: ProsePage = {
 
     h2("How long we keep it"),
     p(
-      "Your account and everything in it stay until you delete them. Deleting your account in Settings erases your profile, sessions, connected apps, references and published components, and deletes their files. A session record goes when you sign out. Sign-in codes expire after five minutes, rate-limit counters after a minute, and anonymous request, problem report and AI search counters after an hour.",
+      "Your account and everything in it stay until you delete them. Deleting your account in Settings erases your profile, sessions, connected apps, skill library tokens, references and published components, and deletes their files. A session record goes when you sign out, and a skill library's token when you disconnect it in Settings. Sign-in codes expire after five minutes, rate-limit counters after a minute, and anonymous request, problem report and AI search counters after an hour.",
     ),
     p(
       "Files you attach to a request leave our storage once its GitHub issue is filed. The issue stays until we edit or delete it, and a credit on a component we built stays in the repository's history. Hosting logs are kept for a short period, and Web Analytics forgets the hash it counts a visitor by after 24 hours.",
@@ -623,6 +626,10 @@ export const mcpGuide: InstallGuide = {
     {
       text: "From [emilkowalski/skills](https://github.com/emilkowalski/skills), [jakubkrehel/skills](https://github.com/jakubkrehel/skills), [ibelick/skills](https://github.com/ibelick/skills), [anthropics/skills](https://github.com/anthropics/skills), [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) and Una Kravets's [unslop-ui](https://gist.github.com/una/0d38779ee4957903d0f20098c2126cd2), served unchanged at a pinned commit. The repositories are MIT licensed, and Apache 2.0 for frontend-design. The unslop-ui gist states no license.",
       title: "Where do the skills come from?",
+    },
+    {
+      text: "Yes, for libraries we support, today [Interface Craft](https://www.interfacecraft.dev). Paste the token from your membership in [Settings](/settings) under Private skills, and agents signed in to your account get its skills beside ours. We fetch them with your token each time and keep no copy, so nobody else gets them. If your agent isn't signed in yet, ask it to show your UICapsule references: that asks you to sign in. Then reconnect the server so your agent lists the skills again.",
+      title: "Can it serve skills I pay for?",
     },
   ],
   features: [

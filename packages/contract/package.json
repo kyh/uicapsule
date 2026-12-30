@@ -19,6 +19,7 @@
     "./surface-parity": "./src/surface-parity.ts",
     "./component/component-contract": "./src/component/component-contract.ts",
     "./component/component-schema": "./src/component/component-schema.ts",
+    "./user/skill-source-schema": "./src/user/skill-source-schema.ts",
     "./user/user-contract": "./src/user/user-contract.ts",
     "./user/user-schema": "./src/user/user-schema.ts"
   },

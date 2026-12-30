@@ -13,6 +13,7 @@ import { galleryHtml } from "@repo/mcp-app";
 import { AUTH_ISSUER, MCP_RESOURCE } from "@repo/service/auth";
 import { clientAddress } from "@repo/service/hourly-allowance";
 import type { AccountHolder } from "@repo/service/account/account-holder";
+import { memberSkills } from "@repo/service/skill/skill-service";
 import { accountForApp } from "@repo/service/user/account-service";
 import { z } from "zod";
 
@@ -29,13 +30,17 @@ import { referenceImageContent } from "#/lib/agent/mcp-reference-images.ts";
 import { withSignInResult } from "#/lib/agent/mcp-sign-in.ts";
 import { referenceInstructions } from "#/lib/agent/mcp-references.ts";
 import { publishInstructions } from "#/lib/agent/mcp-publish.ts";
+import { asksForSkills, servableSkills } from "#/lib/agent/mcp-member-skills.ts";
 import {
+  MEMBER_SKILL_CACHE_HINT,
   REPO_SKILLS,
   SKILL_CACHE_HINT,
+  SKILL_LIST_CACHE_HINT,
   SKILLS_EXTENSION,
   skillCatalog,
   skillUri,
 } from "#/lib/agent/mcp-skills.ts";
+import type { Skill } from "#/lib/agent/mcp-skills.ts";
 import { getRepoSkills } from "#/lib/content/content-data.ts";
 
 import { accountTools, callsAccountTool } from "./account-tools.ts";
@@ -44,13 +49,16 @@ import { reportTools } from "./report-tools.ts";
 
 const interceptors = { clientInterceptors: [guideErrors, refuseUnknownArguments] };
 
-const registerSkills = async (server: McpServer) => {
-  const skills = await getRepoSkills(REPO_SKILLS);
+const registerSkills = async (server: McpServer, own: Skill[]) => {
+  const skills = [...(await getRepoSkills(REPO_SKILLS)), ...own];
+  const members = new Set(own);
   const catalog = await skillCatalog(skills);
 
   server.server.registerCapabilities({ extensions: { [SKILLS_EXTENSION]: {} }, resources: {} });
 
   for (const skill of skills) {
+    const cacheHint = members.has(skill) ? MEMBER_SKILL_CACHE_HINT : SKILL_CACHE_HINT;
+
     for (const file of skill.files) {
       const uri = skillUri(skill, file.path);
       const isSkill = file.path === "SKILL.md";
@@ -59,7 +67,7 @@ const registerSkills = async (server: McpServer) => {
         isSkill ? skill.name : `${skill.name}/${file.path}`,
         uri,
         {
-          cacheHint: SKILL_CACHE_HINT,
+          cacheHint,
           description: isSkill ? skill.description : undefined,
           mimeType: file.mimeType,
         },
@@ -71,7 +79,7 @@ const registerSkills = async (server: McpServer) => {
   server.server.setRequestHandler(
     "skills/list",
     { params: z.looseObject({ cursor: z.string().optional() }) },
-    () => ({ resultType: "complete", skills: catalog, ...SKILL_CACHE_HINT }),
+    () => ({ resultType: "complete", skills: catalog, ...SKILL_LIST_CACHE_HINT }),
   );
 
   server.server.setRequestHandler(
@@ -84,7 +92,7 @@ const registerSkills = async (server: McpServer) => {
         throw new ProtocolError(-32_602, `No skill at ${uri}. Call skills/list for them.`);
       }
 
-      return { resultType: "complete", skill, ...SKILL_CACHE_HINT };
+      return { resultType: "complete", skill, ...SKILL_LIST_CACHE_HINT };
     },
   );
 };
@@ -122,7 +130,11 @@ const withImages = (tool: RegisteredTool | undefined) => {
   });
 };
 
-const createServer = async (publisher: AccountHolder | null, payer: string) => {
+const createServer = async (
+  publisher: AccountHolder | null,
+  payer: string,
+  ownSkills: Skill[] = [],
+) => {
   const server = new McpServer(
     { name: "uicapsule", version: "1.0.0" },
     {
@@ -143,7 +155,7 @@ const createServer = async (publisher: AccountHolder | null, payer: string) => {
   ).register(server);
 
   withImages(catalog.tools.get_ui_details);
-  await registerSkills(server);
+  await registerSkills(server, ownSkills);
   registerGallery(server);
 
   return server;
@@ -172,8 +184,12 @@ const signedIn = createMcpProtectedRequestHandler(
       );
     }
 
+    const ownSkills = (await asksForSkills(request))
+      ? servableSkills(await memberSkills(publisher))
+      : [];
+
     return await createMcpHandler(
-      async () => await createServer(publisher, `user:${publisher.id}`),
+      async () => await createServer(publisher, `user:${publisher.id}`, ownSkills),
     ).fetch(request);
   },
 );

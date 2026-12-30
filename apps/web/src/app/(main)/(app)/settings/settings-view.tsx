@@ -16,6 +16,7 @@ import { WireframeLoader } from "#/components/wireframe-loader.tsx";
 import { orpc } from "#/orpc/react.tsx";
 
 import { ClaimUsername } from "../_components/claim-username.tsx";
+import { MemberSkills } from "./member-skills.tsx";
 
 const Section = ({
   children,
@@ -138,6 +139,9 @@ const USERNAME_DESCRIPTION = "Your components live under it. It can't be changed
 const APPS_DESCRIPTION =
   "Apps, such as AI agents, you allowed to publish components or read your references over MCP.";
 
+const SKILLS_DESCRIPTION =
+  "Skills you pay for elsewhere. Only agents signed in to your account get them over MCP.";
+
 const DELETE_DESCRIPTION = "Removes your account and everything in it, files included.";
 
 export const SettingsLoader = () => (
@@ -151,6 +155,9 @@ export const SettingsLoader = () => (
     <Section title="Connected apps" description={APPS_DESCRIPTION}>
       <WireframeLoader className="h-17.5" />
     </Section>
+    <Section title="Private skills" description={SKILLS_DESCRIPTION}>
+      <WireframeLoader className="h-30" />
+    </Section>
     <Section title="Delete account" description={DELETE_DESCRIPTION}>
       <WireframeLoader className="h-8 w-28" />
     </Section>
@@ -161,7 +168,7 @@ export const SettingsLoader = () => (
 export const SettingsView = ({ initialAccount }: { initialAccount: Account }) => {
   const session = authClient.useSession();
   const account = useQuery(orpc.user.account.queryOptions({ initialData: initialAccount }));
-  const { apps, builds, username } = account.data;
+  const { apps, builds, skills, username } = account.data;
 
   return (
     <>
@@ -201,6 +208,9 @@ export const SettingsView = ({ initialAccount }: { initialAccount: Account }) =>
             ))}
           </ul>
         )}
+      </Section>
+      <Section title="Private skills" description={SKILLS_DESCRIPTION}>
+        <MemberSkills skills={skills} />
       </Section>
       <Section title="Delete account" description={DELETE_DESCRIPTION}>
         <DeleteAccount />

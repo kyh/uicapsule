@@ -135,7 +135,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
     build published meanwhile comes down with it: unpublish deletes a row that points at a build it deleted, and a publish checks its files again inside its transaction, once it holds the database's write lock, so a refused one writes nothing.
   - **`/settings`** (`user.account`, `user.revokeApp`; `service/src/user/`) shows the username
     (claimable there, never changed once set), agent builds left this month, the
-    connected apps and Delete account. **Deletion** is better-auth's `deleteUser`
+    connected apps, private skills and Delete account. **Deletion** is better-auth's `deleteUser`
     (`user.deleteUser.enabled`), which needs a session from the last day (`SESSION_EXPIRED`
     otherwise: sign in again); `pnpm delete-account <email>` (`:remote` reads
     `.env.production.local`) does the same for a request by email. Both go through
@@ -147,6 +147,18 @@ Content is filesystem-driven; the web app never depends on content packages by n
     refresh and access tokens; its JWT access tokens are stateless, so `/mcp` also checks on every
     signed-in call that the token's `azp` still has a consent (`accountForApp`), which makes it
     immediate.
+  - **Members' skills are served to the member alone** (`user.connectSkills`, `user.disconnectSkills`;
+    `service/src/skill/`, table `skill_token`). Some makers give their skills only to members, by a
+    token. A person pastes theirs on `/settings` (the token or the whole install command), we check it
+    with the maker and keep it sealed (AES-256-GCM under a key derived from `BETTER_AUTH_SECRET`, so
+    rotating that secret means pasting it again). On a signed-in `skills/list`, `resources/list` or a
+    read of a skill that isn't the repo's (`asksForSkills`), `/mcp` asks the maker live with that
+    account's token and adds what it answers for that one request. **Never store, cache, log or commit
+    a member's skill**: it is the maker's paid work, and asking each time is what makes an ended
+    membership end here too. A maker that refuses or is down adds nothing and breaks nothing. A new
+    maker is an entry in `SKILL_SOURCES` (`@repo/contract/user/skill-source-schema`) and a reader
+    beside `interface-craft.ts`; it needs a token its server checks. Motion's AI Kit is not one: its
+    skills call tools only Motion's own MCP server has, and Motion+ signs in with OAuth there.
   - **MCP account tools (publishing, references) are on the one `/mcp` server, and only they need
     sign-in.** `/mcp` serves everyone anonymously and lists them to everyone (`app/mcp/account-tools.ts`
     composes `upload-tools.ts`, `publish-tools.ts`, `reference-tools.ts` and `edit-tools.ts`, and `callsAccountTool` knows their names from

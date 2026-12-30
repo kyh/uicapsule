@@ -1,6 +1,13 @@
 export const SKILLS_EXTENSION = "io.modelcontextprotocol/skills";
 
+/** The repo's skill files are the same for everyone. */
 export const SKILL_CACHE_HINT = { cacheScope: "public", ttlMs: 60 * 60 * 1000 } as const;
+
+/** What is listed depends on the account asking, so no cache may share it between two. */
+export const SKILL_LIST_CACHE_HINT = { cacheScope: "private", ttlMs: 5 * 60 * 1000 } as const;
+
+/** A member's skill is asked of its maker each time, so nothing keeps it. */
+export const MEMBER_SKILL_CACHE_HINT = { cacheScope: "private", ttlMs: 0 } as const;
 
 interface SkillFile {
   mimeType: string;

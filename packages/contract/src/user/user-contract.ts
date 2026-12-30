@@ -1,6 +1,8 @@
 import { type } from "@orpc/contract";
 
 import { protectedBase } from "../base.ts";
+import { connectSkillsSchema, disconnectSkillsSchema } from "./skill-source-schema.ts";
+import type { SkillSourceId } from "./skill-source-schema.ts";
 import { revokeAppSchema } from "./user-schema.ts";
 
 /** better-auth's session user as `auth.api.getSession` returns it with this app's options (the
@@ -27,16 +29,31 @@ export interface ConnectedApp {
   uri: string | null;
 }
 
-/** What the settings page shows: the account's handle, its agent builds and its apps. */
+/** A maker whose members' skills the account's agents get, by the token the account gave. */
+export interface ConnectedSkills {
+  connectedAt: Date;
+  source: SkillSourceId;
+}
+
+/** What the settings page shows: the account's handle, its agent builds, its apps and its members' skills. */
 export interface Account {
   apps: ConnectedApp[];
   builds: { left: number; perMonth: number; resetsAt: Date };
+  skills: ConnectedSkills[];
   username: string | null;
 }
 
 export const userContract = {
   /** The signed-in account's settings. */
   account: protectedBase.output(type<Account>()),
+  /** Checks a token with the maker that gave it and keeps it, replacing an earlier one. Answers the skills it opens. */
+  connectSkills: protectedBase
+    .input(connectSkillsSchema)
+    .output(type<{ skills: string[]; source: SkillSourceId }>()),
+  /** Forgets a maker's token, so its skills leave every MCP call after this one. */
+  disconnectSkills: protectedBase
+    .input(disconnectSkillsSchema)
+    .output(type<{ source: SkillSourceId }>()),
   me: protectedBase.output(type<SessionUser>()),
   /** Withdraws an app's access: its consent, its refresh tokens, and every MCP call after this one. */
   revokeApp: protectedBase.input(revokeAppSchema).output(type<{ clientId: string }>()),
