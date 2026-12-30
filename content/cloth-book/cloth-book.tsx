@@ -193,7 +193,7 @@ export const ClothBook = ({
         ) : (
           <Button
             aria-label="Hold to stamp the foil"
-            className="absolute inset-0 cursor-pointer touch-manipulation rounded-xs outline-0 outline-offset-8 [-webkit-touch-callout:none] focus-visible:outline-2"
+            className="absolute inset-0 cursor-pointer touch-none rounded-xs outline-0 outline-offset-8 [-webkit-touch-callout:none] focus-visible:outline-2"
             data-slot="cloth-book-press"
             style={{ outlineColor: look.foil }}
             onBlur={release}

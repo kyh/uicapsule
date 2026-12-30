@@ -25,6 +25,43 @@ float fbm(vec2 p) {
   return noise(p) * 0.55 + noise(p * 2.1 + 7.0) * 0.3 + noise(p * 4.3 + 19.0) * 0.15;
 }`;
 
+const STAMP = `vec4 art(vec2 p, float lod) {
+  vec2 uv = p / uCover;
+  if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return vec4(0.0);
+  return textureLod(uArt, uv, lod);
+}
+
+float relief(vec2 p) {
+  vec4 near = art(p, 1.4);
+  vec4 wide = art(p, 2.6);
+  return near.r * 0.6 + wide.r * 0.4;
+}
+
+float groove(vec2 p) {
+  vec4 near = art(p, 0.8);
+  vec4 wide = art(p, 2.2);
+  return near.g * 0.65 + wide.g * 0.35;
+}`;
+
+export const DIE_SHADER = `#version 300 es
+precision highp float;
+
+out vec4 outColor;
+
+uniform sampler2D uArt;
+uniform vec2 uResolution;
+uniform vec2 uCover;
+
+${STAMP}
+
+void main() {
+  vec2 p = gl_FragCoord.xy / uResolution * uCover;
+  vec2 d = vec2(0.9, 0.0);
+  vec2 sink = vec2(relief(p + d.xy) - relief(p - d.xy), relief(p + d.yx) - relief(p - d.yx));
+  vec2 cut = vec2(groove(p + d.xy) - groove(p - d.xy), groove(p + d.yx) - groove(p - d.yx));
+  outColor = vec4(sink, cut) * 0.5 + 0.5;
+}`;
+
 export const LINEN_SHADER = `#version 300 es
 precision highp float;
 
@@ -72,9 +109,11 @@ out vec4 outColor;
 
 uniform sampler2D uArt;
 uniform sampler2D uLinen;
+uniform sampler2D uDie;
 uniform vec2 uResolution;
 uniform float uScale;
 uniform vec3 uBook;
+#define uCover uBook.xy
 uniform vec3 uSeal;
 uniform vec2 uTilt;
 uniform vec2 uLight;
@@ -107,22 +146,10 @@ vec4 linen(vec2 p) {
   return vec4(baked.xy, (baked.zw - 0.5) * 12.0);
 }
 
-vec4 art(vec2 p, float lod) {
-  vec2 uv = p / uBook.xy;
-  if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return vec4(0.0);
-  return textureLod(uArt, uv, lod);
-}
+${STAMP}
 
-float relief(vec2 p) {
-  vec4 near = art(p, 1.4);
-  vec4 wide = art(p, 2.6);
-  return near.r * 0.6 + wide.r * 0.4;
-}
-
-float groove(vec2 p) {
-  vec4 near = art(p, 0.8);
-  vec4 wide = art(p, 2.2);
-  return near.g * 0.65 + wide.g * 0.35;
+vec4 die(vec2 p) {
+  return texture(uDie, p / uBook.xy) * 2.0 - 1.0;
 }
 
 float board(vec2 p) {
@@ -134,6 +161,7 @@ float board(vec2 p) {
 }
 
 float transferred(vec2 p, float mask, float cloth) {
+  if (mask < 0.003) return 0.0;
   float grip = cloth * 0.55 + fbm(p * 0.055) * 0.75;
   float need = 1.28 - uCoverage * 1.36;
   return mask * smoothstep(need - 0.1, need + 0.1, grip);
@@ -192,20 +220,16 @@ vec3 shadeCover(vec2 p, vec3 position, vec3 view, mat3 pose, float footprint) {
   vec4 cloth = linen(p);
   vec4 ink = art(p, 0.0);
   float laid = transferred(p, ink.r, cloth.x);
-  float pressed = max(relief(p) * smoothstep(0.02, 0.5, max(uCoverage, uPressure)), groove(p));
+  float bite = smoothstep(0.02, 0.5, max(uCoverage, uPressure));
+  float sunk = relief(p) * bite;
+  float cut = groove(p);
+  float pressed = max(sunk, cut);
   float flatness = mix(1.0, 0.36, clamp(pressed, 0.0, 1.0));
   vec2 slope = cloth.zw * detail * flatness * 0.34;
 
-  float bite = smoothstep(0.02, 0.5, max(uCoverage, uPressure));
   vec2 step2 = vec2(0.9, 0.0);
-  vec2 sink = vec2(
-    relief(p + step2.xy) - relief(p - step2.xy),
-    relief(p + step2.yx) - relief(p - step2.yx)
-  ) * bite * 0.62 + vec2(
-    groove(p + step2.xy) - groove(p - step2.xy),
-    groove(p + step2.yx) - groove(p - step2.yx)
-  ) * 0.85;
-  slope -= sink * uDeboss;
+  vec4 stamped = die(p);
+  slope -= (stamped.xy * bite * 0.62 + stamped.zw * 0.85) * uDeboss;
   slope += vec2(
     board(p + step2.xy) - board(p - step2.xy),
     board(p + step2.yx) - board(p - step2.yx)
@@ -223,7 +247,7 @@ vec3 shadeCover(vec2 p, vec3 position, vec3 view, mat3 pose, float footprint) {
   vec3 h = normalize(normalize(toLight) + view);
   float nap = pow(max(dot(n, h), 0.0), 9.0) * 0.16 * falloff;
   vec3 color = fibre * tone * gap * (0.2 + 0.5 * sky + 1.35 * lamp) + mix(uCloth, vec3(1.0), 0.25) * nap * gap;
-  color *= 1.0 - 0.34 * clamp(groove(p), 0.0, 1.0) - 0.16 * clamp(relief(p) * bite, 0.0, 1.0) * (1.0 - laid);
+  color *= 1.0 - 0.34 * clamp(cut, 0.0, 1.0) - 0.16 * clamp(sunk, 0.0, 1.0) * (1.0 - laid);
   color *= 1.0 - 0.3 * exp(-pow((p.x - 23.0) / 5.0, 2.0)) * 1.3;
 
   if (laid > 0.003) {
@@ -238,12 +262,12 @@ vec3 shadeCover(vec2 p, vec3 position, vec3 view, mat3 pose, float footprint) {
     if (isSeal) {
       vec2 around = vec2(-arm.y, -arm.x) / max(radius, 0.001);
       float phase = radius / uSeal.z * uRings * PI * 2.0;
-      float cut = pow(0.5 + 0.5 * cos(phase), 6.0);
+      float ridge = pow(0.5 + 0.5 * cos(phase), 6.0);
       grain = pose * vec3(around, 0.0);
       spread = vec2(0.13, 0.62);
       vec3 flat_ = pose * vec3(0.0, 0.0, 1.0);
       m = normalize(mix(flat_, n, 0.3) + pose * vec3(arm.x, -arm.y, 0.0) / max(radius, 0.001) * sin(phase) * 0.12);
-      tint *= 0.95 - 0.35 * cut;
+      tint *= 0.95 - 0.35 * ridge;
     }
 
     vec3 metal = foil(position, m, grain, spread, view, tint, p * 0.62, 0.68);
@@ -303,11 +327,8 @@ vec4 shadeFilm(vec2 p, vec3 position, vec3 view, mat3 pose, int web) {
 
   float over = smoothstep(-6.0, 10.0, p.x) * smoothstep(uBook.x + 6.0, uBook.x - 10.0, p.x);
   float hug = uPressure * uPressure * over;
-  vec2 d = vec2(0.9, 0.0);
-  slope -= vec2(
-    relief(p + d.xy) - relief(p - d.xy),
-    relief(p + d.yx) - relief(p - d.yx)
-  ) * hug * uDeboss * 1.1;
+  float raised = relief(p);
+  slope -= die(p).xy * hug * uDeboss * 1.1;
   slope += linen(p).zw * 0.1 * hug * uWeave;
 
   vec3 n = normalize(pose * vec3(-slope.x, slope.y, 1.0));
@@ -323,9 +344,9 @@ vec4 shadeFilm(vec2 p, vec3 position, vec3 view, mat3 pose, int web) {
     color = foil(position, n, pose * vec3(1.0, 0.0, 0.0), vec2(0.42, 0.1), view, tint * 0.72, s * 0.62, mix(0.4, 1.12, band));
   }
 
-  float heat = relief(p) * hug;
+  float heat = raised * hug;
   color += vec3(1.0, 0.33, 0.08) * heat * smoothstep(0.35, 1.0, uPressure) * 0.5;
-  color *= 1.0 - 0.3 * uPressure * over * (1.0 - relief(p));
+  color *= 1.0 - 0.3 * uPressure * over * (1.0 - raised);
   vec2 inset = vec2(uReach - abs(s.x - uBook.x * 0.5), half_ - abs(s.y - middle));
   float edge = clamp(min(inset.x, inset.y) * uScale, 0.0, 1.0);
   return vec4(color, (1.0 - hole) * edge);

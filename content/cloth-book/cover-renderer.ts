@@ -1,11 +1,13 @@
 import { BOOK, FOIL_WEBS, SEAL, paintCover } from "./cover-art";
 import type { CoverCopy, CoverInks } from "./cover-art";
-import { FRAGMENT_SHADER, LINEN_SHADER, VERTEX_SHADER } from "./cover-shader";
+import { DIE_SHADER, FRAGMENT_SHADER, LINEN_SHADER, VERTEX_SHADER } from "./cover-shader";
 import { webOffset } from "./foil-press";
 import type { PressState } from "./foil-press";
 
 const ART_SCALE = 2.6;
+const DIE_SCALE = 2;
 const MAX_DENSITY = 2;
+const MIN_DENSITY = 0.75;
 const MASK: CoverInks = { foil: "#f00", frame: "#0f0", pigment: "#f00", title: "#f00" };
 const INK_INDEX = { foil: 0, pigment: 2, title: 1 };
 
@@ -27,6 +29,7 @@ export interface CoverFrame {
   light: { x: number; y: number };
   look: CoverLook;
   press: PressState;
+  quality: number;
   tilt: { x: number; y: number };
 }
 
@@ -83,8 +86,9 @@ export const createCoverRenderer = (canvas: HTMLCanvasElement) => {
 
   const program = gl && link(gl, FRAGMENT_SHADER);
   const loom = gl && link(gl, LINEN_SHADER);
+  const cutter = gl && link(gl, DIE_SHADER);
 
-  if (!gl || !program || !loom) {
+  if (!gl || !program || !loom || !cutter) {
     return null;
   }
 
@@ -92,6 +96,7 @@ export const createCoverRenderer = (canvas: HTMLCanvasElement) => {
   const artContext = art.getContext("2d");
   const texture = gl.createTexture();
   const linen = gl.createTexture();
+  const die = gl.createTexture();
   const frame = gl.createFramebuffer();
   let woven = "";
   const locations = new Map<string, WebGLUniformLocation | null>();
@@ -115,6 +120,34 @@ export const createCoverRenderer = (canvas: HTMLCanvasElement) => {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
   };
 
+  const bake = (
+    baker: WebGLProgram,
+    target: WebGLTexture,
+    width: number,
+    height: number,
+    wrap: GLenum,
+  ) => {
+    gl.bindTexture(gl.TEXTURE_2D, target);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, target, 0);
+    gl.viewport(0, 0, width, height);
+    gl.uniform2f(gl.getUniformLocation(baker, "uResolution"), width, height);
+    gl.uniform2f(gl.getUniformLocation(baker, "uCover"), BOOK.width, BOOK.height);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    smooth(wrap);
+  };
+
+  const cutDie = () => {
+    gl.useProgram(cutter);
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.uniform1i(gl.getUniformLocation(cutter, "uArt"), 3);
+    gl.activeTexture(gl.TEXTURE0);
+    bake(cutter, die, BOOK.width * DIE_SCALE, BOOK.height * DIE_SCALE, gl.CLAMP_TO_EDGE);
+  };
+
   const setCopy = (copy: CoverCopy) => {
     if (!artContext) {
       return;
@@ -127,6 +160,7 @@ export const createCoverRenderer = (canvas: HTMLCanvasElement) => {
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, art);
     smooth(gl.CLAMP_TO_EDGE);
+    cutDie();
   };
 
   const weaveLinen = (pitch: number, scale: number) => {
@@ -139,22 +173,14 @@ export const createCoverRenderer = (canvas: HTMLCanvasElement) => {
     }
 
     woven = key;
-    gl.bindTexture(gl.TEXTURE_2D, linen);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, linen, 0);
-    gl.viewport(0, 0, width, height);
     gl.useProgram(loom);
-    gl.uniform2f(gl.getUniformLocation(loom, "uResolution"), width, height);
-    gl.uniform2f(gl.getUniformLocation(loom, "uCover"), BOOK.width, BOOK.height);
     gl.uniform1f(gl.getUniformLocation(loom, "uPitch"), pitch);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    smooth(gl.REPEAT);
+    bake(loom, linen, width, height, gl.REPEAT);
   };
 
-  const resize = () => {
-    const density = Math.min(MAX_DENSITY, window.devicePixelRatio || 1);
+  const resize = (quality: number) => {
+    const sharp = Math.min(MAX_DENSITY, window.devicePixelRatio || 1);
+    const density = Math.min(sharp, Math.max(MIN_DENSITY, sharp * quality));
     const width = Math.max(1, Math.round(canvas.clientWidth * density));
     const height = Math.max(1, Math.round(canvas.clientHeight * density));
 
@@ -163,15 +189,17 @@ export const createCoverRenderer = (canvas: HTMLCanvasElement) => {
       canvas.height = height;
     }
 
-    return { height, width };
+    return { height, sharpness: sharp / density, width };
   };
 
-  const draw = ({ depth, light, look, press, tilt }: CoverFrame) => {
-    const { height, width } = resize();
+  const draw = ({ depth, light, look, press, quality, tilt }: CoverFrame) => {
+    const { height, sharpness, width } = resize(quality);
     const scale = bookScale(width, height, look.size);
     const reach = width / scale / 2 + BOOK.width * 0.2;
 
-    weaveLinen(look.pitch, scale);
+    weaveLinen(look.pitch, scale * sharpness);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, die);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, linen);
     gl.activeTexture(gl.TEXTURE0);
@@ -179,6 +207,7 @@ export const createCoverRenderer = (canvas: HTMLCanvasElement) => {
     gl.viewport(0, 0, width, height);
     gl.useProgram(program);
     gl.uniform1i(at("uLinen"), 1);
+    gl.uniform1i(at("uDie"), 2);
     gl.uniform2f(at("uResolution"), width, height);
     gl.uniform1f(at("uScale"), scale);
     gl.uniform3f(at("uBook"), BOOK.width, BOOK.height, BOOK.thickness);
@@ -216,9 +245,11 @@ export const createCoverRenderer = (canvas: HTMLCanvasElement) => {
   const dispose = () => {
     gl.deleteTexture(texture);
     gl.deleteTexture(linen);
+    gl.deleteTexture(die);
     gl.deleteFramebuffer(frame);
     gl.deleteProgram(program);
     gl.deleteProgram(loom);
+    gl.deleteProgram(cutter);
   };
 
   return { dispose, draw, setCopy };
