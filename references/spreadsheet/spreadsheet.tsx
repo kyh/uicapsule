@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 import { cn } from "cn";
 import { Sparkles, Trash2 } from "lucide-react";
@@ -95,16 +95,20 @@ const useElementHeight = () => {
   const ref = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState(MIN_GRID_HEIGHT);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = ref.current;
 
     if (!element) {
       return () => null;
     }
 
-    const observer = new ResizeObserver(([entry]) => {
-      setHeight(Math.max(MIN_GRID_HEIGHT, Math.floor(entry?.contentRect.height ?? 0)));
-    });
+    const measure = () => {
+      setHeight(Math.max(MIN_GRID_HEIGHT, element.clientHeight));
+    };
+
+    const observer = new ResizeObserver(measure);
+
+    measure();
 
     observer.observe(element);
 
