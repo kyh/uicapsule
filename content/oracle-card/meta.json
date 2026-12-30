@@ -2,6 +2,7 @@
   "name": "Oracle Card",
   "description": "A parchment tarot deck where each drawn card flips over and its woodcut lines grow outward from a watching eye.",
   "addedAt": "2026-12-29",
+  "cover": "oracle-card/oracle-card.20261230.mp4",
   "tags": ["cards-grids", "paper", "3d", "swipe", "spring"],
   "inspiredBy": [
     {

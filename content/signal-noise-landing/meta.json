@@ -2,6 +2,7 @@
   "name": "Signal Noise Landing",
   "description": "Landing page behind a halftone wave you tune by hand: drag from clean signal into static and the page goes with it.",
   "addedAt": "2026-12-29",
+  "cover": "signal-noise-landing/signal-noise-landing.20261230.mp4",
   "tags": ["pages", "landing-pages", "pixel-art", "canvas", "drag"],
   "category": "marketing",
   "defaultSize": "full",

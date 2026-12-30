@@ -2,6 +2,7 @@
   "name": "Eclipse Login",
   "description": "Black sign-in page lit by a WebGL plasma arc that tightens as you type and closes into an eclipse on success.",
   "addedAt": "2026-12-29",
+  "cover": "eclipse-login/eclipse-login.20261230.mp4",
   "tags": ["pages", "inputs", "webgl", "glass", "neon"],
   "category": "application",
   "defaultSize": "full",

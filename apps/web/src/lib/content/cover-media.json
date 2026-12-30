@@ -6,6 +6,20 @@
     "uploadDate": "2026-12-12",
     "width": 1600
   },
+  "annotation-card": {
+    "cover": "annotation-card/annotation-card.20261230.mp4",
+    "duration": 9.5,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
+  "ascii-cake": {
+    "cover": "ascii-cake/ascii-cake.20261230.mp4",
+    "duration": 8.5,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
   "ascii-renderer": {
     "cover": "ascii/ascii.mp4",
     "duration": 15.33,
@@ -34,6 +48,13 @@
     "uploadDate": "2026-12-28",
     "width": 1600
   },
+  "camera-keypad": {
+    "cover": "camera-keypad/camera-keypad.20261230.mp4",
+    "duration": 9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
   "card-stack": {
     "cover": "card-stack-1/card-stack-1.mp4",
     "duration": 11.47,
@@ -47,6 +68,13 @@
     "height": 1080,
     "uploadDate": "2026-09-08",
     "width": 1920
+  },
+  "cat-lettering": {
+    "cover": "cat-lettering/cat-lettering.20261230.mp4",
+    "duration": 8.6,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
   },
   "chibi-plants": {
     "cover": "chibi-plants/chibi-plants.20261126.mp4",
@@ -69,11 +97,32 @@
     "uploadDate": "2026-11-27",
     "width": 1600
   },
+  "cloth-book": {
+    "cover": "cloth-book/cloth-book.20261230.mp4",
+    "duration": 8.1,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
+  "coffee-label": {
+    "cover": "coffee-label/coffee-label.20261230.mp4",
+    "duration": 9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
   "context-menu-peek": {
     "cover": "context-menu-peek/context-menu-peek.20261212.mp4",
     "duration": 9.4,
     "height": 900,
     "uploadDate": "2026-12-12",
+    "width": 1600
+  },
+  "cross-stitch-floral": {
+    "cover": "cross-stitch-floral/cross-stitch-floral.20261230.mp4",
+    "duration": 9.5,
+    "height": 900,
+    "uploadDate": "2026-12-30",
     "width": 1600
   },
   "desktop-os": {
@@ -83,11 +132,32 @@
     "uploadDate": "2026-11-26",
     "width": 1600
   },
+  "dither-book": {
+    "cover": "dither-book/dither-book.20261230.mp4",
+    "duration": 8,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
   "dither-upload": {
     "cover": "dither-upload/dither-upload.20261205.mp4",
     "duration": 12.47,
     "height": 900,
     "uploadDate": "2026-12-07",
+    "width": 1600
+  },
+  "dot-matrix-presence": {
+    "cover": "dot-matrix-presence/dot-matrix-presence.20261230.mp4",
+    "duration": 9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
+  "drafting-ruler": {
+    "cover": "drafting-ruler/drafting-ruler.20261230.mp4",
+    "duration": 9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
     "width": 1600
   },
   "drum-picker": {
@@ -111,6 +181,20 @@
     "uploadDate": "2026-11-26",
     "width": 1600
   },
+  "echo-pass": {
+    "cover": "echo-pass/echo-pass.20261230.mp4",
+    "duration": 8.6,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
+  "eclipse-login": {
+    "cover": "eclipse-login/eclipse-login.20261230.mp4",
+    "duration": 9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
   "editorial-charts": {
     "cover": "editorial-charts/editorial-charts.mp4",
     "duration": 14.22,
@@ -125,12 +209,26 @@
     "uploadDate": "2026-09-08",
     "width": 1600
   },
+  "ember-branding": {
+    "cover": "ember-branding/ember-branding.20261230.mp4",
+    "duration": 9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
   "emerald-template": {
     "cover": "emerald-template/emerald-template.20260927.mp4",
     "duration": 16.53,
     "height": 1080,
     "uploadDate": "2026-09-27",
     "width": 1916
+  },
+  "eye-tuner": {
+    "cover": "eye-tuner/eye-tuner.20261230.mp4",
+    "duration": 9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
   },
   "filter-bar": {
     "cover": "filter-bar/filter-bar.mp4",
@@ -160,6 +258,13 @@
     "uploadDate": "2026-11-27",
     "width": 1600
   },
+  "floating-cards-agency": {
+    "cover": "floating-cards-agency/floating-cards-agency.20261230.mp4",
+    "duration": 9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
   "formation": {
     "cover": "formation/formation.20261126.mp4",
     "duration": 13.77,
@@ -173,6 +278,27 @@
     "height": 968,
     "uploadDate": "2026-09-08",
     "width": 1720
+  },
+  "glass-capsule-button": {
+    "cover": "glass-capsule-button/glass-capsule-button.20261230.mp4",
+    "duration": 8,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
+  "glass-search": {
+    "cover": "glass-search/glass-search.20261230.mp4",
+    "duration": 8.5,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
+  "gooey-chart": {
+    "cover": "gooey-chart/gooey-chart.20261230.mp4",
+    "duration": 9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
   },
   "gradient-orb": {
     "cover": "gradient-orb/gradient-orb.mp4",
@@ -188,11 +314,39 @@
     "uploadDate": "2026-09-08",
     "width": 1600
   },
+  "guesthouse-cards": {
+    "cover": "guesthouse-cards/guesthouse-cards.20261230.mp4",
+    "duration": 11,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
   "halogen": {
     "cover": "halogen/halogen.20261127.mp4",
     "duration": 12.6,
     "height": 900,
     "uploadDate": "2026-11-27",
+    "width": 1600
+  },
+  "helix-landing": {
+    "cover": "helix-landing/helix-landing.20261230.mp4",
+    "duration": 9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
+  "hex-telemetry": {
+    "cover": "hex-telemetry/hex-telemetry.20261230.mp4",
+    "duration": 9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
+  "image-canvas-viewer": {
+    "cover": "image-canvas-viewer/image-canvas-viewer.20261230.mp4",
+    "duration": 9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
     "width": 1600
   },
   "infinite-grid": {
@@ -223,6 +377,13 @@
     "uploadDate": "2026-09-08",
     "width": 1920
   },
+  "lighting-console": {
+    "cover": "lighting-console/lighting-console.20261230.mp4",
+    "duration": 9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
   "like-button": {
     "cover": "like-button/like-button.mp4",
     "duration": 6.67,
@@ -236,6 +397,13 @@
     "height": 1080,
     "uploadDate": "2026-09-08",
     "width": 1816
+  },
+  "liquid-glass-orb": {
+    "cover": "liquid-glass-orb/liquid-glass-orb.20261230.mp4",
+    "duration": 8.8,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
   },
   "liquid-orb": {
     "cover": "liquid-orb/liquid-orb.mp4",
@@ -265,11 +433,39 @@
     "uploadDate": "2026-09-08",
     "width": 1600
   },
+  "mars-poster": {
+    "cover": "mars-poster/mars-poster.20261230.mp4",
+    "duration": 8.9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
   "material-you-theming": {
     "cover": "material-you-theming/material-you-theming.20261212.mp4",
     "duration": 9.35,
     "height": 900,
     "uploadDate": "2026-12-12",
+    "width": 1600
+  },
+  "membership-card": {
+    "cover": "membership-card/membership-card.20261230.mp4",
+    "duration": 9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
+  "metal-card": {
+    "cover": "metal-card/metal-card.20261230.mp4",
+    "duration": 8.4,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
+  "oracle-card": {
+    "cover": "oracle-card/oracle-card.20261230.mp4",
+    "duration": 9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
     "width": 1600
   },
   "paper-roll": {
@@ -300,6 +496,20 @@
     "uploadDate": "2026-12-12",
     "width": 1600
   },
+  "pixel-flower-portfolio": {
+    "cover": "pixel-flower-portfolio/pixel-flower-portfolio.20261230.mp4",
+    "duration": 8,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
+  "playful-icons": {
+    "cover": "playful-icons/playful-icons.20261230.mp4",
+    "duration": 9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
   "popup-book": {
     "cover": "popup-book/popup-book.20261124.mp4",
     "duration": 13.73,
@@ -314,6 +524,13 @@
     "uploadDate": "2026-12-12",
     "width": 1600
   },
+  "radial-dial-menu": {
+    "cover": "radial-dial-menu/radial-dial-menu.20261230.mp4",
+    "duration": 9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
   "radial-slider": {
     "cover": "radial-slider/radial-slider.mp4",
     "duration": 12,
@@ -321,11 +538,46 @@
     "uploadDate": "2026-09-08",
     "width": 1440
   },
+  "retro-computer-landing": {
+    "cover": "retro-computer-landing/retro-computer-landing.20261230.mp4",
+    "duration": 9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
+  "retro-messenger": {
+    "cover": "retro-messenger/retro-messenger.20261230.mp4",
+    "duration": 9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
+  "ring-planner": {
+    "cover": "ring-planner/ring-planner.20261230.mp4",
+    "duration": 9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
+  "scratch-gift-card": {
+    "cover": "scratch-gift-card/scratch-gift-card.20261230.mp4",
+    "duration": 9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
   "screenshot-capture": {
     "cover": "screenshot-capture/screenshot-capture.20261212.mp4",
     "duration": 9.73,
     "height": 900,
     "uploadDate": "2026-12-12",
+    "width": 1600
+  },
+  "script-footer": {
+    "cover": "script-footer/script-footer.20261230.mp4",
+    "duration": 9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
     "width": 1600
   },
   "seek-filmstrip": {
@@ -342,11 +594,25 @@
     "uploadDate": "2026-09-07",
     "width": 1736
   },
+  "signal-noise-landing": {
+    "cover": "signal-noise-landing/signal-noise-landing.20261230.mp4",
+    "duration": 9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
   "snail-timer": {
     "cover": "snail-timer/snail-timer.20260926.mp4",
     "duration": 12.35,
     "height": 900,
     "uploadDate": "2026-09-25",
+    "width": 1600
+  },
+  "spectrum-dial": {
+    "cover": "spectrum-dial/spectrum-dial.20261230.mp4",
+    "duration": 8.6,
+    "height": 900,
+    "uploadDate": "2026-12-30",
     "width": 1600
   },
   "split-button": {
@@ -384,6 +650,13 @@
     "uploadDate": "2026-09-25",
     "width": 1600
   },
+  "tidal-shift": {
+    "cover": "tidal-shift/tidal-shift.20261230.mp4",
+    "duration": 9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
   "tooltip-grid": {
     "cover": "tooltip-grid/tooltip-grid.mp4",
     "duration": 17.98,
@@ -412,6 +685,13 @@
     "uploadDate": "2026-09-08",
     "width": 1732
   },
+  "voice-recorder-dial": {
+    "cover": "voice-recorder-dial/voice-recorder-dial.20261230.mp4",
+    "duration": 9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
+  },
   "volume-control": {
     "cover": "volume-control/volume-control.20261126.mp4",
     "duration": 10.8,
@@ -439,5 +719,12 @@
     "height": 968,
     "uploadDate": "2026-09-08",
     "width": 1720
+  },
+  "wireframe-ziggurats": {
+    "cover": "wireframe-ziggurats/wireframe-ziggurats.20261230.mp4",
+    "duration": 9,
+    "height": 900,
+    "uploadDate": "2026-12-30",
+    "width": 1600
   }
 }

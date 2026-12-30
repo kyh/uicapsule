@@ -2,6 +2,7 @@
   "name": "Dot Matrix Presence",
   "description": "An AI's presence on a matrix of rings: it idles, listens, thinks and speaks, and its gaze follows your pointer.",
   "addedAt": "2026-12-29",
+  "cover": "dot-matrix-presence/dot-matrix-presence.20261230.mp4",
   "tags": ["effects", "ai", "hover", "morph", "canvas"],
   "inspiredBy": [
     {

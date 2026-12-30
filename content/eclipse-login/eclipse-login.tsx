@@ -106,6 +106,7 @@ interface State {
   provider: string | null;
   revealed: boolean;
   theme: "dark" | "light";
+  visit: number;
 }
 
 type Action =
@@ -117,7 +118,7 @@ type Action =
   | { type: "sign-out" }
   | { type: "theme"; theme: State["theme"] };
 
-const initialState = (theme: State["theme"]) => ({
+const initialState = (theme: State["theme"], visit = 0) => ({
   identifier: "",
   message: "",
   passcode: "",
@@ -125,6 +126,7 @@ const initialState = (theme: State["theme"]) => ({
   provider: null,
   revealed: false,
   theme,
+  visit,
 });
 
 const reducer = (state: State, action: Action) => {
@@ -150,7 +152,7 @@ const reducer = (state: State, action: Action) => {
     }
 
     case "sign-out": {
-      return initialState(state.theme);
+      return initialState(state.theme, state.visit + 1);
     }
 
     case "theme": {
@@ -389,6 +391,7 @@ export const EclipseLogin = ({
           className="mx-auto w-full max-w-110 lg:col-start-2 lg:translate-x-[7.6%]"
         >
           <AuthPanel
+            key={state.visit}
             copy={copy}
             identifier={state.identifier}
             message={state.message}

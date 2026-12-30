@@ -2,6 +2,7 @@
   "name": "Annotation Card",
   "description": "An issue pinned to the spot it is about: the pin unfolds into a card, and holding resolve drains its light to green.",
   "addedAt": "2026-12-29",
+  "cover": "annotation-card/annotation-card.20261230.mp4",
   "tags": ["cards-grids", "long-press", "morph", "spring"],
   "inspiredBy": [
     {
