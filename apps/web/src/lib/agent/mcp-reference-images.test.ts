@@ -41,14 +41,17 @@ test("a reference's screenshots come back as image blocks, a tall one in tiles",
       { contentType: "image/png", url: "https://assets.example.com/missing.png" },
       { contentType: "image/png", url: "https://assets.example.com/tall.png" },
     ]),
-    request,
+    { request, sheets: async () => await Promise.resolve(null) },
   );
 
   assert.equal(blocks.length, 4);
-  assert.ok(blocks.every((block) => block.type === "image" && block.mimeType === "image/webp"));
+
+  const images = blocks.filter((block) => block.type === "image");
+
+  assert.ok(images.every((image) => image.mimeType === "image/webp"));
 
   const sizes = await Promise.all(
-    blocks.map(async (block) => await sharp(Buffer.from(block.data, "base64")).metadata()),
+    images.map(async (image) => await sharp(Buffer.from(image.data, "base64")).metadata()),
   );
 
   assert.deepEqual(
@@ -59,6 +62,30 @@ test("a reference's screenshots come back as image blocks, a tall one in tiles",
       [100, 150],
       [100, 100],
     ],
+  );
+});
+
+test("a video comes back as its frame sheets, after the screenshots, each told how to read", async () => {
+  const shot = await png(20, 20);
+  const url = "https://assets.example.com/clip.mp4";
+
+  const blocks = await referenceImageContent(
+    answer([
+      { contentType: "video/mp4", url },
+      { contentType: "image/png", url: "https://assets.example.com/a.png" },
+    ]),
+    {
+      request: async () => await Promise.resolve(new Response(new Uint8Array(shot))),
+      sheets: async () =>
+        await Promise.resolve({ moment: Buffer.from("moment"), overview: Buffer.from("overview") }),
+    },
+  );
+
+  assert.deepEqual(
+    blocks.map((block) =>
+      block.type === "text" ? block.text.includes(url) : [block.type, block.mimeType],
+    ),
+    [["image", "image/webp"], true, ["image", "image/jpeg"], false, ["image", "image/jpeg"]],
   );
 });
 
@@ -75,7 +102,9 @@ test("a component's answer adds nothing, even with image files", async () => {
   };
 
   assert.deepEqual(
-    await referenceImageContent(component, async () => await Promise.reject(new Error("fetched"))),
+    await referenceImageContent(component, {
+      request: async () => await Promise.reject(new Error("fetched")),
+    }),
     [],
   );
 });

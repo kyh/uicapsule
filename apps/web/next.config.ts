@@ -128,6 +128,8 @@ export const nextConfig: NextConfig = {
       ...previewHostRedirects(),
       ...renamedComponentsRedirects(),
     ]),
+  /** a native addon Turbopack can't place in a chunk */
+  serverExternalPackages: ["@napi-rs/webcodecs"],
   transpilePackages,
 };
 
