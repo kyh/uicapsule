@@ -39,6 +39,7 @@
     "@vercel/cli-exec": "2.0.4",
     "ai": "catalog:",
     "better-auth": "catalog:",
+    "border-beam": "^1.4.1",
     "cn": "catalog:",
     "eve": "catalog:",
     "fflate": "^0.8.4",

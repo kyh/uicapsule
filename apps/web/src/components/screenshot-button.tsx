@@ -5,21 +5,19 @@ import { buttonVariants } from "@repo/ui/components/button";
 export const ScreenshotButton = ({
   label,
   onChoose,
-  round = false,
 }: {
   label: string;
   onChoose: (file?: File) => void;
-  round?: boolean;
 }) => (
   <label
     className={buttonVariants({
       className: "relative",
-      size: round ? "icon-round" : "icon",
-      variant: round ? "outline" : "quiet",
+      size: "icon",
+      variant: "quiet",
     })}
     title={label}
   >
-    <ImagePlusIcon className={round ? "size-4" : "size-5"} />
+    <ImagePlusIcon className="size-5" />
     <input
       type="file"
       accept="image/jpeg,image/png,image/webp"

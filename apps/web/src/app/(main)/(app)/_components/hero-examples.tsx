@@ -25,7 +25,7 @@ export const HeroExamples = ({ playing }: { playing: boolean }) => {
   return (
     <span
       aria-hidden="true"
-      className="text-muted-foreground pointer-events-none absolute inset-x-4 top-3.5 grid text-base leading-6"
+      className="text-muted-foreground pointer-events-none absolute top-3 right-2 left-12 grid text-base leading-6"
     >
       <AnimatePresence initial={false}>
         {lines.map((line, at) =>
