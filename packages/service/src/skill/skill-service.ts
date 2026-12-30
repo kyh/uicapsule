@@ -6,17 +6,15 @@ import { ORPCError } from "@orpc/server";
 import type { AccountHolder } from "../account/account-holder.ts";
 import { readAnimationsDev } from "./animations-dev.ts";
 import { readInterfaceCraft } from "./interface-craft.ts";
-import type { MemberSkill, MemberSkillsAnswer } from "./maker.ts";
+import type { MemberSkill, ReadSkills } from "./maker.ts";
+import { rememberAnswers } from "./remember-answers.ts";
 import { deleteSkillToken, keepSkillToken, skillTokens } from "./skill-store.ts";
-
-/** Asks a maker for the skills one member's token opens. */
-type ReadSkills = (token: string) => Promise<MemberSkillsAnswer>;
 
 export type SkillReaders = Readonly<Record<SkillSourceId, ReadSkills>>;
 
 const makers: SkillReaders = {
-  "animations-dev": async (token) => await readAnimationsDev(token),
-  "interface-craft": async (token) => await readInterfaceCraft(token),
+  "animations-dev": rememberAnswers(async (token) => await readAnimationsDev(token)),
+  "interface-craft": rememberAnswers(async (token) => await readInterfaceCraft(token)),
 };
 
 /** Keeps a member's token once its maker has accepted it, and answers the names of the skills it opens. */
@@ -62,8 +60,8 @@ export const disconnectSkills = async (owner: AccountHolder, source: SkillSource
 };
 
 /**
- * The members' skills an account's tokens open, asked of their makers now, so a membership that ended
- * opens nothing. A maker that refuses or doesn't answer adds none, and the rest are still served.
+ * The members' skills an account's tokens open, asked of their makers, so a membership that ended
+ * opens nothing within minutes (`rememberAnswers`). A maker that refuses or doesn't answer adds none, and the rest are still served.
  */
 export const memberSkills = async (owner: AccountHolder, readers: SkillReaders = makers) => {
   const tokens = await skillTokens(owner.id);

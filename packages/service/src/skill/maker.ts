@@ -17,6 +17,9 @@ export type MemberSkillsAnswer =
   | { kind: "skills"; skills: MemberSkill[] }
   | { kind: "unavailable"; reason: string };
 
+/** Asks a maker for the skills one member's token opens. */
+export type ReadSkills = (token: string) => Promise<MemberSkillsAnswer>;
+
 const safePath = (path: string) =>
   !/[\p{Cc}\\:]/u.test(path) &&
   path.split("/").every((segment) => segment !== "" && segment !== "." && segment !== "..");
@@ -38,7 +41,7 @@ export const textFile = (path: string, content: string) => {
 
 /**
  * Asks a maker for its members' skills with one member's own token: the request its installer makes,
- * sent live each time and kept nowhere. Redirects are refused, so the token goes to no other host.
+ * and never written down. Redirects are refused, so the token goes to no other host.
  */
 export const askMaker = async (
   url: string,

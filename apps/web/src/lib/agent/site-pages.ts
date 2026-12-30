@@ -237,7 +237,7 @@ export const privacyPage: ProsePage = {
       "**Your agent's access**: when you connect Claude, ChatGPT, Cursor or another MCP client, the authorization it holds, and the UICapsule agent builds you start, to apply the monthly limit.",
     ),
     p(
-      "**Tokens for skills you pay for**: when you add a skill library's token in Settings, we store it encrypted and send it only to that library (today, animations.dev or Interface Craft at interfacecraft.dev): once to check it, then each time a connected agent lists skills or opens one of the library's. The library sees that UICapsule asked with your token. We pass its skills on to your agent and don't store them.",
+      "**Tokens for skills you pay for**: when you add a skill library's token in Settings, we store it encrypted and send it only to that library (today, animations.dev or Interface Craft at interfacecraft.dev): once to check it, then when a connected agent lists or opens skills. The library sees that UICapsule asked with your token. We pass its skills on to your agent, reuse them from memory for up to five minutes to answer faster, and never store them.",
     ),
     p(
       "**Technical data**: the IP address and browser each sign-in session started from; the logs our hosting keeps to run and protect the service (such as IP address, browser and time of a request); and short-lived counters that limit sign-in attempts, anonymous requests, problem reports and AI searches. The counters for anonymous requests, problem reports and AI searches keep only a one-way hash of your IP address, or of your account when an agent searches or reports signed in. When something fails, our logs also record the error, which can include the ID of the account, upload or agent session involved.",
@@ -628,7 +628,7 @@ export const mcpGuide: InstallGuide = {
       title: "Where do the skills come from?",
     },
     {
-      text: "Yes, for libraries we support, today [animations.dev](https://animations.dev) and [Interface Craft](https://www.interfacecraft.dev). Paste the token from your membership in [Settings](/settings) under Private skills, and agents signed in to your account get its skills beside ours. Where both have a skill by the same name, you get the library's. We fetch them with your token each time and keep no copy, so nobody else gets them. If your agent isn't signed in yet, ask it to show your UICapsule references: that asks you to sign in. Then reconnect the server so your agent lists the skills again.",
+      text: "Yes, for libraries we support, today [animations.dev](https://animations.dev) and [Interface Craft](https://www.interfacecraft.dev). Paste the token from your membership in [Settings](/settings) under Private skills, and agents signed in to your account get its skills beside ours. Where both have a skill by the same name, you get the library's. We fetch them with your token, reuse them from memory for up to five minutes and never store them, so nobody else gets them. If your agent isn't signed in yet, ask it to show your UICapsule references: that asks you to sign in. Then reconnect the server so your agent lists the skills again.",
       title: "Can it serve skills I pay for?",
     },
   ],

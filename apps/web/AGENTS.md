@@ -152,13 +152,15 @@ Content is filesystem-driven; the web app never depends on content packages by n
     token. A person pastes theirs on `/settings` (the token or the whole install command), we check it
     with the maker and keep it sealed (AES-256-GCM under a key derived from `BETTER_AUTH_SECRET`, so
     rotating that secret means pasting it again). On a signed-in `skills/list`, `resources/list` or a
-    read of any skill (`asksForSkills`), `/mcp` asks the maker live with that
-    account's token and adds what it answers for that one request. A member's skill replaces the
+    read of any skill (`asksForSkills`), `/mcp` asks the maker with that
+    account's token and adds what it answers. The answer is remembered in server memory for five
+    minutes, per token and never shared between members, who may own different skills
+    (`rememberAnswers`); neither maker has a cheaper way to check a token than asking for the skills. A member's skill replaces the
     repo's of the same name (`withMemberSkills`): eight of animations.dev's are the full versions of
     Emil Kowalski's free ones. So what a `skill://` address holds depends on the account, and its
-    cache hint is never public. **Never store, cache, log or commit
-    a member's skill**: it is the maker's paid work, and asking each time is what makes an ended
-    membership end here too. A maker that refuses or is down adds nothing and breaks nothing. A new
+    cache hint is never public. **Never store, log or commit
+    a member's skill, or keep it longer**: it is the maker's paid work, and asking again is what makes
+    an ended membership end here too. A maker that refuses or is down adds nothing and breaks nothing. A new
     maker is an entry in `SKILL_SOURCES` (`@repo/contract/user/skill-source-schema`) and a reader
     beside `interface-craft.ts` and `animations-dev.ts`, on `askMaker` (`maker.ts`); it needs a token its server checks. Motion's AI Kit is not one: its
     skills call tools only Motion's own MCP server has, and Motion+ signs in with OAuth there.
