@@ -2,6 +2,7 @@
   "$schema": "https://turborepo.dev/schema.json",
   "agentGuidance": false,
   "ui": "tui",
+  "cacheMaxSize": "5GB",
   "tasks": {
     "topo": {
       "dependsOn": ["^topo"]
