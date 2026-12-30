@@ -83,3 +83,11 @@ overrides:
   "@better-auth/core": 1.7.32
   "@mongodb-js/zstd:optional": "-"
   "node-liblzma:optional": "-"
+
+# ChatGPT signs its token request in the app but not from its plugin dashboard, and its client
+# document lists both ways. better-auth keeps only one, so these accept either. Delete them once
+# better-auth reads that list itself (better-auth/better-auth#10660); until then redo them at each
+# bump. kyh/vibedgames carries the same two.
+patchedDependencies:
+  "@better-auth/cimd@1.7.32": patches/@better-auth__cimd@1.7.32.patch
+  "@better-auth/oauth-provider@1.7.32": patches/@better-auth__oauth-provider@1.7.32.patch
