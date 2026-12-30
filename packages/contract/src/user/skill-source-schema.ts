@@ -2,6 +2,11 @@ import { z } from "zod";
 
 /** The makers whose members' skills `/mcp` can serve to a member, by the token the maker gave them. */
 export const SKILL_SOURCES = {
+  "animations-dev": {
+    author: "Emil Kowalski",
+    name: "animations.dev",
+    tokenUrl: "https://animations.dev",
+  },
   "interface-craft": {
     author: "Josh Puckett",
     name: "Interface Craft",
@@ -9,7 +14,7 @@ export const SKILL_SOURCES = {
   },
 } as const;
 
-export const skillSourceSchema = z.enum(["interface-craft"]);
+export const skillSourceSchema = z.enum(["animations-dev", "interface-craft"]);
 
 export type SkillSourceId = z.infer<typeof skillSourceSchema>;
 

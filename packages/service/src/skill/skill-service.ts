@@ -4,8 +4,9 @@ import type { SkillSourceId } from "@repo/contract/user/skill-source-schema";
 import { ORPCError } from "@orpc/server";
 
 import type { AccountHolder } from "../account/account-holder.ts";
+import { readAnimationsDev } from "./animations-dev.ts";
 import { readInterfaceCraft } from "./interface-craft.ts";
-import type { MemberSkill, MemberSkillsAnswer } from "./interface-craft.ts";
+import type { MemberSkill, MemberSkillsAnswer } from "./maker.ts";
 import { deleteSkillToken, keepSkillToken, skillTokens } from "./skill-store.ts";
 
 /** Asks a maker for the skills one member's token opens. */
@@ -14,6 +15,7 @@ type ReadSkills = (token: string) => Promise<MemberSkillsAnswer>;
 export type SkillReaders = Readonly<Record<SkillSourceId, ReadSkills>>;
 
 const makers: SkillReaders = {
+  "animations-dev": async (token) => await readAnimationsDev(token),
   "interface-craft": async (token) => await readInterfaceCraft(token),
 };
 

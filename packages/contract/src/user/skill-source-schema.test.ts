@@ -14,6 +14,7 @@ test("takes a token alone, or the install command it came in", () => {
   assert.equal(tokenFrom("  abc.def-123\n"), "abc.def-123");
   assert.equal(tokenFrom("npx @interfacecraft/install@latest --token=abc.def"), "abc.def");
   assert.equal(tokenFrom('npx @interfacecraft/install --token "abc.def" '), "abc.def");
+  assert.equal(tokenFrom("npx @animationsdev/install@latest --token=a-b._7Hx -y"), "a-b._7Hx");
 });
 
 test("refuses what can't be a token", () => {

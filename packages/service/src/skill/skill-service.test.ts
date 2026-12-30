@@ -10,6 +10,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
+import { readAnimationsDev } from "./animations-dev.ts";
 import { readInterfaceCraft } from "./interface-craft.ts";
 import { connectSkills, disconnectSkills, memberSkills } from "./skill-service.ts";
 import type { SkillReaders } from "./skill-service.ts";
@@ -66,7 +67,10 @@ const openMaker = async (context: TestContext) => {
   const url = `http://127.0.0.1:${port}/members`;
 
   return Object.assign(maker, {
-    readers: { [SOURCE]: async (token: string) => await readInterfaceCraft(token, url) },
+    readers: {
+      "animations-dev": async (token: string) => await readAnimationsDev(token, url),
+      [SOURCE]: async (token: string) => await readInterfaceCraft(token, url),
+    },
   }) satisfies Maker;
 };
 
@@ -98,6 +102,41 @@ test("a member's token opens the skills for that account and no other", async (c
 
   assert.deepEqual(await memberSkills(BOB, readers), []);
   assert.equal(seen.length, asked);
+});
+
+test("animations.dev's plain and base64 files are both read, and each maker keeps its own token", async (context) => {
+  await addUsers();
+  const maker = await openMaker(context);
+  await connectSkills(ADA, { source: SOURCE, token: TOKEN }, maker.readers);
+
+  maker.answer.body = {
+    skills: [
+      {
+        files: [
+          { content: "# Animate", name: "SKILL.md" },
+          { content: base64("run()"), encoding: "base64", name: "scripts/run.js" },
+          { content: "iVBORw0KGgo=", encoding: "base64", name: "cover.png" },
+        ],
+        name: "animate",
+      },
+    ],
+    unavailable: [],
+  };
+
+  await connectSkills(ADA, { source: "animations-dev", token: TOKEN }, maker.readers);
+
+  assert.deepEqual(await memberSkills(ADA, maker.readers), [
+    {
+      files: [
+        { path: "SKILL.md", text: "# Animate" },
+        { path: "scripts/run.js", text: "run()" },
+      ],
+      name: "animate",
+    },
+  ]);
+
+  const connected = await connectedSkills(ADA.id);
+  assert.deepEqual(connected.map((entry) => entry.source).toSorted(), ["animations-dev", SOURCE]);
 });
 
 test("the token is stored sealed, and never listed", async (context) => {

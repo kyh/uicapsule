@@ -569,7 +569,7 @@ export const FLOWS = {
       const field = page.getByLabel("Interface Craft token");
 
       await field.fill("npx @interfacecraft/install@latest --token=not-a-real-token");
-      await page.getByRole("button", { exact: true, name: "Connect" }).click();
+      await page.getByRole("button", { name: "Connect Interface Craft" }).click();
 
       return [offered, await see(page, "Interface Craft didn't accept that token")];
     },

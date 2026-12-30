@@ -30,12 +30,11 @@ import { referenceImageContent } from "#/lib/agent/mcp-reference-images.ts";
 import { withSignInResult } from "#/lib/agent/mcp-sign-in.ts";
 import { referenceInstructions } from "#/lib/agent/mcp-references.ts";
 import { publishInstructions } from "#/lib/agent/mcp-publish.ts";
-import { asksForSkills, servableSkills } from "#/lib/agent/mcp-member-skills.ts";
+import { asksForSkills, servableSkills, withMemberSkills } from "#/lib/agent/mcp-member-skills.ts";
 import {
   MEMBER_SKILL_CACHE_HINT,
   REPO_SKILLS,
   SKILL_CACHE_HINT,
-  SKILL_LIST_CACHE_HINT,
   SKILLS_EXTENSION,
   skillCatalog,
   skillUri,
@@ -50,7 +49,7 @@ import { reportTools } from "./report-tools.ts";
 const interceptors = { clientInterceptors: [guideErrors, refuseUnknownArguments] };
 
 const registerSkills = async (server: McpServer, own: Skill[]) => {
-  const skills = [...(await getRepoSkills(REPO_SKILLS)), ...own];
+  const skills = withMemberSkills(await getRepoSkills(REPO_SKILLS), own);
   const members = new Set(own);
   const catalog = await skillCatalog(skills);
 
@@ -79,7 +78,7 @@ const registerSkills = async (server: McpServer, own: Skill[]) => {
   server.server.setRequestHandler(
     "skills/list",
     { params: z.looseObject({ cursor: z.string().optional() }) },
-    () => ({ resultType: "complete", skills: catalog, ...SKILL_LIST_CACHE_HINT }),
+    () => ({ resultType: "complete", skills: catalog, ...SKILL_CACHE_HINT }),
   );
 
   server.server.setRequestHandler(
@@ -92,7 +91,7 @@ const registerSkills = async (server: McpServer, own: Skill[]) => {
         throw new ProtocolError(-32_602, `No skill at ${uri}. Call skills/list for them.`);
       }
 
-      return { resultType: "complete", skill, ...SKILL_LIST_CACHE_HINT };
+      return { resultType: "complete", skill, ...SKILL_CACHE_HINT };
     },
   );
 };

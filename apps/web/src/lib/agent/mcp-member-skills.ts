@@ -2,15 +2,11 @@ import { z } from "zod";
 
 import { frontmatterField, inSkillOrder, skillMimeType } from "#/lib/content/skill-files.ts";
 
-import { REPO_SKILLS } from "./mcp-skills.ts";
 import type { Skill } from "./mcp-skills.ts";
 
-const repoSkills = new Set<string>(REPO_SKILLS);
-
 /**
- * A maker's skills as `/mcp` serves them beside the repo's. One without a SKILL.md that names and
- * describes it can't be listed, and one named like a repo skill would take its address: both are
- * left out.
+ * A maker's skills as `/mcp` serves them. One without a SKILL.md that describes it can't be listed,
+ * so it is left out.
  */
 export const servableSkills = (
   skills: readonly { files: { path: string; text: string }[]; name: string }[],
@@ -19,8 +15,8 @@ export const servableSkills = (
     const main = files.find((file) => file.path === "SKILL.md");
     const description = main ? frontmatterField(main.text, "description") : null;
 
-    if (description === null || repoSkills.has(name)) {
-      console.warn(`Left out the member skill ${name}: no description, or a repo skill's name`);
+    if (description === null) {
+      console.warn(`Left out the member skill ${name}: no description`);
 
       return [];
     }
@@ -38,21 +34,33 @@ export const servableSkills = (
     ];
   });
 
+/**
+ * The skills one account is served, one per name since the name is the address: a member's own takes
+ * the place of the repo's (animations.dev's `animate` is the full version of the free one), and of
+ * two makers' the one connected first stays.
+ */
+export const withMemberSkills = (repo: readonly Skill[], own: readonly Skill[]) => {
+  const names = new Set<string>();
+
+  return [...own, ...repo].filter(({ name }) => {
+    const free = !names.has(name);
+    names.add(name);
+
+    return free;
+  });
+};
+
 const skillRequest = z.union([
   z.object({ method: z.enum(["resources/list", "skills/list"]) }),
   z.object({
     method: z.enum(["resources/read", "skills/get"]),
     params: z.object({
-      uri: z.templateLiteral(["skill://", z.string()]).refine((uri) => {
-        const [name = ""] = uri.slice("skill://".length).split("/");
-
-        return !repoSkills.has(name);
-      }),
+      uri: z.templateLiteral(["skill://", z.string()]),
     }),
   }),
 ]);
 
-/** Whether a request lists skills or opens one that isn't the repo's: only then are the makers asked for the account's own. */
+/** Whether a request lists skills or opens one: only then are the makers asked for the account's own. */
 export const asksForSkills = async (request: Request) => {
   if (request.method !== "POST") {
     return false;

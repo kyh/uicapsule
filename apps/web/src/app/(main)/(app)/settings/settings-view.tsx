@@ -156,7 +156,7 @@ export const SettingsLoader = () => (
       <WireframeLoader className="h-17.5" />
     </Section>
     <Section title="Private skills" description={SKILLS_DESCRIPTION}>
-      <WireframeLoader className="h-30" />
+      <WireframeLoader className="h-59" />
     </Section>
     <Section title="Delete account" description={DELETE_DESCRIPTION}>
       <WireframeLoader className="h-8 w-28" />

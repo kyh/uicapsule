@@ -31,7 +31,9 @@ const ConnectSource = ({ source }: { source: SkillSourceId }) => {
   const connect = useMutation(
     orpc.user.connectSkills.mutationOptions({
       onSuccess: async ({ skills }) => {
-        toast.success(`${name} is connected: ${skills.join(", ")}.`);
+        toast.success(
+          `${name} is connected with ${skills.length} ${skills.length === 1 ? "skill" : "skills"}.`,
+        );
         await refresh();
       },
     }),
@@ -61,7 +63,13 @@ const ConnectSource = ({ source }: { source: SkillSourceId }) => {
             connect.reset();
           }}
         />
-        <Button type="submit" size="lg" loading={connect.isPending} disabled={token.trim() === ""}>
+        <Button
+          aria-label={`Connect ${name}`}
+          type="submit"
+          size="lg"
+          loading={connect.isPending}
+          disabled={token.trim() === ""}
+        >
           Connect
         </Button>
       </div>
@@ -87,6 +95,7 @@ const DisconnectSource = ({ source }: { source: SkillSourceId }) => {
 
   return (
     <Button
+      aria-label={`Disconnect ${name}`}
       variant="outline"
       size="sm"
       loading={disconnect.isPending}
