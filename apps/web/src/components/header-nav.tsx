@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Logo } from "@repo/ui/components/logo";
 import { cn } from "cn";
 import { triggerHaptic } from "@repo/ui/lib/haptics";
-import type { SearchMenu } from "#/lib/content/content-data.ts";
+import type { SearchMenu } from "#/lib/references/component-data.ts";
 import { SearchButton } from "#/components/search-button.tsx";
 
 interface HeaderNavProps {

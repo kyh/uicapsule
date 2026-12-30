@@ -1,8 +1,7 @@
 "use client";
 
 import type { ReactElement } from "react";
-import type { OwnComponent } from "@repo/contract/component/component-contract";
-import type { RequestIssue } from "@repo/contract/reference/reference-contract";
+import type { OwnComponent, RequestIssue } from "@repo/contract/reference/reference-contract";
 import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
 import { Empty, EmptyDescription } from "@repo/ui/components/empty";

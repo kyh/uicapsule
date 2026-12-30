@@ -1,5 +1,5 @@
 import { buildSitemapEntries } from "#/lib/agent/sitemap-entries.ts";
-import { getAllContent } from "#/lib/content/content-data.ts";
+import { getAllComponents } from "#/lib/references/component-data.ts";
 
 /**
  * Every indexable URL. Unlisted components are included: `unlisted` hides a
@@ -7,7 +7,7 @@ import { getAllContent } from "#/lib/content/content-data.ts";
  * `/ui/<slug>` page is public, linkable and installable.
  */
 const sitemap = async () => {
-  const components = await getAllContent();
+  const components = await getAllComponents();
 
   return buildSitemapEntries(
     components.map((component) => ({ addedAt: component.addedAt, slug: component.slug })),

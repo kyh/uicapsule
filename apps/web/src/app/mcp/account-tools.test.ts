@@ -44,22 +44,22 @@ test("a call to an account tool, alone or in a batch, asks for a token", async (
   assert.equal(await callsAccountTool(post([call("search_ui"), call("save_ui")])), true);
 });
 
-test("a read of the user's own references asks for a token", async () => {
-  assert.equal(
-    await callsAccountTool(post(call("get_ui_details", { id: "ref_0123456789abcdef" }))),
-    true,
-  );
-  assert.equal(
-    await callsAccountTool(post(call("get_ui_details", { id: "0123456789abcdef" }))),
-    true,
-  );
-  assert.equal(await callsAccountTool(post(call("search_ui", { kind: "reference" }))), true);
+test("a read of the user's own references asks for a token, and of a public one does not", async () => {
+  const reads = async (id: string, isPublic: boolean) =>
+    await callsAccountTool(
+      post(call("get_ui_details", { id })),
+      async () => await Promise.resolve(isPublic),
+    );
+
+  assert.equal(await reads("ref_0123456789abcdef", false), true);
+  assert.equal(await reads("0123456789abcdef", false), true);
+  assert.equal(await reads("ref_0123456789abcdef", true), false);
   assert.equal(await callsAccountTool(post(call("search_ui", { mineOnly: true }))), true);
 });
 
 test("everything else stays anonymous", async () => {
   assert.equal(await callsAccountTool(post(call("search_ui"))), false);
-  assert.equal(await callsAccountTool(post(call("search_ui", { kind: "component" }))), false);
+  assert.equal(await callsAccountTool(post(call("search_ui", { kind: "capture" }))), false);
   assert.equal(await callsAccountTool(post(call("get_ui_details", { id: "card-stack" }))), false);
   assert.equal(await callsAccountTool(post(call("get_ui_details", { id: "@maker/dial" }))), false);
   assert.equal(await callsAccountTool(post(call("report_issue"))), false);

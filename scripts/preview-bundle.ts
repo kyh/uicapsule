@@ -2,12 +2,12 @@ import path from "node:path";
 import tailwindcss from "@tailwindcss/postcss";
 import postcss from "postcss";
 
-import { PREVIEW_SHELL_CLASSES } from "../apps/web/src/lib/content/preview-shell.ts";
+import { PREVIEW_SHELL_CLASSES } from "../apps/web/src/lib/references/preview-shell.ts";
 
 export const repoRoot = path.resolve(import.meta.dirname, "..");
 export const webRoot = path.join(repoRoot, "apps/web");
 
-export const runtimeModule = path.join(webRoot, "src/lib/content/preview-runtime.ts");
+export const runtimeModule = path.join(webRoot, "src/lib/references/preview-runtime.ts");
 export const themeStylesheet = path.join(repoRoot, "packages/ui/src/styles/theme.css");
 const SHELL_CLASSES = Object.values(PREVIEW_SHELL_CLASSES).join(" ");
 

@@ -1,6 +1,6 @@
 import "server-only";
 import { referenceOwnerKey } from "@repo/contract/reference/reference-schema";
-import { componentUserKey } from "@repo/contract/component/component-schema";
+import { componentUserKey } from "@repo/contract/reference/component-schema";
 
 import { env } from "../env.ts";
 import { deletePrefix } from "../storage/blob.ts";

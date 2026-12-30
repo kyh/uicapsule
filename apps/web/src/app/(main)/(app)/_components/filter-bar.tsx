@@ -29,9 +29,9 @@ import { RadioGroup, RadioGroupItem } from "@repo/ui/components/radio-group";
 import { cn } from "cn";
 import { ChevronDownIcon, SearchIcon } from "lucide-react";
 
-import type { DiscoveryKey } from "#/lib/content/content-categories.ts";
-import { filterValues, galleryParams, withFilter } from "#/lib/content/gallery-filters.ts";
-import type { FilterOperator, GalleryFilter } from "#/lib/content/gallery-filters.ts";
+import type { DiscoveryKey } from "@repo/contract/reference/shared-tags";
+import { filterValues, galleryParams, withFilter } from "#/lib/references/gallery-filters.ts";
+import type { FilterOperator, GalleryFilter } from "#/lib/references/gallery-filters.ts";
 
 interface FacetOption {
   name: string;

@@ -1,6 +1,11 @@
 import { referenceBuildState } from "@repo/contract/reference/build-status";
-import { componentSlugSchema, handleSchema } from "@repo/contract/component/component-schema";
-import type { Reference, ReferenceFile } from "@repo/contract/reference/reference-contract";
+import { componentSlugSchema, handleSchema } from "@repo/contract/reference/component-schema";
+import type {
+  PublicReference,
+  Reference,
+  ReferenceFile,
+} from "@repo/contract/reference/reference-contract";
+import { searchableTags } from "@repo/contract/reference/shared-tags";
 import type { Account } from "@repo/contract/user/user-contract";
 import { referenceIdSchema, referenceSlug } from "@repo/contract/reference/reference-schema";
 import { galleryResultSchema } from "@repo/mcp-app/gallery-schema";
@@ -9,21 +14,21 @@ import type {
   GalleryCover,
   GalleryEntry,
   GalleryResult,
-  ReferenceEntry,
+  CaptureEntry,
 } from "@repo/mcp-app/gallery-schema";
 import { z } from "zod";
 
 import { assetUrl, resolveCover } from "#/lib/assets.ts";
-import { coverStillKey } from "#/lib/content/content-schema.ts";
+import { coverStillKey } from "#/lib/references/component-schema.ts";
 import { siteConfig } from "#/lib/site-config.ts";
 
 import { absoluteUrl } from "./markdown.ts";
 
-import { forwardCommand, upstreamGuide, upstreamOf } from "#/lib/content/upstream.ts";
+import { forwardCommand, upstreamGuide, upstreamOf } from "#/lib/references/upstream.ts";
 
-import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
+import type { ComponentSummary } from "#/lib/references/component-schema.ts";
 
-const installCommand = (component: ContentComponentSummary) => {
+const installCommand = (component: ComponentSummary) => {
   if (component.type === "remote") {
     return null;
   }
@@ -52,7 +57,7 @@ const galleryCover = (key: string) => {
 };
 
 /** A gallery component as `search_ui` lists it: its id is its slug, `addedAt` when it joined. */
-export const galleryEntry = (component: ContentComponentSummary) =>
+export const galleryEntry = (component: ComponentSummary) =>
   ({
     addedAt: component.addedAt,
     by: null,
@@ -99,7 +104,7 @@ export const publishedEntry = (component: Published) =>
     kind: "component",
     name: component.name,
     sourceUrl: null,
-    tags: component.tags,
+    tags: searchableTags(component.tags),
     url: component.visibility === "public" ? absoluteUrl(component.path) : component.previewUrl,
     visibility: component.visibility,
   }) satisfies ComponentEntry;
@@ -115,22 +120,36 @@ const referenceCover = (files: ReferenceFile[]) => {
   return image ? ({ type: "image", url: image.url } satisfies GalleryCover) : undefined;
 };
 
-/** A reference, a component the user saved and has not built yet, as `search_ui` lists it. */
+const sharedReferenceFields = (reference: PublicReference | Reference) => ({
+  addedAt: reference.createdAt.toISOString(),
+  author: reference.author === null || reference.author.name === "" ? null : reference.author.name,
+  cover: referenceCover(reference.files),
+  description: reference.description || (reference.visualDescription ?? ""),
+  id: referenceSlug(reference.id),
+  kind: "capture" as const,
+  name: reference.name,
+  pageUrl: reference.source?.url ?? null,
+  tags: searchableTags(reference.tags, reference.visualTags),
+  url: absoluteUrl(`/ui/${referenceSlug(reference.id)}`),
+});
+
+/** One of the user's own references as `search_ui` lists it: `by` is null, since it is theirs. */
 export const referenceEntry = (reference: Reference) =>
   ({
-    addedAt: reference.createdAt.toISOString(),
-    author:
-      reference.author === null || reference.author.name === "" ? null : reference.author.name,
+    ...sharedReferenceFields(reference),
     build: referenceBuildState(reference.builds),
-    cover: referenceCover(reference.files),
-    description: reference.description,
-    id: referenceSlug(reference.id),
-    kind: "reference",
-    name: reference.name,
-    pageUrl: reference.source?.url ?? null,
-    tags: reference.tags,
-    url: absoluteUrl(`/ui/${referenceSlug(reference.id)}`),
-  }) satisfies ReferenceEntry;
+    by: null,
+    visibility: reference.visibility,
+  }) satisfies CaptureEntry;
+
+/** A reference another account made public, as `search_ui` lists it, with whose it is in `by`. */
+export const publicReferenceEntry = (reference: PublicReference) =>
+  ({
+    ...sharedReferenceFields(reference),
+    build: reference.builds.length > 0 ? "built" : "saved",
+    by: reference.handle,
+    visibility: "public",
+  }) satisfies CaptureEntry;
 
 type Entry = GalleryEntry & { addedAt: string };
 
@@ -170,12 +189,12 @@ export const searchResultSchema = galleryResultSchema.extend({
 
 /**
  * `get_ui_details`'s output: what every kind of result shares. Each kind carries more (a
- * component its files and install command, a reference its builds and files), so it is open.
+ * component its files and install command, a capture its files and what was made from it), so it is open.
  */
 export const uiDetailsSchema = z.looseObject({
   description: z.string(),
   id: z.string(),
-  kind: z.enum(["component", "reference"]),
+  kind: z.enum(["component", "capture"]),
   name: z.string(),
   tags: z.array(z.string()),
   url: z.url(),
@@ -201,8 +220,11 @@ const hostOf = (url: string | null) => {
 };
 
 const fieldsOf = (entry: GalleryEntry) =>
-  entry.kind === "reference"
-    ? { by: `${entry.author ?? ""} ${hostOf(entry.pageUrl)}`, more: entry.pageUrl ?? "" }
+  entry.kind === "capture"
+    ? {
+        by: `${entry.author ?? ""} ${entry.by ?? ""} ${hostOf(entry.pageUrl)}`,
+        more: entry.pageUrl ?? "",
+      }
     : { by: entry.by ?? "", more: "" };
 
 const tokenScore = (entry: GalleryEntry, token: string) => {
@@ -274,26 +296,27 @@ const mergeNewestFirst = (left: Entry[], right: Entry[]) => {
 };
 
 /**
- * Combines gallery results the search index ranked with account entries ranked here by their
- * words. The two rankers' scores are not comparable, so they never meet: with a query, the
- * account's matches come first, then the gallery's, each in its own ranker's order (account
- * entries qualify only by a literal match, while the index returns near matches for everything,
- * so the other way round would bury them); with none, both are newest first and merge by date.
+ * Lists the featured components, as the index orders them, and account entries together, newest first,
+ * for a search with no words, image or colors to rank by. A search with any is ranked by the index,
+ * over every kind at once.
  */
-export const mergeSearch = (indexed: Entry[], account: Entry[], search: SearchQuery) => {
-  const gallery = indexed.filter((entry) => matches(entry, search));
-  const own = rankEntries(account, search);
+export const listNewest = (
+  featured: Entry[],
+  account: Entry[],
+  search: Omit<SearchQuery, "query">,
+) => {
+  const merged = mergeNewestFirst(
+    account.filter((entry) => matches(entry, search)).toSorted(newestFirst),
+    featured,
+  );
 
-  const ranked =
-    tokensOf(search.query).length > 0 ? [...own, ...gallery] : mergeNewestFirst(own, gallery);
-
-  return { results: ranked.slice(0, search.limit), total: ranked.length } satisfies GalleryResult;
+  return { results: merged.slice(0, search.limit), total: merged.length } satisfies GalleryResult;
 };
 
 export const serverInstructions = [
   `${siteConfig.name} gives you an eye for design. Its skills help you make better UI decisions and turn out tasteful work, in any project: motion, gestures, accessibility, typography, color, layout, copy, interface review and React performance and composition; list them with skills/list and load the one that fits the task before you build. Its references are what you look at and build from: a reference can be a screenshot, a video or a full working component. The components are React, hand-picked by ${siteConfig.name} or by the user, and install into a project. Signed in, you also get the user's own references: the interfaces and motion they saved as their taste.`,
-  "One tool, search_ui, covers everything: it finds gallery components, components accounts published, and, signed in, the user's own references and private components, each result tagged component or reference. A reference is a component that isn't built yet. Pass kind to keep to one. Open a component's url to watch it move before choosing; then get_ui_details with its id for all its metadata, its source, or the command that pulls it, and its dependencies.",
-  "Where the client renders MCP Apps, search_ui also shows its results as a gallery the user can browse; when they pick one there, you receive a message asking you to install the component, or build the reference, with get_ui_details.",
+  "Everything search_ui finds is a reference: a working component with its source, or a capture, a screenshot, video or link someone saved and nobody has built yet. It covers the gallery, what accounts made public and, signed in, the user's own private references. Pass kind to keep to component or capture. Open a component's url to watch it move before choosing; then get_ui_details with its id for all its metadata, its source, or the command that pulls it, and its dependencies. A capture's details bring its screenshots as images to look at.",
+  "Where the client renders MCP Apps, search_ui also shows its results as a gallery the user can browse; when they pick one there, you receive a message asking you to install the component, or build the capture, with get_ui_details.",
   "Installable components come with a shadcn command that writes the files into the project; prefer running it over copying source by hand. It needs no components.json. When a component's source is large, get_ui_details lists its files without their content and gives that command: run it, then read the files on disk. A library we only showcase installs one item at a time, through our command, from its author; follow its guidance. A component an account published has no install command: write its files at the same paths, or run the command its guidance gives.",
   "Components need React 19 and Tailwind CSS v4; if one renders unstyled, add an @source line for its folder to the stylesheet that imports Tailwind.",
   "Adapt a component's props, content and colours, not its timing, springs or gestures: the motion is what was curated.",
@@ -306,7 +329,7 @@ export interface RegistryFiles {
   files: { content: string; path: string; target: string }[];
 }
 
-const galleryMetadata = (component: ContentComponentSummary) => ({
+const galleryMetadata = (component: ComponentSummary) => ({
   authors: component.authors ?? [],
   category: component.category ?? null,
   featured: component.featured ?? false,
@@ -322,10 +345,7 @@ const galleryMetadata = (component: ContentComponentSummary) => ({
  * Everything about one gallery component: its search entry, every metadata field and its source, or
  * the command that pulls the source when it is large or its author's to serve.
  */
-export const componentDetail = (
-  component: ContentComponentSummary,
-  registry: RegistryFiles | null,
-) => {
+export const componentDetail = (component: ComponentSummary, registry: RegistryFiles | null) => {
   const detail = { ...galleryEntry(component), ...galleryMetadata(component) };
   const upstream = upstreamOf(component);
 
@@ -372,7 +392,7 @@ export const parseEntryId = (id: string) => {
   const reference = referenceIdSchema.safeParse(id);
 
   if (reference.success) {
-    return { id: reference.data, kind: "reference" } as const;
+    return { id: reference.data, kind: "capture" } as const;
   }
 
   const published = publishedIdPattern.exec(id)?.groups;

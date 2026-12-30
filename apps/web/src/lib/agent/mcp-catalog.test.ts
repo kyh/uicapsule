@@ -7,9 +7,10 @@ import {
   componentDetail,
   galleryEntry,
   INLINE_SOURCE_MAX_BYTES,
-  mergeSearch,
+  listNewest,
   ownAccount,
   parseEntryId,
+  publicReferenceEntry,
   publishedEntry,
   referenceEntry,
   searchEntries,
@@ -19,8 +20,8 @@ import {
 
 import type { Reference } from "@repo/contract/reference/reference-contract";
 
-import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
-import { forwardCommand } from "#/lib/content/upstream.ts";
+import type { ComponentSummary } from "#/lib/references/component-schema.ts";
+import { forwardCommand } from "#/lib/references/upstream.ts";
 
 const component = (slug: string, name: string, description: string, tags: string[]) =>
   ({
@@ -30,9 +31,9 @@ const component = (slug: string, name: string, description: string, tags: string
     slug,
     tags,
     type: "local",
-  }) satisfies ContentComponentSummary;
+  }) satisfies ComponentSummary;
 
-const catalog: ContentComponentSummary[] = [
+const catalog: ComponentSummary[] = [
   component("volume-knob", "Volume Knob", "A skeuomorphic rotary dial.", [
     "controls",
     "skeuomorphism",
@@ -50,7 +51,7 @@ const catalog: ContentComponentSummary[] = [
 const ids = ({ results }: { results: { id: string }[] }) => results.map((entry) => entry.id);
 
 const searchCatalog = (
-  components: ContentComponentSummary[],
+  components: ComponentSummary[],
   query: Parameters<typeof searchEntries>[1],
 ) => searchEntries(components.map(galleryEntry), query);
 
@@ -68,6 +69,9 @@ const reference = (id: string, name: string, createdAt: string, extra: Partial<R
     source: null,
     status: "ready",
     tags: [],
+    visibility: "private",
+    visualDescription: null,
+    visualTags: [],
     ...extra,
   }) satisfies Reference;
 
@@ -156,7 +160,7 @@ describe("searchEntries across components and references", () => {
   });
 
   test("keeps to one kind when asked", () => {
-    assert.deepEqual(ids(searchEntries(entries, { kind: "reference", limit: 10 })), [
+    assert.deepEqual(ids(searchEntries(entries, { kind: "capture", limit: 10 })), [
       "ref_0123456789abcdef",
     ]);
     assert.equal(
@@ -177,7 +181,7 @@ describe("searchEntries across components and references", () => {
     const result = galleryResultSchema.parse(searchEntries(entries, { limit: 10 }));
     assert.deepEqual(
       result.results.map((entry) => entry.kind),
-      ["reference", "component", "component", "component", "component"],
+      ["capture", "component", "component", "component", "component"],
     );
   });
 
@@ -246,6 +250,45 @@ describe("referenceEntry", () => {
     assert.match(entry.url, /\/ui\/ref_0123456789abcdef$/u);
     assert.deepEqual(entry.cover, { type: "image", url: "https://assets.example.com/a.png" });
     assert.equal(entry.build, "saved");
+    assert.equal(entry.by, null);
+    assert.equal(entry.visibility, "private");
+  });
+
+  test("names whose a public one is, and whether it has been built", () => {
+    const {
+      author,
+      createdAt,
+      description,
+      files,
+      id,
+      links,
+      name,
+      tags,
+      visualDescription,
+      visualTags,
+    } = reference("0123456789abcdef", "Picker", "2026-03-01");
+
+    const entry = publicReferenceEntry({
+      author,
+      builds: [{ name: "Picker", path: "/u/maker/picker" }],
+      createdAt,
+      description,
+      files,
+      handle: "maker",
+      id,
+      links,
+      name,
+      ratio: null,
+      source: null,
+      tags,
+      visualDescription,
+      visualTags,
+    });
+
+    assert.equal(entry.id, "ref_0123456789abcdef");
+    assert.equal(entry.by, "maker");
+    assert.equal(entry.build, "built");
+    assert.equal(entry.visibility, "public");
   });
 });
 
@@ -267,7 +310,7 @@ describe("parseEntryId", () => {
   test("tells a reference, a published component and a gallery slug apart", () => {
     assert.deepEqual(parseEntryId("ref_0123456789abcdef"), {
       id: "0123456789abcdef",
-      kind: "reference",
+      kind: "capture",
     });
     assert.deepEqual(parseEntryId("@maker/dial"), {
       handle: "maker",
@@ -280,49 +323,41 @@ describe("parseEntryId", () => {
   test("still takes a reference's bare id, as older build prompts carry it", () => {
     assert.deepEqual(parseEntryId("0123456789abcdef"), {
       id: "0123456789abcdef",
-      kind: "reference",
+      kind: "capture",
     });
   });
 });
 
-describe("mergeSearch", () => {
+describe("listNewest", () => {
   const account = [
     publishedEntry(published("audio", "private")),
     referenceEntry(reference("0123456789abcdef", "Audio picker", "2026-03-01")),
   ];
 
-  const indexed = ["card-stack", "ios-volume-slider"].map((slug) =>
+  const featured = ["card-stack", "ios-volume-slider"].map((slug) =>
     galleryEntry(catalog.find((item) => item.slug === slug) ?? assert.fail()),
   );
 
-  test("puts the account's text matches first, then the gallery in the index's order", () => {
-    const found = mergeSearch(indexed, account, { limit: 10, query: "audio" });
+  test("merges both newest first and keeps the gallery's own order", () => {
+    const later = galleryEntry({ ...(catalog[0] ?? assert.fail()), addedAt: "2026-02-15" });
+    const found = listNewest([later, ...featured], account, { limit: 10 });
 
     assert.deepEqual(ids(found), [
-      "ref_0123456789abcdef",
-      "@maker/audio",
-      "card-stack",
-      "ios-volume-slider",
-    ]);
-    assert.equal(found.total, 4);
-  });
-
-  test("never lets an account entry's word score reorder the gallery", () => {
-    assert.deepEqual(ids(mergeSearch(indexed, [], { limit: 10, query: "slider" })), [
-      "card-stack",
-      "ios-volume-slider",
-    ]);
-  });
-
-  test("with no query, merges both newest first and keeps the gallery's own order", () => {
-    const later = galleryEntry({ ...(catalog[0] ?? assert.fail()), addedAt: "2026-02-15" });
-
-    assert.deepEqual(ids(mergeSearch([later, ...indexed], account, { limit: 10 })), [
       "ref_0123456789abcdef",
       "volume-knob",
       "@maker/audio",
       "card-stack",
       "ios-volume-slider",
+    ]);
+    assert.equal(found.total, 5);
+  });
+
+  test("keeps the account's entries to the kind and tags asked for", () => {
+    assert.deepEqual(ids(listNewest([], account, { kind: "component", limit: 10 })), [
+      "@maker/audio",
+    ]);
+    assert.deepEqual(ids(listNewest([], account, { limit: 10, tags: ["controls"] })), [
+      "@maker/audio",
     ]);
   });
 });

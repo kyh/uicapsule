@@ -1,17 +1,20 @@
 import { createHash } from "node:crypto";
 import { assetUrl } from "../assets.ts";
-import { coverStillKey } from "../content/content-schema.ts";
-import { discoveryTags, deriveAdditionalTags, sourceTags } from "../content/discovery-tags.ts";
-import { catalogSearch } from "@repo/service/search";
-import { discoverySlugs } from "../content/content-categories.ts";
-import { readContentIndex, readSourceFiles } from "../content/content-fs.ts";
+import { coverStillKey } from "../references/component-schema.ts";
+import { discoveryTags, deriveAdditionalTags, sourceTags } from "../references/discovery-tags.ts";
+import { embeddingModel } from "@repo/service/search/embed";
+import { catalogSearch } from "@repo/service/search/search-store";
+import { syncEntries } from "@repo/service/search/sync-entries";
+import { describeImage } from "@repo/service/search/visual";
+import { discoverySlugs } from "@repo/contract/reference/shared-tags";
+import { readComponentIndex, readSourceFiles } from "../references/component-fs.ts";
 import { rebuildsSearch } from "../server/env.ts";
 import { gateway } from "./gateway.ts";
-import { embeddingModel, visionModel } from "./providers.ts";
-import { describeImage } from "./visual.ts";
-import type { ContentComponentSummary } from "../content/content-schema.ts";
+import { visionModel } from "./providers.ts";
+import { galleryItem } from "./gallery-item.ts";
+import type { ComponentSummary } from "../references/component-schema.ts";
 
-const catalog = await readContentIndex();
+const catalog = await readComponentIndex();
 
 const components = catalog.map((item) => ({
   ...item,
@@ -49,7 +52,7 @@ const loadPreview = async (cover: string) => {
     : await describeImage(Buffer.from(await response.arrayBuffer()));
 };
 
-const prepare = async (component: ContentComponentSummary) => {
+const prepare = async (component: ComponentSummary) => {
   const signals = component.type === "local" ? sourceTags(await readSourceFiles(component)) : [];
 
   const stillMissing =
@@ -58,7 +61,7 @@ const prepare = async (component: ContentComponentSummary) => {
   const digest = createHash("sha256")
     .update(
       JSON.stringify([
-        "v5",
+        "v6",
         discoverySlugs,
         signals,
         component,
@@ -98,8 +101,18 @@ const prepare = async (component: ContentComponentSummary) => {
   };
 };
 
+const accounts = await syncEntries();
+
+process.stdout.write(
+  `Account entries: ${accounts.total} references, ${accounts.updated} updated.\n`,
+);
+
 let updated = 0;
-const failed: string[] = [];
+const failed = [...accounts.failed];
+
+for (const reason of accounts.failed) {
+  process.stderr.write(`${reason}\n`);
+}
 
 const syncBatch: (i: number) => Promise<void> = async (i) => {
   if (i >= components.length) {
@@ -132,11 +145,11 @@ const syncBatch: (i: number) => Promise<void> = async (i) => {
     changed.map(({ additionalTags, component, digest, preview, description }, position) => ({
       additionalTags,
       colors: preview?.colors,
-      component,
       description,
       digest,
       embedding: vectors[position],
       embeddingModel: vectors[position] ? embeddingModel : undefined,
+      item: galleryItem(component),
       jpeg: gateway.rerankImages ? preview?.jpeg : undefined,
       visual: preview?.visual,
     })),

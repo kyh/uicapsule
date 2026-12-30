@@ -1,4 +1,4 @@
-import { agentFailSession } from "@repo/service/build/agent-build";
+import { agentFailSession } from "@repo/service/agent-build/agent-build";
 import { defineHook } from "eve/hooks";
 
 import { sessionEndedError, turnEndedError } from "../lib/unfinished-build.ts";

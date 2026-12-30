@@ -30,17 +30,21 @@ const previewHostRedirects = () => {
   ];
 };
 
-const renamedContent = [
+const renamedComponents = [
   { from: "rubber-hose-ui", to: "finkelman-ui" },
   { from: "sakuga-vfx", to: "finkelman-ui" },
   { from: "spinner-pixel-grid", to: "loaders" },
 ] as const;
 
-const renamedContentRedirects = () =>
-  renamedContent.flatMap(({ from, to }) => [
+const renamedComponentsRedirects = () =>
+  renamedComponents.flatMap(({ from, to }) => [
     { destination: `/ui/${to}`, permanent: true, source: `/ui/${from}` },
     { destination: `/r/${to}.json`, permanent: true, source: `/r/${from}.json` },
   ]);
+
+const contentRedirects = [
+  { destination: "/api/references/:slug", permanent: true, source: "/api/content/:slug" },
+];
 
 const authRedirects = [{ destination: "/auth/login", permanent: true, source: "/auth/register" }];
 
@@ -120,8 +124,9 @@ export const nextConfig: NextConfig = {
   redirects: async () =>
     await Promise.resolve([
       ...authRedirects,
+      ...contentRedirects,
       ...previewHostRedirects(),
-      ...renamedContentRedirects(),
+      ...renamedComponentsRedirects(),
     ]),
   transpilePackages,
 };

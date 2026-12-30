@@ -371,7 +371,7 @@ type McpRequest =
   | { method: "resources/read"; params: { uri: string } }
   | {
       method: "tools/call";
-      params: { arguments: Record<string, number | string>; name: string };
+      params: { arguments: Record<string, boolean | number | string>; name: string };
     };
 
 const mcpPayload = z.looseObject({
@@ -524,11 +524,11 @@ const checkMcpPublishAuth = async (names: string[]) => {
 
   const { response: references } = await mcpCall({
     method: "tools/call",
-    params: { arguments: { kind: "reference" }, name: "search_ui" },
+    params: { arguments: { mineOnly: true }, name: "search_ui" },
   });
 
   expect(
-    "MCP answers an anonymous search_ui of references with a 401 sign-in challenge",
+    "MCP answers an anonymous search_ui of the user's own references with a 401 sign-in challenge",
     references.status === 401,
     `status ${references.status}`,
   );
@@ -539,7 +539,7 @@ const checkMcpPublishAuth = async (names: string[]) => {
   });
 
   expect(
-    "MCP answers an anonymous get_ui_details of a reference with a 401 sign-in challenge",
+    "MCP answers an anonymous get_ui_details of an unknown or private capture with a 401 sign-in challenge",
     reference.status === 401,
     `status ${reference.status}`,
   );

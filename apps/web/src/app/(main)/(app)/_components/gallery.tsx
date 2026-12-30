@@ -8,15 +8,15 @@ import { SlidersHorizontalIcon } from "lucide-react";
 import { GALLERY_ID } from "#/components/apply-search.ts";
 import { requestSearch } from "#/components/search-request.ts";
 
-import { discoveryGroups } from "#/lib/content/content-categories.ts";
-import type { ContentFilter, DiscoveryKey } from "#/lib/content/content-categories.ts";
-import { isSearching, searchOf } from "#/lib/content/gallery-filters.ts";
-import type { GalleryFilter } from "#/lib/content/gallery-filters.ts";
+import { discoveryGroups } from "@repo/contract/reference/shared-tags";
+import type { FacetOption, DiscoveryKey } from "@repo/contract/reference/shared-tags";
+import { isSearching, searchOf } from "#/lib/references/gallery-filters.ts";
+import type { GalleryFilter } from "#/lib/references/gallery-filters.ts";
 import { useSearchRanking } from "#/lib/search/use-search.ts";
 import { AppliedFilters } from "./applied-filters.tsx";
-import { countFilters, DEFAULT_GALLERY_FILTER, filterGallery } from "#/lib/content/gallery.ts";
-import type { GalleryCard } from "#/lib/content/gallery.ts";
-import { ContentPreview, ContentPreviewSkeleton } from "./content-preview.tsx";
+import { countFilters, DEFAULT_GALLERY_FILTER, filterGallery } from "#/lib/references/gallery.ts";
+import type { GalleryCard } from "#/lib/references/gallery.ts";
+import { ComponentPreview, ComponentPreviewSkeleton } from "./component-preview.tsx";
 import { FilterBar } from "./filter-bar.tsx";
 import type { Facet } from "./filter-bar.tsx";
 import { UrlFilter } from "./url-filter.tsx";
@@ -29,7 +29,7 @@ const chipsClassname =
 
 const pinnedFacets = new Set<DiscoveryKey>(["element", "style"]);
 
-const withCounts = (options: ContentFilter[], counts: Record<string, number>) =>
+const withCounts = (options: FacetOption[], counts: Record<string, number>) =>
   options.map((option) => ({ ...option, count: counts[option.slug] ?? 0 }));
 
 const sortFacet = {
@@ -60,7 +60,7 @@ const SKELETON_CARDS = 14;
 
 const skeletonCards = Array.from({ length: SKELETON_CARDS }, (_, index) => index);
 
-const noMatches = "No content found with the selected filters.";
+const noMatches = "No references found with the selected filters.";
 
 const rankingMessage = (ranking?: { error: boolean; missing: boolean }) => {
   if (ranking?.missing === true) {
@@ -124,7 +124,7 @@ const GalleryGrid = ({
       </div>
       <output className="sr-only">{pending && "Searching…"}</output>
       <div className={blank ? undefined : gridClassname} aria-busy={pending}>
-        {pending && skeletonCards.map((card) => <ContentPreviewSkeleton key={card} />)}
+        {pending && skeletonCards.map((card) => <ComponentPreviewSkeleton key={card} />)}
         {blank && (
           <div className="bg-background text-muted-foreground flex min-h-[calc(100dvh-(--spacing(48)))] items-center justify-center">
             <div className="flex flex-col items-center gap-4">
@@ -136,7 +136,7 @@ const GalleryGrid = ({
           </div>
         )}
         {visible.map((card, index) => (
-          <ContentPreview
+          <ComponentPreview
             key={card.slug}
             slug={card.slug}
             name={card.name}
@@ -144,6 +144,7 @@ const GalleryGrid = ({
             tags={card.tags}
             isNew={card.isNew}
             cover={card.cover}
+            account={card.account}
           />
         ))}
       </div>
@@ -155,10 +156,14 @@ const RankedGrid = ({ cards, filter }: { cards: GalleryCard[]; filter: GalleryFi
   const ranking = useSearchRanking(searchOf(filter));
   const bySlug = useMemo(() => new Map(cards.map((card) => [card.slug, card])), [cards]);
 
-  const ranked = (ranking?.slugs ?? []).flatMap((slug) => {
-    const card = bySlug.get(slug);
+  const ranked = (ranking?.results ?? []).flatMap(({ card, name, slug, tags }) => {
+    if (card) {
+      const { cover, ...account } = card;
 
-    return card ? [card] : [];
+      return [{ account, cover, featured: false, isNew: false, name, slug, tags }];
+    }
+
+    return bySlug.get(slug) ?? [];
   });
 
   return (

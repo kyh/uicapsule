@@ -11,7 +11,7 @@ const TILE_RATIO = 1.5;
 const resultSchema = z.object({
   structuredContent: z.object({
     files: z.array(z.object({ contentType: z.string(), url: z.url() })),
-    kind: z.literal("reference"),
+    kind: z.literal("capture"),
   }),
 });
 

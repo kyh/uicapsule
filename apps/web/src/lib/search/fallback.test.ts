@@ -5,7 +5,7 @@ import type { z } from "zod";
 import { fallbackResults } from "./fallback.ts";
 import { searchInput } from "./query.ts";
 
-import type { ContentComponentSummary } from "../content/content-schema.ts";
+import type { ComponentSummary } from "../references/component-schema.ts";
 
 const component = (slug: string, name: string, type: "local" | "remote") =>
   (type === "local"
@@ -19,7 +19,7 @@ const component = (slug: string, name: string, type: "local" | "remote") =>
         sourceUrl: "https://example.com",
         tags: [],
         type,
-      }) satisfies ContentComponentSummary;
+      }) satisfies ComponentSummary;
 
 const all = [
   component("volume-knob", "Volume Knob", "local"),

@@ -1,16 +1,26 @@
 "use client";
 
-import type { OwnComponent } from "@repo/contract/component/component-contract";
+import type { OwnComponent, PublicReference } from "@repo/contract/reference/reference-contract";
 
-import { ComponentCard } from "./feed-card.tsx";
+import { ComponentCard, ReferenceCard } from "./feed-card.tsx";
 import { FeedLayout } from "./feed-layout.tsx";
-import { feedItems } from "./feed.ts";
+import { publicFeedItems } from "./feed.ts";
 
-/** A profile as a visitor sees it: its public components. */
-export const PublicFeed = ({ components }: { components: OwnComponent[] }) => (
-  <FeedLayout items={feedItems(components, [])}>
+/** A profile as a visitor sees it: its public components and references. */
+export const PublicFeed = ({
+  components,
+  references,
+}: {
+  components: OwnComponent[];
+  references: PublicReference[];
+}) => (
+  <FeedLayout items={publicFeedItems(components, references)}>
     {(item) =>
-      item.kind === "component" ? <ComponentCard key={item.id} component={item.component} /> : null
+      item.kind === "component" ? (
+        <ComponentCard key={item.id} component={item.component} />
+      ) : (
+        <ReferenceCard key={item.id} reference={item.reference} />
+      )
     }
   </FeedLayout>
 );

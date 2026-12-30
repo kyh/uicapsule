@@ -4,8 +4,8 @@ import { useEffect } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import { useSearchParams } from "next/navigation";
 
-import { galleryParams, parseGalleryFilter } from "#/lib/content/gallery-filters.ts";
-import type { GalleryFilter } from "#/lib/content/gallery-filters.ts";
+import { galleryParams, parseGalleryFilter } from "#/lib/references/gallery-filters.ts";
+import type { GalleryFilter } from "#/lib/references/gallery-filters.ts";
 
 const sameFilter = (a: GalleryFilter, b: GalleryFilter) =>
   galleryParams(a).toString() === galleryParams(b).toString();

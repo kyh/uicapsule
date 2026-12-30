@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { catalogSearch } from "@repo/service/search";
+import { catalogSearch } from "@repo/service/search/search-store";
 
 import { refuseCrossOrigin } from "#/lib/request-origin.ts";
 

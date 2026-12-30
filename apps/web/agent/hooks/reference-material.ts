@@ -1,4 +1,4 @@
-import { agentFailSession, agentSessionReference } from "@repo/service/build/agent-build";
+import { agentFailSession, agentSessionReference } from "@repo/service/agent-build/agent-build";
 import { defineHook } from "eve/hooks";
 
 import { MATERIAL_MARKER, writeReferenceMaterial } from "../lib/reference-material.ts";

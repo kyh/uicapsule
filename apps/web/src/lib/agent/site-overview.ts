@@ -13,10 +13,10 @@ export const siteSummary = `${siteConfig.name} gives your agent an eye for desig
 export const siteIntroParagraphs: string[] = [
   `${siteConfig.name} helps AI agents build high-quality, well-designed UI. An agent needs two things for that: terminology, the precise words that point it at the right result, and references, good examples to look at and build from. It is open source, built and maintained by ${siteConfig.author.name}.`,
   "The terminology comes as skills: motion, gestures, accessibility, typography, color, layout, copy and more. They give an agent the names for what good UI does, when each applies and the values to use, so it makes better UI decisions and turns out tasteful work in any project. The MCP server at `/mcp` serves them.",
-  "A reference can be a screenshot, a video or a full working component. The components are React, rendered live in the browser with their source to read and install: they make up the gallery on the home page, and accounts publish their own. The screenshots and videos are UI people saved to have built, private to the account that saved them.",
+  "A reference can be a screenshot, a video or a full working component. The components are React, rendered live in the browser with their source to read and install: they make up the gallery on the home page, and accounts publish their own. The screenshots and videos are UI people saved to have built, private until the account that saved them makes them public.",
   "The gallery's components are hand-picked, from single controls and interactions to whole pages. Alongside them sit a few complete design systems, each a whole visual language for one kind of product: tokens, foundations, components and demo screens in a single package.",
   `Everything is MIT licensed and free. Each component ships as a shadcn registry item, so \`npx shadcn@latest add ${siteConfig.url}/r/<slug>.json\` drops its source straight into your project, dependencies and all — the few libraries we only showcase install one item at a time, forwarded to their author's own registry. The full source of the gallery itself is on GitHub.`,
-  "A free account adds a profile at `/u/<username>` for the components you publish, private until you make them public, and a place to save your own references: capture an interaction from any page with the browser extension, then have your agent or the UICapsule agent build it.",
+  "A free account adds a profile at `/u/<username>` for what you save and publish, private until you make it public: capture an interaction from any page with the browser extension, then have your agent or the UICapsule agent build it.",
 ];
 
 /**
@@ -81,7 +81,7 @@ export const agentEndpoints: ProseListItem[] = [
     text: "one shadcn registry item, including the complete source of every file it ships",
   },
   {
-    label: "/api/content/<slug>",
+    label: "/api/references/<slug>",
     text: "the raw source files of one component as JSON, the same payload the source drawer reads; 404 for one whose source is its author's",
   },
   {
@@ -94,11 +94,11 @@ export const agentEndpoints: ProseListItem[] = [
   },
   {
     label: "/mcp",
-    text: `an MCP server (Streamable HTTP) with two jobs: skills that lead an agent to better UI decisions, and references to build from, found with \`search_ui\` and opened with \`get_ui_details\`: these working components and, signed in, the screenshots and videos the user saved. Its account tools also publish the user's components; add it with \`claude mcp add --transport http uicapsule ${siteConfig.url}/mcp\``,
+    text: `an MCP server (Streamable HTTP) with two jobs: skills that lead an agent to better UI decisions, and references to build from, found with \`search_ui\` and opened with \`get_ui_details\`: these working components, what accounts made public and, signed in, the user's own private screenshots, videos and components. Its account tools also publish the user's components; add it with \`claude mcp add --transport http uicapsule ${siteConfig.url}/mcp\``,
   },
   {
     label: "/u/<username>",
-    text: "a user's profile: the components they published and made public, each previewed live at `/u/<username>/<slug>`",
+    text: "a user's profile: the screenshots, videos and components they made public, each component previewed live at `/u/<username>/<slug>`",
   },
   { href: "/sitemap.xml", label: "/sitemap.xml", text: "every indexable URL on the site" },
   { href: "/llms.txt", label: "/llms.txt", text: "this overview plus the full component catalog" },

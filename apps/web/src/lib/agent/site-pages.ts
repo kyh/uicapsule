@@ -216,7 +216,7 @@ export const privacyPage: ProsePage = {
 
     h2("Browser extension"),
     p(
-      "The optional UICapsule extension does nothing on a page until you start a capture, and then only in that tab. Only when you press Save does it send what you captured: the screenshot, or the image or video you picked, the page address, the name, notes, tags and maker you give it, and for an element you snapped, its CSS selector, its HTML with scripts removed and its styles. You can turn off HTML, styles and video in its Settings. Signed in, the capture goes to your private references; signed out, it's filed as a public request on GitHub.",
+      "The optional UICapsule extension does nothing on a page until you start a capture, and then only in that tab. Only when you press Save does it send what you captured: the screenshot, or the image or video you picked, the page address, the name, notes, tags and maker you give it, and for an element you snapped, its CSS selector, its HTML with scripts removed and its styles. You can turn off HTML, styles and video in its Settings. Signed in, the capture goes to your references, private until you make it public; signed out, it's filed as a public request on GitHub.",
     ),
     p(
       "When what you pick is part of a post on X, Pinterest or Dribbble and you're signed in, it saves that post instead of a screenshot: its link, text, author, time and media links, with the name, notes, tags and maker you give it.",
@@ -252,14 +252,17 @@ export const privacyPage: ProsePage = {
     ),
 
     p(
-      "When you search the gallery on the site or through an agent, we receive the words you type and any screenshot you select. When you use AI Search, OpenAI processes the query, resized screenshot and public component information through Vercel AI Gateway to find and rank matches. We don’t add your search screenshots to the index or analytics. Your saved references and private components stay out of AI search.",
+      "When you search the gallery on the site or through an agent, we receive the words you type and any screenshot you select. When you use AI Search, OpenAI processes the query, resized screenshot and public component information through Vercel AI Gateway to find and rank matches. We don’t add your search screenshots to the index or analytics.",
+    ),
+    p(
+      "So that search can find what you save and publish by meaning, we keep an index of your references and components, private ones included: their name, note, tags, maker, the site they came from and the text of the post, a description of what they show, and the colors and layout of their image. OpenAI turns the name, note, tags and description into numbers for that index, through Vercel AI Gateway. When you use AI Search signed in, it also receives the name, note, tags and description of your own private matches, to rank them. Your private entries only ever appear in your own searches.",
     ),
     h2("What we don't do"),
     p(
       "We don't sell your data, show ads or use advertising trackers. We use Vercel Web Analytics to count page views, without cookies and without a profile that follows you across sites. When an agent searches the gallery or opens a component through our MCP server, we record the filters used or the component opened, whether it was signed in, and how many results it got, as an analytics event, so we know what people look for.",
     ),
     p(
-      "Your references are private: nobody else can list or search them. Their files sit at long, random addresses with no password, so anyone you give one of those addresses to can open that file. A component you publish stays private until you make it public.",
+      "Your references and the components you publish are private until you make them public, one at a time: until then nobody else can list or search them. A public reference shows anyone its files, name, note, tags, maker, links, page address, description and the public components built from it, on your profile and in search. It never shows the page's captured HTML, selector, styles or text. You can make it private again at any time. Files sit at long, random addresses with no password, so anyone who has one of those addresses can open that file, even after you make the reference private.",
     ),
 
     h2("Why we use it"),
@@ -272,7 +275,7 @@ export const privacyPage: ProsePage = {
       "Vercel hosts the site, keeps its request logs, stores your files (Vercel Blob), fills in what you save (Vercel Workflows, which holds a copy of the save while it works and deletes it when it finishes), runs Web Analytics, and runs the UICapsule agent in a sandbox. Turso hosts the database. Resend delivers sign-in codes. Anthropic signs you in when you choose Claude. GitHub hosts our code, the public requests and the problem reports.",
     ),
     p(
-      "Anthropic powers the UICapsule agent, through Vercel AI Gateway. When you save a reference and leave its name, note or tags empty, Anthropic also receives its images, the text of the page or post it came from and your tags, to name, describe and tag it. When the agent builds a request we picked up, or a reference you asked it to build, Anthropic receives that request or reference: its text, links, credit, tags, page address, HTML, styles and files. Under its commercial terms, it doesn't train its models on them.",
+      "Anthropic powers the UICapsule agent, through Vercel AI Gateway. When you save a reference, Anthropic also receives its images, the text of the page or post it came from and your tags, to describe what it shows and fill in a name, note or tags you left empty. When the agent builds a request we picked up, or a reference you asked it to build, Anthropic receives that request or reference: its text, links, credit, tags, page address, HTML, styles and files. Under its commercial terms, it doesn't train its models on them.",
     ),
     p(
       "Each processes data only to provide its part of the service, under its own security and privacy commitments. We're based in the United States, and so are most of them; transfers from Europe rely on the safeguards the GDPR provides, such as the European Commission's standard contractual clauses.",
@@ -301,7 +304,7 @@ export const privacyPage: ProsePage = {
 
     h2("Your agent"),
     p(
-      "Your agent reads only your own references and components, with the access you granted, and only while that access lasts. It can save, change and delete references, publish components and start UICapsule agent builds for you. You can disconnect it from Settings at any time, and it stops at once.",
+      "With the access you granted, and only while it lasts, your agent reads your own references and components beside the public ones. It can save, change, delete and make public your references, publish components and start UICapsule agent builds for you. You can disconnect it from Settings at any time, and it stops at once.",
     ),
 
     h2("Age"),
@@ -333,7 +336,7 @@ export const termsPage: ProsePage = {
 
     h2("The service"),
     p(
-      `${siteConfig.name} is a curated gallery of open-source React components that you, or your coding agent, can browse and install. With an account, you can also save references (interfaces you'd like built), have an agent build them, and publish your own components.`,
+      `${siteConfig.name} gives AI agents an eye for design: skills that teach them good UI, and references to build from, which are open-source React components, screenshots and videos that you or your agent can browse. With an account, you can also save your own references, have an agent build them into components, publish those, and make any of them public.`,
     ),
     p(
       `${siteConfig.name} is free. Each account gets ${AGENT_BUILDS_PER_MONTH} UICapsule agent builds a month, and anyone can file ${ANONYMOUS_REFERENCES_PER_HOUR} requests an hour without signing in. We'll tell you before anything you use stops being free.`,
@@ -351,10 +354,10 @@ export const termsPage: ProsePage = {
 
     h2("What you save"),
     p(
-      "You keep every right you have in your references, and you're responsible for them. Save only what you're allowed to: a reference is usually someone else's work, kept for your own reference, private to you and credited to its maker. Don't use UICapsule to republish, sell or pass off someone else's work as your own.",
+      "You keep every right you have in your references, and you're responsible for them. Save only what you're allowed to: a reference is usually someone else's work, private to you until you make it public, and credited to its maker. Make one public only if you're allowed to share it; its files, name, note, tags, credit and links are then shown to anyone under your username, and we may take it down. Don't use UICapsule to republish, sell or pass off someone else's work as your own.",
     ),
     p(
-      "To run the service, you give us permission to store, copy, process and show your references to you and to the agents you connect, and to hand one to the UICapsule agent when you ask it to build it. This permission ends when you delete them or your account.",
+      "To run the service, you give us permission to store, copy, process and show your references to you and to the agents you connect, to show the ones you make public to anyone, and to hand one to the UICapsule agent when you ask it to build it. This permission ends when you delete them or your account.",
     ),
 
     h2("Requests and published components"),
@@ -602,7 +605,7 @@ export const mcpGuide: InstallGuide = {
       },
       {
         label: "Sign-in",
-        text: "Not required to search, install or use skills. Publishing and your references ask for it.",
+        text: "Not required to search, install or use skills. Publishing and your own references ask for it.",
       },
     ],
     note: "No API key",
@@ -612,7 +615,7 @@ export const mcpGuide: InstallGuide = {
     "Give your coding agent an eye for design: skills that lead to better UI decisions and tasteful design, and references to build from. One URL, no API key.",
   faq: [
     {
-      text: `A remote MCP server at \`${mcpServerUrl}\`. It gives a coding agent an eye for design: skills that lead to better UI decisions and tasteful design, and references to build from, which can be screenshots, videos or full working components with source. With an account, your agent can also build from what you saved with the browser extension and publish your own components.`,
+      text: `A remote MCP server at \`${mcpServerUrl}\`. It gives a coding agent an eye for design: skills that lead to better UI decisions and tasteful design, and references to build from, which can be screenshots, videos or full working components with source: ours, and what people made public. With an account, your agent can also build from what you saved with the browser extension and publish your own components.`,
       title: "What is the UICapsule MCP server?",
     },
     {
@@ -620,11 +623,11 @@ export const mcpGuide: InstallGuide = {
       title: "Which agents work with it?",
     },
     {
-      text: "Yes. There is no key and no usage limit, and you need an account only to publish your own components and work with your references.",
+      text: "Yes. There is no key and no usage limit, and you need an account only to publish your own components and to save or read your private references.",
       title: "Is it free?",
     },
     {
-      text: "Only when your agent first publishes a component or works with your references for you. Your client opens a page where you sign in with a code we email you, or with Claude, and allow the agent. Everything else on the server works without an account.",
+      text: "Only when your agent first publishes a component, saves a reference or reads your private ones for you. Your client opens a page where you sign in with a code we email you, or with Claude, and allow the agent. Everything else on the server works without an account.",
       title: "When do I need to sign in?",
     },
     {
@@ -733,16 +736,16 @@ export const mcpGuide: InstallGuide = {
   overview: [
     "The UICapsule MCP server gives your agent what it needs to build UI that looks designed: skills and references.",
     "Skills lead it to better UI decisions and tasteful work, from motion and gestures to type, color and layout, in any project. References show it what to build: screenshots, videos and full working components, hand-picked by us or by you, that it can install and adapt. Once you sign in, it also reads the references you saved, builds them and publishes the result to your account.",
-    "Searching, installing and the skills need no account. Your agent asks you to sign in the first time it publishes a component or opens your references.",
+    "Searching, installing and the skills need no account. Your agent asks you to sign in the first time it publishes a component or opens your private references.",
   ],
   path: mcpInstallPath,
   permissions: [
     {
-      text: `${MCP_TOOLS.interactive.map((name) => `\`${name}\``).join(", ")} searches the public gallery and, signed in, your own references and components. Where the host renders MCP Apps, it opens the results as a gallery view you can browse.`,
+      text: `${MCP_TOOLS.interactive.map((name) => `\`${name}\``).join(", ")} searches every public reference and, signed in, your private ones. Where the host renders MCP Apps, it opens the results as a gallery view you can browse.`,
       title: `Interactive (${MCP_TOOLS.interactive.length})`,
     },
     {
-      text: `${MCP_TOOLS.readOnly.map((name) => `\`${name}\``).join(", ")}. It changes nothing. Gallery components are open to anyone; reading your own references asks you to sign in.`,
+      text: `${MCP_TOOLS.readOnly.map((name) => `\`${name}\``).join(", ")}. It changes nothing. Anything featured or public is open to anyone; reading your private references asks you to sign in.`,
       title: `Read-only (${MCP_TOOLS.readOnly.length})`,
     },
     {
@@ -788,7 +791,7 @@ export const extensionGuide: InstallGuide = {
     "See an interaction you want built? Select it on any page and save it as a reference, with a screenshot, the element's styles and a link back.",
   faq: [
     {
-      text: "Signed in, to your references, on your profile at `/u/<username>`, where only you and the agents you allow can see it. Build it there with the UICapsule agent, or connect yours to the [MCP server](/install/mcp) and ask it, like “build my latest UICapsule reference”. Signed out, it's filed as a public request on our GitHub, with the credit you give: if we pick it up, we build it into the gallery.",
+      text: "Signed in, to your references, on your profile at `/u/<username>`, where only you and the agents you allow can see it until you make it public. Build it there with the UICapsule agent, or connect yours to the [MCP server](/install/mcp) and ask it, like “build my latest UICapsule reference”. Signed out, it's filed as a public request on our GitHub, with the credit you give: if we pick it up, we build it into the gallery.",
       title: "Where does it go?",
     },
     {

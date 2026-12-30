@@ -4,13 +4,13 @@ on:
   push:
     branches: [main]
     paths:
-      - "content/**"
+      - "references/**"
       - "apps/web/src/lib/assets.ts"
-      - "apps/web/src/lib/content/**"
+      - "apps/web/src/lib/references/**"
       - "apps/web/src/lib/search/build-index.ts"
+      - "apps/web/src/lib/search/gallery-item.ts"
       - "apps/web/src/lib/search/providers.ts"
-      - "apps/web/src/lib/search/visual.ts"
-      - "packages/service/src/search.ts"
+      - "packages/service/src/search/**"
   workflow_dispatch:
     inputs:
       rebuild:
@@ -40,7 +40,7 @@ jobs:
         with:
           cache: true
 
-      - name: Sync components to Turso
+      - name: Sync the search index to Turso
         env:
           NEXT_PUBLIC_ASSETS_URL: https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com
           TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}

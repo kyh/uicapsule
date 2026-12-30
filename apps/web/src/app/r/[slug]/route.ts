@@ -5,7 +5,7 @@ import {
   getLocalSlugs,
   getShadcnRegistry,
   getShadcnRegistryItem,
-} from "#/lib/content/content-data.ts";
+} from "#/lib/references/component-data.ts";
 
 export const generateStaticParams = async () => {
   const slugs = await getLocalSlugs();

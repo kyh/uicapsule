@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** Versioned: a breaking change to the view or its data ships under a new URI. */
-export const GALLERY_RESOURCE_URI = "ui://uicapsule/gallery-v3.html";
+export const GALLERY_RESOURCE_URI = "ui://uicapsule/gallery-v4.html";
 
 const coverSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("image"), url: z.url() }),
@@ -26,25 +26,24 @@ const componentEntrySchema = z.looseObject({
   visibility: z.enum(["private", "public"]),
 });
 
-const referenceEntrySchema = z.looseObject({
+const captureEntrySchema = z.looseObject({
   ...entryFields,
   author: z.string().nullable(),
   build: z.enum(["saved", "building", "built", "failed"]),
-  kind: z.literal("reference"),
+  by: z.string().nullable(),
+  kind: z.literal("capture"),
   pageUrl: z.string().nullable(),
+  visibility: z.enum(["private", "public"]),
 });
 
-const galleryEntrySchema = z.discriminatedUnion("kind", [
-  componentEntrySchema,
-  referenceEntrySchema,
-]);
+const galleryEntrySchema = z.discriminatedUnion("kind", [componentEntrySchema, captureEntrySchema]);
 
 /** `search_ui`'s structured result: what the model reads and the gallery view renders. */
 export const galleryResultSchema = z.looseObject({ results: z.array(galleryEntrySchema) });
 
 /** The arguments `search_ui` was called with, as far as the view needs them. */
 export const searchArgumentsSchema = z.looseObject({
-  kind: z.enum(["component", "reference"]).optional(),
+  kind: z.enum(["component", "capture"]).optional(),
   query: z.string().optional(),
 });
 
@@ -54,7 +53,7 @@ export type GalleryEntry = z.infer<typeof galleryEntrySchema>;
 
 export type ComponentEntry = z.infer<typeof componentEntrySchema>;
 
-export type ReferenceEntry = z.infer<typeof referenceEntrySchema>;
+export type CaptureEntry = z.infer<typeof captureEntrySchema>;
 
 export type SearchArguments = z.infer<typeof searchArgumentsSchema>;
 

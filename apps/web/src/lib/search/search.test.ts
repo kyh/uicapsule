@@ -1,17 +1,18 @@
-import { deriveAdditionalTags, sourceTags, discoveryTags } from "../content/discovery-tags.ts";
-import { embeddingModel } from "./providers.ts";
+import { deriveAdditionalTags, sourceTags, discoveryTags } from "../references/discovery-tags.ts";
 import type { Gateway } from "./providers.ts";
 import type { SearchInput } from "./query.ts";
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { testSearchStore } from "@repo/service/search/testing";
+import { embeddingModel } from "@repo/service/search/embed";
+import { testSearchStore } from "@repo/service/search/search-testing";
+import { describeImage } from "@repo/service/search/visual";
+import { galleryItem } from "./gallery-item.ts";
 import { InvalidImageError, retrieveForAgent, retrieveByEmbedding } from "./service.ts";
 import sharp from "sharp";
-import { describeImage } from "./visual.ts";
 import { rewrite, searchInput } from "./query.ts";
 
-import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
+import type { ComponentSummary } from "#/lib/references/component-schema.ts";
 
 const component = (slug: string, name: string, description: string, tags: string[]) =>
   ({
@@ -21,9 +22,9 @@ const component = (slug: string, name: string, description: string, tags: string
     slug,
     tags,
     type: "local",
-  }) satisfies ContentComponentSummary;
+  }) satisfies ComponentSummary;
 
-const catalog: ContentComponentSummary[] = [
+const catalog: ComponentSummary[] = [
   component("volume-knob", "Volume Knob", "A skeuomorphic rotary dial.", [
     "controls",
     "skeuomorphism",
@@ -50,7 +51,7 @@ const select = await testSearchStore();
 
 await select.write(
   catalog.map((item, i) => ({
-    component: { ...item, addedAt: `2026-01-0${3 - i}` },
+    item: galleryItem({ ...item, addedAt: `2026-01-0${3 - i}` }),
     digest: item.slug,
   })),
 );
@@ -58,7 +59,7 @@ await select.write(
 const searchCatalog = async (input: Partial<SearchInput>) =>
   await retrieveForAgent(select, searchInput.parse(input), offline);
 
-const slugs = (entries: { slug: string }[]) => entries.map((entry) => entry.slug);
+const slugs = (entries: { id: string }[]) => entries.map((entry) => entry.id);
 
 describe("searchCatalog", () => {
   test("lists everything in catalog order for an empty query", async () => {
@@ -118,7 +119,7 @@ test("color and image queries rank a similar cover first", async () => {
     image = jpeg;
     await images.write([
       {
-        component: component(background, "Dial", "Turn dial", ["controls"]),
+        item: galleryItem(component(background, "Dial", "Turn dial", ["controls"])),
         digest: background,
         visual,
       },
@@ -134,7 +135,7 @@ test("color and image queries rank a similar cover first", async () => {
         await retrieveForAgent(images, searchInput.parse(input), offline),
         await retrieveByEmbedding(images, searchInput.parse(input), offline.embed),
       ]) {
-        assert.equal(results[0]?.slug, "red");
+        assert.equal(results[0]?.id, "red");
       }
     }),
   );
@@ -152,15 +153,22 @@ test("a color preference cannot outrank the requested component", async () => {
   const { visual } = await describeImage(bytes);
 
   await store.write([
-    { component: component("background", "Waves", "A gradient", ["effects"]), digest: "1", visual },
-    { component: component("dial", "Temperature", "A rotary knob", ["controls"]), digest: "2" },
+    {
+      item: galleryItem(component("background", "Waves", "A gradient", ["effects"])),
+      digest: "1",
+      visual,
+    },
+    {
+      item: galleryItem(component("dial", "Temperature", "A rotary knob", ["controls"])),
+      digest: "2",
+    },
   ]);
 
   const input = searchInput.parse({ query: "blue knob" });
   const [agent] = await retrieveForAgent(store, input, offline);
   const [embedded] = await retrieveByEmbedding(store, input, offline.embed);
-  assert.equal(agent?.slug, "dial");
-  assert.equal(embedded?.slug, "dial");
+  assert.equal(agent?.id, "dial");
+  assert.equal(embedded?.id, "dial");
 });
 
 test("rejects invalid images, unsupported colors, and unknown tags", async () => {
@@ -182,7 +190,7 @@ test("semantic retrieval and batch judging respect the SQL candidate set and pag
     catalog.map((item) => {
       const embedding = Array.from({ length: 256 }, (_, i) => Number(i === 0));
 
-      return { component: item, digest: item.slug, embedding, embeddingModel };
+      return { item: galleryItem(item), digest: item.slug, embedding, embeddingModel };
     }),
   );
 
@@ -219,7 +227,10 @@ test("semantic retrieval and batch judging respect the SQL candidate set and pag
 test("round does not match background", async () => {
   const fixture = await testSearchStore();
   await fixture.write([
-    { component: component("background", "Background", "Stars", ["effects"]), digest: "initial" },
+    {
+      item: galleryItem(component("background", "Background", "Stars", ["effects"])),
+      digest: "initial",
+    },
   ]);
   const entries = await retrieveForAgent(fixture, searchInput.parse({ query: "round" }), offline);
   assert.deepEqual(entries, []);
@@ -230,7 +241,7 @@ test("sync replaces metadata, tags, palettes and previews and prunes stale compo
   const item = component("example", "Example", "First description", ["controls"]);
   await store.write([
     {
-      component: item,
+      item: galleryItem(item),
       digest: "first",
       jpeg: "sample",
       visual: {
@@ -242,7 +253,7 @@ test("sync replaces metadata, tags, palettes and previews and prunes stale compo
   const black = searchInput.parse({ colors: ["#000000"] });
   assert.deepEqual(slugs(await retrieveForAgent(store, black, offline)), ["example"]);
   assert.deepEqual(await store.previews(["example"]), new Map([["example", "sample"]]));
-  await store.write([{ component: { ...item, tags: ["navigation"] }, digest: "second" }]);
+  await store.write([{ item: galleryItem({ ...item, tags: ["navigation"] }), digest: "second" }]);
   assert.deepEqual(await store.digests(), new Map([["example", "second"]]));
   assert.deepEqual(await store.previews(["example"]), new Map());
   assert.deepEqual(await retrieveForAgent(store, black, offline), []);
@@ -259,8 +270,8 @@ test("OpenAI descriptions drive retrieval without mixing incompatible embeddings
   const vector = Array.from({ length: 256 }, (_, i) => Number(i === 0));
   const source = component("match", "Instrument", "A rotary control", ["controls", "sliders"]);
   await store.write([
-    { component: source, digest: "a", embedding: vector, embeddingModel },
-    { component: { ...source, slug: "legacy" }, digest: "b", embedding: vector },
+    { item: galleryItem(source), digest: "a", embedding: vector, embeddingModel },
+    { item: galleryItem({ ...source, slug: "legacy" }), digest: "b", embedding: vector },
   ]);
   const texts: string[][] = [];
 
@@ -320,7 +331,7 @@ test("screenshot descriptions give the reranker context without requiring previe
   );
 
   assert.deepEqual(intents, ["Volume control"]);
-  assert.equal(results[0]?.slug, "ios-volume-slider");
+  assert.equal(results[0]?.id, "ios-volume-slider");
 });
 
 test("source and generated tags reach strict filters, counts and soft ranking", async () => {
@@ -345,10 +356,10 @@ test("source and generated tags reach strict filters, counts and soft ranking", 
   assert.deepEqual(extra.toSorted(), ["glass", "spring", "svg"]);
   const store = await testSearchStore();
   await store.write([
-    { component: component("basic", "Basic", "Knob", original), digest: "1" },
+    { item: galleryItem(component("basic", "Basic", "Knob", original)), digest: "1" },
     {
       additionalTags: extra,
-      component: component("special", "Special", "Knob", original),
+      item: galleryItem(component("special", "Special", "Knob", original)),
       digest: "2",
     },
   ]);
@@ -396,19 +407,19 @@ describe("embedding search", () => {
 
     await store.write([
       {
-        component: component("words", "Dial", "A rotary dial", ["controls"]),
+        item: galleryItem(component("words", "Dial", "A rotary dial", ["controls"])),
         digest: "1",
         embedding: axis(1),
         embeddingModel,
       },
       {
-        component: component("meaning", "Volume", "Turn it up", ["controls"]),
+        item: galleryItem(component("meaning", "Volume", "Turn it up", ["controls"])),
         digest: "2",
         embedding: axis(0),
         embeddingModel,
       },
       {
-        component: component("both", "Dial pad", "A dial that clicks", ["controls"]),
+        item: galleryItem(component("both", "Dial pad", "A dial that clicks", ["controls"])),
         digest: "3",
         embedding: axis(0),
         embeddingModel,

@@ -14,7 +14,7 @@ const ddl = execFileSync(
     "--dialect",
     "sqlite",
     "--schema",
-    "./src/drizzle-schema-search.ts",
+    "./src/drizzle-schema-*.ts",
   ],
   { cwd: root, encoding: "utf-8" },
 );

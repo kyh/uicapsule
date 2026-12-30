@@ -47,6 +47,9 @@ const reference = (base: string) => ({
   },
   status: "ready" as const,
   tags: ["dock", "hover"],
+  visibility: "private" as const,
+  visualDescription: "Icons on a glass shelf.",
+  visualTags: ["glass"],
 });
 
 const material = (base: string, target: "account" | "repository" = "account") =>
@@ -67,6 +70,7 @@ describe("referenceBrief", () => {
     assert.match(brief, /`account`: publish it, private, into kai's account/u);
     assert.match(brief, /referenceId `a{16}`/u);
     assert.match(brief, /A dock that swells toward the cursor\./u);
+    assert.match(brief, /## What it shows\n\nIcons on a glass shelf\./u);
     assert.match(brief, /dock, hover/u);
     assert.match(brief, /Ada \(https:\/\/x\.com\/ada\)/u);
     assert.match(brief, /Picked element: `nav\.dock`/u);

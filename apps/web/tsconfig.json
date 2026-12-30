@@ -12,5 +12,5 @@
     "verbatimModuleSyntax": true
   },
   "include": [".", "src/app/.well-known/**/*.ts", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", "public", "agent/skills", "../../content/**"]
+  "exclude": ["node_modules", "public", "agent/skills", "../../references/**"]
 }

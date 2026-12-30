@@ -1,11 +1,11 @@
 ---
 name: cover-video
-description: Record a cover video for a content component, verify it looks right, upload it to Vercel Blob, and wire it into meta.json. Use when asked to generate/update a component's cover, preview video, or gallery thumbnail.
+description: Record a cover video for a gallery component, verify it looks right, upload it to Vercel Blob, and wire it into meta.json. Use when asked to generate/update a component's cover, preview video, or gallery thumbnail.
 ---
 
 # Cover Video
 
-Produce the looping cover video shown on the gallery card for a `content/<slug>` component.
+Produce the looping cover video shown on the gallery card for a `references/<slug>` component.
 Pipeline: stage → record → convert → frame-check → upload → update meta.json → confirm live.
 A component with no motion at all (static markup) gets a 1600×900 screenshot uploaded as
 `<slug>/<slug>.webp` instead — a video of nothing moving is dead weight on the card.
@@ -207,7 +207,7 @@ names it once production no longer needs it.
 
 ## 7. Wire up + confirm
 
-Add to `content/<slug>/meta.json` (key before `tags`) — a bucket key, never a URL; the
+Add to `references/<slug>/meta.json` (key before `tags`) — a bucket key, never a URL; the
 app resolves the host and derives image/video from the extension:
 
 ```json
@@ -218,7 +218,7 @@ Open `http://localhost:3000/`, wait 2.5s for the page to draw itself in, screens
 video (a blank card = bad URL or content-type). Delete scratch mp4/frames/batch files.
 
 Then refresh the share metadata: `pnpm og:video --only covers` probes the new cover into
-`apps/web/src/lib/content/cover-media.json` (the page's og:video size and its VideoObject)
+`apps/web/src/lib/references/cover-media.json` (the page's og:video size and its VideoObject)
 and uploads its still to Blob beside the cover, as `<cover key>.jpg` (the page's OG card).
 Commit cover-media.json with the meta.json change. Until it runs, the page simply has no og:video.
 When a slug's recorded cover changed, it prints a `pnpm blob del` for the old cover and its

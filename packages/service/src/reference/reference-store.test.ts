@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { user } from "@repo/db/drizzle-schema-auth";
-import { reference, referenceBuild } from "@repo/db/drizzle-schema-reference";
+import { agentRun, reference } from "@repo/db/drizzle-schema-reference";
 import { getDb } from "@repo/db/drizzle-client";
 import type { BuildStatus } from "@repo/contract/reference/build-status";
 import type { ReferenceStatus } from "@repo/contract/reference/reference-schema";
@@ -9,7 +9,8 @@ import { STALE_AFTER_MS } from "@repo/contract/reference/stale-after";
 import { eq } from "drizzle-orm";
 
 import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
-import { failStranded, findBuild } from "./reference-store.ts";
+import { findRun } from "../agent-build/run-store.ts";
+import { failStranded } from "./reference-store.ts";
 
 const NOW = Date.UTC(2026, 11, 16, 12);
 
@@ -28,12 +29,10 @@ const built = async (
   { createdAt, updatedAt }: { createdAt: Date; updatedAt: Date },
 ) => {
   await getDb()
-    .insert(referenceBuild)
+    .insert(agentRun)
     .values({
-      builder: "agent",
       createdAt,
       id,
-      referenceId: null,
       sessionId: status === "queued" ? null : `session-${id}`,
       status,
       target: "account",
@@ -93,22 +92,22 @@ test("failStranded fails an account's stale saves and builds, and leaves the res
   assert.equal(await statusOf("ready-old"), "ready");
   assert.equal(await statusOf("other-stale"), "saved");
 
-  const queued = await findBuild("queued-stale");
+  const queued = await findRun("queued-stale");
   assert.equal(queued?.status, "failed");
   assert.match(queued?.error ?? "", /did not start/u);
   assert.deepEqual(queued?.updatedAt, new Date(NOW));
 
-  const building = await findBuild("building-stale");
+  const building = await findRun("building-stale");
   assert.equal(building?.status, "failed");
   assert.match(building?.error ?? "", /timed out/u);
 
-  const late = await findBuild("building-late");
+  const late = await findRun("building-late");
   assert.equal(
     late?.status,
     "building",
     "a build bound late is judged from when it started building",
   );
 
-  const other = await findBuild("other-queued");
+  const other = await findRun("other-queued");
   assert.equal(other?.status, "queued");
 });

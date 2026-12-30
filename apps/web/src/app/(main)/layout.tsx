@@ -8,7 +8,7 @@ import { TooltipProvider } from "@repo/ui/components/tooltip";
 import { MotionProvider } from "#/components/motion-provider.tsx";
 import { PageDraw } from "#/components/page-draw/page-draw.tsx";
 import { ThemeProvider } from "#/components/theme-provider.tsx";
-import { ogImage } from "#/lib/content/social-video.ts";
+import { ogImage } from "#/lib/references/social-video.ts";
 import { siteConfig } from "#/lib/site-config.ts";
 import { ORPCReactProvider } from "#/orpc/react.tsx";
 

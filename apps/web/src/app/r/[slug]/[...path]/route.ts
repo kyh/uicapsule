@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-import { getUpstreamItem, getUpstreamListing } from "#/lib/content/content-data.ts";
+import { getUpstreamItem, getUpstreamListing } from "#/lib/references/component-data.ts";
 
 const LISTING = /^(?<registry>[^/]+)\/registry$/u;
 

@@ -6,12 +6,12 @@ import {
   renderProsePageMarkdown,
 } from "#/lib/agent/markdown.ts";
 import { findPageByPath } from "#/lib/agent/site-pages.ts";
-import { getAllContent, getSourceFiles } from "#/lib/content/content-data.ts";
+import { getAllComponents, getSourceFiles } from "#/lib/references/component-data.ts";
 
 const buildBody = async (segments: string[]) => {
   if (segments.length === 0) {
     return {
-      body: renderHomeMarkdown(await getAllContent()),
+      body: renderHomeMarkdown(await getAllComponents()),
       status: 200,
     };
   }
@@ -27,7 +27,7 @@ const buildBody = async (segments: string[]) => {
   const [first, slug, ...rest] = segments;
 
   if (first === "ui" && slug !== undefined && slug !== "" && rest.length === 0) {
-    const all = await getAllContent();
+    const all = await getAllComponents();
     const component = all.find((entry) => entry.slug === slug);
 
     if (component) {

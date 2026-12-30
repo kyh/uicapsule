@@ -41,6 +41,8 @@ const found = {
     url: "https://x.com/ana/status/1",
   },
   tags: ["tab-bar", "spring"],
+  visualDescription: "Five icons on a bar whose highlight overshoots",
+  visualTags: ["navigation", "spring"],
 };
 
 const enriching = async () => {
@@ -79,6 +81,8 @@ describe("filling a reference's blanks", () => {
     assert.deepEqual(row?.author, found.author);
     assert.deepEqual(row?.post, found.post);
     assert.deepEqual(row?.files, found.files);
+    assert.equal(row?.visualDescription, found.visualDescription);
+    assert.deepEqual(row?.visualTags, found.visualTags);
   });
 
   test("keeps an edit the owner made after the step worked out its values and before it wrote them", async () => {
@@ -99,7 +103,9 @@ describe("filling a reference's blanks", () => {
     assert.equal(row?.status, "ready");
     assert.equal(row?.name, "My name");
     assert.equal(row?.description, "my note");
+    assert.equal(row?.visualDescription, found.visualDescription);
     assert.deepEqual(row?.tags, ["mine"]);
+    assert.deepEqual(row?.visualTags, found.visualTags);
     assert.deepEqual(row?.author, { name: "Me", url: "https://example.com/me" });
     assert.deepEqual(row?.post, found.post);
     assert.deepEqual(row?.files, found.files);
@@ -131,6 +137,8 @@ describe("filling a reference's blanks", () => {
         name: "",
         post: null,
         tags: [],
+        visualDescription: null,
+        visualTags: [],
       }),
       {},
     );

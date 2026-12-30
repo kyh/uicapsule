@@ -27,12 +27,13 @@ import { start as startRun } from "workflow/api";
 
 import { isAdmin, requireUsername } from "../account/account-holder.ts";
 import type { AccountHolder } from "../account/account-holder.ts";
-import { startAgentBuild } from "../build/agent-build.ts";
-import { admitAgentBuild, requireAgentBuildLeft } from "../build/build-quota.ts";
+import { startAgentBuild } from "../agent-build/agent-build.ts";
+import { admitAgentBuild, requireAgentBuildLeft } from "../agent-build/build-quota.ts";
 import { deletePrefix, listPathnames } from "../storage/blob.ts";
 import { signedUploadUrl } from "../storage/upload.ts";
+import { indexReference } from "../search/index-reference.ts";
 import { spendAnonymousWrite } from "./anonymous-limit.ts";
-import { enrichReference, needsEnriching } from "./reference-enrich.ts";
+import { enrichReference } from "./reference-enrich.ts";
 import type { EnrichableSave } from "./reference-enrich.ts";
 import type { FillableRow } from "./reference-fill.ts";
 import { capturedOf, fallbackName, firstFilled } from "./reference-import.ts";
@@ -170,6 +171,7 @@ const enrichOrFail = async (save: EnrichableSave, enrich: Enrich) => {
       error instanceof Error ? error.message : error,
     );
     await moveReference(save.userId, save.input.id, "failed");
+    await indexReference(save.input.id);
   }
 };
 
@@ -186,12 +188,10 @@ const saveForOwner = async (owner: AccountHolder, input: CreateReferenceInput, e
     tags: input.tags,
   } satisfies FillableRow;
 
-  const enriching = needsEnriching(input);
-
   const row = await insertOwn({
     ...saved,
     files: input.files,
-    status: enriching ? "saved" : "ready",
+    status: "saved",
     html: source?.html ?? null,
     id: input.id,
     linkKey: key,
@@ -204,10 +204,7 @@ const saveForOwner = async (owner: AccountHolder, input: CreateReferenceInput, e
 
   if (row) {
     await admitSaved(owner, row);
-
-    if (enriching) {
-      await enrichOrFail({ input, saved, userId: owner.id }, enrich);
-    }
+    await enrichOrFail({ input, saved, userId: owner.id }, enrich);
 
     return { existing: false, reference: await readReference(owner, row.id) };
   }
@@ -229,6 +226,11 @@ const addTags = async (owner: AccountHolder, kept: Reference, tags: string[]) =>
   }
 
   const tagged = await addOwnTags(owner.id, kept.id, added);
+
+  if (tagged) {
+    await indexReference(kept.id);
+  }
+
   const reference = await readReference(owner, kept.id);
 
   if (!tagged) {
@@ -245,8 +247,9 @@ const addTags = async (owner: AccountHolder, kept: Reference, tags: string[]) =>
  * (every signed-in account, the admin's too), or, for a visitor, into a GitHub issue. A filled
  * honeypot answers as if filed and keeps nothing. An account's save returns at once, `saved`; a
  * workflow run (`enrichReference`) moves it to `enriching`, then `ready` (or `failed`): saved with links and no files, the first link brings its
- * media (every photo and video of an X post), author and text; then a small vision
- * model fills an empty name, note and tags from what it shows, the same whichever client saved it.
+ * media (every photo and video of an X post), author and text; then a small vision model looks at
+ * it, the same whichever client saved it: what it saw is kept for search (`visualDescription`), and
+ * fills an empty name, note and tags.
  * What the extension captured off the page (`source.post`) is kept as it came and fills blanks
  * first. A link-only save (no files, no picked element) is kept once per page (`linkKey`, settled
  * by the `(user, link_key)` unique index even for two saves at once), so one of a page the account
@@ -373,9 +376,12 @@ export const previewReferenceLink = async (url: string) => {
   }
 };
 
-/** Changes a reference's name, note, author or tags; a field left out stays as it is. */
+/**
+ * Changes a reference's name, note, author, tags or who may see it; a field left out stays as it is.
+ * A public one shows on its owner's profile, so it needs a username.
+ */
 export const updateReference = async (owner: AccountHolder, input: UpdateReferenceInput) => {
-  const { author, description, id, name, tags } = input;
+  const { author, description, id, name, tags, visibility } = input;
 
   const values: Parameters<typeof updateOwnReference>[2] = {};
 
@@ -395,12 +401,24 @@ export const updateReference = async (owner: AccountHolder, input: UpdateReferen
     values.tags = tags;
   }
 
+  if (visibility !== undefined) {
+    if (visibility === "public") {
+      requireUsername(owner);
+    }
+
+    values.visibility = visibility;
+  }
+
   if (Object.keys(values).length === 0) {
     return await readReference(owner, id);
   }
 
   if (!(await updateOwnReference(owner.id, id, values))) {
     throw notFound(id);
+  }
+
+  if (Object.keys(values).some((field) => field !== "visibility")) {
+    await indexReference(id);
   }
 
   return await readReference(owner, id);

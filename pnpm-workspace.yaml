@@ -1,7 +1,7 @@
 packages:
   - apps/*
   - packages/*
-  - content/*
+  - references/*
 
 catalog:
   unused: prune

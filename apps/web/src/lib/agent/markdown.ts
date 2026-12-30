@@ -1,5 +1,5 @@
-import { contentElements, contentStyles } from "#/lib/content/content-categories.ts";
-import { forwardCommand, forwardListCommand } from "#/lib/content/upstream.ts";
+import { galleryElements, galleryStyles } from "@repo/contract/reference/shared-tags";
+import { forwardCommand, forwardListCommand } from "#/lib/references/upstream.ts";
 import { siteConfig } from "#/lib/site-config.ts";
 
 import {
@@ -12,7 +12,7 @@ import {
 
 import { parseInline } from "./inline-markup.ts";
 
-import type { ContentComponentSummary, Upstream } from "#/lib/content/content-schema.ts";
+import type { ComponentSummary, Upstream } from "#/lib/references/component-schema.ts";
 import type { ProseBlock, ProseListItem, ProsePage } from "./site-pages.ts";
 
 /** Site paths become absolute URLs; off-site, `mailto:` and in-page `#anchor` hrefs pass through. */
@@ -102,7 +102,7 @@ const renderBlock = (block: ProseBlock) => {
 const withTrailingNewline = (body: string) => `${body.trimEnd()}\n`;
 
 /** One catalog entry, shared by the Markdown home page and `/llms.txt`. */
-export const componentLine = (component: ContentComponentSummary) => {
+export const componentLine = (component: ComponentSummary) => {
   const link = `[${component.name}](${absoluteUrl(`/ui/${component.slug}`)})`;
   const tags = component.tags ?? [];
 
@@ -118,11 +118,11 @@ const taxonomyLine = (heading: string, slugs: string[]) => `- **${heading}**: ${
 export const taxonomyLines = () => [
   taxonomyLine(
     "Elements",
-    contentElements.map((element) => element.slug),
+    galleryElements.map((element) => element.slug),
   ),
   taxonomyLine(
     "Styles",
-    contentStyles.map((style) => style.slug),
+    galleryStyles.map((style) => style.slug),
   ),
 ];
 
@@ -140,7 +140,7 @@ export const renderProsePageMarkdown = (page: ProsePage) =>
     ].join("\n"),
   );
 
-export const renderHomeMarkdown = (components: ContentComponentSummary[]) =>
+export const renderHomeMarkdown = (components: ComponentSummary[]) =>
   withTrailingNewline(
     [
       `# ${siteConfig.name} — ${siteConfig.tagline}`,
@@ -205,10 +205,10 @@ const registryLinks = (slug: string) =>
       label: "Registry item",
       text: `install with \`npx shadcn@latest add ${siteConfig.url}/r/${slug}.json\``,
     },
-    { href: `/api/content/${slug}`, label: "Raw source JSON", text: "every file, as JSON" },
+    { href: `/api/references/${slug}`, label: "Raw source JSON", text: "every file, as JSON" },
   ] satisfies ProseListItem[];
 
-const componentLinks = (component: ContentComponentSummary) => {
+const componentLinks = (component: ComponentSummary) => {
   if (component.type === "remote") {
     return [
       { href: component.iframeUrl, label: "Live preview", text: "hosted by the original author" },
@@ -228,10 +228,7 @@ const componentLinks = (component: ContentComponentSummary) => {
   ] satisfies ProseListItem[];
 };
 
-export const renderComponentMarkdown = (
-  component: ContentComponentSummary,
-  sourcePaths: string[],
-) => {
+export const renderComponentMarkdown = (component: ComponentSummary, sourcePaths: string[]) => {
   const facts: ProseListItem[] = [
     { label: "Slug", text: `\`${component.slug}\`` },
     ...(component.category ? [{ label: "Category", text: component.category }] : []),

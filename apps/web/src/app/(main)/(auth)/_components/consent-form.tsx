@@ -23,7 +23,7 @@ const grantsOf = (scopes: string[]) => [
     title: "Read",
   },
   {
-    text: "Save and edit references, upload builds, publish, change visibility and delete.",
+    text: "Save and edit references, upload components, publish, change visibility and delete.",
     title: "Save and publish",
   },
   scopes.includes("email")

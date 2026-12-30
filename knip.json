@@ -3,7 +3,7 @@
   "includeEntryExports": true,
   "treatConfigHintsAsErrors": true,
   "exclude": ["catalog", "catalogReferences"],
-  "ignoreWorkspaces": ["content/*"],
+  "ignoreWorkspaces": ["references/*"],
   "workspaces": {
     ".": {
       "entry": ["scripts/*.ts", "scripts/e2e/run.ts"],
@@ -16,13 +16,16 @@
       "includeEntryExports": false
     },
     "apps/web": {
-      "entry": ["src/lib/content/preview-runtime.ts", "src/lib/content/component-boot.ts"],
+      "entry": ["src/lib/references/preview-runtime.ts", "src/lib/references/component-boot.ts"],
       "ignoreDependencies": [
         "@tailwindcss/postcss",
         "@vercel/cli-config",
         "@vercel/cli-exec",
         "tailwindcss"
       ]
+    },
+    "packages/db": {
+      "entry": ["src/migrate-references.ts"]
     },
     "packages/mcp-app": {
       "ignoreDependencies": ["tailwindcss"]

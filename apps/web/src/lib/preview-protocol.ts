@@ -1,4 +1,4 @@
-import { componentFramePath } from "@repo/contract/component/component-schema";
+import { componentFramePath } from "@repo/contract/reference/component-schema";
 import * as z from "zod/mini";
 
 import { publicPreviewUrl } from "./env.ts";

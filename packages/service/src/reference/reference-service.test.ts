@@ -12,6 +12,7 @@ import {
 } from "@repo/contract/reference/reference-schema";
 import type { BuildTarget } from "@repo/contract/reference/reference-contract";
 
+import { insertRun } from "../agent-build/run-store.ts";
 import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
 import {
   buildReference,
@@ -21,7 +22,8 @@ import {
   removeReference,
   updateReference,
 } from "./reference-service.ts";
-import { insertBuild, insertReference } from "./reference-store.ts";
+import { othersReferences, publicReference, publicReferences } from "./reference-showcase.ts";
+import { insertReference } from "./reference-store.ts";
 
 const account = async (
   id: string,
@@ -161,6 +163,50 @@ describe("reference service", () => {
     assert.equal(stored.name, "Knob");
   });
 
+  test("a reference goes public only under a username, without its captured markup", async () => {
+    const nameless = await account("user-nameless");
+    const hidden = await keep(nameless.id);
+    await assert.rejects(updateReference(nameless, { id: hidden, visibility: "public" }), {
+      code: "PRECONDITION_FAILED",
+    });
+
+    const owner = await account("user-public", { username: "maker" });
+    const id = newReferenceId();
+    await insertReference({
+      description: "Clicks at each stop",
+      files: [],
+      html: "<div>secret</div>",
+      id,
+      links: [],
+      name: "Dial",
+      pageUrl: "https://example.com/dial",
+      selector: "#secret",
+      userId: owner.id,
+    });
+    assert.equal(await publicReference(id), null);
+    assert.deepEqual(await publicReferences("maker"), []);
+
+    const shown = await updateReference(owner, { id, visibility: "public" });
+    assert.equal(shown.visibility, "public");
+
+    const seen = await publicReference(id);
+    assert.equal(seen?.handle, "maker");
+    assert.deepEqual(seen?.source, { url: "https://example.com/dial" });
+    assert.doesNotMatch(JSON.stringify(seen), /secret/u);
+
+    const [listed, others] = await Promise.all([publicReferences("maker"), othersReferences(null)]);
+
+    assert.deepEqual(
+      listed.map((found) => found.id),
+      [id],
+    );
+    assert.equal(others.length, 1);
+    assert.deepEqual(await othersReferences(owner.id), []);
+
+    await updateReference(owner, { id, visibility: "private" });
+    assert.equal(await publicReference(id), null);
+  });
+
   test("remove deletes the owner's row, then its files, and refuses anyone else's", async () => {
     const owner = await account("user-remove");
     const other = await account("user-other");
@@ -218,13 +264,7 @@ describe("buildReference", () => {
 
     await Promise.all(
       Array.from({ length: AGENT_BUILDS_PER_MONTH }, async () => {
-        await insertBuild({
-          builder: "agent",
-          referenceId: id,
-          status: "queued",
-          target: "account",
-          userId: owner.id,
-        });
+        await insertRun({ captureId: id, target: "account", userId: owner.id });
       }),
     );
 

@@ -1,7 +1,7 @@
 import { mcp } from "@orpc/mcp";
 import { os } from "@orpc/server";
 import { updateReferenceSchema } from "@repo/contract/reference/reference-schema";
-import { changeVisibility, unpublish } from "@repo/service/component/component-publish";
+import { changeVisibility, unpublish } from "@repo/service/reference/component-publish";
 import type { AccountHolder } from "@repo/service/account/account-holder";
 import { removeReference, updateReference } from "@repo/service/reference/reference-service";
 import { z } from "zod";
@@ -13,7 +13,7 @@ import { SIGN_IN_NOTE } from "#/lib/agent/mcp-publish.ts";
 import { signInRequired } from "#/lib/agent/mcp-sign-in.ts";
 
 const ID_HELP =
-  'The id field of a search_ui result: a reference\'s "ref_" id, or "@<username>/<slug>" for one of the account\'s own published components.';
+  'The id field of a search_ui result: a capture\'s "ref_" id, or "@<username>/<slug>" for one of the account\'s own components.';
 
 const ownTarget = (publisher: AccountHolder, id: string) => {
   const target = parseEntryId(id);
@@ -22,7 +22,7 @@ const ownTarget = (publisher: AccountHolder, id: string) => {
     throw toolError(
       "FORBIDDEN",
       `${id} is a gallery component, which no account can change.`,
-      "Only the account's own references and published components change. Tell the person.",
+      "Only the account's own references change. Tell the person.",
     );
   }
 
@@ -43,18 +43,18 @@ const updateInput = updateReferenceSchema.omit({ id: true }).extend({
     .enum(["private", "public"])
     .optional()
     .describe(
-      "A published component only: public lists it on the user's profile; private leaves it reachable only by its keyed preview link.",
+      "public puts it on the user's profile and in everyone's search; private leaves a capture to the user alone, and a component reachable only by its keyed preview link.",
     ),
 });
 
-/** Changing and removing the account's own UI, references and published components alike, by id. */
+/** Changing and removing the account's own references, captures and components alike, by id. */
 export const editTools = (account: () => AccountHolder) => ({
   delete_ui: os
     .meta(
       mcp.tool({
         _meta: signInRequired,
         annotations: { ...destroys, idempotentHint: false },
-        description: `${SIGN_IN_NOTE} Delete one of the account's own UI for good: a reference with its files, or a published component with every build of it (its preview URL stops working and the slug is free again). Only when the user asks to remove it.`,
+        description: `${SIGN_IN_NOTE} Delete one of the account's own references for good, with its files. A component's preview URL stops working and its slug is free again. Only when the user asks to remove it.`,
         title: "Delete UI",
       }),
     )
@@ -63,7 +63,7 @@ export const editTools = (account: () => AccountHolder) => ({
       const publisher = account();
       const target = ownTarget(publisher, input.id);
 
-      if (target.kind === "reference") {
+      if (target.kind === "capture") {
         return await removeReference(publisher, target.id);
       }
 
@@ -75,7 +75,7 @@ export const editTools = (account: () => AccountHolder) => ({
       mcp.tool({
         _meta: signInRequired,
         annotations: { ...destroys, ...openWorld, idempotentHint: true },
-        description: `${SIGN_IN_NOTE} Change one of the account's own UI. A reference's name, note, tags or author: a field left out stays as it is, and tags replace its tags. A published component's visibility: public lists it on the user's profile, private hides it behind its keyed link; publish again to change anything else. Only when the user asks, or to tag references they asked you to organize.`,
+        description: `${SIGN_IN_NOTE} Change one of the account's own references. A capture's name, note, tags, author or visibility: a field left out stays as it is, and tags replace its tags. A public capture shows anyone its files, name, note, tags, author, links and page address, never the captured HTML, selector or styles. A component's visibility: public lists it on the user's profile, private hides it behind its keyed link; publish again to change anything else. Make something public only when the user asks for that. Only when the user asks, or to tag captures they asked you to organize.`,
         title: "Update UI",
       }),
     )
@@ -85,16 +85,8 @@ export const editTools = (account: () => AccountHolder) => ({
       const { id, visibility, ...fields } = input;
       const target = ownTarget(publisher, id);
 
-      if (target.kind === "reference") {
-        if (visibility !== undefined) {
-          throw toolError(
-            "BAD_REQUEST",
-            "A reference has no visibility: it is always private to the account.",
-            "Call again without visibility.",
-          );
-        }
-
-        return await updateReference(publisher, { ...fields, id: target.id });
+      if (target.kind === "capture") {
+        return await updateReference(publisher, { ...fields, id: target.id, visibility });
       }
 
       const fieldsGiven = Object.values(fields).some((value) => value !== undefined);
@@ -102,7 +94,7 @@ export const editTools = (account: () => AccountHolder) => ({
       if (visibility === undefined || fieldsGiven) {
         throw toolError(
           "BAD_REQUEST",
-          "Only a published component's visibility changes here.",
+          "Only a component's visibility changes here.",
           "Call again with only id and visibility; to change its name, note or tags, publish it again with publish_ui.",
         );
       }

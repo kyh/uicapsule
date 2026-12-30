@@ -29,9 +29,9 @@ import {
 import { Button } from "@repo/ui/components/button";
 import { BareInput } from "@repo/ui/components/input";
 import { Kbd } from "@repo/ui/components/kbd";
-import { tagLabel } from "#/lib/content/content-categories.ts";
-import type { SearchMode } from "#/lib/content/gallery-filters.ts";
-import type { SearchMenu } from "#/lib/content/content-data.ts";
+import { tagLabel } from "@repo/contract/reference/shared-tags";
+import type { SearchMode } from "#/lib/references/gallery-filters.ts";
+import type { SearchMenu } from "#/lib/references/component-data.ts";
 
 const wantsDrawer = () => window.matchMedia("(max-width: 767px)").matches;
 

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { frontmatterField, inSkillOrder, skillMimeType } from "#/lib/content/skill-files.ts";
+import { frontmatterField, inSkillOrder, skillMimeType } from "#/lib/references/skill-files.ts";
 
 import type { Skill } from "./mcp-skills.ts";
 

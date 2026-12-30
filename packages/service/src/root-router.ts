@@ -1,6 +1,5 @@
 import { adminRouter } from "./admin/admin-router.ts";
 import { referenceRouter } from "./reference/reference-router.ts";
-import { componentRouter } from "./component/component-router.ts";
 import { os } from "./orpc.ts";
 import { userRouter } from "./user/user-router.ts";
 
@@ -8,6 +7,5 @@ import { userRouter } from "./user/user-router.ts";
 export const appRouter = os.router({
   admin: adminRouter,
   reference: referenceRouter,
-  component: componentRouter,
   user: userRouter,
 });

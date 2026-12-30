@@ -1,8 +1,8 @@
 import type { NextRequest } from "next/server";
-import { framedComponent } from "@repo/service/component/preview-key";
+import { framedComponent } from "@repo/service/reference/preview-key";
 
 import { assetUrl } from "#/lib/assets.ts";
-import { previewNotFound, renderComponentShell } from "#/lib/content/preview-shell.ts";
+import { previewNotFound, renderComponentShell } from "#/lib/references/preview-shell.ts";
 
 export const GET = async (
   request: NextRequest,
@@ -16,7 +16,7 @@ export const GET = async (
   }
 
   const { body, headers } = renderComponentShell({
-    entry: assetUrl(component.buildKey),
+    entry: assetUrl(component.bundleKey),
     name: component.name,
     shellOrigin: request.nextUrl.origin,
   });

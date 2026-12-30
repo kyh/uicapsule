@@ -1,28 +1,28 @@
 # apps/web
 
-The Next.js app, the request builder agent it serves, and the machine-readable surfaces. Root `AGENTS.md` holds everything shared; this file is what only matters here. Authoring a component is `content/AGENTS.md`.
+The Next.js app, the request builder agent it serves, and the machine-readable surfaces. Root `AGENTS.md` holds everything shared; this file is what only matters here. Authoring a component is `references/AGENTS.md`.
 
 ## Routes worth checking
 
-| Route                         | Proves                                                                |
-| ----------------------------- | --------------------------------------------------------------------- |
-| `/`                           | hero prompt box, gallery grid, filters, search (`⌘K`)                 |
-| `/ui/<slug>`                  | detail page, live preview iframe, source-code drawer                  |
-| `/preview-frame/<slug>`       | the bare preview — what the cover-video skill records                 |
-| `/r/<slug>.json`              | shadcn registry item (external CLI contract)                          |
-| `/r/registry.json`            | the full registry index                                               |
-| `/r/<slug>/<reg>/<item>.json` | forwards one item of an `upstream` component to its author            |
-| `/api/content/<slug>`         | source payload behind the docked code panel                           |
-| `/about`, `/request`          | static page; reference form → your references, or a GitHub issue      |
-| `/settings`, `/admin`         | account; every component (admin only)                                 |
-| `/share`                      | share target: a shared link → your references, or a GitHub issue      |
-| `/u/<user>[/<slug>]`          | a profile (its owner's references too); a published content component |
-| `/ui/ref_<id>`                | one of your references, in the same workspace, with Build this        |
-| `/contact`, `/privacy`        | prose pages (trust anchors)                                           |
-| `/terms`                      | prose page (trust anchor) — the terms                                 |
-| `/llms.txt`                   | llmstxt.org index — overview + full component catalog                 |
-| `/sitemap.xml`                | every indexable URL, with `lastmod`                                   |
-| `/index.md`, `/<path>.md`     | the Markdown representation of any page                               |
+| Route                         | Proves                                                           |
+| ----------------------------- | ---------------------------------------------------------------- |
+| `/`                           | hero prompt box, gallery grid, filters, search (`⌘K`)            |
+| `/ui/<slug>`                  | detail page, live preview iframe, source-code drawer             |
+| `/preview-frame/<slug>`       | the bare preview — what the cover-video skill records            |
+| `/r/<slug>.json`              | shadcn registry item (external CLI contract)                     |
+| `/r/registry.json`            | the full registry index                                          |
+| `/r/<slug>/<reg>/<item>.json` | forwards one item of an `upstream` component to its author       |
+| `/api/references/<slug>`      | source payload behind the docked code panel                      |
+| `/about`, `/request`          | static page; reference form → your references, or a GitHub issue |
+| `/settings`, `/admin`         | account; every component (admin only)                            |
+| `/share`                      | share target: a shared link → your references, or a GitHub issue |
+| `/u/<user>[/<slug>]`          | a profile (its owner's captures too); a published component      |
+| `/ui/ref_<id>`                | one of your references, in the same workspace, with Build this   |
+| `/contact`, `/privacy`        | prose pages (trust anchors)                                      |
+| `/terms`                      | prose page (trust anchor) — the terms                            |
+| `/llms.txt`                   | llmstxt.org index — overview + full component catalog            |
+| `/sitemap.xml`                | every indexable URL, with `lastmod`                              |
+| `/index.md`, `/<path>.md`     | the Markdown representation of any page                          |
 
 **Previews are not compiled by Next.** `pnpm dev:web` runs `//#dev:previews`, a Vite dev
 server on `:5174`, beside `next dev`; in development `/preview-frame/<slug>` loads the preview
@@ -31,21 +31,21 @@ from it and hot-reloads edits in place. If a dev preview is blank, that server i
 writes to `apps/web/public/previews/`. Previews run sandboxed on an opaque origin, so
 `localStorage` and `document.cookie` throw inside them by design.
 
-## Content architecture
+## Gallery architecture
 
-Content is filesystem-driven; the web app never depends on content packages by name:
+The gallery is filesystem-driven; the web app never depends on a component's package by name:
 
-- `apps/web/src/lib/content/content-fs.ts` indexes `content/*/meta.json` and reads source
-  only for downloads/registry requests. `content-schema.ts` supplies the shared metadata
-  parser and inferred types for the loader and build guard;
-  `content-data.ts` wraps it in `"use cache"` server functions (gallery cards, search
+- `apps/web/src/lib/references/component-fs.ts` indexes `references/*/meta.json` and reads source
+  only for downloads/registry requests. `component-schema.ts` supplies the shared metadata
+  parser and inferred types for the loader and `check:references`;
+  `component-data.ts` wraps it in `"use cache"` server functions (gallery cards, search
   index, shadcn registry). The `"use cache"` + `cacheLife("max")` pairing is intentional,
-  not an oversight — content only ever changes on deploy.
+  not an oversight — a gallery component only ever changes on deploy.
 - `apps/web/src/lib` is layered: the root (`site-config`, `assets`, `auth-client`) imports
-  nothing above it, `lib/content/` builds on the root, and `lib/agent/` builds on both. Nothing
+  nothing above it, `lib/references/` builds on the root, and `lib/agent/` builds on both. Nothing
   imports upward, so a new module goes in the lowest layer whose imports it needs.
 - The home gallery ships every card in the static shell and filters in the browser
-  (`content/gallery.ts`, pure). Only a leaf reading `useSearchParams` suspends; don't wrap
+  (`references/gallery.ts`, pure). Only a leaf reading `useSearchParams` suspends; don't wrap
   the grid in that Suspense boundary or hydration remounts every card.
 - The home hero's prompt box and the `⌘K` panel run a search through one hook
   (`components/apply-search.ts`): it writes the filter to the address and lands on `#gallery`, the
@@ -56,8 +56,8 @@ Content is filesystem-driven; the web app never depends on content packages by n
   `prefetch={true}` on hover/focus/touch; viewport `prefetch={true}` would cost one request
   per visible card.
 - **Previews never compile into the Next app.** `scripts/build-previews.ts` (turbo
-  `//#build:previews`, which web's build depends on) bundles every `content/<slug>/preview.tsx`
-  with Vite 8 (Rolldown, ~3s for every preview; one build, shared chunks, `lib/content/preview-runtime.ts` as the boot wrapper)
+  `//#build:previews`, which web's build depends on) bundles every `references/<slug>/preview.tsx`
+  with Vite 8 (Rolldown, ~3s for every preview; one build, shared chunks, `lib/references/preview-runtime.ts` as the boot wrapper)
   into gitignored `apps/web/public/previews/<slug>/` (`index.js` + one `index.css`). Each slug's
   entry imports a virtual Tailwind stylesheet compiled from `@repo/ui/theme.css`, scanning only
   that slug, and a `generateBundle` step merges every stylesheet a preview's chunks import into
@@ -72,18 +72,18 @@ Content is filesystem-driven; the web app never depends on content packages by n
   export live (current values re-merged, `uicapsule:ready` re-announced). Its root is `apps/web` only so plugin-react
   resolves React; its watcher ignores everything there but `src/lib`, so it never watches what
   `next dev` watches. `@repo/ui/globals.css` doesn't scan
-  `content/**`, so the site's CSS carries no component classes.
-- **`/preview-frame/<slug>` is the trust boundary for published content components.** A static route handler
-  returns the shell (`lib/content/preview-shell.ts`) with
+  `references/**`, so the site's CSS carries no component classes.
+- **`/preview-frame/<slug>` is the trust boundary for published components.** A static route handler
+  returns the shell (`lib/references/preview-shell.ts`) with
   `Content-Security-Policy: sandbox <PREVIEW_SANDBOX>` and no `allow-same-origin`, and the
   embedding iframe carries the same `sandbox`: a preview runs on an opaque origin with no
   cookies and no storage, even when its URL is opened top-level (so `/previews/*` answers
   CORS with `*`, since module scripts from an opaque origin are CORS fetches). The site talks
   to a frame only through `postMessage` (`lib/preview-protocol.ts`: inspect and control
   values in; ready with its controls, inspect copied, close and failed out; all zod-parsed), never `contentDocument`.
-  Inspect runs inside the frame: the runtime lazy-loads `lib/content/preview-inspector.tsx`, the
+  Inspect runs inside the frame: the runtime lazy-loads `lib/references/preview-inspector.tsx`, the
   extension's bar (`@repo/inspector`, in a shadow root) whose action is Copy prompt. The frame
-  builds the prompt (`lib/content/inspect-prompt.ts`: `get_ui_details` plus the pick and each
+  builds the prompt (`lib/references/inspect-prompt.ts`: `get_ui_details` plus the pick and each
   annotation with the element it lands on) from the name, slug and site origin the inspect message
   carries, and writes the clipboard itself, inside the click or Enter, since a copy relayed to the
   site would have lost the gesture; the site only shows the toast. The site focuses the
@@ -96,18 +96,18 @@ Content is filesystem-driven; the web app never depends on content packages by n
   their own host, and `next.config.ts` redirects every other path on that host to www. A
   separate registrable domain would also keep a flagged user preview off uicapsule.com's
   Safe Browsing reputation; it is the same one env var.
-- **Users publish content components to their account** (contract `component/`, service
-  `component/`, table `content_component` in `@repo/db/drizzle-schema-component`): the same thing
-  as a `content/<slug>`, built from a reference but hosted rather than committed, so their code never
+- **Users publish components to their account** (contract and service `reference/component-*`,
+  rows of kind `component` in `reference`, `@repo/db/drizzle-schema-reference`): the same thing
+  as a `references/<slug>`, built from a reference but hosted rather than committed, so their code never
   enters the repo. **Visibility is the author's** (`private` by default, `public` = its page and a
   listing on `/u/<username>`). **The profile is one masonry feed and owner-aware**:
   inside its Suspense boundary the server reads the session and streams either `PublicFeed` (public
-  components) or `OwnerFeed` (every component and reference, newest first), never one then the other. A
+  components and captures) or `OwnerFeed` (every component and capture, newest first), never one then the other. A
   component and the reference it was built from are one card (`feedItems`), searched by both; the reference's
   actions are in its menu. Building starts on the reference's page (`/ui/ref_<id>`), never from a feed card. A capture's box is sized from the picked element (`ReferenceSummary.ratio`), 4:3 when there is
   none, and never from the loaded file, so the feed does not shift. The
   session read passes `disableRefresh`, since a page cannot send the renewed cookie. There is no `/references` list: an
-  account without a username has no profile, and `/settings` is where it claims one. They never enter the gallery: the gallery is `content/` only, and
+  account without a username has no profile, and `/settings` is where it claims one. They never enter the gallery: the gallery is `references/` only, and
   `/admin` lists every account's components (`admin.components`). Slug is unique per user.
   Accounts carry a `username` (better-auth `username` plugin, validated by `handleSchema`),
   claimed on `/settings` or at first publish; a component lives at `/u/<username>/<slug>`, its frame
@@ -119,24 +119,24 @@ Content is filesystem-driven; the web app never depends on content packages by n
     a component rendered with no props (an optional `controls` export is parsed and fed to it
     like a curated preview's); `index.css` is required (may be empty); other files sit
     in up to four folders, referenced by absolute URL under the `assetBase` the server hands out.
-    `COMPONENT_SHARED_MODULES` (react, react-dom, motion and their subpaths) stay external: the shell's
+    `BUNDLE_SHARED_MODULES` (react, react-dom, motion and their subpaths) stay external: the shell's
     import map points them at `/previews/_runtime/*`, which `build:previews` builds once
-    (`buildComponentRuntime`), with `_runtime/boot.js` (`lib/content/component-boot.ts`) importing the entry
+    (`buildComponentRuntime`), with `_runtime/boot.js` (`lib/references/component-boot.ts`) importing the entry
     named in `<meta name="uicapsule-entry">` and handing it to `startPreview`, and `_runtime/base.css`
     (theme + preflight). So a user bundle carries no React and every published frame shares one copy.
-  - **Flow** (MCP tool / agent tool): `get_ui_upload_urls` / `start-publish` with a slug (quota, server-generated build id, `assetBase`) →
-    `get_ui_upload_urls` / `get-upload-urls` with the build and files (one signed URL per file not already stored) → `PUT`
-    each file → `publish_ui` / `publish-build` (checks every file is in Blob, upserts the
-    row, marks its reference built). `component.setVisibility` / `update_ui` with `visibility` flips it public or
-    private. Logic lives once in `@repo/service/component/component-publish`; oRPC carries only the owner's
-    `list`, `setVisibility` and `unpublish`, and every caller is a thin wrapper. A signed URL is `/api/upload?token=<grant>.<HMAC>` (`service/src/storage/`,
+  - **Flow** (MCP tool / agent tool): `get_ui_upload_urls` / `start-publish` with a slug (quota, server-generated bundle id, `assetBase`) →
+    `get_ui_upload_urls` / `get-upload-urls` with the bundle and files (one signed URL per file not already stored) → `PUT`
+    each file → `publish_ui` / `publish-component` (checks every file is in Blob, upserts the
+    row, links the captures it was made from in `component_capture`). `reference.setComponentVisibility` / `update_ui` with `visibility` flips it public or
+    private. Logic lives once in `@repo/service/reference/component-publish`; oRPC carries only the owner's
+    `reference.components`, `setComponentVisibility` and `unpublish`, and every caller is a thin wrapper. A signed URL is `/api/upload?token=<grant>.<HMAC>` (`service/src/storage/`,
     shared with references: `signedUploadUrl`, `upload-token.ts` keyed off the auth secret), pinning pathname, content type and size for 15 minutes; the route
-    streams the body with a size cap and `put`s it with `allowOverwrite: false`, so a build is
+    streams the body with a size cap and `put`s it with `allowOverwrite: false`, so a bundle is
     immutable (409 on a second write). Uploads pass through our function rather than Blob client
     tokens so a plain `curl` can do it, which caps a file at 4MB (Vercel's body limit). Blob keys
-    use the user id, never the username: `components/<userId>/<slug>/<build>/<file>`.
-    `component.unpublish` / `delete_ui` deletes the row, then the slug's whole prefix. A
-    build published meanwhile comes down with it: unpublish deletes a row that points at a build it deleted, and a publish checks its files again inside its transaction, once it holds the database's write lock, so a refused one writes nothing.
+    use the user id, never the username: `components/<userId>/<slug>/<bundle>/<file>`.
+    `reference.unpublish` / `delete_ui` deletes the row, then the slug's whole prefix. A
+    bundle published meanwhile comes down with it: unpublish deletes a row that points at a bundle it deleted, and a publish checks its files again inside its transaction, once it holds the database's write lock, so a refused one writes nothing.
   - **`/settings`** (`user.account`, `user.revokeApp`; `service/src/user/`) shows the username
     (claimable there, never changed once set), agent builds left this month, the
     connected apps, private skills and Delete account. **Deletion** is better-auth's `deleteUser`
@@ -195,11 +195,14 @@ Content is filesystem-driven; the web app never depends on content packages by n
     origin> <bundle origin> <inline hashes>` to the sandbox CSP, so a published bundle can't load
     code from anywhere else. Publishing goes through MCP or the agent only: `pnpm bundle:component`
     builds the files and holds no credentials.
-  - **Read side.** `@repo/service/component/component-showcase` is the public view: a profile's
-    public components and one public component with its source keys.
+  - **Read side.** `@repo/service/reference/component-showcase` is the public view: a profile's
+    public components and one public component with its source keys. `reference-showcase` is the
+    same for captures: `publicReferenceView` names each field that leaves the account, so the
+    captured markup, selector, styles and page text never do.
     Pages under `app/(main)/(app)/u/` read it directly, like the frame route reads the store.
 - **A reference goes where its saver's work ends up** (contract `reference/`, service `reference/`, tables
-  `reference`, `reference_build`, `anonymous_write` in `@repo/db/drizzle-schema-reference`). A reference is a
+  `reference`, `component_capture`, `agent_run`, `anonymous_write` in `@repo/db/drizzle-schema-reference`). In this
+  section a reference is a row of kind `capture`: a
   screenshot or recording, a name, notes, links and, from the extension, the page and element. One
   flow for every client, written once as `saveReference` (`@repo/contract/reference/save-reference`): `reference.prepare` (anonymous: 5 uploads an hour per keyed IP hash,
   `anonymous-limit.ts`, and 5 requests filed, counted apart in `reference.create`, since an upload URL can be used again once its file is filed and deleted; a user: quota) → `PUT` each signed URL (Blob, `references/<userId|anonymous>/<id>/`)
@@ -209,17 +212,22 @@ Content is filesystem-driven; the web app never depends on content packages by n
   into GitHub's user-attachments store with `GITHUB_ISSUES_TOKEN` so the issue shows it inline,
   `github/github-issue.ts` files it with mentions neutralized, then the Blob uploads are deleted),
   and returns its URL. A reference needs a file or a link. Blob is public, so a file URL is unguessable rather than protected.
-  `reference_build` rows are a reference's builds, as many as it has had (its own `id`; `reference_id`
-  optional and `set null` on delete, so a build outlives its reference and still counts against the
-  quota; `user_id` owns it). `status` is a one-way state machine, `queued` → `building` → `ready` |
-  `failed` (`@repo/contract/reference/build-status`; `moveBuild` refuses any other move), builder
-  `agent` | `owner`, target `account` | `repository`, `pull_request_url`. A reference reads as
-  saved / building / built / failed from all of its builds (`referenceBuildState`). Logic lives once in `@repo/service/reference/reference-service` (an account's saves, reads and builds; beside it `reference-enrich.ts` the workflow that fills a save in, `reference-import.ts` reading a link, `reference-visitor.ts` the issue path); the oRPC router and the MCP
+  It is private until its owner makes it public (`reference.update` with `visibility`, which needs a username).
+  Every store function of `reference-store.ts` reads captures only, and every one of `component-store.ts` components
+  only, so neither list ever shows the other's rows.
+  A capture's builds (`Reference.builds`) are read from two places: the components linked to it
+  (`component_capture`, many to many, a link gone with either side) and the UICapsule agent's runs on it
+  (`agent_run`, `run-store.ts`; `capture_id` and `component_id` are `set null` on delete, so a run outlives
+  both and still counts against the quota). A run and the component it made read as one build. A run's
+  `status` is a one-way state machine, `queued` → `building` → `ready` | `failed`
+  (`@repo/contract/reference/build-status`; `moveRun` refuses any other move), target `account` |
+  `repository`, `pull_request_url`. A capture reads as saved / building / built / failed from all of its
+  builds (`referenceBuildState`). Logic lives once in `@repo/service/reference/reference-service` (an account's saves, reads and builds; beside it `reference-enrich.ts` the workflow that fills a save in, `reference-import.ts` reading a link, `reference-visitor.ts` the issue path); the oRPC router and the MCP
   write tools (`save_ui` / `build_ui`, and `update_ui` / `delete_ui`, which take any of the account's own ids, with uploads
   through the shared `get_ui_upload_urls`) are thin wrappers; reading one is the shared `search_ui` / `get_ui_details` (below).
   **A reference is a component not built yet**, so it opens in the same workspace as `/ui/<slug>`:
-  the same URL, `/ui/ref_<id>` (`_components/reference-workspace.tsx`, read on the server for its owner only (signed out goes to `/auth/login`), then kept fresh by the client query,
-  `noindex`) shows the capture where the live preview would be, `ReferenceInfo` beside it, and
+  the same URL, `/ui/ref_<id>` (`_components/reference-workspace.tsx`, read on the server for its owner, then kept fresh by the client query, `noindex`; anyone else gets
+  `PublicReferenceWorkspace` when it is public, and is sent to `/auth/login` signed out when it isn't) shows the capture where the live preview would be, `ReferenceInfo` beside it, and
   Build this (`components/reference-build.tsx`, shared with the profile feed) where the install
   command would be. Publishing with the reference id is what turns it into that component.
   A reference also carries `tags` (normalized: lowercase, dashed, at most 10), `author` (who made the
@@ -233,7 +241,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   it up, then `ready`, or `failed` when the run couldn't settle it (a save with nothing to fill starts
   `ready`). Both status machines, this and a build's, are one `statusMachine`
   (`@repo/contract/src/status-machine.ts`): the moves are listed once, and `moveReference` and
-  `moveBuild` update a row only from a status listed before the one asked for, so no step is skipped.
+  `moveRun` update a row only from a status listed before the one asked for, so no step is skipped.
   The run is `enrichReference` (`reference-enrich.ts`), a [Workflow SDK](https://workflow-sdk.dev/docs)
   function started with `start`: read its steps there. Each step is retried and may run twice, so keep
   it safe to repeat, and pass file names between steps, never bytes. Its payloads are deleted as it
@@ -245,10 +253,9 @@ Content is filesystem-driven; the web app never depends on content packages by n
   poll while it settles; the detail page also polls, slower, while a build is under way (`lib/reference-poll.ts`), since a stream ends before its build's row does. Nothing else moves a row whose run or agent session was lost, so `failStranded`
   (`reference-store.ts`) fails stranded rows in the database before an account's references, one
   reference or its quota are read: one conditional update per table, by the bounds in
-  `@repo/contract/reference/stale-after` (a reference settling an hour from its save, a build
+  `@repo/contract/reference/stale-after` (a reference settling an hour from its save, an agent run
   `queued` 5 minutes or `building` 24 hours, the Vercel Sandbox's longest session, from when it
-  entered that state). The view renders the row as stored. Builds are tracked
-  apart (`reference_build`). What the extension read off
+  entered that state). The view renders the row as stored. What the extension read off
   the page comes as `source.post` (`@repo/contract/reference/captured-post`: a site's post, or the
   page's `og:`/`twitter:`/`article:` tags; the extension's `lib/sources/`, X first) and is stored as
   the row's `post`; its text, title and author fill blanks before anything is fetched. Saved with
@@ -287,12 +294,13 @@ Content is filesystem-driven; the web app never depends on content packages by n
   `anthropic/claude-haiku-5.5` through AI Gateway (OIDC on Vercel, no key) for one structured
   answer, 15s timeout, fail-open: the source's title and text, or "Saved from <host>", stand in.
   One call, not an eve agent: metadata needs one look, not tools or a sandbox, and a save can't
-  wait minutes. A field the user filled is never replaced; visitors' requests skip the model. `get_ui_details` of a reference over MCP appends the
+  wait minutes. Every save is described, whatever its owner filled in: what the model saw is kept in `visualDescription`,
+  which search reads, and the shared tags it picked in `visualTags`. `@repo/contract/reference/shared-tags` is the one list of tags: the gallery's filters, the model, and `publish_ui` all use it. An owner's tag is never rewritten; `searchableTags` adds the shared ones it stands for wherever a search or filter reads tags. A field the user filled is never replaced; visitors' requests skip the model. `get_ui_details` of a reference over MCP appends the
   screenshots as image blocks (`lib/agent/mcp-reference-images.ts`, sharp: WebP, 1200px wide, a tall
   capture in 1.5:1 tiles, six at most) by wrapping the registered tool's executor in the route.
-- **The request builder builds both** (`@repo/service/build/agent-build`). Build on a reference POSTs
-  `/eve/v1/session` (`agent-session.ts`, Vercel OIDC on Vercel) for a new `queued` build. The
-  session is created empty, bound to the build (`building`), whose `target` says where it goes, and
+- **The request builder builds both** (`@repo/service/agent-build/agent-build`). Build on a reference POSTs
+  `/eve/v1/session` (`agent-session.ts`, Vercel OIDC on Vercel) for a new `queued` run. The
+  session is created empty, bound to the run (`building`), whose `target` says where it goes, and
   only then sent its first message, so the agent's `turn.started` hook (`agent/hooks/reference-material.ts`)
   always finds the build, and ends the session when that build already ended (a start reported failed
   because eve's answer was lost, which also asks eve to end the session): before the first model call it streams the reference's files from Blob into
@@ -301,8 +309,8 @@ Content is filesystem-driven; the web app never depends on content packages by n
   reference only from there, with `read_file` for images and ffmpeg for video frames: there is no
   tool for it. Building again starts another build beside the earlier ones, each its own component
   or pull request. A user's (3 a month, `AGENT_BUILDS_PER_MONTH`, a username required) is
-  `account`: the agent's tools (`start-publish`, `get-upload-urls`, `publish-build`, `report-build`)
-  act only on the build bound to their own session, and its reference, and publish it, private,
+  `account`: the agent's tools (`start-publish`, `get-upload-urls`, `publish-component`, `report-build`)
+  act only on the run bound to their own session, and its reference, and publish it, private,
   into its owner's account, and
   `refresh-github-access` refuses the session, so it can never push. An admin's (no quota, no
   username needed) is `repository`: the agent clones the repo, builds it like a `ready` issue,
@@ -314,9 +322,9 @@ Content is filesystem-driven; the web app never depends on content packages by n
   `requireAdmin`).
 - `/r/<slug>.json` serves the shadcn registry item. It is a `registry:item` whose files are all
   `registry:file` with a `target`, the shape the CLI installs without a `components.json`; keep it so.
-  The docked code panel uses `/api/content/<slug>`; its viewer loads on demand. A component with
-  `upstream` in its `meta.json` (`lib/content/upstream.ts`) has no source here: its item carries no
-  files, only `docs` with the commands, and `/api/content/<slug>` is a 404. `/r/<slug>/<registry>/<item>.json`
+  The docked code panel uses `/api/references/<slug>`; its viewer loads on demand. A component with
+  `upstream` in its `meta.json` (`lib/references/upstream.ts`) has no source here: its item carries no
+  files, only `docs` with the commands, and `/api/references/<slug>` is a 404. `/r/<slug>/<registry>/<item>.json`
   forwards one item: a `registry:item` whose only content is a `registryDependencies` entry for the
   author's, so the CLI fetches it from them. `/r/<slug>/<registry>/registry.json` redirects to the
   author's index, and `shadcn list` prints each item at our address.
@@ -338,7 +346,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   a field that copies on a click anywhere (the install box) builds on its `useCopyToClipboard` and
   `CopyStateIcon`. The install box remembers its tab in a cookie, which the page reads unawaited (`readInstallTab`) so only the box is a dynamic hole in the prerendered shell (`install-tab-store.tsx`), and its
   Prompt tab shows the whole prompt it copies (`componentAgentPrompt`).
-- Content packages exist as workspace packages only so pnpm installs their deps in
+- Gallery components exist as workspace packages only so pnpm installs their deps in
   isolation and the registry can report per-component dependencies.
 
 ## References and requests
@@ -372,7 +380,7 @@ lists the open ones; Archive comments "Closed by admin" and closes one as not pl
 label with `GITHUB_ISSUES_TOKEN`, which must stay `kyh`'s: the builder ignores anyone else's
 label. The builder is an eve agent in `apps/web/agent` that `withEve` (next.config.ts)
 serves beside the site at `/eve/v1/*` and `eve build` builds before `next build`; `next dev`
-boots it too. Reference sessions start over HTTP from `@repo/service/build/agent-session` (see "The
+boots it too. Reference sessions start over HTTP from `@repo/service/agent-build/agent-session` (see "The
 request builder builds both"). Its GitHub channel (`channels/github.ts`, a
 self-managed GitHub App: `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_WEBHOOK_SECRET`,
 `GITHUB_APP_SLUG`) starts an issue session only when `kyh` labels an issue that then carries
@@ -393,7 +401,7 @@ the repo out (detached, depth 1) before every turn and its firewall rule carries
 checkout also resets the firewall, so `gh`'s API grant comes from
 `tools/refresh-github-access.ts`, which mints a token scoped to this repo from the App at the
 start of each turn, so it never enters the sandbox; installation tokens last an hour, hence a
-tool rather than setup. A reference's build ends with `report-build` or `publish-build`, which record
+tool rather than setup. A reference's build ends with `report-build` or `publish-component`, which record
 the result on the reference; an issue build ends with the agent's last reply, which eve posts. The `git`
 extension is not mounted: its `pr` skill opens drafts. Agent PRs carry three variants behind a
 `variant` control, each with a video: `tools/attach-video.ts` reads the mp4 from the sandbox and
@@ -472,24 +480,24 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   and copy that describes it (server instructions, `server.json`,
   README, install prompt, `/install/mcp`, `/llms.txt`, about page) names both: **skills** help an agent build
   better UI in any project, and `search_ui` and `get_ui_details` give it **references** to build from: this gallery's
-  working components and, signed in, the screenshots and videos the user saved (their taste). A new skill belongs only
+  working components, what accounts made public and, signed in, the user's own private screenshots and videos (their taste). A new skill belongs only
   if it serves the first job; a new tool only if it serves the second. `report_issue` (`report-tools.ts`, `github/agent-report.ts` in the service) serves neither: an agent files a problem
   only a code change here can fix as a public issue labelled `bug` and `agent reported`, signed in or not, five an hour per client
   (bucket `report`). It is filed as `kyh` with `GITHUB_ISSUES_TOKEN`, so its mentions are neutralized, tokens, keys, private file
   addresses, emails and home folders are taken out, and its text sits in code. An open issue with the same title answers instead of
   a copy. Its text is a stranger's: verify a report before acting on it. Publishing your own component is the one extra: its tools and the reference tools are the
-  part that needs sign-in (see Content architecture), and copy says so wherever it says "no account".
+  part that needs sign-in (see Gallery architecture), and copy says so wherever it says "no account".
   It is a stateless Streamable HTTP MCP server with two read-only tools, `search_ui` and `get_ui_details`
-  (`app/mcp/catalog-tools.ts`), one per action across components and references: a reference is a
-  component not built yet. Both answer anyone; with a token they also reach the caller's own
-  references and private components (`visibleComponents` / `visibleComponent` in
-  `component-showcase.ts`), never anyone else's. Results carry `kind` (`component` | `reference`)
+  (`app/mcp/catalog-tools.ts`), one per action across every reference. Both answer anyone, with what is featured or public; with a token
+  they also reach the caller's own private components and captures (`visibleComponents` / `visibleComponent` in
+  `component-showcase.ts`, `visibleReferences` in `reference-showcase.ts`), never anyone else's. To agents everything is a reference and never "a build"
+  (Kai); results carry `kind`, `component` (working, with source) or `capture` (a screenshot, video or link nobody built yet),
   and an `id` `get_ui_details` takes: a gallery slug, `@<username>/<slug>` for a published component, or a
-  reference's `ref_<id>` (`referenceSlug`; `referenceIdSchema` takes it with or without the prefix and
-  stores it bare). A gallery slug is `contentSlugSchema` (no `_`), enforced by `check:content` and
-  `readContentIndex`, so it can never collide with a reference. `callsAccountTool` also sends `get_ui_details` of a reference id and `search_ui`
-  with `kind: "reference"` through the token check, so a signed-out client gets the sign-in
-  challenge instead of an empty answer. `get_ui_details` returns everything: every metadata field, the source (a published component's fetched from Blob) and the preview URL. Source past `INLINE_SOURCE_MAX_BYTES` is listed with null content, and `guidance` gives the command that pulls it (Kai): Claude Code refuses a tool result over 25,000 tokens. Every tool that acts on UI is named `<verb>_ui` (Kai): `search_ui` takes `mineOnly: true` for the account's own UI, whose answer also carries `account` (its username and agent builds left, what `user.account` gives `/settings`), and `update_ui` / `delete_ui` act on a reference or an own published component by the same id. Writes stay separate tools; every file upload, a build's or a reference's, goes through the one `get_ui_upload_urls` (`upload-tools.ts`, `for: component | reference`). They are oRPC procedures, registered by
+  capture's `ref_<id>` (`referenceSlug`; `referenceIdSchema` takes it with or without the prefix and
+  stores it bare). A gallery slug is `gallerySlugSchema` (no `_`), enforced by `check:references` and
+  `readComponentIndex`, so it can never collide with a reference. `callsAccountTool` also sends `get_ui_details` of a capture that isn't public and `search_ui`
+  with `mineOnly: true` through the token check, so a signed-out client gets the sign-in
+  challenge instead of an empty answer. `get_ui_details` returns everything: every metadata field, the source (a published component's fetched from Blob) and the preview URL. Source past `INLINE_SOURCE_MAX_BYTES` is listed with null content, and `guidance` gives the command that pulls it (Kai): Claude Code refuses a tool result over 25,000 tokens. Every tool that acts on UI is named `<verb>_ui` (Kai): `search_ui` takes `mineOnly: true` for the account's own UI, whose answer also carries `account` (its username and agent builds left, what `user.account` gives `/settings`), and `update_ui` / `delete_ui` act on an own capture or published component by the same id. Writes stay separate tools; every file upload, a component's or a capture's, goes through the one `get_ui_upload_urls` (`upload-tools.ts`, `for: component | capture`). They are oRPC procedures, registered by
   `@orpc/mcp`'s `McpRegistrar` on a fresh `McpServer` per request (`createMcpHandler` from
   `@modelcontextprotocol/server`). They stay out of `@repo/contract`: no client calls them
   over RPC. A tool's name is its router key, its title and hints are `mcp.tool` meta, a
@@ -503,11 +511,11 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   in `_meta.securitySchemes` (`signInRequired` / `signInOptional`, `lib/agent/mcp-sign-in.ts`), and a 401
   repeats its `WWW-Authenticate` challenge in the body as `_meta["mcp/www_authenticate"]`: ChatGPT opens its
   sign-in only from those two, every other client from the 401 itself. Ranking and payload shapes live in
-  `lib/agent/mcp-catalog.ts`; `catalog-tools.ts` only wires them to `content-data` and the service. The server declares
+  `lib/agent/mcp-catalog.ts`; `catalog-tools.ts` only wires them to `component-data` and the service. The server declares
   `listChanged: false` for tools and resources (`lib/agent/mcp-capabilities.ts`): nothing changes
   within a deploy, and at the SDK's default every `subscriptions/listen` stream is held open
   until the function times out (300s). `search_ui` is also an MCP App
-  (`io.modelcontextprotocol/ui`): its `_meta.ui` points at `ui://uicapsule/gallery-v3.html`, a
+  (`io.modelcontextprotocol/ui`): its `_meta.ui` points at `ui://uicapsule/gallery-v4.html`, a
   single-file React view built by `@repo/mcp-app` (Vite + `vite-plugin-singlefile`, imported by the
   route as a string) that renders the result's `structuredContent` (`gallery-schema.ts`, the one
   shape server and view share) as the site's gallery, with CSP allowing only the asset origin; bump
@@ -515,7 +523,7 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   (`io.modelcontextprotocol/skills`, SEP-2640): `skills/list`/`skills/get` and a `skill://`
   resource per file. They are the top-level `skills/`, the vendored `emilkowalski/skills`,
   `jakubkrehel/skills`, `ibelick/skills`, `anthropics/skills`, `vercel-labs/agent-skills` and una's `unslop-ui` gist entries `skills-lock.json` pins, read at runtime by
-  `lib/content/skills-fs.ts` (every file, scripts included; an extension missing from its `MIME_TYPES` throws); `REPO_SKILLS` (`lib/agent/mcp-skills.ts`) names them for the site's
+  `lib/references/skills-fs.ts` (every file, scripts included; an extension missing from its `MIME_TYPES` throws); `REPO_SKILLS` (`lib/agent/mcp-skills.ts`) names them for the site's
   pages, and a test holds it to exactly `skills/` and the lock. `.claude/skills/<name>` links to
   each, as in vibedgames, so dev agents and MCP clients load the same single copy; the rest of
   `.claude/skills` (first-party workflow skills, other third-party) is never served. How to use uicapsule itself lives in the server instructions
@@ -578,7 +586,7 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   that renders unstyled means `public/previews` is stale: run `pnpm build:previews`.
 - The preview dev server imports `scripts/build-previews.ts` and `scripts/preview-bundle.ts`
   once at startup, so an edit to either (the generated entry and HMR footer included) reaches dev frames only
-  after restarting `pnpm dev:web`. HMR covers `src/lib` and content, not those two.
+  after restarting `pnpm dev:web`. HMR covers `src/lib` and `references/`, not those two.
 
 <!-- BEGIN:nextjs-agent-upgrade -->
 

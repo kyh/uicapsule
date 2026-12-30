@@ -2,8 +2,8 @@ import { after, beforeEach } from "node:test";
 import { createClient } from "@libsql/client";
 import { getDb } from "@repo/db/drizzle-client";
 import * as schemaAuth from "@repo/db/drizzle-schema-auth";
-import * as schemaComponent from "@repo/db/drizzle-schema-component";
 import * as schemaReference from "@repo/db/drizzle-schema-reference";
+import * as schemaSearch from "@repo/db/drizzle-schema-search";
 import * as schemaSkill from "@repo/db/drizzle-schema-skill";
 import { drizzle } from "drizzle-orm/libsql";
 import { reset } from "drizzle-seed";
@@ -37,7 +37,12 @@ export const resetDatabaseBeforeEach = () => {
   const testDb = drizzle({ client });
 
   beforeEach(async () => {
-    await reset(testDb, { ...schemaAuth, ...schemaComponent, ...schemaReference, ...schemaSkill });
+    await reset(testDb, {
+      ...schemaAuth,
+      ...schemaReference,
+      ...schemaSearch,
+      ...schemaSkill,
+    });
   });
 
   after(() => {

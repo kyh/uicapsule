@@ -1,13 +1,14 @@
 import { spendHourlyAllowance } from "@repo/service/hourly-allowance";
-import { catalogSearch } from "@repo/service/search";
+import { embeddingModel } from "@repo/service/search/embed";
+import { catalogSearch } from "@repo/service/search/search-store";
+import type { SearchScope, SearchStore } from "@repo/service/search/search-store";
+import { describeImage, fromHex } from "@repo/service/search/visual";
 import { z } from "zod";
-import { contentMetaSchema, coverStillKey } from "../content/content-schema.ts";
+import { componentMetaSchema, coverStillKey } from "../references/component-schema.ts";
 import { assetUrl } from "../assets.ts";
 
 import { gateway } from "./gateway.ts";
-import { embeddingModel } from "./providers.ts";
 import { rewrite } from "./query.ts";
-import { describeImage, fromHex } from "./visual.ts";
 
 import type { Gateway } from "./providers.ts";
 import type { SearchInput } from "./query.ts";
@@ -23,31 +24,60 @@ const decodeImage = async (image?: string) =>
         throw new InvalidImageError("Use a valid PNG, JPEG or WebP under 16 megapixels.");
       });
 
-const componentSchema = contentMetaSchema.and(
-  z.object({
-    colors: z.array(z.string()).optional(),
-    searchDescription: z.string().optional(),
-    slug: z.string(),
-  }),
-);
-
-type Row = Awaited<ReturnType<ReturnType<typeof catalogSearch>["find"]>>[number];
-
-const parseRow = ({ metadata, ...features }: Row) => ({
-  ...features,
-  component: componentSchema.parse(JSON.parse(metadata)),
+const entrySchema = z.object({
+  colors: z.array(z.string()).optional(),
+  description: z.string(),
+  name: z.string(),
+  searchDescription: z.string().optional(),
+  tags: z.array(z.string()),
 });
 
-const toResult = ({ component, preview, total, score }: ReturnType<typeof parseRow>) => ({
-  total,
+const featuredSchema = componentMetaSchema.and(z.object({ slug: z.string() }));
+
+type Row = Awaited<ReturnType<SearchStore["find"]>>[number];
+
+const parseRow = (row: Row) => {
+  const record: unknown = JSON.parse(row.metadata);
+
+  return {
+    ...row,
+    entry: entrySchema.parse(record),
+    kind: row.kind ?? ("featured" as const),
+    record,
+  };
+};
+
+const toResult = ({
+  entry,
+  id,
+  kind,
+  preview,
+  record,
   score,
-  ...component,
-  colors: component.colors ?? [],
-  preview:
-    preview === 1 && component.cover !== undefined
-      ? assetUrl(coverStillKey(component.cover))
-      : undefined,
-});
+  total,
+}: ReturnType<typeof parseRow>) => {
+  const { colors = [], name, tags } = entry;
+  const base = { colors, id, name, score, tags, total };
+
+  if (kind !== "featured") {
+    return { ...base, kind };
+  }
+
+  const component = featuredSchema.parse(record);
+
+  return {
+    ...base,
+    component,
+    kind,
+    preview:
+      preview === 1 && component.cover !== undefined
+        ? assetUrl(coverStillKey(component.cover))
+        : undefined,
+  };
+};
+
+/** One ranked result: a featured component whole, or the id of an account's component or capture. */
+export type SearchResult = ReturnType<typeof toResult>;
 
 type Providers = Pick<Gateway, "embed" | "judge" | "rerankImages"> & {
   analyze?: Gateway["analyze"];
@@ -90,9 +120,10 @@ const enrich = async (input: SearchInput, image: string | undefined, providers: 
  * fusion, then a Luna rerank of the top 12. Every call can cost money.
  */
 export const retrieveForAgent = async (
-  store: ReturnType<typeof catalogSearch>,
+  store: SearchStore,
   input: SearchInput,
   providers: Providers,
+  scope?: SearchScope,
 ) => {
   const image = await decodeImage(input.image);
   const { plan, embedding, intent } = await enrich(input, image?.jpeg, providers);
@@ -111,6 +142,7 @@ export const retrieveForAgent = async (
     installable: input.installable,
     limit,
     offset: start,
+    scope,
     tags: input.tags,
   });
 
@@ -120,20 +152,18 @@ export const retrieveForAgent = async (
     const top = ranked.slice(0, 12);
 
     const previews = providers.rerankImages
-      ? await store.previews(top.map((row) => row.component.slug))
+      ? await store.previews(top.map((row) => row.id))
       : undefined;
 
     const scores = await providers
       .judge(
         intent,
-        top.map(({ component, visualSimilarity, colorMatch }) => ({
+        top.map(({ entry, id, visualSimilarity, colorMatch }) => ({
           colorMatch,
-          description: [component.description, component.searchDescription]
-            .filter(Boolean)
-            .join(" "),
-          name: component.name,
-          preview: previews?.get(component.slug),
-          tags: component.tags,
+          description: [entry.description, entry.searchDescription].filter(Boolean).join(" "),
+          name: entry.name,
+          preview: previews?.get(id),
+          tags: entry.tags,
           visualSimilarity,
         })),
         image?.jpeg,
@@ -188,9 +218,10 @@ const embedQuery = async (text: string, embed: Gateway["embed"]) => {
  * screenshot's layout and colors, merged by reciprocal rank fusion. No language model runs.
  */
 export const retrieveByEmbedding = async (
-  store: ReturnType<typeof catalogSearch>,
+  store: SearchStore,
   input: SearchInput,
   embed: Gateway["embed"],
+  scope?: SearchScope,
 ) => {
   const image = await decodeImage(input.image);
   const plan = rewrite(input);
@@ -205,21 +236,25 @@ export const retrieveByEmbedding = async (
     installable: input.installable,
     limit: input.limit,
     offset: input.offset,
+    scope,
     tags: input.tags,
   });
 
   return rows.map((row) => toResult(parseRow(row)));
 };
 
-/** Searches the index with embedding search, or answers `null` before its first sync. */
-export const embeddingSearch = async (input: SearchInput) => {
+/**
+ * The basic search: searches the index with embedding search, or answers `null` before its first
+ * sync. `scope` says whose entries it may find beside the featured components; without one, none.
+ */
+export const embeddingSearch = async (input: SearchInput, scope?: SearchScope) => {
   const store = catalogSearch();
 
   if (!(await store.ready().catch(() => false))) {
     return null;
   }
 
-  return { results: await retrieveByEmbedding(store, input, gateway.embed) };
+  return { results: await retrieveByEmbedding(store, input, gateway.embed, scope) };
 };
 
 const PAID_SEARCHES_PER_HOUR = 100;
@@ -228,11 +263,11 @@ const billable = (input: Pick<SearchInput, "image" | "query">) =>
   gateway.enabled() && (Boolean(input.query) || input.image !== undefined);
 
 /**
- * Searches the index with agent search, or answers `null` before its first sync. A billable
+ * The agentic search, in the same `scope` as `embeddingSearch`, or `null` before its first sync. A billable
  * search spends one of `payer`'s paid searches for the hour; once they are spent it falls back to
  * embedding search and `limited` says so.
  */
-export const agentSearch = async (input: SearchInput, payer: string) => {
+export const agentSearch = async (input: SearchInput, payer: string, scope?: SearchScope) => {
   const store = catalogSearch();
 
   if (!(await store.ready().catch(() => false))) {
@@ -252,7 +287,7 @@ export const agentSearch = async (input: SearchInput, payer: string) => {
   return {
     limited: billed && !paid,
     results: paid
-      ? await retrieveForAgent(store, input, gateway)
-      : await retrieveByEmbedding(store, input, gateway.embed),
+      ? await retrieveForAgent(store, input, gateway, scope)
+      : await retrieveByEmbedding(store, input, gateway.embed, scope),
   };
 };

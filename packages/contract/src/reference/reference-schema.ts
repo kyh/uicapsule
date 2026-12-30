@@ -3,6 +3,7 @@ import { z } from "zod";
 import { capturedPostSchema } from "./captured-post.ts";
 import { elementSpecSchema } from "./element-spec.ts";
 import { statusMachine } from "../status-machine.ts";
+import { visibilitySchema } from "../visibility.ts";
 
 export const MAX_REFERENCE_LINKS = 5;
 export const REFERENCE_HTML_MAX = 8000;
@@ -16,8 +17,8 @@ export const REFERENCE_STATUSES = ["saved", "enriching", "ready", "failed"] as c
 
 /**
  * Where a saved reference is after its save, as a state machine: `saved` (the row is in), `enriching`
- * (its media is being fetched and its blank fields filled), then `ready`, or `failed` when that step
- * broke. A save with nothing to fill starts `ready`. Builds are tracked apart from this.
+ * (its media is being fetched, the model is looking at it and its blank fields are filled), then
+ * `ready`, or `failed` when that step broke. Builds are tracked apart from this.
  */
 export type ReferenceStatus = (typeof REFERENCE_STATUSES)[number];
 
@@ -217,6 +218,7 @@ export const updateReferenceSchema = z.object({
   id: referenceIdSchema,
   name: z.string().trim().min(1, "Give it a name").max(80).optional(),
   tags: referenceTagsSchema.optional(),
+  visibility: visibilitySchema.optional(),
 });
 
 export type UpdateReferenceInput = z.infer<typeof updateReferenceSchema>;

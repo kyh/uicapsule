@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { componentSlugSchema, handleSchema } from "@repo/contract/component/component-schema";
-import { publicComponent } from "@repo/service/component/component-showcase";
+import { componentSlugSchema, handleSchema } from "@repo/contract/reference/component-schema";
+import { referenceSlug } from "@repo/contract/reference/reference-schema";
+import { publicComponent } from "@repo/service/reference/component-showcase";
 import { Badge } from "@repo/ui/components/badge";
 
 import { MediaReveal } from "#/components/media-reveal.tsx";
@@ -30,7 +31,7 @@ export const generateMetadata = async ({ params }: ComponentPageProps) => {
 
   return {
     alternates: canonicalAlternates(`/u/${user}/${slug}`),
-    description: `A content component by @${user} on UICapsule.`,
+    description: `A component by @${user} on UICapsule.`,
     title: `${slug} by @${user}`,
   } satisfies Metadata;
 };
@@ -74,6 +75,23 @@ const Component = async ({ params }: ComponentPageProps) => {
           }}
         />
       </div>
+      {component.references.length === 0 ? null : (
+        <section className="flex flex-col gap-3">
+          <h2 className="font-medium">Built from</h2>
+          <ul className="flex flex-col gap-1 text-sm">
+            {component.references.map((reference) => (
+              <li key={reference.id}>
+                <Link
+                  className="text-muted-foreground hover:text-foreground underline"
+                  href={`/ui/${referenceSlug(reference.id)}`}
+                >
+                  {reference.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {component.source.length === 0 ? null : (
         <section className="flex flex-col gap-3">
           <h2 className="font-medium">Source</h2>

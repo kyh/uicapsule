@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { profilePath } from "@repo/contract/component/component-schema";
+import { profilePath } from "@repo/contract/reference/component-schema";
 import { referenceBuildState } from "@repo/contract/reference/build-status";
 import type { ReferenceBuild, ReferenceSummary } from "@repo/contract/reference/reference-contract";
 import { referenceSlug } from "@repo/contract/reference/reference-schema";
@@ -61,19 +61,17 @@ export const buildLabel = (builds: readonly ReferenceBuild[]) => {
   return ready.length > 1 ? `Built ${ready.length} times` : buildOutcome(ready[0] ?? latest);
 };
 
-/** Refreshes every reference and component query after one changes. */
+/** Refreshes every reference query, captures and components alike, after one changes. */
 export const useInvalidateReferences = () => {
   const queryClient = useQueryClient();
 
   return async () => {
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: orpc.reference.key() }),
-      queryClient.invalidateQueries({ queryKey: orpc.component.key() }),
-    ]);
+    await queryClient.invalidateQueries({ queryKey: orpc.reference.key() });
   };
 };
 
-const buildPrompt = (id: string) => `Build my UICapsule reference ${referenceSlug(id)}`;
+const buildPrompt = (id: string, own: boolean) =>
+  `Build ${own ? "my" : "the"} UICapsule reference ${referenceSlug(id)}`;
 
 const pullNumber = (url: string) => url.split("/").at(-1);
 
@@ -89,7 +87,7 @@ export const BuildLinks = ({
 }) => {
   const ready = builds
     .filter(isReady)
-    .filter((build) => build.pullRequestUrl !== null || build.component !== null);
+    .filter((build) => build.pullRequestUrl !== null || build.published !== null);
 
   const many = ready.length > 1;
 
@@ -113,15 +111,15 @@ export const BuildLinks = ({
         ),
       )}
       {ready.map((build) =>
-        build.component ? (
+        build.published ? (
           <Button
             key={`${build.id}-component`}
             size="sm"
             variant="outline"
             nativeButton={false}
-            render={<Link href={`${profilePath(handle)}#${build.component.slug}`} />}
+            render={<Link href={`${profilePath(handle)}#${build.published.slug}`} />}
           >
-            {many ? build.component.name : "View component"}
+            {many ? build.published.name : "View component"}
           </Button>
         ) : null,
       )}
@@ -175,7 +173,8 @@ const BuildItem = ({
   );
 };
 
-const OwnAgentButton = ({ id }: { id: string }) => {
+/** Copies a prompt that has the visitor's own agent build a reference, theirs or a public one. */
+export const OwnAgentButton = ({ id, own = true }: { id: string; own?: boolean }) => {
   const { copy, isCopied } = useCopyToClipboard({
     onCopy: () => {
       toast.success("Copied prompt", { description: "Paste it into your agent." });
@@ -183,7 +182,7 @@ const OwnAgentButton = ({ id }: { id: string }) => {
     onError: () => {
       toast.error("Failed to copy prompt to clipboard.");
     },
-    value: buildPrompt(id),
+    value: buildPrompt(id, own),
   });
 
   return (

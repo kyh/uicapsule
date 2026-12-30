@@ -40,7 +40,7 @@ import {
   skillUri,
 } from "#/lib/agent/mcp-skills.ts";
 import type { Skill } from "#/lib/agent/mcp-skills.ts";
-import { getRepoSkills } from "#/lib/content/content-data.ts";
+import { getRepoSkills } from "#/lib/references/component-data.ts";
 
 import { accountTools, callsAccountTool } from "./account-tools.ts";
 import { catalogTools } from "./catalog-tools.ts";

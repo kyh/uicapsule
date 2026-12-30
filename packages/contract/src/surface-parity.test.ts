@@ -63,18 +63,18 @@ test("callsIn finds what source code calls, and not the cache keys it builds", (
   const source = `
     useQuery(orpc.reference.list.queryOptions({ input }));
     useMutation(orpc.reference.build.mutationOptions());
-    queryClient.invalidateQueries({ queryKey: orpc.component.key() });
+    queryClient.invalidateQueries({ queryKey: orpc.reference.key() });
     await client.reference.saveLink({ url });
     await clientFor(serviceUrl).user.me();
     await saveReference({ files }, { client });
     await authClient.deleteUser();
     await fetch("/api/search", { method: "POST" });
-    await fetch(\`/api/content/\${slug}\`);
+    await fetch(\`/api/references/\${slug}\`);
   `;
 
   assert.deepEqual(callsIn(source).toSorted(), [
     "authClient.deleteUser",
-    "fetch /api/content/*",
+    "fetch /api/references/*",
     "fetch /api/search",
     "reference.build",
     "reference.create",

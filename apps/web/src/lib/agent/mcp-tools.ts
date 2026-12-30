@@ -31,12 +31,12 @@ export const MCP_OPEN_TOOLS = [...MCP_GALLERY_TOOLS, "report_issue"] as const;
 export const mcpTool = {
   /** Reads one result, component or reference: all its metadata and its source or captures. */
   details: "get_ui_details",
-  /** Makes an uploaded build the live version of a component. */
+  /** Makes an uploaded bundle the live version of a component. */
   publish: "publish_ui",
   /** Files a problem with the server itself as a public GitHub issue. */
   report: "report_issue",
   /** Searches the gallery and, signed in, the user's own; opens a view where the host renders MCP Apps. */
   search: "search_ui",
-  /** Reserves a build, then hands out one signed upload URL per file of it. */
+  /** Reserves a bundle, then hands out one signed upload URL per file of it. */
   uploads: "get_ui_upload_urls",
 } as const;

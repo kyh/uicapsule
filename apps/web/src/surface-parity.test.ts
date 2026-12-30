@@ -19,7 +19,7 @@ const EXCEPTIONS: SurfaceExceptions = {
     "authClient.signOut": SIGNING_IN,
     "authClient.updateUser": "It claims the username. On /mcp get_ui_upload_urls claims it.",
     "authClient.useSession": SIGNING_IN,
-    "fetch /api/content/*": "A gallery component's source. On /mcp get_ui_details returns it.",
+    "fetch /api/references/*": "A gallery component's source. On /mcp get_ui_details returns it.",
     "fetch /api/references/*/agent":
       "A build's steps as they stream. On /mcp get_ui_details gives the build's status.",
     "fetch /api/search": "Search takes the gallery @repo/service can't import. /mcp has search_ui.",

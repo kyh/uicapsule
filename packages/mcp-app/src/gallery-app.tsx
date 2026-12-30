@@ -26,10 +26,15 @@ const useDarkClass = () => {
   }, [theme]);
 };
 
-const handoffPrompt = (entry: GalleryEntry) =>
-  entry.kind === "reference"
-    ? `Build my UICapsule reference ${entry.name}: call get_ui_details with id "${entry.id}" for everything I saved, look at every file and the element spec, build it as a component, then publish it with the publishing tools, passing the reference id to publish_ui.`
-    : `Add the ${entry.name} component from UICapsule to this project: call get_ui_details with id "${entry.id}" for its files and dependencies, then install it.`;
+const handoffPrompt = (entry: GalleryEntry) => {
+  if (entry.kind !== "capture") {
+    return `Add the ${entry.name} component from UICapsule to this project: call get_ui_details with id "${entry.id}" for its files and dependencies, then install it.`;
+  }
+
+  return entry.by === null
+    ? `Build my UICapsule reference ${entry.name}: call get_ui_details with id "${entry.id}" for everything I saved, look at every file and the element spec, build it as a component, then publish it with the publishing tools, passing its id in captureIds to publish_ui.`
+    : `Build @${entry.by}'s UICapsule reference ${entry.name} in this project: call get_ui_details with id "${entry.id}", look at every file, then build it as a component and credit who made the original.`;
+};
 
 const ResultsBody = ({
   onOpen,

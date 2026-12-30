@@ -5,7 +5,7 @@ import path from "node:path";
 import { describe, test } from "node:test";
 import { z } from "zod";
 
-import { readRepoSkill } from "../content/skills-fs.ts";
+import { readRepoSkill } from "../references/skills-fs.ts";
 
 import { REPO_SKILLS, skillCatalog, skillUri } from "./mcp-skills.ts";
 

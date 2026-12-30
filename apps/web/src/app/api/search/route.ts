@@ -1,13 +1,31 @@
+import { getAuth } from "@repo/service/auth";
 import { clientAddress } from "@repo/service/hourly-allowance";
 import { readBody } from "@repo/service/read-body";
 import { z } from "zod";
-import { getAllContent } from "#/lib/content/content-data.ts";
+import { getAllComponents } from "#/lib/references/component-data.ts";
 import { refuseCrossOrigin } from "#/lib/request-origin.ts";
+import { resolveResults } from "#/lib/search/account-results.ts";
+import { answerOf } from "#/lib/search/answer-of.ts";
 import { fallbackResults } from "#/lib/search/fallback.ts";
 import { searchInput } from "#/lib/search/query.ts";
 import { InvalidImageError, agentSearch, embeddingSearch } from "#/lib/search/service.ts";
 
 const webSearchInput = searchInput.extend({ mode: z.enum(["standard", "ai"]).optional() });
+
+const viewerOf = async (request: Request) => {
+  const session = await getAuth().api.getSession({
+    headers: request.headers,
+    query: { disableRefresh: true },
+  });
+
+  return session?.user ?? null;
+};
+
+const answersFor = async (...found: Parameters<typeof resolveResults>) => {
+  const resolved = await resolveResults(...found);
+
+  return resolved.map(answerOf);
+};
 
 export const POST = async (request: Request) => {
   const refused = refuseCrossOrigin(request);
@@ -34,31 +52,26 @@ export const POST = async (request: Request) => {
 
   try {
     const { mode, ...search } = input.data;
+    const viewer = await viewerOf(request);
+    const scope = { viewerId: viewer?.id ?? null };
 
     const indexed =
       mode === "ai"
-        ? await agentSearch(search, clientAddress(request.headers))
-        : await embeddingSearch(search);
+        ? await agentSearch(search, clientAddress(request.headers), scope)
+        : await embeddingSearch(search, scope);
 
-    const results = indexed?.results ?? fallbackResults(await getAllContent(), search);
+    const results =
+      indexed === null
+        ? fallbackResults(await getAllComponents(), search)
+        : await answersFor(indexed.results, viewer);
+
     const headers = new Headers({ "Cache-Control": "no-store" });
 
     if (indexed !== null && "limited" in indexed && indexed.limited === true) {
       headers.set("X-Search-Limited", "1");
     }
 
-    return Response.json(
-      results.map(({ name, slug, tags, preview, colors }) => ({
-        colors,
-        name,
-        preview,
-        slug,
-        tags,
-      })),
-      {
-        headers,
-      },
-    );
+    return Response.json(results, { headers });
   } catch (error) {
     if (error instanceof InvalidImageError) {
       return new Response(null, { status: 400 });
