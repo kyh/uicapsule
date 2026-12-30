@@ -144,11 +144,11 @@ const resolvedEntry = (found: ResolvedResult) => {
     return galleryEntry(found.result.build);
   }
 
-  if (found.kind === "build") {
+  if (found.kind === "component") {
     return publishedEntry(found.build);
   }
 
-  return found.kind === "own-reference"
+  return found.kind === "own-capture"
     ? referenceEntry(found.reference)
     : publicReferenceEntry(found.reference);
 };
@@ -296,8 +296,6 @@ const referenceDetail = async (id: string, viewer: AccountHolder | null) => {
   };
 };
 
-const SOURCE_OF = { capture: "reference", component: "build" } as const;
-
 interface Asked {
   kind: SearchQuery["kind"];
   mineOnly: boolean;
@@ -332,7 +330,7 @@ const searchUi = async (
   { kind, mineOnly, payer, viewer }: Asked,
 ) => {
   const ranked = isRanked(input);
-  const scope = { kind: kind && SOURCE_OF[kind], mineOnly, viewerId: viewer?.id ?? null };
+  const scope = { kind, mineOnly, viewerId: viewer?.id ?? null };
   const galleryAsked = !mineOnly && kind !== "capture";
 
   const indexed =
@@ -390,7 +388,7 @@ export const catalogTools = (viewer: AccountHolder | null, payer: string) => ({
     .handler(async ({ input: { id } }) => {
       const target = parseEntryId(id);
 
-      if (target.kind === "reference") {
+      if (target.kind === "capture") {
         return await referenceDetail(target.id, viewer);
       }
 

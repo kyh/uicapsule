@@ -122,7 +122,7 @@ const WhoCanSee = ({ reference }: { reference: Reference }) => {
     <Section title="Who can see it">
       <p className="text-sm text-pretty">
         {isPublic
-          ? "Anyone. It is on your profile and in search, without the page\u2019s captured code."
+          ? "Anyone. It\u2019s on your profile and in search. The code saved from the page stays private."
           : "Only you."}
       </p>
       <Button

@@ -2,7 +2,7 @@ import "server-only";
 
 import { getAuth } from "../auth/auth.ts";
 import { openAgentStream } from "./agent-session.ts";
-import { findBuildBySession, findBuildReferenceIds } from "./build-store.ts";
+import { findRunBySession } from "./run-store.ts";
 
 /** The read parameters of eve's session stream that a reader may pass through. */
 const STREAM_PARAMS = ["startIndex", "includeTailIndex", "follow"] as const;
@@ -29,13 +29,9 @@ export const referenceBuildStream = async (
     return refuse(401, "unauthorized", "Sign in to follow this build.");
   }
 
-  const build = await findBuildBySession(sessionId);
+  const run = await findRunBySession(sessionId);
 
-  if (
-    build?.userId !== session.user.id ||
-    build.builder !== "agent" ||
-    !(await findBuildReferenceIds(build.id)).includes(referenceId)
-  ) {
+  if (run?.userId !== session.user.id || run.captureId !== referenceId) {
     return refuse(404, "not_found", "No agent build with that session on this reference.");
   }
 

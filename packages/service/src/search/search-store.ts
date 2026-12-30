@@ -1,6 +1,5 @@
 import { getDb } from "@repo/db/drizzle-client";
 import type { Db } from "@repo/db/drizzle-client";
-import { build } from "@repo/db/drizzle-schema-build";
 import { reference } from "@repo/db/drizzle-schema-reference";
 import {
   searchEntry,
@@ -13,11 +12,11 @@ import { z } from "zod";
 
 import type { Lab } from "./visual.ts";
 
-/** What search reads about one entry, the same for a featured build, a published one and a reference. */
+/** What search reads about one entry, the same for a featured component and an account's references. */
 export interface SearchItem {
   addedAt: string;
   description: string;
-  /** A featured build's slug, a published build's id or a reference's id. */
+  /** A featured component's slug, or a reference's id. */
   id: string;
   installable: boolean;
   name: string;
@@ -39,14 +38,14 @@ export interface SearchDocument {
   embeddingModel?: string;
   item: SearchItem;
   jpeg?: string;
-  /** The row an account's entry is drawn from; a featured build has none. */
-  source?: { buildId: string } | { referenceId: string };
+  /** The account's reference it is drawn from; a featured component has none. */
+  referenceId?: string;
   visual?: { grid: Lab[]; palette: { color: Lab; weight: number }[] };
 }
 
-/** Which entries one search may find: the featured builds, what is public, and the viewer's own. */
+/** Which entries one search may find: the featured components, what is public, and the viewer's own. */
 export interface SearchScope {
-  kind?: "build" | "reference";
+  kind?: "capture" | "component";
   mineOnly?: boolean;
   viewerId: string | null;
 }
@@ -71,11 +70,6 @@ const RRF_K = 60;
 
 const tokenize = (text: string) => ` ${text.toLowerCase().replaceAll(/[^\p{L}\p{N}]+/gu, " ")}`;
 const vector = (values?: number[]) => (values ? sql`vector32(${JSON.stringify(values)})` : null);
-
-const sourceOf = ({ source }: SearchDocument) => ({
-  buildId: source && "buildId" in source ? source.buildId : null,
-  referenceId: source && "referenceId" in source ? source.referenceId : null,
-});
 
 const textOf = ({
   additionalTags = [],
@@ -141,7 +135,7 @@ const colorScore = ({ palette }: Query) => {
   return sql`(${sql.join(scores, sql` + `)}) / ${scores.length}`;
 };
 
-const featured = sql`(c.build_id is null and c.reference_id is null)`;
+const featured = sql`c.reference_id is null`;
 
 const inScope = (scope?: SearchScope) => {
   if (scope === undefined) {
@@ -151,27 +145,19 @@ const inScope = (scope?: SearchScope) => {
   const { kind, mineOnly = false, viewerId } = scope;
   const own = sql`user_id is ${viewerId}`;
   const visible = mineOnly ? own : sql`(visibility='public' or ${own})`;
+  const ofKind = kind === undefined ? sql`1` : sql`kind=${kind}`;
+  const kept = sql`c.reference_id in (select id from ${reference} where ${ofKind} and ${visible})`;
 
-  const kinds = [
-    kind === "reference" || mineOnly ? undefined : featured,
-    kind === "reference"
-      ? undefined
-      : sql`c.build_id in (select id from ${build} where slug is not null and ${visible})`,
-    kind === "build"
-      ? undefined
-      : sql`c.reference_id in (select id from ${reference} where ${visible})`,
-  ].filter((found) => found !== undefined);
-
-  return sql`(${sql.join(kinds, sql` or `)})`;
+  return kind === "capture" || mineOnly ? kept : sql`(${featured} or ${kept})`;
 };
+
+const accountKind = sql`(select kind from ${reference} r where r.id=reference_id)`;
 
 const rankedQuery = (q: Query) => {
   const filters = [inScope(q.scope)];
 
   if (q.installable !== undefined) {
-    filters.push(
-      sql`c.build_id is null and c.reference_id is null and installable=${Number(q.installable)}`,
-    );
+    filters.push(sql`${featured} and installable=${Number(q.installable)}`);
   }
 
   for (const tag of new Set(q.tags)) {
@@ -179,7 +165,7 @@ const rankedQuery = (q: Query) => {
   }
 
   if (!q.raw && !q.grid && !q.palette.length) {
-    return sql`select id,build_id as buildId,reference_id as referenceId,metadata,count(*) over() as total,0 as score,0 as visualSimilarity,0 as colorMatch,grid is not null as preview
+    return sql`select id,${accountKind} as kind,metadata,count(*) over() as total,0 as score,0 as visualSimilarity,0 as colorMatch,grid is not null as preview
       from search_entry c where ${sql.join(filters, sql` and `)}
       order by added_at desc,id limit ${q.limit} offset ${q.offset}`;
   }
@@ -220,7 +206,7 @@ const rankedQuery = (q: Query) => {
         select *,count(*) over() as total from fused
         order by score desc,added_at desc,id limit ${q.limit} offset ${q.offset}
       )
-      select id,build_id as buildId,reference_id as referenceId,metadata,total,score,visualSimilarity,colorMatch,preview from page
+      select id,${accountKind} as kind,metadata,total,score,visualSimilarity,colorMatch,preview from page
       join search_entry using(id) order by score desc,page.added_at desc,id`;
   }
 
@@ -235,17 +221,16 @@ const rankedQuery = (q: Query) => {
       where relevance>0 or visualSimilarity>0 or colorMatch>=0.05
       order by score desc,added_at desc,id limit ${q.limit} offset ${q.offset}
     )
-    select id,build_id as buildId,reference_id as referenceId,metadata,total,score,visualSimilarity,colorMatch,preview from page
+    select id,${accountKind} as kind,metadata,total,score,visualSimilarity,colorMatch,preview from page
     join search_entry using(id) order by score desc,page.added_at desc,id`;
 };
 
 const match = z.object({
-  buildId: z.string().nullable(),
   colorMatch: z.number(),
   id: z.string(),
+  kind: z.enum(["capture", "component"]).nullable(),
   metadata: z.string(),
   preview: z.number(),
-  referenceId: z.string().nullable(),
   score: z.number(),
   total: z.number(),
   visualSimilarity: z.number(),
@@ -253,7 +238,7 @@ const match = z.object({
 
 /** Reads and writes the search index in one database. */
 export const searchStore = (connection: Db) => {
-  const isFeatured = and(isNull(searchEntry.buildId), isNull(searchEntry.referenceId));
+  const isFeatured = isNull(searchEntry.referenceId);
 
   const deletions = (ids: string[]) =>
     [
@@ -275,7 +260,7 @@ export const searchStore = (connection: Db) => {
     },
     async additionalTags() {
       const rows = await connection.all(
-        sql`select id,json_extract(metadata,'$.additionalTags') as tags from search_entry where build_id is null and reference_id is null and json_array_length(metadata,'$.additionalTags')>0`,
+        sql`select id,json_extract(metadata,'$.additionalTags') as tags from search_entry where reference_id is null and json_array_length(metadata,'$.additionalTags')>0`,
       );
 
       const parsed = z.array(z.object({ id: z.string(), tags: z.string() })).parse(rows);
@@ -358,7 +343,7 @@ export const searchStore = (connection: Db) => {
         connection.insert(searchEntry).values(
           documents.map((document) => ({
             ...textOf(document),
-            ...sourceOf(document),
+            referenceId: document.referenceId,
             grid: vector(document.visual?.grid.flat()),
             id: document.item.id,
           })),
@@ -373,5 +358,5 @@ export const searchStore = (connection: Db) => {
 
 export type SearchStore = ReturnType<typeof searchStore>;
 
-/** The index of everything search can find: the featured builds, published builds and references. */
+/** The index of everything search can find: the featured components and every reference accounts keep. */
 export const catalogSearch = () => searchStore(getDb());

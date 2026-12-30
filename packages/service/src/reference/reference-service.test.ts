@@ -12,7 +12,7 @@ import {
 } from "@repo/contract/reference/reference-schema";
 import type { BuildTarget } from "@repo/contract/reference/reference-contract";
 
-import { insertBuild } from "../build/build-store.ts";
+import { insertRun } from "../build/run-store.ts";
 import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
 import {
   buildReference,
@@ -264,13 +264,7 @@ describe("buildReference", () => {
 
     await Promise.all(
       Array.from({ length: AGENT_BUILDS_PER_MONTH }, async () => {
-        await insertBuild({
-          builder: "agent",
-          referenceIds: [id],
-          status: "queued",
-          target: "account",
-          userId: owner.id,
-        });
+        await insertRun({ captureId: id, target: "account", userId: owner.id });
       }),
     );
 

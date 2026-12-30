@@ -6,11 +6,10 @@ import { reference } from "@repo/db/drizzle-schema-reference";
 import { newReferenceId } from "@repo/contract/reference/reference-schema";
 import { eq } from "drizzle-orm";
 
-import { setVisibility, unpublishOwnBuild, upsertBuild } from "../build/build-store.ts";
+import { deleteOwnBuild, setVisibility, upsertBuild } from "../build/build-store.ts";
 import { insertReference } from "../reference/reference-store.ts";
 import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
 import { embeddingModel } from "./embed.ts";
-import { indexBuild } from "./index-build.ts";
 import { indexReference } from "./index-reference.ts";
 import { catalogSearch } from "./search-store.ts";
 import type { SearchScope } from "./search-store.ts";
@@ -54,7 +53,7 @@ const build = async (userId: string, slug: string, visibility: "private" | "publ
   });
 
   await setVisibility(row.id, visibility);
-  await indexBuild(row.id, embedding().indexing);
+  await indexReference(row.id, embedding().indexing);
 
   return row.id;
 };
@@ -129,11 +128,11 @@ describe("what a search may find", () => {
     );
     assert.deepEqual(await search("dial", { mineOnly: true, viewerId: null }), []);
     assert.deepEqual(
-      await search("dial", { kind: "reference", viewerId: maker }),
+      await search("dial", { kind: "capture", viewerId: maker }),
       sorted(shown, hidden),
     );
     assert.deepEqual(
-      await search("dial", { kind: "build", viewerId: null }),
+      await search("dial", { kind: "component", viewerId: null }),
       sorted("volume-dial", shownBuild),
     );
   });
@@ -147,7 +146,7 @@ describe("what a search may find", () => {
     await setVisibility(id, "private");
     assert.deepEqual(await search("dial", { viewerId: null }), [saved]);
 
-    await unpublishOwnBuild(maker, "shown");
+    await deleteOwnBuild(maker, "shown");
     await getDb().delete(reference).where(eq(reference.id, saved));
     assert.deepEqual(await search("dial", { viewerId: maker }), []);
   });

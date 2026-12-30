@@ -36,18 +36,15 @@ const featuredSchema = buildMetaSchema.and(z.object({ slug: z.string() }));
 
 type Row = Awaited<ReturnType<SearchStore["find"]>>[number];
 
-const kindOf = ({ buildId, referenceId }: Row) => {
-  if (referenceId !== null) {
-    return "reference" as const;
-  }
-
-  return buildId === null ? ("featured" as const) : ("build" as const);
-};
-
 const parseRow = (row: Row) => {
   const record: unknown = JSON.parse(row.metadata);
 
-  return { ...row, entry: entrySchema.parse(record), kind: kindOf(row), record };
+  return {
+    ...row,
+    entry: entrySchema.parse(record),
+    kind: row.kind ?? ("featured" as const),
+    record,
+  };
 };
 
 const toResult = ({
@@ -77,7 +74,7 @@ const toResult = ({
   };
 };
 
-/** One ranked result: a featured build whole, or the id of an account's build or reference. */
+/** One ranked result: a featured component whole, or the id of an account's component or capture. */
 export type SearchResult = ReturnType<typeof toResult>;
 
 type Providers = Pick<Gateway, "embed" | "judge" | "rerankImages"> & {

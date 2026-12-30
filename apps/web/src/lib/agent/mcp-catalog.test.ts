@@ -296,7 +296,7 @@ describe("parseEntryId", () => {
   test("tells a reference, a published component and a gallery slug apart", () => {
     assert.deepEqual(parseEntryId("ref_0123456789abcdef"), {
       id: "0123456789abcdef",
-      kind: "reference",
+      kind: "capture",
     });
     assert.deepEqual(parseEntryId("@maker/dial"), {
       handle: "maker",
@@ -309,7 +309,7 @@ describe("parseEntryId", () => {
   test("still takes a reference's bare id, as older build prompts carry it", () => {
     assert.deepEqual(parseEntryId("0123456789abcdef"), {
       id: "0123456789abcdef",
-      kind: "reference",
+      kind: "capture",
     });
   });
 });

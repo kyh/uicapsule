@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { user } from "@repo/db/drizzle-schema-auth";
 import { getDb } from "@repo/db/drizzle-client";
-import { build as buildTable } from "@repo/db/drizzle-schema-build";
+import { agentRun } from "@repo/db/drizzle-schema-reference";
 import { STALE_AFTER_MS } from "@repo/contract/reference/stale-after";
 import { eq } from "drizzle-orm";
 
@@ -14,8 +14,8 @@ import {
 } from "../reference/reference-store.ts";
 import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
 import { agentJson } from "./agent-json.ts";
-import { countAgentBuildsSince, findBuild, insertBuild, moveBuild } from "./build-store.ts";
-import { settleBuild } from "./settle-build.ts";
+import { countRunsSince, findRun, insertRun, moveRun } from "./run-store.ts";
+import { settleRun } from "./settle-run.ts";
 import {
   agentReference,
   agentRecordPullRequest,
@@ -64,14 +64,8 @@ const startBuilding = async (
   target: "account" | "repository",
   sessionId: string,
 ) => {
-  const build = await insertBuild({
-    builder: "agent",
-    referenceIds: [referenceId],
-    status: "queued",
-    target,
-    userId,
-  });
-  await moveBuild(build.id, "building", { sessionId });
+  const build = await insertRun({ captureId: referenceId, target, userId });
+  await moveRun(build.id, "building", { sessionId });
 
   return build.id;
 };
@@ -130,7 +124,7 @@ describe("agent builds", () => {
     assert.equal(recorded.status, "ready");
     assert.equal(recorded.pullRequestUrl, PULL);
 
-    const [stored] = (await findReference(referenceId))?.builds ?? [];
+    const [stored] = (await findReference(referenceId))?.runs ?? [];
     assert.equal(stored?.status, "ready");
     assert.equal(stored?.target, "repository");
     assert.equal(stored?.pullRequestUrl, PULL);
@@ -182,12 +176,12 @@ describe("agent builds", () => {
     assert.equal(await agentFailSession("issue-session", "nope"), false);
     assert.equal(await agentFailSession("session-account", "No files."), true);
 
-    const [stored] = (await findReference(referenceId))?.builds ?? [];
+    const [stored] = (await findReference(referenceId))?.runs ?? [];
     assert.equal(stored?.status, "failed");
     assert.equal(stored?.error, "No files.");
 
     assert.equal(await agentFailSession("session-account", "Again."), false);
-    const [again] = (await findReference(referenceId))?.builds ?? [];
+    const [again] = (await findReference(referenceId))?.runs ?? [];
     assert.equal(again?.error, "No files.");
   });
 
@@ -197,7 +191,7 @@ describe("agent builds", () => {
 
     assert.equal(await agentFailSession("session-repo", "The turn failed."), false);
 
-    const [stored] = (await findReference(referenceId))?.builds ?? [];
+    const [stored] = (await findReference(referenceId))?.runs ?? [];
     assert.equal(stored?.status, "ready");
     assert.equal(stored?.error, null);
   });
@@ -215,9 +209,9 @@ describe("agent builds", () => {
     const referenceId = await building("repository", "session-first");
     await agentReportFailure("session-first", referenceId, "Too vague");
     await getDb()
-      .update(buildTable)
+      .update(agentRun)
       .set({ createdAt: new Date(Date.now() - 60_000) })
-      .where(eq(buildTable.sessionId, "session-first"));
+      .where(eq(agentRun.sessionId, "session-first"));
     await startBuilding("user-repository", referenceId, "repository", "session-second");
 
     await assert.rejects(agentReference("session-first", referenceId), /not building/u);
@@ -228,7 +222,7 @@ describe("agent builds", () => {
     );
 
     await agentRecordPullRequest("session-second", referenceId, PULL);
-    const builds = (await findReference(referenceId))?.builds ?? [];
+    const builds = (await findReference(referenceId))?.runs ?? [];
     assert.deepEqual(
       builds.map((build) => [build.sessionId, build.status]),
       [
@@ -240,82 +234,76 @@ describe("agent builds", () => {
 
   test("a build never moves back, nor skips building", async () => {
     await building("account", "session-account");
-    const queued = await insertBuild({
-      builder: "agent",
-      referenceIds: ["a".repeat(16)],
-      status: "queued",
+    const queued = await insertRun({
+      captureId: "a".repeat(16),
       target: "account",
       userId: "user-account",
     });
 
-    assert.equal(await moveBuild(queued.id, "ready"), undefined);
-    assert.equal((await moveBuild(queued.id, "failed", { error: "x" }))?.status, "failed");
-    assert.equal(await moveBuild(queued.id, "building", { sessionId: "late" }), undefined);
+    assert.equal(await moveRun(queued.id, "ready"), undefined);
+    assert.equal((await moveRun(queued.id, "failed", { error: "x" }))?.status, "failed");
+    assert.equal(await moveRun(queued.id, "building", { sessionId: "late" }), undefined);
   });
 
   test("a move that loses its race reports the stored outcome instead of its own", async () => {
     const referenceId = await building("repository", "session-repo");
-    const [record] = (await findReference(referenceId))?.builds ?? [];
+    const [record] = (await findReference(referenceId))?.runs ?? [];
     const id = record?.id ?? "";
 
-    await settleBuild(id, "failed", { error: "Too vague" });
+    await settleRun(id, "failed", { error: "Too vague" });
 
     await assert.rejects(
-      settleBuild(id, "ready", { pullRequestUrl: PULL }),
+      settleRun(id, "ready", { pullRequestUrl: PULL }),
       /already failed, so it can't become ready/u,
     );
 
-    const [stored] = (await findReference(referenceId))?.builds ?? [];
+    const [stored] = (await findReference(referenceId))?.runs ?? [];
     assert.equal(stored?.status, "failed");
     assert.equal(stored?.pullRequestUrl, null);
-    await assert.rejects(settleBuild("missing", "failed"), /no longer exists/u);
+    await assert.rejects(settleRun("missing", "failed"), /no longer exists/u);
   });
 
   test("a queued build counts against the quota until it fails, and a timed-out one still counts", async () => {
     await building("account", "session-account");
-    const queued = await insertBuild({
-      builder: "agent",
-      referenceIds: ["a".repeat(16)],
-      status: "queued",
+    const queued = await insertRun({
+      captureId: "a".repeat(16),
       target: "account",
       userId: "user-account",
     });
 
-    assert.equal(await countAgentBuildsSince("user-account", new Date(0)), 2);
+    assert.equal(await countRunsSince("user-account", new Date(0)), 2);
 
     await failStranded("user-account", Date.now() + STALE_AFTER_MS.queued + 1000);
-    assert.equal(await countAgentBuildsSince("user-account", new Date(0)), 1);
-    assert.equal((await findBuild(queued.id))?.status, "failed");
+    assert.equal(await countRunsSince("user-account", new Date(0)), 1);
+    assert.equal((await findRun(queued.id))?.status, "failed");
 
     await failStranded("user-account", Date.now() + STALE_AFTER_MS.building + 1000);
-    const timedOut = (await findReference("a".repeat(16)))?.builds.find(
+    const timedOut = (await findReference("a".repeat(16)))?.runs.find(
       (build) => build.sessionId === "session-account",
     );
 
     assert.equal(timedOut?.status, "failed");
     assert.match(timedOut?.error ?? "", /timed out/u);
-    assert.equal(await countAgentBuildsSince("user-account", new Date(0)), 1);
+    assert.equal(await countRunsSince("user-account", new Date(0)), 1);
   });
 
   test("a stranded build is failed by how long it has been in its state, not its age", async () => {
     await building("account", "session-account");
-    const late = await insertBuild({
-      builder: "agent",
-      referenceIds: ["a".repeat(16)],
-      status: "queued",
+    const late = await insertRun({
+      captureId: "a".repeat(16),
       target: "account",
       userId: "user-account",
     });
     const longAgo = new Date(Date.now() - STALE_AFTER_MS.queued - 60_000);
 
     await getDb()
-      .update(buildTable)
+      .update(agentRun)
       .set({ createdAt: longAgo, updatedAt: longAgo })
-      .where(eq(buildTable.id, late.id));
-    await moveBuild(late.id, "building", { sessionId: "session-late" });
+      .where(eq(agentRun.id, late.id));
+    await moveRun(late.id, "building", { sessionId: "session-late" });
     await failStranded("user-account");
 
-    assert.equal((await findBuild(late.id))?.status, "building");
+    assert.equal((await findRun(late.id))?.status, "building");
   });
 
   test("racing starts are admitted in order, so only the ones past the cap are refused", async () => {
@@ -325,19 +313,13 @@ describe("agent builds", () => {
 
     for (let index = 0; index < 3; index += 1) {
       racers.push(
-        await insertBuild({
-          builder: "agent",
-          referenceIds: ["a".repeat(16)],
-          status: "queued",
-          target: "account",
-          userId: "user-account",
-        }),
+        await insertRun({ captureId: "a".repeat(16), target: "account", userId: "user-account" }),
       );
     }
 
     const ranks = await Promise.all(
       racers.map(
-        async (build) => await countAgentBuildsSince("user-account", new Date(0), { upTo: build }),
+        async (build) => await countRunsSince("user-account", new Date(0), { upTo: build }),
       ),
     );
 
@@ -351,7 +333,7 @@ describe("agent builds", () => {
     const referenceId = await building("account", "session-account");
     await deleteOwnReference("user-account", referenceId);
 
-    assert.equal(await countAgentBuildsSince("user-account", new Date(0)), 1);
+    assert.equal(await countRunsSince("user-account", new Date(0)), 1);
     await assert.rejects(agentReference("session-account", referenceId), /not building/u);
   });
 });

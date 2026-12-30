@@ -26,7 +26,6 @@ const digestOf = (item: SearchItem, description: string, embedded: boolean) =>
 interface Draft {
   description: string;
   item: SearchItem;
-  source: NonNullable<SearchDocument["source"]>;
 }
 
 /** The digest an entry has once it is indexed as it is now, embedding included where one can be made. */
@@ -48,7 +47,7 @@ const embedded = async (embed: Indexing["embed"], text: string, patient: boolean
  * the next sync finds out of date, so its words are searchable at once and its meaning later.
  */
 export const entryDocument = async (
-  { description, item, source }: Draft,
+  { description, item }: Draft,
   { embed }: Indexing,
   { patient = false }: { patient?: boolean } = {},
 ) => {
@@ -62,6 +61,6 @@ export const entryDocument = async (
     embedding,
     embeddingModel: embedding && embeddingModel,
     item,
-    source,
+    referenceId: item.id,
   } satisfies SearchDocument;
 };

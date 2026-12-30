@@ -55,7 +55,7 @@ export const visibleBuild = async (handle: string, slug: string, viewerId: strin
     slug,
     source: source.map((key) => ({ key, path: key.slice(sourceKey.length + 1) })),
     tags: found.tags,
-    updatedAt: found.updatedAt,
+    updatedAt: found.updatedAt ?? found.createdAt,
     visibility: found.visibility,
   };
 };

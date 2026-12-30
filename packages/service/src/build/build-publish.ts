@@ -18,26 +18,25 @@ import { getDb } from "@repo/db/drizzle-client";
 
 import { hasUsername, requireUsername } from "../account/account-holder.ts";
 import type { AccountHolder } from "../account/account-holder.ts";
-import type { DbExecutor } from "../db-executor.ts";
 import { findOwnReferenceIds } from "../reference/reference-store.ts";
-import { indexBuild } from "../search/index-build.ts";
+import { indexReference } from "../search/index-reference.ts";
 import { assetsUrl, deletePrefix } from "../storage/blob.ts";
 import { signedUploadUrl } from "../storage/upload.ts";
 import {
   claimUsername,
-  countPublishedBuilds,
-  unpublishOwnBuild,
+  countOwnBuilds,
+  deleteOwnBuild,
   findOwnBuild,
   isCompleteBundle,
-  linkReferences,
+  linkCaptures,
   listOwnBuilds,
   setVisibility,
   upsertBuild,
   uploadedFiles,
 } from "./build-store.ts";
-import type { PublishedBuild } from "./build-store.ts";
+import type { BuildRow } from "./build-store.ts";
 import { previewUrl } from "./preview-key.ts";
-import { settleBuild } from "./settle-build.ts";
+import { settleRun } from "./settle-run.ts";
 
 const MAX_BUILDS_PER_USER = 100;
 
@@ -52,7 +51,7 @@ const overQuota = () =>
 const assertQuota = async (userId: string, slug: string) => {
   if (
     !(await findOwnBuild(userId, slug)) &&
-    (await countPublishedBuilds(userId)) >= MAX_BUILDS_PER_USER
+    (await countOwnBuilds(userId)) >= MAX_BUILDS_PER_USER
   ) {
     throw overQuota();
   }
@@ -66,10 +65,10 @@ const slugTaken = (slug: string) =>
 /** A published build as its owner, and the admin, see it. */
 export const ownBuildView = async (
   handle: string,
-  { build, references }: { build: PublishedBuild; references: OwnBuild["references"] },
+  { build, references }: { build: BuildRow; references: OwnBuild["references"] },
 ) =>
   ({
-    createdAt: build.publishedAt,
+    createdAt: build.createdAt,
     description: build.description,
     handle,
     name: build.name,
@@ -78,7 +77,7 @@ export const ownBuildView = async (
     references,
     slug: build.slug,
     tags: build.tags,
-    updatedAt: build.updatedAt,
+    updatedAt: build.updatedAt ?? build.createdAt,
     visibility: build.visibility,
   }) satisfies OwnBuild;
 
@@ -149,53 +148,41 @@ export const createUploads = async (publisher: AccountHolder, input: CreateUploa
   return { uploads };
 };
 
-const settleAgentBuild = async (
-  agentBuildId: string,
-  publisherId: string,
-  publication: Omit<Parameters<typeof upsertBuild>[0], "userId">,
-  tx: DbExecutor,
-) => {
-  const holder = await findOwnBuild(publisherId, publication.slug, tx);
-
-  if (holder !== undefined && holder.id !== agentBuildId) {
-    throw slugTaken(publication.slug);
-  }
-
-  const publishedAt = new Date();
-  const row = await settleBuild(agentBuildId, "ready", { ...publication, publishedAt }, tx);
-
-  return { ...row, ...publication, publishedAt } satisfies PublishedBuild;
-};
-
 /**
- * Writes a publish in one transaction: the slug's build, and its links to the references it was
- * made from. With `agentBuildId` that build itself is published, which ends it: one that already
- * ended (the agent reported a failure first), or a slug another build holds, is a conflict and
- * writes nothing. Without it, the slug's build is made or pointed at the new bundle. A build past
- * the account's cap, counted in order with the ones published before it, is refused and rolled back
+ * Writes a publish in one transaction: the slug's build, made or pointed at the new bundle, and its
+ * links to the captures it was made from. With `runId` the agent run that made it ends with it: a run
+ * that already ended (the agent reported a failure first), or a slug another build holds, is a
+ * conflict and writes nothing. A build past the account's cap, counted in order with the ones published before it, is refused and rolled back
  * the same way, so two first publishes at once can't both slip under it. `confirm` runs last, before
  * the commit, and refuses the publish by throwing. Returns the published build.
  */
 export const recordPublish = async (
   publisherId: string,
   input: PublishInput,
-  agentBuildId?: string,
+  runId?: string,
   confirm?: () => Promise<void>,
 ) => {
   const { build: bundle, description, name, referenceIds, slug, tags } = input;
-  const publication = { bundle, description, name, slug, tags };
 
   return await getDb().transaction(async (tx) => {
-    const row =
-      agentBuildId === undefined
-        ? await upsertBuild({ ...publication, userId: publisherId }, tx)
-        : await settleAgentBuild(agentBuildId, publisherId, publication, tx);
+    if (runId !== undefined && (await findOwnBuild(publisherId, slug, tx))) {
+      throw slugTaken(slug);
+    }
 
-    if ((await countPublishedBuilds(publisherId, { upTo: row }, tx)) > MAX_BUILDS_PER_USER) {
+    const row = await upsertBuild(
+      { bundle, description, name, slug, tags, userId: publisherId },
+      tx,
+    );
+
+    if (runId !== undefined) {
+      await settleRun(runId, "ready", { componentId: row.id }, tx);
+    }
+
+    if ((await countOwnBuilds(publisherId, { upTo: row }, tx)) > MAX_BUILDS_PER_USER) {
       throw overQuota();
     }
 
-    await linkReferences(row.id, referenceIds, tx);
+    await linkCaptures(row.id, referenceIds, tx);
     await confirm?.();
 
     return row;
@@ -204,8 +191,8 @@ export const recordPublish = async (
 
 /**
  * Points the slug at a fully uploaded bundle, creating its build, private, on first publish, and
- * linking it to every reference it names. The UICapsule agent passes its own build
- * (`agentBuildId`), which this ends. The files are checked again before the commit, since an
+ * linking it to every capture it names. The UICapsule agent passes its own run
+ * (`runId`), which this ends. The files are checked again before the commit, since an
  * `unpublish` may have deleted them meanwhile: the publish is then refused with nothing written, as
  * it is when they can't be listed in time. The transaction holds the database's one write lock by
  * then, so an `unpublish` that deletes them after the check takes the build down only once it is
@@ -214,7 +201,7 @@ export const recordPublish = async (
 export const publishBuild = async (
   publisher: AccountHolder,
   input: PublishInput,
-  agentBuildId?: string,
+  runId?: string,
   { listFiles = uploadedFiles }: { listFiles?: typeof uploadedFiles } = {},
 ) => {
   const handle = requireUsername(publisher);
@@ -236,7 +223,7 @@ export const publishBuild = async (
     });
   }
 
-  const published = await recordPublish(publisher.id, input, agentBuildId, async () => {
+  const published = await recordPublish(publisher.id, input, runId, async () => {
     const files = await Promise.race([listFiles(prefix), sleep(RECHECK_LIMIT_MS, null)]);
 
     if (files === null) {
@@ -252,7 +239,7 @@ export const publishBuild = async (
     }
   });
 
-  await indexBuild(published.id);
+  await indexReference(published.id);
 
   return await readOwnBuild(handle, publisher, input.slug);
 };
@@ -297,7 +284,7 @@ export const unpublish = async (
   slug: string,
   { deleteFiles = deletePrefix }: { deleteFiles?: typeof deletePrefix } = {},
 ) => {
-  if (!(await unpublishOwnBuild(publisher.id, slug))) {
+  if (!(await deleteOwnBuild(publisher.id, slug))) {
     throw notPublished(slug);
   }
 
@@ -306,7 +293,7 @@ export const unpublish = async (
 
   const bundles = deleted.flatMap((pathname) => pathname.slice(slugKey.length + 1).split("/", 1));
 
-  await unpublishOwnBuild(publisher.id, slug, [...new Set(bundles)]);
+  await deleteOwnBuild(publisher.id, slug, [...new Set(bundles)]);
 
   return { slug };
 };

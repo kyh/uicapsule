@@ -602,7 +602,7 @@ export const mcpGuide: InstallGuide = {
       },
       {
         label: "Sign-in",
-        text: "Not required to search, install or use skills. Publishing and your references ask for it.",
+        text: "Not required to search, install or use skills. Publishing and your own references ask for it.",
       },
     ],
     note: "No API key",
@@ -612,7 +612,7 @@ export const mcpGuide: InstallGuide = {
     "Give your coding agent an eye for design: skills that teach it the language of good UI, and references to build from. One URL, no API key.",
   faq: [
     {
-      text: `A remote MCP server at \`${mcpServerUrl}\`. It gives a coding agent an eye for design: skills that teach it the language of good UI, and references to build from, which can be screenshots, videos or full working components with source. With an account, your agent can also build from what you saved with the browser extension and publish your own components.`,
+      text: `A remote MCP server at \`${mcpServerUrl}\`. It gives a coding agent an eye for design: skills that teach it the language of good UI, and references to build from, which can be screenshots, videos or full working components with source: ours, and what people made public. With an account, your agent can also build from what you saved with the browser extension and publish your own components.`,
       title: "What is the UICapsule MCP server?",
     },
     {
@@ -620,11 +620,11 @@ export const mcpGuide: InstallGuide = {
       title: "Which agents work with it?",
     },
     {
-      text: "Yes. There is no key and no usage limit, and you need an account only to publish your own components and work with your references.",
+      text: "Yes. There is no key and no usage limit, and you need an account only to publish your own components and to save or read your private references.",
       title: "Is it free?",
     },
     {
-      text: "Only when your agent first publishes a component or works with your references for you. Your client opens a page where you sign in with a code we email you, or with Claude, and allow the agent. Everything else on the server works without an account.",
+      text: "Only when your agent first publishes a component, saves a reference or reads your private ones for you. Your client opens a page where you sign in with a code we email you, or with Claude, and allow the agent. Everything else on the server works without an account.",
       title: "When do I need to sign in?",
     },
     {
@@ -729,16 +729,16 @@ export const mcpGuide: InstallGuide = {
   overview: [
     "An agent builds better UI when it has the right words and good references. The UICapsule MCP server gives yours both.",
     "Skills teach your agent the language of good UI, from motion and gestures to type, color and layout, in any project. References show it what to build: screenshots, videos and full working components, such as sliders, dials, card stacks, menus and loaders, that it can install and adapt. Once you sign in, it also reads the references you saved, builds them and publishes the result to your account.",
-    "Searching, installing and the skills need no account. Your agent asks you to sign in the first time it publishes a component or opens your references.",
+    "Searching, installing and the skills need no account. Your agent asks you to sign in the first time it publishes a component or opens your private references.",
   ],
   path: mcpInstallPath,
   permissions: [
     {
-      text: `${MCP_TOOLS.interactive.map((name) => `\`${name}\``).join(", ")} searches the public gallery and, signed in, your own references and components. Where the host renders MCP Apps, it opens the results as a gallery view you can browse.`,
+      text: `${MCP_TOOLS.interactive.map((name) => `\`${name}\``).join(", ")} searches every public reference and, signed in, your private ones. Where the host renders MCP Apps, it opens the results as a gallery view you can browse.`,
       title: `Interactive (${MCP_TOOLS.interactive.length})`,
     },
     {
-      text: `${MCP_TOOLS.readOnly.map((name) => `\`${name}\``).join(", ")}. It changes nothing. Gallery components are open to anyone; reading your own references asks you to sign in.`,
+      text: `${MCP_TOOLS.readOnly.map((name) => `\`${name}\``).join(", ")}. It changes nothing. Anything featured or public is open to anyone; reading your private references asks you to sign in.`,
       title: `Read-only (${MCP_TOOLS.readOnly.length})`,
     },
     {

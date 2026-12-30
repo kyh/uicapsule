@@ -1,21 +1,17 @@
 import { blob, index, integer, primaryKey, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
-import { build } from "./drizzle-schema-build.ts";
 import { reference } from "./drizzle-schema-reference.ts";
 
 /**
- * One row per thing search can find: a featured build by its gallery slug, an account's published
- * build (`buildId`) or a reference (`referenceId`). Derived data, rebuilt from its source at any time.
+ * One row per thing search can find: a featured component by its gallery slug, or an account's
+ * component or capture (`referenceId`). Derived data, rebuilt from its source at any time.
  * It never says who may see an entry: a search joins the source row and reads its owner and
- * visibility there, so a build made private is gone from everyone else's search at once.
+ * visibility there, so one made private is gone from everyone else's search at once.
  */
 export const searchEntry = sqliteTable(
   "search_entry",
   {
     addedAt: text("added_at").notNull(),
-    buildId: text("build_id")
-      .unique()
-      .references(() => build.id, { onDelete: "cascade" }),
     digest: text("digest").notNull(),
     embedding: blob("embedding"),
     grid: blob("grid"),

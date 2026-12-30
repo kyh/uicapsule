@@ -63,7 +63,7 @@ export const editTools = (account: () => AccountHolder) => ({
       const publisher = account();
       const target = ownTarget(publisher, input.id);
 
-      if (target.kind === "reference") {
+      if (target.kind === "capture") {
         return await removeReference(publisher, target.id);
       }
 
@@ -85,7 +85,7 @@ export const editTools = (account: () => AccountHolder) => ({
       const { id, visibility, ...fields } = input;
       const target = ownTarget(publisher, id);
 
-      if (target.kind === "reference") {
+      if (target.kind === "capture") {
         return await updateReference(publisher, { ...fields, id: target.id, visibility });
       }
 

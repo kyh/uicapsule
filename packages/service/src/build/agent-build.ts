@@ -9,16 +9,9 @@ import { referenceView } from "../reference/reference-view.ts";
 import { agentJson } from "./agent-json.ts";
 import { endAgentSession, startAgentSession } from "./agent-session.ts";
 import { createUploads, publishBuild, startBundle } from "./build-publish.ts";
-import {
-  deleteBuild,
-  findBuildBySession,
-  findBuildReferenceIds,
-  findOwnBuild,
-  findPublisher,
-  insertBuild,
-  moveBuild,
-} from "./build-store.ts";
-import { settleBuild } from "./settle-build.ts";
+import { findOwnBuild, findPublisher } from "./build-store.ts";
+import { deleteRun, findRunBySession, insertRun, moveRun } from "./run-store.ts";
+import { settleRun } from "./settle-run.ts";
 
 /** A pull request on the repository an admin's reference builds into: the only URL a build may record. */
 const REPOSITORY_PULL = /^https:\/\/github\.com\/kyh\/uicapsule\/pull\/\d+$/u;
@@ -37,41 +30,35 @@ const START_FAILED = "The agent could not start. Try again.";
 
 /**
  * Starts a new build of a reference with the UICapsule agent: queued, then building once its session
- * is bound to it, so the agent's tools act on this build and nothing else. An `account` build
+ * is bound to its run, so the agent's tools act on this build and nothing else. An `account` build
  * publishes into its owner's account; a `repository` build (an admin's reference) opens a pull
- * request on the repo. `admit`, asked with the queued build once it exists, may refuse it with a
- * message, and the build is removed: two starts at once can't both slip under a quota. A start that
+ * request on the repo. `admit`, asked with the queued run once it exists, may refuse it with a
+ * message, and the run is removed: two starts at once can't both slip under a quota. A start that
  * fails once its session is bound ends that session too, since eve may have taken the message whose
  * answer was lost; one it takes later still finds its build ended (`agentSessionReference`).
- * Returns the build's id.
+ * Returns the run's id.
  */
 export const startAgentBuild = async (
   userId: string,
   referenceId: string,
   target: BuildTarget,
-  admit: (build: { createdAt: Date; id: string }) => Promise<string | null> = async () => null,
+  admit: (run: { createdAt: Date; id: string }) => Promise<string | null> = async () => null,
 ) => {
-  const build = await insertBuild({
-    builder: "agent",
-    referenceIds: [referenceId],
-    status: "queued",
-    target,
-    userId,
-  });
+  const run = await insertRun({ captureId: referenceId, target, userId });
 
-  const refused = await admit(build);
+  const refused = await admit(run);
 
   if (refused !== null) {
-    await deleteBuild(build.id);
+    await deleteRun(run.id);
     throw new ORPCError("FORBIDDEN", { message: refused });
   }
 
   try {
     await startAgentSession(openingMessage(referenceId, target), async (sessionId) => {
-      await settleBuild(build.id, "building", { sessionId });
+      await settleRun(run.id, "building", { sessionId });
     });
   } catch (error) {
-    const failed = await moveBuild(build.id, "failed", { error: START_FAILED });
+    const failed = await moveRun(run.id, "failed", { error: START_FAILED });
     console.error("[agent-build] start failed", error);
 
     if (typeof failed?.sessionId === "string") {
@@ -81,7 +68,7 @@ export const startAgentBuild = async (
     throw new ORPCError("SERVICE_UNAVAILABLE", { message: START_FAILED });
   }
 
-  return build.id;
+  return run.id;
 };
 
 /**
@@ -90,12 +77,9 @@ export const startAgentBuild = async (
  * and only on that build's reference.
  */
 const boundBuild = async (sessionId: string, referenceId: string) => {
-  const build = await findBuildBySession(sessionId);
+  const run = await findRunBySession(sessionId);
 
-  if (
-    build?.status !== "building" ||
-    !(await findBuildReferenceIds(build.id)).includes(referenceId)
-  ) {
+  if (run?.status !== "building" || run.captureId !== referenceId) {
     throw new Error(
       `This session is not building reference ${referenceId}. If the build just started, try again in a few seconds.`,
     );
@@ -107,13 +91,13 @@ const boundBuild = async (sessionId: string, referenceId: string) => {
     throw new Error(`Reference ${referenceId} was deleted while it was being built.`);
   }
 
-  return { build, record };
+  return { record, run };
 };
 
 type Bound = Awaited<ReturnType<typeof boundBuild>>;
 
-const accountTarget = async ({ build, record }: Bound) => {
-  if (build.target !== "account") {
+const accountTarget = async ({ record, run }: Bound) => {
+  if (run.target !== "account") {
     throw new Error(
       "This reference builds into the repository: open a pull request and record it with report-pull-request. Nothing is published to an account.",
     );
@@ -137,9 +121,9 @@ export const agentReference = async (sessionId: string, referenceId: string) => 
   const bound = await boundBuild(sessionId, referenceId);
   const reference = referenceView(bound.record);
 
-  if (bound.build.target === "repository") {
+  if (bound.run.target === "repository") {
     return agentJson({
-      buildId: bound.build.id,
+      buildId: bound.run.id,
       owner: null,
       reference,
       target: "repository" as const,
@@ -149,7 +133,7 @@ export const agentReference = async (sessionId: string, referenceId: string) => 
   const owner = await accountTarget(bound);
 
   return agentJson({
-    buildId: bound.build.id,
+    buildId: bound.run.id,
     owner: { username: owner.username },
     reference,
     target: "account" as const,
@@ -163,20 +147,18 @@ export const agentReference = async (sessionId: string, referenceId: string) => 
  * sandbox is filled from it before the session's first turn.
  */
 export const agentSessionReference = async (sessionId: string) => {
-  const build = await findBuildBySession(sessionId);
+  const run = await findRunBySession(sessionId);
 
-  if (build === undefined) {
+  if (run === undefined) {
     return { state: "unbound" as const };
   }
 
-  const [referenceId] = await findBuildReferenceIds(build.id);
-
-  if (build.status !== "building" || referenceId === undefined) {
+  if (run.status !== "building" || run.captureId === null) {
     return { state: "ended" as const };
   }
 
   return {
-    material: await agentReference(sessionId, referenceId),
+    material: await agentReference(sessionId, run.captureId),
     state: "building" as const,
   };
 };
@@ -190,9 +172,9 @@ export const agentRecordPullRequest = async (
   referenceId: string,
   url: string,
 ) => {
-  const { build } = await boundBuild(sessionId, referenceId);
+  const { run } = await boundBuild(sessionId, referenceId);
 
-  if (build.target !== "repository") {
+  if (run.target !== "repository") {
     throw new Error(
       "This reference builds into its owner's account: finish it with publish-build.",
     );
@@ -202,7 +184,7 @@ export const agentRecordPullRequest = async (
     throw new Error("Pass the pull request's URL, https://github.com/kyh/uicapsule/pull/<number>.");
   }
 
-  const stored = await settleBuild(build.id, "ready", { pullRequestUrl: url });
+  const stored = await settleRun(run.id, "ready", { pullRequestUrl: url });
 
   return {
     buildId: stored.id,
@@ -220,7 +202,7 @@ export const agentRecordPullRequest = async (
  * session is bound to its build before its first message, so it never reads as unbound.
  */
 export const sessionMayHoldCredentials = async (sessionId: string) =>
-  (await findBuildBySession(sessionId))?.target !== "account";
+  (await findRunBySession(sessionId))?.target !== "account";
 
 /**
  * Starts a bundle in the reference owner's account: its id and asset base. A slug another of the
@@ -261,7 +243,7 @@ export const agentPublish = async (
     await publishBuild(
       await accountTarget(bound),
       { ...input, referenceIds: [referenceId] },
-      bound.build.id,
+      bound.run.id,
     ),
   );
 };
@@ -273,19 +255,19 @@ export const agentPublish = async (
  * alone. Returns whether a build was failed.
  */
 export const agentFailSession = async (sessionId: string, error: string) => {
-  const build = await findBuildBySession(sessionId);
+  const run = await findRunBySession(sessionId);
 
-  if (build?.status !== "building") {
+  if (run?.status !== "building") {
     return false;
   }
 
-  return (await moveBuild(build.id, "failed", { error })) !== undefined;
+  return (await moveRun(run.id, "failed", { error })) !== undefined;
 };
 
 /** Records why a build failed. A build that succeeds ends with `agentPublish` instead. */
 export const agentReportFailure = async (sessionId: string, referenceId: string, error: string) => {
-  const { build } = await boundBuild(sessionId, referenceId);
-  const stored = await settleBuild(build.id, "failed", { error });
+  const { run } = await boundBuild(sessionId, referenceId);
+  const stored = await settleRun(run.id, "failed", { error });
 
   return { buildId: stored.id, error: stored.error, referenceId, status: stored.status };
 };

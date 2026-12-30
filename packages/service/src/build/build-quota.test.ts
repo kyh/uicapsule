@@ -1,25 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { user } from "@repo/db/drizzle-schema-auth";
-import { build as buildTable } from "@repo/db/drizzle-schema-build";
+import { agentRun } from "@repo/db/drizzle-schema-reference";
 import { getDb } from "@repo/db/drizzle-client";
 import { AGENT_BUILDS_PER_MONTH } from "@repo/contract/reference/reference-schema";
 import { eq } from "drizzle-orm";
 
 import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
-import { insertBuild } from "./build-store.ts";
+import { insertRun } from "./run-store.ts";
 import { admitAgentBuild, agentBuildsLeft, requireAgentBuildLeft } from "./build-quota.ts";
 
 const USER = "user-quota";
 
-const queue = async () =>
-  await insertBuild({
-    builder: "agent",
-    referenceIds: [],
-    status: "queued",
-    target: "account",
-    userId: USER,
-  });
+const queue = async () => await insertRun({ captureId: null, target: "account", userId: USER });
 
 resetDatabaseBeforeEach();
 
@@ -30,7 +23,7 @@ test("racing account builds are admitted in order: only those past the month's q
     Array.from({ length: AGENT_BUILDS_PER_MONTH + 2 }, async () => await queue()),
   );
   const admit = admitAgentBuild(USER);
-  const verdicts = await Promise.all(racers.map(async (build) => await admit(build)));
+  const verdicts = await Promise.all(racers.map(async (run) => await admit(run)));
 
   assert.equal(verdicts.filter((verdict) => verdict === null).length, AGENT_BUILDS_PER_MONTH);
   assert.equal(verdicts.filter((verdict) => verdict !== null).length, 2);
@@ -43,9 +36,9 @@ test("builds left count this month's only, and reset on the first of the next", 
 
   const old = await queue();
   await getDb()
-    .update(buildTable)
+    .update(agentRun)
     .set({ createdAt: lastMonth, sessionId: "session-old", status: "failed", updatedAt: lastMonth })
-    .where(eq(buildTable.id, old.id));
+    .where(eq(agentRun.id, old.id));
   await queue();
 
   const left = await agentBuildsLeft(USER, now);

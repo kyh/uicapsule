@@ -390,7 +390,7 @@ export const parseEntryId = (id: string) => {
   const reference = referenceIdSchema.safeParse(id);
 
   if (reference.success) {
-    return { id: reference.data, kind: "reference" } as const;
+    return { id: reference.data, kind: "capture" } as const;
   }
 
   const published = publishedIdPattern.exec(id)?.groups;

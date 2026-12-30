@@ -24,7 +24,7 @@ export const answerOf = (found: ResolvedResult) => {
     return { colors, name, preview, slug: id, tags };
   }
 
-  if (found.kind === "build") {
+  if (found.kind === "component") {
     const { handle, name, path, previewUrl, slug, tags, visibility } = found.build;
     const isPublic = visibility === "public";
 
@@ -41,7 +41,7 @@ export const answerOf = (found: ResolvedResult) => {
   }
 
   const { files, id, name, tags } = found.reference;
-  const label = found.kind === "own-reference" ? "Yours" : `@${found.reference.handle}`;
+  const label = found.kind === "own-capture" ? "Yours" : `@${found.reference.handle}`;
 
   return {
     card: {

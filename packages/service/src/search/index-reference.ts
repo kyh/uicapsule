@@ -2,22 +2,21 @@ import "server-only";
 import { capturedPostSchema } from "@repo/contract/reference/captured-post";
 import { referenceContentType, referenceFileKey } from "@repo/contract/reference/reference-schema";
 
-import { findReference } from "../reference/reference-store.ts";
-import type { ReferenceRecord } from "../reference/reference-store.ts";
+import { findReferenceRow } from "../reference/reference-store.ts";
 import { assetsUrl } from "../storage/blob.ts";
 import { defaultIndexing, entryDocument } from "./entry-document.ts";
 import type { Indexing } from "./entry-document.ts";
 import { catalogSearch } from "./search-store.ts";
 import { describeImage } from "./visual.ts";
 
-type Row = ReferenceRecord["reference"];
+type Row = NonNullable<Awaited<ReturnType<typeof findReferenceRow>>>;
 
 const IMAGE_TIMEOUT_MS = 10_000;
 
 const hostOf = (url: string | undefined) =>
   url !== undefined && URL.canParse(url) ? new URL(url).hostname.replace(/^www\./u, "") : "";
 
-/** A reference as search reads it: the owner's words, what its source said and what the model saw. */
+/** A component or a capture as search reads it: its owner's words, what its source said and what the model saw. */
 export const referenceDraft = (row: Row) => {
   const post = capturedPostSchema.safeParse(row.post);
 
@@ -29,6 +28,7 @@ export const referenceDraft = (row: Row) => {
       id: row.id,
       installable: false,
       name: row.name,
+      slug: row.slug ?? undefined,
       tags: row.tags,
       words: [
         ...row.tags,
@@ -37,7 +37,6 @@ export const referenceDraft = (row: Row) => {
         post.success ? post.data.text : "",
       ],
     },
-    source: { referenceId: row.id },
   };
 };
 
@@ -92,14 +91,14 @@ export const writeReference = async (
 
 /**
  * Puts a reference in the search index as it is now. It never throws: one that can't be indexed is
- * still saved, and the next index sync picks it up.
+ * still saved or published, and the next index sync picks it up.
  */
 export const indexReference = async (id: string, indexing: Indexing = defaultIndexing()) => {
   try {
-    const record = await findReference(id);
+    const row = await findReferenceRow(id);
 
-    if (record) {
-      await writeReference(record.reference, indexing);
+    if (row) {
+      await writeReference(row, indexing);
     }
   } catch (error) {
     console.error("[search] reference not indexed", error instanceof Error ? error.message : error);

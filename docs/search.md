@@ -5,11 +5,13 @@ The web command menu and MCP `search_ui` share gallery retrieval in `apps/web/sr
 - **Free** (`search`, `retrieveByEmbedding`): explicit filters, keywords with synonyms and inferred tags, the query's embedding, a screenshot's 8 by 8 color grid and any requested colors, merged by reciprocal rank fusion. No language model runs. The only paid call is the query embedding, about $0.0000002 each, and each server instance caches the last 1,000. `/api/search` uses this path by default.
 - **Agent search** (`agentSearch`, `retrieveForAgent`): a GPT-6 Luna rewrite of the query or screenshot, its embedding, weighted score fusion, then a Luna rerank of the top 12. It is metered per client and falls back to embedding search once the allowance is spent. MCP `search_ui` uses this path, and so does `/api/search` when the body carries `mode: "ai"`: the search panel's AI Search button and the home page's prompt box, which the gallery keeps in the URL as `mode=ai`. A response that fell back because the allowance was spent carries `X-Search-Limited: 1`, and the gallery says so beside the filters.
 
-Both query the public gallery through `@repo/service/search` and the existing Drizzle client. The web API exposes a smaller result shape. MCP retains installation instructions and links.
+Both search one index, `search_entry`: the featured components, and every component and capture accounts keep. A search finds what is featured or public and, signed in, the viewer's own private references. `SearchScope` says who is looking and can narrow to one `kind` or to their own (`mineOnly`). An entry never says who may see it: the query joins its `reference` row and reads the owner and visibility there, so one made private leaves everyone else's results at once. `resolveResults` (`account-results.ts`) then reads each account result from its own row for that viewer.
+
+Both paths go through `@repo/service/search` and the existing Drizzle client. The web API exposes a smaller result shape. MCP retains installation instructions and links.
 
 ## Indexing
 
-Use Node 26. Search uses the same `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` as authentication. The Drizzle schema in `packages/db/src/drizzle-schema-search.ts` adds `search_component` for metadata and vectors, `search_tag` for filters, `search_color` for weighted palettes and `search_preview` for optional reranking thumbnails.
+Use Node 26. Search uses the same `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` as authentication. The Drizzle schema in `packages/db/src/drizzle-schema-search.ts` has `search_entry` for metadata and vectors (`reference_id` set on an account's entry, null on a featured one), `search_entry_tag` for filters, `search_entry_color` for weighted palettes and `search_entry_preview` for optional reranking thumbnails.
 
 Run these commands from the repository root with a local file database. Indexing downloads public cover stills from the configured Blob origin.
 
@@ -23,7 +25,9 @@ For a release, apply the additive schema through the existing database release p
 
 For each new component, supply metadata and upload the JPEG still alongside the Blob cover, using the same key with a `.jpg` extension. If you replace the bytes under an unchanged key, use the manual rebuild option. Describe motion and gestures in the description. Search uses the still for visual matching, so the description is particularly important for motion. Items without a still remain searchable by text.
 
-The sync validates the catalog and compares hashes stored in Turso. Each hash covers metadata including the cover key, detected source tags, taxonomy, model IDs, preview configuration and feature format version. Bump the version in `build-index.ts` when changing how features are generated. Each batch of up to four changed components and its related rows is written in one transaction. A component that fails to prepare does not discard the rest of its batch: the others are written, and the run exits non-zero naming the failed slugs. Rerun it to resume; earlier writes stay committed. The sync removes obsolete slugs only after every component succeeds. It never edits account tables.
+The sync validates the catalog and compares hashes stored in Turso. Each hash covers metadata including the cover key, detected source tags, taxonomy, model IDs, preview configuration and feature format version. Bump the version in `build-index.ts` when changing how features are generated. Each batch of up to four changed components and its related rows is written in one transaction. A component that fails to prepare does not discard the rest of its batch: the others are written, and the run exits non-zero naming the failed slugs. Rerun it to resume; earlier writes stay committed. The sync removes obsolete slugs only after every component succeeds. It never edits the `reference` table.
+
+An account's entry is written when it changes: `indexReference` runs after a publish, an edit and a save's workflow run. It embeds the name, note, tags and what the model saw (`visual_description`), and reads a capture's first image once for its colors and layout. It never fails the save. The sync then catches up whatever is missing, changed or written without its embedding (`syncEntries`), and an entry goes with its row by foreign key.
 
 ## Automatic indexing
 
@@ -41,7 +45,7 @@ Authors can add slugs from `gallery-categories.ts` to `meta.json`. The loader al
 
 ## Querying
 
-Send JSON to `POST /api/search`. For MCP, omit `offset` and pass the other arguments to `search_ui`. Account components and references use text and tag matching. Only the curated gallery supports image, color and installability filters. The server excludes account entries from AI ranking. Before the initial sync, the static catalog provides text and tag search.
+Send JSON to `POST /api/search`. For MCP, omit `offset` and pass the other arguments to `search_ui`. Everything is ranked together, by words, meaning, image and color. `installable` narrows to featured components. Agent search sends the top candidates' name, tags and description to the model that ranks them, private ones of the viewer's own included, as the privacy page says. Before the initial sync, the static catalog provides text and tag search.
 
 ```json
 {

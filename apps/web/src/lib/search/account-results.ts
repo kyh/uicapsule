@@ -6,28 +6,28 @@ import type { SearchResult } from "./service.ts";
 
 type Viewer = Pick<AccountHolder, "id"> | null;
 
-const idsOf = (results: SearchResult[], kind: "build" | "reference") =>
+const idsOf = (results: SearchResult[], kind: "capture" | "component") =>
   results.flatMap((result) => (result.kind === kind ? [result.id] : []));
 
 const load = async (results: SearchResult[], viewer: Viewer) => {
   const viewerId = viewer?.id ?? null;
-  const buildIds = idsOf(results, "build");
+  const buildIds = idsOf(results, "component");
 
   const [builds, references] = await Promise.all([
     buildIds.length === 0 ? [] : visibleBuilds(viewerId, buildIds),
-    visibleReferences(viewerId, idsOf(results, "reference")),
+    visibleReferences(viewerId, idsOf(results, "capture")),
   ]);
 
   const entries = [
-    ...builds.map((build) => ({ build, id: build.id, kind: "build" as const })),
+    ...builds.map((build) => ({ build, id: build.id, kind: "component" as const })),
     ...references.own.map((reference) => ({
       id: reference.id,
-      kind: "own-reference" as const,
+      kind: "own-capture" as const,
       reference,
     })),
     ...references.others.map((reference) => ({
       id: reference.id,
-      kind: "public-reference" as const,
+      kind: "public-capture" as const,
       reference,
     })),
   ];
