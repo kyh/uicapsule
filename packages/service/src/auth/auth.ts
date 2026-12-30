@@ -8,9 +8,9 @@ import type { BetterAuthOptions } from "better-auth";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import { createAuthMiddleware } from "better-auth/api";
 import { admin, emailOTP, genericOAuth, jwt, username } from "better-auth/plugins";
-import { cimd } from "@better-auth/cimd";
 import { fetchClientMetadataResource } from "@better-auth/cimd/node";
 import { mcp } from "@better-auth/mcp";
+import type { ClientMetadataResourceFetch } from "@better-auth/oauth-provider";
 
 import { deleteAccountFiles, sweepDeletedAccountFiles } from "../account/account-files.ts";
 import { env } from "../env.ts";
@@ -21,6 +21,7 @@ import {
   refuseUnprovedClaudeEmail,
   requireClaudeIssuer,
 } from "./claude-sign-in.ts";
+import { clientDiscovery, logRefusedToken } from "./client-discovery.ts";
 import { clientIpOptionsOf } from "./client-ip.ts";
 import { reviewerCodeOf, reviewerSignInOf } from "./reviewer-sign-in.ts";
 import { claimUnsetUsername, lockUsername, usernameFieldSchema } from "./username-lock.ts";
@@ -38,9 +39,16 @@ const mcpResourceOf = (source: Env) => `${canonicalOriginOf(source)}/mcp`;
 
 /**
  * better-auth's options for an environment, apart from the database, which `createAuth` adds.
- * `log` receives the sign-in codes a deployment without email logs instead of sending.
+ * `log` receives the sign-in codes a deployment without email logs instead of sending, and
+ * `fetchClientMetadata` fetches the document an MCP client's id points at.
  */
-export const authOptionsOf = (source: Env, { log }: { log?: SignInCodeLog } = {}) => {
+export const authOptionsOf = (
+  source: Env,
+  {
+    fetchClientMetadata = fetchClientMetadataResource,
+    log,
+  }: { fetchClientMetadata?: ClientMetadataResourceFetch; log?: SignInCodeLog } = {},
+) => {
   const signInCodeMode = signInCodeModeOf(source, source.NODE_ENV === "production");
   const reviewer = reviewerSignInOf(source.REVIEWER_EMAIL, source.REVIEWER_CODE);
   const claudeSignIn = claudeSignInOf(source);
@@ -86,6 +94,10 @@ export const authOptionsOf = (source: Env, { log }: { log?: SignInCodeLog } = {}
     },
     disabledPaths: ["/token"],
     hooks: {
+      after: createAuthMiddleware(async (ctx) => {
+        logRefusedToken(ctx);
+        await Promise.resolve();
+      }),
       before: createAuthMiddleware(async (ctx) => {
         await requireClaudeIssuer(ctx);
         await guardCodes(ctx);
@@ -109,7 +121,7 @@ export const authOptionsOf = (source: Env, { log }: { log?: SignInCodeLog } = {}
         rateLimit: { register: { max: 3, window: 60 } },
         resource: mcpResourceOf(source),
       }),
-      cimd({ fetchClientMetadataResource, metadataProfile: "mcp-2026-07-28" }),
+      clientDiscovery(fetchClientMetadata),
       genericOAuth({ config: claudeSignIn === null ? [] : [claudeSignIn] }),
       username({
         displayUsername: false,
@@ -130,9 +142,9 @@ export const authOptionsOf = (source: Env, { log }: { log?: SignInCodeLog } = {}
 };
 
 /** better-auth for an environment on a Drizzle database: the app's own in `getAuth`, a test database in tests. */
-export const createAuth = (source: Env, db: Db) =>
+export const createAuth = (source: Env, db: Db, deps?: Parameters<typeof authOptionsOf>[1]) =>
   betterAuth({
-    ...authOptionsOf(source),
+    ...authOptionsOf(source, deps),
     database: drizzleAdapter(db, {
       provider: "sqlite",
     }),
