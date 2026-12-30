@@ -85,7 +85,7 @@ const buildSoftwareApplication = (componentCount: number) =>
     applicationSubCategory: "UI design for AI agents",
     description: siteSummary,
     featureList: [
-      "Skills that teach an agent the language of good UI, over MCP",
+      "Skills that lead an agent to better UI decisions, over MCP",
       `${componentCount} live, self-contained React components`,
       "shadcn registry install for every component",
       "Full source and dependency list per component",
