@@ -1,9 +1,4 @@
-/* The home page's hero: a headline whose agent icon changes, and a prompt box in a slow colored
-   glow. The glow moves only transform and opacity, and stops off screen. */
-.hero[data-paused] * {
-  animation-play-state: paused;
-}
-
+/* The home page's hero: a headline whose agent icon changes, over a prompt box. */
 .hero-sticker {
   width: 100%;
   height: 100%;
@@ -69,72 +64,4 @@
 body:has(.hero-search:not([data-away])) [data-header-search] {
   visibility: hidden;
   opacity: 0;
-}
-
-.hero-glow {
-  position: absolute;
-  inset: -40px -48px;
-  z-index: -1;
-  pointer-events: none;
-
-  & > span {
-    position: absolute;
-    background: radial-gradient(
-      closest-side,
-      var(--glow),
-      color-mix(in srgb, var(--glow) 35%, transparent) 55%,
-      transparent
-    );
-    opacity: 0.12;
-    animation: hero-glow 6s ease-in-out infinite alternate;
-  }
-}
-
-.dark .hero-glow {
-  opacity: 0.8;
-}
-
-.hero-glow > [data-glow="rose"] {
-  --glow: #fb7196;
-
-  inset: 0 45% 25% 8%;
-}
-
-.hero-glow > [data-glow="violet"] {
-  --glow: #a78bfa;
-
-  inset: 25% 10% 0 40%;
-  animation-duration: 7s;
-  animation-delay: -3s;
-}
-
-.hero-glow > [data-glow="sky"] {
-  --glow: #7cb8ff;
-
-  inset: 8% 0 12% 62%;
-  animation-duration: 5s;
-  animation-delay: -2s;
-}
-
-.hero-glow > [data-glow="amber"] {
-  --glow: #fdba5c;
-
-  inset: 35% 48% 0 12%;
-  animation-duration: 8s;
-  animation-delay: -5s;
-}
-
-.hero-glow > [data-glow="teal"] {
-  --glow: #5eddc0;
-
-  inset: 15% 66% 15% 0;
-  animation-duration: 6.5s;
-  animation-delay: -4s;
-}
-
-@keyframes hero-glow {
-  to {
-    opacity: 0.5;
-    transform: scale(1.1);
-  }
 }

@@ -18,8 +18,7 @@ export const Hero = () => {
   return (
     <section
       ref={ref}
-      data-paused={inView ? undefined : ""}
-      className="hero rule-b flex flex-col items-center px-4 py-14 text-center sm:py-18"
+      className="rule-b flex flex-col items-center px-4 py-14 text-center sm:py-18"
     >
       <h1 className="text-4xl leading-[1.1] font-medium tracking-tighter sm:text-5xl">
         Give your <HeroAgent playing={playing} /> agent

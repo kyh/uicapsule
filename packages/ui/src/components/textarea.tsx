@@ -11,7 +11,7 @@ const textareaVariants = cva(
       variant: {
         default:
           "min-h-16 rounded-md border border-input px-2.5 py-2 shadow-xs transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
-        prompt: "resize-none px-4 pt-3.5 pb-2 leading-6",
+        prompt: "resize-none py-3 pr-2 pl-12 leading-6",
       },
     },
   },

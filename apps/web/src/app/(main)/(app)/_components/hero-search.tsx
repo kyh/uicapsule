@@ -1,17 +1,16 @@
 "use client";
 
 import { Suspense, useEffect, useRef, useState } from "react";
-import { ArrowUpIcon } from "lucide-react";
+import { ArrowUpIcon, SearchIcon } from "lucide-react";
+import dynamic from "next/dynamic";
+import { cn } from "cn";
 import { Button } from "@repo/ui/components/button";
 import { Textarea } from "@repo/ui/components/textarea";
 
 import { currentSearch, useApplySearch } from "#/components/apply-search.ts";
-import { RemovableChip } from "#/components/removable-chip.tsx";
-import { ScreenshotButton } from "#/components/screenshot-button.tsx";
 import { searchOf } from "#/lib/content/gallery-filters.ts";
 import { DEFAULT_GALLERY_FILTER } from "#/lib/content/gallery.ts";
 import { noop } from "#/lib/noop.ts";
-import { readScreenshot, useFilters } from "#/lib/search/use-search.ts";
 import { HeroExamples } from "./hero-examples.tsx";
 import { UrlFilter } from "./url-filter.tsx";
 
@@ -43,73 +42,59 @@ const useScrolledAway = () => {
   return { away, ref };
 };
 
-const glows = ["rose", "violet", "sky", "amber", "teal"];
+const HeroBeam = dynamic(
+  async () => {
+    const mod = await import("./hero-beam.tsx");
 
-const PromptBox = ({
-  applied,
-  playing,
-}: {
-  applied: { image: string; query: string };
-  playing: boolean;
-}) => {
+    return mod.HeroBeam;
+  },
+  { ssr: false },
+);
+
+const PromptBox = ({ applied, playing }: { applied: string; playing: boolean }) => {
   const applySearch = useApplySearch();
   const [focused, setFocused] = useState(false);
-
-  const { choose, error, image, query, reading, update } = useFilters({
-    colors: [],
-    image: readScreenshot(applied.image),
-    query: applied.query,
-    tags: [],
-  });
+  const [query, setQuery] = useState(applied);
 
   const typed = query.trim() !== "";
-  const blank = !typed && !image && !applied.query && !applied.image;
+  const blank = !typed && !applied;
 
   const submit = () => {
-    if (!reading && !blank) {
-      applySearch({ ...currentSearch(), image, mode: typed ? "ai" : "standard", query });
+    if (!blank) {
+      applySearch({ ...currentSearch(), mode: typed ? "ai" : "standard", query });
     }
   };
 
   return (
     <form
-      className="bg-card dark:bg-muted has-[textarea:focus-visible]:ring-ring/50 relative flex flex-col rounded-3xl text-left shadow-(--surface-outline) transition-shadow has-[textarea:focus-visible]:ring-3"
+      className="bg-card dark:bg-muted has-[textarea:focus-visible]:ring-ring/50 relative isolate flex items-end rounded-3xl text-left shadow-(--surface-outline) transition-shadow has-[textarea:focus-visible]:ring-3"
       onSubmit={(event) => {
         event.preventDefault();
         submit();
       }}
     >
-      {image && (
-        <div className="px-4 pt-4">
-          <RemovableChip
-            label="the screenshot"
-            onRemove={() => {
-              choose();
-            }}
-          >
-            <span
-              className="size-4 rounded-xs bg-cover bg-center"
-              style={{ backgroundImage: `url("${image}")` }}
-            />
-            Screenshot
-          </RemovableChip>
-        </div>
-      )}
-      <div className="relative">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-1">
+        <HeroBeam playing={playing} />
+      </span>
+      <SearchIcon
+        aria-hidden="true"
+        className="text-muted-foreground pointer-events-none absolute top-3.5 left-4 size-5"
+      />
+      <div className="relative min-w-0 flex-1">
         {query === "" && <HeroExamples playing={playing && !focused} />}
         <Textarea
           variant="prompt"
           aria-label="Describe a component"
-          className="max-h-48 min-h-19"
+          className="max-h-48"
           enterKeyHint="search"
           maxLength={400}
-          rows={2}
+          rows={1}
           value={query}
           onBlur={() => {
             setFocused(false);
           }}
           onChange={(event) => {
-            update(event.target.value);
+            setQuery(event.target.value);
           }}
           onFocus={() => {
             setFocused(true);
@@ -122,48 +107,27 @@ const PromptBox = ({
           }}
         />
       </div>
-      {error && (
-        <p role="alert" className="text-destructive px-4 pb-1 text-xs">
-          {error}
-        </p>
-      )}
-      <div className="flex items-center justify-between px-3 pb-3">
-        <ScreenshotButton round label="Add a screenshot" onChoose={choose} />
-        <Button
-          type="submit"
-          variant={blank ? "secondary" : "default"}
-          size="icon-round"
-          aria-label="Find with AI"
-          disabled={blank || reading}
-        >
+      <span className={cn("m-2 transition-opacity", blank && "opacity-0")}>
+        <Button type="submit" size="icon-round" aria-label="Find with AI" disabled={blank}>
           <ArrowUpIcon aria-hidden="true" />
         </Button>
-      </div>
+      </span>
     </form>
   );
 };
 
-/** The hero's prompt box: words, a screenshot or both, run as an AI search on the gallery below. The header's own search stays hidden until this one scrolls away. */
+/** The hero's prompt box: words, run as an AI search on the gallery below. The header's own search stays hidden until this one scrolls away. */
 export const HeroSearch = ({ playing }: { playing: boolean }) => {
   const [filter, setFilter] = useState(DEFAULT_GALLERY_FILTER);
-  const { image, query } = searchOf(filter);
+  const { query } = searchOf(filter);
   const { away, ref } = useScrolledAway();
 
   return (
-    <div
-      ref={ref}
-      data-away={away ? "" : undefined}
-      className="hero-search relative isolate mt-10 w-full max-w-120"
-    >
+    <div ref={ref} data-away={away ? "" : undefined} className="hero-search mt-10 w-full max-w-120">
       <Suspense>
         <UrlFilter onChange={setFilter} />
       </Suspense>
-      <div aria-hidden="true" className="hero-glow">
-        {glows.map((glow) => (
-          <span key={glow} data-glow={glow} />
-        ))}
-      </div>
-      <PromptBox key={`${image} ${query}`} applied={{ image, query }} playing={playing} />
+      <PromptBox key={query} applied={query} playing={playing} />
     </div>
   );
 };
