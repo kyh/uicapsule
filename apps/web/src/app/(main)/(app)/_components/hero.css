@@ -4,30 +4,60 @@
   animation-play-state: paused;
 }
 
-.hero-agent {
-  color: #fff;
-  background: #0f0f0f;
-  box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.1),
-    0 4px 10px -3px rgb(0 0 0 / 0.2);
+.hero-sticker {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 0.5px rgb(0 0 0 / 0.35)) drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.18));
 
-  .dark & {
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16);
+  & > path:first-of-type {
+    stroke: #fff;
+    stroke-width: 4px;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+
+  & > circle {
+    fill: #fff;
   }
 
   &[data-agent="claude"] {
-    background: #d97757;
+    color: #d97757;
   }
 
-  &[data-agent="codex"] {
+  &[data-agent="grok"] {
     color: #0f0f0f;
-    background: #fff;
   }
 
   &[data-agent="gemini"] {
-    color: #3b82f6;
-    background: #fff;
+    fill: #3186ff;
   }
+}
+
+#hero-codex {
+  & > :nth-child(1) {
+    stop-color: #b1a7ff;
+  }
+
+  & > :nth-child(2) {
+    stop-color: #7a9dff;
+  }
+
+  & > :nth-child(3) {
+    stop-color: #3941ff;
+  }
+}
+
+#hero-gemini-green > * {
+  stop-color: #08b962;
+}
+
+#hero-gemini-red > * {
+  stop-color: #f94543;
+}
+
+#hero-gemini-yellow > * {
+  stop-color: #fabc12;
 }
 
 [data-header-search] {

@@ -1,18 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { RiClaudeFill, RiGeminiFill, RiGrokAiFill, RiOpenaiFill } from "@remixicon/react";
 import { AnimatePresence, motion } from "motion/react";
 
 import { noop } from "#/lib/noop.ts";
+import { ClaudeSticker, CodexSticker, GeminiSticker, GrokSticker } from "./hero-stickers.tsx";
 
 const HOLD_MS = 2500;
 
 const agents = [
-  { Logo: RiClaudeFill, name: "claude", tilt: 8 },
-  { Logo: RiOpenaiFill, name: "codex", tilt: -9 },
-  { Logo: RiGrokAiFill, name: "grok", tilt: 6 },
-  { Logo: RiGeminiFill, name: "gemini", tilt: -7 },
+  { Sticker: ClaudeSticker, name: "claude", tilt: 10 },
+  { Sticker: CodexSticker, name: "codex", tilt: -10 },
+  { Sticker: GrokSticker, name: "grok", tilt: 8 },
+  { Sticker: GeminiSticker, name: "gemini", tilt: -12 },
 ];
 
 const pop = {
@@ -25,7 +25,7 @@ const drop = { duration: 0.2, ease: "easeIn" } as const;
 const pose = (scale: number, tilt: number) => `scale(${scale}) rotate(${tilt}deg)`;
 
 /**
- * The headline's icon: an agent's logo on a tilted tile, popped out for the next agent's while
+ * The headline's icon: an agent's logo as a tilted sticker, popped out for the next agent's while
  * `playing`. Whole `transform` strings keep the swap on the compositor.
  */
 export const HeroAgent = ({ playing }: { playing: boolean }) => {
@@ -46,20 +46,19 @@ export const HeroAgent = ({ playing }: { playing: boolean }) => {
   }, [playing]);
 
   return (
-    <span aria-hidden="true" className="relative inline-block size-[0.82em] align-[-0.05em]">
+    <span aria-hidden="true" className="relative inline-block size-[0.96em] align-[-0.12em]">
       <AnimatePresence initial={false}>
-        {agents.map(({ Logo, name, tilt }, at) =>
+        {agents.map(({ Sticker, name, tilt }, at) =>
           at === index ? (
             <motion.span
               key={name}
-              data-agent={name}
-              className="hero-agent absolute inset-0 grid place-items-center rounded-[0.2em]"
+              className="hero-agent absolute inset-0"
               initial={{ opacity: 0, transform: pose(0.4, tilt - 24) }}
               animate={{ opacity: 1, transform: pose(1, tilt) }}
               exit={{ opacity: 0, transform: pose(0.5, tilt + 12), transition: drop }}
               transition={pop}
             >
-              <Logo className="size-[0.6em]" />
+              <Sticker />
             </motion.span>
           ) : null,
         )}
