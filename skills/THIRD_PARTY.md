@@ -66,7 +66,8 @@ project and copies its output here.
   for drift: it should leave `git status` clean).
 - To add one: add its entry to `skills-lock.json` (run `pnpm exec skills add <owner>/<repo> -s
   <name> -a claude-code --copy -y` in a scratch project and copy the entry it writes), then
-  `pnpm skills:sync`, add a row here and its name to `REPO_SKILLS`. Tests fail until the lock,
+  `pnpm skills:sync`, add a row here, its name to `REPO_SKILLS` and its license notice to
+  `NOTICES.md`, which the OpenAI plugin zip carries. Tests fail until the lock,
   `skills/` and `REPO_SKILLS` agree.
 
 Local deviations:

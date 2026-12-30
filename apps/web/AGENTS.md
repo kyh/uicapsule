@@ -445,12 +445,12 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   an empty page without JavaScript, and only unsuspended cached data lands in the static
   shell. Anything added to it costs roughly 2.5× its size in HTML, because a server
   component's markup is duplicated in the RSC flight payload.
-- **`/mcp` has three jobs**, and copy that describes it (server instructions, `server.json`,
-  README, install prompt, `/install/mcp`, `/llms.txt`, about page) names them: **skills** help an agent build
-  better UI in any project, **tools** serve this gallery's components as templates, and, signed in,
-  the same `search_ui` and `get_ui_details` give any agent the user's saved **references** (their taste: components
-  not built yet) to build from. A new skill belongs only if it serves the first job; a new tool only if it serves the second
-  or third. `report_issue` (`report-tools.ts`, `github/agent-report.ts` in the service) serves none of them: an agent files a problem
+- **`/mcp` has two jobs**, the terminology and references of root `AGENTS.md` → Why UICapsule exists,
+  and copy that describes it (server instructions, `server.json`,
+  README, install prompt, `/install/mcp`, `/llms.txt`, about page) names both: **skills** help an agent build
+  better UI in any project, and `search_ui` and `get_ui_details` give it **references** to build from: this gallery's
+  working components and, signed in, the screenshots and videos the user saved (their taste). A new skill belongs only
+  if it serves the first job; a new tool only if it serves the second. `report_issue` (`report-tools.ts`, `github/agent-report.ts` in the service) serves neither: an agent files a problem
   only a code change here can fix as a public issue labelled `bug` and `agent reported`, signed in or not, five an hour per client
   (bucket `report`). It is filed as `kyh` with `GITHUB_ISSUES_TOKEN`, so its mentions are neutralized, tokens, keys, private file
   addresses, emails and home folders are taken out, and its text sits in code. An open issue with the same title answers instead of

@@ -138,7 +138,15 @@ export const aboutPage: ProsePage = {
     },
     {
       kind: "paragraph",
-      text: "UICapsule grew out of that collection. What started as a private stash is now open source. [Sign up](/auth/login) to save your own UI. Have our agent (or your own) [remix](/install) and make it real.",
+      text: "UICapsule grew out of that collection. What started as a private stash is now open source, and it has a job: helping AI agents build UI that looks designed.",
+    },
+    {
+      kind: "paragraph",
+      text: "An agent needs two things for that. [Skills](/install/mcp), so it makes better UI decisions and its work has taste. And good references to build from, hand-picked by us or by you.",
+    },
+    {
+      kind: "paragraph",
+      text: "[Sign up](/auth/login) to save your own UI. Have our agent (or your own) [remix](/install) and make it real.",
     },
     {
       kind: "paragraph",
@@ -146,7 +154,7 @@ export const aboutPage: ProsePage = {
     },
   ],
   description: "Why UICapsule exists and who makes it.",
-  heading: "A curated collection of components that spark joy.",
+  heading: `${siteConfig.tagline}.`,
   path: "/about",
   sitemapPriority: 0.6,
   title: "About",
@@ -598,10 +606,10 @@ export const mcpGuide: InstallGuide = {
     title: "Connector",
   },
   description:
-    "Skills for building better UI, a gallery of components to start from and your saved references, for any coding agent. One URL, no API key.",
+    "Give your coding agent an eye for design: skills that lead to better UI decisions and tasteful design, and references to build from. One URL, no API key.",
   faq: [
     {
-      text: `A remote MCP server at \`${mcpServerUrl}\`. It gives a coding agent skills that make its UI work better, and tools that search this gallery and return a component's source to build from. With an account, your agent can also publish your own components to it and build what you saved with the browser extension.`,
+      text: `A remote MCP server at \`${mcpServerUrl}\`. It gives a coding agent an eye for design: skills that lead to better UI decisions and tasteful design, and references to build from, which can be screenshots, videos or full working components with source. With an account, your agent can also build from what you saved with the browser extension and publish your own components.`,
       title: "What is the UICapsule MCP server?",
     },
     {
@@ -621,7 +629,7 @@ export const mcpGuide: InstallGuide = {
       title: "What does it record?",
     },
     {
-      text: "From [emilkowalski/skills](https://github.com/emilkowalski/skills), [jakubkrehel/skills](https://github.com/jakubkrehel/skills), [ibelick/skills](https://github.com/ibelick/skills), [anthropics/skills](https://github.com/anthropics/skills), [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) and Una Kravets's [unslop-ui](https://gist.github.com/una/0d38779ee4957903d0f20098c2126cd2), served unchanged at a pinned commit. The repositories are MIT licensed, and Apache 2.0 for frontend-design. The unslop-ui gist states no license.",
+      text: `Open source skills we picked, served unchanged at a pinned version. Sources and licenses are listed [in our repository](${siteConfig.repository}/blob/main/skills/THIRD_PARTY.md).`,
       title: "Where do the skills come from?",
     },
   ],
@@ -629,20 +637,20 @@ export const mcpGuide: InstallGuide = {
     {
       demo: "search",
       names: [mcpTool.search, mcpTool.details],
-      text: "Find a component by what it does or looks like. Hosts that render MCP Apps show the results as the gallery; pick one and your agent gets its source, dependencies and the shadcn command that installs it.",
-      title: "Start from a component",
+      text: "Search by what something does or looks like. Hosts that render MCP Apps show the results as a gallery; pick a working component and your agent gets its source, dependencies and the shadcn command that installs it.",
+      title: "Find a reference",
     },
     {
       demo: "skills",
       names: ["better-motion", "animate", "better-accessibility", "interface-review"],
-      text: `${REPO_SKILLS.length} skills on motion, gestures, accessibility, typography, color, layout, copy, capturing a style and React performance and composition, from Emil Kowalski, Jakub Krehel, Julien Thibeaut, Una Kravets, Anthropic and Vercel. They work in any project, not just with these components.`,
+      text: `${REPO_SKILLS.length} skills on motion, gestures, accessibility, typography, color, layout, copy, capturing a style and React performance and composition. They help your agent make better UI decisions and turn out tasteful work, in any project.`,
       title: "Build better UI",
     },
     {
       demo: "agent-build",
       names: [mcpTool.details, mcpTool.uploads, mcpTool.publish],
-      text: "Signed in, your agent reads the references you saved: the screenshots, the element's computed styles and your notes. It builds one and publishes it to your account, private until you make it public.",
-      title: "Build from your references",
+      text: "Signed in, your agent reads what you saved: the screenshots and videos, the element's computed styles and your notes. It builds one and publishes it to your account, private until you make it public.",
+      title: "Build from your own",
     },
   ],
   featuresHeading: "What your agent gets",
@@ -716,8 +724,8 @@ export const mcpGuide: InstallGuide = {
   installsNote: "No API key. You sign in only to publish or to use your references.",
   links: trustLinks,
   overview: [
-    "UICapsule is a curated collection of interactive React components: sliders, dials, card stacks, menus, loaders and more, each built with care for motion and detail. Its MCP server brings that to your coding agent.",
-    "It does three things. Skills help your agent build better UI in any project. Tools search the gallery by what a component does or how it looks, and return its install command and source to start from. And once you sign in, your agent can read the references you saved, build them and publish the result to your account.",
+    "The UICapsule MCP server gives your agent what it needs to build UI that looks designed: skills and references.",
+    "Skills lead it to better UI decisions and tasteful work, from motion and gestures to type, color and layout, in any project. References show it what to build: screenshots, videos and full working components, hand-picked by us or by you, that it can install and adapt. Once you sign in, it also reads the references you saved, builds them and publishes the result to your account.",
     "Searching, installing and the skills need no account. Your agent asks you to sign in the first time it publishes a component or opens your references.",
   ],
   path: mcpInstallPath,
@@ -731,7 +739,7 @@ export const mcpGuide: InstallGuide = {
       title: `Read-only (${MCP_TOOLS.readOnly.length})`,
     },
     {
-      text: `${MCP_TOOLS.write.map((name) => `\`${name}\``).join(", ")}. \`${mcpTool.report}\` files a problem with the server itself as a public GitHub issue, and needs no account. The rest act only on your own account, after you sign in and allow the agent: they save and edit references, upload builds, publish, change visibility and delete.`,
+      text: `${MCP_TOOLS.write.map((name) => `\`${name}\``).join(", ")}. \`${mcpTool.report}\` files a problem with the server itself as a public GitHub issue, and needs no account. The rest act only on your own account, after you sign in and allow the agent: they save and edit references, upload files, publish, change visibility and delete.`,
       title: `Write and delete (${MCP_TOOLS.write.length})`,
     },
   ],
@@ -836,7 +844,7 @@ export const extensionGuide: InstallGuide = {
     ...trustLinks.slice(1),
   ],
   overview: [
-    "The UICapsule extension saves what you see on the web as a reference: a component you want built. Open the bar on any page, snap to an element or drag a box, mark it up and press Save.",
+    "Agents build better from a reference than from a description. The UICapsule extension saves what you see on the web as one, for a component you want built. Open the bar on any page, snap to an element or drag a box, mark it up and press Save.",
     "A reference keeps the screenshot or a short recording, your note, the page address and, for a picked element, its HTML and styles: computed values, the rules that change them on hover, focus and press, keyframes and fonts. That is what an agent builds from.",
     "Signed in, it lands in your own references, for the UICapsule agent or yours to build. Signed out, it's filed as a public request on our GitHub.",
   ],

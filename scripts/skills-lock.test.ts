@@ -26,3 +26,16 @@ test("every skill skills-lock.json installs lives in skills/, outside oxfmt, so 
     assert.equal(entry.installMode, "copy", `${name} must be installed with --copy`);
   }
 });
+
+test("skills/NOTICES.md, which the OpenAI plugin zip carries, names every locked skill", async () => {
+  const lock = await readJson(
+    "skills-lock.json",
+    z.object({ skills: z.record(z.string(), z.unknown()) }),
+  );
+
+  const notices = await readFile("skills/NOTICES.md", "utf-8");
+
+  for (const name of Object.keys(lock.skills)) {
+    assert.ok(notices.includes(`\`${name}\``), `skills/NOTICES.md has no license line for ${name}`);
+  }
+});
