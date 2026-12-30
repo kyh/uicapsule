@@ -24,9 +24,6 @@
         "tailwindcss"
       ]
     },
-    "packages/db": {
-      "entry": ["src/migrate-references.ts"]
-    },
     "packages/mcp-app": {
       "ignoreDependencies": ["tailwindcss"]
     },
