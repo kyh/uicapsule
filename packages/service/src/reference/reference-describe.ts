@@ -81,8 +81,8 @@ export const visionImages = (images: DescribeInput["images"]) =>
 
 /**
  * Has a small vision model read a reference and name, describe and tag it, the same way whichever
- * client saved it. Only the fields the user left empty are taken from its answer. Returns null when
- * the model can't be reached or answers nothing usable, so a save never waits on it to fail.
+ * client saved it. The answer is the model's own throughout: the caller decides which of the user's
+ * empty fields it fills. Returns null when the model can't be reached or answers nothing usable, so a save never waits on it to fail.
  */
 export const describeReference = async (input: DescribeInput, model: LanguageModel = MODEL) => {
   const images = visionImages(input.images);
@@ -123,9 +123,8 @@ export const describeReference = async (input: DescribeInput, model: LanguageMod
       .filter((tag) => tag !== "" && tag.length <= 32);
 
     return {
-      description:
-        input.description === "" ? output.description.trim().slice(0, 2000) : input.description,
-      name: input.name === "" ? output.name.trim().slice(0, 80) : input.name,
+      description: output.description.trim().slice(0, 2000),
+      name: output.name.trim().slice(0, 80),
       tags: [...new Set(tags)].slice(0, 5),
     } satisfies Described;
   } catch (error) {

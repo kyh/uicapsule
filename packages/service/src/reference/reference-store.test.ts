@@ -1,15 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { user } from "@repo/db/drizzle-schema-auth";
-import { reference, referenceBuild } from "@repo/db/drizzle-schema-reference";
+import { build } from "@repo/db/drizzle-schema-build";
+import { reference } from "@repo/db/drizzle-schema-reference";
 import { getDb } from "@repo/db/drizzle-client";
-import type { BuildStatus } from "@repo/contract/reference/build-status";
+import type { BuildStatus } from "@repo/contract/build/build-status";
 import type { ReferenceStatus } from "@repo/contract/reference/reference-schema";
 import { STALE_AFTER_MS } from "@repo/contract/reference/stale-after";
 import { eq } from "drizzle-orm";
 
 import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
-import { failStranded, findBuild } from "./reference-store.ts";
+import { findBuild } from "../build/build-store.ts";
+import { failStranded } from "./reference-store.ts";
 
 const NOW = Date.UTC(2026, 11, 16, 12);
 
@@ -28,12 +30,11 @@ const built = async (
   { createdAt, updatedAt }: { createdAt: Date; updatedAt: Date },
 ) => {
   await getDb()
-    .insert(referenceBuild)
+    .insert(build)
     .values({
       builder: "agent",
       createdAt,
       id,
-      referenceId: null,
       sessionId: status === "queued" ? null : `session-${id}`,
       status,
       target: "account",

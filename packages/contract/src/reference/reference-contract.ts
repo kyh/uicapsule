@@ -1,6 +1,7 @@
 import { type } from "@orpc/contract";
 
 import { protectedBase, publicBase } from "../base.ts";
+import type { Visibility } from "../visibility.ts";
 import type { CapturedPost } from "./captured-post.ts";
 import type { ElementSpec } from "./element-spec.ts";
 import type { ReferenceStatus } from "./reference-schema.ts";
@@ -21,9 +22,9 @@ export interface ReferenceFile {
 
 /**
  * One build of a reference, by the UICapsule agent (`agent`) or the owner's own agent (`owner`), and
- * where it goes: into the owner's account (`component` once published), or, for an admin's reference
+ * where it goes: into the owner's account (`published`, until it is taken down), or, for an admin's reference
  * the agent builds, into a pull request on the repository (`pullRequestUrl` once it is open). Its
- * `status` moves as `@repo/contract/reference/build-status` says. A build the UICapsule agent runs,
+ * `status` moves as `@repo/contract/build/build-status` says. A build the UICapsule agent runs,
  * or ran and failed, names its agent `sessionId`, whose steps its owner can stream; a queued build
  * has none yet, and the owner's own agent never has one.
  */
@@ -36,7 +37,7 @@ export type ReferenceBuild = {
   | { status: "queued" }
   | { sessionId: string; status: "building" }
   | {
-      component: { name: string; slug: string } | null;
+      published: { name: string; slug: string } | null;
       pullRequestUrl: string | null;
       status: "ready";
     }
@@ -50,8 +51,8 @@ export type BuildTarget = "account" | "repository";
  * A reference as its owner and their agent read it. File URLs are public but unguessable. `status` is
  * where it is after its save (see `ReferenceStatus`): its media and blank fields are still
  * arriving while it is `saved` or `enriching`. `post` is what its page said about itself (see
- * `CapturedPost`), captured by the extension or read on save. `builds` is every build it has had,
- * newest first.
+ * `CapturedPost`), captured by the extension or read on save. `visualDescription` is what the model
+ * saw in its files, or null until it has looked. `builds` is every build made from it, newest first.
  */
 export interface Reference {
   author: { name: string; url: string } | null;
@@ -71,6 +72,31 @@ export interface Reference {
   } | null;
   status: ReferenceStatus;
   tags: string[];
+  visibility: Visibility;
+  visualDescription: string | null;
+}
+
+/**
+ * A public reference as anyone reads it: what its owner wrote and saved, who made the original, and
+ * the public builds made from it. The captured markup, selector, styles and page text stay with the
+ * owner, since a page may have shown them something private.
+ */
+export interface PublicReference extends Pick<
+  Reference,
+  | "author"
+  | "createdAt"
+  | "description"
+  | "files"
+  | "id"
+  | "links"
+  | "name"
+  | "tags"
+  | "visualDescription"
+> {
+  builds: { name: string; path: string }[];
+  handle: string;
+  ratio: number | null;
+  source: { url: string } | null;
 }
 
 /**
@@ -126,7 +152,7 @@ export const referenceContract = {
   list: protectedBase.output(type<ReferenceSummary[]>()),
   /** Reads a page's title, note, author and media, to prefill a reference saved from a link. */
   preview: protectedBase.input(previewLinkSchema).output(type<LinkPreview>()),
-  /** Changes a saved reference's name, note, author or tags. */
+  /** Changes a saved reference's name, note, author or tags, or who may see it. */
   update: protectedBase.input(updateReferenceSchema).output(type<Reference>()),
   /** Starts a save: a new reference id and one signed upload URL per file. */
   prepare: publicBase

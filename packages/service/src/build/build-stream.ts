@@ -1,8 +1,8 @@
 import "server-only";
 
 import { getAuth } from "../auth/auth.ts";
-import { findBuildBySession } from "../reference/reference-store.ts";
 import { openAgentStream } from "./agent-session.ts";
+import { findBuildBySession, findBuildReferenceIds } from "./build-store.ts";
 
 /** The read parameters of eve's session stream that a reader may pass through. */
 const STREAM_PARAMS = ["startIndex", "includeTailIndex", "follow"] as const;
@@ -33,8 +33,8 @@ export const referenceBuildStream = async (
 
   if (
     build?.userId !== session.user.id ||
-    build.referenceId !== referenceId ||
-    build.builder !== "agent"
+    build.builder !== "agent" ||
+    !(await findBuildReferenceIds(build.id)).includes(referenceId)
   ) {
     return refuse(404, "not_found", "No agent build with that session on this reference.");
   }

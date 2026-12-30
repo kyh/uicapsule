@@ -1,6 +1,6 @@
 import "server-only";
 import { referenceOwnerKey } from "@repo/contract/reference/reference-schema";
-import { componentUserKey } from "@repo/contract/component/component-schema";
+import { buildUserKey } from "@repo/contract/build/build-schema";
 
 import { env } from "../env.ts";
 import { deletePrefix } from "../storage/blob.ts";
@@ -15,10 +15,7 @@ export const deleteAccountFiles = async (userId: string) => {
     return;
   }
 
-  await Promise.all([
-    deletePrefix(componentUserKey(userId)),
-    deletePrefix(referenceOwnerKey(userId)),
-  ]);
+  await Promise.all([deletePrefix(buildUserKey(userId)), deletePrefix(referenceOwnerKey(userId))]);
 };
 
 /**

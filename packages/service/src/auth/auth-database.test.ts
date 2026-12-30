@@ -4,7 +4,7 @@ import { getDb } from "@repo/db/drizzle-client";
 import { rateLimit, session, user, verification } from "@repo/db/drizzle-schema-auth";
 import { eq } from "drizzle-orm";
 
-import { claimUsername } from "../component/component-store.ts";
+import { claimUsername } from "../build/build-store.ts";
 import { parseEnv } from "../env.ts";
 import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
 import { createAuth } from "./auth.ts";

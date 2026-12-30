@@ -9,7 +9,7 @@
     "./drizzle-client": "./src/drizzle-client.ts",
     "./drizzle-schema-auth": "./src/drizzle-schema-auth.ts",
     "./drizzle-schema-reference": "./src/drizzle-schema-reference.ts",
-    "./drizzle-schema-component": "./src/drizzle-schema-component.ts"
+    "./drizzle-schema-build": "./src/drizzle-schema-build.ts"
   },
   "scripts": {
     "clean": "git clean -xdf .cache .turbo node_modules",

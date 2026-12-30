@@ -1,0 +1,107 @@
+import "server-only";
+import { capturedPostSchema } from "@repo/contract/reference/captured-post";
+import { referenceContentType, referenceFileKey } from "@repo/contract/reference/reference-schema";
+
+import { findReference } from "../reference/reference-store.ts";
+import type { ReferenceRecord } from "../reference/reference-store.ts";
+import { assetsUrl } from "../storage/blob.ts";
+import { defaultIndexing, entryDocument } from "./entry-document.ts";
+import type { Indexing } from "./entry-document.ts";
+import { catalogSearch } from "./search-store.ts";
+import { describeImage } from "./visual.ts";
+
+type Row = ReferenceRecord["reference"];
+
+const IMAGE_TIMEOUT_MS = 10_000;
+
+const hostOf = (url: string | undefined) =>
+  url !== undefined && URL.canParse(url) ? new URL(url).hostname.replace(/^www\./u, "") : "";
+
+/** A reference as search reads it: the owner's words, what its source said and what the model saw. */
+export const referenceDraft = (row: Row) => {
+  const post = capturedPostSchema.safeParse(row.post);
+
+  return {
+    description: row.visualDescription ?? "",
+    item: {
+      addedAt: row.createdAt.toISOString(),
+      description: row.description,
+      id: row.id,
+      installable: false,
+      name: row.name,
+      tags: row.tags,
+      words: [
+        ...row.tags,
+        row.author?.name ?? "",
+        hostOf(row.pageUrl ?? row.links[0]),
+        post.success ? post.data.text : "",
+      ],
+    },
+    source: { referenceId: row.id },
+  };
+};
+
+const readImage = async (row: Row) => {
+  const name = row.files.find((file) =>
+    ["image/jpeg", "image/png", "image/webp"].includes(referenceContentType(file) ?? ""),
+  );
+
+  if (name === undefined) {
+    return { unread: false };
+  }
+
+  try {
+    const response = await fetch(`${assetsUrl()}/${referenceFileKey(row.userId, row.id, name)}`, {
+      signal: AbortSignal.timeout(IMAGE_TIMEOUT_MS),
+    });
+
+    if (!response.ok) {
+      return { unread: true };
+    }
+
+    const { visual } = await describeImage(Buffer.from(await response.arrayBuffer()));
+
+    return { unread: false, visual };
+  } catch (error) {
+    console.error("[search] image unread", error instanceof Error ? error.message : error);
+
+    return { unread: true };
+  }
+};
+
+/**
+ * Writes one reference to the index. Its image is read once: an entry that has its features keeps
+ * them. One whose image can't be read now is written by its words, for the next sync to finish.
+ */
+export const writeReference = async (
+  row: Row,
+  indexing: Indexing,
+  { patient = false }: { patient?: boolean } = {},
+) => {
+  const store = catalogSearch();
+  const document = await entryDocument(referenceDraft(row), indexing, { patient });
+
+  if (await store.rewrite(document)) {
+    return;
+  }
+
+  const { unread, visual } = await readImage(row);
+
+  await store.write([{ ...document, digest: unread ? "" : document.digest, visual }]);
+};
+
+/**
+ * Puts a reference in the search index as it is now. It never throws: one that can't be indexed is
+ * still saved, and the next index sync picks it up.
+ */
+export const indexReference = async (id: string, indexing: Indexing = defaultIndexing()) => {
+  try {
+    const record = await findReference(id);
+
+    if (record) {
+      await writeReference(record.reference, indexing);
+    }
+  } catch (error) {
+    console.error("[search] reference not indexed", error instanceof Error ? error.message : error);
+  }
+};

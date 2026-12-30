@@ -1,9 +1,9 @@
 import { os, requireSession } from "../orpc.ts";
-import { changeVisibility, listPublished, unpublish } from "./component-publish.ts";
+import { changeVisibility, listPublished, unpublish } from "./build-publish.ts";
 
-const authed = os.component.use(requireSession);
+const authed = os.build.use(requireSession);
 
-export const componentRouter = {
+export const buildRouter = {
   list: authed.list.handler(async ({ context }) => await listPublished(context.session.user)),
 
   setVisibility: authed.setVisibility.handler(

@@ -1,21 +1,23 @@
 import "server-only";
-import type { CreateUploadInput, PublishInput } from "@repo/contract/component/component-schema";
+import type { CreateUploadInput, PublishInput } from "@repo/contract/build/build-schema";
 import type { BuildTarget } from "@repo/contract/reference/reference-contract";
 import { ORPCError } from "@orpc/server";
 import { waitUntil } from "@vercel/functions";
 
+import { findReference } from "../reference/reference-store.ts";
+import { referenceView } from "../reference/reference-view.ts";
+import { agentJson } from "./agent-json.ts";
+import { endAgentSession, startAgentSession } from "./agent-session.ts";
+import { createUploads, publishBuild, startBundle } from "./build-publish.ts";
 import {
   deleteBuild,
   findBuildBySession,
-  findReference,
+  findBuildReferenceIds,
+  findOwnBuild,
+  findPublisher,
   insertBuild,
   moveBuild,
-} from "../reference/reference-store.ts";
-import { referenceView } from "../reference/reference-view.ts";
-import { createUploads, publishBuild, startBuild } from "../component/component-publish.ts";
-import { findPublisher } from "../component/component-store.ts";
-import { agentJson } from "./agent-json.ts";
-import { endAgentSession, startAgentSession } from "./agent-session.ts";
+} from "./build-store.ts";
 import { settleBuild } from "./settle-build.ts";
 
 /** A pull request on the repository an admin's reference builds into: the only URL a build may record. */
@@ -51,7 +53,7 @@ export const startAgentBuild = async (
 ) => {
   const build = await insertBuild({
     builder: "agent",
-    referenceId,
+    referenceIds: [referenceId],
     status: "queued",
     target,
     userId,
@@ -90,7 +92,10 @@ export const startAgentBuild = async (
 const boundBuild = async (sessionId: string, referenceId: string) => {
   const build = await findBuildBySession(sessionId);
 
-  if (build?.referenceId !== referenceId || build.status !== "building") {
+  if (
+    build?.status !== "building" ||
+    !(await findBuildReferenceIds(build.id)).includes(referenceId)
+  ) {
     throw new Error(
       `This session is not building reference ${referenceId}. If the build just started, try again in a few seconds.`,
     );
@@ -164,12 +169,14 @@ export const agentSessionReference = async (sessionId: string) => {
     return { state: "unbound" as const };
   }
 
-  if (build.status !== "building" || build.referenceId === null) {
+  const [referenceId] = await findBuildReferenceIds(build.id);
+
+  if (build.status !== "building" || referenceId === undefined) {
     return { state: "ended" as const };
   }
 
   return {
-    material: await agentReference(sessionId, build.referenceId),
+    material: await agentReference(sessionId, referenceId),
     state: "building" as const,
   };
 };
@@ -215,9 +222,19 @@ export const agentRecordPullRequest = async (
 export const sessionMayHoldCredentials = async (sessionId: string) =>
   (await findBuildBySession(sessionId))?.target !== "account";
 
-/** Starts a build in the reference owner's account: its id and asset base. */
-export const agentStartPublish = async (sessionId: string, referenceId: string, slug: string) =>
-  agentJson(await startBuild(await accountTarget(await boundBuild(sessionId, referenceId)), slug));
+/**
+ * Starts a bundle in the reference owner's account: its id and asset base. A slug another of the
+ * account's builds holds is refused, since a new build never replaces one.
+ */
+export const agentStartPublish = async (sessionId: string, referenceId: string, slug: string) => {
+  const publisher = await accountTarget(await boundBuild(sessionId, referenceId));
+
+  if (await findOwnBuild(publisher.id, slug)) {
+    throw new Error(`The account already has a component at ${slug}. Pick another slug.`);
+  }
+
+  return agentJson(await startBundle(publisher, slug));
+};
 
 /** Signed upload URLs for a build in the reference owner's account. */
 export const agentUploadUrls = async (
@@ -236,12 +253,16 @@ export const agentUploadUrls = async (
 export const agentPublish = async (
   sessionId: string,
   referenceId: string,
-  input: Omit<PublishInput, "referenceId">,
+  input: Omit<PublishInput, "referenceIds">,
 ) => {
   const bound = await boundBuild(sessionId, referenceId);
 
   return agentJson(
-    await publishBuild(await accountTarget(bound), { ...input, referenceId }, bound.build.id),
+    await publishBuild(
+      await accountTarget(bound),
+      { ...input, referenceIds: [referenceId] },
+      bound.build.id,
+    ),
   );
 };
 

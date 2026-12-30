@@ -2,7 +2,8 @@ import "server-only";
 import { AGENT_BUILDS_PER_MONTH } from "@repo/contract/reference/reference-schema";
 import { ORPCError } from "@orpc/server";
 
-import { countAgentBuildsSince, failStranded } from "../reference/reference-store.ts";
+import { failStranded } from "../reference/reference-store.ts";
+import { countAgentBuildsSince } from "./build-store.ts";
 
 const OVER_QUOTA = `The UICapsule agent builds ${AGENT_BUILDS_PER_MONTH} references per account a month. Build this one with your own agent over MCP.`;
 

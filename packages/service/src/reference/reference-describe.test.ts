@@ -72,18 +72,18 @@ test("the model names, describes and tags what the user left empty (bad tags dro
   assert.doesNotMatch(sent, /video\/mp4/u);
 });
 
-test("what the user wrote is kept, and a failed call gives nothing", async () => {
+test("the model answers in its own words whatever the user wrote, and a failed call gives nothing", async () => {
   const model = new MockLanguageModelV4({
     doGenerate: answer(JSON.stringify({ description: "Other", name: "Other", tags: [] })),
   });
 
-  const kept = await describeReference(
+  const described = await describeReference(
     { ...input, description: "My note", name: "My dial" },
     model,
   );
 
-  assert.equal(kept?.name, "My dial");
-  assert.equal(kept?.description, "My note");
+  assert.equal(described?.name, "Other");
+  assert.equal(described?.description, "Other");
 
   const failing = new MockLanguageModelV4({
     doGenerate: async () => await Promise.reject(new Error("gateway down")),

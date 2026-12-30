@@ -63,7 +63,7 @@ test("callsIn finds what source code calls, and not the cache keys it builds", (
   const source = `
     useQuery(orpc.reference.list.queryOptions({ input }));
     useMutation(orpc.reference.build.mutationOptions());
-    queryClient.invalidateQueries({ queryKey: orpc.component.key() });
+    queryClient.invalidateQueries({ queryKey: orpc.build.key() });
     await client.reference.saveLink({ url });
     await clientFor(serviceUrl).user.me();
     await saveReference({ files }, { client });

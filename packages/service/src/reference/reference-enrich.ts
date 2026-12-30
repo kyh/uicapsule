@@ -6,6 +6,7 @@ import {
 } from "@repo/contract/reference/reference-schema";
 import type { CreateReferenceInput } from "@repo/contract/reference/reference-schema";
 
+import { indexReference } from "../search/index-reference.ts";
 import { assetsUrl, deletePrefix } from "../storage/blob.ts";
 import { describeReference } from "./reference-describe.ts";
 import { fillSet } from "./reference-fill.ts";
@@ -68,14 +69,6 @@ const imagesOf = async ({ input, userId }: EnrichableSave, files: string[]) => {
   return read.filter((image) => image !== null);
 };
 
-/** Whether a save has anything for its workflow run to fill: media to bring, or a blank field. */
-export const needsEnriching = (input: CreateReferenceInput) =>
-  input.files.length === 0 ||
-  input.name === "" ||
-  input.description === "" ||
-  input.tags.length === 0 ||
-  !input.author;
-
 const settle = async (
   { input, userId }: EnrichableSave,
   status: "failed" | "ready",
@@ -120,14 +113,10 @@ const bringMedia = async ({ input, userId }: EnrichableSave, post: SourcePost | 
 
 bringMedia.maxRetries = 2;
 
-const describeBlanks = async (save: EnrichableSave, post: SourcePost | null, files: string[]) => {
+const lookAtReference = async (save: EnrichableSave, post: SourcePost | null, files: string[]) => {
   "use step";
 
   const { input, userId } = save;
-
-  if (input.name !== "" && input.description !== "" && input.tags.length > 0) {
-    return null;
-  }
 
   const learned = learnedFrom(input, post);
   const tagLists = await listOwnTags(userId);
@@ -162,8 +151,15 @@ const settleReady = async (save: EnrichableSave, { described, files, post }: Fou
       name: firstFilled(input.name, described?.name, fallbackName(input, learned)),
       post: learned.post,
       tags: input.tags.length > 0 ? input.tags : (described?.tags ?? []),
+      visualDescription: described?.description ?? null,
     }),
   );
+};
+
+const indexForSearch = async ({ input }: EnrichableSave) => {
+  "use step";
+
+  await indexReference(input.id);
 };
 
 const settleFailed = async (save: EnrichableSave, files: string[]) => {
@@ -180,8 +176,10 @@ const settleFailed = async (save: EnrichableSave, files: string[]) => {
  * 1. `startEnriching`: `saved` → `enriching`.
  * 2. `readSaved`: reads what the link or captured post says. No media.
  * 3. `bringMedia`: stores a link-only save's images and videos.
- * 4. `describeBlanks`: has the model name, describe and tag what the save left empty.
- * 5. `settleReady`: writes what was found and moves to `ready`.
+ * 4. `lookAtReference`: has the model name, describe and tag what it sees.
+ * 5. `settleReady`: writes what was found, the model's name, note and tags only where the save left
+ *    them empty and its description always, and moves to `ready`.
+ * 6. `indexForSearch`: puts it in the search index, settled or failed.
  *
  * Steps 2 to 4 are optional: one that still breaks after its retries finds nothing, and the save
  * settles with the rest. When 1 or 5 does, `settleFailed` moves it to `failed`. Any step may run
@@ -202,10 +200,12 @@ export const enrichReference = async (save: EnrichableSave) => {
     const post = await readSaved(save).catch(() => null);
     files = await bringMedia(save, post).catch(() => files);
 
-    const described = await describeBlanks(save, post, files).catch(() => null);
+    const described = await lookAtReference(save, post, files).catch(() => null);
 
     await settleReady(save, { described, files, post });
   } catch {
     await settleFailed(save, files);
   }
+
+  await indexForSearch(save).catch(() => null);
 };

@@ -525,9 +525,6 @@ importers:
       '@vercel/cli-exec':
         specifier: 2.0.4
         version: 2.0.4
-      '@vercel/oidc':
-        specifier: ^6.0.8
-        version: 6.0.8
       ai:
         specifier: 'catalog:'
         version: 7.1.21(zod@4.6.7)
@@ -3491,6 +3488,9 @@ importers:
       server-only:
         specifier: ^0.0.1
         version: 0.0.1
+      sharp:
+        specifier: 0.35.6
+        version: 0.35.6(@types/node@26.6.12)
       undici:
         specifier: 'catalog:'
         version: 8.14.1

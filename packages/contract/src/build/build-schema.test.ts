@@ -2,15 +2,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
-  COMPONENT_MAX_FILE_BYTES,
+  BUNDLE_MAX_FILE_BYTES,
   createUploadSchema,
   handleSchema,
-  newComponentBuild,
-  componentBuildSchema,
-  componentContentType,
-  componentFileKey,
-  componentSlugSchema,
-} from "./component-schema.ts";
+  newBundleId,
+  bundleIdSchema,
+  bundleContentType,
+  bundleFileKey,
+  buildSlugSchema,
+} from "./build-schema.ts";
 
 const required = [
   { path: "index.js", size: 10 },
@@ -24,14 +24,14 @@ const upload = (files: { path: string; size: number }[]) =>
 test("handles and slugs are plain URL segments", () => {
   assert.ok(handleSchema.safeParse("kai").success);
   assert.ok(handleSchema.safeParse("kai-yu-2").success);
-  assert.ok(componentSlugSchema.safeParse("k").success);
+  assert.ok(buildSlugSchema.safeParse("k").success);
 
   for (const bad of ["ka", "-kai", "kai-", "Kai", "kai_yu", "kai.yu", "../x", "a".repeat(40)]) {
     assert.ok(!handleSchema.safeParse(bad).success, bad);
   }
 
   for (const bad of ["", "Knob", "knob/x", "..", "knob.json", "a".repeat(65)]) {
-    assert.ok(!componentSlugSchema.safeParse(bad).success, bad);
+    assert.ok(!buildSlugSchema.safeParse(bad).success, bad);
   }
 });
 
@@ -69,28 +69,26 @@ test("a build can only hold what a preview loads", () => {
     assert.ok(!upload([...required, { path, size: 1 }]), path);
   }
 
-  assert.ok(
-    !upload([...required, { path: "assets/huge.png", size: COMPONENT_MAX_FILE_BYTES + 1 }]),
-  );
-  assert.equal(componentContentType("assets/x.svg"), "image/svg+xml");
-  assert.equal(componentContentType("index.js"), "text/javascript");
-  assert.equal(componentContentType("assets/x.html"), undefined);
+  assert.ok(!upload([...required, { path: "assets/huge.png", size: BUNDLE_MAX_FILE_BYTES + 1 }]));
+  assert.equal(bundleContentType("assets/x.svg"), "image/svg+xml");
+  assert.equal(bundleContentType("index.js"), "text/javascript");
+  assert.equal(bundleContentType("assets/x.html"), undefined);
 });
 
 test("every file of a build lives under its build", () => {
   assert.equal(
-    componentFileKey("u1", "knob", "0123456789abcdef", "index.js"),
+    bundleFileKey("u1", "knob", "0123456789abcdef", "index.js"),
     "components/u1/knob/0123456789abcdef/index.js",
   );
   assert.equal(
-    componentFileKey("u1", "knob", "0123456789abcdef", "assets/a-1.png"),
+    bundleFileKey("u1", "knob", "0123456789abcdef", "assets/a-1.png"),
     "components/u1/knob/0123456789abcdef/assets/a-1.png",
   );
 });
 
 test("a fresh build id is a valid, distinct build", () => {
-  const [a, b] = [newComponentBuild(), newComponentBuild()];
+  const [a, b] = [newBundleId(), newBundleId()];
 
-  assert.ok(componentBuildSchema.safeParse(a).success, a);
+  assert.ok(bundleIdSchema.safeParse(a).success, a);
   assert.notEqual(a, b);
 });

@@ -1,14 +1,12 @@
 import "server-only";
-import { buildMachine } from "@repo/contract/reference/build-status";
-import type { BuildStatus } from "@repo/contract/reference/build-status";
 import { getDb } from "@repo/db/drizzle-client";
-import { reference, referenceBuild } from "@repo/db/drizzle-schema-reference";
-import { contentComponent } from "@repo/db/drizzle-schema-component";
+import { build, buildReference } from "@repo/db/drizzle-schema-build";
+import { reference } from "@repo/db/drizzle-schema-reference";
+import { user } from "@repo/db/drizzle-schema-auth";
 import { REFERENCE_MAX_TAGS, referenceMachine } from "@repo/contract/reference/reference-schema";
 import type { ReferenceStatus } from "@repo/contract/reference/reference-schema";
 import { STALE_AFTER_MS } from "@repo/contract/reference/stale-after";
-import type { DbExecutor } from "../db-executor.ts";
-import { and, count, desc, eq, gte, inArray, isNotNull, lt, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, lt, ne, or, sql } from "drizzle-orm";
 import type { SQLiteUpdateSetSource } from "drizzle-orm/sqlite-core";
 
 import { savedUpTo } from "../save-order.ts";
@@ -16,38 +14,34 @@ import type { Saved } from "../save-order.ts";
 
 type ReferenceRow = typeof reference.$inferSelect;
 
-const selectBuilds = () =>
-  getDb()
-    .select({
-      build: referenceBuild,
-      component: { name: contentComponent.name, slug: contentComponent.slug },
-    })
-    .from(referenceBuild)
-    .leftJoin(contentComponent, eq(contentComponent.id, referenceBuild.componentId))
-    .orderBy(desc(referenceBuild.createdAt));
-
-export type BuildRecord = Awaited<ReturnType<typeof selectBuilds>>[number];
+export type BuildRecord = typeof build.$inferSelect;
 
 const withBuilds = async (rows: ReferenceRow[]) => {
-  const ids = rows.map((row) => row.id);
+  const links =
+    rows.length === 0
+      ? []
+      : await getDb()
+          .select({ build, referenceId: buildReference.referenceId })
+          .from(buildReference)
+          .innerJoin(build, eq(build.id, buildReference.buildId))
+          .where(
+            inArray(
+              buildReference.referenceId,
+              rows.map((row) => row.id),
+            ),
+          )
+          .orderBy(desc(build.createdAt));
 
-  const builds =
-    ids.length === 0 ? [] : await selectBuilds().where(inArray(referenceBuild.referenceId, ids));
+  const byReference = new Map<string, (typeof build.$inferSelect)[]>();
 
-  const byReference = new Map<string, BuildRecord[]>();
-
-  for (const record of builds) {
-    const key = record.build.referenceId ?? "";
-    const group = byReference.get(key);
-
-    if (group) {
-      group.push(record);
-    } else {
-      byReference.set(key, [record]);
-    }
+  for (const link of links) {
+    byReference.set(link.referenceId, [...(byReference.get(link.referenceId) ?? []), link.build]);
   }
 
-  return rows.map((row) => ({ builds: byReference.get(row.id) ?? [], reference: row }));
+  return rows.map((row) => ({
+    builds: byReference.get(row.id) ?? [],
+    reference: row,
+  }));
 };
 
 const one = async (rows: ReferenceRow[]) => {
@@ -87,6 +81,20 @@ export const findOwnReferenceByLink = async (userId: string, linkKey: string) =>
   return row;
 };
 
+/** Which of `ids` are references the account keeps. */
+export const findOwnReferenceIds = async (userId: string, ids: string[]) => {
+  if (ids.length === 0) {
+    return [];
+  }
+
+  const rows = await getDb()
+    .select({ id: reference.id })
+    .from(reference)
+    .where(and(eq(reference.userId, userId), inArray(reference.id, ids)));
+
+  return rows.map((row) => row.id);
+};
+
 export const findReference = async (id: string) =>
   await one(await getDb().select().from(reference).where(eq(reference.id, id)).limit(1));
 
@@ -101,14 +109,71 @@ export const findOwnReference = async (userId: string, id: string) =>
       .limit(1),
   );
 
-export const listOwnReferences = async (userId: string) =>
+/** An account's references, newest first, or with `ids` only those of them. */
+export const listOwnReferences = async (userId: string, ids?: string[]) =>
   await withBuilds(
     await getDb()
       .select()
       .from(reference)
-      .where(eq(reference.userId, userId))
+      .where(
+        and(
+          eq(reference.userId, userId),
+          ids === undefined ? undefined : inArray(reference.id, ids),
+        ),
+      )
       .orderBy(desc(reference.createdAt)),
   );
+
+const selectPublic = () =>
+  getDb()
+    .select({ handle: user.username, reference })
+    .from(reference)
+    .innerJoin(user, eq(user.id, reference.userId))
+    .orderBy(desc(reference.createdAt));
+
+const publicRecords = async (rows: Awaited<ReturnType<typeof selectPublic>>) => {
+  const records = await withBuilds(rows.map((row) => row.reference));
+
+  return records.flatMap((record, index) => {
+    const handle = rows[index]?.handle ?? null;
+
+    return handle === null ? [] : [{ ...record, handle }];
+  });
+};
+
+export type PublicReferenceRecord = Awaited<ReturnType<typeof publicRecords>>[number];
+
+/** Public references on one account, newest first. */
+export const listPublicReferences = async (handle: string) =>
+  await publicRecords(
+    await selectPublic().where(and(eq(user.username, handle), eq(reference.visibility, "public"))),
+  );
+
+/** Every account's public references but `exceptUserId`'s, newest first, or with `ids` only those of them. */
+export const listOthersReferences = async (exceptUserId: string | null, ids?: string[]) =>
+  await publicRecords(
+    await selectPublic().where(
+      and(
+        eq(reference.visibility, "public"),
+        ids === undefined ? undefined : inArray(reference.id, ids),
+        exceptUserId === null ? undefined : ne(reference.userId, exceptUserId),
+      ),
+    ),
+  );
+
+/** One public reference, or undefined when there is none by this id or it is private. */
+export const findPublicReference = async (id: string) => {
+  const [record] = await publicRecords(
+    await selectPublic()
+      .where(and(eq(reference.id, id), eq(reference.visibility, "public")))
+      .limit(1),
+  );
+
+  return record;
+};
+
+/** Every reference there is, as its row alone. */
+export const listReferenceRows = async () => await getDb().select().from(reference);
 
 /** Every reference's tags on an account, one list per reference. */
 export const listOwnTags = async (userId: string) => {
@@ -130,11 +195,14 @@ const withEdited = (fields: string[]) =>
 export const updateOwnReference = async (
   userId: string,
   id: string,
-  values: Partial<Pick<typeof reference.$inferInsert, "author" | "description" | "name" | "tags">>,
+  {
+    visibility,
+    ...values
+  }: Partial<Pick<ReferenceRow, "author" | "description" | "name" | "tags" | "visibility">>,
 ) => {
   const [row] = await getDb()
     .update(reference)
-    .set({ ...values, edited: withEdited(Object.keys(values)) })
+    .set({ ...values, edited: withEdited(Object.keys(values)), visibility })
     .where(and(eq(reference.userId, userId), eq(reference.id, id)))
     .returning({ id: reference.id });
 
@@ -179,7 +247,7 @@ export const moveReference = async (
   values: Partial<
     Pick<
       SQLiteUpdateSetSource<typeof reference>,
-      "author" | "description" | "files" | "name" | "post" | "tags"
+      "author" | "description" | "files" | "name" | "post" | "tags" | "visualDescription"
     >
   > = {},
 ) => {
@@ -223,23 +291,23 @@ export const failStranded = async (userId: string, now = Date.now()) => {
         ),
       ),
     db
-      .update(referenceBuild)
+      .update(build)
       .set({
-        error: sql`CASE ${referenceBuild.status} WHEN 'queued' THEN ${QUEUED_TIMED_OUT} ELSE ${BUILDING_TIMED_OUT} END`,
+        error: sql`CASE ${build.status} WHEN 'queued' THEN ${QUEUED_TIMED_OUT} ELSE ${BUILDING_TIMED_OUT} END`,
         status: "failed",
         updatedAt: new Date(now),
       })
       .where(
         and(
-          eq(referenceBuild.userId, userId),
+          eq(build.userId, userId),
           or(
             and(
-              eq(referenceBuild.status, "queued"),
-              lt(referenceBuild.updatedAt, new Date(now - STALE_AFTER_MS.queued)),
+              eq(build.status, "queued"),
+              lt(build.updatedAt, new Date(now - STALE_AFTER_MS.queued)),
             ),
             and(
-              eq(referenceBuild.status, "building"),
-              lt(referenceBuild.updatedAt, new Date(now - STALE_AFTER_MS.building)),
+              eq(build.status, "building"),
+              lt(build.updatedAt, new Date(now - STALE_AFTER_MS.building)),
             ),
           ),
         ),
@@ -254,120 +322,4 @@ export const deleteOwnReference = async (userId: string, id: string) => {
     .returning({ id: reference.id });
 
   return row;
-};
-
-/** Starts a build: `queued` for an agent, or `ready` for one the owner's own agent published. */
-export const insertBuild = async (
-  values: Pick<
-    typeof referenceBuild.$inferInsert,
-    "builder" | "referenceId" | "status" | "target" | "userId"
-  > &
-    Partial<Pick<typeof referenceBuild.$inferInsert, "componentId">>,
-  db: DbExecutor = getDb(),
-) => {
-  const [row] = await db
-    .insert(referenceBuild)
-    .values({ ...values, id: crypto.randomUUID() })
-    .returning();
-
-  if (!row) {
-    throw new Error("The build was not saved");
-  }
-
-  return row;
-};
-
-/**
- * Moves a build to `status`, only from a status it may come from (`buildMachine`), with what
- * the move records. Returns the build, or nothing when it was not in a status that may move there.
- */
-export const moveBuild = async (
-  id: string,
-  status: BuildStatus,
-  values: Partial<
-    Pick<
-      typeof referenceBuild.$inferInsert,
-      "componentId" | "error" | "pullRequestUrl" | "sessionId"
-    >
-  > = {},
-  db: DbExecutor = getDb(),
-) => {
-  const [row] = await db
-    .update(referenceBuild)
-    .set({ ...values, status, updatedAt: new Date() })
-    .where(
-      and(eq(referenceBuild.id, id), inArray(referenceBuild.status, buildMachine.before(status))),
-    )
-    .returning();
-
-  return row;
-};
-
-/** Removes a build that was never admitted, so it leaves no trace on its reference. */
-export const deleteBuild = async (id: string) => {
-  await getDb().delete(referenceBuild).where(eq(referenceBuild.id, id));
-};
-
-/** One build by its id. */
-export const findBuild = async (id: string, db: DbExecutor = getDb()) => {
-  const [row] = await db.select().from(referenceBuild).where(eq(referenceBuild.id, id)).limit(1);
-
-  return row;
-};
-
-/** The build an agent session is bound to, if it is bound to one: a session binds one build at most. */
-export const findBuildBySession = async (sessionId: string) => {
-  const [row] = await getDb()
-    .select()
-    .from(referenceBuild)
-    .where(eq(referenceBuild.sessionId, sessionId))
-    .limit(1);
-
-  return row;
-};
-
-/** A build of `referenceId` that already published `componentId`, if one did. */
-export const findBuildOfComponent = async (
-  referenceId: string,
-  componentId: string,
-  db: DbExecutor = getDb(),
-) => {
-  const [row] = await db
-    .select()
-    .from(referenceBuild)
-    .where(
-      and(eq(referenceBuild.referenceId, referenceId), eq(referenceBuild.componentId, componentId)),
-    )
-    .limit(1);
-
-  return row;
-};
-
-/**
- * Builds the UICapsule agent started into one account since `since`, its deleted references' builds
- * included: every build that got a session (a timed-out one too, since its sandbox ran), and every
- * one still queued that may yet get one. A start that failed before a session existed costs
- * nothing, and an admin's builds into the repo are not the account's, so neither is counted. Fail
- * the account's stranded builds first (`failStranded`), or a queued one that never started counts.
- */
-export const countAgentBuildsSince = async (
-  userId: string,
-  since: Date,
-  { upTo }: { upTo?: Saved } = {},
-) => {
-  const [row] = await getDb()
-    .select({ builds: count() })
-    .from(referenceBuild)
-    .where(
-      and(
-        eq(referenceBuild.userId, userId),
-        eq(referenceBuild.builder, "agent"),
-        eq(referenceBuild.target, "account"),
-        gte(referenceBuild.createdAt, since),
-        savedUpTo(referenceBuild, upTo),
-        or(isNotNull(referenceBuild.sessionId), eq(referenceBuild.status, "queued")),
-      ),
-    );
-
-  return row?.builds ?? 0;
 };

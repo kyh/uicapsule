@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { user } from "@repo/db/drizzle-schema-auth";
-import { referenceBuild } from "@repo/db/drizzle-schema-reference";
+import { build as buildTable } from "@repo/db/drizzle-schema-build";
 import { getDb } from "@repo/db/drizzle-client";
 import { AGENT_BUILDS_PER_MONTH } from "@repo/contract/reference/reference-schema";
 import { eq } from "drizzle-orm";
 
-import { insertBuild } from "../reference/reference-store.ts";
 import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
+import { insertBuild } from "./build-store.ts";
 import { admitAgentBuild, agentBuildsLeft, requireAgentBuildLeft } from "./build-quota.ts";
 
 const USER = "user-quota";
@@ -15,7 +15,7 @@ const USER = "user-quota";
 const queue = async () =>
   await insertBuild({
     builder: "agent",
-    referenceId: null,
+    referenceIds: [],
     status: "queued",
     target: "account",
     userId: USER,
@@ -43,9 +43,9 @@ test("builds left count this month's only, and reset on the first of the next", 
 
   const old = await queue();
   await getDb()
-    .update(referenceBuild)
+    .update(buildTable)
     .set({ createdAt: lastMonth, sessionId: "session-old", status: "failed", updatedAt: lastMonth })
-    .where(eq(referenceBuild.id, old.id));
+    .where(eq(buildTable.id, old.id));
   await queue();
 
   const left = await agentBuildsLeft(USER, now);

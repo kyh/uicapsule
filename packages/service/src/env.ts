@@ -17,6 +17,8 @@ const origin = optionalText.pipe(
 );
 
 const configSchema = z.object({
+  AI_GATEWAY_API_KEY: optionalText,
+
   AUTH_EMAIL_FROM: optionalText,
 
   BETTER_AUTH_SECRET: optionalText,
@@ -43,6 +45,7 @@ const platformSchema = z.object({
   VERCEL: optionalText,
   VERCEL_BRANCH_URL: optionalText,
   VERCEL_ENV: optionalText,
+  VERCEL_OIDC_TOKEN: optionalText,
   VERCEL_PROJECT_PRODUCTION_URL: optionalText,
   VERCEL_URL: optionalText,
 });

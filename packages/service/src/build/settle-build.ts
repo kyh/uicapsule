@@ -1,11 +1,10 @@
 import "server-only";
-import type { BuildStatus } from "@repo/contract/reference/build-status";
+import type { BuildStatus } from "@repo/contract/build/build-status";
 import { getDb } from "@repo/db/drizzle-client";
 import { ORPCError } from "@orpc/server";
 
 import type { DbExecutor } from "../db-executor.ts";
-
-import { findBuild, moveBuild } from "../reference/reference-store.ts";
+import { findBuild, moveBuild } from "./build-store.ts";
 
 /**
  * Moves a build to `status` and returns what was stored. A build that another call moved first (the

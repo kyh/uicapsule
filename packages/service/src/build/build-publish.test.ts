@@ -2,23 +2,24 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { ORPCError } from "@orpc/server";
 import { user } from "@repo/db/drizzle-schema-auth";
-import { contentComponent } from "@repo/db/drizzle-schema-component";
-import { referenceBuild } from "@repo/db/drizzle-schema-reference";
+import { build as buildTable, buildReference } from "@repo/db/drizzle-schema-build";
+import { searchEntry } from "@repo/db/drizzle-schema-search";
 import { getDb } from "@repo/db/drizzle-client";
 import {
-  COMPONENT_REQUIRED_FILES,
-  componentFileKey,
-  componentSlugKey,
-} from "@repo/contract/component/component-schema";
+  BUNDLE_REQUIRED_FILES,
+  bundleFileKey,
+  buildSlugKey,
+} from "@repo/contract/build/build-schema";
 import { newReferenceId } from "@repo/contract/reference/reference-schema";
-import { eq } from "drizzle-orm";
+import { and, eq, isNotNull } from "drizzle-orm";
 
-import { settleBuild } from "../build/settle-build.ts";
-import { findBuild, insertBuild, insertReference } from "../reference/reference-store.ts";
+import { settleBuild } from "./settle-build.ts";
+import { findReference, insertReference } from "../reference/reference-store.ts";
 import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
-import { listPublished, publishBuild, recordPublish, unpublish } from "./component-publish.ts";
+import { findBuild, insertBuild } from "./build-store.ts";
+import { listPublished, publishBuild, recordPublish, unpublish } from "./build-publish.ts";
 
-const MAX_COMPONENTS = 100;
+const MAX_BUILDS = 100;
 
 const account = async (id: string, username: string | null) => {
   await getDb()
@@ -28,32 +29,34 @@ const account = async (id: string, username: string | null) => {
   return { id, username };
 };
 
-const complete = async () => await Promise.resolve(new Set<string>(COMPONENT_REQUIRED_FILES));
+const complete = async () => await Promise.resolve(new Set<string>(BUNDLE_REQUIRED_FILES));
 
 const partial = async () => await Promise.resolve(new Set(["index.js"]));
 
-const publish = (slug: string, referenceId?: string) => ({
+const publish = (slug: string, ...referenceIds: string[]) => ({
   build: "b".repeat(16),
   description: "A dial.",
   name: "Dial",
-  referenceId,
+  referenceIds,
   slug,
   tags: ["motion"],
 });
 
-const ownComponents = async (userId: string) =>
-  await getDb().$count(contentComponent, eq(contentComponent.userId, userId));
+const publishedCount = async (userId: string) =>
+  await getDb().$count(buildTable, and(eq(buildTable.userId, userId), isNotNull(buildTable.slug)));
 
 const fill = async (userId: string, count: number) => {
   await getDb()
-    .insert(contentComponent)
+    .insert(buildTable)
     .values(
       Array.from({ length: count }, (_, index) => ({
-        build: "b".repeat(16),
-        createdAt: new Date(Date.now() - 60_000),
+        builder: "owner" as const,
+        bundle: "b".repeat(16),
+        publishedAt: new Date(Date.now() - 60_000),
         id: crypto.randomUUID(),
         name: `Kept ${index}`,
         slug: `kept-${index}`,
+        status: "ready" as const,
         userId,
       })),
     );
@@ -88,7 +91,7 @@ const agentBuild = async (userId: string) => {
 
   const { id } = await insertBuild({
     builder: "agent",
-    referenceId,
+    referenceIds: [referenceId],
     status: "building",
     target: "account",
     userId,
@@ -123,11 +126,12 @@ describe("publishBuild", () => {
 
     const builds = await getDb()
       .select()
-      .from(referenceBuild)
-      .where(eq(referenceBuild.referenceId, referenceId));
+      .from(buildTable)
+      .innerJoin(buildReference, eq(buildReference.buildId, buildTable.id))
+      .where(eq(buildReference.referenceId, referenceId));
 
     assert.deepEqual(
-      builds.map((build) => [build.builder, build.status, build.target]),
+      builds.map(({ build }) => [build.builder, build.status, build.target]),
       [["owner", "ready", "account"]],
     );
 
@@ -156,8 +160,69 @@ describe("publishBuild", () => {
       code: "PRECONDITION_FAILED",
     });
 
-    assert.equal(await ownComponents(owner.id), 0);
+    assert.equal(await publishedCount(owner.id), 0);
     assert.deepEqual(await listPublished(nameless), []);
+  });
+});
+
+describe("a build and its references", () => {
+  const keep = async (userId: string, name: string) => {
+    const id = newReferenceId();
+    await insertReference({ description: "", files: [], id, links: [], name, userId });
+
+    return id;
+  };
+
+  test("a build links every reference it was made from, and a republish adds to them", async () => {
+    const owner = await account("user-links", "maker");
+    const dial = await keep(owner.id, "Dial");
+    const knob = await keep(owner.id, "Knob");
+    const wheel = await keep(owner.id, "Wheel");
+
+    await publishBuild(owner, publish("dial", dial, knob), undefined, { listFiles: complete });
+    const view = await publishBuild(owner, publish("dial", knob, wheel), undefined, {
+      listFiles: complete,
+    });
+
+    assert.deepEqual(view.references.map((made) => made.name).toSorted(), [
+      "Dial",
+      "Knob",
+      "Wheel",
+    ]);
+
+    await publishBuild(owner, publish("other", dial), undefined, { listFiles: complete });
+    const record = await findReference(dial);
+    assert.deepEqual(record?.builds.map((made) => made.slug).toSorted(), ["dial", "other"]);
+  });
+
+  test("an agent never replaces a component another build holds", async () => {
+    const owner = await account("user-held", "maker");
+    await recordPublish(owner.id, publish("dial"));
+    const build = await agentBuild(owner.id);
+
+    await assert.rejects(recordPublish(owner.id, publish("dial", build.referenceId), build.id), {
+      code: "CONFLICT",
+    });
+    assert.equal(await buildStatus(build.id), "building");
+  });
+
+  test("an agent's build taken down keeps its row for the quota, and leaves search", async () => {
+    const owner = await account("user-down", "maker");
+    const build = await agentBuild(owner.id);
+    await publishBuild(owner, publish("dial", build.referenceId), build.id, {
+      listFiles: complete,
+    });
+    assert.equal(await getDb().$count(searchEntry, eq(searchEntry.buildId, build.id)), 1);
+
+    await unpublish(owner, "dial", { deleteFiles: async () => await Promise.resolve([]) });
+
+    const kept = await findBuild(build.id);
+    assert.deepEqual(
+      [kept?.status, kept?.slug, kept?.bundle, kept?.name],
+      ["ready", null, null, ""],
+    );
+    assert.equal(await getDb().$count(searchEntry, eq(searchEntry.buildId, build.id)), 0);
+    assert.equal(await publishedCount(owner.id), 0);
   });
 });
 
@@ -176,7 +241,7 @@ describe("recordPublish", () => {
 
     const build = await insertBuild({
       builder: "agent",
-      referenceId,
+      referenceIds: [referenceId],
       status: "queued",
       target: "account",
       userId: owner.id,
@@ -187,30 +252,27 @@ describe("recordPublish", () => {
       code: "CONFLICT",
     });
 
-    assert.equal(await ownComponents(owner.id), 0);
+    assert.equal(await publishedCount(owner.id), 0);
 
-    const [late] = await getDb()
-      .select()
-      .from(referenceBuild)
-      .where(eq(referenceBuild.id, build.id));
+    const [late] = await getDb().select().from(buildTable).where(eq(buildTable.id, build.id));
 
     assert.equal(late?.status, "failed");
-    assert.equal(late?.componentId, null);
+    assert.equal(late?.slug, null);
   });
 
   test("a full account can republish a slug it has, but not add one", async () => {
     const owner = await account("user-full", "full");
-    await fill(owner.id, MAX_COMPONENTS);
+    await fill(owner.id, MAX_BUILDS);
 
     await recordPublish(owner.id, publish("kept-0"));
     await assert.rejects(recordPublish(owner.id, publish("one-more")), { code: "FORBIDDEN" });
 
-    assert.equal(await ownComponents(owner.id), MAX_COMPONENTS);
+    assert.equal(await publishedCount(owner.id), MAX_BUILDS);
   });
 
   test("first publishes that all passed the early check at the cap keep exactly the cap", async () => {
     const owner = await account("user-racing", "racing");
-    await fill(owner.id, MAX_COMPONENTS - 1);
+    await fill(owner.id, MAX_BUILDS - 1);
 
     const racers = [0, 1, 2];
     const turns = racers.map(() => Promise.withResolvers<undefined>());
@@ -249,7 +311,7 @@ describe("recordPublish", () => {
       }
     }
 
-    assert.equal(await ownComponents(owner.id), MAX_COMPONENTS);
+    assert.equal(await publishedCount(owner.id), MAX_BUILDS);
   });
 });
 
@@ -267,8 +329,8 @@ describe("unpublish", () => {
 
     await assert.rejects(unpublish(owner, "missing", { deleteFiles }), { code: "NOT_FOUND" });
     assert.deepEqual(await unpublish(owner, "dial", { deleteFiles }), { slug: "dial" });
-    assert.deepEqual(deleted, [componentSlugKey(owner.id, "dial")]);
-    assert.equal(await ownComponents(owner.id), 0);
+    assert.deepEqual(deleted, [buildSlugKey(owner.id, "dial")]);
+    assert.equal(await publishedCount(owner.id), 0);
   });
 
   test("a build published while its files are deleted comes down with them", async () => {
@@ -280,13 +342,13 @@ describe("unpublish", () => {
       deleteFiles: async () => {
         await publishBuild(owner, next, undefined, { listFiles: complete });
 
-        return COMPONENT_REQUIRED_FILES.map((file) =>
-          componentFileKey(owner.id, "dial", next.build, file),
+        return BUNDLE_REQUIRED_FILES.map((file) =>
+          bundleFileKey(owner.id, "dial", next.build, file),
         );
       },
     });
 
-    assert.equal(await ownComponents(owner.id), 0);
+    assert.equal(await publishedCount(owner.id), 0);
   });
 
   test("a build published during the delete, whose files it didn't touch, stays", async () => {
@@ -298,11 +360,11 @@ describe("unpublish", () => {
       deleteFiles: async () => {
         await recordPublish(owner.id, { ...first, build: "c".repeat(16) });
 
-        return [componentFileKey(owner.id, "dial", first.build, "index.js")];
+        return [bundleFileKey(owner.id, "dial", first.build, "index.js")];
       },
     });
 
-    assert.equal(await ownComponents(owner.id), 1);
+    assert.equal(await publishedCount(owner.id), 1);
   });
 
   test("a publish whose files were deleted meanwhile is refused and writes nothing, its agent's build still under way", async () => {
@@ -316,7 +378,7 @@ describe("unpublish", () => {
       { code: "CONFLICT" },
     );
 
-    assert.equal(await ownComponents(owner.id), 0);
+    assert.equal(await publishedCount(owner.id), 0);
     assert.equal(await buildStatus(build.id), "building");
   });
 
@@ -332,11 +394,11 @@ describe("unpublish", () => {
       /Blob timed out/u,
     );
 
-    assert.equal(await ownComponents(owner.id), 0);
+    assert.equal(await publishedCount(owner.id), 0);
 
     await publishBuild(owner, input, build.id, { listFiles: complete });
 
-    assert.equal(await ownComponents(owner.id), 1);
+    assert.equal(await publishedCount(owner.id), 1);
     assert.equal(await buildStatus(build.id), "ready");
   });
 
@@ -351,7 +413,7 @@ describe("unpublish", () => {
       { code: "SERVICE_UNAVAILABLE" },
     );
 
-    assert.equal(await ownComponents(owner.id), 0);
+    assert.equal(await publishedCount(owner.id), 0);
     assert.equal(await buildStatus(build.id), "building");
   });
 });

@@ -4,7 +4,7 @@ import { ORPCError } from "@orpc/server";
 
 import type { AccountHolder } from "../account/account-holder.ts";
 import { agentBuildsLeft } from "../build/build-quota.ts";
-import { findPublisher } from "../component/component-store.ts";
+import { findPublisher } from "../build/build-store.ts";
 import { allowsApp, deleteAppGrant, listConnectedApps } from "./account-store.ts";
 
 /** The settings page's view of an account. */
