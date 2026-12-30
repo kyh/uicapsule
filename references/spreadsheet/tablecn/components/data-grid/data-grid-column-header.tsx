@@ -1,0 +1,484 @@
+"use client";
+
+import type { BaseUIEvent } from "@base-ui/react/types";
+
+import { ownerDocument } from "@base-ui/utils/owner";
+import { activeElement } from "@base-ui/utils/shadowDom";
+import {
+  type Column,
+  type Header,
+  type ReactTable,
+  type RowData,
+  type SortDirection,
+  Subscribe,
+  type Table,
+} from "@tanstack/react-table";
+import { cn } from "cn";
+import * as React from "react";
+
+import type { DataGridFeatures } from "../../lib/data-grid-features";
+
+import { getBadgeListWidth } from "../../hooks/use-badge-overflow";
+import {
+  getColumnFitSize,
+  getColumnLabel,
+  getColumnVariantLabel,
+  getIsEventOnScrollbar,
+  getIsFileCellData,
+  pinColumn,
+} from "../../lib/data-grid-utils";
+import { hideColumn } from "../../lib/hide-column";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "../ui/dropdown-menu";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../ui/tooltip";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
+  EyeOffIcon,
+  PinIcon,
+  PinOffIcon,
+  XIcon,
+} from "lucide-react";
+
+interface DataGridColumnHeaderProps<TData extends RowData, TValue> extends React.ComponentProps<
+  typeof DropdownMenuTrigger
+> {
+  table: ReactTable<DataGridFeatures, TData, unknown>;
+  header: Header<DataGridFeatures, TData, TValue>;
+}
+
+export function DataGridColumnHeader<TData extends RowData, TValue>(
+  props: DataGridColumnHeaderProps<TData, TValue>,
+) {
+  return (
+    <Subscribe
+      source={props.table.atoms.columnResizing}
+      selector={(columnResizing) => columnResizing.isResizingColumn}
+    >
+      {(resizingColumnId) => (
+        <DataGridColumnHeaderContent {...props} resizingColumnId={resizingColumnId} />
+      )}
+    </Subscribe>
+  );
+}
+
+function DataGridColumnHeaderContent<TData extends RowData, TValue>({
+  table,
+  header,
+  resizingColumnId,
+  onClick,
+  onPointerDown,
+  onMouseDown,
+  className,
+  ...props
+}: DataGridColumnHeaderProps<TData, TValue> & {
+  resizingColumnId: string | false;
+}) {
+  const column = header.column;
+  const labelRef = React.useRef<HTMLSpanElement>(null);
+  const isAnyColumnResizing = resizingColumnId !== false;
+  const label = getColumnLabel(column);
+  const canDrag = column.getCanOrder() && !column.columns.length;
+
+  const meta = column.columnDef.meta;
+  const columnVariant = getColumnVariantLabel(meta);
+  const ColumnIcon = meta?.icon ?? columnVariant?.icon;
+
+  const onTriggerPointerDown = React.useCallback(
+    (event: BaseUIEvent<React.PointerEvent<HTMLButtonElement>>) => {
+      onPointerDown?.(event);
+      if (event.defaultPrevented) {
+        event.preventBaseUIHandler();
+        return;
+      }
+
+      if (getIsEventOnScrollbar(event)) return;
+      if (event.button === 0 && !canDrag) table.selectColumnCells(column.id);
+    },
+    [table, column.id, onPointerDown, canDrag],
+  );
+
+  const onTriggerMouseDown = React.useCallback(
+    (event: BaseUIEvent<React.MouseEvent<HTMLButtonElement>>) => {
+      onMouseDown?.(event);
+      if (event.defaultPrevented) return;
+
+      if (getIsEventOnScrollbar(event)) event.preventBaseUIHandler();
+    },
+    [onMouseDown],
+  );
+
+  return (
+    <>
+      <DropdownMenu modal={false}>
+        <DropdownMenuTrigger
+          data-column-drag={canDrag ? column.id : undefined}
+          tabIndex={-1}
+          className={cn(
+            "flex size-full items-center justify-between gap-2 p-2 text-sm outline-none hover:bg-(--accent)/40 focus-visible:ring-1 focus-visible:ring-(--ring) focus-visible:ring-inset data-open:bg-(--accent)/40 [&_svg]:size-4",
+            canDrag && "select-none",
+            isAnyColumnResizing && "pointer-events-none",
+            className,
+          )}
+          onClick={(event) => {
+            onClick?.(event);
+            if (event.defaultPrevented || !canDrag || getIsEventOnScrollbar(event)) return;
+            if (table.getEditingCell()) {
+              event.currentTarget.focus({ preventScroll: true });
+              table.stopEditing();
+            }
+            if (event.detail > 0) table.selectColumnCells(column.id);
+          }}
+          onPointerDown={onTriggerPointerDown}
+          onMouseDown={onTriggerMouseDown}
+          {...props}
+        >
+          <div className="flex min-w-0 flex-1 items-center gap-1.5">
+            {ColumnIcon &&
+              (columnVariant ? (
+                <TooltipProvider delay={100}>
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <ColumnIcon className="size-3.5 shrink-0 text-(--muted-foreground)" />
+                      }
+                    />
+                    <TooltipContent side="top">
+                      <p>{columnVariant.label}</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              ) : (
+                <ColumnIcon className="size-3.5 shrink-0 text-(--muted-foreground)" />
+              ))}
+            <span ref={labelRef} className="truncate">
+              {label}
+            </span>
+          </div>
+          <ChevronDownIcon className="shrink-0 text-(--muted-foreground)" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" sideOffset={1} className="w-60">
+          <DataGridColumnMenuItems column={column} labelRef={labelRef} />
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {header.column.getCanResize() && (
+        <DataGridColumnResizer
+          table={table}
+          header={header}
+          label={label}
+          isResizing={resizingColumnId === column.id}
+          isNextColumnPinned={getIsNextColumnPinned(header)}
+        />
+      )}
+    </>
+  );
+}
+
+interface DataGridColumnMenuItemsProps<TData extends RowData, TValue> {
+  column: Column<DataGridFeatures, TData, TValue>;
+  labelRef: React.RefObject<HTMLElement | null>;
+}
+
+function DataGridColumnMenuItems<TData extends RowData, TValue>({
+  column,
+  labelRef,
+}: DataGridColumnMenuItemsProps<TData, TValue>) {
+  const { table } = column;
+  const canSort = column.getCanSort();
+  const canPin = column.getCanPin();
+  const canOrder = column.getCanOrder();
+  const sortDirection = column.getIsSorted();
+  const pinnedPosition = column.getIsPinned();
+
+  const isRtl = table.options.dir === "rtl";
+  const leftStep = isRtl ? 1 : -1;
+  const leftPosition = isRtl ? "end" : "start";
+  const rightPosition = isRtl ? "start" : "end";
+
+  function onSortingChange(direction: SortDirection) {
+    table.setSorting((prev) => {
+      const sort = { id: column.id, desc: direction === "desc" };
+      if (!column.getCanMultiSort()) return [sort];
+      return [sort, ...prev.filter((item) => item.id !== column.id)].slice(
+        0,
+        table.options.maxMultiSortColCount,
+      );
+    });
+  }
+
+  return (
+    <>
+      {canSort && (
+        <DropdownMenuGroup>
+          <DropdownMenuCheckboxItem
+            closeOnClick
+            className="relative ltr:pr-8 ltr:pl-2 rtl:pr-2 rtl:pl-8 [&_svg]:text-(--muted-foreground) [&>span:first-child]:ltr:right-2 [&>span:first-child]:ltr:left-auto [&>span:first-child]:rtl:right-auto [&>span:first-child]:rtl:left-2"
+            checked={sortDirection === "asc"}
+            onClick={() => onSortingChange("asc")}
+          >
+            <ChevronUpIcon />
+            Sort ascending
+          </DropdownMenuCheckboxItem>
+          <DropdownMenuCheckboxItem
+            closeOnClick
+            className="relative ltr:pr-8 ltr:pl-2 rtl:pr-2 rtl:pl-8 [&_svg]:text-(--muted-foreground) [&>span:first-child]:ltr:right-2 [&>span:first-child]:ltr:left-auto [&>span:first-child]:rtl:right-auto [&>span:first-child]:rtl:left-2"
+            checked={sortDirection === "desc"}
+            onClick={() => onSortingChange("desc")}
+          >
+            <ChevronDownIcon />
+            Sort descending
+          </DropdownMenuCheckboxItem>
+          {sortDirection && (
+            <DropdownMenuItem
+              className="[&_svg]:text-(--muted-foreground)"
+              onClick={() => column.clearSorting()}
+            >
+              <XIcon />
+              Remove sort
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuGroup>
+      )}
+      {canPin && (
+        <>
+          {canSort && <DropdownMenuSeparator />}
+          <DropdownMenuGroup>
+            {(
+              [
+                ["left", leftPosition],
+                ["right", rightPosition],
+              ] as const
+            ).map(([side, position]) => {
+              const isPinned = pinnedPosition === position;
+
+              return (
+                <DropdownMenuItem
+                  key={side}
+                  className="[&_svg]:text-(--muted-foreground)"
+                  onClick={() => pinColumn(column, isPinned ? false : position)}
+                >
+                  {isPinned ? <PinOffIcon /> : <PinIcon />}
+                  {isPinned ? `Unpin from ${side}` : `Pin to ${side}`}
+                </DropdownMenuItem>
+              );
+            })}
+          </DropdownMenuGroup>
+        </>
+      )}
+      {canOrder && (
+        <>
+          {(canSort || canPin) && <DropdownMenuSeparator />}
+          <DropdownMenuGroup>
+            <DropdownMenuItem
+              className="[&_svg]:text-(--muted-foreground)"
+              disabled={!column.getCanMove(leftStep)}
+              onClick={() => column.move(leftStep)}
+            >
+              <ArrowLeftIcon />
+              Move left
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="[&_svg]:text-(--muted-foreground)"
+              disabled={!column.getCanMove(-leftStep)}
+              onClick={() => column.move(-leftStep)}
+            >
+              <ArrowRightIcon />
+              Move right
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+        </>
+      )}
+      {column.getCanHide() && (
+        <>
+          {(canSort || canPin || canOrder) && <DropdownMenuSeparator />}
+          <DropdownMenuItem
+            className="[&_svg]:text-(--muted-foreground)"
+            onClick={() => hideColumn(column, labelRef.current)}
+          >
+            <EyeOffIcon />
+            Hide column
+          </DropdownMenuItem>
+        </>
+      )}
+    </>
+  );
+}
+
+interface DataGridColumnResizerProps<
+  TData extends RowData,
+  TValue,
+> extends DataGridColumnHeaderProps<TData, TValue> {
+  label: string;
+  isResizing: boolean;
+  isNextColumnPinned: boolean;
+}
+
+const DataGridColumnResizer = React.memo(
+  DataGridColumnResizerImpl,
+  (prev, next) =>
+    prev.header === next.header &&
+    prev.isResizing === next.isResizing &&
+    prev.isNextColumnPinned === next.isNextColumnPinned &&
+    prev.label === next.label,
+) as typeof DataGridColumnResizerImpl;
+
+function DataGridColumnResizerImpl<TData extends RowData, TValue>({
+  table,
+  header,
+  label,
+  isResizing,
+  isNextColumnPinned,
+}: DataGridColumnResizerProps<TData, TValue>) {
+  const defaultColumnDef = table.getDefaultColumnDef();
+  let minSize = 0;
+  let maxSize = 0;
+  for (const { column, subHeaders } of header.getLeafHeaders()) {
+    if (subHeaders.length > 0) continue;
+    minSize += column.columnDef.minSize ?? defaultColumnDef.minSize ?? 0;
+    maxSize += column.columnDef.maxSize ?? defaultColumnDef.maxSize ?? Number.POSITIVE_INFINITY;
+  }
+
+  const [stretchedSize, setStretchedSize] = React.useState<number | null>(null);
+
+  const resizerRef = React.useCallback(
+    (element: HTMLDivElement | null) => {
+      const headerElement = element?.closest<HTMLElement>('[role="columnheader"]');
+      if (!headerElement) return;
+      const observer = new ResizeObserver(() => {
+        const size = headerElement.offsetWidth;
+        setStretchedSize(size === Math.round(header.getSize()) ? null : size);
+      });
+      observer.observe(headerElement);
+      return () => observer.disconnect();
+    },
+    [header],
+  );
+
+  const onPointerDown = React.useCallback((event: React.PointerEvent<HTMLDivElement>) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }, []);
+
+  const onResizeStart = React.useCallback(
+    (event: React.MouseEvent<HTMLDivElement> | React.TouchEvent<HTMLDivElement>) => {
+      if (event.type === "mousedown") event.preventDefault();
+      if (table.getEditingCell()) {
+        const element = activeElement(ownerDocument(event.currentTarget));
+        if (element instanceof HTMLElement) element.blur();
+        table.stopEditing();
+      }
+      header.getResizeHandler()(event);
+    },
+    [header, table],
+  );
+
+  const onDoubleClick = React.useCallback(
+    (event: React.MouseEvent<HTMLDivElement>) => {
+      const column = header.column;
+      const gridElement = event.currentTarget.closest<HTMLElement>('[role="grid"]');
+      const fitSize = gridElement
+        ? getColumnFitSize({
+            gridElement,
+            columnId: column.id,
+            minSize,
+            maxSize,
+            wrapperContentSize: getBadgeColumnContentSize(column, table),
+          })
+        : null;
+
+      if (fitSize === null) {
+        column.resetSize();
+        return;
+      }
+
+      table.setColumnSizing((prev) => ({ ...prev, [column.id]: fitSize }));
+    },
+    [header.column, table, minSize, maxSize],
+  );
+
+  return (
+    <Subscribe source={table.atoms.columnSizing} selector={() => header.getSize()}>
+      {(size) => (
+        <div
+          ref={resizerRef}
+          role="separator"
+          aria-orientation="vertical"
+          aria-label={`Resize ${label} column`}
+          aria-valuenow={stretchedSize ?? size}
+          aria-valuemin={minSize}
+          aria-valuemax={
+            Number.isFinite(maxSize) ? Math.max(maxSize, stretchedSize ?? size) : undefined
+          }
+          tabIndex={-1}
+          className={cn(
+            "absolute top-0 h-full w-0.5 cursor-ew-resize touch-none bg-(--border) transition-opacity select-none after:absolute after:inset-y-0 after:content-[''] hover:bg-(--muted-foreground) focus:bg-(--muted-foreground) focus:outline-none",
+            isNextColumnPinned
+              ? "inset-e-0 after:-inset-s-4 after:inset-e-0"
+              : "-inset-e-px after:-inset-x-2",
+            isResizing ? "z-30 bg-(--muted-foreground)" : "z-10 opacity-0 hover:opacity-100",
+          )}
+          onPointerDown={onPointerDown}
+          onMouseDown={onResizeStart}
+          onTouchStart={onResizeStart}
+          onDoubleClick={onDoubleClick}
+        />
+      )}
+    </Subscribe>
+  );
+}
+
+function getBadgeColumnContentSize<TData extends RowData, TValue>(
+  column: Column<DataGridFeatures, TData, TValue>,
+  table: Table<DataGridFeatures, TData>,
+): number {
+  const meta = column.columnDef.meta;
+  if (meta?.variant !== "multi-select" && meta?.variant !== "file") {
+    return 0;
+  }
+
+  const labelByValue = new Map(
+    meta.variant === "multi-select"
+      ? meta.options.map((option) => [option.value, option.label])
+      : [],
+  );
+
+  let contentSize = 0;
+  for (const row of table.getRowModel().rows) {
+    const value = row.getValue(column.id);
+    if (!Array.isArray(value)) continue;
+
+    const rowContentSize =
+      meta.variant === "multi-select"
+        ? getBadgeListWidth({
+            items: value
+              .filter((item): item is string => typeof item === "string")
+              .map((item) => labelByValue.get(item) ?? item)
+              .filter(Boolean),
+            getLabel: (label) => label,
+          })
+        : getBadgeListWidth({
+            items: value.filter(getIsFileCellData),
+            getLabel: (file) => file.name,
+            cacheKeyPrefix: "file",
+            iconSize: 12,
+            maxWidth: 100,
+          });
+    contentSize = Math.max(contentSize, rowContentSize);
+  }
+
+  return contentSize;
+}
+
+function getIsNextColumnPinned<TData extends RowData, TValue>(
+  header: Header<DataGridFeatures, TData, TValue>,
+) {
+  return !!header.headerGroup?.headers[header.index + 1]?.column.getIsPinned();
+}

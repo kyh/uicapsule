@@ -1,69 +1,49 @@
 "use client";
 
-import type { ComponentProps } from "react";
-import { cn } from "cn";
+import type { ReactTable, RowData } from "@tanstack/react-table";
 
-import { useSpreadsheetStore } from "../lib/spreadsheet-store";
+import type { DataGridFeatures } from "../tablecn/lib/data-grid-features";
 
-export type StatusBarProps = ComponentProps<"div">;
+const plural = (count: number, noun: string) =>
+  `${count.toLocaleString("en-US")} ${count === 1 ? noun : `${noun}s`}`;
 
-export const StatusBar = ({ className, ...props }: StatusBarProps) => (
+interface StatusBarProps<TData extends RowData> {
+  table: ReactTable<DataGridFeatures, TData, unknown>;
+}
+
+export const StatusBar = <TData extends RowData>({ table }: StatusBarProps<TData>) => (
   <div
-    data-slot="status-bar"
-    className={cn(
-      "text-(--muted-foreground) bg-(--background) dark:bg-(--background)/95 sticky bottom-0 flex items-center justify-between border-t p-2 text-xs",
-      className,
-    )}
-    {...props}
-  />
+    data-slot="spreadsheet-status-bar"
+    className="flex h-8 shrink-0 items-center justify-between gap-4 px-1 text-xs whitespace-nowrap text-(--muted-foreground) tabular-nums"
+  >
+    <table.Subscribe
+      selector={(state) => {
+        if (state.editingCell) {
+          return "Editing";
+        }
+
+        const rowCount = table.getSelectedRowIds().length;
+
+        if (rowCount > 0) {
+          return `${plural(rowCount, "row")} selected`;
+        }
+
+        const cellCount = table.getSelectedRangeCellCount() || (table.getFocusedCell() ? 1 : 0);
+
+        return cellCount > 0 ? `${plural(cellCount, "cell")} selected` : "Select cells to enrich";
+      }}
+    >
+      {(message) => <span className="truncate">{message}</span>}
+    </table.Subscribe>
+    <table.Subscribe
+      selector={() => {
+        const shown = table.getRowModel().rows.length;
+        const total = table.getCoreRowModel().rows.length;
+
+        return shown === total ? plural(total, "row") : `${shown} of ${plural(total, "row")}`;
+      }}
+    >
+      {(message) => <span>{message}</span>}
+    </table.Subscribe>
+  </div>
 );
-
-export type StatusBarSectionProps = ComponentProps<"div">;
-
-export const StatusBarSection = ({ className, ...props }: StatusBarSectionProps) => (
-  <div
-    data-slot="status-bar-section"
-    className={cn("flex flex-1 items-center gap-2", className)}
-    {...props}
-  />
-);
-
-export const StatusBarMessage = () => {
-  const editingCell = useSpreadsheetStore((state) => state.editingCell);
-  const selectedCells = useSpreadsheetStore((state) => state.selectedCells);
-  const data = useSpreadsheetStore((state) => state.data);
-  const selectedCellsCount = selectedCells.size;
-
-  if (editingCell) {
-    const rowIndex = data.findIndex((row) => row.id === editingCell.rowId);
-    const displayRowNumber = rowIndex === -1 ? "?" : rowIndex + 1;
-
-    return (
-      <span data-slot="status-bar-message">
-        Editing row {displayRowNumber}, column {editingCell.columnId}
-      </span>
-    );
-  }
-
-  if (selectedCellsCount > 0) {
-    return (
-      <span data-slot="status-bar-message">
-        Selected: {selectedCellsCount} cell
-        {selectedCellsCount > 1 ? "s" : ""}
-      </span>
-    );
-  }
-
-  return <span data-slot="status-bar-message">Click a cell to select</span>;
-};
-
-export const StatusBarSummary = () => {
-  const data = useSpreadsheetStore((state) => state.data);
-  const columnCount = Object.keys(data[0] ?? {}).filter((key) => key !== "id").length;
-
-  return (
-    <span data-slot="status-bar-summary">
-      {data.length} {data.length === 1 ? "row" : "rows"} × {columnCount} columns
-    </span>
-  );
-};

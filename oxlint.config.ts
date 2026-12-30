@@ -42,6 +42,7 @@ export default defineConfig({
     ".agents",
     "apps/web/agent/skills",
     "/skills",
+    "references/spreadsheet/tablecn",
     ".codex",
     ".playwright-mcp",
   ],
