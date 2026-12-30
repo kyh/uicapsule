@@ -511,7 +511,7 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   directories' scans flag a tool that leaves one to MCP's default, and one whose hint understates
   what it does. `writes` is for additive writes only; a tool that overwrites a saved field, deletes
   or revokes access is `destroys`, undoable or not. `openWorld` is spread on top for a tool that
-  reads a page on the public web or puts something at an address anyone can open
+  reads a page on the public web, or puts something at an address anyone can open or takes it down
   ([OpenAI: correct annotation](https://developers.openai.com/plugins/plugin-guidelines)). Every tool also states its sign-in
   in `_meta.securitySchemes` (`signInRequired` / `signInOptional`, `lib/agent/mcp-sign-in.ts`), and a 401
   repeats its `WWW-Authenticate` challenge in the body as `_meta["mcp/www_authenticate"]`: ChatGPT opens its

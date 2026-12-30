@@ -154,7 +154,13 @@ test("the tools that overwrite, delete or revoke say so, and so do the ones that
       .toSorted();
 
   assert.deepEqual(stating("destructiveHint"), ["delete_ui", "publish_ui", "update_ui"]);
-  assert.deepEqual(stating("openWorldHint"), ["build_ui", "publish_ui", "save_ui", "update_ui"]);
+  assert.deepEqual(stating("openWorldHint"), [
+    "build_ui",
+    "delete_ui",
+    "publish_ui",
+    "save_ui",
+    "update_ui",
+  ]);
 });
 
 test("reporting a problem is open to anyone, and says it writes where anyone can read", async () => {
