@@ -14,6 +14,7 @@
         ".next/**",
         ".output/**",
         "!.next/cache/**",
+        "!.next/dev/**",
         "next-env.d.ts",
         "src/app/.well-known/workflow/**"
       ]
