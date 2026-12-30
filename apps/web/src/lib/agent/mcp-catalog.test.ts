@@ -157,7 +157,7 @@ describe("searchEntries across components and references", () => {
   });
 
   test("keeps to one kind when asked", () => {
-    assert.deepEqual(ids(searchEntries(entries, { kind: "reference", limit: 10 })), [
+    assert.deepEqual(ids(searchEntries(entries, { kind: "capture", limit: 10 })), [
       "ref_0123456789abcdef",
     ]);
     assert.equal(
@@ -178,7 +178,7 @@ describe("searchEntries across components and references", () => {
     const result = galleryResultSchema.parse(searchEntries(entries, { limit: 10 }));
     assert.deepEqual(
       result.results.map((entry) => entry.kind),
-      ["reference", "component", "component", "component", "component"],
+      ["capture", "component", "component", "component", "component"],
     );
   });
 

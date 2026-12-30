@@ -13,7 +13,7 @@ import type {
   GalleryCover,
   GalleryEntry,
   GalleryResult,
-  ReferenceEntry,
+  CaptureEntry,
 } from "@repo/mcp-app/gallery-schema";
 import { z } from "zod";
 
@@ -125,7 +125,7 @@ const sharedReferenceFields = (reference: PublicReference | Reference) => ({
   cover: referenceCover(reference.files),
   description: reference.description || (reference.visualDescription ?? ""),
   id: referenceSlug(reference.id),
-  kind: "reference" as const,
+  kind: "capture" as const,
   name: reference.name,
   pageUrl: reference.source?.url ?? null,
   tags: reference.tags,
@@ -139,7 +139,7 @@ export const referenceEntry = (reference: Reference) =>
     build: referenceBuildState(reference.builds),
     by: null,
     visibility: reference.visibility,
-  }) satisfies ReferenceEntry;
+  }) satisfies CaptureEntry;
 
 /** A reference another account made public, as `search_ui` lists it, with whose it is in `by`. */
 export const publicReferenceEntry = (reference: PublicReference) =>
@@ -148,7 +148,7 @@ export const publicReferenceEntry = (reference: PublicReference) =>
     build: reference.builds.length > 0 ? "built" : "saved",
     by: reference.handle,
     visibility: "public",
-  }) satisfies ReferenceEntry;
+  }) satisfies CaptureEntry;
 
 type Entry = GalleryEntry & { addedAt: string };
 
@@ -187,12 +187,12 @@ export const searchResultSchema = galleryResultSchema.extend({
 
 /**
  * `get_ui_details`'s output: what every kind of result shares. Each kind carries more (a
- * component its files and install command, a reference its builds and files), so it is open.
+ * component its files and install command, a capture its files and what was made from it), so it is open.
  */
 export const uiDetailsSchema = z.looseObject({
   description: z.string(),
   id: z.string(),
-  kind: z.enum(["component", "reference"]),
+  kind: z.enum(["component", "capture"]),
   name: z.string(),
   tags: z.array(z.string()),
   url: z.url(),
@@ -218,7 +218,7 @@ const hostOf = (url: string | null) => {
 };
 
 const fieldsOf = (entry: GalleryEntry) =>
-  entry.kind === "reference"
+  entry.kind === "capture"
     ? {
         by: `${entry.author ?? ""} ${entry.by ?? ""} ${hostOf(entry.pageUrl)}`,
         more: entry.pageUrl ?? "",
@@ -313,8 +313,8 @@ export const listNewest = (
 
 export const serverInstructions = [
   `${siteConfig.name} gives you an eye for design. To build well-designed UI you need the right words and good examples, and this server has both. It does three things. Its skills teach you the language of good UI, what to aim for and the values to use, in any project: motion, gestures, accessibility, typography, color, layout, copy, interface review and React performance and composition; list them with skills/list and load the one that fits the task before you build. Its tools serve ${siteConfig.name}'s components: interactive React components with unusual motion (hardware gestures, OS animations, physical mechanisms) that install into a project as working examples to build from. It is not a general UI kit. And, signed in, it gives you the user's own references: the interfaces and motion they saved as their taste, to look at and build from.`,
-  "One tool, search_ui, covers everything: it finds gallery components, components accounts published, and, signed in, the user's own references and private components, each result tagged component or reference. A reference is a component that isn't built yet. Pass kind to keep to one. Open a component's url to watch it move before choosing; then get_ui_details with its id for all its metadata, its source, or the command that pulls it, and its dependencies.",
-  "Where the client renders MCP Apps, search_ui also shows its results as a gallery the user can browse; when they pick one there, you receive a message asking you to install the component, or build the reference, with get_ui_details.",
+  "Everything search_ui finds is a reference: a working component with its source, or a capture, a screenshot, video or link someone saved and nobody has built yet. It covers the gallery, what accounts made public and, signed in, the user's own private references. Pass kind to keep to component or capture. Open a component's url to watch it move before choosing; then get_ui_details with its id for all its metadata, its source, or the command that pulls it, and its dependencies. A capture's details bring its screenshots as images to look at.",
+  "Where the client renders MCP Apps, search_ui also shows its results as a gallery the user can browse; when they pick one there, you receive a message asking you to install the component, or build the capture, with get_ui_details.",
   "Installable components come with a shadcn command that writes the files into the project; prefer running it over copying source by hand. It needs no components.json. When a component's source is large, get_ui_details lists its files without their content and gives that command: run it, then read the files on disk. A library we only showcase installs one item at a time, through our command, from its author; follow its guidance. A component an account published has no install command: write its files at the same paths, or run the command its guidance gives.",
   "Components need React 19 and Tailwind CSS v4; if one renders unstyled, add an @source line for its folder to the stylesheet that imports Tailwind.",
   "Adapt a component's props, content and colours, not its timing, springs or gestures: the motion is what was curated.",

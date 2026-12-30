@@ -6,7 +6,7 @@ import { ArrowLeftIcon, ArrowUpRightIcon, CheckIcon, HammerIcon, SparklesIcon } 
 
 import { CoverMedia } from "./cover-media.tsx";
 
-import type { ComponentEntry, GalleryEntry, ReferenceEntry } from "./gallery-schema.ts";
+import type { ComponentEntry, GalleryEntry, CaptureEntry } from "./gallery-schema.ts";
 
 type Handoff = "idle" | "sending" | "sent" | "failed";
 
@@ -19,15 +19,15 @@ const handoffLabel = (entry: GalleryEntry, handoff: Handoff) => {
     return "Sent to the chat";
   }
 
-  return entry.kind === "reference" ? "Build this" : "Use this component";
+  return entry.kind === "capture" ? "Build this" : "Use this component";
 };
 
 const BUILD_STATUS = {
   building: "Being built",
   built: "Built",
-  failed: "Last build failed",
+  failed: "Building it failed",
   saved: "Not built yet",
-} satisfies Record<ReferenceEntry["build"], string>;
+} satisfies Record<CaptureEntry["build"], string>;
 
 const InstallCommand = ({ entry }: { entry: ComponentEntry }) => {
   if (entry.install !== null) {
@@ -57,17 +57,17 @@ const InstallCommand = ({ entry }: { entry: ComponentEntry }) => {
   );
 };
 
-const ReferenceStatus = ({ entry }: { entry: ReferenceEntry }) => (
+const CaptureStatus = ({ entry }: { entry: CaptureEntry }) => (
   <p className="text-muted-foreground text-sm">
-    {entry.by === null ? "Your reference" : `A reference by @${entry.by}`}, not a component yet:{" "}
+    {entry.by === null ? "Saved by you" : `Saved by @${entry.by}`}:{" "}
     {BUILD_STATUS[entry.build].toLowerCase()}
     {entry.author === null ? "" : `, made by ${entry.author}`}.
   </p>
 );
 
 /**
- * One result, as the site's detail page shows it, with the two ways out of the view. A component
- * carries its install command and hands off to install it; a reference, a component not built yet,
+ * One reference, as the site's detail page shows it, with the two ways out of the view. A component
+ * carries its install command and hands off to install it; a capture, a component not built yet,
  * hands off to build it.
  */
 export const ComponentDetail = ({
@@ -89,7 +89,7 @@ export const ComponentDetail = ({
   };
 
   const idleIcon =
-    entry.kind === "reference" ? (
+    entry.kind === "capture" ? (
       <HammerIcon data-icon="inline-start" />
     ) : (
       <SparklesIcon data-icon="inline-start" />
@@ -120,8 +120,8 @@ export const ComponentDetail = ({
               ))}
             </ul>
           )}
-          {entry.kind === "reference" ? (
-            <ReferenceStatus entry={entry} />
+          {entry.kind === "capture" ? (
+            <CaptureStatus entry={entry} />
           ) : (
             <InstallCommand entry={entry} />
           )}

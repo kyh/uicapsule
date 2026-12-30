@@ -65,20 +65,20 @@ const isRanked = (input: { colors?: string[]; image?: string; query?: string }) 
 
 const searchUiInput = searchInput.omit({ offset: true }).extend({
   kind: z
-    .enum(["component", "reference"])
+    .enum(["component", "capture"])
     .optional()
     .describe(
-      "Only components (built, installable or published) or only references (public ones and, signed in, the user's own). Omit it for both.",
+      "Only one kind of reference: component (working React, with its source) or capture (a saved screenshot, video or link nobody has built yet). Omit it for both.",
     ),
   limit: searchInput.shape.limit.describe("Most results to return."),
   mineOnly: z
     .boolean()
     .optional()
     .describe(
-      "Only the account's own UI: its references and the components it published, private ones included, each with its visibility. The answer's account has its username and the UICapsule agent builds it has left this month. Asks the user to sign in.",
+      "Only the user's own references, private ones included, each with its visibility. The answer's account has their username and how many more the UICapsule agent can build for them this month. Asks the user to sign in.",
     ),
   query: searchInput.shape.query.describe(
-    'Free text describing what it does or looks like, e.g. "rotary dial" or "ios volume slider". It is matched by meaning as well as words, through AI on Vercel AI Gateway when enabled. An image or colors find similar-looking gallery components and references. installable keeps to the gallery. Omit it to list newest first.',
+    'Free text describing what it does or looks like, e.g. "rotary dial" or "ios volume slider". It is matched by meaning as well as words, through AI on Vercel AI Gateway when enabled. An image or colors find similar-looking references. installable keeps to the gallery. Omit it to list newest first.',
   ),
   tags: z
     .array(z.string().trim().toLowerCase().min(1).max(40))
@@ -124,7 +124,7 @@ const accountEntries = async (
   { kind, mineOnly }: { kind: SearchQuery["kind"]; mineOnly: boolean },
 ) => {
   const [published, references] = await Promise.all([
-    kind === "reference" ? [] : publishedFor(viewer),
+    kind === "capture" ? [] : publishedFor(viewer),
     kind === "component" ? [] : referencesFor(viewer),
   ]);
 
@@ -132,7 +132,7 @@ const accountEntries = async (
 
   return mineOnly
     ? all.filter((entry) =>
-        entry.kind === "reference"
+        entry.kind === "capture"
           ? entry.by === null
           : entry.by !== null && entry.by === viewer?.username,
       )
@@ -153,10 +153,10 @@ const resolvedEntry = (found: ResolvedResult) => {
     : publicReferenceEntry(found.reference);
 };
 
-const searchGuidance = (found: number, viewer: AccountHolder | null, kind: SearchQuery["kind"]) => {
+const searchGuidance = (found: number, viewer: AccountHolder | null) => {
   if (found > 0) {
-    return viewer === null && kind === undefined
-      ? "Signed out, so the user's own private references and components were not searched."
+    return viewer === null
+      ? "Signed out, so the user's own private references were not searched."
       : undefined;
   }
 
@@ -227,7 +227,7 @@ const publishedDetail = async (handle: string, slug: string, viewer: AccountHold
       ? "Write each file at its path; it has no install command. Its package.json names its dependencies."
       : `A file whose content is null was too large to send here. Pull every file by running this in a new folder of the project: ${pullCommand(files)}. Its package.json names its dependencies.`,
     previewUrl: component.previewUrl,
-    references: component.references.map(({ id, name }) => ({
+    captures: component.references.map(({ id, name }) => ({
       id: referenceSlug(id),
       name,
     })),
@@ -241,19 +241,22 @@ const sharedReferenceDetail = async (id: string, viewer: AccountHolder | null) =
     throw viewer === null
       ? toolError(
           "UNAUTHORIZED",
-          "No public reference has this id. If it is the user's own, sign in to read it.",
+          "No public capture has this id. If it is the user's own, sign in to read it.",
           "Ask the person to sign in or reconnect this server, then call get_ui_details again.",
         )
       : toolError("NOT_FOUND", `Nothing found for ${referenceSlug(id)}`, NOT_FOUND_ADVICE);
   }
 
+  const { builds: components, ...shared } = reference;
+
   return {
-    ...reference,
+    ...shared,
     by: reference.handle,
+    components,
     guidance:
-      "Someone else's public reference: look at every file and build from what it shows. Credit its author. It can't be changed or built by the UICapsule agent from this account; to keep it, save it with save_ui from its first link.",
+      "Someone else's public capture: look at every file and build from what it shows. Credit its author. It can't be changed or built by the UICapsule agent from this account; to keep it, save it with save_ui from its first link.",
     id: referenceSlug(reference.id),
-    kind: "reference" as const,
+    kind: "capture" as const,
     url: publicReferenceEntry(reference).url,
     visibility: "public" as const,
   };
@@ -278,17 +281,22 @@ const referenceDetail = async (id: string, viewer: AccountHolder | null) => {
     return await sharedReferenceDetail(id, viewer);
   }
 
+  const { builds: components, ...own } = reference;
+
   return {
-    ...reference,
+    ...own,
     by: null,
-    guidance: reference.builds.some((build) => build.status === "ready")
-      ? "Already built: builds names what each build became. Build it again only if the person asks, as a new component under a slug of its own."
-      : "Not built yet. To build it: look at every file and the element spec, build it as a component, then publish it with the publishing tools, passing this id in referenceIds to publish_ui.",
+    components,
+    guidance: components.some(({ status }) => status === "ready")
+      ? "Already built: components names what was made from it. Build it again only if the person asks, as a new component under a slug of its own."
+      : "Not built yet. To build it: look at every file and the element spec, build it as a component, then publish it with the publishing tools, passing this id in captureIds to publish_ui.",
     id: referenceSlug(reference.id),
-    kind: "reference" as const,
+    kind: "capture" as const,
     url: referenceEntry(reference).url,
   };
 };
+
+const SOURCE_OF = { capture: "reference", component: "build" } as const;
 
 interface Asked {
   kind: SearchQuery["kind"];
@@ -324,8 +332,8 @@ const searchUi = async (
   { kind, mineOnly, payer, viewer }: Asked,
 ) => {
   const ranked = isRanked(input);
-  const scope = { kind, mineOnly, viewerId: viewer?.id ?? null };
-  const galleryAsked = !mineOnly && kind !== "reference";
+  const scope = { kind: kind && SOURCE_OF[kind], mineOnly, viewerId: viewer?.id ?? null };
+  const galleryAsked = !mineOnly && kind !== "capture";
 
   const indexed =
     ranked || galleryAsked
@@ -358,14 +366,14 @@ const searchUi = async (
 /**
  * The read side, one tool per action across components and references: `search_ui` and `get_ui_details`. Both
  * answer anyone, with what is featured or public; signed in (`viewer`), they also reach the viewer's
- * own private references and components, and nobody else's. `payer` is who `search_ui`'s paid searches count against.
+ * own private references, and nobody else's. `payer` is who `search_ui`'s paid searches count against.
  */
 export const catalogTools = (viewer: AccountHolder | null, payer: string) => ({
   get_ui_details: os
     .meta(
       mcp.tool({
         ...readCatalog("Get UI details"),
-        description: `Everything about one result of search_ui, by its id: all its metadata and its source. A gallery component comes with its install command, npm dependencies and the source of every file it ships; a component an account published with its source, its live preview and the references it was built from. Source over ${INLINE_SOURCE_MAX_BYTES / 1000} KB is not sent: its files come without content, and guidance gives the command that pulls them into the project. A library we only showcase comes with the commands that list and install its author's items instead of files. A reference comes with its note, tags, what a vision model saw in it (visualDescription), who made the original, links, the page it came from, what was built from it and its files; the user's own also with the picked element's selector, HTML and spec and its build status. Its files: screenshots come back as images to look at, a video as a URL to download and watch frame by frame, with the screenshot as its still.`,
+        description: `Everything about one reference search_ui found, by its id. A gallery component comes with its install command, npm dependencies and the source of every file it ships; a component an account published with its source, its live preview and the captures it was made from. Source over ${INLINE_SOURCE_MAX_BYTES / 1000} KB is not sent: its files come without content, and guidance gives the command that pulls them into the project. A library we only showcase comes with the commands that list and install its author's items instead of files. A capture comes with its note, tags, what a vision model saw in it (visualDescription), who made the original, links, the page it came from, the components made from it and its files; the user's own also with the picked element's selector, HTML and spec, and how far each component being made from it is. Its files: screenshots come back as images to look at, a video as a URL to download and watch frame by frame, with the screenshot as its still.`,
       }),
     )
     .input(
@@ -374,7 +382,7 @@ export const catalogTools = (viewer: AccountHolder | null, payer: string) => ({
           .string()
           .min(1)
           .describe(
-            'The id field of a search_ui result, copied exactly: a gallery component\'s slug ("card-stack"), "@<username>/<slug>" for a published component, or a reference\'s "ref_" id.',
+            'The id field of a search_ui result, copied exactly: a gallery component\'s slug ("card-stack"), "@<username>/<slug>" for a published component, or a capture\'s "ref_" id.',
           ),
       }),
     )
@@ -398,7 +406,7 @@ export const catalogTools = (viewer: AccountHolder | null, payer: string) => ({
       mcp.tool({
         ...readCatalog("Search UI"),
         _meta: { ...galleryToolMeta, ...signInOptional },
-        description: `Search ${siteConfig.name} by what a component does or looks like: gallery components, components accounts published and references (components someone saved and hasn't built yet) accounts made public, and, signed in, the user's own private ones. Words are ranked across all of them together. Each result is tagged component or reference. Pass mineOnly for only the account's own UI, with its username and how many UICapsule agent builds it has left this month. An empty query lists everything, newest first. Hosts that render MCP Apps show the results as a browsable gallery.`,
+        description: `Search ${siteConfig.name}'s references by what they do or look like. A reference is a working component with its source, or a capture: a screenshot, video or link someone saved and nobody has built yet; kind says which. It covers the gallery, what accounts made public and, signed in, the user's own private references, ranked together. Pass mineOnly for only the user's own, with their username and how many more the UICapsule agent can build for them this month. An empty query lists everything, newest first. Hosts that render MCP Apps show the results as a browsable gallery.`,
       }),
     )
     .input(searchUiInput)
@@ -432,7 +440,7 @@ export const catalogTools = (viewer: AccountHolder | null, payer: string) => ({
       return {
         ...found,
         account,
-        guidance: searchGuidance(found.total, viewer, kind),
+        guidance: searchGuidance(found.total, viewer),
         signedIn: viewer !== null,
       };
     }),

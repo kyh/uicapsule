@@ -32,7 +32,7 @@ export const answerOf = (found: ResolvedResult) => {
       card: {
         frame: previewUrl,
         href: isPublic ? path : `${profilePath(handle)}#${slug}`,
-        label: isPublic ? `@${handle}` : "Private",
+        label: isPublic ? `@${handle}` : "Yours",
       },
       name,
       slug: found.id,
@@ -41,12 +41,13 @@ export const answerOf = (found: ResolvedResult) => {
   }
 
   const { files, id, name, tags } = found.reference;
+  const label = found.kind === "own-reference" ? "Yours" : `@${found.reference.handle}`;
 
   return {
     card: {
       cover: coverOf(files),
       href: `/ui/${referenceSlug(id)}`,
-      label: found.kind === "own-reference" ? "Your reference" : "Reference",
+      label,
     },
     name,
     slug: referenceSlug(id),

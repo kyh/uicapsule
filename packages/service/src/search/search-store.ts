@@ -46,7 +46,7 @@ export interface SearchDocument {
 
 /** Which entries one search may find: the featured builds, what is public, and the viewer's own. */
 export interface SearchScope {
-  kind?: "component" | "reference";
+  kind?: "build" | "reference";
   mineOnly?: boolean;
   viewerId: string | null;
 }
@@ -157,7 +157,7 @@ const inScope = (scope?: SearchScope) => {
     kind === "reference"
       ? undefined
       : sql`c.build_id in (select id from ${build} where slug is not null and ${visible})`,
-    kind === "component"
+    kind === "build"
       ? undefined
       : sql`c.reference_id in (select id from ${reference} where ${visible})`,
   ].filter((found) => found !== undefined);

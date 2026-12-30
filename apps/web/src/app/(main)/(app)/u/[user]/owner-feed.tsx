@@ -27,7 +27,7 @@ import { BuildLinks, buildLabel, useInvalidateReferences } from "#/components/re
 import { referencesPollMs } from "#/lib/reference-poll.ts";
 import { orpc } from "#/orpc/react.tsx";
 
-import { ComponentCard, ReferenceCard, ReferenceStatus } from "./feed-card.tsx";
+import { captureLabel, ComponentCard, ReferenceCard, ReferenceStatus } from "./feed-card.tsx";
 import { FeedLayout } from "./feed-layout.tsx";
 import { feedItems } from "./feed.ts";
 
@@ -157,7 +157,7 @@ const OwnReference = ({ handle, reference }: { handle: string; reference: Refere
 
   return (
     <ReferenceCard
-      badge={visibility.isPublic ? "Public reference" : undefined}
+      badge={`${visibility.isPublic ? "Public" : "Private"} ${captureLabel(reference).toLowerCase()}`}
       reference={reference}
       status={<ReferenceStatus reference={reference} />}
       menu={
@@ -270,7 +270,7 @@ const OwnComponentCard = ({
           {reference ? (
             <>
               <DropdownMenuLinkItem render={<Link href={`/ui/${referenceSlug(reference.id)}`} />}>
-                Open reference
+                Open capture
               </DropdownMenuLinkItem>
               <DropdownMenuItem
                 onClick={() => {
@@ -293,7 +293,7 @@ const OwnComponentCard = ({
           </DropdownMenuItem>
           {reference ? (
             <DropdownMenuItem onClick={referenceVisibility.handleToggle}>
-              {referenceVisibility.isPublic ? "Make reference private" : "Make reference public"}
+              {referenceVisibility.isPublic ? "Make capture private" : "Make capture public"}
             </DropdownMenuItem>
           ) : null}
           <DropdownMenuItem variant="destructive" onClick={confirmUnpublish}>
@@ -306,11 +306,11 @@ const OwnComponentCard = ({
               onClick={() => {
                 removeReference.confirm(
                   reference,
-                  "The saved reference and its files go. The component stays. This can't be undone.",
+                  "The saved capture and its files go. The component stays. This can't be undone.",
                 );
               }}
             >
-              Delete reference
+              Delete capture
             </DropdownMenuItem>
           ) : null}
         </CardMenu>

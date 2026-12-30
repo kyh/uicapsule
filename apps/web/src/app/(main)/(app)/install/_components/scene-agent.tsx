@@ -204,7 +204,7 @@ const Diff = ({ lines }: { lines: { sign: "-" | "+"; text: string }[] }) => (
 const buildLines: Line[] = [
   { kind: "prompt", text: "Build my latest UICapsule reference" },
   {
-    args: 'kind: "reference", mineOnly: true, limit: 1',
+    args: 'kind: "capture", mineOnly: true, limit: 1',
     kind: "call",
     mcp: true,
     name: mcpTool.search,

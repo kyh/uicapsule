@@ -14,7 +14,7 @@ const png = async (width: number, height: number) =>
 
 const answer = (files: { contentType: string; url: string }[]) => ({
   content: [{ text: "{}", type: "text" }],
-  structuredContent: { files, id: "0123456789abcdef", kind: "reference" },
+  structuredContent: { files, id: "0123456789abcdef", kind: "capture" },
 });
 
 test("a reference's screenshots come back as image blocks, a tall one in tiles", async () => {

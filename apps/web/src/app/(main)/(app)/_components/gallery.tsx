@@ -56,7 +56,7 @@ const groupFacets = (cards: GalleryCard[], filter: GalleryFilter) => {
   );
 };
 
-const noMatches = "No components found with the selected filters.";
+const noMatches = "No references found with the selected filters.";
 
 const rankingMessage = (ranking?: { pending: boolean; error: boolean; missing: boolean }) => {
   if (!ranking || ranking.pending) {

@@ -22,7 +22,7 @@ const GalleryCard = ({
     <span className="flex justify-between gap-2 font-mono text-xs uppercase">
       <span className="truncate">{entry.name}</span>
       <span className="text-muted-foreground group-hover:text-primary shrink-0 transition">
-        {entry.kind === "reference" ? "Reference" : String(index + 1).padStart(3, "0")}
+        {entry.kind === "capture" ? "Not built yet" : String(index + 1).padStart(3, "0")}
       </span>
     </span>
   </TileButton>

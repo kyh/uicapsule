@@ -127,6 +127,15 @@ const ReferenceMedia = ({ reference }: { reference: FeedReference }) => {
   );
 };
 
+/** What a saved reference is, in a word: a video, a screenshot, or only a link. */
+export const captureLabel = ({ files: [file] }: Pick<FeedReference, "files">) => {
+  if (file === undefined) {
+    return "Link";
+  }
+
+  return file.contentType.startsWith("video/") ? "Video" : "Screenshot";
+};
+
 /** The dot beside an owner's reference while it is being built or filled in. */
 export const ReferenceStatus = ({ reference }: { reference: ReferenceSummary }) => {
   if (inFlightBuilds(reference.builds).length > 0) {
@@ -138,7 +147,7 @@ export const ReferenceStatus = ({ reference }: { reference: ReferenceSummary }) 
 
 /** Something saved to be built: its capture in a box sized before it loads, or only its note. */
 export const ReferenceCard = ({
-  badge = "Reference",
+  badge,
   children,
   menu,
   reference,
@@ -151,7 +160,7 @@ export const ReferenceCard = ({
   status?: ReactNode;
 }) => (
   <Card
-    badge={<Badge variant="secondary">{badge}</Badge>}
+    badge={<Badge variant="secondary">{badge ?? captureLabel(reference)}</Badge>}
     id={referenceSlug(reference.id)}
     link={{ href: `/ui/${referenceSlug(reference.id)}` }}
     media={<ReferenceMedia reference={reference} />}

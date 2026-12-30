@@ -133,7 +133,7 @@ describe("what a search may find", () => {
       sorted(shown, hidden),
     );
     assert.deepEqual(
-      await search("dial", { kind: "component", viewerId: null }),
+      await search("dial", { kind: "build", viewerId: null }),
       sorted("volume-dial", shownBuild),
     );
   });
