@@ -107,6 +107,7 @@ export const referenceView = (record: ReferenceRecord) => {
     tags: reference.tags,
     visibility: reference.visibility,
     visualDescription: reference.visualDescription,
+    visualTags: reference.visualTags,
   } satisfies Reference;
 };
 
@@ -140,6 +141,7 @@ export const publicReferenceView = (record: PublicReferenceRecord) => {
     source: view.source === null ? null : { url: view.source.url },
     tags: view.tags,
     visualDescription: view.visualDescription,
+    visualTags: view.visualTags,
   } satisfies PublicReference;
 };
 

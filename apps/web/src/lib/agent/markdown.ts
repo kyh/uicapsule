@@ -1,4 +1,4 @@
-import { galleryElements, galleryStyles } from "#/lib/references/gallery-categories.ts";
+import { galleryElements, galleryStyles } from "@repo/contract/reference/shared-tags";
 import { forwardCommand, forwardListCommand } from "#/lib/references/upstream.ts";
 import { siteConfig } from "#/lib/site-config.ts";
 

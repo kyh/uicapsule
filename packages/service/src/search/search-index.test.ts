@@ -182,6 +182,33 @@ describe("indexing what accounts keep", () => {
     assert.deepEqual(texts, ["Volume Clicks at each stop audio A brushed metal wheel"]);
   });
 
+  test("a tag filter finds a capture by what its owner's tags mean and by what the model saw", async () => {
+    const maker = await account("maker");
+    const typed = await save(maker, "Volume", { tags: ["knob", "client-x"] });
+    const seen = await save(maker, "Loudness", { tags: ["client-y"], visualTags: ["sliders"] });
+    await indexReference(typed, embedding().indexing);
+    await indexReference(seen, embedding().indexing);
+
+    const tagged = async (...tags: string[]) => {
+      const found = await catalogSearch().find({
+        inferred: new Set(),
+        keywords: [],
+        limit: 20,
+        offset: 0,
+        palette: [],
+        raw: "",
+        scope: { viewerId: maker },
+        tags,
+      });
+
+      return found.map((row) => row.id).toSorted();
+    };
+
+    assert.deepEqual(await tagged("sliders"), sorted(typed, seen));
+    assert.deepEqual(await tagged("sliders", "client-y"), [seen]);
+    assert.deepEqual(await tagged("knob"), [typed]);
+  });
+
   test("an edited reference replaces its words and tags", async () => {
     const maker = await account("maker");
     const id = await save(maker, "Dial", { tags: ["audio"] });

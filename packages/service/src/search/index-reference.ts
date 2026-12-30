@@ -1,5 +1,6 @@
 import "server-only";
 import { capturedPostSchema } from "@repo/contract/reference/captured-post";
+import { searchableTags } from "@repo/contract/reference/shared-tags";
 import { referenceContentType, referenceFileKey } from "@repo/contract/reference/reference-schema";
 
 import { findReferenceRow } from "../reference/reference-store.ts";
@@ -19,6 +20,7 @@ const hostOf = (url: string | undefined) =>
 /** A component or a capture as search reads it: its owner's words, what its source said and what the model saw. */
 export const referenceDraft = (row: Row) => {
   const post = capturedPostSchema.safeParse(row.post);
+  const tags = searchableTags(row.tags, row.visualTags);
 
   return {
     description: row.visualDescription ?? "",
@@ -29,9 +31,9 @@ export const referenceDraft = (row: Row) => {
       installable: false,
       name: row.name,
       slug: row.slug ?? undefined,
-      tags: row.tags,
+      tags,
       words: [
-        ...row.tags,
+        ...tags,
         row.author?.name ?? "",
         hostOf(row.pageUrl ?? row.links[0]),
         post.success ? post.data.text : "",

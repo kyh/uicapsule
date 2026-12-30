@@ -49,6 +49,7 @@ const reference = (base: string) => ({
   tags: ["dock", "hover"],
   visibility: "private" as const,
   visualDescription: "Icons on a glass shelf.",
+  visualTags: ["glass"],
 });
 
 const material = (base: string, target: "account" | "repository" = "account") =>

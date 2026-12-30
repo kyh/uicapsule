@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { galleryElements, galleryStyles } from "#/lib/references/gallery-categories.ts";
+import { galleryElements, galleryStyles } from "@repo/contract/reference/shared-tags";
 
 import { JsonLd } from "#/components/json-ld.tsx";
 import {
@@ -14,7 +14,7 @@ import { getAllComponents } from "#/lib/references/component-data.ts";
 import { siteConfig } from "#/lib/site-config.ts";
 import { homeVideo } from "#/lib/references/social-video.ts";
 
-import type { FacetOption } from "#/lib/references/gallery-categories.ts";
+import type { FacetOption } from "@repo/contract/reference/shared-tags";
 import type { ProseListItem } from "#/lib/agent/site-pages.ts";
 
 const filterItems = (filters: FacetOption[], key: string) =>

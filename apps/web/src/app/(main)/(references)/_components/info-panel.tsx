@@ -7,7 +7,7 @@ import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
 import { cn } from "cn";
 
-import { tagLabel } from "#/lib/references/gallery-categories.ts";
+import { tagLabel } from "@repo/contract/reference/shared-tags";
 import type { ComponentSummary } from "#/lib/references/component-schema.ts";
 import { InstallTabs } from "./install-tabs.tsx";
 import { PersonAvatar } from "./person-avatar.tsx";

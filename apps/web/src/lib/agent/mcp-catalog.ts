@@ -5,6 +5,7 @@ import type {
   Reference,
   ReferenceFile,
 } from "@repo/contract/reference/reference-contract";
+import { searchableTags } from "@repo/contract/reference/shared-tags";
 import type { Account } from "@repo/contract/user/user-contract";
 import { referenceIdSchema, referenceSlug } from "@repo/contract/reference/reference-schema";
 import { galleryResultSchema } from "@repo/mcp-app/gallery-schema";
@@ -103,7 +104,7 @@ export const publishedEntry = (component: Published) =>
     kind: "component",
     name: component.name,
     sourceUrl: null,
-    tags: component.tags,
+    tags: searchableTags(component.tags),
     url: component.visibility === "public" ? absoluteUrl(component.path) : component.previewUrl,
     visibility: component.visibility,
   }) satisfies ComponentEntry;
@@ -128,7 +129,7 @@ const sharedReferenceFields = (reference: PublicReference | Reference) => ({
   kind: "capture" as const,
   name: reference.name,
   pageUrl: reference.source?.url ?? null,
-  tags: reference.tags,
+  tags: searchableTags(reference.tags, reference.visualTags),
   url: absoluteUrl(`/ui/${referenceSlug(reference.id)}`),
 });
 

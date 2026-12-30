@@ -16,8 +16,8 @@ import type { LucideIcon } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import { Toggle } from "@repo/ui/components/toggle";
 
-import { discoveryGroups } from "#/lib/references/gallery-categories.ts";
-import type { FacetOption, DiscoveryKey } from "#/lib/references/gallery-categories.ts";
+import { discoveryGroups } from "@repo/contract/reference/shared-tags";
+import type { FacetOption, DiscoveryKey } from "@repo/contract/reference/shared-tags";
 import type { SearchMenu } from "#/lib/references/component-data.ts";
 import type { Refinements } from "#/lib/search/use-search.ts";
 

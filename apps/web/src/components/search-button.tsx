@@ -29,7 +29,7 @@ import {
 import { Button } from "@repo/ui/components/button";
 import { BareInput } from "@repo/ui/components/input";
 import { Kbd } from "@repo/ui/components/kbd";
-import { tagLabel } from "#/lib/references/gallery-categories.ts";
+import { tagLabel } from "@repo/contract/reference/shared-tags";
 import type { SearchMode } from "#/lib/references/gallery-filters.ts";
 import type { SearchMenu } from "#/lib/references/component-data.ts";
 

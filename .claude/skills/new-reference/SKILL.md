@@ -120,12 +120,12 @@ synth, a transit map), not "another neutral SaaS kit".
   runs. The panel shows a collapsible header per group. Groups are all-or-none: one ungrouped
   control among grouped ones, or a group split by another, fails the build.
 
-- `meta.json`: scaffold already filled `name`, `description`, `addedAt`; add `tags`,
-  reusing the existing vocabulary. If the idea came from somewhere specific (a tweet,
+- `meta.json`: scaffold already filled `name`, `description`, `addedAt`; add `tags`
+  from the shared list, `packages/contract/src/reference/shared-tags.ts`: exactly one from
+  `galleryElements`, and any others that fit. If the idea came from somewhere specific (a tweet,
   an app, a video), add `inspiredBy: [{ label, url }]` — provenance is part of the
   entry, not a nicety. `requestedBy: { name, url }` only when someone asked for it
-  (see `../build-references/SKILL.md`). Tag vocabulary:
-  `python3 -c "import json,glob,collections; print(collections.Counter(t for f in glob.glob('references/*/meta.json') for t in json.load(open(f)).get('tags',[])).most_common(30))"`
+  (see `../build-references/SKILL.md`).
 
 ## 3. Verify locally
 

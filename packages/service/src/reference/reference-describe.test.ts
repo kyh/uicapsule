@@ -44,13 +44,14 @@ test("only still images under the size limit are sent to the model", () => {
   );
 });
 
-test("the model names, describes and tags what the user left empty (bad tags dropped one by one), with the source fenced", async () => {
+test("the model names, describes and tags from the shared list and the user's own tags, dropping any other, with the source fenced", async () => {
   const model = new MockLanguageModelV4({
     doGenerate: answer(
       JSON.stringify({
         description: "A dial that snaps to detents with a spring.",
         name: "Detent dial",
-        tags: ["Knob", "Spring Motion", "knob", "!!!", "x".repeat(40)],
+        ownTags: ["knob", "made-up"],
+        tags: ["Sliders", "Knob", "spring", "detents", "!!!"],
       }),
     ),
   });
@@ -60,7 +61,8 @@ test("the model names, describes and tags what the user left empty (bad tags dro
   assert.deepEqual(described, {
     description: "A dial that snaps to detents with a spring.",
     name: "Detent dial",
-    tags: ["knob", "spring-motion"],
+    tags: ["knob", "sliders", "spring"],
+    visualTags: ["sliders", "spring"],
   });
 
   const [call] = model.doGenerateCalls;
@@ -74,7 +76,9 @@ test("the model names, describes and tags what the user left empty (bad tags dro
 
 test("the model answers in its own words whatever the user wrote, and a failed call gives nothing", async () => {
   const model = new MockLanguageModelV4({
-    doGenerate: answer(JSON.stringify({ description: "Other", name: "Other", tags: [] })),
+    doGenerate: answer(
+      JSON.stringify({ description: "Other", name: "Other", ownTags: [], tags: [] }),
+    ),
   });
 
   const described = await describeReference(

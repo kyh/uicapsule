@@ -1,5 +1,5 @@
-import { discoveryGroups } from "./gallery-categories.ts";
-import type { DiscoveryKey } from "./gallery-categories.ts";
+import { discoveryGroups } from "@repo/contract/reference/shared-tags";
+import type { DiscoveryKey } from "@repo/contract/reference/shared-tags";
 
 const FILTER_OPERATORS = {
   iLike: "ilike",

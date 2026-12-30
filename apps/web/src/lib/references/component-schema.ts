@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { elementSlugs } from "./gallery-categories.ts";
+import { elementSlugs } from "@repo/contract/reference/shared-tags";
 import { upstreamItem } from "./upstream.ts";
 
 const tagsSchema = z

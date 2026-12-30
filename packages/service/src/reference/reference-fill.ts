@@ -25,6 +25,8 @@ export interface Found {
   tags: string[];
   /** What the model saw, or null when it didn't look: kept beside the owner's note, never over it. */
   visualDescription: string | null;
+  /** The shared tags the model picked for what it saw. */
+  visualTags: string[];
 }
 
 interface FillSet {
@@ -35,6 +37,7 @@ interface FillSet {
   post?: SQL;
   tags?: SQL;
   visualDescription?: string;
+  visualTags?: string[];
 }
 
 const untouched = (field: string) =>
@@ -102,6 +105,7 @@ export const fillSet = (saved: FillableRow, found: Found) => {
 
   if (found.visualDescription !== null) {
     set.visualDescription = found.visualDescription;
+    set.visualTags = found.visualTags;
   }
 
   return set;

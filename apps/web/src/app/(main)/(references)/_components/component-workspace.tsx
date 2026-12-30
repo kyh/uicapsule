@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useMemo, useReducer, useState } from "react";
 import dynamic from "next/dynamic";
 
-import { galleryElements } from "#/lib/references/gallery-categories.ts";
+import { galleryElements } from "@repo/contract/reference/shared-tags";
 import type { ComponentSummary } from "#/lib/references/component-schema.ts";
 import { previewFrameSrc } from "#/lib/preview-protocol.ts";
 import { InfoPager, InfoPanel } from "./info-panel.tsx";

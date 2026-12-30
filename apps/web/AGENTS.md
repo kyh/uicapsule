@@ -276,7 +276,7 @@ The gallery is filesystem-driven; the web app never depends on a component's pac
   answer, 15s timeout, fail-open: the source's title and text, or "Saved from <host>", stand in.
   One call, not an eve agent: metadata needs one look, not tools or a sandbox, and a save can't
   wait minutes. Every save is described, whatever its owner filled in: what the model saw is kept in `visualDescription`,
-  which search reads. A field the user filled is never replaced; visitors' requests skip the model. `get_ui_details` of a reference over MCP appends the
+  which search reads, and the shared tags it picked in `visualTags`. `@repo/contract/reference/shared-tags` is the one list of tags: the gallery's filters, the model, and `publish_ui` all use it. An owner's tag is never rewritten; `searchableTags` adds the shared ones it stands for wherever a search or filter reads tags. A field the user filled is never replaced; visitors' requests skip the model. `get_ui_details` of a reference over MCP appends the
   screenshots as image blocks (`lib/agent/mcp-reference-images.ts`, sharp: WebP, 1200px wide, a tall
   capture in 1.5:1 tiles, six at most) by wrapping the registered tool's executor in the route.
 - **The request builder builds both** (`@repo/service/agent-build/agent-build`). Build on a reference POSTs

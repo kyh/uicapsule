@@ -71,6 +71,7 @@ const reference = (id: string, name: string, createdAt: string, extra: Partial<R
     tags: [],
     visibility: "private",
     visualDescription: null,
+    visualTags: [],
     ...extra,
   }) satisfies Reference;
 
@@ -254,8 +255,18 @@ describe("referenceEntry", () => {
   });
 
   test("names whose a public one is, and whether it has been built", () => {
-    const { author, createdAt, description, files, id, links, name, tags, visualDescription } =
-      reference("0123456789abcdef", "Picker", "2026-03-01");
+    const {
+      author,
+      createdAt,
+      description,
+      files,
+      id,
+      links,
+      name,
+      tags,
+      visualDescription,
+      visualTags,
+    } = reference("0123456789abcdef", "Picker", "2026-03-01");
 
     const entry = publicReferenceEntry({
       author,
@@ -271,6 +282,7 @@ describe("referenceEntry", () => {
       source: null,
       tags,
       visualDescription,
+      visualTags,
     });
 
     assert.equal(entry.id, "ref_0123456789abcdef");

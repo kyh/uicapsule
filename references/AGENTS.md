@@ -69,7 +69,7 @@
   anti-slop rules), and components grouped by category with domain-specific ones. Keep that
   section order so entries compare side by side; everything else, chrome included, is the
   system's. Template edits reach only systems scaffolded afterwards. Like `pages`, the gallery card shows a badge
-  (`elementBadge` in `apps/web/src/lib/references/gallery-categories.ts`) instead of an index number. Its cover is a 12–15s trailer
+  (`elementBadge` in `packages/contract/src/reference/shared-tags.ts`) instead of an index number. Its cover is a 12–15s trailer
   of the real page, not a scroll, with no overlay text and a camera grammar and re-skin no other
   system's trailer uses: `cover-video` skill, `trailer/shots/<slug>.js`.
 - `meta.json` carries provenance: `addedAt` (required, stamped by `new:reference`, drives

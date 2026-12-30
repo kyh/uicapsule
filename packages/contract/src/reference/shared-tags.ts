@@ -122,3 +122,64 @@ const labels = new Map(
 export const discoverySlugs = [...labels.keys()];
 export const elementSlugs = new Set(galleryElements.map((option) => option.slug));
 export const tagLabel = (slug: string) => labels.get(slug) ?? slug;
+
+const meanings = {
+  "3d": ["three-d"],
+  ai: ["ai-interface", "ai-interfaces"],
+  buttons: ["button"],
+  "cards-grids": ["card", "cards", "grid", "grids"],
+  carousels: ["carousel"],
+  charts: ["chart", "graph", "graphs"],
+  controls: ["control"],
+  dashboards: ["dashboard"],
+  "design-systems": ["design-system"],
+  drag: ["drag-and-drop", "drag-to-reorder", "draggable", "dragging", "reorder"],
+  effects: ["effect"],
+  geometric: ["geometry"],
+  glass: ["frosted-glass", "glassmorphism", "glassy", "liquid-glass"],
+  hover: ["hover-effect", "hovering"],
+  inertia: ["momentum"],
+  inputs: ["date-picker", "input", "picker", "pickers"],
+  ios: ["iphone"],
+  "landing-pages": ["landing", "landing-page"],
+  loading: ["loader", "loaders", "shimmer", "skeleton", "spinner", "spinners"],
+  "long-press": ["hold", "hold-to-confirm", "press-and-hold"],
+  menus: ["context-menu", "dropdown", "dropdowns", "menu"],
+  metallic: ["chrome", "metal"],
+  minimal: ["minimalism", "minimalist"],
+  morph: ["morphing"],
+  navigation: ["nav", "navbar", "tab-bar"],
+  orbs: ["orb"],
+  pages: ["page"],
+  particles: ["particle"],
+  pinch: ["pinch-to-zoom"],
+  "pixel-art": ["pixel", "pixelated"],
+  shaders: ["glsl", "shader", "wgsl"],
+  skeuomorphism: ["skeuomorphic"],
+  sliders: ["dial", "dials", "knob", "knobs", "scrubber", "slider"],
+  spring: ["bounce", "bouncy", "spring-animation", "springs", "springy"],
+  stagger: ["staggered"],
+  swipe: ["flick", "swipe-to-dismiss", "swiping"],
+  toggles: ["switch", "switches", "toggle"],
+  tooltips: ["tooltip"],
+};
+
+const sharedByWord = new Map([
+  ...Object.entries(meanings).flatMap(([slug, words]) =>
+    words.map<[string, string]>((word) => [word, slug]),
+  ),
+  ...discoverySlugs.map<[string, string]>((slug) => [slug, slug]),
+]);
+
+/** The shared tags that `tags`, in anyone's words, stand for: "knob" is `sliders`, "client-x" is none. */
+export const sharedTagsOf = (tags: readonly string[]) => [
+  ...new Set(tags.flatMap((tag) => sharedByWord.get(tag) ?? [])),
+];
+
+/**
+ * Every tag a reference is found under: its owner's as they typed them, the shared ones those stand
+ * for, and the shared ones the model saw (`visualTags`). A filter finds any kind of reference by them.
+ */
+export const searchableTags = (tags: readonly string[], visualTags: readonly string[] = []) => [
+  ...new Set([...tags, ...sharedTagsOf(tags), ...visualTags]),
+];

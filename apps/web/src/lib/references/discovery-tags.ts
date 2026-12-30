@@ -1,4 +1,8 @@
-import { galleryTechniques, discoverySlugs, elementSlugs } from "./gallery-categories.ts";
+import {
+  galleryTechniques,
+  discoverySlugs,
+  elementSlugs,
+} from "@repo/contract/reference/shared-tags";
 
 const rules: [string, RegExp][] = [
   ["buttons", /\bbuttons?\b/iu],

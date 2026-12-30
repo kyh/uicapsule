@@ -249,7 +249,14 @@ export const moveReference = async (
   values: Partial<
     Pick<
       SQLiteUpdateSetSource<typeof reference>,
-      "author" | "description" | "files" | "name" | "post" | "tags" | "visualDescription"
+      | "author"
+      | "description"
+      | "files"
+      | "name"
+      | "post"
+      | "tags"
+      | "visualDescription"
+      | "visualTags"
     >
   > = {},
 ) => {

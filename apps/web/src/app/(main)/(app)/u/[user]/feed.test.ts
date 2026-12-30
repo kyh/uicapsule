@@ -33,6 +33,7 @@ const reference = (id: string, day: number, ratio: number | null = null) => ({
   tags: [],
   visibility: "private" as const,
   visualDescription: null,
+  visualTags: [],
 });
 
 const tagged = (id: string, day: number) => ({ ...reference(id, day), tags: ["spring"] });

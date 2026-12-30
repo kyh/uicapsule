@@ -6,7 +6,7 @@ import { embeddingModel } from "@repo/service/search/embed";
 import { catalogSearch } from "@repo/service/search/search-store";
 import { syncEntries } from "@repo/service/search/sync-entries";
 import { describeImage } from "@repo/service/search/visual";
-import { discoverySlugs } from "../references/gallery-categories.ts";
+import { discoverySlugs } from "@repo/contract/reference/shared-tags";
 import { readComponentIndex, readSourceFiles } from "../references/component-fs.ts";
 import { rebuildsSearch } from "../server/env.ts";
 import { gateway } from "./gateway.ts";

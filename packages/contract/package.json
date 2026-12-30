@@ -14,6 +14,7 @@
     "./reference/element-spec": "./src/reference/element-spec.ts",
     "./reference/reference-schema": "./src/reference/reference-schema.ts",
     "./reference/reference-search": "./src/reference/reference-search.ts",
+    "./reference/shared-tags": "./src/reference/shared-tags.ts",
     "./reference/save-reference": "./src/reference/save-reference.ts",
     "./reference/stale-after": "./src/reference/stale-after.ts",
     "./surface-parity": "./src/surface-parity.ts",

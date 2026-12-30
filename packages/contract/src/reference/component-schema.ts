@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { referenceIdSchema } from "./reference-schema.ts";
+import { discoverySlugs } from "./shared-tags.ts";
 import { visibilitySchema } from "../visibility.ts";
 
 /** A username as it appears in `/u/<handle>/<slug>`: lowercase letters, digits and inner dashes. */
@@ -138,7 +139,10 @@ export const publishSchema = z.object({
   tags: z
     .array(z.string().regex(/^[a-z0-9-]{1,32}$/u))
     .max(MAX_COMPONENT_TAGS)
-    .default([]),
+    .default([])
+    .describe(
+      `Up to ${MAX_COMPONENT_TAGS} tags people filter by. Use this shared list wherever one fits: ${discoverySlugs.join(", ")}`,
+    ),
 });
 
 export type PublishInput = z.infer<typeof publishSchema>;

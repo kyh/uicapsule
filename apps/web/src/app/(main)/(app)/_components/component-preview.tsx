@@ -7,7 +7,7 @@ import { triggerHaptic } from "@repo/ui/lib/haptics";
 
 import type { Cover } from "#/lib/assets.ts";
 import type { AccountCard } from "#/lib/references/gallery.ts";
-import { elementBadge } from "#/lib/references/gallery-categories.ts";
+import { elementBadge } from "@repo/contract/reference/shared-tags";
 import { MediaReveal } from "#/components/media-reveal.tsx";
 import { PrefetchLink } from "#/components/prefetch-link.tsx";
 import { WireframeLoader } from "#/components/wireframe-loader.tsx";

@@ -1,5 +1,5 @@
-import { discoveryGroups } from "./gallery-categories.ts";
-import type { DiscoveryKey } from "./gallery-categories.ts";
+import { discoveryGroups } from "@repo/contract/reference/shared-tags";
+import type { DiscoveryKey } from "@repo/contract/reference/shared-tags";
 import { parseGalleryFilter } from "./gallery-filters.ts";
 import type { GalleryFilter, GalleryFilterItem } from "./gallery-filters.ts";
 import type { Cover } from "#/lib/assets.ts";

@@ -8,8 +8,8 @@ import { SlidersHorizontalIcon } from "lucide-react";
 import { GALLERY_ID } from "#/components/apply-search.ts";
 import { requestSearch } from "#/components/search-request.ts";
 
-import { discoveryGroups } from "#/lib/references/gallery-categories.ts";
-import type { FacetOption, DiscoveryKey } from "#/lib/references/gallery-categories.ts";
+import { discoveryGroups } from "@repo/contract/reference/shared-tags";
+import type { FacetOption, DiscoveryKey } from "@repo/contract/reference/shared-tags";
 import { isSearching, searchOf } from "#/lib/references/gallery-filters.ts";
 import type { GalleryFilter } from "#/lib/references/gallery-filters.ts";
 import { useSearchRanking } from "#/lib/search/use-search.ts";

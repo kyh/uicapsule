@@ -32,7 +32,7 @@ import type { SearchQuery } from "#/lib/agent/mcp-catalog.ts";
 import { toolError } from "#/lib/agent/mcp-guidance.ts";
 import { signInOptional } from "#/lib/agent/mcp-sign-in.ts";
 import { assetUrl } from "#/lib/assets.ts";
-import { discoverySlugs } from "#/lib/references/gallery-categories.ts";
+import { discoverySlugs } from "@repo/contract/reference/shared-tags";
 import { getAllComponents, getShadcnRegistryItem } from "#/lib/references/component-data.ts";
 import { siteConfig } from "#/lib/site-config.ts";
 
@@ -85,7 +85,7 @@ const searchUiInput = searchInput.omit({ offset: true }).extend({
     .max(10)
     .optional()
     .describe(
-      `Only results that carry every one of these tags. Gallery tags: ${discoverySlugs.join(", ")}. References carry the user's own tags.`,
+      `Only results that carry every one of these tags. Every reference carries the ones that fit from this shared list: ${discoverySlugs.join(", ")}. The user's own references also carry the tags they typed.`,
     ),
 });
 

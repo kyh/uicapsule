@@ -53,7 +53,7 @@ export type BuildTarget = "account" | "repository";
  * where it is after its save (see `ReferenceStatus`): its media and blank fields are still
  * arriving while it is `saved` or `enriching`. `post` is what its page said about itself (see
  * `CapturedPost`), captured by the extension or read on save. `visualDescription` is what the model
- * saw in its files, or null until it has looked. `builds` is every build made from it, newest first.
+ * saw in its files, or null until it has looked, and `visualTags` the shared tags it picked for them. `builds` is every build made from it, newest first.
  */
 export interface Reference {
   author: { name: string; url: string } | null;
@@ -75,6 +75,7 @@ export interface Reference {
   tags: string[];
   visibility: Visibility;
   visualDescription: string | null;
+  visualTags: string[];
 }
 
 /**
@@ -93,6 +94,7 @@ export interface PublicReference extends Pick<
   | "name"
   | "tags"
   | "visualDescription"
+  | "visualTags"
 > {
   builds: { name: string; path: string }[];
   handle: string;

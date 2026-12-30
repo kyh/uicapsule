@@ -152,6 +152,7 @@ const settleReady = async (save: EnrichableSave, { described, files, post }: Fou
       post: learned.post,
       tags: input.tags.length > 0 ? input.tags : (described?.tags ?? []),
       visualDescription: described?.description ?? null,
+      visualTags: described?.visualTags ?? [],
     }),
   );
 };

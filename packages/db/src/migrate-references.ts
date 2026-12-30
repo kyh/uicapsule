@@ -25,6 +25,7 @@ const REFERENCE_COLUMNS = {
   updated_at: "integer",
   visibility: "text DEFAULT 'private' NOT NULL",
   visual_description: "text",
+  visual_tags: "text DEFAULT '[]' NOT NULL",
 };
 
 const TABLES = [

@@ -31,7 +31,8 @@ const RUN_STATUSES = ["queued", "building", "ready", "failed"] as const;
  * live in Blob under `references/<userId>/<id>/`. `linkKey` is set on every save with only a link (no
  * files, no picked element; `@repo/contract/reference/link-key`), and is unique per account, so two
  * shares of one page, however close together, keep one capture. `visualDescription` is what the model
- * saw in its files, kept whatever the owner wrote, so a search by look or feel finds it.
+ * saw in its files, kept whatever the owner wrote, so a search by look or feel finds it, and
+ * `visualTags` the shared tags (`@repo/contract/reference/shared-tags`) it picked, so a tag filter does.
  *
  * A `component` is a working component published to the account: its `slug` there and the uploaded
  * `bundle` it serves, both always set, and always `ready`. Publishing the slug again points it at a new
@@ -72,6 +73,7 @@ export const reference = sqliteTable(
       .notNull()
       .default("private"),
     visualDescription: text("visual_description"),
+    visualTags: text("visual_tags", { mode: "json" }).$type<string[]>().default([]).notNull(),
   },
   (table) => [
     index("reference_user_created_idx").on(table.userId, table.createdAt),
