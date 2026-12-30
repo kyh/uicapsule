@@ -82,12 +82,14 @@ const buildSoftwareApplication = (componentCount: number) =>
     "@id": APPLICATION_ID,
     "@type": "SoftwareApplication",
     applicationCategory: "DeveloperApplication",
-    applicationSubCategory: "UI component library",
+    applicationSubCategory: "UI design for AI agents",
     description: siteSummary,
     featureList: [
+      "Skills that teach an agent the language of good UI, over MCP",
       `${componentCount} live, self-contained React components`,
       "shadcn registry install for every component",
       "Full source and dependency list per component",
+      "Saved screenshots and recordings your agent can build from",
       "Markdown representation of every page via Accept: text/markdown",
     ],
     isAccessibleForFree: true,
@@ -125,7 +127,7 @@ const buildCollectionPage = (components: ContentComponentSummary[], video?: Soci
       })),
       numberOfItems: components.length,
     },
-    name: `${siteConfig.name} — ${siteConfig.description}`,
+    name: `${siteConfig.name} — ${siteConfig.tagline}`,
     url: siteConfig.url,
   } satisfies CollectionPage;
 
@@ -158,7 +160,7 @@ const buildVideoObject = (video: SocialVideo, pageUrl: string) =>
  * personal open-source project with no business premises, and inventing a
  * PostalAddress to satisfy a validator would be worse than omitting one.
  * `contactPoint` carries the real, already-published address. Its
- * `SoftwareApplication` is the gallery as the thing an agent would recommend:
+ * `SoftwareApplication` is the site as the thing an agent would recommend:
  * free, MIT, no account, installable through the shadcn CLI. A video's
  * `duration` is ISO 8601 whole seconds, never `PT0S`.
  */
