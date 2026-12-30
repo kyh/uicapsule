@@ -142,7 +142,7 @@ export const aboutPage: ProsePage = {
     },
     {
       kind: "paragraph",
-      text: "An agent needs two things for that. The right words, so it knows what to aim for: that's our [skills](/install/mcp). And good references to build from: screenshots, videos and full working components.",
+      text: "An agent needs two things for that. [Skills](/install/mcp), so it makes better UI decisions and its work has taste. And good references to build from, hand-picked by us or by you.",
     },
     {
       kind: "paragraph",
@@ -606,10 +606,10 @@ export const mcpGuide: InstallGuide = {
     title: "Connector",
   },
   description:
-    "Give your coding agent an eye for design: skills that teach it the language of good UI, and references to build from. One URL, no API key.",
+    "Give your coding agent an eye for design: skills that lead to better UI decisions and tasteful design, and references to build from. One URL, no API key.",
   faq: [
     {
-      text: `A remote MCP server at \`${mcpServerUrl}\`. It gives a coding agent an eye for design: skills that teach it the language of good UI, and references to build from, which can be screenshots, videos or full working components with source. With an account, your agent can also build from what you saved with the browser extension and publish your own components.`,
+      text: `A remote MCP server at \`${mcpServerUrl}\`. It gives a coding agent an eye for design: skills that lead to better UI decisions and tasteful design, and references to build from, which can be screenshots, videos or full working components with source. With an account, your agent can also build from what you saved with the browser extension and publish your own components.`,
       title: "What is the UICapsule MCP server?",
     },
     {
@@ -629,7 +629,7 @@ export const mcpGuide: InstallGuide = {
       title: "What does it record?",
     },
     {
-      text: "From [emilkowalski/skills](https://github.com/emilkowalski/skills), [jakubkrehel/skills](https://github.com/jakubkrehel/skills), [ibelick/skills](https://github.com/ibelick/skills), [anthropics/skills](https://github.com/anthropics/skills), [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) and Una Kravets's [unslop-ui](https://gist.github.com/una/0d38779ee4957903d0f20098c2126cd2), served unchanged at a pinned commit. The repositories are MIT licensed, and Apache 2.0 for frontend-design. The unslop-ui gist states no license.",
+      text: `Open source skills we picked, served unchanged at a pinned version. Sources and licenses are listed [in our repository](${siteConfig.repository}/blob/main/skills/THIRD_PARTY.md).`,
       title: "Where do the skills come from?",
     },
   ],
@@ -643,7 +643,7 @@ export const mcpGuide: InstallGuide = {
     {
       demo: "skills",
       names: ["better-motion", "animate", "better-accessibility", "interface-review"],
-      text: `${REPO_SKILLS.length} skills on motion, gestures, accessibility, typography, color, layout, copy, capturing a style and React performance and composition, from Emil Kowalski, Jakub Krehel, Julien Thibeaut, Una Kravets, Anthropic and Vercel. They give your agent the words for good UI and the values behind them, in any project.`,
+      text: `${REPO_SKILLS.length} skills on motion, gestures, accessibility, typography, color, layout, copy, capturing a style and React performance and composition. They help your agent make better UI decisions and turn out tasteful work, in any project.`,
       title: "Build better UI",
     },
     {
@@ -724,8 +724,8 @@ export const mcpGuide: InstallGuide = {
   installsNote: "No API key. You sign in only to publish or to use your references.",
   links: trustLinks,
   overview: [
-    "An agent builds better UI when it has the right words and good references. The UICapsule MCP server gives yours both.",
-    "Skills teach your agent the language of good UI, from motion and gestures to type, color and layout, in any project. References show it what to build: screenshots, videos and full working components, such as sliders, dials, card stacks, menus and loaders, that it can install and adapt. Once you sign in, it also reads the references you saved, builds them and publishes the result to your account.",
+    "The UICapsule MCP server gives your agent what it needs to build UI that looks designed: skills and references.",
+    "Skills lead it to better UI decisions and tasteful work, from motion and gestures to type, color and layout, in any project. References show it what to build: screenshots, videos and full working components, hand-picked by us or by you, that it can install and adapt. Once you sign in, it also reads the references you saved, builds them and publishes the result to your account.",
     "Searching, installing and the skills need no account. Your agent asks you to sign in the first time it publishes a component or opens your references.",
   ],
   path: mcpInstallPath,

@@ -27,7 +27,7 @@ In Claude Code, run: ${mcpClaudeCodeCommand}
 Otherwise, add this to your MCP config file:
 { "mcpServers": { "uicapsule": { "type": "http", "url": "${mcpServerUrl}" } } }
 
-It gives you an eye for design, in two ways: skills that teach you the language of good UI (motion, accessibility, typography, color, layout, copy), listed through MCP's skills extension; and references to build from, found with two read-only tools, search_ui and get_ui_details. A reference can be a screenshot, a video or a full working component; signed in, you also reach the ones the user saved as their taste. Its account tools also publish the user's own components to their ${siteConfig.name} profile; the first call to one asks the user to sign in, and nothing else needs an account. Once it is installed, confirm search_ui and get_ui_details are available.`;
+It gives you an eye for design, in two ways: skills that help you make better UI decisions and turn out tasteful work (motion, accessibility, typography, color, layout, copy), listed through MCP's skills extension; and references to build from, found with two read-only tools, search_ui and get_ui_details. A reference can be a screenshot, a video or a full working component; signed in, you also reach the ones the user saved as their taste. Its account tools also publish the user's own components to their ${siteConfig.name} profile; the first call to one asks the user to sign in, and nothing else needs an account. Once it is installed, confirm search_ui and get_ui_details are available.`;
 
 /**
  * The Prompt tab on a component's page: pasted into any coding agent, it installs the component

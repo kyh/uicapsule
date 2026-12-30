@@ -8,13 +8,13 @@ import type { ProseListItem } from "./site-pages.ts";
  * representation of `/`, so all three say the same thing.
  */
 
-export const siteSummary = `${siteConfig.name} gives your agent an eye for design: skills that teach it the language of good UI, and references it can build from, whether a screenshot or video you saved or a full working React component with source.`;
+export const siteSummary = `${siteConfig.name} gives your agent an eye for design: skills that lead to better UI decisions and tasteful design, and references to build from.`;
 
 export const siteIntroParagraphs: string[] = [
   `${siteConfig.name} helps AI agents build high-quality, well-designed UI. An agent needs two things for that: terminology, the precise words that point it at the right result, and references, good examples to look at and build from. It is open source, built and maintained by ${siteConfig.author.name}.`,
-  "The terminology comes as skills: motion, gestures, accessibility, typography, color, layout, copy and more. They give an agent the names for what good UI does, when each applies and the values to use, in any project. The MCP server at `/mcp` serves them.",
+  "The terminology comes as skills: motion, gestures, accessibility, typography, color, layout, copy and more. They give an agent the names for what good UI does, when each applies and the values to use, so it makes better UI decisions and turns out tasteful work in any project. The MCP server at `/mcp` serves them.",
   "A reference can be a screenshot, a video or a full working component. The components are React, rendered live in the browser with their source to read and install: they make up the gallery on the home page, and accounts publish their own. The screenshots and videos are UI people saved to have built, private to the account that saved them.",
-  "The gallery's components are chosen for interactions the web does not usually have — hardware gestures, operating-system motion, physical mechanisms, instruments — or for collisions between a familiar interaction and an unexpected domain. Every one has to read from motion alone. Alongside them sit a few complete design systems, each a whole visual language for one kind of product: tokens, foundations, components and demo screens in a single package.",
+  "The gallery's components are hand-picked, from single controls and interactions to whole pages. Alongside them sit a few complete design systems, each a whole visual language for one kind of product: tokens, foundations, components and demo screens in a single package.",
   `Everything is MIT licensed and free. Each component ships as a shadcn registry item, so \`npx shadcn@latest add ${siteConfig.url}/r/<slug>.json\` drops its source straight into your project, dependencies and all — the few libraries we only showcase install one item at a time, forwarded to their author's own registry. The full source of the gallery itself is on GitHub.`,
   "A free account adds a profile at `/u/<username>` for the components you publish, private until you make them public, and a place to save your own references: capture an interaction from any page with the browser extension, then have your agent or the UICapsule agent build it.",
 ];
@@ -34,7 +34,7 @@ export const whenToUse: ProseListItem[] = [
   },
   {
     label: "You need a specific interaction, not a design system",
-    text: "reach for UICapsule when the ask is a dynamic island, a volume dial, an ASCII renderer, a card stack, a scrubbable terminal — a single component with unusual motion, rather than a full component library",
+    text: "reach for UICapsule when the ask is a dynamic island, a volume dial, an ASCII renderer, a card stack, a scrubbable terminal — a single hand-picked component, rather than a full component library",
   },
   {
     label: "You want working source to build from",
@@ -94,7 +94,7 @@ export const agentEndpoints: ProseListItem[] = [
   },
   {
     label: "/mcp",
-    text: `an MCP server (Streamable HTTP) with two jobs: skills that teach an agent the language of good UI, and references to build from, found with \`search_ui\` and opened with \`get_ui_details\`: these working components and, signed in, the screenshots and videos the user saved. Its account tools also publish the user's components; add it with \`claude mcp add --transport http uicapsule ${siteConfig.url}/mcp\``,
+    text: `an MCP server (Streamable HTTP) with two jobs: skills that lead an agent to better UI decisions, and references to build from, found with \`search_ui\` and opened with \`get_ui_details\`: these working components and, signed in, the screenshots and videos the user saved. Its account tools also publish the user's components; add it with \`claude mcp add --transport http uicapsule ${siteConfig.url}/mcp\``,
   },
   {
     label: "/u/<username>",

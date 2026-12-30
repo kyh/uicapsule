@@ -6,12 +6,12 @@
 
 The tagline is **"Give your agent an eye for design"**. An agent needs two things to build UI well, and everything here supplies one of them:
 
-- **Terminology**: the words that direct it. "Make it feel better" gives an agent nothing to act on; "stagger the list", "rubber-band the drag" and "optically align the icon" do. The skills in `skills/` teach it these words, when each applies and the values to use.
+- **Terminology**: the words that direct it. "Make it feel better" gives an agent nothing to act on; "stagger the list", "rubber-band the drag" and "optically align the icon" do. The skills in `skills/` teach it these words, when each applies and the values to use, so it makes better UI decisions and its output has taste.
 - **References**: work it can look at and build from. A reference can be a screenshot, a video or a full working component with source. The components are the gallery in `content/` and what accounts publish; the screenshots and videos are what people save from the extension, the site or their agent.
 
 `/mcp` brings both to any agent, in any project. When you weigh a feature, ask which of the two it improves for the agent on the other end.
 
-To everyone outside this repo, all of it is a **reference**: site, MCP, tool and store copy never calls a thing "a build", a word its readers don't know (building something is fine). Inside, code and schema are narrower: `reference.*` and `ref_<id>` are the saved screenshots and videos, and a **build** is a working component.
+To everyone outside this repo, all of it is a **reference**: site, MCP, tool and store copy never calls a thing "a build", a word its readers don't know (building something is fine). It says what the skills help with, not who wrote them (`skills/THIRD_PARTY.md` credits them), and calls the components hand-picked. Inside, code and schema are narrower: `reference.*` and `ref_<id>` are the saved screenshots and videos, and a **build** is a working component.
 
 The headline is `siteConfig.tagline`, the one-sentence version `siteConfig.description`, and `/llms.txt` and the home page's Markdown read `lib/agent/site-overview.ts`.
 
