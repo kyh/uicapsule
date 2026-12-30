@@ -179,7 +179,12 @@ The gallery is filesystem-driven; the web app never depends on a component's pac
     OAuth 2.1 resource for that: better-auth's `@better-auth/mcp` plugin
     is the authorization server (dynamic client registration, CIMD client ids via
     `@better-auth/cimd`, PKCE, JWT access tokens from the `jwt` plugin, `/token` disabled in
-    favour of `/oauth2/token`), with `/auth/login` → `/auth/consent` as its pages and `/auth/error` for what it can't hand back. The route
+    favour of `/oauth2/token`). ChatGPT may trade its code signed or
+    unsigned only because of the two `patches/` on better-auth, which wait on
+    better-auth/better-auth#10660 (why is in `pnpm-workspace.yaml`). In `packages/service/src/auth/`,
+    `token-refusal-log.ts` logs every refused token request as `[oauth] token refused`, and `default-resource.ts` binds a sign-in that names
+    no `resource` to `/mcp`, or its token would be refused there. Its pages are
+    `/auth/login` → `/auth/consent`, and `/auth/error` for what it can't hand back. The route
     verifies tokens with `createMcpProtectedRequestHandler` against the JWKS (audience
     `MCP_RESOURCE`) and answers a missing token with the `WWW-Authenticate` challenge that
     points at `/.well-known/oauth-protected-resource/mcp`; `app/.well-known/[...path]`
@@ -506,7 +511,7 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   directories' scans flag a tool that leaves one to MCP's default, and one whose hint understates
   what it does. `writes` is for additive writes only; a tool that overwrites a saved field, deletes
   or revokes access is `destroys`, undoable or not. `openWorld` is spread on top for a tool that
-  reads a page on the public web or puts something at an address anyone can open
+  reads a page on the public web, or puts something at an address anyone can open or takes it down
   ([OpenAI: correct annotation](https://developers.openai.com/plugins/plugin-guidelines)). Every tool also states its sign-in
   in `_meta.securitySchemes` (`signInRequired` / `signInOptional`, `lib/agent/mcp-sign-in.ts`), and a 401
   repeats its `WWW-Authenticate` challenge in the body as `_meta["mcp/www_authenticate"]`: ChatGPT opens its

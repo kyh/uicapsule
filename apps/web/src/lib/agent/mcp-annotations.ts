@@ -34,7 +34,8 @@ export const destroys = {
 
 /**
  * Spread after `reads`, `writes` or `destroys` on a tool that reaches past the account: it reads a
- * page on the public web, or puts something where anyone with the address can open it. A tool that
- * stays inside the account or the gallery's own catalog is not open world, wherever that is hosted.
+ * page on the public web, or puts something where anyone with the address can open it, or takes it
+ * down again. A tool that stays inside the account or the gallery's own catalog is not open world,
+ * wherever that is hosted.
  */
 export const openWorld = { openWorldHint: true } satisfies ToolAnnotations;

@@ -53,7 +53,7 @@ export const editTools = (account: () => AccountHolder) => ({
     .meta(
       mcp.tool({
         _meta: signInRequired,
-        annotations: { ...destroys, idempotentHint: false },
+        annotations: { ...destroys, ...openWorld, idempotentHint: false },
         description: `${SIGN_IN_NOTE} Delete one of the account's own references for good, with its files. A component's preview URL stops working and its slug is free again. Only when the user asks to remove it.`,
         title: "Delete UI",
       }),
