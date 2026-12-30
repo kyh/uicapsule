@@ -263,7 +263,7 @@ pnpm new:reference <slug>  # Scaffold references/<slug> (--design-system for the
 pnpm check:references    # Fail if any references/<slug> is not a loadable component
 pnpm build:previews   # Bundle every gallery preview into apps/web/public/previews with Vite (build runs it)
 pnpm dev:previews     # Vite dev server for previews on :5174 with hot reload (dev:web runs it)
-pnpm skills:update    # Bump the skills-lock.json skills (emilkowalski, jakubkrehel, ibelick, una's gist) to upstream HEAD; review the diff
+pnpm skills:update    # Bump the skills-lock.json skills (emilkowalski, jakubkrehel, ibelick, una) to upstream HEAD; review the diff
 pnpm skills:sync      # Restore skills/ to exactly what skills-lock.json pins
 pnpm plugin:openai    # Zip apps/openai-plugin/ + the served skills for the ChatGPT/Codex portal (uicapsule-<version>.zip)
 pnpm blob put <file> --key <key>  # Upload to the assets Blob store (new keys only; `del <key>…` deletes); works locally and in cloud sessions

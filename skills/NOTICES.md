@@ -7,6 +7,7 @@ These skills are other people's work, bundled unchanged. Each stays under its ow
 - [emilkowalski/skills](https://github.com/emilkowalski/skills), Copyright (c) 2026 Emil Kowalski: `animate`, `animation-performance`, `animation-vocabulary`, `apple-design`, `ask-sonner`, `break-ui`, `choreograph`, `emil-design-eng`, `find-animation-opportunities`, `fix-layout-shift`, `gestures`, `improve-animations`, `interrupt-ui`, `mobile-native`, `pick-ui-library`, `prototype`, `remove-animations`, `review-animations`
 - [jakubkrehel/skills](https://github.com/jakubkrehel/skills), Copyright (c) 2026 Jakub Krehel: `better-accessibility`, `better-colors`, `better-interface`, `better-layout`, `better-motion`, `better-typography`, `better-ui`, `better-writing`, `break`, `build-design`, `explain-interface`, `interface-review`, `state-machine`, `variant`, `viewport-audit`
 - [ibelick/skills](https://github.com/ibelick/skills), Copyright (c) 2026 Julien Thibeaut: `create-canvas`, `extract-taste`
+- [una/unslop-ui](https://github.com/una/unslop-ui), Copyright (c) 2026 Una Kravets: `unslop-ui`
 - [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), by Vercel, marked MIT without a copyright line: `vercel-composition-patterns`, `vercel-react-best-practices`
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -30,7 +31,3 @@ SOFTWARE.
 ## Apache License 2.0
 
 - [anthropics/skills](https://github.com/anthropics/skills): `frontend-design`. The full license is in `skills/frontend-design/LICENSE.txt`.
-
-## No license stated
-
-- [Una Kravets's gist](https://gist.github.com/una/0d38779ee4957903d0f20098c2126cd2): `unslop-ui`
