@@ -65,19 +65,19 @@ Item ID `gnmicdmjhhjjpfjmfliegaeondebgick`. `apps/extension/store/listing.md` ho
 
 ## `openai`: ChatGPT / Codex plugin directory
 
-The directory takes a zip of `apps/openai-plugin/` (manifest + assets) with every served skill in `skills/`.
+The directory takes a zip of `apps/openai-plugin/` (manifest + assets) with every served skill in `skills/`. Only metadata, assets, skills, the MCP URL or its auth need one ([docs](https://developers.openai.com/plugins/deploy/submission)). A change to the tools alone needs no zip: OpenAI scans `/mcp` daily, and **MCP → Rescan** on the plugin's page does it at once. Until a scan passes, ChatGPT calls tools with the old inputs, so ask the person to rescan after deploying a change that refuses them.
 
 1. Bump `version` in `apps/openai-plugin/plugin.json` (minor for added or removed skills, patch otherwise). The directory refuses a version it already has. The floor is the dashboard's published version (platform.openai.com → Plugins), not the local file: it has run ahead of the repo before.
 2. Rewrite `extensions["com.openai"].publication.release_notes` from the changes since the last `openai-plugin@` tag: one or two plain sentences.
-3. Every `review.test_cases[].tools_triggered` must still be a live tool name in `apps/web/src/app/mcp/`. A renamed tool fails review.
+3. Every `review.test_cases[].tools_triggered` must still be a live tool name in `apps/web/src/app/mcp/`. A renamed tool fails review. MCP review takes exactly five positive and three negative cases; run each against the live server.
 4. `pnpm plugin:openai` → `uicapsule-<version>.zip` at the repo root (gitignored). `unzip -l` shows `plugin.json` and `NOTICES.md` (the skills' licenses) at the root, `skills/*/SKILL.md`, and only Markdown, text, JSON, YAML, raster images and the scripts and HTML a skill runs (`extract-taste`).
 5. Commit (`release: openai-plugin@<version>`), tag `openai-plugin@<version>`.
-6. Hand off, after "Sign-in in the real hosts": platform.openai.com → Plugins → UICapsule → **Create draft from ZIP**, then wait for the draft's checks and confirm the MCPs tab shows mixed authentication. A version in review blocks a new draft: it has to be decided or cancelled first (**Cancel review**, the person's call). **Submit for review** asks for six statements (terms, law, no money transfers, content rights, under-18 suitable, not aimed at under-13s) and an optional reviewer note: say what changed, which tools need sign-in, and that a reviewer login is available. The account tools need a login: set `REVIEWER_EMAIL`/`REVIEWER_CODE` on Vercel production (an unguessable address, six digits), redeploy, and give both to the reviewer; unset them once review closes. Domain verification is `/.well-known/openai-apps-challenge` (`OPENAI_APPS_CHALLENGE` on Vercel).
+6. Hand off, after "Sign-in in the real hosts": platform.openai.com → Plugins → UICapsule → **Upload new version** (or **Create draft from ZIP**), then wait for the draft's checks and confirm the MCPs tab shows mixed authentication. A version in review blocks a new draft: it has to be decided or cancelled first (**Cancel review**, the person's call). **Submit for review** asks for six statements (terms, law, no money transfers, content rights, under-18 suitable, not aimed at under-13s) and an optional reviewer note: say what changed, which tools need sign-in, and that a reviewer login is available. The account tools need a login: set `REVIEWER_EMAIL`/`REVIEWER_CODE` on Vercel production (an unguessable address, six digits), redeploy, and give both to the reviewer; unset them once review closes. Domain verification is `/.well-known/openai-apps-challenge` (`OPENAI_APPS_CHALLENGE` on Vercel).
 7. An approved version sits at **Ready to publish** until someone clicks **Publish <version>** and confirms; until then the previous version stays live. Publishing is public: confirm with the person first.
 
 ## `claude`: Claude directory connector
 
-uicapsule is listed as an MCP connector (`https://www.uicapsule.com/mcp`). It ships with every deploy, so a resubmission is the listing form only.
+uicapsule is listed as an MCP connector (`https://www.uicapsule.com/mcp`). It ships with every deploy, so tool changes need no resubmission ([docs](https://claude.com/docs/connectors/building/after-publishing)). What does is the listing's own text: tagline, description, categories, links, icon and the tool names it shows. Those are a listing edit, which a reviewer approves while the current listing stays up.
 
 1. Generate the tools list from the live server into the session scratchpad. Never write or edit it by hand: the directory reads the same hints.
    ```sh
@@ -95,7 +95,7 @@ uicapsule is listed as an MCP connector (`https://www.uicapsule.com/mcp`). It sh
 2. Diff it against the last `claude-connector@` tag's annotation: `git for-each-ref --format='%(contents)' refs/tags/<tag> | git diff --no-index --word-diff - <scratchpad>/claude-tools.txt`. Every tool added, removed, renamed or moved between lines goes in the changes the reviewer reads. An annotation in the per-line layout (`<tool> W DESTR`) is compared tool by tool instead.
 3. Draft the form fields into the session scratchpad, never the repo: description, tools changed, `claude-tools.txt` verbatim, auth, and the reviewer login (`REVIEWER_EMAIL`/`REVIEWER_CODE`, set on Vercel production for the review).
 4. Tag `claude-connector@<YYYY-MM-DD>` annotated with that file (`git tag -a <tag> -F <scratchpad>/claude-tools.txt`).
-5. Hand off, after "Sign-in in the real hosts": update the listing at claude.ai/directory/manage and resubmit.
+5. Hand off, after "Sign-in in the real hosts": claude.ai/directory/manage → UICapsule → edit the changed fields → save → submit the edits for review. Agents can't open claude.ai pages, so this is the person's.
 
 ## `registry`: MCP Registry
 
