@@ -159,14 +159,14 @@ export const FLOWS = {
 
       await words.fill("dynamic island");
       await action.click();
-      await page.waitForURL("**/?q=dynamic+island&mode=ai", { timeout: SEEN_WITHIN_MS });
+      await page.waitForURL("**/?q=dynamic+island&mode=ai#gallery", { timeout: SEEN_WITHIN_MS });
 
       const chip = await see(page, "“dynamic island”");
 
       await page.getByRole("button", { exact: true, name: "Search ⌘K" }).click();
       await words.fill("dial");
       await page.getByRole("button", { name: "Apply" }).click();
-      await page.waitForURL("**/?q=dial", { timeout: SEEN_WITHIN_MS });
+      await page.waitForURL("**/?q=dial#gallery", { timeout: SEEN_WITHIN_MS });
 
       return [chip, "AI Search ran in AI mode", "Apply ran a standard search"];
     },
@@ -447,8 +447,8 @@ export const FLOWS = {
       await page.getByRole("searchbox", { name: "Search components" }).fill("dynamic island");
       await page.keyboard.press("Enter");
       const chip = await see(page, "“dynamic island”");
-      const found = await see(page.getByRole("main"), "Dynamic Island");
-      await page.getByRole("main").getByRole("link", { name: "Dynamic Island" }).click();
+      const found = await see(page.locator("#gallery"), "Dynamic Island");
+      await page.locator("#gallery").getByRole("link", { name: "Dynamic Island" }).click();
       await page.waitForURL("**/ui/dynamic-island", { timeout: SEEN_WITHIN_MS });
 
       const install = await see(page, "@uicapsule/dynamic-island");
@@ -457,6 +457,40 @@ export const FLOWS = {
       return [chip, found, install, "the preview sent its props"];
     },
     summary: "Search the gallery from the header and open what it finds",
+    surface: "web",
+  },
+  "hero-search": {
+    account: "none",
+    files: [
+      `${APP}/_components/hero-search.tsx`,
+      `${APP}/_components/hero.tsx`,
+      "apps/web/src/components/apply-search.ts",
+    ],
+    route: "/?q=<words>&mode=ai#gallery",
+    run: async ({ baseUrl, page }) => {
+      await openHydrated(page, baseUrl);
+
+      const words = page.getByRole("textbox", { name: "Describe a component" });
+      const find = page.getByRole("button", { name: "Find with AI" });
+
+      if (await find.isEnabled()) {
+        throw new Error("the prompt box can be sent while it is empty");
+      }
+
+      await words.fill("dynamic island");
+      await words.press("Enter");
+      await page.waitForURL("**/?q=dynamic+island&mode=ai#gallery", { timeout: SEEN_WITHIN_MS });
+
+      const chip = await see(page, "“dynamic island”");
+      const found = await see(page.locator("#gallery"), "Dynamic Island");
+
+      if ((await words.inputValue()) !== "dynamic island") {
+        throw new Error("the prompt box lost the words it searched for");
+      }
+
+      return [chip, found, "the prompt box kept its words"];
+    },
+    summary: "Describe a component in the home page's prompt box and find it in the gallery",
     surface: "web",
   },
   "save-link": {

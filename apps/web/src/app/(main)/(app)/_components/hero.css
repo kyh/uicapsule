@@ -1,0 +1,197 @@
+/* The home page's hero: a prompt box in a slow colored glow, and a capsule whose tiles are small
+   components at work. Everything that loops moves only transform or opacity, and stops off screen. */
+.hero[data-paused] * {
+  animation-play-state: paused;
+}
+
+.hero-glow {
+  position: absolute;
+  inset: -40px -48px;
+  z-index: -1;
+  pointer-events: none;
+
+  & > span {
+    position: absolute;
+    background: radial-gradient(
+      closest-side,
+      var(--glow),
+      color-mix(in srgb, var(--glow) 35%, transparent) 55%,
+      transparent
+    );
+    opacity: 0.12;
+    animation: hero-glow 6s ease-in-out infinite alternate;
+  }
+}
+
+.dark .hero-glow {
+  opacity: 0.8;
+}
+
+.hero-glow > [data-glow="rose"] {
+  --glow: #fb7196;
+
+  inset: 0 45% 25% 8%;
+}
+
+.hero-glow > [data-glow="violet"] {
+  --glow: #a78bfa;
+
+  inset: 25% 10% 0 40%;
+  animation-duration: 7s;
+  animation-delay: -3s;
+}
+
+.hero-glow > [data-glow="sky"] {
+  --glow: #7cb8ff;
+
+  inset: 8% 0 12% 62%;
+  animation-duration: 5s;
+  animation-delay: -2s;
+}
+
+.hero-glow > [data-glow="amber"] {
+  --glow: #fdba5c;
+
+  inset: 35% 48% 0 12%;
+  animation-duration: 8s;
+  animation-delay: -5s;
+}
+
+.hero-glow > [data-glow="teal"] {
+  --glow: #5eddc0;
+
+  inset: 15% 66% 15% 0;
+  animation-duration: 6.5s;
+  animation-delay: -4s;
+}
+
+@keyframes hero-glow {
+  to {
+    opacity: 0.5;
+    transform: scale(1.1);
+  }
+}
+
+.hero-tile {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 0 0 1px rgb(0 0 0 / 0.06),
+    0 4px 10px -3px rgb(0 0 0 / 0.25);
+}
+
+.hero-capsule-lid,
+.hero-capsule-cup {
+  position: absolute;
+  left: calc(50% - 32px);
+  width: 64px;
+  height: 30px;
+}
+
+.hero-capsule-lid {
+  bottom: 31px;
+  border-radius: 32px 32px 5px 5px;
+  background: linear-gradient(115deg, rgb(244 246 250) 12%, rgb(214 220 230) 45%, rgb(186 195 210));
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.1),
+    inset 0 2px 3px rgb(255 255 255 / 0.9);
+  transform-origin: 100% 100%;
+}
+
+.hero-capsule-cup {
+  bottom: 0;
+  border-radius: 5px 5px 32px 32px;
+  background: linear-gradient(#ff7a4d, #f04a23);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.4),
+    inset 0 0 0 1px rgb(0 0 0 / 0.08),
+    0 6px 10px -4px rgb(0 0 0 / 0.3);
+}
+
+.hero-toggle {
+  animation: hero-toggle 1.4s var(--ease-out-quint) infinite alternate;
+}
+
+.hero-slider {
+  animation: hero-slider 1.6s ease-in-out infinite alternate;
+}
+
+.hero-loader {
+  animation: hero-loader 0.9s linear infinite;
+}
+
+.hero-bar {
+  transform-origin: bottom;
+  animation: hero-bar 0.7s ease-in-out infinite alternate;
+
+  &:nth-child(2) {
+    animation-delay: -0.45s;
+  }
+
+  &:nth-child(3) {
+    animation-delay: -0.9s;
+  }
+}
+
+.hero-bell {
+  transform-origin: 50% 10%;
+  animation: hero-bell 0.35s ease-in-out infinite alternate;
+}
+
+.hero-island {
+  animation: hero-island 1.1s var(--ease-out-quint) infinite alternate;
+}
+
+.hero-press {
+  animation: hero-press 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes hero-toggle {
+  30% {
+    transform: none;
+  }
+
+  70%,
+  to {
+    transform: translateX(12px);
+  }
+}
+
+@keyframes hero-slider {
+  to {
+    transform: translateX(16px);
+  }
+}
+
+@keyframes hero-loader {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes hero-bar {
+  from {
+    transform: scaleY(0.45);
+  }
+}
+
+@keyframes hero-bell {
+  from {
+    transform: rotate(-14deg);
+  }
+
+  to {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes hero-island {
+  from {
+    transform: scaleX(0.55);
+  }
+}
+
+@keyframes hero-press {
+  to {
+    transform: scale(0.82);
+  }
+}

@@ -7,6 +7,7 @@ import {
 import { getGalleryCards } from "#/lib/content/content-data.ts";
 import { homeVideo, ogImage } from "#/lib/content/social-video.ts";
 import { Gallery } from "./_components/gallery.tsx";
+import { Hero } from "./_components/hero.tsx";
 import { GalleryOutline, GalleryStructuredData } from "./_components/gallery-outline.tsx";
 
 import type { Metadata } from "next";
@@ -20,12 +21,17 @@ export const metadata: Metadata = {
   twitter: pageTwitter({ image: ogImage }),
 };
 
-const Page = async () => (
-  <>
-    <GalleryStructuredData />
-    <GalleryOutline />
-    <Gallery cards={await getGalleryCards()} />
-  </>
-);
+const Page = async () => {
+  const cards = await getGalleryCards();
+
+  return (
+    <main>
+      <GalleryStructuredData />
+      <Hero count={cards.length} />
+      <GalleryOutline />
+      <Gallery cards={cards} />
+    </main>
+  );
+};
 
 export default Page;
