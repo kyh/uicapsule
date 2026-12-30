@@ -16,7 +16,7 @@ import { useSearchRanking } from "#/lib/search/use-search.ts";
 import { AppliedFilters } from "./applied-filters.tsx";
 import { countFilters, DEFAULT_GALLERY_FILTER, filterGallery } from "#/lib/builds/gallery.ts";
 import type { GalleryCard } from "#/lib/builds/gallery.ts";
-import { BuildPreview } from "./build-preview.tsx";
+import { BuildPreview, BuildPreviewSkeleton } from "./build-preview.tsx";
 import { FilterBar } from "./filter-bar.tsx";
 import type { Facet } from "./filter-bar.tsx";
 import { UrlFilter } from "./url-filter.tsx";
@@ -56,18 +56,18 @@ const groupFacets = (cards: GalleryCard[], filter: GalleryFilter) => {
   );
 };
 
+const SKELETON_CARDS = 14;
+
+const skeletonCards = Array.from({ length: SKELETON_CARDS }, (_, index) => index);
+
 const noMatches = "No references found with the selected filters.";
 
-const rankingMessage = (ranking?: { pending: boolean; error: boolean; missing: boolean }) => {
-  if (!ranking || ranking.pending) {
-    return "Searching…";
-  }
-
-  if (ranking.missing) {
+const rankingMessage = (ranking?: { error: boolean; missing: boolean }) => {
+  if (ranking?.missing === true) {
     return "That screenshot is no longer in this tab. Search with it again.";
   }
 
-  return ranking.error ? "Search is unavailable right now." : noMatches;
+  return ranking?.error === true ? "Search is unavailable right now." : noMatches;
 };
 
 const GalleryGrid = ({
@@ -88,6 +88,8 @@ const GalleryGrid = ({
     isSearching(filter) ? { ...filter, view: "recent" } : filter,
   );
 
+  const blank = visible.length === 0;
+  const searching = blank && pending;
   const groups = groupFacets(cards, filter);
   const pinned = groups.filter((facet) => pinnedFacets.has(facet.key));
 
@@ -122,32 +124,31 @@ const GalleryGrid = ({
           className="ml-auto"
         />
       </div>
-      <div className={visible.length === 0 ? undefined : gridClassname} aria-busy={pending}>
-        {visible.length === 0 ? (
+      <output className="sr-only">{searching && "Searching…"}</output>
+      <div className={blank && !searching ? undefined : gridClassname} aria-busy={pending}>
+        {searching && skeletonCards.map((card) => <BuildPreviewSkeleton key={card} />)}
+        {blank && !searching && (
           <div className="bg-background text-muted-foreground flex min-h-[calc(100dvh-(--spacing(48)))] items-center justify-center">
             <div className="flex flex-col items-center gap-4">
               <h2>{empty}</h2>
-              {!pending && (
-                <Button variant="outline" render={<Link href="/" />} nativeButton={false}>
-                  Reset Filters
-                </Button>
-              )}
+              <Button variant="outline" render={<Link href="/" />} nativeButton={false}>
+                Reset Filters
+              </Button>
             </div>
           </div>
-        ) : (
-          visible.map((card, index) => (
-            <BuildPreview
-              key={card.slug}
-              slug={card.slug}
-              name={card.name}
-              index={index}
-              tags={card.tags}
-              isNew={card.isNew}
-              cover={card.cover}
-              account={card.account}
-            />
-          ))
         )}
+        {visible.map((card, index) => (
+          <BuildPreview
+            key={card.slug}
+            slug={card.slug}
+            name={card.name}
+            index={index}
+            tags={card.tags}
+            isNew={card.isNew}
+            cover={card.cover}
+            account={card.account}
+          />
+        ))}
       </div>
     </>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { memo } from "react";
+import { cn } from "cn";
 import { Badge } from "@repo/ui/components/badge";
 import { triggerHaptic } from "@repo/ui/lib/haptics";
 
@@ -9,6 +10,12 @@ import type { AccountCard } from "#/lib/builds/gallery.ts";
 import { elementBadge } from "#/lib/builds/gallery-categories.ts";
 import { MediaReveal } from "#/components/media-reveal.tsx";
 import { PrefetchLink } from "#/components/prefetch-link.tsx";
+import { WireframeLoader } from "#/components/wireframe-loader.tsx";
+
+const cardClassname =
+  "bg-background rule-t flex flex-col justify-between gap-3 p-4 text-lg before:-top-px";
+
+const coverClassname = "col-start-1 row-start-1 aspect-video w-full";
 
 interface BuildPreviewProps {
   slug: string;
@@ -41,7 +48,10 @@ const BuildPreviewBase = ({
 
   return (
     <PrefetchLink
-      className="bg-background rule-t group flex flex-col justify-between gap-3 p-4 text-lg transition-colors before:-top-px hover:bg-[color-mix(in_srgb,var(--primary)_5%,var(--background))]"
+      className={cn(
+        cardClassname,
+        "group transition-colors hover:bg-[color-mix(in_srgb,var(--primary)_5%,var(--background))]",
+      )}
       href={account?.href ?? `/ui/${slug}`}
       onClick={() => {
         void triggerHaptic("selection");
@@ -50,7 +60,7 @@ const BuildPreviewBase = ({
       <div className="grid">
         {account?.frame === undefined ? (
           <MediaReveal
-            className="col-start-1 row-start-1 aspect-video w-full"
+            className={coverClassname}
             image={cover?.type === "image" ? cover.url : undefined}
             unoptimized={account !== undefined}
             video={cover?.type === "video" ? cover.url : undefined}
@@ -85,3 +95,13 @@ const BuildPreviewBase = ({
 
 /** One gallery card. Memoized: filtering and searching re-render the grid, not every cover. */
 export const BuildPreview = memo(BuildPreviewBase);
+
+/** A gallery card that is still being found: the wireframe a cover loads under, over a line for the name. */
+export const BuildPreviewSkeleton = () => (
+  <div className={cardClassname}>
+    <div className="grid">
+      <MediaReveal className={coverClassname} />
+    </div>
+    <WireframeLoader active={false} standsForPage={false} className="h-4 w-24" />
+  </div>
+);
