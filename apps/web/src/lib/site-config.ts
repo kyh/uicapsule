@@ -22,7 +22,7 @@ export const siteConfig = {
   },
   /** One sentence on what this is, for metadata. The headline is `tagline`. */
   description:
-    "What an AI agent needs to build well-designed UI: skills that teach it the words, and working components and saved references to build from.",
+    "Skills and references that help AI agents build well-designed UI. References are screenshots, videos and full working components.",
   /** Published contact address — the same one the shadcn registry ships as its `author`. */
   email: "uicapsule@kyh.io",
   /** Store listings. One left unset isn't linked anywhere; set it once its listing is live. */
