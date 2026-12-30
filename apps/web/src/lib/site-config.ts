@@ -20,7 +20,9 @@ export const siteConfig = {
     name: "Kaiyu Hsu",
     url: "https://kyh.io",
   },
-  description: "A curated collection of components that spark joy",
+  /** One sentence on what this is, for metadata. The headline is `tagline`. */
+  description:
+    "Skills and references that help AI agents make better UI decisions and build tasteful, well-designed UI.",
   /** Published contact address — the same one the shadcn registry ships as its `author`. */
   email: "uicapsule@kyh.io",
   /** Store listings. One left unset isn't linked anywhere; set it once its listing is live. */
@@ -30,6 +32,7 @@ export const siteConfig = {
   /** Profiles that resolve to the same entity, for `Organization.sameAs`. */
   sameAs: ["https://github.com/kyh/uicapsule", "https://x.com/kaiyuhsu"],
   shortName: "UICapsule",
+  tagline: "Give your agent an eye for design",
   twitter: "@kaiyuhsu",
   url,
 };

@@ -49,6 +49,9 @@ export const metadata: Metadata = {
     },
   ],
   keywords: [
+    "AI agents",
+    "design skills",
+    "MCP server",
     "React components",
     "UI components",
     "shadcn registry",

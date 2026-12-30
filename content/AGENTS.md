@@ -87,6 +87,9 @@
 
 ## Content Curation Philosophy
 
+A gallery component is a reference an agent looks at and builds from (root `AGENTS.md` → Why
+UICapsule exists), so its craft sets the bar for what that agent makes.
+
 Applies to anything touching `content/` — new components, PR reviews, cover
 choreography, gallery copy. In priority order:
 
