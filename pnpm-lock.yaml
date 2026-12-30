@@ -756,6 +756,9 @@ importers:
       '@better-auth/oauth-provider':
         specifier: 'catalog:'
         version: 1.7.32(patch_hash=e5e14dd499884c69d52bb0a2d3e1df86f9d064839684e733979e5e13c4b51d54)(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.32(@opentelemetry/api@1.9.1)(@types/react@19.3.4)(drizzle-orm@1.0.0-rc.6(@libsql/client@0.18.0)(@opentelemetry/api@1.9.1)(sql.js@1.17.0)(zod@4.6.7))(next@16.5.3(@babel/core@7.29.21(supports-color@8.1.1))(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(better-call@1.4.6(zod@4.6.7))
+      '@napi-rs/webcodecs':
+        specifier: ^2.0.0
+        version: 2.0.0
       '@orpc/server':
         specifier: 'catalog:'
         version: 2.0.0-beta.55(crossws@0.4.17(srvx@1.0.11))
@@ -783,6 +786,9 @@ importers:
       drizzle-orm:
         specifier: 'catalog:'
         version: 1.0.0-rc.6(@libsql/client@0.18.0)(@opentelemetry/api@1.9.1)(sql.js@1.17.0)(zod@4.6.7)
+      mediabunny:
+        specifier: ^1.66.8
+        version: 1.66.8
       server-only:
         specifier: ^0.0.1
         version: 0.0.1
@@ -4716,6 +4722,73 @@ packages:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3 || 2.0.0-beta.4 || 2.0.0-beta.5 || 2.0.0-beta.6 || 2.0.0-rc.1
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3 || 2.0.0-beta.4 || 2.0.0-beta.5 || 2.0.0-beta.6 || 2.0.0-rc.1
 
+  '@napi-rs/webcodecs-darwin-arm64@2.0.0':
+    resolution: {integrity: sha512-NK607MdNycM//NovmWUKYGZVvYlQe2tS/Hc+gknhwGmoKOLZvZakALPJDMFPTrcq9ixjjGAkIdX2H9U0fi5P9w==}
+    engines: {node: ^22.20 || ^24.12 || >=25}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@napi-rs/webcodecs-darwin-x64@2.0.0':
+    resolution: {integrity: sha512-r6YWl9R/9VqagX7bsJGwIS1DlTU56DGmlxsGwCkJIg6YnN5jaSLQi+P5TNRyDist3Lz1ZfJYV+oKa4jRlfy+3A==}
+    engines: {node: ^22.20 || ^24.12 || >=25}
+    cpu: [x64]
+    os: [darwin]
+
+  '@napi-rs/webcodecs-linux-arm-gnueabihf@2.0.0':
+    resolution: {integrity: sha512-AFdw6NXCK+gaVLxsdn/OIeZ99xMmhz4vQ8GYSuan15QZbi2xUEgVmC6LqzzSy+jcAT3dHxWRDBMQtFSUQ2hJIw==}
+    engines: {node: ^22.20 || ^24.12 || >=25}
+    cpu: [arm]
+    os: [linux]
+
+  '@napi-rs/webcodecs-linux-arm64-gnu@2.0.0':
+    resolution: {integrity: sha512-Dd/bpyeZVVK/qCGtjWBQd74q9MUCzf9sP8rWVF8hoGVTtZsuxmvuj6tl1cAYvPxQ/ZqegsdnPi3KYif7jIV1mw==}
+    engines: {node: ^22.20 || ^24.12 || >=25}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@napi-rs/webcodecs-linux-arm64-musl@2.0.0':
+    resolution: {integrity: sha512-v0fmRSFHMYZMYSVvWDx5CnnccEvc/qSGz3OZx+jKTyFJ5pBYOxDRRJ4LFdTiQbj6XIJ8r9CCM8kmTxzq1mgAIQ==}
+    engines: {node: ^22.20 || ^24.12 || >=25}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@napi-rs/webcodecs-linux-x64-gnu@2.0.0':
+    resolution: {integrity: sha512-kYaOSw+qGOuoRf1MfFPOydOxgQlrYAxz+fV2b1glpFE3ox/FFkLHM31mvTul8Go3wg+OoiYlTeE0Lw51dA56pw==}
+    engines: {node: ^22.20 || ^24.12 || >=25}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@napi-rs/webcodecs-linux-x64-musl@2.0.0':
+    resolution: {integrity: sha512-UycbYFAg4+gr2BbJIMPbipPQgYk8oBEysLANTw2It+XrcYz2ldRvYScmjXMBM0E+YSZsJRq0KxCPIALMkgArwA==}
+    engines: {node: ^22.20 || ^24.12 || >=25}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@napi-rs/webcodecs-win32-arm64-msvc@2.0.0':
+    resolution: {integrity: sha512-PRiefO+SUMu+RA/mLd9fYGfVXKB641fOnAAFW59pEKoKAGwUL9E4kj84y+dlNyG3GPlO7yVgC0M38OEgUzSyow==}
+    engines: {node: ^22.20 || ^24.12 || >=25}
+    cpu: [arm64]
+    os: [win32]
+
+  '@napi-rs/webcodecs-win32-x64-msvc@2.0.0':
+    resolution: {integrity: sha512-kJOOYeDPfc41Vh9rN4uTJ2Qk2bevoIkkqfq/pXJDSz63OZkykQS5tZ/ybe12VZkG9ouf5thxYCQBQ9/Xo8vxwQ==}
+    engines: {node: ^22.20 || ^24.12 || >=25}
+    cpu: [x64]
+    os: [win32]
+
+  '@napi-rs/webcodecs@2.0.0':
+    resolution: {integrity: sha512-cUq0oC7lJBq62IS7TWdNIzINqX3mogceV1YdFSpVx74b6Bzv6l/SF6gaPDFjMgWxUAEVLOKjzOaebKPakG6BKw==}
+    engines: {node: ^22.20 || ^24.12 || >=25}
+    peerDependencies:
+      '@napi-rs/canvas': '>=0.1.0'
+    peerDependenciesMeta:
+      '@napi-rs/canvas':
+        optional: true
+
   '@neon-rs/load@0.0.4':
     resolution: {integrity: sha512-kTPhdZyTQxB+2wpiRcFWrDcejc4JI6tkPuS7UZCG4l6Zvc5kU/gGQ/ozvHTh1XR5tS+UlfAfGuPajjzQjCiHCw==}
 
@@ -6577,6 +6650,12 @@ packages:
 
   '@types/debug@4.1.13':
     resolution: {integrity: sha512-KSVgmQmzMwPlmtljOomayoR89W4FynCAi3E8PPs7vmDVPe84hT+vGPKkJfThkmXs0x0jAaa9U8uW8bbfyS2fWw==}
+
+  '@types/dom-mediacapture-transform@0.1.12':
+    resolution: {integrity: sha512-d7/QsLRwF864A5mgIM/YrfiglHoYn7zgCcAoJgW404r+2DwnNr7EBbLnCWpmOMgH8y0te73L1AV6H1bmauaWFw==}
+
+  '@types/dom-webcodecs@0.1.13':
+    resolution: {integrity: sha512-O5hkiFIcjjszPIYyUSyvScyvrBoV3NOEEZx/pMlsu44TKzWNkLVBBxnxJz42in5n3QIolYOcBYFCPZZ0h8SkwQ==}
 
   '@types/draco3d@1.4.10':
     resolution: {integrity: sha512-AX22jp8Y7wwaBgAixaSvkoG4M/+PlAcm3Qs4OW8yT9DM4xUpWKeFhLueTAyZF39pviAdcDdeJoACapiAceqNcw==}
@@ -8675,6 +8754,9 @@ packages:
 
   mdast-util-to-string@4.0.0:
     resolution: {integrity: sha512-0H44vDimn51F0YwvxSJSm0eCDOJTRlmN0R1yBh4HLj9wiV1Dn0QoXGbvFAWj2hSItVTlCmBF1hqKlIyUBVFLPg==}
+
+  mediabunny@1.66.8:
+    resolution: {integrity: sha512-/1FZuI/nWLOxvDSNTyTh5dYaVenQvAzfBm3c+jkVCiaPeuR1rSoEKS5plM8l8cJxp2TLD3BhNNtYVp4lHkh4Og==}
 
   merge-stream@2.0.0:
     resolution: {integrity: sha512-abv/qOcuPfk3URPfDzmZU1LKmuw8kT+0nIHvKrKgFrwifol/doWcdA4ZqsWQ8ENrFKkd67Mfpo/LovbIUsbt3w==}
@@ -11328,6 +11410,45 @@ snapshots:
       '@tybys/wasm-util': 0.11.3
     optional: true
 
+  '@napi-rs/webcodecs-darwin-arm64@2.0.0':
+    optional: true
+
+  '@napi-rs/webcodecs-darwin-x64@2.0.0':
+    optional: true
+
+  '@napi-rs/webcodecs-linux-arm-gnueabihf@2.0.0':
+    optional: true
+
+  '@napi-rs/webcodecs-linux-arm64-gnu@2.0.0':
+    optional: true
+
+  '@napi-rs/webcodecs-linux-arm64-musl@2.0.0':
+    optional: true
+
+  '@napi-rs/webcodecs-linux-x64-gnu@2.0.0':
+    optional: true
+
+  '@napi-rs/webcodecs-linux-x64-musl@2.0.0':
+    optional: true
+
+  '@napi-rs/webcodecs-win32-arm64-msvc@2.0.0':
+    optional: true
+
+  '@napi-rs/webcodecs-win32-x64-msvc@2.0.0':
+    optional: true
+
+  '@napi-rs/webcodecs@2.0.0':
+    optionalDependencies:
+      '@napi-rs/webcodecs-darwin-arm64': 2.0.0
+      '@napi-rs/webcodecs-darwin-x64': 2.0.0
+      '@napi-rs/webcodecs-linux-arm-gnueabihf': 2.0.0
+      '@napi-rs/webcodecs-linux-arm64-gnu': 2.0.0
+      '@napi-rs/webcodecs-linux-arm64-musl': 2.0.0
+      '@napi-rs/webcodecs-linux-x64-gnu': 2.0.0
+      '@napi-rs/webcodecs-linux-x64-musl': 2.0.0
+      '@napi-rs/webcodecs-win32-arm64-msvc': 2.0.0
+      '@napi-rs/webcodecs-win32-x64-msvc': 2.0.0
+
   '@neon-rs/load@0.0.4': {}
 
   '@next/env@16.5.3': {}
@@ -12676,6 +12797,12 @@ snapshots:
   '@types/debug@4.1.13':
     dependencies:
       '@types/ms': 2.1.0
+
+  '@types/dom-mediacapture-transform@0.1.12':
+    dependencies:
+      '@types/dom-webcodecs': 0.1.13
+
+  '@types/dom-webcodecs@0.1.13': {}
 
   '@types/draco3d@1.4.10': {}
 
@@ -14607,6 +14734,11 @@ snapshots:
   mdast-util-to-string@4.0.0:
     dependencies:
       '@types/mdast': 4.0.4
+
+  mediabunny@1.66.8:
+    dependencies:
+      '@types/dom-mediacapture-transform': 0.1.12
+      '@types/dom-webcodecs': 0.1.13
 
   merge-stream@2.0.0: {}
 

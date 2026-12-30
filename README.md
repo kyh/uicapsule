@@ -37,7 +37,8 @@ One server brings your agent both:
   open as a browsable gallery.
 - **Your own references.** Signed in, the same tools also reach the screenshots and videos you saved
   (from the extension, the site, or a pasted link). They stay private until you make them public,
-  and a public one is in everyone's search. Your agent gets the screenshots as images, your
+  and a public one is in everyone's search. Your agent gets the screenshots as images, each
+  video as sheets of timed frames it can read the motion from, your
   notes and tags, who made it, and for a picked element its computed styles, state rules and keyframes.
 
 Signed in, it also runs your account: `get_ui_upload_urls` → `publish_ui`

@@ -20,6 +20,7 @@ import {
 } from "./reference-import.ts";
 import { findOwnReference, listOwnTags, moveReference } from "./reference-store.ts";
 import type { SourcePost } from "./sources/source.ts";
+import { storedVideoSheets, videoSheets } from "./video-sheets.ts";
 
 /** A save its workflow run fills in: what was asked for, and the row as the save inserted it. */
 export interface EnrichableSave {
@@ -35,6 +36,8 @@ interface Found {
 }
 
 const MAX_DESCRIBE_IMAGES = 4;
+
+const MAX_DESCRIBE_VIDEOS = 2;
 
 const STORED_READ_TIMEOUT_MS = 10_000;
 
@@ -67,6 +70,23 @@ const imagesOf = async ({ input, userId }: EnrichableSave, files: string[]) => {
   );
 
   return read.filter((image) => image !== null);
+};
+
+const videoKeys = ({ input, userId }: EnrichableSave, files: string[]) =>
+  files.flatMap((name) =>
+    referenceContentType(name)?.startsWith("video/") === true
+      ? [referenceFileKey(userId, input.id, name)]
+      : [],
+  );
+
+const sheetsOf = async (save: EnrichableSave, files: string[]) => {
+  const read = await Promise.all(
+    videoKeys(save, files).slice(0, MAX_DESCRIBE_VIDEOS).map(storedVideoSheets),
+  );
+
+  return read.flatMap((sheets) =>
+    sheets === null ? [] : [sheets.overview, ...(sheets.moment === null ? [] : [sheets.moment])],
+  );
 };
 
 const settle = async (
@@ -113,6 +133,14 @@ const bringMedia = async ({ input, userId }: EnrichableSave, post: SourcePost | 
 
 bringMedia.maxRetries = 2;
 
+const cutVideo = async (key: string) => {
+  "use step";
+
+  await videoSheets(key);
+};
+
+cutVideo.maxRetries = 1;
+
 const lookAtReference = async (save: EnrichableSave, post: SourcePost | null, files: string[]) => {
   "use step";
 
@@ -130,6 +158,7 @@ const lookAtReference = async (save: EnrichableSave, post: SourcePost | null, fi
     link: input.links[0] ?? null,
     name: input.name,
     pageUrl: input.source?.url ?? null,
+    sheets: await sheetsOf(save, files),
     sourceText: learned.text,
     sourceTitle: learned.title,
   });
@@ -177,13 +206,16 @@ const settleFailed = async (save: EnrichableSave, files: string[]) => {
  * 1. `startEnriching`: `saved` → `enriching`.
  * 2. `readSaved`: reads what the link or captured post says. No media.
  * 3. `bringMedia`: stores a link-only save's images and videos.
- * 4. `lookAtReference`: has the model name, describe and tag what it sees.
- * 5. `settleReady`: writes what was found, the model's name, note and tags only where the save left
+ * 4. `cutVideo`, once per video: cuts it into sheets of timed stills, kept beside it, since the model
+ *    and most agents see images only. It decodes strangers' files, so it is a step apart: one that
+ *    takes its process down costs the save its sheets, nothing else.
+ * 5. `lookAtReference`: has the model name, describe and tag what it sees, motion included.
+ * 6. `settleReady`: writes what was found, the model's name, note and tags only where the save left
  *    them empty and its description always, and moves to `ready`.
- * 6. `indexForSearch`: puts it in the search index, settled or failed.
+ * 7. `indexForSearch`: puts it in the search index, settled or failed.
  *
- * Steps 2 to 4 are optional: one that still breaks after its retries finds nothing, and the save
- * settles with the rest. When 1 or 5 does, `settleFailed` moves it to `failed`. Any step may run
+ * Steps 2 to 5 are optional: one that still breaks after its retries finds nothing, and the save
+ * settles with the rest. When 1 or 6 does, `settleFailed` moves it to `failed`. Any step may run
  * twice, so each is safe to repeat: a move runs only from the status before it, and an import writes
  * the same files again. A reference deleted meanwhile has what this stored removed. Start it with
  * `start` from `workflow/api`; never call it.
@@ -200,6 +232,12 @@ export const enrichReference = async (save: EnrichableSave) => {
 
     const post = await readSaved(save).catch(() => null);
     files = await bringMedia(save, post).catch(() => files);
+
+    await Promise.all(
+      videoKeys(save, files).map(async (key) => {
+        await cutVideo(key).catch(() => null);
+      }),
+    );
 
     const described = await lookAtReference(save, post, files).catch(() => null);
 

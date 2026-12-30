@@ -295,14 +295,25 @@ The gallery is filesystem-driven; the web app never depends on a component's pac
   lacks its files. Every signed-in save then fills its empty name, note and tags in
   `createReference` itself, so the extension, the form, the share sheet and `save_ui` all get it:
   `reference-describe.ts` sends the stills (imported ones, else the uploads read back from Blob,
-  four at most), the source's title and text, the picked HTML and the account's existing tags to
+  four at most), the frame sheets of its first two videos (below), the source's title and text, the picked HTML and the account's existing tags to
   `anthropic/claude-haiku-5.5` through AI Gateway (OIDC on Vercel, no key) for one structured
-  answer, 15s timeout, fail-open: the source's title and text, or "Saved from <host>", stand in.
+  answer, 20s timeout, fail-open: the source's title and text, or "Saved from <host>", stand in.
   One call, not an eve agent: metadata needs one look, not tools or a sandbox, and a save can't
   wait minutes. Every save is described, whatever its owner filled in: what the model saw is kept in `visualDescription`,
   which search reads, and the shared tags it picked in `visualTags`. `@repo/contract/reference/shared-tags` is the one list of tags: the gallery's filters, the model, and `publish_ui` all use it. An owner's tag is never rewritten; `searchableTags` adds the shared ones it stands for wherever a search or filter reads tags. A field the user filled is never replaced; visitors' requests skip the model. `get_ui_details` of a reference over MCP appends the
   screenshots as image blocks (`lib/agent/mcp-reference-images.ts`, sharp: WebP, 1200px wide, a tall
-  capture in 1.5:1 tiles, six at most) by wrapping the registered tool's executor in the route.
+  capture in 1.5:1 tiles, six at most) and its first three videos' frame sheets, by wrapping the registered tool's executor in the route.
+- **A video is read through frame sheets** (`reference/video-sheets.ts` in the service), since models and
+  agents see images only: two JPEGs of 16 stills, each under its time in seconds. `overview` spans the whole clip;
+  `moment` is where the most keeps moving in its first 30 seconds, frames 50ms apart (`frame-times.ts` picks
+  it), and is left out when nothing moves or the clip is under 1.5 seconds. They sit in Blob beside the video as
+  `<file>.overview.jpg` and `<file>.moment.jpg`, never in the row's `files`, so the site doesn't show them and
+  deleting the reference's folder deletes them. The save's workflow run cuts them; a video saved before they
+  existed gets them the first time `get_ui_details` opens it, but keeps the description it was saved with.
+  mediabunny reads the file by byte range and `@napi-rs/webcodecs` (FFmpeg's decoders as a native addon, in
+  `serverExternalPackages`, loaded only to cut) decodes it. `ffmpeg-static` was passed over: its FFmpeg is
+  from 2023, and this decodes strangers' files. The labels are drawn as strokes because a function has no
+  fonts. The request builder's sandbox still cuts its own frames with ffmpeg.
 - **The request builder builds both** (`@repo/service/agent-build/agent-build`). Build on a reference POSTs
   `/eve/v1/session` (`agent-session.ts`, Vercel OIDC on Vercel) for a new `queued` run. The
   session is created empty, bound to the run (`building`), whose `target` says where it goes, and

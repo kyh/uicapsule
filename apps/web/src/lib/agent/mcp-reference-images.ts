@@ -1,8 +1,11 @@
 import type { CallToolResult } from "@modelcontextprotocol/server";
+import { videoSheetsAt } from "@repo/service/reference/video-sheets";
 import sharp from "sharp";
 import { z } from "zod";
 
 const MAX_IMAGES = 6;
+
+const MAX_VIDEOS = 3;
 
 const MAX_WIDTH = 1200;
 
@@ -16,6 +19,42 @@ const resultSchema = z.object({
 });
 
 type Fetch = (url: string) => Promise<Response>;
+
+type Sheets = (url: string) => Promise<{ moment: Buffer | null; overview: Buffer } | null>;
+
+const SHEET_NOTE =
+  "read left to right, then down, each frame under its time in the clip in seconds. Work out the motion from them: what moves, in what order, for how long and how it eases.";
+
+const imageBlock = (image: Buffer, mimeType: string) => ({
+  data: image.toString("base64"),
+  mimeType,
+  type: "image" as const,
+});
+
+const textBlock = (text: string) => ({ text, type: "text" as const });
+
+const videoContent = async (url: string, sheets: Sheets) => {
+  const cut = await sheets(url);
+
+  if (cut === null) {
+    return [];
+  }
+
+  const { moment, overview } = cut;
+
+  const blocks = [
+    textBlock(`Frames across the whole of ${url}, ${SHEET_NOTE}`),
+    imageBlock(overview, "image/jpeg"),
+  ];
+
+  return moment === null
+    ? blocks
+    : [
+        ...blocks,
+        textBlock("Its busiest moment, frames about 0.05s apart, read the same way:"),
+        imageBlock(moment, "image/jpeg"),
+      ];
+};
 
 const imageTiles = async (bytes: Buffer, room: number) => {
   const { height, width } = await sharp(bytes, { animated: false }).metadata();
@@ -44,13 +83,13 @@ const imageTiles = async (bytes: Buffer, room: number) => {
 };
 
 /**
- * The image blocks to add to `get_ui_details`'s answer for a reference: each screenshot, fetched and sent inline so
- * the agent sees it without opening a URL. A tall one comes in tiles. A file that can't be read is
- * skipped; its URL is still in the answer.
+ * The blocks to add to `get_ui_details`'s answer for a reference, so the agent sees it without
+ * opening a URL: each screenshot, a tall one in tiles, then each video as sheets of timed frames,
+ * since an agent can't play one. A file that can't be read is skipped; its URL is still in the answer.
  */
 export const referenceImageContent = async (
   result: Pick<CallToolResult, "structuredContent">,
-  request: Fetch = fetch,
+  { request = fetch, sheets = videoSheetsAt }: { request?: Fetch; sheets?: Sheets } = {},
 ) => {
   const parsed = resultSchema.safeParse(result);
 
@@ -58,8 +97,12 @@ export const referenceImageContent = async (
     return [];
   }
 
-  const images = parsed.data.structuredContent.files.filter((file) =>
-    file.contentType.startsWith("image/"),
+  const { files } = parsed.data.structuredContent;
+  const images = files.filter((file) => file.contentType.startsWith("image/"));
+  const videos = files.filter((file) => file.contentType.startsWith("video/"));
+
+  const watched = Promise.all(
+    videos.slice(0, MAX_VIDEOS).map(async ({ url }) => await videoContent(url, sheets)),
   );
 
   const tiles: Buffer[] = [];
@@ -91,9 +134,7 @@ export const referenceImageContent = async (
 
   await collect(0);
 
-  return tiles.map((tile) => ({
-    data: tile.toString("base64"),
-    mimeType: "image/webp",
-    type: "image" as const,
-  }));
+  const motion = await watched;
+
+  return [...tiles.map((tile) => imageBlock(tile, "image/webp")), ...motion.flat()];
 };
