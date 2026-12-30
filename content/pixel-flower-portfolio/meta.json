@@ -2,6 +2,7 @@
   "name": "Pixel Flower Portfolio",
   "description": "A blue portfolio page whose name grows a pixel flower that leans, sheds and blooms again.",
   "addedAt": "2026-12-29",
+  "featured": true,
   "cover": "pixel-flower-portfolio/pixel-flower-portfolio.20261230.mp4",
   "tags": ["pages", "pixel-art", "physics", "hover"],
   "category": "marketing",

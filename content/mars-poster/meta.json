@@ -2,6 +2,7 @@
   "name": "Mars Poster",
   "description": "A screen-printed Mars poster whose globe you throw; it lands on a named site and the figures follow.",
   "addedAt": "2026-12-29",
+  "featured": true,
   "category": "marketing",
   "defaultSize": "full",
   "inspiredBy": [
