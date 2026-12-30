@@ -16,8 +16,8 @@ import { siteConfig } from "#/lib/site-config.ts";
 import { absoluteUrl } from "./markdown.ts";
 import { siteSummary } from "./site-overview.ts";
 
-import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
-import type { SocialVideo } from "#/lib/content/social-video.ts";
+import type { BuildSummary } from "#/lib/builds/build-schema.ts";
+import type { SocialVideo } from "#/lib/builds/social-video.ts";
 import type { ProsePage } from "./site-pages.ts";
 
 const ORGANIZATION_ID = `${siteConfig.url}/#organization`;
@@ -107,7 +107,7 @@ const buildSoftwareApplication = (componentCount: number) =>
 
 const componentUrl = (slug: string) => absoluteUrl(`/ui/${slug}`);
 
-const buildCollectionPage = (components: ContentComponentSummary[], video?: SocialVideo) => {
+const buildCollectionPage = (components: BuildSummary[], video?: SocialVideo) => {
   const page = {
     "@id": `${siteConfig.url}/#webpage`,
     "@type": "CollectionPage",
@@ -162,7 +162,7 @@ const buildVideoObject = (video: SocialVideo, pageUrl: string) =>
  * free, MIT, no account, installable through the shadcn CLI. A video's
  * `duration` is ISO 8601 whole seconds, never `PT0S`.
  */
-export const buildHomeGraph = (components: ContentComponentSummary[], video?: SocialVideo) =>
+export const buildHomeGraph = (components: BuildSummary[], video?: SocialVideo) =>
   ({
     "@context": "https://schema.org",
     "@graph": [
@@ -174,7 +174,7 @@ export const buildHomeGraph = (components: ContentComponentSummary[], video?: So
     ],
   }) satisfies Graph;
 
-const buildSoftwareSourceCode = (component: ContentComponentSummary, video?: SocialVideo) => {
+const buildSoftwareSourceCode = (component: BuildSummary, video?: SocialVideo) => {
   const source = {
     "@id": `${componentUrl(component.slug)}#component`,
     "@type": "SoftwareSourceCode",
@@ -204,7 +204,7 @@ const buildSoftwareSourceCode = (component: ContentComponentSummary, video?: Soc
     : source;
 };
 
-const buildComponentBreadcrumb = (component: ContentComponentSummary) =>
+const buildComponentBreadcrumb = (component: BuildSummary) =>
   ({
     "@type": "BreadcrumbList",
     itemListElement: [
@@ -219,7 +219,7 @@ const buildComponentBreadcrumb = (component: ContentComponentSummary) =>
   }) satisfies BreadcrumbList;
 
 /** With a video, the source code points at its cover as `video` and `image`. */
-export const buildComponentGraph = (component: ContentComponentSummary, video?: SocialVideo) =>
+export const buildComponentGraph = (component: BuildSummary, video?: SocialVideo) =>
   ({
     "@context": "https://schema.org",
     "@graph": [

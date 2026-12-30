@@ -6,9 +6,9 @@ import { cn } from "cn";
 import { Popover, PopoverContent, PopoverTrigger } from "@repo/ui/components/popover";
 
 import { requestSearch } from "#/components/search-request.ts";
-import { tagLabel } from "#/lib/content/content-categories.ts";
-import { filterColumn, withFilter } from "#/lib/content/gallery-filters.ts";
-import type { GalleryFilter, GalleryFilterItem } from "#/lib/content/gallery-filters.ts";
+import { tagLabel } from "#/lib/builds/gallery-categories.ts";
+import { filterColumn, withFilter } from "#/lib/builds/gallery-filters.ts";
+import type { GalleryFilter, GalleryFilterItem } from "#/lib/builds/gallery-filters.ts";
 import { FacetList, useGalleryNavigation } from "./filter-bar.tsx";
 import type { Facet } from "./filter-bar.tsx";
 

@@ -69,12 +69,12 @@ test("callsIn finds what source code calls, and not the cache keys it builds", (
     await saveReference({ files }, { client });
     await authClient.deleteUser();
     await fetch("/api/search", { method: "POST" });
-    await fetch(\`/api/content/\${slug}\`);
+    await fetch(\`/api/builds/\${slug}\`);
   `;
 
   assert.deepEqual(callsIn(source).toSorted(), [
     "authClient.deleteUser",
-    "fetch /api/content/*",
+    "fetch /api/builds/*",
     "fetch /api/search",
     "reference.build",
     "reference.create",

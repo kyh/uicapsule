@@ -3,10 +3,10 @@ import { NextResponse } from "next/server";
 
 import { sharePages } from "#/lib/agent/site-pages.ts";
 import { assetUrl } from "#/lib/assets.ts";
-import { getAllContent } from "#/lib/content/content-data.ts";
-import { coverStillKey } from "#/lib/content/content-schema.ts";
+import { getAllBuilds } from "#/lib/builds/build-data.ts";
+import { coverStillKey } from "#/lib/builds/build-schema.ts";
 import { readStill, renderShareCard } from "#/lib/og/share-card.tsx";
-import { coverMediaFor } from "#/lib/content/social-video.ts";
+import { coverMediaFor } from "#/lib/builds/social-video.ts";
 
 /**
  * `/card<path>`: the share card for the page at `<path>`, named in its
@@ -15,7 +15,7 @@ import { coverMediaFor } from "#/lib/content/social-video.ts";
  */
 
 export const generateStaticParams = async () => {
-  const components = await getAllContent();
+  const components = await getAllBuilds();
 
   return [
     ...sharePages.map((page) => ({ path: page.path.split("/").filter(Boolean) })),
@@ -30,7 +30,7 @@ const cardFor = async (pagePath: string) => {
     return renderShareCard(page);
   }
 
-  const components = await getAllContent();
+  const components = await getAllBuilds();
   const component = components.find((candidate) => `/ui/${candidate.slug}` === pagePath);
 
   if (!component) {

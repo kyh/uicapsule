@@ -1,5 +1,5 @@
 import { renderLlmsTxt } from "#/lib/agent/llms-txt.ts";
-import { getAllContent } from "#/lib/content/content-data.ts";
+import { getAllBuilds } from "#/lib/builds/build-data.ts";
 
 /**
  * `/llms.txt` — the llmstxt.org index. Serves the complete catalog, including
@@ -7,7 +7,7 @@ import { getAllContent } from "#/lib/content/content-data.ts";
  * the machine-readable superset of what the UI curates.
  */
 export const GET = async () => {
-  const components = await getAllContent();
+  const components = await getAllBuilds();
 
   return new Response(renderLlmsTxt(components), {
     headers: {

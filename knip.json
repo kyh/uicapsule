@@ -3,7 +3,7 @@
   "includeEntryExports": true,
   "treatConfigHintsAsErrors": true,
   "exclude": ["catalog", "catalogReferences"],
-  "ignoreWorkspaces": ["content/*"],
+  "ignoreWorkspaces": ["builds/*"],
   "workspaces": {
     ".": {
       "entry": ["scripts/*.ts", "scripts/e2e/run.ts"],
@@ -16,7 +16,7 @@
       "includeEntryExports": false
     },
     "apps/web": {
-      "entry": ["src/lib/content/preview-runtime.ts", "src/lib/content/component-boot.ts"],
+      "entry": ["src/lib/builds/preview-runtime.ts", "src/lib/builds/component-boot.ts"],
       "ignoreDependencies": [
         "@tailwindcss/postcss",
         "@vercel/cli-config",

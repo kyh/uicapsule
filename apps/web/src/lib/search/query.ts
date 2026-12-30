@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { discoverySlugs } from "../content/content-categories.ts";
+import { discoverySlugs } from "../builds/gallery-categories.ts";
 import { fromHex } from "./visual.ts";
 
 const tags = discoverySlugs;

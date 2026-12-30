@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { contentElements, contentStyles } from "#/lib/content/content-categories.ts";
+import { galleryElements, galleryStyles } from "#/lib/builds/gallery-categories.ts";
 
 import { JsonLd } from "#/components/json-ld.tsx";
 import {
@@ -10,14 +10,14 @@ import {
 } from "#/lib/agent/site-overview.ts";
 import { rendersOutsideRouter } from "#/lib/agent/site-pages.ts";
 import { buildHomeGraph } from "#/lib/agent/structured-data.ts";
-import { getAllContent } from "#/lib/content/content-data.ts";
+import { getAllBuilds } from "#/lib/builds/build-data.ts";
 import { siteConfig } from "#/lib/site-config.ts";
-import { homeVideo } from "#/lib/content/social-video.ts";
+import { homeVideo } from "#/lib/builds/social-video.ts";
 
-import type { ContentFilter } from "#/lib/content/content-categories.ts";
+import type { FacetOption } from "#/lib/builds/gallery-categories.ts";
 import type { ProseListItem } from "#/lib/agent/site-pages.ts";
 
-const filterItems = (filters: ContentFilter[], key: string) =>
+const filterItems = (filters: FacetOption[], key: string) =>
   filters.map((filter) => ({ href: `/?${key}=${filter.slug}`, label: filter.name }));
 
 const OutlineLink = ({ item }: { item: ProseListItem }) => {
@@ -44,7 +44,7 @@ const OutlineList = ({ items }: { items: ProseListItem[] }) => (
 );
 
 export const GalleryOutline = async () => {
-  const components = await getAllContent();
+  const components = await getAllBuilds();
 
   return (
     <section aria-labelledby="gallery-outline-heading" className="sr-only">
@@ -65,10 +65,10 @@ export const GalleryOutline = async () => {
       <OutlineList items={agentEndpoints} />
 
       <h3>Browse by element</h3>
-      <OutlineList items={filterItems(contentElements, "element")} />
+      <OutlineList items={filterItems(galleryElements, "element")} />
 
       <h3>Browse by style</h3>
-      <OutlineList items={filterItems(contentStyles, "style")} />
+      <OutlineList items={filterItems(galleryStyles, "style")} />
 
       <h3>All {components.length} components</h3>
       <ul>
@@ -97,5 +97,5 @@ export const GalleryOutline = async () => {
 };
 
 export const GalleryStructuredData = async () => (
-  <JsonLd node={buildHomeGraph(await getAllContent(), homeVideo)} />
+  <JsonLd node={buildHomeGraph(await getAllBuilds(), homeVideo)} />
 );

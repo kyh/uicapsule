@@ -25,12 +25,12 @@ const COMPONENT_MAX_BUILD_BYTES = 25 * 1024 * 1024;
 
 /**
  * Every build ships these: the bundle and stylesheet the preview shell loads by name, and the
- * source's preview, laid out like a `content/<slug>` package so it can be read and installed like
+ * source's preview, laid out like a `builds/<slug>` package so it can be read and installed like
  * a curated one.
  */
 export const COMPONENT_REQUIRED_FILES = ["index.js", "index.css", "source/preview.tsx"] as const;
 
-/** Where a build's source sits: the same files a `content/<slug>` package holds. */
+/** Where a build's source sits: the same files a `builds/<slug>` package holds. */
 export const COMPONENT_SOURCE_DIR = "source";
 
 const SOURCE_EXTENSIONS = new Set([".json", ".md", ".ts", ".tsx"]);

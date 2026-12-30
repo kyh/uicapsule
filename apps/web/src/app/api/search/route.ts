@@ -1,7 +1,7 @@
 import { clientAddress } from "@repo/service/hourly-allowance";
 import { readBody } from "@repo/service/read-body";
 import { z } from "zod";
-import { getAllContent } from "#/lib/content/content-data.ts";
+import { getAllBuilds } from "#/lib/builds/build-data.ts";
 import { refuseCrossOrigin } from "#/lib/request-origin.ts";
 import { fallbackResults } from "#/lib/search/fallback.ts";
 import { searchInput } from "#/lib/search/query.ts";
@@ -40,7 +40,7 @@ export const POST = async (request: Request) => {
         ? await agentSearch(search, clientAddress(request.headers))
         : await embeddingSearch(search);
 
-    const results = indexed?.results ?? fallbackResults(await getAllContent(), search);
+    const results = indexed?.results ?? fallbackResults(await getAllBuilds(), search);
     const headers = new Headers({ "Cache-Control": "no-store" });
 
     if (indexed !== null && "limited" in indexed && indexed.limited === true) {

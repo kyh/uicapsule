@@ -4,8 +4,8 @@ import {
   pageOpenGraph,
   pageTwitter,
 } from "#/lib/agent/page-metadata.ts";
-import { getGalleryCards } from "#/lib/content/content-data.ts";
-import { homeVideo, ogImage } from "#/lib/content/social-video.ts";
+import { getGalleryCards } from "#/lib/builds/build-data.ts";
+import { homeVideo, ogImage } from "#/lib/builds/social-video.ts";
 import { Gallery } from "./_components/gallery.tsx";
 import { Hero } from "./_components/hero.tsx";
 import { GalleryOutline, GalleryStructuredData } from "./_components/gallery-outline.tsx";

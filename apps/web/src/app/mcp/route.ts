@@ -36,7 +36,7 @@ import {
   skillCatalog,
   skillUri,
 } from "#/lib/agent/mcp-skills.ts";
-import { getRepoSkills } from "#/lib/content/content-data.ts";
+import { getRepoSkills } from "#/lib/builds/build-data.ts";
 
 import { accountTools, callsAccountTool } from "./account-tools.ts";
 import { catalogTools } from "./catalog-tools.ts";

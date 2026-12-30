@@ -6,8 +6,8 @@ import {
   parseGalleryFilter,
   searchOf,
   withSearch,
-} from "#/lib/content/gallery-filters.ts";
-import type { SearchMode } from "#/lib/content/gallery-filters.ts";
+} from "#/lib/builds/gallery-filters.ts";
+import type { SearchMode } from "#/lib/builds/gallery-filters.ts";
 import { readScreenshot, storeScreenshot } from "#/lib/search/use-search.ts";
 
 /** The id of the gallery's toolbar and grid. An applied search lands on it, past the hero. */

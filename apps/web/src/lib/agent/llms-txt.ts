@@ -9,7 +9,7 @@ import {
   whenToUse,
 } from "./site-overview.ts";
 
-import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
+import type { BuildSummary } from "#/lib/builds/build-schema.ts";
 
 /**
  * `/llms.txt`, to the llmstxt.org format: an H1, a blockquote summary, then
@@ -19,7 +19,7 @@ import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
  * under its own `##` — the spec reserves H2 sections for link lists, so a
  * `## When to use this` full of prose would be off-format.
  */
-export const renderLlmsTxt = (components: ContentComponentSummary[]) => {
+export const renderLlmsTxt = (components: BuildSummary[]) => {
   const lines = [
     `# ${siteConfig.name}`,
     "",

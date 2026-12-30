@@ -80,7 +80,7 @@ describe("buildSitemapEntries", () => {
     }
   });
 
-  test("is deterministic for a given content set", () => {
+  test("is deterministic for a given set of builds", () => {
     assert.deepEqual(buildSitemapEntries(components), entries);
   });
 });

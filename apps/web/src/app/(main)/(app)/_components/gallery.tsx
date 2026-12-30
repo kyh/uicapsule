@@ -8,15 +8,15 @@ import { SlidersHorizontalIcon } from "lucide-react";
 import { GALLERY_ID } from "#/components/apply-search.ts";
 import { requestSearch } from "#/components/search-request.ts";
 
-import { discoveryGroups } from "#/lib/content/content-categories.ts";
-import type { ContentFilter, DiscoveryKey } from "#/lib/content/content-categories.ts";
-import { isSearching, searchOf } from "#/lib/content/gallery-filters.ts";
-import type { GalleryFilter } from "#/lib/content/gallery-filters.ts";
+import { discoveryGroups } from "#/lib/builds/gallery-categories.ts";
+import type { FacetOption, DiscoveryKey } from "#/lib/builds/gallery-categories.ts";
+import { isSearching, searchOf } from "#/lib/builds/gallery-filters.ts";
+import type { GalleryFilter } from "#/lib/builds/gallery-filters.ts";
 import { useSearchRanking } from "#/lib/search/use-search.ts";
 import { AppliedFilters } from "./applied-filters.tsx";
-import { countFilters, DEFAULT_GALLERY_FILTER, filterGallery } from "#/lib/content/gallery.ts";
-import type { GalleryCard } from "#/lib/content/gallery.ts";
-import { ContentPreview } from "./content-preview.tsx";
+import { countFilters, DEFAULT_GALLERY_FILTER, filterGallery } from "#/lib/builds/gallery.ts";
+import type { GalleryCard } from "#/lib/builds/gallery.ts";
+import { BuildPreview } from "./build-preview.tsx";
 import { FilterBar } from "./filter-bar.tsx";
 import type { Facet } from "./filter-bar.tsx";
 import { UrlFilter } from "./url-filter.tsx";
@@ -29,7 +29,7 @@ const chipsClassname =
 
 const pinnedFacets = new Set<DiscoveryKey>(["element", "style"]);
 
-const withCounts = (options: ContentFilter[], counts: Record<string, number>) =>
+const withCounts = (options: FacetOption[], counts: Record<string, number>) =>
   options.map((option) => ({ ...option, count: counts[option.slug] ?? 0 }));
 
 const sortFacet = {
@@ -56,7 +56,7 @@ const groupFacets = (cards: GalleryCard[], filter: GalleryFilter) => {
   );
 };
 
-const noMatches = "No content found with the selected filters.";
+const noMatches = "No components found with the selected filters.";
 
 const rankingMessage = (ranking?: { pending: boolean; error: boolean; missing: boolean }) => {
   if (!ranking || ranking.pending) {
@@ -136,7 +136,7 @@ const GalleryGrid = ({
           </div>
         ) : (
           visible.map((card, index) => (
-            <ContentPreview
+            <BuildPreview
               key={card.slug}
               slug={card.slug}
               name={card.name}

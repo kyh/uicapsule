@@ -19,8 +19,8 @@ import {
 
 import type { Reference } from "@repo/contract/reference/reference-contract";
 
-import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
-import { forwardCommand } from "#/lib/content/upstream.ts";
+import type { BuildSummary } from "#/lib/builds/build-schema.ts";
+import { forwardCommand } from "#/lib/builds/upstream.ts";
 
 const component = (slug: string, name: string, description: string, tags: string[]) =>
   ({
@@ -30,9 +30,9 @@ const component = (slug: string, name: string, description: string, tags: string
     slug,
     tags,
     type: "local",
-  }) satisfies ContentComponentSummary;
+  }) satisfies BuildSummary;
 
-const catalog: ContentComponentSummary[] = [
+const catalog: BuildSummary[] = [
   component("volume-knob", "Volume Knob", "A skeuomorphic rotary dial.", [
     "controls",
     "skeuomorphism",
@@ -49,10 +49,8 @@ const catalog: ContentComponentSummary[] = [
 
 const ids = ({ results }: { results: { id: string }[] }) => results.map((entry) => entry.id);
 
-const searchCatalog = (
-  components: ContentComponentSummary[],
-  query: Parameters<typeof searchEntries>[1],
-) => searchEntries(components.map(galleryEntry), query);
+const searchCatalog = (components: BuildSummary[], query: Parameters<typeof searchEntries>[1]) =>
+  searchEntries(components.map(galleryEntry), query);
 
 const reference = (id: string, name: string, createdAt: string, extra: Partial<Reference> = {}) =>
   ({

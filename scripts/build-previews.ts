@@ -11,13 +11,13 @@ import { build, createServer, isRunnableDevEnvironment } from "vite";
 import type { InlineConfig, Plugin, Rollup } from "vite";
 import * as z from "zod/mini";
 
-import { contentMetaSchema } from "../apps/web/src/lib/content/content-schema.ts";
+import { buildMetaSchema } from "../apps/web/src/lib/builds/build-schema.ts";
 import {
   PREVIEW_DEV_ORIGIN,
   COMPONENT_BASE_STYLESHEET_PATH,
   COMPONENT_BOOT_PATH,
   componentSharedModulePath,
-} from "../apps/web/src/lib/content/preview-shell.ts";
+} from "../apps/web/src/lib/builds/preview-shell.ts";
 import { previewControlsSchema } from "../apps/web/src/lib/preview-controls.ts";
 import {
   EXTRA_ASSET_GLOBS,
@@ -30,7 +30,7 @@ import {
   webRoot,
 } from "./preview-bundle.ts";
 
-const contentRoot = path.join(repoRoot, "content");
+const buildsRoot = path.join(repoRoot, "builds");
 const outRoot = path.join(webRoot, "public/previews");
 
 const ENTRY_PREFIX = "preview-entry:";
@@ -39,21 +39,21 @@ const DEV_ENTRY = /^\/@preview\/(?<slug>[\w-]+)\.js$/u;
 const STYLESHEET_NAME = "__preview__.tailwind.css";
 
 const isLocalPreview = async (slug: string) => {
-  const meta = await readFile(path.join(contentRoot, slug, "meta.json"), "utf-8")
-    .then((source) => contentMetaSchema.safeParse(JSON.parse(source)))
+  const meta = await readFile(path.join(buildsRoot, slug, "meta.json"), "utf-8")
+    .then((source) => buildMetaSchema.safeParse(JSON.parse(source)))
     .catch(() => null);
 
   if (meta?.success !== true || meta.data.type !== "local") {
     return false;
   }
 
-  const preview = await stat(path.join(contentRoot, slug, "preview.tsx")).catch(() => null);
+  const preview = await stat(path.join(buildsRoot, slug, "preview.tsx")).catch(() => null);
 
   return Boolean(preview?.isFile());
 };
 
 const readLocalSlugs = async () => {
-  const entries = await readdir(contentRoot, { withFileTypes: true });
+  const entries = await readdir(buildsRoot, { withFileTypes: true });
 
   const slugs = entries
     .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
@@ -65,12 +65,12 @@ const readLocalSlugs = async () => {
   return slugs.filter((_, index) => local[index] === true);
 };
 
-const previewFile = (slug: string) => path.join(contentRoot, slug, "preview.tsx");
+const previewFile = (slug: string) => path.join(buildsRoot, slug, "preview.tsx");
 
-const stylesheetId = (slug: string) => path.join(contentRoot, slug, STYLESHEET_NAME);
+const stylesheetId = (slug: string) => path.join(buildsRoot, slug, STYLESHEET_NAME);
 
 const slugOfFile = (file: string) => {
-  const relative = path.relative(contentRoot, file);
+  const relative = path.relative(buildsRoot, file);
 
   return relative.startsWith("..") ? undefined : relative.split(path.sep)[0];
 };
@@ -195,7 +195,7 @@ const sharedConfig = (slugs: string[], dev: boolean) =>
     logLevel: "warn",
     plugins: [previewPlugin(slugs, dev), react()],
     publicDir: false,
-    root: contentRoot,
+    root: buildsRoot,
   }) satisfies InlineConfig;
 
 const IGNORED_WARNINGS = new Set(["INVALID_ANNOTATION", "MODULE_LEVEL_DIRECTIVE"]);
@@ -254,7 +254,7 @@ const checkPreviewControls = async (slugs: string[]) => {
     assetsInclude: EXTRA_ASSET_GLOBS,
     configFile: false,
     logLevel: "warn",
-    root: contentRoot,
+    root: buildsRoot,
     server: { hmr: false, middlewareMode: true, ws: false },
   });
 
@@ -343,7 +343,7 @@ const buildComponentRuntime = async () => {
       reportCompressedSize: false,
       rolldownOptions: {
         input: {
-          [outName(COMPONENT_BOOT_PATH)]: path.join(webRoot, "src/lib/content/component-boot.ts"),
+          [outName(COMPONENT_BOOT_PATH)]: path.join(webRoot, "src/lib/builds/component-boot.ts"),
           ...Object.fromEntries(
             COMPONENT_SHARED_MODULES.map((specifier) => [
               outName(componentSharedModulePath(specifier)),
@@ -418,7 +418,7 @@ const main = defineCommand({
   },
   meta: {
     description:
-      "Bundle every local content preview (Vite + its own Tailwind stylesheet) into apps/web/public/previews.",
+      "Bundle every gallery build's preview (Vite + its own Tailwind stylesheet) into apps/web/public/previews.",
     name: "build:previews",
   },
   run: async ({ args }) => {
@@ -429,7 +429,7 @@ const main = defineCommand({
       await buildComponentRuntime();
       await servePreviews(slugs);
       consola.info(
-        `Serving ${slugs.length} previews at ${PREVIEW_DEV_ORIGIN} (restart to pick up a new content folder)`,
+        `Serving ${slugs.length} previews at ${PREVIEW_DEV_ORIGIN} (restart to pick up a new build folder)`,
       );
 
       return;

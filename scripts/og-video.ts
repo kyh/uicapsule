@@ -10,12 +10,12 @@ import { chromium } from "playwright";
 import { z } from "zod";
 
 import {
-  contentMetaSchema,
+  buildMetaSchema,
   coverMediaSchema,
   coverStillKey,
   homeMediaSchema,
-} from "../apps/web/src/lib/content/content-schema.ts";
-import type { CoverMedia, HomeMedia } from "../apps/web/src/lib/content/content-schema.ts";
+} from "../apps/web/src/lib/builds/build-schema.ts";
+import type { CoverMedia, HomeMedia } from "../apps/web/src/lib/builds/build-schema.ts";
 import { assetsUrl } from "./blob-env.ts";
 import { blobEnv } from "./env.ts";
 import { inOrder } from "./in-order.ts";
@@ -23,8 +23,8 @@ import { unreferencedKeys } from "./unreferenced-keys.ts";
 
 const repoRoot = path.resolve(import.meta.dirname, "..");
 const webRoot = path.join(repoRoot, "apps/web");
-const coverMediaFile = path.join(webRoot, "src/lib/content/cover-media.json");
-const homeMediaFile = path.join(webRoot, "src/lib/content/home-media.json");
+const coverMediaFile = path.join(webRoot, "src/lib/builds/cover-media.json");
+const homeMediaFile = path.join(webRoot, "src/lib/builds/home-media.json");
 
 const FPS = 30;
 const WIDTH = 1200;
@@ -241,7 +241,7 @@ const uploadDate = (slug: string, cover: string) => {
     "--format=%cs",
     `-S${cover}`,
     "--",
-    `content/${slug}/meta.json`,
+    `builds/${slug}/meta.json`,
   ]).trim();
 
   return date || new Date().toLocaleDateString("sv");
@@ -288,8 +288,8 @@ const withStills = (covers: readonly string[]) =>
 
 const probeCovers = async (force: boolean) => {
   const base = await assetsUrl(blobEnv());
-  const contentRoot = path.join(repoRoot, "content");
-  const entries = await readdir(contentRoot, { withFileTypes: true });
+  const buildsRoot = path.join(repoRoot, "builds");
+  const entries = await readdir(buildsRoot, { withFileTypes: true });
 
   const slugs = entries
     .filter((entry) => entry.isDirectory())
@@ -304,8 +304,8 @@ const probeCovers = async (force: boolean) => {
   const covers: string[] = [];
 
   await inOrder(slugs, async (slug) => {
-    const metaSource = await readFile(path.join(contentRoot, slug, "meta.json"), "utf-8");
-    const { cover } = contentMetaSchema.parse(JSON.parse(metaSource));
+    const metaSource = await readFile(path.join(buildsRoot, slug, "meta.json"), "utf-8");
+    const { cover } = buildMetaSchema.parse(JSON.parse(metaSource));
 
     if (cover !== undefined) {
       covers.push(cover);

@@ -14,16 +14,16 @@ import type {
 import { z } from "zod";
 
 import { assetUrl, resolveCover } from "#/lib/assets.ts";
-import { coverStillKey } from "#/lib/content/content-schema.ts";
+import { coverStillKey } from "#/lib/builds/build-schema.ts";
 import { siteConfig } from "#/lib/site-config.ts";
 
 import { absoluteUrl } from "./markdown.ts";
 
-import { forwardCommand, upstreamGuide, upstreamOf } from "#/lib/content/upstream.ts";
+import { forwardCommand, upstreamGuide, upstreamOf } from "#/lib/builds/upstream.ts";
 
-import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
+import type { BuildSummary } from "#/lib/builds/build-schema.ts";
 
-const installCommand = (component: ContentComponentSummary) => {
+const installCommand = (component: BuildSummary) => {
   if (component.type === "remote") {
     return null;
   }
@@ -52,7 +52,7 @@ const galleryCover = (key: string) => {
 };
 
 /** A gallery component as `search_ui` lists it: its id is its slug, `addedAt` when it joined. */
-export const galleryEntry = (component: ContentComponentSummary) =>
+export const galleryEntry = (component: BuildSummary) =>
   ({
     addedAt: component.addedAt,
     by: null,
@@ -305,7 +305,7 @@ export interface RegistryFiles {
   files: { content: string; path: string; target: string }[];
 }
 
-const galleryMetadata = (component: ContentComponentSummary) => ({
+const galleryMetadata = (component: BuildSummary) => ({
   authors: component.authors ?? [],
   category: component.category ?? null,
   featured: component.featured ?? false,
@@ -321,10 +321,7 @@ const galleryMetadata = (component: ContentComponentSummary) => ({
  * Everything about one gallery component: its search entry, every metadata field and its source, or
  * the command that pulls the source when it is large or its author's to serve.
  */
-export const componentDetail = (
-  component: ContentComponentSummary,
-  registry: RegistryFiles | null,
-) => {
+export const componentDetail = (component: BuildSummary, registry: RegistryFiles | null) => {
   const detail = { ...galleryEntry(component), ...galleryMetadata(component) };
   const upstream = upstreamOf(component);
 

@@ -614,7 +614,7 @@ importers:
         specifier: 'catalog:'
         version: 7.1.2
 
-  content/airdrop-radar:
+  builds/airdrop-radar:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -642,7 +642,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/annotation-card:
+  builds/annotation-card:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -670,7 +670,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/ascii-cake:
+  builds/ascii-cake:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -695,7 +695,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/ascii-renderer:
+  builds/ascii-renderer:
     dependencies:
       '@react-three/drei':
         specifier: ^10.7.9
@@ -726,7 +726,7 @@ importers:
         specifier: ^0.187.0
         version: 0.187.0
 
-  content/background-pixel-stars:
+  builds/background-pixel-stars:
     dependencies:
       cn:
         specifier: 'catalog:'
@@ -745,7 +745,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/background-shapes:
+  builds/background-shapes:
     dependencies:
       cn:
         specifier: 'catalog:'
@@ -764,7 +764,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/bloub-avatars:
+  builds/bloub-avatars:
     dependencies:
       '@meowsora/bloub-react':
         specifier: ^3.0.0
@@ -786,7 +786,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/camera-keypad:
+  builds/camera-keypad:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -817,7 +817,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/card-stack:
+  builds/card-stack:
     dependencies:
       '@gsap/react':
         specifier: ^2.1.2
@@ -842,7 +842,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/carousel-3d:
+  builds/carousel-3d:
     dependencies:
       '@react-three/fiber':
         specifier: ^9.8.2
@@ -870,7 +870,7 @@ importers:
         specifier: ^0.187.0
         version: 0.187.0
 
-  content/cat-lettering:
+  builds/cat-lettering:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -895,7 +895,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/chibi-plants:
+  builds/chibi-plants:
     dependencies:
       cn:
         specifier: 'catalog:'
@@ -920,7 +920,7 @@ importers:
         specifier: ^0.187.0
         version: 0.187.0
 
-  content/circle-to-search:
+  builds/circle-to-search:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -948,7 +948,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/clementine:
+  builds/clementine:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -970,7 +970,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/cloth-book:
+  builds/cloth-book:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -995,7 +995,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/coffee-label:
+  builds/coffee-label:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -1020,7 +1020,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/context-menu-peek:
+  builds/context-menu-peek:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -1048,7 +1048,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/cross-stitch-floral:
+  builds/cross-stitch-floral:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -1073,7 +1073,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/desktop-os:
+  builds/desktop-os:
     dependencies:
       cn:
         specifier: 'catalog:'
@@ -1098,7 +1098,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/dither-book:
+  builds/dither-book:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -1123,7 +1123,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/dither-upload:
+  builds/dither-upload:
     dependencies:
       cn:
         specifier: 'catalog:'
@@ -1148,7 +1148,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/dot-matrix-presence:
+  builds/dot-matrix-presence:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -1173,7 +1173,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/drafting-ruler:
+  builds/drafting-ruler:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -1198,7 +1198,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/drum-picker:
+  builds/drum-picker:
     dependencies:
       cn:
         specifier: 'catalog:'
@@ -1220,32 +1220,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/dynamic-ai-composer:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  content/dynamic-island:
+  builds/dynamic-ai-composer:
     dependencies:
       cn:
         specifier: 'catalog:'
@@ -1270,11 +1245,8 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/echo-pass:
+  builds/dynamic-island:
     dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       cn:
         specifier: 'catalog:'
         version: 0.5.2
@@ -1298,7 +1270,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/eclipse-login:
+  builds/echo-pass:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -1326,7 +1298,35 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/editorial-charts:
+  builds/eclipse-login:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  builds/editorial-charts:
     dependencies:
       '@tanstack/charts':
         specifier: ^1.6.1
@@ -1348,7 +1348,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/effort-picker:
+  builds/effort-picker:
     dependencies:
       '@mediapipe/tasks-vision':
         specifier: ^1.5.0
@@ -1376,7 +1376,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/ember-branding:
+  builds/ember-branding:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -1401,7 +1401,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/emerald-template:
+  builds/emerald-template:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -1435,7 +1435,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/eye-tuner:
+  builds/eye-tuner:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -1460,7 +1460,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/filter-bar:
+  builds/filter-bar:
     dependencies:
       '@ai-sdk/react':
         specifier: ^4.0.217
@@ -1503,7 +1503,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/finance-charts:
+  builds/finance-charts:
     dependencies:
       '@tanstack/charts':
         specifier: ^1.6.1
@@ -1537,7 +1537,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/finkelman-ui:
+  builds/finkelman-ui:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -1562,7 +1562,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/fjord:
+  builds/fjord:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -1584,7 +1584,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/floating-cards-agency:
+  builds/floating-cards-agency:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -1615,7 +1615,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/formation:
+  builds/formation:
     dependencies:
       cn:
         specifier: 'catalog:'
@@ -1637,7 +1637,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/geometric-orb:
+  builds/geometric-orb:
     dependencies:
       '@react-three/drei':
         specifier: ^10.7.9
@@ -1668,7 +1668,7 @@ importers:
         specifier: ^0.187.0
         version: 0.187.0
 
-  content/glass-capsule-button:
+  builds/glass-capsule-button:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -1696,7 +1696,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/glass-search:
+  builds/glass-search:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -1724,7 +1724,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/gooey-chart:
+  builds/gooey-chart:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -1749,7 +1749,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/gradient-orb:
+  builds/gradient-orb:
     dependencies:
       '@react-three/fiber':
         specifier: ^9.8.2
@@ -1777,7 +1777,7 @@ importers:
         specifier: ^0.187.0
         version: 0.187.0
 
-  content/gravity-wall:
+  builds/gravity-wall:
     dependencies:
       cn:
         specifier: 'catalog:'
@@ -1802,7 +1802,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/guesthouse-cards:
+  builds/guesthouse-cards:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -1830,7 +1830,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/halogen:
+  builds/halogen:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -1852,7 +1852,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/helix-landing:
+  builds/helix-landing:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -1877,7 +1877,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/hex-telemetry:
+  builds/hex-telemetry:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -1902,82 +1902,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/image-canvas-viewer:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  content/infinite-grid:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  content/ios-volume-slider:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  content/jiggle-mode:
+  builds/image-canvas-viewer:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -2005,7 +1930,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/light-dark-toggle:
+  builds/infinite-grid:
     dependencies:
       cn:
         specifier: 'catalog:'
@@ -2027,7 +1952,82 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/lighting-console:
+  builds/ios-volume-slider:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  builds/jiggle-mode:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  builds/light-dark-toggle:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  builds/lighting-console:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -2058,7 +2058,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/like-button:
+  builds/like-button:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -2086,9 +2086,9 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/line-chart: {}
+  builds/line-chart: {}
 
-  content/liquid-glass-orb:
+  builds/liquid-glass-orb:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -2113,7 +2113,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/liquid-orb:
+  builds/liquid-orb:
     dependencies:
       cn:
         specifier: 'catalog:'
@@ -2132,7 +2132,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/literal-ui:
+  builds/literal-ui:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -2160,7 +2160,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/loaders:
+  builds/loaders:
     dependencies:
       cn:
         specifier: ^0.5.2
@@ -2182,7 +2182,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/lookbook-camera:
+  builds/lookbook-camera:
     dependencies:
       cn:
         specifier: 'catalog:'
@@ -2207,7 +2207,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/mars-poster:
+  builds/mars-poster:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -2238,7 +2238,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/material-you-theming:
+  builds/material-you-theming:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -2266,7 +2266,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/membership-card:
+  builds/membership-card:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -2294,7 +2294,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/metal-card:
+  builds/metal-card:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -2325,7 +2325,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/oracle-card:
+  builds/oracle-card:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -2350,7 +2350,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/paper-roll:
+  builds/paper-roll:
     dependencies:
       cn:
         specifier: 'catalog:'
@@ -2375,7 +2375,7 @@ importers:
         specifier: ^0.187.0
         version: 0.187.0
 
-  content/particle-orb:
+  builds/particle-orb:
     dependencies:
       cn:
         specifier: 'catalog:'
@@ -2400,7 +2400,7 @@ importers:
         specifier: ^0.187.0
         version: 0.187.0
 
-  content/pattern-unlock:
+  builds/pattern-unlock:
     dependencies:
       cn:
         specifier: 'catalog:'
@@ -2425,7 +2425,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/pip-window:
+  builds/pip-window:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -2453,7 +2453,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/pixel-flower-portfolio:
+  builds/pixel-flower-portfolio:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -2478,7 +2478,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/playful-icons:
+  builds/playful-icons:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -2503,7 +2503,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/popup-book:
+  builds/popup-book:
     dependencies:
       '@react-three/drei':
         specifier: ^10.7.9
@@ -2537,7 +2537,7 @@ importers:
         specifier: ^0.187.0
         version: 0.187.0
 
-  content/predictive-back:
+  builds/predictive-back:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -2565,7 +2565,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/radial-dial-menu:
+  builds/radial-dial-menu:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -2593,7 +2593,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/radial-slider:
+  builds/radial-slider:
     dependencies:
       '@number-flow/react':
         specifier: ^0.6.2
@@ -2618,7 +2618,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/retro-computer-landing:
+  builds/retro-computer-landing:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -2646,38 +2646,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/retro-messenger:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      class-variance-authority:
-        specifier: ^0.7.1
-        version: 0.7.1
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  content/ring-planner:
+  builds/retro-messenger:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -2708,7 +2677,38 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/scratch-gift-card:
+  builds/ring-planner:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      class-variance-authority:
+        specifier: ^0.7.1
+        version: 0.7.1
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  builds/scratch-gift-card:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -2736,7 +2736,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/screenshot-capture:
+  builds/screenshot-capture:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -2764,7 +2764,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/script-footer:
+  builds/script-footer:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -2789,7 +2789,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/seek-filmstrip:
+  builds/seek-filmstrip:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -2814,7 +2814,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/sidebar:
+  builds/sidebar:
     dependencies:
       cn:
         specifier: 'catalog:'
@@ -2836,54 +2836,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/signal-noise-landing:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
-      motion:
-        specifier: 'catalog:'
-        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  content/snail-timer:
-    dependencies:
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.1(react@19.3.1)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.4
-      '@types/react-dom':
-        specifier: 'catalog:'
-        version: 19.3.0(@types/react@19.3.4)
-
-  content/spectrum-dial:
+  builds/signal-noise-landing:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -2911,7 +2864,26 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/split-button:
+  builds/snail-timer:
+    dependencies:
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  builds/spectrum-dial:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -2939,7 +2911,35 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/spreadsheet:
+  builds/split-button:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      motion:
+        specifier: 'catalog:'
+        version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+
+  builds/spreadsheet:
     dependencies:
       '@ai-sdk/react':
         specifier: ^4.0.217
@@ -2985,7 +2985,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/stat-reel:
+  builds/stat-reel:
     dependencies:
       cn:
         specifier: 'catalog:'
@@ -3007,7 +3007,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/terminal-disintegrate:
+  builds/terminal-disintegrate:
     dependencies:
       cn:
         specifier: 'catalog:'
@@ -3026,7 +3026,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/tesla-climate:
+  builds/tesla-climate:
     dependencies:
       '@number-flow/react':
         specifier: ^0.6.2
@@ -3051,7 +3051,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/tidal-shift:
+  builds/tidal-shift:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -3076,7 +3076,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/tooltip-grid:
+  builds/tooltip-grid:
     dependencies:
       '@floating-ui/react':
         specifier: ^0.27.20
@@ -3101,7 +3101,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/vellum:
+  builds/vellum:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -3123,7 +3123,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/vibe-dial:
+  builds/vibe-dial:
     dependencies:
       cn:
         specifier: 'catalog:'
@@ -3145,7 +3145,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/voice-dictator:
+  builds/voice-dictator:
     dependencies:
       cn:
         specifier: 'catalog:'
@@ -3167,7 +3167,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/voice-recorder-dial:
+  builds/voice-recorder-dial:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -3195,7 +3195,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/volume-control:
+  builds/volume-control:
     dependencies:
       cn:
         specifier: 'catalog:'
@@ -3220,7 +3220,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/voxel-landing:
+  builds/voxel-landing:
     dependencies:
       cn:
         specifier: 'catalog:'
@@ -3239,7 +3239,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/widget-stack:
+  builds/widget-stack:
     dependencies:
       cn:
         specifier: 'catalog:'
@@ -3264,7 +3264,7 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
-  content/wireframe-orb:
+  builds/wireframe-orb:
     dependencies:
       '@react-three/drei':
         specifier: ^10.7.9
@@ -3301,7 +3301,7 @@ importers:
         specifier: ^0.187.0
         version: 0.187.0
 
-  content/wireframe-ziggurats:
+  builds/wireframe-ziggurats:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'

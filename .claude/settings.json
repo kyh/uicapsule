@@ -11,8 +11,8 @@
       "Bash(pnpm format:*)",
       "Bash(pnpm build:*)",
       "Bash(pnpm db:push)",
-      "Bash(pnpm new:content:*)",
-      "Bash(pnpm check:content:*)",
+      "Bash(pnpm new:build:*)",
+      "Bash(pnpm check:builds:*)",
       "Bash(pnpm e2e:*)",
       "Bash(pnpm bootstrap:*)",
       "Bash(pnpm dev:*)"

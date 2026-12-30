@@ -1,4 +1,4 @@
-import { deriveAdditionalTags, sourceTags, discoveryTags } from "../content/discovery-tags.ts";
+import { deriveAdditionalTags, sourceTags, discoveryTags } from "../builds/discovery-tags.ts";
 import { embeddingModel } from "./providers.ts";
 import type { Gateway } from "./providers.ts";
 import type { SearchInput } from "./query.ts";
@@ -11,7 +11,7 @@ import sharp from "sharp";
 import { describeImage } from "./visual.ts";
 import { rewrite, searchInput } from "./query.ts";
 
-import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
+import type { BuildSummary } from "#/lib/builds/build-schema.ts";
 
 const component = (slug: string, name: string, description: string, tags: string[]) =>
   ({
@@ -21,9 +21,9 @@ const component = (slug: string, name: string, description: string, tags: string
     slug,
     tags,
     type: "local",
-  }) satisfies ContentComponentSummary;
+  }) satisfies BuildSummary;
 
-const catalog: ContentComponentSummary[] = [
+const catalog: BuildSummary[] = [
   component("volume-knob", "Volume Knob", "A skeuomorphic rotary dial.", [
     "controls",
     "skeuomorphism",

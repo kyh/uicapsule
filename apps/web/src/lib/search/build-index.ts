@@ -1,17 +1,17 @@
 import { createHash } from "node:crypto";
 import { assetUrl } from "../assets.ts";
-import { coverStillKey } from "../content/content-schema.ts";
-import { discoveryTags, deriveAdditionalTags, sourceTags } from "../content/discovery-tags.ts";
+import { coverStillKey } from "../builds/build-schema.ts";
+import { discoveryTags, deriveAdditionalTags, sourceTags } from "../builds/discovery-tags.ts";
 import { catalogSearch } from "@repo/service/search";
-import { discoverySlugs } from "../content/content-categories.ts";
-import { readContentIndex, readSourceFiles } from "../content/content-fs.ts";
+import { discoverySlugs } from "../builds/gallery-categories.ts";
+import { readBuildIndex, readSourceFiles } from "../builds/build-fs.ts";
 import { rebuildsSearch } from "../server/env.ts";
 import { gateway } from "./gateway.ts";
 import { embeddingModel, visionModel } from "./providers.ts";
 import { describeImage } from "./visual.ts";
-import type { ContentComponentSummary } from "../content/content-schema.ts";
+import type { BuildSummary } from "../builds/build-schema.ts";
 
-const catalog = await readContentIndex();
+const catalog = await readBuildIndex();
 
 const components = catalog.map((item) => ({
   ...item,
@@ -49,7 +49,7 @@ const loadPreview = async (cover: string) => {
     : await describeImage(Buffer.from(await response.arrayBuffer()));
 };
 
-const prepare = async (component: ContentComponentSummary) => {
+const prepare = async (component: BuildSummary) => {
   const signals = component.type === "local" ? sourceTags(await readSourceFiles(component)) : [];
 
   const stillMissing =

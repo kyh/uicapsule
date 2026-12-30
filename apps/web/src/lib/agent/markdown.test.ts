@@ -22,10 +22,10 @@ import {
 
 import { siteConfig } from "#/lib/site-config.ts";
 
-import type { ContentComponentSummary } from "#/lib/content/content-schema.ts";
+import type { BuildSummary } from "#/lib/builds/build-schema.ts";
 import type { ProseBlock } from "./site-pages.ts";
 
-const localComponent: ContentComponentSummary = {
+const localComponent: BuildSummary = {
   addedAt: "2026-01-02",
   authors: [{ avatarUrl: "https://kyh.io/avatar.png", name: "Kaiyu Hsu", url: "https://kyh.io" }],
   category: "mobile",
@@ -36,7 +36,7 @@ const localComponent: ContentComponentSummary = {
   type: "local",
 };
 
-const bareComponent: ContentComponentSummary = {
+const bareComponent: BuildSummary = {
   addedAt: "2026-01-01",
   description: "A vertical feed of cards.",
   name: "Feed",
@@ -45,7 +45,7 @@ const bareComponent: ContentComponentSummary = {
   type: "local",
 };
 
-const remoteComponent: ContentComponentSummary = {
+const remoteComponent: BuildSummary = {
   addedAt: "2026-01-03",
   description: "A component hosted elsewhere.",
   iframeUrl: "https://example.com/embed",

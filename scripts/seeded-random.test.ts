@@ -3,15 +3,15 @@ import path from "node:path";
 import { describe, test } from "node:test";
 import { runnerImport } from "vite";
 
-import type * as EditorialData from "../content/editorial-charts/lib/data.ts";
-import type * as EditorialWords from "../content/editorial-charts/lib/uint32.ts";
-import type * as FinanceData from "../content/finance-charts/lib/data.ts";
-import type * as FinanceWords from "../content/finance-charts/lib/uint32.ts";
-import type * as TerminalRandom from "../content/terminal-disintegrate/terminal-random.ts";
-import type * as TerminalWords from "../content/terminal-disintegrate/terminal-uint32.ts";
+import type * as EditorialData from "../builds/editorial-charts/lib/data.ts";
+import type * as EditorialWords from "../builds/editorial-charts/lib/uint32.ts";
+import type * as FinanceData from "../builds/finance-charts/lib/data.ts";
+import type * as FinanceWords from "../builds/finance-charts/lib/uint32.ts";
+import type * as TerminalRandom from "../builds/terminal-disintegrate/terminal-random.ts";
+import type * as TerminalWords from "../builds/terminal-disintegrate/terminal-uint32.ts";
 
-const contentModule = async <T>(file: string) => {
-  const { module } = await runnerImport<T>(path.resolve(import.meta.dirname, "../content", file), {
+const buildModule = async <T>(file: string) => {
+  const { module } = await runnerImport<T>(path.resolve(import.meta.dirname, "../builds", file), {
     configFile: false,
     logLevel: "silent",
   });
@@ -21,12 +21,12 @@ const contentModule = async <T>(file: string) => {
 
 const [{ hash }, editorialWords, { rng }, financeWords, { seededRng }, terminalWords] =
   await Promise.all([
-    contentModule<typeof EditorialData>("editorial-charts/lib/data.ts"),
-    contentModule<typeof EditorialWords>("editorial-charts/lib/uint32.ts"),
-    contentModule<typeof FinanceData>("finance-charts/lib/data.ts"),
-    contentModule<typeof FinanceWords>("finance-charts/lib/uint32.ts"),
-    contentModule<typeof TerminalRandom>("terminal-disintegrate/terminal-random.ts"),
-    contentModule<typeof TerminalWords>("terminal-disintegrate/terminal-uint32.ts"),
+    buildModule<typeof EditorialData>("editorial-charts/lib/data.ts"),
+    buildModule<typeof EditorialWords>("editorial-charts/lib/uint32.ts"),
+    buildModule<typeof FinanceData>("finance-charts/lib/data.ts"),
+    buildModule<typeof FinanceWords>("finance-charts/lib/uint32.ts"),
+    buildModule<typeof TerminalRandom>("terminal-disintegrate/terminal-random.ts"),
+    buildModule<typeof TerminalWords>("terminal-disintegrate/terminal-uint32.ts"),
   ]);
 
 const INPUTS = [

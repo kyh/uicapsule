@@ -10,27 +10,27 @@
       "dependsOn": ["^build"],
       "outputs": [".next/**", "!.next/cache/**"]
     },
-    "//#check:content": {
+    "//#check:builds": {
       "inputs": [
-        "content/**",
-        "scripts/check-content.ts",
-        "apps/web/src/lib/content/content-categories.ts",
-        "apps/web/src/lib/content/content-schema.ts",
-        "scripts/content-validation.ts"
+        "builds/**",
+        "scripts/check-builds.ts",
+        "apps/web/src/lib/builds/gallery-categories.ts",
+        "apps/web/src/lib/builds/build-schema.ts",
+        "scripts/build-validation.ts"
       ]
     },
     "//#build:previews": {
       "inputs": [
-        "content/**",
+        "builds/**",
         "scripts/build-previews.ts",
         "scripts/preview-bundle.ts",
-        "apps/web/src/lib/content/component-boot.ts",
-        "apps/web/src/lib/content/content-categories.ts",
-        "apps/web/src/lib/content/content-schema.ts",
+        "apps/web/src/lib/builds/component-boot.ts",
+        "apps/web/src/lib/builds/gallery-categories.ts",
+        "apps/web/src/lib/builds/build-schema.ts",
         "apps/web/src/lib/env.ts",
         "apps/web/src/lib/preview-controls.ts",
-        "apps/web/src/lib/content/preview-runtime.ts",
-        "apps/web/src/lib/content/preview-shell.ts",
+        "apps/web/src/lib/builds/preview-runtime.ts",
+        "apps/web/src/lib/builds/preview-shell.ts",
         "apps/web/src/lib/preview-protocol.ts",
         "packages/contract/src/component/**",
         "packages/contract/src/reference/**",
@@ -70,7 +70,7 @@
       "cache": false
     }
   },
-  "globalDependencies": ["content/**", "skills/**", ".claude/skills/**"],
+  "globalDependencies": ["builds/**", "skills/**", ".claude/skills/**"],
   "globalEnv": [
     "TURSO_DATABASE_URL",
     "TURSO_AUTH_TOKEN",

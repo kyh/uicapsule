@@ -30,8 +30,8 @@ import type { SearchQuery } from "#/lib/agent/mcp-catalog.ts";
 import { toolError } from "#/lib/agent/mcp-guidance.ts";
 import { signInOptional } from "#/lib/agent/mcp-sign-in.ts";
 import { assetUrl } from "#/lib/assets.ts";
-import { discoverySlugs } from "#/lib/content/content-categories.ts";
-import { getAllContent, getShadcnRegistryItem } from "#/lib/content/content-data.ts";
+import { discoverySlugs } from "#/lib/builds/gallery-categories.ts";
+import { getAllBuilds, getShadcnRegistryItem } from "#/lib/builds/build-data.ts";
 import { siteConfig } from "#/lib/site-config.ts";
 
 import { searchInput } from "#/lib/search/query.ts";
@@ -50,7 +50,7 @@ const staticGallery = async (skip: boolean) => {
     return [];
   }
 
-  const all = await getAllContent();
+  const all = await getAllBuilds();
 
   return all.map(galleryEntry);
 };
@@ -143,7 +143,7 @@ const searchGuidance = (found: number, viewer: AccountHolder | null, kind: Searc
 };
 
 const galleryDetail = async (slug: string) => {
-  const all = await getAllContent();
+  const all = await getAllBuilds();
   const component = all.find((c) => c.slug === slug);
 
   after(async () => {

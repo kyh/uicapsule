@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { discoveryGroups, discoverySlugs } from "../content/content-categories.ts";
+import { discoveryGroups, discoverySlugs } from "../builds/gallery-categories.ts";
 
 export const embeddingModel = "text-embedding-3-small";
 export const visionModel = "gpt-6-luna";

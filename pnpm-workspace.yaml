@@ -1,7 +1,7 @@
 packages:
   - apps/*
   - packages/*
-  - content/*
+  - builds/*
 
 catalog:
   unused: prune

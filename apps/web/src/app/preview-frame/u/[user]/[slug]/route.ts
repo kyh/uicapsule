@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { framedComponent } from "@repo/service/component/preview-key";
 
 import { assetUrl } from "#/lib/assets.ts";
-import { previewNotFound, renderComponentShell } from "#/lib/content/preview-shell.ts";
+import { previewNotFound, renderComponentShell } from "#/lib/builds/preview-shell.ts";
 
 export const GET = async (
   request: NextRequest,

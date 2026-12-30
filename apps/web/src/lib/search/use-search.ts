@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
 
-import { elementSlugs } from "../content/content-categories.ts";
+import { elementSlugs } from "../builds/gallery-categories.ts";
 
 const SCREENSHOT_PREFIX = "uicapsule:search-screenshot:";
 const SCREENSHOT_INDEX = "uicapsule:search-screenshots";

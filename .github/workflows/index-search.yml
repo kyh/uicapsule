@@ -4,9 +4,9 @@ on:
   push:
     branches: [main]
     paths:
-      - "content/**"
+      - "builds/**"
       - "apps/web/src/lib/assets.ts"
-      - "apps/web/src/lib/content/**"
+      - "apps/web/src/lib/builds/**"
       - "apps/web/src/lib/search/build-index.ts"
       - "apps/web/src/lib/search/providers.ts"
       - "apps/web/src/lib/search/visual.ts"

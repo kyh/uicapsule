@@ -16,9 +16,9 @@ import type { LucideIcon } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import { Toggle } from "@repo/ui/components/toggle";
 
-import { discoveryGroups } from "#/lib/content/content-categories.ts";
-import type { ContentFilter, DiscoveryKey } from "#/lib/content/content-categories.ts";
-import type { SearchMenu } from "#/lib/content/content-data.ts";
+import { discoveryGroups } from "#/lib/builds/gallery-categories.ts";
+import type { FacetOption, DiscoveryKey } from "#/lib/builds/gallery-categories.ts";
+import type { SearchMenu } from "#/lib/builds/build-data.ts";
 import type { Refinements } from "#/lib/search/use-search.ts";
 
 import { SearchPalette } from "./search-palette.tsx";
@@ -115,7 +115,7 @@ const SearchFiltersBase = ({
 }) => {
   const pane = useRef<HTMLDivElement>(null);
 
-  const sections = order.flatMap<{ key: SectionKey; options: ContentFilter[] }>((key) => {
+  const sections = order.flatMap<{ key: SectionKey; options: FacetOption[] }>((key) => {
     if (key === "color") {
       return [{ key, options: [] }];
     }

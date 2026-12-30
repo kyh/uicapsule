@@ -249,7 +249,7 @@ export const publishBuild = async (
   return await componentView(handle, await ownRecord(publisher, input.slug));
 };
 
-/** The account's content components, newest first; none until it has a username to publish under. */
+/** The account's components, newest first; none until it has a username to publish under. */
 export const listPublished = async (publisher: AccountHolder) => {
   if (!hasUsername(publisher)) {
     return [];

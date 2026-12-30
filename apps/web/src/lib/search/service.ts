@@ -1,7 +1,7 @@
 import { spendHourlyAllowance } from "@repo/service/hourly-allowance";
 import { catalogSearch } from "@repo/service/search";
 import { z } from "zod";
-import { contentMetaSchema, coverStillKey } from "../content/content-schema.ts";
+import { buildMetaSchema, coverStillKey } from "../builds/build-schema.ts";
 import { assetUrl } from "../assets.ts";
 
 import { gateway } from "./gateway.ts";
@@ -23,7 +23,7 @@ const decodeImage = async (image?: string) =>
         throw new InvalidImageError("Use a valid PNG, JPEG or WebP under 16 megapixels.");
       });
 
-const componentSchema = contentMetaSchema.and(
+const componentSchema = buildMetaSchema.and(
   z.object({
     colors: z.array(z.string()).optional(),
     searchDescription: z.string().optional(),

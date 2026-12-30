@@ -1,28 +1,28 @@
 # apps/web
 
-The Next.js app, the request builder agent it serves, and the machine-readable surfaces. Root `AGENTS.md` holds everything shared; this file is what only matters here. Authoring a component is `content/AGENTS.md`.
+The Next.js app, the request builder agent it serves, and the machine-readable surfaces. Root `AGENTS.md` holds everything shared; this file is what only matters here. Authoring a component is `builds/AGENTS.md`.
 
 ## Routes worth checking
 
-| Route                         | Proves                                                                |
-| ----------------------------- | --------------------------------------------------------------------- |
-| `/`                           | hero prompt box, gallery grid, filters, search (`⌘K`)                 |
-| `/ui/<slug>`                  | detail page, live preview iframe, source-code drawer                  |
-| `/preview-frame/<slug>`       | the bare preview — what the cover-video skill records                 |
-| `/r/<slug>.json`              | shadcn registry item (external CLI contract)                          |
-| `/r/registry.json`            | the full registry index                                               |
-| `/r/<slug>/<reg>/<item>.json` | forwards one item of an `upstream` component to its author            |
-| `/api/content/<slug>`         | source payload behind the docked code panel                           |
-| `/about`, `/request`          | static page; reference form → your references, or a GitHub issue      |
-| `/settings`, `/admin`         | account; every component (admin only)                                 |
-| `/share`                      | share target: a shared link → your references, or a GitHub issue      |
-| `/u/<user>[/<slug>]`          | a profile (its owner's references too); a published content component |
-| `/ui/ref_<id>`                | one of your references, in the same workspace, with Build this        |
-| `/contact`, `/privacy`        | prose pages (trust anchors)                                           |
-| `/terms`                      | prose page (trust anchor) — the terms                                 |
-| `/llms.txt`                   | llmstxt.org index — overview + full component catalog                 |
-| `/sitemap.xml`                | every indexable URL, with `lastmod`                                   |
-| `/index.md`, `/<path>.md`     | the Markdown representation of any page                               |
+| Route                         | Proves                                                           |
+| ----------------------------- | ---------------------------------------------------------------- |
+| `/`                           | hero prompt box, gallery grid, filters, search (`⌘K`)            |
+| `/ui/<slug>`                  | detail page, live preview iframe, source-code drawer             |
+| `/preview-frame/<slug>`       | the bare preview — what the cover-video skill records            |
+| `/r/<slug>.json`              | shadcn registry item (external CLI contract)                     |
+| `/r/registry.json`            | the full registry index                                          |
+| `/r/<slug>/<reg>/<item>.json` | forwards one item of an `upstream` component to its author       |
+| `/api/builds/<slug>`          | source payload behind the docked code panel                      |
+| `/about`, `/request`          | static page; reference form → your references, or a GitHub issue |
+| `/settings`, `/admin`         | account; every component (admin only)                            |
+| `/share`                      | share target: a shared link → your references, or a GitHub issue |
+| `/u/<user>[/<slug>]`          | a profile (its owner's references too); a published build        |
+| `/ui/ref_<id>`                | one of your references, in the same workspace, with Build this   |
+| `/contact`, `/privacy`        | prose pages (trust anchors)                                      |
+| `/terms`                      | prose page (trust anchor) — the terms                            |
+| `/llms.txt`                   | llmstxt.org index — overview + full component catalog            |
+| `/sitemap.xml`                | every indexable URL, with `lastmod`                              |
+| `/index.md`, `/<path>.md`     | the Markdown representation of any page                          |
 
 **Previews are not compiled by Next.** `pnpm dev:web` runs `//#dev:previews`, a Vite dev
 server on `:5174`, beside `next dev`; in development `/preview-frame/<slug>` loads the preview
@@ -31,21 +31,21 @@ from it and hot-reloads edits in place. If a dev preview is blank, that server i
 writes to `apps/web/public/previews/`. Previews run sandboxed on an opaque origin, so
 `localStorage` and `document.cookie` throw inside them by design.
 
-## Content architecture
+## Gallery architecture
 
-Content is filesystem-driven; the web app never depends on content packages by name:
+The gallery is filesystem-driven; the web app never depends on a build's package by name:
 
-- `apps/web/src/lib/content/content-fs.ts` indexes `content/*/meta.json` and reads source
-  only for downloads/registry requests. `content-schema.ts` supplies the shared metadata
+- `apps/web/src/lib/builds/build-fs.ts` indexes `builds/*/meta.json` and reads source
+  only for downloads/registry requests. `build-schema.ts` supplies the shared metadata
   parser and inferred types for the loader and build guard;
-  `content-data.ts` wraps it in `"use cache"` server functions (gallery cards, search
+  `build-data.ts` wraps it in `"use cache"` server functions (gallery cards, search
   index, shadcn registry). The `"use cache"` + `cacheLife("max")` pairing is intentional,
-  not an oversight — content only ever changes on deploy.
+  not an oversight — a gallery build only ever changes on deploy.
 - `apps/web/src/lib` is layered: the root (`site-config`, `assets`, `auth-client`) imports
-  nothing above it, `lib/content/` builds on the root, and `lib/agent/` builds on both. Nothing
+  nothing above it, `lib/builds/` builds on the root, and `lib/agent/` builds on both. Nothing
   imports upward, so a new module goes in the lowest layer whose imports it needs.
 - The home gallery ships every card in the static shell and filters in the browser
-  (`content/gallery.ts`, pure). Only a leaf reading `useSearchParams` suspends; don't wrap
+  (`builds/gallery.ts`, pure). Only a leaf reading `useSearchParams` suspends; don't wrap
   the grid in that Suspense boundary or hydration remounts every card.
 - The home hero's prompt box and the `⌘K` panel run a search through one hook
   (`components/apply-search.ts`): it writes the filter to the address and lands on `#gallery`, the
@@ -56,8 +56,8 @@ Content is filesystem-driven; the web app never depends on content packages by n
   `prefetch={true}` on hover/focus/touch; viewport `prefetch={true}` would cost one request
   per visible card.
 - **Previews never compile into the Next app.** `scripts/build-previews.ts` (turbo
-  `//#build:previews`, which web's build depends on) bundles every `content/<slug>/preview.tsx`
-  with Vite 8 (Rolldown, ~3s for every preview; one build, shared chunks, `lib/content/preview-runtime.ts` as the boot wrapper)
+  `//#build:previews`, which web's build depends on) bundles every `builds/<slug>/preview.tsx`
+  with Vite 8 (Rolldown, ~3s for every preview; one build, shared chunks, `lib/builds/preview-runtime.ts` as the boot wrapper)
   into gitignored `apps/web/public/previews/<slug>/` (`index.js` + one `index.css`). Each slug's
   entry imports a virtual Tailwind stylesheet compiled from `@repo/ui/theme.css`, scanning only
   that slug, and a `generateBundle` step merges every stylesheet a preview's chunks import into
@@ -72,18 +72,18 @@ Content is filesystem-driven; the web app never depends on content packages by n
   export live (current values re-merged, `uicapsule:ready` re-announced). Its root is `apps/web` only so plugin-react
   resolves React; its watcher ignores everything there but `src/lib`, so it never watches what
   `next dev` watches. `@repo/ui/globals.css` doesn't scan
-  `content/**`, so the site's CSS carries no component classes.
-- **`/preview-frame/<slug>` is the trust boundary for published content components.** A static route handler
-  returns the shell (`lib/content/preview-shell.ts`) with
+  `builds/**`, so the site's CSS carries no component classes.
+- **`/preview-frame/<slug>` is the trust boundary for published builds.** A static route handler
+  returns the shell (`lib/builds/preview-shell.ts`) with
   `Content-Security-Policy: sandbox <PREVIEW_SANDBOX>` and no `allow-same-origin`, and the
   embedding iframe carries the same `sandbox`: a preview runs on an opaque origin with no
   cookies and no storage, even when its URL is opened top-level (so `/previews/*` answers
   CORS with `*`, since module scripts from an opaque origin are CORS fetches). The site talks
   to a frame only through `postMessage` (`lib/preview-protocol.ts`: inspect and control
   values in; ready with its controls, inspect copied, close and failed out; all zod-parsed), never `contentDocument`.
-  Inspect runs inside the frame: the runtime lazy-loads `lib/content/preview-inspector.tsx`, the
+  Inspect runs inside the frame: the runtime lazy-loads `lib/builds/preview-inspector.tsx`, the
   extension's bar (`@repo/inspector`, in a shadow root) whose action is Copy prompt. The frame
-  builds the prompt (`lib/content/inspect-prompt.ts`: `get_ui_details` plus the pick and each
+  builds the prompt (`lib/builds/inspect-prompt.ts`: `get_ui_details` plus the pick and each
   annotation with the element it lands on) from the name, slug and site origin the inspect message
   carries, and writes the clipboard itself, inside the click or Enter, since a copy relayed to the
   site would have lost the gesture; the site only shows the toast. The site focuses the
@@ -96,9 +96,9 @@ Content is filesystem-driven; the web app never depends on content packages by n
   their own host, and `next.config.ts` redirects every other path on that host to www. A
   separate registrable domain would also keep a flagged user preview off uicapsule.com's
   Safe Browsing reputation; it is the same one env var.
-- **Users publish content components to their account** (contract `component/`, service
+- **Users publish builds to their account** (contract `component/`, service
   `component/`, table `content_component` in `@repo/db/drizzle-schema-component`): the same thing
-  as a `content/<slug>`, built from a reference but hosted rather than committed, so their code never
+  as a `builds/<slug>`, built from a reference but hosted rather than committed, so their code never
   enters the repo. **Visibility is the author's** (`private` by default, `public` = its page and a
   listing on `/u/<username>`). **The profile is one masonry feed and owner-aware**:
   inside its Suspense boundary the server reads the session and streams either `PublicFeed` (public
@@ -107,7 +107,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   actions are in its menu. Building starts on the reference's page (`/ui/ref_<id>`), never from a feed card. A capture's box is sized from the picked element (`ReferenceSummary.ratio`), 4:3 when there is
   none, and never from the loaded file, so the feed does not shift. The
   session read passes `disableRefresh`, since a page cannot send the renewed cookie. There is no `/references` list: an
-  account without a username has no profile, and `/settings` is where it claims one. They never enter the gallery: the gallery is `content/` only, and
+  account without a username has no profile, and `/settings` is where it claims one. They never enter the gallery: the gallery is `builds/` only, and
   `/admin` lists every account's components (`admin.components`). Slug is unique per user.
   Accounts carry a `username` (better-auth `username` plugin, validated by `handleSchema`),
   claimed on `/settings` or at first publish; a component lives at `/u/<username>/<slug>`, its frame
@@ -121,7 +121,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
     in up to four folders, referenced by absolute URL under the `assetBase` the server hands out.
     `COMPONENT_SHARED_MODULES` (react, react-dom, motion and their subpaths) stay external: the shell's
     import map points them at `/previews/_runtime/*`, which `build:previews` builds once
-    (`buildComponentRuntime`), with `_runtime/boot.js` (`lib/content/component-boot.ts`) importing the entry
+    (`buildComponentRuntime`), with `_runtime/boot.js` (`lib/builds/component-boot.ts`) importing the entry
     named in `<meta name="uicapsule-entry">` and handing it to `startPreview`, and `_runtime/base.css`
     (theme + preflight). So a user bundle carries no React and every published frame shares one copy.
   - **Flow** (MCP tool / agent tool): `get_ui_upload_urls` / `start-publish` with a slug (quota, server-generated build id, `assetBase`) →
@@ -295,9 +295,9 @@ Content is filesystem-driven; the web app never depends on content packages by n
   `requireAdmin`).
 - `/r/<slug>.json` serves the shadcn registry item. It is a `registry:item` whose files are all
   `registry:file` with a `target`, the shape the CLI installs without a `components.json`; keep it so.
-  The docked code panel uses `/api/content/<slug>`; its viewer loads on demand. A component with
-  `upstream` in its `meta.json` (`lib/content/upstream.ts`) has no source here: its item carries no
-  files, only `docs` with the commands, and `/api/content/<slug>` is a 404. `/r/<slug>/<registry>/<item>.json`
+  The docked code panel uses `/api/builds/<slug>`; its viewer loads on demand. A component with
+  `upstream` in its `meta.json` (`lib/builds/upstream.ts`) has no source here: its item carries no
+  files, only `docs` with the commands, and `/api/builds/<slug>` is a 404. `/r/<slug>/<registry>/<item>.json`
   forwards one item: a `registry:item` whose only content is a `registryDependencies` entry for the
   author's, so the CLI fetches it from them. `/r/<slug>/<registry>/registry.json` redirects to the
   author's index, and `shadcn list` prints each item at our address.
@@ -319,7 +319,7 @@ Content is filesystem-driven; the web app never depends on content packages by n
   a field that copies on a click anywhere (the install box) builds on its `useCopyToClipboard` and
   `CopyStateIcon`. The install box remembers its tab in a cookie, which the page reads unawaited (`readInstallTab`) so only the box is a dynamic hole in the prerendered shell (`install-tab-store.tsx`), and its
   Prompt tab shows the whole prompt it copies (`componentAgentPrompt`).
-- Content packages exist as workspace packages only so pnpm installs their deps in
+- Gallery builds exist as workspace packages only so pnpm installs their deps in
   isolation and the registry can report per-component dependencies.
 
 ## References and requests
@@ -460,7 +460,7 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   (bucket `report`). It is filed as `kyh` with `GITHUB_ISSUES_TOKEN`, so its mentions are neutralized, tokens, keys, private file
   addresses, emails and home folders are taken out, and its text sits in code. An open issue with the same title answers instead of
   a copy. Its text is a stranger's: verify a report before acting on it. Publishing your own component is the one extra: its tools and the reference tools are the
-  part that needs sign-in (see Content architecture), and copy says so wherever it says "no account".
+  part that needs sign-in (see Gallery architecture), and copy says so wherever it says "no account".
   It is a stateless Streamable HTTP MCP server with two read-only tools, `search_ui` and `get_ui_details`
   (`app/mcp/catalog-tools.ts`), one per action across components and references: a reference is a
   component not built yet. Both answer anyone; with a token they also reach the caller's own
@@ -468,8 +468,8 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   `component-showcase.ts`), never anyone else's. Results carry `kind` (`component` | `reference`)
   and an `id` `get_ui_details` takes: a gallery slug, `@<username>/<slug>` for a published component, or a
   reference's `ref_<id>` (`referenceSlug`; `referenceIdSchema` takes it with or without the prefix and
-  stores it bare). A gallery slug is `contentSlugSchema` (no `_`), enforced by `check:content` and
-  `readContentIndex`, so it can never collide with a reference. `callsAccountTool` also sends `get_ui_details` of a reference id and `search_ui`
+  stores it bare). A gallery slug is `gallerySlugSchema` (no `_`), enforced by `check:builds` and
+  `readBuildIndex`, so it can never collide with a reference. `callsAccountTool` also sends `get_ui_details` of a reference id and `search_ui`
   with `kind: "reference"` through the token check, so a signed-out client gets the sign-in
   challenge instead of an empty answer. `get_ui_details` returns everything: every metadata field, the source (a published component's fetched from Blob) and the preview URL. Source past `INLINE_SOURCE_MAX_BYTES` is listed with null content, and `guidance` gives the command that pulls it (Kai): Claude Code refuses a tool result over 25,000 tokens. Every tool that acts on UI is named `<verb>_ui` (Kai): `search_ui` takes `mineOnly: true` for the account's own UI, whose answer also carries `account` (its username and agent builds left, what `user.account` gives `/settings`), and `update_ui` / `delete_ui` act on a reference or an own published component by the same id. Writes stay separate tools; every file upload, a build's or a reference's, goes through the one `get_ui_upload_urls` (`upload-tools.ts`, `for: component | reference`). They are oRPC procedures, registered by
   `@orpc/mcp`'s `McpRegistrar` on a fresh `McpServer` per request (`createMcpHandler` from
@@ -485,7 +485,7 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   in `_meta.securitySchemes` (`signInRequired` / `signInOptional`, `lib/agent/mcp-sign-in.ts`), and a 401
   repeats its `WWW-Authenticate` challenge in the body as `_meta["mcp/www_authenticate"]`: ChatGPT opens its
   sign-in only from those two, every other client from the 401 itself. Ranking and payload shapes live in
-  `lib/agent/mcp-catalog.ts`; `catalog-tools.ts` only wires them to `content-data` and the service. The server declares
+  `lib/agent/mcp-catalog.ts`; `catalog-tools.ts` only wires them to `build-data` and the service. The server declares
   `listChanged: false` for tools and resources (`lib/agent/mcp-capabilities.ts`): nothing changes
   within a deploy, and at the SDK's default every `subscriptions/listen` stream is held open
   until the function times out (300s). `search_ui` is also an MCP App
@@ -497,7 +497,7 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   (`io.modelcontextprotocol/skills`, SEP-2640): `skills/list`/`skills/get` and a `skill://`
   resource per file. They are the top-level `skills/`, the vendored `emilkowalski/skills`,
   `jakubkrehel/skills`, `ibelick/skills`, `anthropics/skills`, `vercel-labs/agent-skills` and una's `unslop-ui` gist entries `skills-lock.json` pins, read at runtime by
-  `lib/content/skills-fs.ts` (every file, scripts included; an extension missing from its `MIME_TYPES` throws); `REPO_SKILLS` (`lib/agent/mcp-skills.ts`) names them for the site's
+  `lib/builds/skills-fs.ts` (every file, scripts included; an extension missing from its `MIME_TYPES` throws); `REPO_SKILLS` (`lib/agent/mcp-skills.ts`) names them for the site's
   pages, and a test holds it to exactly `skills/` and the lock. `.claude/skills/<name>` links to
   each, as in vibedgames, so dev agents and MCP clients load the same single copy; the rest of
   `.claude/skills` (first-party workflow skills, other third-party) is never served. How to use uicapsule itself lives in the server instructions
@@ -560,7 +560,7 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   that renders unstyled means `public/previews` is stale: run `pnpm build:previews`.
 - The preview dev server imports `scripts/build-previews.ts` and `scripts/preview-bundle.ts`
   once at startup, so an edit to either (the generated entry and HMR footer included) reaches dev frames only
-  after restarting `pnpm dev:web`. HMR covers `src/lib` and content, not those two.
+  after restarting `pnpm dev:web`. HMR covers `src/lib` and `builds/`, not those two.
 
 <!-- BEGIN:nextjs-agent-upgrade -->
 

@@ -28,7 +28,7 @@ export const generateMetadata = async ({ params }: ProfileProps) => {
 
   return {
     alternates: canonicalAlternates(`/u/${user}`),
-    description: `Content components published by @${user} on UICapsule.`,
+    description: `Components published by @${user} on UICapsule.`,
     title: `@${user}`,
   } satisfies Metadata;
 };

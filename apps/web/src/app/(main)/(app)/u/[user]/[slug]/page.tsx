@@ -30,7 +30,7 @@ export const generateMetadata = async ({ params }: ComponentPageProps) => {
 
   return {
     alternates: canonicalAlternates(`/u/${user}/${slug}`),
-    description: `A content component by @${user} on UICapsule.`,
+    description: `A component by @${user} on UICapsule.`,
     title: `${slug} by @${user}`,
   } satisfies Metadata;
 };
