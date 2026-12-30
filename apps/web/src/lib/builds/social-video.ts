@@ -25,7 +25,7 @@ const homeMedia: HomeMedia = homeMediaKeys;
 
 /** The finished sheet of the home og:video, the site-wide share image. */
 export const ogImage = {
-  alt: `${siteConfig.name} — ${siteConfig.description}. The ${siteConfig.name} mark as a dimensional drawing, surrounded by wireframe UI components labelled with their spacing, size and radius variables.`,
+  alt: `${siteConfig.name} — ${siteConfig.tagline}. The ${siteConfig.name} mark as a dimensional drawing, surrounded by wireframe UI components labelled with their spacing, size and radius variables.`,
   height: 630,
   url: assetUrl(homeMedia.poster),
   width: 1200,
@@ -37,7 +37,7 @@ export const ogImage = {
  */
 export const homeVideo: SocialVideo = {
   contentUrl: assetUrl(homeMedia.video),
-  description: `${siteConfig.name} — ${siteConfig.description}. The ${siteConfig.name} mark drawn as a dimensional drawing, with a card, toggle, button, field, dialog, slider and segmented control measured around it and the dialog's layers lifting apart.`,
+  description: `${siteConfig.name} — ${siteConfig.tagline}. The ${siteConfig.name} mark drawn as a dimensional drawing, with a card, toggle, button, field, dialog, slider and segmented control measured around it and the dialog's layers lifting apart.`,
   duration: 10,
   height: 630,
   name: `${siteConfig.name} — a dimensional drawing`,

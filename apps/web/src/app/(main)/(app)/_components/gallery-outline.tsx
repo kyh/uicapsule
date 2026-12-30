@@ -48,7 +48,7 @@ export const GalleryOutline = async () => {
 
   return (
     <section aria-labelledby="gallery-outline-heading" className="sr-only">
-      <h2 id="gallery-outline-heading">{`${siteConfig.name} — ${siteConfig.description}`}</h2>
+      <h2 id="gallery-outline-heading">{`${siteConfig.name} — ${siteConfig.tagline}`}</h2>
       {siteIntroParagraphs.map((paragraph) => (
         <p key={paragraph}>{paragraph}</p>
       ))}

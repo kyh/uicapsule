@@ -11,7 +11,9 @@ The tagline is **"Give your agent an eye for design"**. An agent needs two thing
 
 `/mcp` brings both to any agent, in any project. When you weigh a feature, ask which of the two it improves for the agent on the other end.
 
-In code, tools and UI copy, **reference** is narrower: a saved capture that isn't built yet (`reference.*`, `ref_<id>`). A built one is a **component**.
+The product names those two forms **builds** (working components) and **references** (saved captures). So in code, tools and UI copy, **reference** is the narrower one: `reference.*`, `ref_<id>`, something saved and not built yet.
+
+Site, MCP and store copy says this too. The headline is `siteConfig.tagline`, the one-sentence version `siteConfig.description`, and `/llms.txt` and the home page's Markdown read `lib/agent/site-overview.ts`.
 
 ## How we work
 

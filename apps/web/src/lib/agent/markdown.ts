@@ -143,7 +143,7 @@ export const renderProsePageMarkdown = (page: ProsePage) =>
 export const renderHomeMarkdown = (components: BuildSummary[]) =>
   withTrailingNewline(
     [
-      `# ${siteConfig.name} — ${siteConfig.description}`,
+      `# ${siteConfig.name} — ${siteConfig.tagline}`,
       "",
       `> ${siteSummary}`,
       "",
