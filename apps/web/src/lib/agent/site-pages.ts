@@ -438,22 +438,20 @@ interface GuideRow {
 
 /** One way to install: where it goes, how, and a listing to open or something to copy. */
 export interface GuideInstall extends GuideStep {
-  /** One line for the aside's list of installs. */
-  blurb: string;
   /** A store listing: a button beside the text in the Install tab. */
   link?: { label: string; href: string };
   /** Whose mark and colors its listing's button wears. */
   brand?: "chatgpt" | "claude";
-  /** What copying `code` does, on the aside's row and the header's button. */
+  /** What the header's button does when it copies `code`. */
   copyLabel?: string;
-  /** The text of its button in the header. An install without one is left to the aside and the Install tab. */
+  /** The text of its button in the header. An install without one is left to the Install tab. */
   headerLabel?: string;
 }
 
 /**
- * An `/install/<thing>` page laid out like a directory listing: a header with the installs (one
- * button, or a menu when there are several), the feature showcase, then Overview, Install, Permissions and FAQ tabs beside an aside
- * that keeps every install in reach. Its JSX lays these fields out by hand; `installPage` derives
+ * An `/install/<thing>` page laid out like a directory listing: a header with the main
+ * installs as buttons, the feature showcase, then Overview, Install, Permissions and FAQ tabs beside
+ * an aside with the server's address, a note and links. Its JSX lays these fields out by hand; `installPage` derives
  * the Markdown blocks from the same fields.
  */
 export interface InstallGuide extends PageCopy {
@@ -461,9 +459,9 @@ export interface InstallGuide extends PageCopy {
   heading: string;
   /** The first step of the Install tab, above the picker. */
   installHeading: string;
-  /** Every way to install: the aside's list and the Install tab's picker. The header offers them too. */
+  /** Every way to install, in the Install tab's picker. Those with a `headerLabel` are the header's buttons too. */
   installs: GuideInstall[];
-  /** The line under the aside's installs: what it costs and when it asks you to sign in. */
+  /** The aside's note: what it costs and when it asks you to sign in. */
   installsNote: string;
   /** An address to copy, in the aside. */
   address?: string;
@@ -485,7 +483,7 @@ export interface InstallGuide extends PageCopy {
 }
 
 export const installSectionHeadings = {
-  aside: "Add it to",
+  address: "Server URL",
   faq: "FAQ",
   install: "Install",
   links: "More info",
@@ -695,7 +693,6 @@ export const mcpGuide: InstallGuide = {
       ? []
       : [
           {
-            blurb: "A plugin that bundles the same skills.",
             brand: "chatgpt" as const,
             headerLabel: "ChatGPT",
             link: { href: siteConfig.listings.chatgpt, label: "Add to ChatGPT" },
@@ -705,12 +702,10 @@ export const mcpGuide: InstallGuide = {
         ]),
     siteConfig.listings.claude === undefined
       ? {
-          blurb: "A custom connector, on the web, desktop and mobile.",
           text: `Add a [custom connector](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) under **Settings → Connectors** and paste \`${mcpServerUrl}\`. It works on claude.ai, the desktop app and mobile.`,
           title: "Claude",
         }
       : {
-          blurb: "From Claude's directory, on the web, desktop and mobile.",
           brand: "claude" as const,
           headerLabel: "Claude",
           link: { href: siteConfig.listings.claude, label: "Add to Claude" },
@@ -718,21 +713,16 @@ export const mcpGuide: InstallGuide = {
           title: "Claude",
         },
     {
-      blurb: "One command, for every project.",
       code: { label: "Terminal", language: "sh", text: mcpClaudeCodeCommand },
-      copyLabel: "Copy command",
       text: "Run this once. It adds the server to Claude Code for every project.",
       title: "Claude Code",
     },
     {
-      blurb: "Cursor, VS Code, Windsurf: a remote server in their config.",
       code: { label: "mcp.json", language: "json", text: mcpConfigJson },
-      copyLabel: "Copy config",
       text: "Cursor, VS Code, Windsurf and other clients take a remote server in their MCP config. The shape varies a little by client; the URL is the part that matters.",
       title: "Cursor and others",
     },
     {
-      blurb: "Paste it in and the agent sets itself up.",
       code: { label: "Prompt", language: "text", text: mcpInstallPrompt },
       copyLabel: "Copy install prompt",
       headerLabel: "Other",
@@ -850,7 +840,6 @@ export const extensionGuide: InstallGuide = {
   installHeading: "Add it to Chrome",
   installs: [
     {
-      blurb: "Free on the Chrome Web Store, for Edge and Brave too.",
       headerLabel: "Add to Chrome",
       link: { href: siteConfig.listings.chromeWebStore, label: "Add to Chrome" },
       text: `Open [UICapsule on the Chrome Web Store](${siteConfig.listings.chromeWebStore}) and choose **Add to Chrome**. It updates itself from there. Edge, Brave and other Chromium browsers install it from there too.`,

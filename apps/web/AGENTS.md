@@ -457,9 +457,10 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   hand as a directory listing: a header with a button for each install that has a `headerLabel`
   (on the MCP page ChatGPT, Claude and Other, which copies the setup prompt; a `brand` gives
   a listing's button that store's mark and colors), the showcase,
-  then Overview, Install, Permissions and FAQ tabs beside an aside listing every install. An
-  install is one `GuideInstall` (a client, how, and a listing or something to copy); the header,
-  the aside and the Install tab's picker all read `installs`. `installPage` derives the Markdown
+  then Overview, Install, Permissions and FAQ tabs beside an aside with the server URL,
+  a sign-in note and links. An
+  install is one `GuideInstall` (a client, how, and a listing or something to copy); the header
+  and the Install tab's picker both read `installs`. `installPage` derives the Markdown
   blocks from the same fields.
 - **MCP tool names come from `lib/agent/mcp-tools.ts`.** Page copy and the install demos read
   `MCP_TOOLS` and `mcpTool`; `account-tools.test.ts` and `check:agent-endpoints` fail when the
