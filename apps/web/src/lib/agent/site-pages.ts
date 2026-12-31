@@ -442,6 +442,8 @@ export interface GuideInstall extends GuideStep {
   blurb: string;
   /** A store listing: a button beside the text in the Install tab. */
   link?: { label: string; href: string };
+  /** Whose mark and colors its listing's button wears. */
+  brand?: "chatgpt" | "claude";
   /** What copying `code` does, on the aside's row and the header's button. */
   copyLabel?: string;
   /** The text of its button in the header. An install without one is left to the aside and the Install tab. */
@@ -694,6 +696,7 @@ export const mcpGuide: InstallGuide = {
       : [
           {
             blurb: "A plugin that bundles the same skills.",
+            brand: "chatgpt" as const,
             headerLabel: "ChatGPT",
             link: { href: siteConfig.listings.chatgpt, label: "Add to ChatGPT" },
             text: `Add the [UICapsule plugin](${siteConfig.listings.chatgpt}) in ChatGPT. It bundles the same skills, since ChatGPT doesn't load skills over MCP.`,
@@ -708,6 +711,7 @@ export const mcpGuide: InstallGuide = {
         }
       : {
           blurb: "From Claude's directory, on the web, desktop and mobile.",
+          brand: "claude" as const,
           headerLabel: "Claude",
           link: { href: siteConfig.listings.claude, label: "Add to Claude" },
           text: `Add the [UICapsule plugin](${siteConfig.listings.claude}) from Claude's directory, on the web, desktop or mobile. If your plan can't install it, add a [custom connector](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) under **Settings → Connectors** and paste \`${mcpServerUrl}\`.`,

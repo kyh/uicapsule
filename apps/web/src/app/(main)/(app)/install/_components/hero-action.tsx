@@ -1,5 +1,7 @@
 "use client";
 
+import { RiClaudeFill, RiOpenaiFill } from "@remixicon/react";
+import { cn } from "cn";
 import { ArrowUpRightIcon } from "lucide-react";
 import { Button, ButtonPrimitive, buttonVariants } from "@repo/ui/components/button";
 import { CopyStateIcon, useCopyToClipboard } from "@repo/ui/components/copy-button";
@@ -24,27 +26,45 @@ const useCopy = (label: string, value: string, onCopy?: () => void) => {
 };
 
 const narrowClassName =
-  "max-[23rem]:gap-1 max-[23rem]:px-2.5 max-[23rem]:has-data-[icon=inline-end]:pr-2";
+  "max-[23rem]:gap-1 max-[23rem]:px-2 max-[23rem]:has-data-[icon=inline-start]:pl-2";
 
-/** A link to an install's store listing. */
+const brands = {
+  chatgpt: { className: "", icon: RiOpenaiFill },
+  claude: {
+    className:
+      "bg-[#d97757] text-[#141413] shadow-(--surface-claude) hover:bg-[color-mix(in_oklab,#d97757,white_12%)]",
+    icon: RiClaudeFill,
+  },
+};
+
+/** A link to an install's store listing, in the store's own colors when it names a brand. */
 export const ListingButton = ({
+  brand,
   label,
   link,
 }: {
+  brand: GuideInstall["brand"];
   label: string;
   link: NonNullable<GuideInstall["link"]>;
-}) => (
-  <a
-    href={link.href}
-    target="_blank"
-    rel="noreferrer"
-    aria-label={link.label}
-    className={buttonVariants({ className: narrowClassName, size: "lg" })}
-  >
-    <span className="cap-center">{label}</span>
-    <ArrowUpRightIcon aria-hidden="true" data-icon="inline-end" />
-  </a>
-);
+}) => {
+  const branding = brand === undefined ? undefined : brands[brand];
+
+  return (
+    <a
+      href={link.href}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={link.label}
+      className={cn(buttonVariants({ size: "lg" }), narrowClassName, branding?.className)}
+    >
+      {branding && (
+        <branding.icon aria-hidden="true" data-icon="inline-start" className="size-4.5" />
+      )}
+      <span className="cap-center">{label}</span>
+      {!branding && <ArrowUpRightIcon aria-hidden="true" data-icon="inline-end" />}
+    </a>
+  );
+};
 
 const CopyActionButton = ({
   action,
@@ -67,10 +87,14 @@ const CopyActionButton = ({
       className={narrowClassName}
       onClick={copy}
     >
-      {label}
-      <span aria-hidden="true" data-icon="inline-end" className="inline-flex">
+      <span
+        aria-hidden="true"
+        data-icon="inline-start"
+        className="grid size-4.5 place-items-center"
+      >
         <CopyStateIcon copied={copied} className="size-3.5 text-current" />
       </span>
+      {label}
     </Button>
   );
 };
@@ -85,7 +109,7 @@ export const InstallButton = ({ install }: { install: GuideInstall }) => {
   }
 
   if (install.link !== undefined) {
-    return <ListingButton label={install.headerLabel} link={install.link} />;
+    return <ListingButton brand={install.brand} label={install.headerLabel} link={install.link} />;
   }
 
   if (install.code === undefined || install.copyLabel === undefined) {

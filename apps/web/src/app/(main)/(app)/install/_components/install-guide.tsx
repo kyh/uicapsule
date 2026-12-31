@@ -124,7 +124,7 @@ const Picker = ({ installs }: { installs: InstallGuide["installs"] }) => (
         <StepBody step={install} />
         {install.link !== undefined && (
           <div>
-            <ListingButton label={install.link.label} link={install.link} />
+            <ListingButton brand={install.brand} label={install.link.label} link={install.link} />
           </div>
         )}
       </TabsContent>
