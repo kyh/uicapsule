@@ -59,7 +59,7 @@ const Listing = ({ guide }: { guide: InstallGuide }) => (
       <h1 className="text-2xl leading-tight font-semibold">{guide.heading}</h1>
       <p className="text-muted-foreground max-w-2xl text-pretty">{guide.description}</p>
     </div>
-    <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+    <div className="flex shrink-0 items-center gap-1 min-[27rem]:gap-2">
       {guide.installs.map((install) => (
         <InstallButton key={install.title} install={install} />
       ))}

@@ -306,7 +306,7 @@ export const FLOWS = {
 
       await chatgpt.waitFor({ timeout: SEEN_WITHIN_MS });
       await claude.waitFor({ timeout: SEEN_WITHIN_MS });
-      await header.getByRole("button", { name: "Other" }).click();
+      await header.getByRole("button", { exact: true, name: "Copy prompt" }).click();
       await page
         .getByText("Copied. Paste it into your agent.")
         .first()
@@ -317,9 +317,9 @@ export const FLOWS = {
         throw new Error(`The clipboard holds "${text}", not the setup prompt`);
       }
 
-      return ["ChatGPT and Claude link to their listings", "Other copied the setup prompt"];
+      return ["ChatGPT and Claude link to their listings", "Copy prompt copied the setup prompt"];
     },
-    summary: "See ChatGPT, Claude and Other in the header, and copy the setup prompt from Other",
+    summary: "See ChatGPT, Claude and Copy prompt in the header, and copy the setup prompt",
     surface: "web",
   },
   "delete-account": {
