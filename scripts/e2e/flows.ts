@@ -289,6 +289,39 @@ export const FLOWS = {
     summary: "Copy the server URL, see the button confirm it, then reset",
     surface: "web",
   },
+  "install-buttons": {
+    account: "none",
+    files: [
+      `${APP}/install/_components/hero-action.tsx`,
+      `${APP}/install/_components/install-guide.tsx`,
+    ],
+    route: "/install/mcp",
+    run: async ({ baseUrl, page }) => {
+      await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+      await openHydrated(page, `${baseUrl}/install/mcp`);
+
+      const header = page.getByRole("main").locator("header");
+      const chatgpt = header.getByRole("link", { exact: true, name: "Add to ChatGPT" });
+      const claude = header.getByRole("link", { exact: true, name: "Add to Claude" });
+
+      await chatgpt.waitFor({ timeout: SEEN_WITHIN_MS });
+      await claude.waitFor({ timeout: SEEN_WITHIN_MS });
+      await header.getByRole("button", { name: "Other" }).click();
+      await page
+        .getByText("Copied. Paste it into your agent.")
+        .first()
+        .waitFor({ timeout: SEEN_WITHIN_MS });
+      const text = await page.evaluate<string>("navigator.clipboard.readText()");
+
+      if (!text.startsWith("Add the UICapsule MCP server")) {
+        throw new Error(`The clipboard holds "${text}", not the setup prompt`);
+      }
+
+      return ["ChatGPT and Claude link to their listings", "Other copied the setup prompt"];
+    },
+    summary: "See ChatGPT, Claude and Other in the header, and copy the setup prompt from Other",
+    surface: "web",
+  },
   "delete-account": {
     account: "signed-in",
     files: [`${APP}/settings/settings-view.tsx`, "packages/service/src/account/account-files.ts"],

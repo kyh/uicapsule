@@ -454,8 +454,8 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   `/install/extension`, `/contact`, `/privacy` and `/terms`; the JSX page and the Markdown
   representation both render from it. The `/install/*` pages are `InstallGuide`s
   (`mcpGuide`, `extensionGuide`): `install/_components/install-guide.tsx` lays the fields out by
-  hand as a directory listing: a header with the installs (one button, or a menu that opens on
-  hover or tap when there are several), the showcase,
+  hand as a directory listing: a header with a button for each install that has a `headerLabel`
+  (on the MCP page ChatGPT, Claude and Other, which copies the setup prompt), the showcase,
   then Overview, Install, Permissions and FAQ tabs beside an aside listing every install. An
   install is one `GuideInstall` (a client, how, and a listing or something to copy); the header,
   the aside and the Install tab's picker all read `installs`. `installPage` derives the Markdown

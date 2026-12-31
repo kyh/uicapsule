@@ -23,7 +23,7 @@ import { buildProsePageGraph } from "#/lib/agent/structured-data.ts";
 import { siteConfig } from "#/lib/site-config.ts";
 
 import { Inline } from "../../_components/prose-page.tsx";
-import { InstallButton, InstallMenu, InstallRow } from "./hero-action.tsx";
+import { InstallButton, InstallRow, ListingButton } from "./hero-action.tsx";
 
 import type { InstallGuide, PageCopy, ProsePage } from "#/lib/agent/site-pages.ts";
 import type { Metadata } from "next";
@@ -59,12 +59,10 @@ const Listing = ({ guide }: { guide: InstallGuide }) => (
       <h1 className="text-2xl leading-tight font-semibold">{guide.heading}</h1>
       <p className="text-muted-foreground max-w-2xl text-pretty">{guide.description}</p>
     </div>
-    <div className="flex shrink-0 items-center">
-      {guide.installs.length > 1 ? (
-        <InstallMenu installs={guide.installs} label={guide.installHeading} />
-      ) : (
-        guide.installs.map((install) => <InstallButton key={install.title} install={install} />)
-      )}
+    <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+      {guide.installs.map((install) => (
+        <InstallButton key={install.title} install={install} />
+      ))}
     </div>
   </header>
 );
@@ -126,7 +124,7 @@ const Picker = ({ installs }: { installs: InstallGuide["installs"] }) => (
         <StepBody step={install} />
         {install.link !== undefined && (
           <div>
-            <InstallButton install={install} />
+            <ListingButton label={install.link.label} link={install.link} />
           </div>
         )}
       </TabsContent>
