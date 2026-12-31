@@ -455,7 +455,7 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   representation both render from it. The `/install/*` pages are `InstallGuide`s
   (`mcpGuide`, `extensionGuide`): `install/_components/install-guide.tsx` lays the fields out by
   hand as a directory listing: a header with a button for each install that has a `headerLabel`
-  (on the MCP page ChatGPT, Claude and Other, which copies the setup prompt; a `brand` gives
+  (on the MCP page ChatGPT, Claude and Copy prompt, for any other agent; a `brand` gives
   a listing's button that store's mark and colors), the showcase,
   then Overview, Install, Permissions and FAQ tabs beside an aside with the server URL,
   a sign-in note and links. An

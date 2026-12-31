@@ -26,7 +26,7 @@ const useCopy = (label: string, value: string, onCopy?: () => void) => {
 };
 
 const narrowClassName =
-  "max-[23rem]:gap-1 max-[23rem]:px-2 max-[23rem]:has-data-[icon=inline-start]:pl-2";
+  "max-[27rem]:gap-1 max-[27rem]:px-2 max-[27rem]:has-data-[icon=inline-start]:pl-2";
 
 const brands = {
   chatgpt: { className: "", icon: RiOpenaiFill },
@@ -58,7 +58,11 @@ export const ListingButton = ({
       className={cn(buttonVariants({ size: "lg" }), narrowClassName, branding?.className)}
     >
       {branding && (
-        <branding.icon aria-hidden="true" data-icon="inline-start" className="size-4.5" />
+        <branding.icon
+          aria-hidden="true"
+          data-icon="inline-start"
+          className="size-4.5 max-[27rem]:size-4"
+        />
       )}
       <span className="cap-center">{label}</span>
       {!branding && <ArrowUpRightIcon aria-hidden="true" data-icon="inline-end" />}
@@ -67,15 +71,15 @@ export const ListingButton = ({
 };
 
 const CopyActionButton = ({
-  action,
   label,
+  narrowLabel = label,
   value,
 }: {
-  action: string;
   label: string;
+  narrowLabel?: string;
   value: string;
 }) => {
-  const { copied, copy } = useCopy(action, value, () => {
+  const { copied, copy } = useCopy(label, value, () => {
     toast.success("Copied. Paste it into your agent.");
   });
 
@@ -83,18 +87,19 @@ const CopyActionButton = ({
     <Button
       size="lg"
       variant="outline"
-      aria-label={`${label}: ${action}`}
+      aria-label={label}
       className={narrowClassName}
       onClick={copy}
     >
       <span
         aria-hidden="true"
         data-icon="inline-start"
-        className="grid size-4.5 place-items-center"
+        className="grid size-4.5 place-items-center max-[27rem]:size-4"
       >
         <CopyStateIcon copied={copied} className="size-3.5 text-current" />
       </span>
-      {label}
+      <span className="cap-center max-[22.5rem]:hidden">{label}</span>
+      <span className="cap-center min-[22.5rem]:hidden">{narrowLabel}</span>
     </Button>
   );
 };
@@ -112,14 +117,14 @@ export const InstallButton = ({ install }: { install: GuideInstall }) => {
     return <ListingButton brand={install.brand} label={install.headerLabel} link={install.link} />;
   }
 
-  if (install.code === undefined || install.copyLabel === undefined) {
+  if (install.code === undefined) {
     return null;
   }
 
   return (
     <CopyActionButton
-      action={install.copyLabel}
       label={install.headerLabel}
+      narrowLabel={install.narrowHeaderLabel}
       value={install.code.text}
     />
   );

@@ -442,10 +442,10 @@ export interface GuideInstall extends GuideStep {
   link?: { label: string; href: string };
   /** Whose mark and colors its listing's button wears. */
   brand?: "chatgpt" | "claude";
-  /** What the header's button does when it copies `code`. */
-  copyLabel?: string;
   /** The text of its button in the header. An install without one is left to the Install tab. */
   headerLabel?: string;
+  /** What a copying button says instead on the narrowest phones, where the full label breaks the row. */
+  narrowHeaderLabel?: string;
 }
 
 /**
@@ -724,8 +724,8 @@ export const mcpGuide: InstallGuide = {
     },
     {
       code: { label: "Prompt", language: "text", text: mcpInstallPrompt },
-      copyLabel: "Copy install prompt",
-      headerLabel: "Other",
+      headerLabel: "Copy prompt",
+      narrowHeaderLabel: "Copy",
       text: "Paste this into any coding agent and it sets itself up.",
       title: "Any agent",
     },
