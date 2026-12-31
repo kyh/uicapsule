@@ -68,6 +68,7 @@
     inset 0 8px 24px -4px --alpha(var(--color-white) / 10%),
     inset 0 -4px 12px -4px --alpha(var(--color-white) / 6%);
   --surface-primary: var(--surface-sheen), 0 0 0 1px #030303, var(--surface-drop);
+  --surface-claude: var(--surface-sheen), 0 0 0 1px #b4573a, var(--surface-drop);
   --surface-destructive: var(--surface-sheen), 0 0 0 1px oklch(0.45 0.19 27.3), var(--surface-drop);
   --surface-outline:
     inset 0 -1px 0 --alpha(var(--color-black) / 5%),
@@ -153,6 +154,8 @@
     inset 0 -1px 2px -1px --alpha(var(--color-black) / 14%),
     0 0 0 1px --alpha(var(--color-black) / 40%), var(--surface-drop);
   --surface-destructive:
+    var(--surface-sheen), 0 0 0 1px --alpha(var(--color-black) / 40%), var(--surface-drop);
+  --surface-claude:
     var(--surface-sheen), 0 0 0 1px --alpha(var(--color-black) / 40%), var(--surface-drop);
   --surface-outline:
     inset 0 8px 24px -4px --alpha(var(--color-white) / 4%),

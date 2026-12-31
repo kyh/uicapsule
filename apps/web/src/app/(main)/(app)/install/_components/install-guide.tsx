@@ -23,7 +23,7 @@ import { buildProsePageGraph } from "#/lib/agent/structured-data.ts";
 import { siteConfig } from "#/lib/site-config.ts";
 
 import { Inline } from "../../_components/prose-page.tsx";
-import { InstallButton, InstallMenu, InstallRow } from "./hero-action.tsx";
+import { InstallButton, ListingButton } from "./hero-action.tsx";
 
 import type { InstallGuide, PageCopy, ProsePage } from "#/lib/agent/site-pages.ts";
 import type { Metadata } from "next";
@@ -59,12 +59,10 @@ const Listing = ({ guide }: { guide: InstallGuide }) => (
       <h1 className="text-2xl leading-tight font-semibold">{guide.heading}</h1>
       <p className="text-muted-foreground max-w-2xl text-pretty">{guide.description}</p>
     </div>
-    <div className="flex shrink-0 items-center">
-      {guide.installs.length > 1 ? (
-        <InstallMenu installs={guide.installs} label={guide.installHeading} />
-      ) : (
-        guide.installs.map((install) => <InstallButton key={install.title} install={install} />)
-      )}
+    <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+      {guide.installs.map((install) => (
+        <InstallButton key={install.title} install={install} />
+      ))}
     </div>
   </header>
 );
@@ -126,7 +124,7 @@ const Picker = ({ installs }: { installs: InstallGuide["installs"] }) => (
         <StepBody step={install} />
         {install.link !== undefined && (
           <div>
-            <InstallButton install={install} />
+            <ListingButton brand={install.brand} label={install.link.label} link={install.link} />
           </div>
         )}
       </TabsContent>
@@ -268,23 +266,18 @@ const Questions = ({ faq }: { faq: InstallGuide["faq"] }) => (
 const Aside = ({ guide }: { guide: InstallGuide }) => (
   <aside className="flex flex-col gap-6 text-sm lg:sticky lg:top-24 lg:self-start">
     <section className="overflow-hidden rounded-xl border">
-      <h2 className="text-muted-foreground border-b px-4 py-2.5">{installSectionHeadings.aside}</h2>
-      <ul className="divide-y">
-        {guide.installs.map((install) => (
-          <li key={install.title}>
-            <InstallRow install={install} />
-          </li>
-        ))}
-      </ul>
       {guide.address !== undefined && (
-        <div className="bg-muted flex items-center gap-1 border-t py-1.5 pr-2.5 pl-4">
-          <code className="cap-center text-foreground min-w-0 flex-1 truncate text-(length:--text-ui)">
-            {guide.address}
-          </code>
-          <CopyButton value={guide.address} label="Copy the server URL" size="icon-sm" />
+        <div className="border-b py-2.5 pr-2.5 pl-4">
+          <h2 className="text-muted-foreground">{installSectionHeadings.address}</h2>
+          <div className="flex items-center gap-1">
+            <code className="cap-center text-foreground min-w-0 flex-1 truncate text-(length:--text-ui)">
+              {guide.address}
+            </code>
+            <CopyButton value={guide.address} label="Copy the server URL" size="icon-sm" />
+          </div>
         </div>
       )}
-      <p className="text-muted-foreground bg-muted border-t px-4 py-2.5 text-xs text-pretty">
+      <p className="text-muted-foreground bg-muted px-4 py-2.5 text-xs text-pretty">
         {guide.installsNote}
       </p>
     </section>
