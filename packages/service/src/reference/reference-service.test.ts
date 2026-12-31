@@ -23,7 +23,7 @@ import {
   updateReference,
 } from "./reference-service.ts";
 import { othersReferences, publicReference, publicReferences } from "./reference-showcase.ts";
-import { insertReference } from "./reference-store.ts";
+import { findOwnReference, insertReference } from "./reference-store.ts";
 
 const account = async (
   id: string,
@@ -42,6 +42,8 @@ const keep = async (userId: string, name = "Dial") => {
 
   return id;
 };
+
+const nothingDeleted = async () => await Promise.resolve([]);
 
 const startsRecorded = () => {
   const starts: { admit: boolean; referenceId: string; target: BuildTarget }[] = [];
@@ -207,23 +209,64 @@ describe("reference service", () => {
     assert.equal(await publicReference(id), null);
   });
 
-  test("remove deletes the owner's row, then its files, and refuses anyone else's", async () => {
+  test("remove deletes the owner's files, then its row, and refuses anyone else's", async () => {
     const owner = await account("user-remove");
     const other = await account("user-other");
     const id = await keep(owner.id);
-    const deleted: string[] = [];
+    const prefix = referenceKey(owner.id, id);
+    const deleted: { kept: boolean; prefix: string }[] = [];
 
-    const deleteFiles = async (prefix: string) => {
-      deleted.push(prefix);
+    const deleteFiles = async (key: string) => {
+      deleted.push({ kept: (await findOwnReference(owner.id, id)) !== undefined, prefix: key });
 
-      return await Promise.resolve([]);
+      return [];
     };
 
     await assert.rejects(removeReference(other, id, { deleteFiles }), { code: "NOT_FOUND" });
     assert.deepEqual(deleted, []);
 
     assert.deepEqual(await removeReference(owner, id, { deleteFiles }), { id });
-    assert.deepEqual(deleted, [referenceKey(owner.id, id)]);
+    assert.deepEqual(deleted, [
+      { kept: true, prefix },
+      { kept: false, prefix },
+    ]);
+    await assert.rejects(getReference(owner, id), { code: "NOT_FOUND" });
+  });
+
+  test("a remove whose files can't be deleted keeps the reference, and removing it again finishes", async () => {
+    const owner = await account("user-remove");
+    const id = await keep(owner.id);
+    const storageDown = new Error("Blob is down");
+
+    await assert.rejects(
+      removeReference(owner, id, {
+        deleteFiles: async () => await Promise.reject(storageDown),
+      }),
+      storageDown,
+    );
+
+    const kept = await getReference(owner, id);
+    assert.equal(kept.id, id);
+
+    assert.deepEqual(await removeReference(owner, id, { deleteFiles: nothingDeleted }), { id });
+    await assert.rejects(getReference(owner, id), { code: "NOT_FOUND" });
+  });
+
+  test("a remove whose last sweep fails still removes the reference", async () => {
+    const owner = await account("user-remove");
+    const id = await keep(owner.id);
+    let sweeps = 0;
+
+    const deleteFiles = async () => {
+      sweeps += 1;
+
+      return sweeps === 1
+        ? await Promise.resolve([])
+        : await Promise.reject(new Error("Blob is down"));
+    };
+
+    assert.deepEqual(await removeReference(owner, id, { deleteFiles }), { id });
+    assert.equal(sweeps, 2);
     await assert.rejects(getReference(owner, id), { code: "NOT_FOUND" });
   });
 });

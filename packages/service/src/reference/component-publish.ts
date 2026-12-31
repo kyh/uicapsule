@@ -276,15 +276,19 @@ export const changeVisibility = async (
 };
 
 /**
- * Takes a component down, then deletes every bundle of it, the live one included. A component published
- * while its files were being deleted comes down too, so no component points at files that are gone.
+ * Deletes every bundle of a component, the live one included, then takes it down, so a failed Blob
+ * delete keeps the component to delete again rather than orphan its files. One published meanwhile
+ * comes down too when its files were among those deleted, so no component points at files that are
+ * gone, and stays when they were not.
  */
 export const unpublish = async (
   publisher: AccountHolder,
   slug: string,
   { deleteFiles = deletePrefix }: { deleteFiles?: typeof deletePrefix } = {},
 ) => {
-  if (!(await deleteOwnComponent(publisher.id, slug))) {
+  const component = await findOwnComponent(publisher.id, slug);
+
+  if (!component) {
     throw notPublished(slug);
   }
 
@@ -293,7 +297,7 @@ export const unpublish = async (
 
   const bundles = deleted.flatMap((pathname) => pathname.slice(slugKey.length + 1).split("/", 1));
 
-  await deleteOwnComponent(publisher.id, slug, [...new Set(bundles)]);
+  await deleteOwnComponent(publisher.id, slug, [...new Set([component.bundle, ...bundles])]);
 
   return { slug };
 };

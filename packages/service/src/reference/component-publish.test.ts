@@ -32,6 +32,8 @@ const account = async (id: string, username: string | null) => {
 
 const complete = async () => await Promise.resolve(new Set<string>(BUNDLE_REQUIRED_FILES));
 
+const nothingDeleted = async () => await Promise.resolve([]);
+
 const partial = async () => await Promise.resolve(new Set(["index.js"]));
 
 const publish = (slug: string, ...referenceIds: string[]) => ({
@@ -225,7 +227,7 @@ describe("a component and its captures", () => {
       "the run and the component it made read as one build",
     );
 
-    await unpublish(owner, "dial", { deleteFiles: async () => await Promise.resolve([]) });
+    await unpublish(owner, "dial", { deleteFiles: nothingDeleted });
 
     const kept = await findRun(run.id);
     assert.deepEqual([kept?.status, kept?.componentId], ["ready", null]);
@@ -318,20 +320,41 @@ describe("recordPublish", () => {
 });
 
 describe("unpublish", () => {
-  test("takes the owner's component down, then its files, and refuses a slug it doesn't have", async () => {
+  test("deletes the component's files, then takes it down, and refuses a slug it doesn't have", async () => {
     const owner = await account("user-unpublish", "maker");
     await recordPublish(owner.id, publish("dial"));
     const deleted: string[] = [];
 
     const deleteFiles = async (prefix: string) => {
       deleted.push(prefix);
+      assert.equal(await publishedCount(owner.id), 1);
 
-      return await Promise.resolve([]);
+      return [];
     };
 
     await assert.rejects(unpublish(owner, "missing", { deleteFiles }), { code: "NOT_FOUND" });
+    assert.deepEqual(deleted, []);
     assert.deepEqual(await unpublish(owner, "dial", { deleteFiles }), { slug: "dial" });
     assert.deepEqual(deleted, [componentSlugKey(owner.id, "dial")]);
+    assert.equal(await publishedCount(owner.id), 0);
+  });
+
+  test("a component whose files can't be deleted stays, and deleting it again finishes", async () => {
+    const owner = await account("user-unpublish", "maker");
+    await recordPublish(owner.id, publish("dial"));
+    const storageDown = new Error("Blob is down");
+
+    await assert.rejects(
+      unpublish(owner, "dial", {
+        deleteFiles: async () => await Promise.reject(storageDown),
+      }),
+      storageDown,
+    );
+    assert.equal(await publishedCount(owner.id), 1);
+
+    assert.deepEqual(await unpublish(owner, "dial", { deleteFiles: nothingDeleted }), {
+      slug: "dial",
+    });
     assert.equal(await publishedCount(owner.id), 0);
   });
 
