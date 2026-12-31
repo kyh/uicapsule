@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { claudeFailureOf, signInEntryOf } from "./claude-sign-in.ts";
+import { signInFailureOf, signInEntryOf } from "./claude-sign-in.ts";
 
 describe("signInEntryOf", () => {
   test("opens on Claude when Claude's dialog sent the person and the app can sign them in", () => {
@@ -15,13 +15,13 @@ describe("signInEntryOf", () => {
   });
 });
 
-describe("claudeFailureOf", () => {
-  test("says nothing until a Claude sign-in comes back with an error", () => {
-    assert.equal(claudeFailureOf("?idp_hint=claude"), null);
+describe("signInFailureOf", () => {
+  test("says nothing until a provider comes back with an error", () => {
+    assert.equal(signInFailureOf("?idp_hint=claude"), null);
   });
 
   test("never claims the person declined, since access_denied also means they couldn't approve", () => {
-    assert.match(claudeFailureOf("?error=access_denied") ?? "", /didn't sign you in/u);
-    assert.match(claudeFailureOf("?error=issuer_mismatch") ?? "", /didn't finish/u);
+    assert.match(signInFailureOf("?error=access_denied") ?? "", /didn't go through/u);
+    assert.match(signInFailureOf("?error=issuer_mismatch") ?? "", /didn't finish/u);
   });
 });

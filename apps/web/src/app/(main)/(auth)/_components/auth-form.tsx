@@ -14,10 +14,11 @@ import { z } from "zod";
 
 import { authClient } from "#/lib/auth-client.ts";
 import { authFailureOf } from "#/lib/auth-failure.ts";
-import { claudeFailureOf, signInEntryOf } from "#/lib/claude-sign-in.ts";
+import { signInEntryOf, signInFailureOf } from "#/lib/claude-sign-in.ts";
 import { nextPath } from "#/lib/next-path.ts";
 
 import { AuthPanel, authAsideClassName } from "./auth-panel.tsx";
+import { ChatGPTButton } from "#/components/chatgpt-button.tsx";
 import { ClaudeButton } from "#/components/claude-button.tsx";
 
 const CODE_LENGTH = 6;
@@ -276,55 +277,84 @@ const CodeStep = ({
   );
 };
 
-const claudeRefusalOf = (thrown: Error) => {
+const PROVIDER_NAMES = { chatgpt: "ChatGPT", claude: "Claude" } as const;
+
+type Provider = keyof typeof PROVIDER_NAMES;
+
+const providerRefusalOf = (thrown: Error, provider: Provider) => {
   const failure = authFailureOf(thrown);
 
-  return failure === null ? UNREACHABLE : (failure.message ?? "Unable to reach Claude. Try again.");
+  return failure === null
+    ? UNREACHABLE
+    : (failure.message ?? `Unable to reach ${PROVIDER_NAMES[provider]}. Try again.`);
 };
 
-const useClaudeSignIn = () => {
+const useProviderSignIn = () => {
   const signIn = useMutation({
-    mutationFn: async () =>
+    mutationFn: async (provider: Provider) =>
       await authClient.signIn.social({
         callbackURL: nextPath(window.location.search, window.location.origin) ?? "/",
         errorCallbackURL: `${window.location.pathname}${window.location.search}`,
-        provider: "claude",
+        provider,
       }),
     networkMode: "always",
   });
 
+  const pending = signIn.isPending || signIn.isSuccess ? signIn.variables : null;
+
   return {
-    failure: signIn.error === null ? undefined : claudeRefusalOf(signIn.error),
-    redirecting: signIn.isPending || signIn.isSuccess,
-    signIn: () => {
-      signIn.mutate();
+    failure: signIn.isError ? providerRefusalOf(signIn.error, signIn.variables) : undefined,
+    pending,
+    signIn: (provider: Provider) => {
+      if (pending === null) {
+        signIn.mutate(provider);
+      }
     },
   };
 };
 
-const ClaudeChoice = ({ failure }: { failure: string | null }) => {
-  const claude = useClaudeSignIn();
-  const shown = claude.failure ?? failure ?? undefined;
+const ProviderChoice = ({
+  chatgpt,
+  claude,
+  failure,
+}: {
+  chatgpt: boolean;
+  claude: boolean;
+  failure: string | null;
+}) => {
+  const provider = useProviderSignIn();
+  const shown = provider.failure ?? failure ?? undefined;
 
   return (
     <div className="flex flex-col gap-2">
-      <ClaudeButton
-        className="w-full"
-        redirecting={claude.redirecting}
-        onClick={() => {
-          claude.signIn();
-        }}
-      />
+      {claude ? (
+        <ClaudeButton
+          className="w-full"
+          redirecting={provider.pending === "claude"}
+          onClick={() => {
+            provider.signIn("claude");
+          }}
+        />
+      ) : null}
+      {chatgpt ? (
+        <ChatGPTButton
+          className="w-full"
+          redirecting={provider.pending === "chatgpt"}
+          onClick={() => {
+            provider.signIn("chatgpt");
+          }}
+        />
+      ) : null}
       <FieldError align="center" errors={shown === undefined ? undefined : [{ message: shown }]} />
     </div>
   );
 };
 
-/** The emailed-code sign-in, which also signs a new address up, with Claude beside it when the app has a Claude client. */
-export const AuthFlow = ({ claude }: { claude: boolean }) => {
+/** The emailed-code sign-in, which also signs a new address up, with Claude and ChatGPT beside it when the app has a client for each. */
+export const AuthFlow = ({ chatgpt, claude }: { chatgpt: boolean; claude: boolean }) => {
   const search = useSearchParams().toString();
   const [state, dispatch] = useReducer(reduceFlow, { step: signInEntryOf(search, claude) });
-  const claudeFailure = claudeFailureOf(search);
+  const providerFailure = signInFailureOf(search);
 
   if (state.step === "claude") {
     return (
@@ -344,7 +374,7 @@ export const AuthFlow = ({ claude }: { claude: boolean }) => {
           </Button>
         }
       >
-        <ClaudeChoice failure={claudeFailure} />
+        <ProviderChoice chatgpt={false} claude failure={providerFailure} />
       </AuthPanel>
     );
   }
@@ -353,9 +383,9 @@ export const AuthFlow = ({ claude }: { claude: boolean }) => {
     return (
       <AuthPanel title="Log in" titleHidden>
         <div className="flex flex-col gap-4">
-          {claude ? (
+          {chatgpt || claude ? (
             <>
-              <ClaudeChoice failure={claudeFailure} />
+              <ProviderChoice chatgpt={chatgpt} claude={claude} failure={providerFailure} />
               <div className="text-muted-foreground flex items-center gap-3 text-xs">
                 <span className="bg-border h-px flex-1" />
                 or

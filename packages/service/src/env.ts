@@ -26,6 +26,9 @@ const configSchema = z.object({
 
   BLOB_READ_WRITE_TOKEN: optionalText,
 
+  CHATGPT_CLIENT_ID: optionalText,
+  CHATGPT_CLIENT_SECRET: optionalText,
+
   CLAUDE_CLIENT_ID: optionalText,
   CLAUDE_CLIENT_SECRET: optionalText,
 

@@ -90,6 +90,8 @@ Codes go out through Resend once `RESEND_API_KEY` and `AUTH_EMAIL_FROM` (a verif
 
 Sign in with Claude turns on once `CLAUDE_CLIENT_ID` and `CLAUDE_CLIENT_SECRET` are set (`packages/service/src/auth/claude-sign-in.ts`): Claude is a `genericOAuth` OpenID provider from Anthropic's discovery document, with its ID token checked against Anthropic's keys and nonce, and a callback without Claude's `iss` refused. When Claude's connector dialog sends a person to `/mcp`'s sign-in with `idp_hint=claude`, the authorize redirect keeps it in the signed query and `/auth/login` opens on Continue with Claude, with Use a different login under it; it never redirects on the hint alone, so the hint cannot loop, and the consent screen still names the client, the host it returns to and the account. Offline, the button reaches `auth.claude.com` and stops: a real sign-in needs a Claude account on the app's test users.
 
+Sign in with ChatGPT turns on the same way with `CHATGPT_CLIENT_ID` and `CHATGPT_CLIENT_SECRET` (`packages/service/src/auth/chatgpt-sign-in.ts`), from OpenAI's discovery document, with the secret in the `Authorization` header. Until the OpenAI app is published, only members of its OpenAI organization can sign in.
+
 ## Verify a change end-to-end
 
 Static gate (CI's `ci` job, plus the build its `smoke` job runs; run before every push):

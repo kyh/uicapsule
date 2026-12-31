@@ -18,6 +18,11 @@ import { env } from "../env.ts";
 import type { Env } from "../env.ts";
 import { baseUrlOf, canonicalOriginOf } from "./base-url.ts";
 import {
+  chatgptSignInOf,
+  refuseUnprovedChatGPTEmail,
+  requireChatGPTIssuer,
+} from "./chatgpt-sign-in.ts";
+import {
   claudeSignInOf,
   refuseUnprovedClaudeEmail,
   requireClaudeIssuer,
@@ -54,6 +59,7 @@ export const authOptionsOf = (
   const signInCodeMode = signInCodeModeOf(source, source.NODE_ENV === "production");
   const reviewer = reviewerSignInOf(source.REVIEWER_EMAIL, source.REVIEWER_CODE);
   const claudeSignIn = claudeSignInOf(source);
+  const chatgptSignIn = chatgptSignInOf(source);
   const guardCodes = guardSignInCodes(signInCodeMode, reviewer);
 
   return {
@@ -102,6 +108,7 @@ export const authOptionsOf = (
       }),
       before: createAuthMiddleware(async (ctx) => {
         await requireClaudeIssuer(ctx);
+        await requireChatGPTIssuer(ctx);
         await guardCodes(ctx);
       }),
     },
@@ -125,7 +132,9 @@ export const authOptionsOf = (
       }),
       defaultResource(mcpResourceOf(source)),
       cimd({ fetchClientMetadataResource: fetchClientMetadata, metadataProfile: "mcp-2026-07-28" }),
-      genericOAuth({ config: claudeSignIn === null ? [] : [claudeSignIn] }),
+      genericOAuth({
+        config: [claudeSignIn, chatgptSignIn].filter((provider) => provider !== null),
+      }),
       username({
         displayUsername: false,
         maxUsernameLength: 39,
@@ -140,7 +149,11 @@ export const authOptionsOf = (
       window: 60,
     },
     secret: source.BETTER_AUTH_SECRET,
-    user: { deleteUser: { enabled: true }, validateUserInfo: refuseUnprovedClaudeEmail },
+    user: {
+      deleteUser: { enabled: true },
+      validateUserInfo: (info) =>
+        refuseUnprovedClaudeEmail(info) ?? refuseUnprovedChatGPTEmail(info),
+    },
   } satisfies BetterAuthOptions;
 };
 
@@ -178,6 +191,9 @@ export const AUTH_ISSUER = authIssuerOf(env);
 
 /** Whether sign-in offers Claude: only once the app has a Claude client. */
 export const CLAUDE_SIGN_IN = claudeSignInOf(env) !== null;
+
+/** Whether sign-in offers ChatGPT: only once the app has an OpenAI client. */
+export const CHATGPT_SIGN_IN = chatgptSignInOf(env) !== null;
 
 /** The MCP server: the protected resource every MCP access token is bound to, for publishing. */
 export const MCP_RESOURCE = mcpResourceOf(env);

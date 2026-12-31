@@ -6,8 +6,8 @@
 export const signInEntryOf = (search: string, claude: boolean) =>
   claude && new URLSearchParams(search).get("idp_hint") === "claude" ? "claude" : "email";
 
-/** The line to show when a sign-in with Claude came back without signing the person in, else null. */
-export const claudeFailureOf = (search: string) => {
+/** The line to show when a provider sent the person back without signing them in, else null. */
+export const signInFailureOf = (search: string) => {
   const error = new URLSearchParams(search).get("error");
 
   if (error === null) {
@@ -15,6 +15,6 @@ export const claudeFailureOf = (search: string) => {
   }
 
   return error === "access_denied"
-    ? "Claude didn't sign you in. Try again, or use a different login."
-    : "Signing in with Claude didn't finish. Try again, or use a different login.";
+    ? "That sign-in didn't go through. Try again, or use a different login."
+    : "Signing in didn't finish. Try again, or use a different login.";
 };
