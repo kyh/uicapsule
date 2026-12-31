@@ -6,6 +6,7 @@ import { genericOAuth } from "better-auth/plugins";
 
 import { parseEnv } from "../env.ts";
 import { authOptionsOf } from "./auth.ts";
+import { CHATGPT_PROVIDER_ID } from "./chatgpt-sign-in.ts";
 import {
   CLAUDE_ISSUER,
   CLAUDE_PROVIDER_ID,
@@ -106,12 +107,23 @@ describe("sign-in with Claude", () => {
     );
   });
 
-  test("is the app's user-info gate", () => {
+  test("is the app's user-info gate, with ChatGPT's beside it", () => {
     const options = authOptionsOf(
       parseEnv({ BETTER_AUTH_SECRET: "uicapsule-claude-sign-in-test-secret-0000" }),
     );
 
-    assert.equal(options.user.validateUserInfo, refuseUnprovedClaudeEmail);
+    for (const providerId of [CLAUDE_PROVIDER_ID, CHATGPT_PROVIDER_ID]) {
+      const refusal = options.user.validateUserInfo({
+        source: {
+          action: "create-user",
+          method: "oauth",
+          oauth: { profile: { email: "kai@example.com" }, providerId },
+        },
+        user: { email: "kai@example.com" },
+      });
+
+      assert.equal(refusal?.error, "email_not_verified");
+    }
   });
 
   test("keeps every other sign-in up when Claude's discovery document can't be read", async () => {

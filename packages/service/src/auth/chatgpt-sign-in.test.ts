@@ -1,277 +1,264 @@
 import assert from "node:assert/strict";
-import { createHash, generateKeyPairSync, randomBytes, randomUUID, sign } from "node:crypto";
-import { describe, test } from "node:test";
-import { getDb } from "@repo/db/drizzle-client";
-import { oauthClient } from "@repo/db/drizzle-schema-auth";
+import { generateKeyPairSync, randomBytes, sign } from "node:crypto";
+import { once } from "node:events";
+import { createServer } from "node:http";
+import { after, before, describe, test } from "node:test";
+import { betterAuth } from "better-auth";
+import { genericOAuth } from "better-auth/plugins";
 import { z } from "zod";
 
-import { parseEnv } from "../env.ts";
-import { resetDatabaseBeforeEach } from "../test-support/db-suite.test-utils.ts";
-import { createAuth } from "./auth.ts";
+import {
+  CHATGPT_ISSUER,
+  CHATGPT_PROVIDER_ID,
+  chatgptSignInOf,
+  refuseUnprovedChatGPTEmail,
+  requireChatGPTIssuer,
+} from "./chatgpt-sign-in.ts";
 
-const ORIGIN = "http://localhost:3000";
-const MCP = `${ORIGIN}/mcp`;
-const TOKEN_ENDPOINT = `${ORIGIN}/api/auth/oauth2/token`;
-const CLIENT_ID = "https://chatgpt.com/oauth/client.json";
-const JWKS_URI = "https://chatgpt.com/oauth/jwks.json";
-const REDIRECT_URI = "https://chatgpt.com/connector_platform_oauth_redirect";
+const BASE_URL = "http://localhost:3000";
+const CLIENT_ID = "oaiapp_test";
+const CLIENT_SECRET = "secret";
 
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const jwk = { ...publicKey.export({ format: "jwk" }), alg: "RS256", kid: "stub", use: "sig" };
 
-const chatGptDocument = {
-  client_id: CLIENT_ID,
-  client_name: "ChatGPT",
-  client_uri: "https://chatgpt.com/",
-  grant_types: [
-    "authorization_code",
-    "refresh_token",
-    "urn:ietf:params:oauth:grant-type:jwt-bearer",
-  ],
-  jwks_uri: JWKS_URI,
-  redirect_uris: [REDIRECT_URI],
-  response_types: ["code"],
-  token_endpoint_auth_method: "private_key_jwt",
-  token_endpoint_auth_methods_supported: ["none", "private_key_jwt"],
-  token_endpoint_auth_signing_alg: "RS256",
-};
+interface Claims {
+  email?: string;
+  email_verified?: boolean;
+}
 
-const signedOnlyDocument = {
-  ...chatGptDocument,
-  token_endpoint_auth_methods_supported: ["private_key_jwt"],
-};
+interface Exchange {
+  authorization: string | undefined;
+  body: string;
+  claims: Claims;
+  nonce: string | null;
+}
 
-const authFor = (document: typeof chatGptDocument) =>
-  createAuth(
-    parseEnv({
-      BETTER_AUTH_SECRET: "uicapsule-client-discovery-test-secret-0000",
-      BETTER_AUTH_URL: ORIGIN,
-    }),
-    getDb(),
-    {
-      fetchClientMetadata: async (input) =>
-        await Promise.resolve(
-          Response.json(
-            (input instanceof Request ? input.url : String(input)) === JWKS_URI
-              ? { keys: [jwk] }
-              : document,
-          ),
-        ),
-    },
-  );
+const exchange: Exchange = { authorization: undefined, body: "", claims: {}, nonce: null };
 
-type Auth = ReturnType<typeof authFor>;
+const encode = (json: string) => Buffer.from(json).toString("base64url");
 
-const signIn = async (auth: Auth) => {
-  const email = "person@example.com";
-  const otp = await auth.api.createVerificationOTP({ body: { email, type: "sign-in" } });
-
-  const response = await auth.handler(
-    new Request(`${ORIGIN}/api/auth/sign-in/email-otp`, {
-      body: JSON.stringify({ email, otp }),
-      headers: { "content-type": "application/json", origin: ORIGIN },
-      method: "POST",
-    }),
-  );
-
-  return response.headers
-    .getSetCookie()
-    .map((cookie) => cookie.split(";")[0])
-    .join("; ");
-};
-
-const redirectSchema = z.object({ url: z.string() });
-
-const consentedCode = async (auth: Auth, cookie: string, consentUrl: string) => {
-  const approved = await auth.handler(
-    new Request(`${ORIGIN}/api/auth/oauth2/consent`, {
-      body: JSON.stringify({
-        accept: true,
-        oauth_query: new URL(consentUrl, ORIGIN).search.slice(1),
-      }),
-      headers: { "content-type": "application/json", cookie, origin: ORIGIN },
-      method: "POST",
-    }),
-  );
-
-  const consented = redirectSchema.parse(await approved.json());
-
-  return new URL(consented.url).searchParams.get("code") ?? "";
-};
-
-const approvedCode = async (auth: Auth, target: { resource?: string }) => {
-  const cookie = await signIn(auth);
-  const verifier = randomBytes(32).toString("base64url");
-  const authorize = new URL(`${ORIGIN}/api/auth/oauth2/authorize`);
-
-  authorize.search = new URLSearchParams({
-    client_id: CLIENT_ID,
-    code_challenge: createHash("sha256").update(verifier).digest("base64url"),
-    code_challenge_method: "S256",
-    redirect_uri: REDIRECT_URI,
-    ...target,
-    response_type: "code",
-    scope: "openid offline_access",
-    state: "state",
-  }).toString();
-
-  const authorized = await auth.handler(
-    new Request(authorize, { headers: { accept: "application/json", cookie } }),
-  );
-
-  const { url } = redirectSchema.parse(await authorized.json());
-
-  const code =
-    new URL(url, ORIGIN).searchParams.get("code") ?? (await consentedCode(auth, cookie, url));
-
-  return {
-    client_id: CLIENT_ID,
-    code,
-    code_verifier: verifier,
-    grant_type: "authorization_code",
-    redirect_uri: REDIRECT_URI,
-    ...target,
-  };
-};
-
-const redeem = async (auth: Auth, body: Record<string, string>) => {
-  const response = await auth.handler(
-    new Request(TOKEN_ENDPOINT, { body: new URLSearchParams(body), method: "POST" }),
-  );
-
-  return {
-    body: z
-      .object({
-        access_token: z.string().optional(),
-        error: z.string().optional(),
-        refresh_token: z.string().optional(),
-      })
-      .parse(await response.json()),
-    status: response.status,
-  };
-};
-
-const audienceOf = (token = "") =>
-  z
-    .object({ aud: z.union([z.string(), z.array(z.string())]).optional() })
-    .parse(JSON.parse(Buffer.from(token.split(".")[1] ?? "e30", "base64url").toString())).aud;
-
-const encode = (value: Record<string, number | string>) =>
-  Buffer.from(JSON.stringify(value)).toString("base64url");
-
-const signedAssertion = (key = privateKey) => {
+const idTokenOf = () => {
   const now = Math.floor(Date.now() / 1000);
-  const header = encode({ alg: "RS256", kid: "stub", typ: "JWT" });
-  const claims = { aud: TOKEN_ENDPOINT, exp: now + 60, iat: now, iss: CLIENT_ID, sub: CLIENT_ID };
-  const signed = `${header}.${encode({ ...claims, jti: randomUUID() })}`;
+  const header = encode(JSON.stringify({ alg: "RS256", kid: "stub", typ: "JWT" }));
+
+  const payload = encode(
+    JSON.stringify({
+      ...exchange.claims,
+      aud: CLIENT_ID,
+      exp: now + 300,
+      iat: now,
+      iss: CHATGPT_ISSUER,
+      name: "Kai",
+      nonce: exchange.nonce,
+      sub: "user-1",
+    }),
+  );
+
+  const signature = sign("sha256", Buffer.from(`${header}.${payload}`), privateKey);
+
+  return `${header}.${payload}.${signature.toString("base64url")}`;
+};
+
+const openai = createServer((request, response) => {
+  const origin = `http://${request.headers.host ?? ""}`;
+
+  const send = (json: string) => {
+    response.writeHead(200, { "content-type": "application/json" });
+    response.end(json);
+  };
+
+  switch (request.url ?? "") {
+    case "/.well-known/openid-configuration": {
+      send(
+        JSON.stringify({
+          authorization_endpoint: `${origin}/authorize`,
+          id_token_signing_alg_values_supported: ["RS256"],
+          issuer: CHATGPT_ISSUER,
+          jwks_uri: `${origin}/jwks`,
+          token_endpoint: `${origin}/token`,
+        }),
+      );
+      break;
+    }
+
+    case "/jwks": {
+      send(JSON.stringify({ keys: [jwk] }));
+      break;
+    }
+
+    case "/token": {
+      exchange.authorization = request.headers.authorization;
+      exchange.body = "";
+      request.setEncoding("utf-8");
+      request.on("data", (chunk: string) => {
+        exchange.body += chunk;
+      });
+      request.on("end", () => {
+        send(
+          JSON.stringify({
+            access_token: "stub-access-token",
+            expires_in: 3600,
+            id_token: idTokenOf(),
+            token_type: "Bearer",
+          }),
+        );
+      });
+      break;
+    }
+
+    default: {
+      response.writeHead(404).end();
+    }
+  }
+});
+
+const configOf = () => {
+  const config = chatgptSignInOf({
+    CHATGPT_CLIENT_ID: CLIENT_ID,
+    CHATGPT_CLIENT_SECRET: CLIENT_SECRET,
+  });
+
+  assert.ok(config);
+
+  return config;
+};
+
+const authWith = (origin: string) =>
+  betterAuth({
+    baseURL: BASE_URL,
+    hooks: { before: requireChatGPTIssuer },
+    plugins: [
+      genericOAuth({
+        config: [
+          {
+            ...configOf(),
+            discoveryUrl: `${origin}/.well-known/openid-configuration`,
+          },
+        ],
+      }),
+    ],
+    secret: randomBytes(32).toString("base64"),
+    user: { validateUserInfo: refuseUnprovedChatGPTEmail },
+  });
+
+const signIn = async (claims: Claims, issuer: string | null = CHATGPT_ISSUER) => {
+  const { port } = z.object({ port: z.number() }).parse(openai.address());
+  const auth = authWith(`http://127.0.0.1:${port}`);
+
+  const started = await auth.handler(
+    new Request(`${BASE_URL}/api/auth/sign-in/social`, {
+      body: JSON.stringify({
+        callbackURL: "/signed-in",
+        errorCallbackURL: "/refused",
+        provider: CHATGPT_PROVIDER_ID,
+      }),
+      headers: { "content-type": "application/json", origin: BASE_URL },
+      method: "POST",
+    }),
+  );
+
+  const { searchParams } = new URL(z.object({ url: z.url() }).parse(await started.json()).url);
+
+  exchange.authorization = undefined;
+  exchange.claims = claims;
+  exchange.nonce = searchParams.get("nonce");
+
+  const query = new URLSearchParams({ code: "stub-code", state: searchParams.get("state") ?? "" });
+
+  if (issuer !== null) {
+    query.set("iss", issuer);
+  }
+
+  const back = await auth.handler(
+    new Request(`${BASE_URL}/api/auth/callback/${CHATGPT_PROVIDER_ID}?${query.toString()}`, {
+      headers: {
+        cookie: started.headers
+          .getSetCookie()
+          .map((cookie) => cookie.split(";")[0])
+          .join("; "),
+      },
+    }),
+  );
+
+  assert.equal(back.status, 302);
+
+  const { internalAdapter } = await auth.$context;
 
   return {
-    client_assertion: `${signed}.${sign("sha256", Buffer.from(signed), key).toString("base64url")}`,
-    client_assertion_type: "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
+    asked: searchParams,
+    landed: new URL(back.headers.get("location") ?? "", BASE_URL),
+    user: await internalAdapter.findUserByEmail("kai@example.com"),
   };
 };
 
-describe("a client that signs in with its metadata document", () => {
-  resetDatabaseBeforeEach();
+describe("sign-in with ChatGPT", () => {
+  before(async () => {
+    await once(openai.listen(0, "127.0.0.1"), "listening");
+  });
 
-  test("redeems and refreshes without a signature when its document lists `none`", async () => {
-    const auth = authFor(chatGptDocument);
-    const issued = await redeem(auth, await approvedCode(auth, { resource: MCP }));
+  after(() => {
+    openai.close();
+  });
 
-    assert.equal(issued.status, 200, JSON.stringify(issued.body));
-    assert.notEqual(issued.body.access_token, undefined);
+  test("stays off until the app has both a client id and a secret", () => {
+    assert.equal(chatgptSignInOf({}), null);
+    assert.equal(chatgptSignInOf({ CHATGPT_CLIENT_ID: CLIENT_ID }), null);
+    assert.equal(chatgptSignInOf({ CHATGPT_CLIENT_SECRET: CLIENT_SECRET }), null);
+  });
 
-    const refreshed = await redeem(auth, {
-      client_id: CLIENT_ID,
-      grant_type: "refresh_token",
-      refresh_token: issued.body.refresh_token ?? "",
+  test("signs in on an address OpenAI verified, by PKCE, with the secret in the header alone", async () => {
+    const { asked, landed, user } = await signIn({
+      email: "kai@example.com",
+      email_verified: true,
     });
 
-    assert.equal(refreshed.status, 200, JSON.stringify(refreshed.body));
+    assert.equal(landed.pathname, "/signed-in");
+    assert.equal(user?.user.emailVerified, true);
+    assert.equal(asked.get("scope"), "openid email profile");
+    assert.equal(asked.get("code_challenge_method"), "S256");
+    assert.equal(
+      exchange.authorization,
+      `Basic ${Buffer.from(`${CLIENT_ID}:${CLIENT_SECRET}`).toString("base64")}`,
+    );
+    assert.equal(new URLSearchParams(exchange.body).has("client_secret"), false);
+    assert.equal(new URLSearchParams(exchange.body).has("code_verifier"), true);
   });
 
-  test("gets a token for /mcp when it names no resource, and keeps it on refresh", async () => {
-    const auth = authFor(chatGptDocument);
-    const issued = await redeem(auth, await approvedCode(auth, {}));
+  for (const [why, claims, error] of [
+    ["unverified", { email: "kai@example.com", email_verified: false }, "email_not_verified"],
+    ["with no verification claim", { email: "kai@example.com" }, "email_not_verified"],
+    [
+      "verified but not ASCII",
+      { email: "\u212Aai@example.com", email_verified: true },
+      "email_not_verified",
+    ],
+    ["that is missing", { email_verified: true }, "unable_to_get_user_info"],
+  ] satisfies [string, Claims, string][]) {
+    test(`refuses an address ${why}, and makes no account`, async () => {
+      const { landed, user } = await signIn(claims);
 
-    assert.equal(issued.status, 200, JSON.stringify(issued.body));
-    assert.ok([audienceOf(issued.body.access_token)].flat().includes(MCP));
-
-    const refreshed = await redeem(auth, {
-      client_id: CLIENT_ID,
-      grant_type: "refresh_token",
-      refresh_token: issued.body.refresh_token ?? "",
+      assert.equal(landed.pathname, "/refused");
+      assert.equal(landed.searchParams.get("error"), error);
+      assert.equal(user, null);
     });
+  }
 
-    assert.ok([audienceOf(refreshed.body.access_token)].flat().includes(MCP));
+  test("refuses a callback that doesn't name OpenAI's issuer, before it spends the code", async () => {
+    for (const issuer of [null, "https://evil.example"]) {
+      // oxlint-disable-next-line no-await-in-loop -- each case is one sign-in, read in turn
+      const { landed } = await signIn({ email: "kai@example.com", email_verified: true }, issuer);
+
+      assert.equal(landed.searchParams.get("error"), "issuer_mismatch");
+      assert.equal(exchange.authorization, undefined);
+    }
   });
 
-  test("redeems unsigned when it was first stored as a client that signs", async () => {
-    await approvedCode(authFor(signedOnlyDocument), { resource: MCP });
+  test("keeps every other sign-in up when OpenAI's discovery document can't be read", async () => {
+    const response = await authWith("http://127.0.0.1:9").handler(
+      new Request(`${BASE_URL}/api/auth/ok`),
+    );
 
-    const [stored] = await getDb().select().from(oauthClient);
-
-    assert.equal(stored?.tokenEndpointAuthMethod, "private_key_jwt");
-
-    const auth = authFor(chatGptDocument);
-    const issued = await redeem(auth, await approvedCode(auth, { resource: MCP }));
-
-    assert.equal(issued.status, 200, JSON.stringify(issued.body));
-  });
-
-  test("redeems on another instance than the one that approved it", async () => {
-    const code = await approvedCode(authFor(chatGptDocument), { resource: MCP });
-    const issued = await redeem(authFor(chatGptDocument), code);
-
-    assert.equal(issued.status, 200, JSON.stringify(issued.body));
-  });
-
-  test("redeems with a signature", async () => {
-    const auth = authFor(chatGptDocument);
-
-    const issued = await redeem(auth, {
-      ...(await approvedCode(auth, { resource: MCP })),
-      ...signedAssertion(),
-    });
-
-    assert.equal(issued.status, 200, JSON.stringify(issued.body));
-  });
-
-  test("is refused on another key's signature", async () => {
-    const auth = authFor(chatGptDocument);
-    const other = generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey;
-
-    const issued = await redeem(auth, {
-      ...(await approvedCode(auth, { resource: MCP })),
-      ...signedAssertion(other),
-    });
-
-    assert.equal(issued.status, 401);
-    assert.equal(issued.body.error, "invalid_client");
-  });
-
-  test("is refused without a signature when its document lists only `private_key_jwt`", async (t) => {
-    const warn = t.mock.method(console, "warn", () => {});
-    const auth = authFor(signedOnlyDocument);
-    const code = await approvedCode(auth, { resource: MCP });
-    const issued = await redeem(auth, code);
-
-    assert.equal(issued.status, 400);
-    assert.equal(issued.body.error, "invalid_client");
-
-    const logged = warn.mock.calls.flatMap((call) => call.arguments.map(String)).join("\n");
-
-    assert.match(logged, /token refused.*cannot use none/u);
-    assert.ok(!logged.includes(code.code));
-    assert.ok(!logged.includes(code.code_verifier));
-  });
-
-  test("is refused without the verifier its code was asked for with", async () => {
-    const auth = authFor(chatGptDocument);
-    const { code_verifier: _verifier, ...unproved } = await approvedCode(auth, { resource: MCP });
-    const issued = await redeem(auth, unproved);
-
-    assert.equal(issued.status, 400);
-    assert.equal(issued.body.access_token, undefined);
+    assert.equal(response.status, 200);
   });
 });

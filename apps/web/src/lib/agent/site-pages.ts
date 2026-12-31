@@ -227,7 +227,7 @@ export const privacyPage: ProsePage = {
 
     h2("What we collect"),
     p(
-      '**Your account**: your email address, a display name taken from it (the part before the "@"), and the username you pick when you first publish. You sign in with a one-time code we email you, or with your Claude account; there is no password. Signing in with Claude gives us the name and email address on your Claude account, whether Anthropic verified that address, and an identifier for your Claude account that only UICapsule receives, never your Claude credentials.',
+      '**Your account**: your email address, a display name taken from it (the part before the "@"), and the username you pick when you first publish. You sign in with a one-time code we email you, or with your Claude or ChatGPT account; there is no password. Signing in with Claude gives us the name and email address on your Claude account, whether Anthropic verified that address, and an identifier for your Claude account that only UICapsule receives, never your Claude credentials. Signing in with ChatGPT gives us the name, email address and profile picture on your ChatGPT account, whether OpenAI verified that address, and an identifier for your ChatGPT account, never your ChatGPT credentials or conversations.',
     ),
     p(
       "**Your references**: what you save from the extension, the site or your agent. That's screenshots, recordings, images and videos, the page address, what the page says about what you saved (from the extension: a post's text, author and media links, or the page's title, description and preview tags), your name for it, notes, tags and who made the original, and for a picked element its selector, HTML and styles. When you paste a link, our server fetches that public page once to fill in the title and media. For a link to a post on X, it reads the post's text, author, photos and videos from X's public embed service instead, or from FxTwitter (fxtwitter.com) when that fails, and keeps the media with your reference. From a video we also cut still frames, on our own server, and keep them beside it, so an agent that can't play video can see how it moves. Those services see the post's address, never who you are.",
@@ -349,7 +349,7 @@ export const termsPage: ProsePage = {
 
     h2("Your account"),
     p(
-      `You need to be at least 18 to use ${siteConfig.name}, and you don't need an account to browse or install. You sign in with a code we email you or with your Claude account, so keep both secure: you're responsible for what happens with your account. Tell us at ${EMAIL} if you think someone else is using it.`,
+      `You need to be at least 18 to use ${siteConfig.name}, and you don't need an account to browse or install. You sign in with a code we email you or with your Claude or ChatGPT account, so keep them secure: you're responsible for what happens with your account. Tell us at ${EMAIL} if you think someone else is using it.`,
     ),
 
     h2("What you save"),
@@ -629,7 +629,7 @@ export const mcpGuide: InstallGuide = {
       title: "Is it free?",
     },
     {
-      text: "Only when your agent first publishes a component, saves a reference or reads your private ones for you. Your client opens a page where you sign in with a code we email you, or with Claude, and allow the agent. Everything else on the server works without an account.",
+      text: "Only when your agent first publishes a component, saves a reference or reads your private ones for you. Your client opens a page where you sign in with a code we email you, or with Claude or ChatGPT, and allow the agent. Everything else on the server works without an account.",
       title: "When do I need to sign in?",
     },
     {
