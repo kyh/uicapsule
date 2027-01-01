@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { after, before, describe, test } from "node:test";
 
-import { collectSource, resolveShadcn } from "./upstream-source.ts";
+import { collectSource, patched, resolveShadcn } from "./upstream-source.ts";
 
 const roots = ["src/registry/bases/base", "src"];
 
@@ -75,4 +79,38 @@ test("icons become lucide's, and theme colors read the component's own variables
       'const field = "border-(--input) dark:bg-(--input)/30 hover:text-(--primary) ring-(--foreground)/10 from-(--border)";',
     ].join("\n"),
   );
+});
+
+describe("a temporary folder inside a git repository", () => {
+  const repo = mkdtempSync(path.join(tmpdir(), "uicapsule-test-"));
+  let files = new Map<string, string>();
+
+  before(() => {
+    const patch = path.join(repo, "kit.patch");
+
+    execFileSync("git", ["init", "--quiet"], { cwd: repo });
+
+    writeFileSync(
+      patch,
+      [
+        "diff --git a/src/a.ts b/src/a.ts",
+        "--- a/src/a.ts",
+        "+++ b/src/a.ts",
+        "@@ -1 +1 @@",
+        "-const a = 1;",
+        "+const a = 2;",
+        "",
+      ].join("\n"),
+    );
+
+    files = patched({ "src/a.ts": "const a = 1;\n" }, patch, repo);
+  });
+
+  after(() => {
+    rmSync(repo, { force: true, recursive: true });
+  });
+
+  test("still gets our patch", () => {
+    assert.equal(files.get("src/a.ts"), "const a = 2;\n");
+  });
 });

@@ -182,12 +182,20 @@ export const collectSource = (
   return collected;
 };
 
-const patched = (files: Readonly<Record<string, string>>, patch: string) => {
+/**
+ * The repository's files with our patch on them. The temporary folder becomes a repository of its
+ * own, because `git apply` silently skips every file in a folder that another repository contains.
+ */
+export const patched = (
+  files: Readonly<Record<string, string>>,
+  patch: string,
+  parent = tmpdir(),
+) => {
   if (!existsSync(patch)) {
     return new Map(Object.entries(files));
   }
 
-  const dir = mkdtempSync(path.join(tmpdir(), "uicapsule-patch-"));
+  const dir = mkdtempSync(path.join(parent, "uicapsule-patch-"));
 
   const touched = [...readFileSync(patch, "utf-8").matchAll(/^--- a\/(?<file>.+)$/gmu)].map(
     (match) => match.groups?.file ?? "",
@@ -207,12 +215,24 @@ const patched = (files: Readonly<Record<string, string>>, patch: string) => {
       writeFileSync(path.join(dir, file), code);
     }
 
-    execFileSync("git", ["apply", "--whitespace=nowarn", patch], { cwd: dir, stdio: "pipe" });
+    execFileSync("git", ["init", "--quiet"], { cwd: dir, stdio: "pipe" });
 
-    return new Map([
-      ...Object.entries(files),
-      ...touched.map((file) => [file, readFileSync(path.join(dir, file), "utf-8")] as const),
-    ]);
+    execFileSync("git", ["apply", "--whitespace=nowarn", path.resolve(patch)], {
+      cwd: dir,
+      stdio: "pipe",
+    });
+
+    const changed = touched.map(
+      (file) => [file, readFileSync(path.join(dir, file), "utf-8")] as const,
+    );
+
+    const skipped = changed.find(([file, code]) => code === files[file]);
+
+    if (skipped) {
+      throw new Error(`${path.basename(patch)} left ${skipped[0]} as it was`);
+    }
+
+    return new Map([...Object.entries(files), ...changed]);
   } finally {
     rmSync(dir, { force: true, recursive: true });
   }
