@@ -2,7 +2,7 @@
   "name": "Voice Recorder Dial",
   "description": "A round voice recorder: each moment of sound leaves a tick around the dial, and the finished take can be scrubbed.",
   "addedAt": "2026-12-29",
-  "cover": "voice-recorder-dial/voice-recorder-dial.20261230.mp4",
+  "cover": "components/voice-recorder-dial/voice-recorder-dial.20261230.mp4",
   "tags": ["controls", "sliders", "canvas", "minimal", "spring"],
   "inspiredBy": [
     {

@@ -2,6 +2,6 @@
   "name": "Particle Orb",
   "description": "Noise-displaced particle sphere with additive-blended dots and custom vertex shader",
   "addedAt": "2025-05-03",
-  "cover": "particle-orb/particle-orb.mp4",
+  "cover": "components/particle-orb/particle-orb.mp4",
   "tags": ["effects", "geometric"]
 }

@@ -3,6 +3,6 @@
   "description": "An ASCII trading terminal drawn from box-drawing glyphs, whose screen burns into drifting embers and reassembles as the next one — scrub backwards and the same debris replays in reverse.",
   "addedAt": "2026-07-18",
   "defaultSize": "full",
-  "cover": "terminal-disintegrate/terminal-disintegrate.mp4",
+  "cover": "components/terminal-disintegrate/terminal-disintegrate.mp4",
   "tags": ["effects", "pixel-art"]
 }

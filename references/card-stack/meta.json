@@ -2,6 +2,6 @@
   "name": "Scrollable Card Stack",
   "description": "An infinite stack of cards placed with perspective one on top of another.",
   "addedAt": "2025-05-03",
-  "cover": "card-stack-1/card-stack-1.mp4",
+  "cover": "components/card-stack/card-stack-1.mp4",
   "tags": ["cards-grids", "minimal"]
 }

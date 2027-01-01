@@ -2,7 +2,7 @@
   "name": "Cat Lettering",
   "description": "Cut-paper letters with a black cat behind them that watches the pointer, swats letters and claws them.",
   "addedAt": "2026-12-29",
-  "cover": "cat-lettering/cat-lettering.20261230.mp4",
+  "cover": "components/cat-lettering/cat-lettering.20261230.mp4",
   "tags": ["effects", "silly", "hover", "spring", "svg"],
   "inspiredBy": [
     {

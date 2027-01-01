@@ -74,7 +74,7 @@ export const HeroSection = ({
           className="pointer-events-none absolute inset-0 w-full translate-y-10 [mask-image:linear-gradient(transparent_10%,black,transparent)] opacity-50 mix-blend-lighten"
           style={{ filter: `hue-rotate(${VIDEO_HUE_ROTATE + hueShift}deg)` }}
         >
-          <source src="https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com/emerald-template/home-hero-bg.mov" />
+          <source src="https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com/components/emerald-template/home-hero-bg.mov" />
         </video>
       )}
       <HeroExample {...demo} />

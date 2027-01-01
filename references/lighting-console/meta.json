@@ -4,7 +4,7 @@
   "addedAt": "2026-12-29",
   "category": "application",
   "defaultSize": "full",
-  "cover": "lighting-console/lighting-console.20261230.mp4",
+  "cover": "components/lighting-console/lighting-console.20261230.mp4",
   "tags": ["pages", "sliders", "webgl", "drag", "skeuomorphism"],
   "inspiredBy": [
     {

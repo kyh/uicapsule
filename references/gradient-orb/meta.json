@@ -2,6 +2,6 @@
   "name": "Gradient Orb",
   "description": "Glowing shader orb with noise-based color mixing, hue rotation, and breathing pulse",
   "addedAt": "2026-03-10",
-  "cover": "gradient-orb/gradient-orb.mp4",
+  "cover": "components/gradient-orb/gradient-orb.mp4",
   "tags": ["effects", "geometric"]
 }

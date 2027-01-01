@@ -74,7 +74,7 @@ const Cell = ({ bounce, duration, entrance, gridIndex, iconSize, outlines }: Cel
       alt=""
       className="pointer-events-none"
       style={{ height: iconSize, width: iconSize }}
-      src={`https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com/illustrations/blueprint/%20${(gridIndex % 100) + 1}.svg`}
+      src={`https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com/components/infinite-grid/blueprint/${(gridIndex % 100) + 1}.svg`}
     />
   </motion.div>
 );

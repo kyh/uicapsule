@@ -2,7 +2,7 @@
   "name": "Spectrum Dial",
   "description": "A card of rainbow light that is its own dial: turn it anywhere and the spectrum swings through the hours of a day.",
   "addedAt": "2026-12-29",
-  "cover": "spectrum-dial/spectrum-dial.20261230.mp4",
+  "cover": "components/spectrum-dial/spectrum-dial.20261230.mp4",
   "tags": ["controls", "colorful", "sliders", "drag", "shaders"],
   "inspiredBy": [
     {

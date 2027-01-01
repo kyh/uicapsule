@@ -3,7 +3,7 @@
   "description": "Product page for a beige all-in-one computer whose tiny OS, keyboard, floppy drive and stickers all work.",
   "addedAt": "2026-12-29",
   "featured": true,
-  "cover": "retro-computer-landing/retro-computer-landing.20261230.mp4",
+  "cover": "components/retro-computer-landing/retro-computer-landing.20261230.mp4",
   "tags": ["pages", "landing-pages", "skeuomorphism", "3d", "drag"],
   "category": "marketing",
   "defaultSize": "full",

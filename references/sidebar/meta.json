@@ -2,7 +2,7 @@
   "name": "Resizable Sidebar",
   "description": "A shadcn-inspired application sidebar with a draggable resize handle.",
   "addedAt": "2025-09-23",
-  "cover": "resizable-sidebar/resizable-sidebar.mp4",
+  "cover": "components/sidebar/resizable-sidebar.mp4",
   "tags": ["navigation", "minimal"],
   "inspiredBy": [
     {

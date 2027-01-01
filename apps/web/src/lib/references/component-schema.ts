@@ -11,8 +11,14 @@ const tagsSchema = z
 
 const linkSchema = z.object({ label: z.string().min(1), url: z.url() });
 
-const coverKeySchema = z.string().regex(/^[a-z0-9-]+\/[\w.-]+\.(?:mp4|webm|png|jpe?g|webp|gif)$/u, {
-  error: "cover must be a bucket key like <slug>/<slug>.mp4",
+const coverKeySchema = z
+  .string()
+  .regex(/^components\/[a-z0-9-]+\/[\w.-]+\.(?:mp4|webm|png|jpe?g|webp|gif)$/u, {
+    error: "cover must be a bucket key like components/<slug>/<slug>.mp4",
+  });
+
+const homeKeySchema = z.string().regex(/^og\/[\w.-]+\.(?:mp4|jpg)$/u, {
+  error: "a home page media key like og/og.mp4",
 });
 
 // WARNING: the site frames these hosts, so adding one is a reviewed edit here, never a meta.json field.
@@ -112,8 +118,8 @@ export const coverStillKey = (cover: string) => cover.replace(/\.[^.]+$/u, ".jpg
 
 /** Bucket keys of the home page's share video and its poster, written by `pnpm og:video`. */
 export const homeMediaSchema = z.object({
-  poster: coverKeySchema,
-  video: coverKeySchema,
+  poster: homeKeySchema,
+  video: homeKeySchema,
 });
 
 export type HomeMedia = z.infer<typeof homeMediaSchema>;

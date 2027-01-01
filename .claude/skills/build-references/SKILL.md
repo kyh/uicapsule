@@ -176,11 +176,11 @@ ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate:for
 
 # 4. cover is live and typed correctly
 curl -s -o /dev/null -w "%{http_code} %{content_type}\n" \
-  "$NEXT_PUBLIC_ASSETS_URL/<slug>/<slug>.mp4"   # 200 video/mp4
+  "$NEXT_PUBLIC_ASSETS_URL/components/<slug>/<slug>.mp4"   # 200 video/mp4
 
 # 5. meta.json carries everything the gallery + detail page need
 python3 -c "import json; m=json.load(open('references/<slug>/meta.json')); \
-  assert m['cover']=='<slug>/<slug>.mp4'; \
+  assert m['cover']=='components/<slug>/<slug>.mp4'; \
   assert m['addedAt'] and m['tags'] and m['inspiredBy']; print('meta ok')"
 
 # 6. the card actually plays on the grid

@@ -2,7 +2,7 @@
   "name": "Coffee Label",
   "description": "A letterpress coffee label whose watercolour bleeds into a new origin, in Hindi and English.",
   "addedAt": "2026-12-29",
-  "cover": "coffee-label/coffee-label.20261230.mp4",
+  "cover": "components/coffee-label/coffee-label.20261230.mp4",
   "tags": ["effects", "paper", "morph", "colorful"],
   "inspiredBy": [
     {

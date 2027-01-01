@@ -3,6 +3,6 @@
   "description": "Liquid-glass shader orb that morphs through material presets — siri, aurora, plasma, chrome, opal, blue drop, violet ember",
   "addedAt": "2026-09-01",
   "featured": true,
-  "cover": "liquid-orb/liquid-orb.mp4",
+  "cover": "components/liquid-orb/liquid-orb.mp4",
   "tags": ["effects", "geometric"]
 }

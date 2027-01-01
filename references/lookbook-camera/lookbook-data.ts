@@ -1,5 +1,5 @@
 const LOOK_IMAGE_BASE =
-  "https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com/lookbook-camera/looks";
+  "https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com/components/lookbook-camera/looks";
 
 export type ItemCategory = "Outerwear" | "Knitwear" | "Tops" | "Trousers" | "Skirt" | "Footwear";
 

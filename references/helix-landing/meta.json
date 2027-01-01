@@ -2,7 +2,7 @@
   "name": "Helix Landing",
   "description": "A biotech landing with a DNA helix set in type: spin it, point at a base pair and rewrite the strand.",
   "addedAt": "2026-12-29",
-  "cover": "helix-landing/helix-landing.20261230.mp4",
+  "cover": "components/helix-landing/helix-landing.20261230.mp4",
   "tags": ["pages", "minimal", "3d", "drag", "inertia"],
   "category": "marketing",
   "defaultSize": "full",

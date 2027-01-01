@@ -2,6 +2,6 @@
   "name": "Wireframe Orb",
   "description": "Curl-noise-displaced particle cloud rendered as a continuous line strip with bloom",
   "addedAt": "2026-03-10",
-  "cover": "wireframe-orb/wireframe-orb.mp4",
+  "cover": "components/wireframe-orb/wireframe-orb.mp4",
   "tags": ["effects", "geometric"]
 }

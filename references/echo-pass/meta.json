@@ -3,7 +3,7 @@
   "description": "An access pass on a lanyard you can grab, swing and flip; tap it on the reader and its name echoes outward.",
   "addedAt": "2026-12-29",
   "featured": true,
-  "cover": "echo-pass/echo-pass.20261230.mp4",
+  "cover": "components/echo-pass/echo-pass.20261230.mp4",
   "tags": ["cards-grids", "drag", "physics", "3d"],
   "inspiredBy": [
     {
