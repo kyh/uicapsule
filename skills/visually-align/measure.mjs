@@ -3,7 +3,7 @@
 //
 //   node measure.mjs line   <url> <target> <target>...   do these share an edge? (--edge left)
 //   node measure.mjs center <url> <container> <target>   is the target's visual weight in the middle?
-//   node measure.mjs gaps   <url> <container> <target>   the clear space on each side of the target
+//   node measure.mjs gaps   <url> <container> <target>   the clear space on each side of the target, negative where it sticks out
 //
 // A target is a CSS or Playwright selector, first visible match, with an optional suffix:
 //   .icon          the pixels it paints
@@ -83,7 +83,7 @@ const diff = async ([a, b]) => {
     weight[i] = Math.max(...[0, 1, 2].map((c) => Math.abs(on.data[at + c] - off.data[at + c])))
     max = Math.max(max, weight[i])
   }
-  if (max < 8) return null
+  if (max === 0) return null
   let [left, top, right, bottom, mass, x, y] = [width, height, 0, 0, 0, 0, 0]
   for (let i = 0; i < weight.length; i++) {
     const share = weight[i] / max
@@ -225,7 +225,8 @@ try {
       } else {
         const [outer, inner] = [await measure(`${parse(targets[0]).selector}::box`), await measure(targets[1])]
         if (mode === 'gaps') {
-          report(null, ['left', 'right', 'top', 'bottom'].map((side) => `${side} ${fixed(Math.abs(inner[side] - outer[side]))}`).join('  '))
+          const clear = (side) => (['left', 'top'].includes(side) ? inner[side] - outer[side] : outer[side] - inner[side])
+          report(null, ['left', 'right', 'top', 'bottom'].map((side) => `${side} ${fixed(clear(side))}`).join('  '))
         } else {
           const own = await measure(`${parse(targets[1]).selector}::box`)
           for (const [axis, size] of [['x', own.right - own.left], ['y', own.bottom - own.top]]) {

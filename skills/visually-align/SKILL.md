@@ -114,7 +114,7 @@ The label needs its own element: `text-box` does nothing to bare text inside a f
 }
 
 .button > .label {
-  --edge: calc(var(--r) * (1 - pi / 4) * var(--r) / var(--pill));
+  --edge: calc(var(--r) * (1 - pi / 4) * (var(--r) / var(--pill)));
 }
 ```
 
