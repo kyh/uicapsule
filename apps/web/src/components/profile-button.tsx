@@ -99,7 +99,7 @@ const linkProps = (link: ProfileLink) =>
     : { href: link.href };
 
 const Identity = ({ user }: { user: SessionUser }) => (
-  <div className="flex flex-col px-2.5 py-1.5 text-sm">
+  <div className="flex flex-col px-2 py-1.5 text-sm">
     <span className="truncate">{accountHandle(user)}</span>
     <span className="text-muted-foreground truncate text-xs">{user.email}</span>
   </div>
@@ -113,7 +113,7 @@ const MenuThemeRow = () => {
 
   return (
     <DropdownMenuGroup>
-      <div className="flex h-8 items-center gap-2 px-2.5 text-sm">
+      <div className="flex h-8 items-center gap-2 px-2 text-sm">
         <DropdownMenuLabel variant="row" className="flex-1">
           <span className="cap-center block">Theme</span>
         </DropdownMenuLabel>
@@ -146,7 +146,7 @@ const DrawerThemeRow = () => {
   const { theme, setTheme } = useTheme();
 
   return (
-    <div className="flex h-10 items-center gap-2 px-2.5 text-sm">
+    <div className="flex h-10 items-center gap-2 px-2 text-sm">
       <span className="cap-center flex-1">Theme</span>
       <SegmentedControl
         label="Theme"
@@ -237,7 +237,7 @@ const DesktopMenu = ({ user, signedIn }: ProfileMenuProps) => {
   );
 };
 
-const drawerRowClassName = "group flex h-10 w-full items-center gap-2 px-2.5 text-sm";
+const drawerRowClassName = "group flex h-10 w-full items-center gap-2 px-2 text-sm";
 
 const MobileDrawer = ({ user, signedIn }: ProfileMenuProps) => {
   const signOut = useSignOut();

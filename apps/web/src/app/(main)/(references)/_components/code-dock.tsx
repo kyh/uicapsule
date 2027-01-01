@@ -74,36 +74,36 @@ const FileIcon = ({ path }: { path: string }) => {
   switch (extensionOf(path)) {
     case "tsx":
     case "jsx": {
-      return <RiReactjsLine className={className} />;
+      return <RiReactjsLine data-icon="inline-start" className={className} />;
     }
 
     case "ts":
     case "js":
     case "mjs": {
-      return <RiCodeSSlashLine className={className} />;
+      return <RiCodeSSlashLine data-icon="inline-start" className={className} />;
     }
 
     case "css":
     case "scss": {
-      return <RiHashtag className={className} />;
+      return <RiHashtag data-icon="inline-start" className={className} />;
     }
 
     case "json": {
-      return <RiBracesLine className={className} />;
+      return <RiBracesLine data-icon="inline-start" className={className} />;
     }
 
     case "svg":
     case "png":
     case "jpg": {
-      return <RiImageLine className={className} />;
+      return <RiImageLine data-icon="inline-start" className={className} />;
     }
 
     case "md": {
-      return <RiFileTextLine className={className} />;
+      return <RiFileTextLine data-icon="inline-start" className={className} />;
     }
 
     default: {
-      return <RiFileLine className={className} />;
+      return <RiFileLine data-icon="inline-start" className={className} />;
     }
   }
 };

@@ -26,7 +26,7 @@ const useCopy = (label: string, value: string, onCopy?: () => void) => {
 };
 
 const narrowClassName =
-  "max-[27rem]:gap-1 max-[27rem]:px-2 max-[27rem]:has-data-[icon=inline-start]:pl-2";
+  "[--icon:--spacing(4.5)] max-[27rem]:gap-1 max-[27rem]:[--icon:--spacing(4)] max-[27rem]:[--px:--spacing(1)]";
 
 const brands = {
   chatgpt: { className: "", icon: RiOpenaiFill },
@@ -55,14 +55,13 @@ export const ListingButton = ({
       target="_blank"
       rel="noreferrer"
       aria-label={link.label}
-      className={cn(buttonVariants({ size: "lg" }), narrowClassName, branding?.className)}
+      className={cn(
+        buttonVariants({ size: "lg" }),
+        branding && [narrowClassName, branding.className],
+      )}
     >
       {branding && (
-        <branding.icon
-          aria-hidden="true"
-          data-icon="inline-start"
-          className="size-4.5 max-[27rem]:size-4"
-        />
+        <branding.icon aria-hidden="true" data-icon="inline-start" className="size-(--icon)" />
       )}
       <span className="cap-center">{label}</span>
       {!branding && <ArrowUpRightIcon aria-hidden="true" data-icon="inline-end" />}
@@ -94,12 +93,12 @@ const CopyActionButton = ({
       <span
         aria-hidden="true"
         data-icon="inline-start"
-        className="grid size-4.5 place-items-center max-[27rem]:size-4"
+        className="grid size-(--icon) place-items-center"
       >
-        <CopyStateIcon copied={copied} className="size-3.5 text-current" />
+        <CopyStateIcon copied={copied} className="size-4 text-current" />
       </span>
-      <span className="cap-center max-[22.5rem]:hidden">{label}</span>
-      <span className="cap-center min-[22.5rem]:hidden">{narrowLabel}</span>
+      <span className="cap-center max-[23rem]:hidden">{label}</span>
+      <span className="cap-center min-[23rem]:hidden">{narrowLabel}</span>
     </Button>
   );
 };

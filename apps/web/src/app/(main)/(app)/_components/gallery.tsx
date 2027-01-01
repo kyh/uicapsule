@@ -96,7 +96,7 @@ const GalleryGrid = ({
       <div className="rule-b hatch flex min-h-14 items-center gap-2 px-4 py-2.5 sm:min-h-16">
         {filter.filters.length === 0 && (
           <Button variant="outline" size="sm" className="shrink-0" onClick={requestSearch}>
-            <SlidersHorizontalIcon aria-hidden="true" />
+            <SlidersHorizontalIcon data-icon="inline-start" aria-hidden="true" />
             Filters
           </Button>
         )}

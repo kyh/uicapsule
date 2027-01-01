@@ -253,13 +253,16 @@ const ReferencePage = ({ build }: Pick<ProfileScene, "build">) => (
       </span>
       <span className="flex h-39 flex-col gap-2 border-b p-4">
         <span className="text-muted-foreground text-xs font-medium">Build this</span>
-        <span className="flex flex-wrap gap-1.5">
+        <span className="flex flex-wrap gap-1.25">
           <Button data-target="build" loading={build === "starting"} size="sm" tabIndex={-1}>
             Build with UIC agent
           </Button>
           <Button size="sm" tabIndex={-1} variant="outline">
             Build with your agent
-            <span data-icon="inline-end" className="inline-flex">
+            <span
+              data-icon="inline-end"
+              className="mr-[calc((var(--icon)---spacing(3))/2)] inline-flex"
+            >
               <CopyStateIcon copied={false} size="sm" />
             </span>
           </Button>

@@ -24,7 +24,10 @@ const FADE_RIGHT =
   "[scrollbar-width:none] [mask-image:linear-gradient(to_right,black_calc(100%-1.5rem),transparent)]";
 
 const FieldIcon = ({ children }: { children: ReactNode }) => (
-  <span className="group-hover/field:[&>*]:text-foreground flex size-4 shrink-0 items-center justify-center [&>*]:transition-colors">
+  <span
+    data-icon="inline-end"
+    className="group-hover/field:[&>*]:text-foreground flex size-4 shrink-0 items-center justify-center [&>*]:transition-colors"
+  >
     {children}
   </span>
 );
@@ -164,10 +167,10 @@ const InstallTabsBox = ({ component, className }: InstallTabsProps) => {
       render={<section />}
       className={className}
     >
-      <TabsList variant="ghost" aria-label="Get the code" className="-ml-2">
+      <TabsList variant="ghost" aria-label="Get the code">
         <TabsIndicator />
         {(upstream ? UPSTREAM_TABS : INSTALL_TABS).map((value) => (
-          <TabsTrigger key={value} value={value}>
+          <TabsTrigger key={value} value={value} className="first-of-type:-ml-(--pad-label)">
             {LABELS[value]}
           </TabsTrigger>
         ))}

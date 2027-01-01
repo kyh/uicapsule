@@ -41,7 +41,7 @@ const Card = ({
       <h2 className="flex min-w-0 flex-1 items-center gap-2">
         <Link
           {...link}
-          className="truncate after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
+          className="cap-center truncate after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
         >
           {name}
         </Link>

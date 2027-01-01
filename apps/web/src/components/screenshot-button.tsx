@@ -11,13 +11,13 @@ export const ScreenshotButton = ({
 }) => (
   <label
     className={buttonVariants({
-      className: "relative",
+      className: "relative -mr-(--pad-icon) [--icon:--spacing(5)]",
       size: "icon",
       variant: "quiet",
     })}
     title={label}
   >
-    <ImagePlusIcon className="size-5" />
+    <ImagePlusIcon />
     <input
       type="file"
       accept="image/jpeg,image/png,image/webp"

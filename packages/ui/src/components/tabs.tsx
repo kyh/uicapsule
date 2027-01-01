@@ -62,9 +62,9 @@ const TabsTrigger = ({ className, children, ...props }: TabsPrimitive.Tab.Props)
   <TabsPrimitive.Tab
     data-slot="tabs-trigger"
     className={cn(
-      "hover:text-foreground data-active:text-foreground focus-visible:ring-ring/50 relative inline-flex shrink-0 items-center justify-center gap-1.5 text-sm whitespace-nowrap transition-[color,box-shadow] outline-none focus-visible:ring-3 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-      "group-data-[variant=pill]/tabs-list:h-8 group-data-[variant=pill]/tabs-list:rounded-full group-data-[variant=pill]/tabs-list:px-4",
-      "group-data-[variant=ghost]/tabs-list:h-7 group-data-[variant=ghost]/tabs-list:rounded-md group-data-[variant=ghost]/tabs-list:px-2.5 group-data-[variant=ghost]/tabs-list:text-xs",
+      "control-pad [--icon:--spacing(4)] hover:text-foreground data-active:text-foreground focus-visible:ring-ring/50 relative inline-flex shrink-0 items-center justify-center gap-1.5 text-sm whitespace-nowrap transition-[color,box-shadow] outline-none focus-visible:ring-3 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--icon)",
+      "group-data-[variant=pill]/tabs-list:h-(--h) group-data-[variant=pill]/tabs-list:rounded-(--r) group-data-[variant=pill]/tabs-list:px-(--pad-label) group-data-[variant=pill]/tabs-list:[--h:--spacing(8)] group-data-[variant=pill]/tabs-list:[--px:--spacing(3)] group-data-[variant=pill]/tabs-list:[--r:calc(var(--h)/2)]",
+      "group-data-[variant=ghost]/tabs-list:h-(--h) group-data-[variant=ghost]/tabs-list:rounded-(--r) group-data-[variant=ghost]/tabs-list:px-(--pad-label) group-data-[variant=ghost]/tabs-list:has-data-[icon=inline-start]:pl-(--pad-icon) group-data-[variant=ghost]/tabs-list:[--h:--spacing(7)] group-data-[variant=ghost]/tabs-list:[--px:--spacing(2)] group-data-[variant=ghost]/tabs-list:[--r:var(--radius-md)] group-data-[variant=ghost]/tabs-list:text-xs",
       "group-data-[variant=line]/tabs-list:rounded-sm group-data-[variant=line]/tabs-list:pb-3",
       className,
     )}

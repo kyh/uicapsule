@@ -44,7 +44,7 @@ const CardMenu = ({
       render={
         <Button
           aria-label={`Actions for ${name}`}
-          className="relative z-1"
+          className="relative z-1 -mr-(--pad-icon)"
           loading={pending}
           size="icon-xs"
           variant="ghost"

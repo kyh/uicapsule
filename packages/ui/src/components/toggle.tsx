@@ -13,7 +13,8 @@ const toggleVariants = cva(
     defaultVariants: { size: "default", variant: "outline" },
     variants: {
       size: {
-        default: "h-8 rounded-lg px-2.5",
+        default:
+          "control-pad h-(--h) rounded-(--r) px-(--pad-label) [--h:--spacing(8)] [--icon:--spacing(4)] [--px:--spacing(2.25)] [--r:var(--radius-lg)]",
         "icon-xs": "size-6 rounded-sm [&_svg:not([class*='size-'])]:size-3.5",
         swatch: "size-8 rounded-full",
       },

@@ -76,7 +76,7 @@ const triggerClassname = (highlighted: boolean) => cn("shrink-0", highlighted &&
 const DEFAULT_ROW = "default";
 
 const rowClassname =
-  "flex w-full items-center gap-2 min-h-8 rounded-lg px-2.5 py-1.5 text-sm outline-none select-none hover:bg-muted focus-visible:bg-muted data-[empty]:text-muted-foreground [&:hover_[data-slot=checkbox]]:border-muted-foreground/60 [&:hover_[data-slot=radio-group-item]]:border-muted-foreground/60";
+  "flex w-full items-center gap-2 min-h-8 rounded-md px-2 py-1.5 text-sm outline-none select-none hover:bg-muted focus-visible:bg-muted data-[empty]:text-muted-foreground [&:hover_[data-slot=checkbox]]:border-muted-foreground/60 [&:hover_[data-slot=radio-group-item]]:border-muted-foreground/60";
 
 /** Moves the gallery to another filter, writing it to the address. */
 export const useGalleryNavigation = () => {
@@ -106,7 +106,7 @@ interface FilterInputProps {
 }
 
 const FilterInput = ({ value, onChange }: FilterInputProps) => (
-  <div className="flex h-10 w-0 min-w-full shrink-0 items-center gap-2 border-b px-3">
+  <div className="flex h-10 w-0 min-w-full shrink-0 items-center gap-2 border-b px-3.5">
     <SearchIcon className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
     <BareInput
       variant="filter"
@@ -139,7 +139,9 @@ const FacetLabel = ({ facet, selected }: FacetProps) => {
     <>
       <span className="cap-center">{facet.label}</span>
       {names.length > 1 ? (
-        <Badge variant="count">{names.length}</Badge>
+        <Badge data-icon="inline-end" variant="count">
+          {names.length}
+        </Badge>
       ) : (
         <ChevronDownIcon data-icon="inline-end" />
       )}

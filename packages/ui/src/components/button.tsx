@@ -10,7 +10,7 @@ import { triggerHaptic } from "#/lib/haptics.ts";
 import { cn } from "cn";
 
 const buttonVariants = cva(
-  "group/button relative inline-flex shrink-0 items-center justify-center text-sm font-normal whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,scale] outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:scale-[0.98] data-disabled:pointer-events-none data-disabled:opacity-50 aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button relative inline-flex shrink-0 items-center justify-center text-sm font-normal whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,scale] outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:scale-[0.98] data-disabled:pointer-events-none data-disabled:opacity-50 aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 control-pad [--icon:--spacing(4)] [&_svg:not([class*='size-'])]:size-(--icon)",
   {
     compoundVariants: [
       { className: "[&>:first-child]:bg-primary", loading: true, variant: "default" },
@@ -32,23 +32,24 @@ const buttonVariants = cva(
       },
       size: {
         default:
-          "h-8 gap-1.5 rounded-lg px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        icon: "size-8 rounded-lg",
-        "icon-lg": "size-9 rounded-lg",
-        "icon-round": "size-8 rounded-full",
-        "icon-sm": "size-7 rounded-md",
-        "icon-xs": "size-6 rounded-sm [&_svg:not([class*='size-'])]:size-3",
+          "h-(--h) gap-1.5 rounded-(--r) px-(--pad-label) has-data-[icon=inline-end]:pr-(--pad-icon) has-data-[icon=inline-start]:pl-(--pad-icon) [--h:--spacing(8)] [--px:--spacing(2.25)] [--r:var(--radius-lg)]",
+        icon: "size-(--h) rounded-lg [--h:--spacing(8)]",
+        "icon-lg": "size-(--h) rounded-lg [--h:--spacing(9)]",
+        "icon-round": "size-(--h) rounded-full [--h:--spacing(8)]",
+        "icon-sm": "size-(--h) rounded-md [--h:--spacing(7)]",
+        "icon-xs": "size-(--h) rounded-sm [--h:--spacing(6)] [--icon:--spacing(3)]",
         inline: "h-auto gap-1 font-medium",
-        lg: "h-9 gap-2 rounded-full px-4 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
+        lg: "h-(--h) gap-2 rounded-(--r) px-(--pad-label) has-data-[icon=inline-end]:pr-(--pad-icon) has-data-[icon=inline-start]:pl-(--pad-icon) [--h:--spacing(9)] [--px:--spacing(3)] [--r:calc(var(--h)/2)]",
         "panel-cell":
-          "h-full w-8 rounded-none border-l border-foreground/5 [&_svg]:fill-current [&_svg:not([class*='size-'])]:size-3",
-        pill: "h-9 gap-1.5 rounded-full px-3",
-        sm: "h-7 gap-1 rounded-md px-2 text-(length:--text-ui) has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        snippet: "h-10 gap-2 rounded-lg px-3 text-left whitespace-normal",
+          "h-full w-8 rounded-none border-l border-foreground/5 [--icon:--spacing(3)] [&_svg]:fill-current",
+        pill: "h-(--h) gap-1.5 rounded-(--r) px-(--pad-label) has-data-[icon=inline-end]:pr-(--pad-icon) has-data-[icon=inline-start]:pl-(--pad-icon) [--h:--spacing(9)] [--px:--spacing(2.5)] [--r:calc(var(--h)/2)]",
+        sm: "h-(--h) gap-1 rounded-(--r) px-(--pad-label) has-data-[icon=inline-end]:pr-(--pad-icon) has-data-[icon=inline-start]:pl-(--pad-icon) text-(length:--text-ui) [--h:--spacing(7)] [--icon:--spacing(3.5)] [--px:--spacing(1.75)] [--r:var(--radius-md)]",
+        snippet:
+          "h-(--h) gap-2 rounded-(--r) px-(--pad-label) has-data-[icon=inline-end]:pr-(--pad-icon) has-data-[icon=inline-start]:pl-(--pad-icon) text-left whitespace-normal [--edge:1px] [--h:--spacing(10)] [--px:--spacing(2.5)] [--r:var(--radius-lg)]",
         "snippet-tall":
           "h-auto items-start gap-2 rounded-lg px-3 py-2.5 text-left whitespace-normal",
         tile: "h-16 w-full rounded-none border-l lg:w-16",
-        xs: "h-6 gap-1 rounded-sm px-2 text-xs has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
+        xs: "h-(--h) gap-1 rounded-(--r) px-(--pad-label) has-data-[icon=inline-end]:pr-(--pad-icon) has-data-[icon=inline-start]:pl-(--pad-icon) text-xs [--h:--spacing(6)] [--icon:--spacing(3)] [--px:--spacing(1.75)] [--r:var(--radius-sm)]",
       },
       variant: {
         default:

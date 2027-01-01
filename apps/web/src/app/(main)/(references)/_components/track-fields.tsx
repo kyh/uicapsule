@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { PlayIcon, PauseIcon } from "lucide-react";
+import { PauseIcon } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
+import { PlayIcon } from "@repo/ui/components/play-icon";
 import { SliderFill, SliderPrimitive as Slider, SliderThumb } from "@repo/ui/components/slider";
 import { cn } from "cn";
 import { PROP_ROW, ROW_LABEL } from "#/components/control-row.ts";

@@ -195,7 +195,7 @@ export const OwnAgentButton = ({ id, own = true }: { id: string; own?: boolean }
       }}
     >
       Build with your agent
-      <span data-icon="inline-end" className="inline-flex">
+      <span data-icon="inline-end" className="mr-[calc((var(--icon)---spacing(3))/2)] inline-flex">
         <CopyStateIcon copied={isCopied} size="sm" />
       </span>
     </Button>
@@ -222,7 +222,7 @@ export const ReferenceBuildActions = ({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-1.25">
           <Button
             size="sm"
             loading={build.isPending}

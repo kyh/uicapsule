@@ -337,7 +337,7 @@ export const PropControls = ({ controls, values, onChange, onReset }: PropContro
           <Button
             variant="quiet"
             size="sm"
-            className="-ml-2"
+            className="-ml-(--pad-icon)"
             disabled={atDefaults(entries)}
             focusableWhenDisabled
             onClick={() => {
@@ -345,7 +345,7 @@ export const PropControls = ({ controls, values, onChange, onReset }: PropContro
               onReset();
             }}
           >
-            <RotateCcwIcon aria-hidden />
+            <RotateCcwIcon data-icon="inline-start" aria-hidden />
             Reset
           </Button>
         </div>
