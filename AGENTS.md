@@ -185,7 +185,7 @@ packages/
   inspector/     # Inspect bar, element picker, annotations: shared by the extension and web app
   mcp-app/       # MCP App views for /mcp: React built to one inline HTML file
 references/         # Gallery components, one workspace package per slug — has its own AGENTS.md
-skills/          # The skills /mcp and the plugin zip ship (skills-lock.json pins them); .claude/skills links to each
+skills/          # The skills /mcp and the plugin zip ship (skills-lock.json pins the third-party ones); .claude/skills links to each
 .agents/skills/  # practices-* skills: which upstream practice each convention follows, with the link
 ```
 

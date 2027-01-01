@@ -78,8 +78,14 @@ for (const entry of readdirSync(AGENT_SKILLS)) {
   }
 }
 
-for (const name of names) {
+const served = readdirSync(SKILLS, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name);
+
+for (const name of served) {
   symlinkSync(path.join("../../skills", name), path.join(AGENT_SKILLS, name));
 }
 
-console.log(`✓ ${names.length} skills in skills/, linked from .claude/skills`);
+console.log(
+  `✓ ${names.length} skills restored, all ${served.length} in skills/ linked from .claude/skills`,
+);
