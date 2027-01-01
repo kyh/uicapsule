@@ -267,7 +267,7 @@ pnpm skills:update    # Bump the skills-lock.json skills (emilkowalski, jakubkre
 pnpm skills:sync      # Restore skills/ to exactly what skills-lock.json pins
 pnpm plugin:openai    # Zip apps/openai-plugin/ + the served skills for the ChatGPT/Codex portal (uicapsule-<version>.zip)
 pnpm blob put <file> --key <key>  # Upload to the assets Blob store (new keys only; `del <key>…` deletes); works locally and in cloud sessions
-pnpm upstream:refresh # Copy every GitHub repository an `upstream` component showcases to Blob at its latest commit, the page's backup when the author's is gone; deletes copies neither main nor this checkout uses. Monthly in CI, as a PR
+pnpm upstream:backup  # Overwrite our Blob copy of every GitHub repository an `upstream` component showcases with its latest; a repository that is gone keeps its copy. CI runs it monthly and when a meta.json changes on main
 pnpm og:video         # By hand, never in verify: records the home loop and share stills to Blob (apps/web/AGENTS.md)
 cd packages/ui && pnpm dlx shadcn@latest add <component>
 ```

@@ -14,7 +14,7 @@ workflows:
     '.github/workflows/index-search.yml':
         - 'actions/checkout@v7.0.1'
         - 'pnpm/setup@v3.2.0'
-    '.github/workflows/upstream-copies.yml':
+    '.github/workflows/upstream-backup.yml':
         - 'actions/checkout@v7.0.1'
         - 'pnpm/setup@v3.2.0'
 dependencies:

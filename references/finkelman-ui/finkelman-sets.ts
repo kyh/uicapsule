@@ -1,5 +1,6 @@
 import meta from "./meta.json" with { type: "json" };
-import copies from "./upstream.lock.json" with { type: "json" };
+
+const REGISTRIES = meta.upstream.registries;
 
 /** A child element a control reads its content from, such as one message of an inbox. */
 export interface FinkelmanSlot {
@@ -30,7 +31,7 @@ export interface FinkelmanControlSpec {
 export interface FinkelmanSet {
   controls: readonly FinkelmanControlSpec[];
   /** Its registry's key in `meta.json`, which holds the repository. */
-  id: keyof typeof meta.upstream.registries;
+  id: keyof typeof REGISTRIES;
   name: string;
   /** The narrowest its controls lay out at, in pixels: in less room they are scaled down instead. */
   narrowest?: number;
@@ -3063,5 +3064,5 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
   },
 ];
 
-/** Where a set's files are served from, as base URLs in the order to try them. */
-export const sourcesOf = (set: FinkelmanSet) => copies[set.id].sources;
+/** The GitHub repository a set lives in, as owner/repo. */
+export const repositoryOf = (set: FinkelmanSet) => REGISTRIES[set.id];

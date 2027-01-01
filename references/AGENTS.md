@@ -84,16 +84,15 @@
   source is never handed out, React ports of the author's controls included. This is the one list of the
   registries: a showcase that needs them imports its `meta.json`. Use it when the author publishes a registry; port
   and credit with `inspiredBy` when they don't.
-- We keep a copy of every GitHub repository in `upstream.registries`, so the showcase works when the
-  author's is gone (Kai). To add an author, list their repositories there, run `pnpm upstream:refresh`
-  and load each file from `upstream.lock.json`'s `sources` for that registry: base URLs in the order to
-  try, jsDelivr and then our copy in Blob, both at the locked `commit`. `finkelman-control.tsx` does it;
-  a component can't import another's code, so a new one carries its own few lines. jsDelivr leads because
-  Vercel's firewall challenged some script requests to Blob in testing. `.github/workflows/upstream-copies.yml`
-  refreshes on the 15th of each month and opens a pull request when something moved: open the page before
-  merging it, since the author's change may need one of ours. A repository that can't be reached keeps
-  its commit. So does one that dropped a file the component names or its license, and that fails
-  the run. A repository with no license file is refused. The install command still goes to the author.
+- We back up every GitHub repository in `upstream.registries`, so the showcase works when the author's is
+  gone (Kai). Listing it there is all the config: `.github/workflows/upstream-backup.yml` runs
+  `pnpm upstream:backup` when a `meta.json` changes on `main` and on the 15th of each month, and overwrites
+  the one copy in Blob, `upstream/<owner>/<repo>/`. A file the author dropped stays there, and a repository
+  that is gone keeps its copy. One with no license file is not copied. Load each file from the author's
+  latest on jsDelivr (`gh/<owner>/<repo>@HEAD/`), then from our copy, as `finkelman-control.tsx` does; a
+  component can't import another's code, so a new one carries its own few lines. jsDelivr leads because
+  Vercel's firewall challenged some script requests to Blob in testing. Nothing is pinned, so the author's
+  updates show up by themselves, broken ones included. The install command still goes to the author.
 
 ## Curation Philosophy
 

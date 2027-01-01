@@ -127,22 +127,3 @@ test("requires valid metadata and a real preview before publishing a local compo
   await rm(path.join(directory, "preview.tsx"));
   assert.deepEqual(await validateComponentDirectory(directory), ["missing preview.tsx"]);
 });
-
-test("asks for a copy of every GitHub registry a component showcases", async (context) => {
-  const upstream = {
-    item: "knobs/knob",
-    registries: { dials: "ada/dials", hosted: "@ada", knobs: "ada/knobs" },
-    url: "https://ada.example/",
-  };
-
-  const lock = { knobs: { commit: "a".repeat(40), sources: ["https://cdn.example/"] } };
-
-  const directory = await fixture(context, [
-    ["meta.json", JSON.stringify({ ...validMeta, upstream })],
-    ["upstream.lock.json", JSON.stringify(lock)],
-  ]);
-
-  assert.deepEqual(await validateComponentDirectory(directory), [
-    "upstream.lock.json: no copy of dials; run pnpm upstream:refresh",
-  ]);
-});

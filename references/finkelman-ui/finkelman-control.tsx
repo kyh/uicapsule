@@ -4,18 +4,19 @@ import { cn } from "cn";
 import { useEffect, useRef, useState } from "react";
 import type { ComponentProps } from "react";
 
-import { FINKELMAN_SETS, sourcesOf } from "./finkelman-sets";
+import { FINKELMAN_SETS, repositoryOf } from "./finkelman-sets";
 import type { FinkelmanControlSpec, FinkelmanSet } from "./finkelman-sets";
 import { setFinkelmanSound } from "./finkelman-sound";
 import { connectControl, triggerOf } from "./finkelman-wiring";
 import type { FinkelmanElement } from "./finkelman-wiring";
 
-const sourceAt = (set: FinkelmanSet, attempt: number) => {
-  const sources = sourcesOf(set);
-  const index = attempt % sources.length;
+const LATEST = "https://cdn.jsdelivr.net/gh/";
+const BACKUP = "https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com/upstream/";
 
-  return { base: sources[index] ?? "", isLast: index === sources.length - 1 };
-};
+const isFirstSource = (attempt: number) => attempt % 2 === 0;
+
+const repository = (set: FinkelmanSet, attempt: number) =>
+  isFirstSource(attempt) ? `${LATEST}${repositoryOf(set)}@HEAD/` : `${BACKUP}${repositoryOf(set)}/`;
 
 const scripts = new Map<string, HTMLScriptElement>();
 
@@ -154,8 +155,7 @@ const LiveElement = ({
   }, [sound]);
 
   useEffect(() => {
-    const { base, isLast } = sourceAt(set, attempt);
-    const script = scriptFor(`${base}${spec.file}`, set.module);
+    const script = scriptFor(`${repository(set, attempt)}${spec.file}`, set.module);
     let live = true;
     let disconnect: (() => void) | null = null;
 
@@ -177,10 +177,10 @@ const LiveElement = ({
     const fit = new ResizeObserver(resize);
 
     const fail = () => {
-      if (isLast) {
-        setStatus("failed");
-      } else {
+      if (isFirstSource(attempt)) {
         retry.current();
+      } else {
+        setStatus("failed");
       }
     };
 
@@ -193,7 +193,7 @@ const LiveElement = ({
 
       setFinkelmanSound(audible.current);
       const el = build(spec);
-      disconnect = connectControl(id, el, base);
+      disconnect = connectControl(id, el, repository(set, attempt));
       resize();
       host.current.replaceChildren(el);
       element.current = el;

@@ -8,7 +8,6 @@ import {
   componentMetaSchema,
   componentPackageSchema,
 } from "../apps/web/src/lib/references/component-schema.ts";
-import { repositoriesOf, UPSTREAM_LOCK, upstreamLockSchema } from "./upstream-copies.ts";
 
 export const ignoredDirectories = new Set(["node_modules", "dist", ".cache", ".turbo"]);
 const codeExtensions = new Set([".ts", ".tsx", ".js", ".jsx", ".mts", ".cts", ".mjs", ".cjs"]);
@@ -40,22 +39,6 @@ export const validateComponentDirectory = async (directory: string) => {
 
   if (meta.data.type === "remote") {
     return issues;
-  }
-
-  const repositories = repositoriesOf(meta.data.upstream?.registries ?? {});
-
-  if (repositories.length > 0) {
-    const lock = await readFile(path.join(directory, UPSTREAM_LOCK), "utf-8")
-      .then((source) => upstreamLockSchema.parse(JSON.parse(source)))
-      .catch(() => ({}));
-
-    const uncopied = repositories.filter(([registry]) => !Object.hasOwn(lock, registry));
-
-    if (uncopied.length > 0) {
-      issues.push(
-        `${UPSTREAM_LOCK}: no copy of ${uncopied.map(([registry]) => registry).join(", ")}; run pnpm upstream:refresh`,
-      );
-    }
   }
 
   const preview = await lstat(path.join(directory, "preview.tsx")).catch(() => null);
