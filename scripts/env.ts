@@ -25,5 +25,12 @@ export const skillsCliEnv = () => ({ ...process.env, DISABLE_TELEMETRY: "1" });
 /** This process's whole environment for git, which fails on a missing repository instead of asking for a login. */
 export const gitEnv = () => ({ ...process.env, GIT_TERMINAL_PROMPT: "0" });
 
+/** What a process that runs someone else's code gets: enough to start Node and a browser, and no secret. */
+export const envWithoutSecrets = () => ({
+  E2E_CHROMIUM: process.env.E2E_CHROMIUM,
+  HOME: process.env.HOME,
+  PATH: process.env.PATH,
+});
+
 /** A Chromium for `pnpm e2e` other than the one Playwright installed, such as a system one. */
 export const chromiumPath = () => text(process.env.E2E_CHROMIUM);

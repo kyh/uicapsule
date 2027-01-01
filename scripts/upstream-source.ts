@@ -15,6 +15,7 @@ import { z } from "zod";
 
 import { componentMetaSchema } from "../apps/web/src/lib/references/component-schema.ts";
 import type { BuiltOn } from "../apps/web/src/lib/references/component-schema.ts";
+import { builtOnFolder } from "../apps/web/src/lib/references/stored-build.ts";
 
 const REFERENCES = path.resolve(import.meta.dirname, "../references");
 
@@ -239,8 +240,8 @@ export const patched = (
 };
 
 /** Where a component keeps the code it is built on: a folder named after the repository. */
-export const upstreamFolder = (slug: string, { repository }: BuiltOn) =>
-  path.join(REFERENCES, slug, path.posix.basename(repository));
+export const upstreamFolder = (slug: string, builtOn: BuiltOn) =>
+  path.join(REFERENCES, slug, builtOnFolder(builtOn));
 
 const entriesOf = (slug: string, folder: string) => {
   const inside = `${folder}${path.sep}`;

@@ -148,7 +148,10 @@ const registryFields = (component: LocalComponentSummary) => ({
  * is a `registry:item`, which the CLI installs into any project, with no components.json. One whose
  * source is `upstream` carries no files: installing it prints how to install its items.
  */
-export const buildShadcnRegistryItem = async (component: LocalComponentSummary) => {
+export const buildShadcnRegistryItem = async (
+  component: LocalComponentSummary,
+  readFiles: typeof readSourceFiles = readSourceFiles,
+) => {
   if (component.upstream) {
     return {
       ...registryFields(component),
@@ -161,7 +164,7 @@ export const buildShadcnRegistryItem = async (component: LocalComponentSummary) 
 
   const [pkg, sourceFiles] = await Promise.all([
     readJson(path.join(referencesRoot, component.slug, "package.json"), componentPackageSchema),
-    readSourceFiles(component),
+    readFiles(component),
   ]);
 
   const dependencies = [
