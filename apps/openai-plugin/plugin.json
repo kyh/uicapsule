@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "uicapsule",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Give your agent an eye for design: skills that lead to better UI decisions and tasteful design, and references to build from.",
   "author": {
     "name": "UICapsule",
@@ -86,7 +86,7 @@
         "commerce": false
       },
       "publication": {
-        "release_notes": "Nine more bundled skills, 39 in all, covering interface cleanup, layout shift, interruptible motion, capturing a style, frontend design and React performance and composition; the others are updated. Search now covers references people made public as well as the gallery, and tells working components from captures: screenshots, videos and links nobody has built yet. A new tool, report_issue, lets the agent report a problem with the server."
+        "release_notes": "The bundled skills are updated to their latest versions. Two are new: visually-align, which lines up icons, labels and padding by formula, and refine-taste. Six motion skills are now part of emil-design-eng and improve-animations, so there are 35 in all. Saved videos now reach the agent as timed frames, so it can read their motion."
       }
     }
   }

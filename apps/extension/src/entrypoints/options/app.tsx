@@ -88,7 +88,7 @@ export const App = () => {
         <div>
           <h1 className="font-semibold">UICapsule</h1>
           <p className="text-sm text-muted-foreground">
-            Click the toolbar icon, press ⌥⇧R or right-click a page to save a component to your
+            Click the toolbar icon, press ⌥⇧R or right-click a page to save a reference to your
             account.
           </p>
         </div>
