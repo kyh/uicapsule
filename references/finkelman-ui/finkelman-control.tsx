@@ -101,6 +101,21 @@ const fitTo = (
   host.style.setProperty("zoom", scale.toFixed(3));
 };
 
+const sizeTo = (
+  host: HTMLElement,
+  stage: HTMLElement,
+  { height, room = [0, 0], width }: FinkelmanControlSpec,
+  { property, unit = "", unscaled }: NonNullable<FinkelmanSet["size"]>,
+) => {
+  const scale = Math.min(1, stage.clientWidth / width, stage.clientHeight / height);
+
+  host.style.setProperty(property, `${(unscaled * scale).toFixed(3)}${unit}`);
+  host.style.setProperty(
+    "padding-block",
+    room.map((px) => `${Math.round(px * scale)}px`).join(" "),
+  );
+};
+
 type Status = "loading" | "ready" | "failed";
 
 const LiveElement = ({
@@ -141,14 +156,22 @@ const LiveElement = ({
     let live = true;
     let disconnect: (() => void) | null = null;
 
-    const fit = new ResizeObserver(() => {
-      if (stage.current && host.current && element.current) {
+    const resize = () => {
+      if (!stage.current || !host.current) {
+        return;
+      }
+
+      if (set.size) {
+        sizeTo(host.current, stage.current, spec, set.size);
+      } else if (element.current) {
         fitTo(host.current, element.current, stage.current, {
           narrowest: set.narrowest,
           widest: spec.width,
         });
       }
-    });
+    };
+
+    const fit = new ResizeObserver(resize);
 
     const fail = () => {
       if (attempt === 0) {
@@ -168,6 +191,7 @@ const LiveElement = ({
       setFinkelmanSound(audible.current);
       const el = build(spec);
       disconnect = connectControl(id, el, repository(set, attempt));
+      resize();
       host.current.replaceChildren(el);
       element.current = el;
       fit.observe(stage.current);

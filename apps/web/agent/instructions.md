@@ -52,7 +52,7 @@ before its step. Their paths into the repository, such as
    build with, the same set `/mcp` serves. Start with `emil-design-eng` and `frontend-design`, then
    by what it does: `animate`, `better-motion`, `choreograph`, `gestures`, `apple-design`,
    `interaction-design` for motion; `better-ui`, `better-typography`, `better-colors`,
-   `better-layout`, `beautiful-shadows` for surfaces; `practices-ui` and `shadcn` for this repo's
+   `better-layout`, `visually-align`, `beautiful-shadows` for surfaces; `practices-ui` and `shadcn` for this repo's
    conventions. Before you record, check it with `review-animations`, `interrupt-ui` and
    `better-interface`.
 4. End an `account` reference's build with `publish-component`, and a `repository` reference's with
