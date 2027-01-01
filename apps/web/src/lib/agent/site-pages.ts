@@ -654,7 +654,7 @@ export const mcpGuide: InstallGuide = {
     },
     {
       demo: "skills",
-      names: ["better-motion", "animate", "better-accessibility", "interface-review"],
+      names: ["better-motion", "emil-design-eng", "better-accessibility", "interface-review"],
       text: `${REPO_SKILLS.length} skills on motion, gestures, accessibility, typography, color, layout, copy, capturing a style and React performance and composition. They help your agent make better UI decisions and turn out tasteful work, in any project.`,
       title: "Build better UI",
     },

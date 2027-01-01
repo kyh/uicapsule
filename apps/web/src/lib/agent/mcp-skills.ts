@@ -20,8 +20,6 @@ export interface Skill {
 
 /** The skills `/mcp` and the OpenAI plugin zip ship: exactly the folders in the repo's `skills/`, which `.claude/skills/` links to. `skills-lock.json` pins the third-party ones. Provenance lives in `skills/THIRD_PARTY.md`. */
 export const REPO_SKILLS = [
-  "animate",
-  "animation-performance",
   "animation-vocabulary",
   "apple-design",
   "ask-sonner",
@@ -41,18 +39,15 @@ export const REPO_SKILLS = [
   "emil-design-eng",
   "explain-interface",
   "extract-taste",
-  "find-animation-opportunities",
   "fix-layout-shift",
   "frontend-design",
   "gestures",
   "improve-animations",
   "interface-review",
-  "interrupt-ui",
   "mobile-native",
   "pick-ui-library",
   "prototype",
-  "remove-animations",
-  "review-animations",
+  "refine-taste",
   "state-machine",
   "unslop-ui",
   "variant",

@@ -1,6 +1,6 @@
 ---
 name: fix-layout-shift
-description: Find and fix every layout shift in an app — content that jumps when fonts, images, or data arrive, buttons that move right before you click them, text that changes width when a number updates, and shifts that happen after interaction, not just on load. Loads every page on a slow connection with the cache disabled at mobile and desktop widths, records each shift with the elements that moved, fixes the cause instead of the symptom, and records a before/after video of every fix. Use when asked to find, audit, or fix layout shift, CLS, jumping or jumpy content, janky loading, "the button moved when I clicked", or flicker on load. For motion that feels wrong use review-animations; for dropped frames use animation-performance.
+description: Fix interfaces that move when they shouldn't, in one component or across a whole app — content that jumps when fonts, images, or data arrive, buttons that move right before you click them, text that jitters when a number updates, a label change that pushes its neighbors. Use for any layout shift, CLS, or jumpy content, even in a small snippet, and for flicker on load. For a whole app, it loads every page on a slow connection at mobile and desktop widths, records each shift with the elements that moved, fixes the cause instead of the symptom, and records a before/after video. For motion that feels wrong or drops frames use improve-animations.
 ---
 
 # Fixing Layout Shift
@@ -13,7 +13,13 @@ If the user runs this skill on its own, with no request attached, reply only wit
 
 Otherwise, start on the request.
 
-A hunting skill. It does ONE thing: find content that moves when the user didn't move it, trace each move to its cause, fix that cause, and prove the fix on video. It does not polish visuals (that's `emil-design-eng`), stress-test with long data (that's `break-ui`), or tune motion (that's `review-animations`).
+A hunting skill. It does one thing: find content that moves when the user didn't move it, trace each move to its cause, fix that cause, and prove the fix on video. It does not polish visuals (that's `emil-design-eng`), stress-test with long data (that's `break-ui`), or tune motion (that's `improve-animations`).
+
+## One shift, or the whole app
+
+If the user points at one shift they can already see, don't run the workflow below. Find the symptom in [CATALOG.md](CATALOG.md), fix its cause in their code, and check what the fix leaves open: the state with no data, the longest label, the error. If text changes in place, like a button going from "Save" to "Saved", keep the change announced to screen readers. Reply with the code and a line on the cause. Write out anything new it needs, like a skeleton, instead of using a component that doesn't exist in their app.
+
+The workflow is for "find the layout shifts in my app".
 
 ## Operating Posture
 
@@ -172,3 +178,7 @@ Close with the before/after CLS per page and where the videos are.
 ## Tone
 
 Plain and visual. A layout shift is easiest to understand on video, so point at the video. Name what moved, by how much, when, and why. Don't moralize about Core Web Vitals scores: the user cares that the button moved, not that a number went over 0.1.
+
+---
+
+Before/after examples and docs for this skill: https://aiforui.dev/skills/fix-layout-shift

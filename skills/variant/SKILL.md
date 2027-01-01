@@ -1,6 +1,6 @@
 ---
 name: variant
-description: Builds multiple variants of a component you're working on and helps you iterate and pick one.
+description: Builds variants of a component for you to compare and refine. Once you choose one, it removes the picker and the other variants.
 disable-model-invocation: true
 ---
 
@@ -9,6 +9,8 @@ disable-model-invocation: true
 This skill takes one described piece of UI and builds three versions that differ on purpose. They go behind a picker in the real page, so you can flip between them and choose.
 
 It produces candidates and never ranks them. Reviewing existing UI is `interface-review` and `better-interface`, stress testing one component is `break` and working through a component's states is `state-machine`.
+
+If the user is choosing from an existing picker, go straight to **Keep the chosen variant and remove the picker**.
 
 ## Different answers, not different tints
 
@@ -26,19 +28,7 @@ Pick **one primary axis** and give each variant a different position on it. The 
 
 ## The floor every variant clears
 
-Before a variant enters the picker it clears `better-interface`'s escalation triggers, which are:
-
-- Every control has an accessible name and a visible focus indicator.
-- Keyboard reaches everything a pointer does.
-- Motion and auto-playing content respect `prefers-reduced-motion`.
-- Nothing clips, overlaps or becomes unreachable at 320px width or 200% zoom.
-- Body and control text pass their required contrast ratio.
-- No state or meaning rides on color alone, and no state change on motion alone.
-- A destructive action has a confirmation, an undo or a distinct treatment.
-- Truncated content has a way to reach the full value.
-- Nothing hides past a scroll edge or behind a disclosure with no visible cue.
-- Every error names a way to recover.
-- No semantic color is used against its meaning, such as the danger hue on a non-destructive action.
+Before a variant enters the picker it clears every escalation trigger in `better-interface`.
 
 That floor is identical across variants. It is not an axis and never trades against one. Where a direction can only work by breaking it, say so and drop the direction.
 
@@ -71,7 +61,7 @@ This step is done when no two variants share a position and you can state each o
 
 Host the variants on the page that will actually contain the piece, with the real chrome, the real neighbours and realistic data.
 
-Select with a URL search param such as `?__variant=quiet`, so every variant is a link you can send someone. A grouped list beside the piece sets it. Where there is no room beside the piece, it moves above it as a select with the same groups. [picker.md](picker.md) holds the spec.
+Select with a URL search param such as `?__variant=quiet`, so every variant is a link you can send someone. [picker.md](picker.md) holds the spec.
 
 Render one variant at a time, full size. Thumbnails distort spacing and scale, and spacing is usually the thing you are choosing between.
 
@@ -96,11 +86,15 @@ Say where the picker is running, which key flips it and which width you judged a
 
 Never mark a favourite in the table. Asked directly, answer from how often the piece is seen and from the product's personality, not from which one you enjoyed building.
 
-## 6. Promote one, delete the rest
+End with "Reply `keep <name>` to use that version and remove the picker and the other variants."
 
-On a choice, build that variant properly where it belongs, following the project's own conventions. Then delete the other variants, the picker and the hosting page's import of the variants. Search for the variant names and the `__variant` param, and check the diff leaves nothing of the harness behind.
+## 6. Keep the chosen variant and remove the picker
 
-Asked for another round instead, keep the harness and run **Name the axis before writing code** again, taking new positions around the direction the user leaned toward.
+Keep the picker while the user browses, hides it with `H` or asks for tweaks. For another round, run **Name the axis before writing code** again, taking new positions around the direction the user leaned toward.
+
+Any clear final choice is enough, such as "keep Quiet" or "let's go with Dense". For "keep this one" or "remove the switcher", read `__variant` from the user's current URL. If you can't tell which variant they mean, ask which to keep.
+
+Render the chosen version directly where it belongs, keeping its latest edits and following the project's conventions. Remove the other variants and the picker, including their imports, wrappers, styles, keyboard handlers and URL handling. Check the diff and verify the chosen version works without `__variant`.
 
 ## Before you finish
 
@@ -108,5 +102,5 @@ Asked for another round instead, keep the harness and run **Name the axis before
 | --- | --- |
 | Variants differ only in accent color or a few words | Move one to a different position on the primary axis, or cut it |
 | Lorem ipsum, three rows, "Jane Doe" | Real copy and the item count the page will really carry |
-| Picker restyled with the project's tokens | Keep it visibly outside the design system |
-| One long row of tabs, one per variant | A grouped list beside the piece that scrolls on its own; a select above it where the list does not fit |
+| `var(--` or a project class in the picker's CSS | Keep it visibly outside the design system |
+| `__variant`, `variant-picker` or discarded variant names after a choice | Remove leftover picker code and unused variant files |

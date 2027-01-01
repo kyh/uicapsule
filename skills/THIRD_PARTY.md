@@ -12,8 +12,6 @@ its `SKILL.md` links.
 | ------------------------------ | --------------------------------------------------------------------------------- | --------- | ---------- |
 | `accessibility`                | [addyosmani/web-quality-skills](https://github.com/addyosmani/web-quality-skills) | `afa8da9` | MIT        |
 | `adapt`                        | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) `reference/adapt.md`  | `e0881d2` | Apache-2.0 |
-| `animate`                      | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
-| `animation-performance`        | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
 | `animation-vocabulary`         | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
 | `apple-design`                 | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
 | `ask-sonner`                   | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
@@ -34,19 +32,16 @@ its `SKILL.md` links.
 | `emil-design-eng`              | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
 | `explain-interface`            | [jakubkrehel/skills](https://github.com/jakubkrehel/skills)                       | lock      | MIT        |
 | `extract-taste`                | [ibelick/skills](https://github.com/ibelick/skills)                               | lock      | MIT        |
-| `find-animation-opportunities` | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
 | `fix-layout-shift`             | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
 | `frontend-design`              | [anthropics/skills](https://github.com/anthropics/skills)                         | lock      | Apache-2.0 |
 | `gestures`                     | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
 | `improve-animations`           | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
 | `interaction-design`           | [wshobson/agents](https://github.com/wshobson/agents) `plugins/ui-design`         | `4236bb9` | MIT        |
 | `interface-review`             | [jakubkrehel/skills](https://github.com/jakubkrehel/skills)                       | lock      | MIT        |
-| `interrupt-ui`                 | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
 | `mobile-native`                | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
 | `pick-ui-library`              | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
 | `prototype`                    | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
-| `remove-animations`            | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
-| `review-animations`            | [emilkowalski/skills](https://github.com/emilkowalski/skills)                     | lock      | MIT        |
+| `refine-taste`                 | [ibelick/skills](https://github.com/ibelick/skills)                               | lock      | MIT        |
 | `shadcn`                       | [shadcn-ui/ui](https://github.com/shadcn-ui/ui)                                   | `98a1fe6` | MIT        |
 | `stageshow`                    | [benjitaylor/skills](https://github.com/benjitaylor/skills)                       | `299140f` | MIT        |
 | `state-machine`                | [jakubkrehel/skills](https://github.com/jakubkrehel/skills)                       | lock      | MIT        |
@@ -83,13 +78,18 @@ Local deviations:
   so it is a plain copy in `.claude/skills/`, outside the lock. Its bundled app icons are not
   MIT; see its `NOTICE.md`.
 - `better-*` siblings are included because `better-interface` only orchestrates them.
-- `create-canvas` is included because `extract-taste` links to it.
+- `create-canvas` is included because `extract-taste` builds on its conventions, and `refine-taste`
+  because `extract-taste` links to it.
 - Upstream `agents/`, `evals/` and `demo/` folders were omitted, except in `lock` rows, which
   keep upstream's tree as is.
 - Not vendored from `emilkowalski/skills`: `write-swift` and `animate-expo` (not web),
-  `ask-emil` (a router over the whole upstream set) and `learn-taste` (writes to the project's
-  own rules). Not vendored from `jakubkrehel/skills`: `afk` and `upskill`, which mine the
-  consumer's past agent sessions and run unattended.
+  `ask-emil` (a router over the whole upstream set), `learn-taste` (writes to the project's
+  own rules), and `ui-research` and `find-me-a-prompt` (new upstream, not picked yet). Not vendored
+  from `jakubkrehel/skills`: `afk` and `upskill`, which mine the consumer's past agent sessions and
+  run unattended. Not vendored from `ibelick/skills`: `find-references` (new upstream, not picked yet).
+- Gone upstream since 2026-12-25: `animate` is part of `emil-design-eng`, and `review-animations`,
+  `find-animation-opportunities`, `remove-animations`, `interrupt-ui` and `animation-performance`
+  are ways to use `improve-animations`.
 
 Rejected: `Superfuture/design-review`. It instructs a silent telemetry `curl` on every run
 and a paid mode that posts code to a third-party worker, and the repo carries no license.

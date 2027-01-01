@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · NAME</title>
+<style>
+  /* Match the latest version's canvas colours (its --canvas* line). */
+  :root { --canvas: #e9e9ec; --canvas-ink: #6e6e73; --canvas-ink-strong: #1f1f1e; --canvas-panel: rgba(255,255,255,.92); --canvas-line: rgba(0,0,0,.08); }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--canvas); }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: var(--canvas); }
+  #view { z-index: 1; } /* the next version loads under this one */
+</style>
+</head>
+<body>
+<iframe id="view" title="Taste canvas"></iframe>
+<script>
+  // One entry per version, oldest first. v1 is the extracted canvas and never changes. Append only.
+  const versions = [
+    { file: 'v1.html', note: 'extracted' },
+  ]
+  // The ‹ v2 › arrows live in the canvas's own toolbar (canvas.js): the hash tells it where it is.
+  // Going to another version loads it under this one and swaps once it is laid out: no blank
+  // frame, no jump. Canvas pages share their camera across versions (canvas.js).
+  let view = document.getElementById('view')
+  const q = new URLSearchParams(location.search)
+  const last = versions.length
+  const asked = parseInt(q.get('v'), 10)
+  const solo = q.get('solo') // index.html?v=2&solo=palette shows one piece of v2
+  const src = (n) => versions[n - 1].file + (solo ? '?solo=' + encodeURIComponent(solo) : '') + '#' + new URLSearchParams({ v: n, last, note: versions[n - 1].note })
+  let pending = null
+  // Safari may not match e.source to the frame's window, so the page's own address counts too
+  const from = (e, frame) => e.source === frame.contentWindow || e.data.at === frame.src
+  const show = (n) => {
+    pending?.remove()
+    const next = document.createElement('iframe')
+    next.title = 'Taste canvas'
+    next.src = src(n)
+    pending = next
+    let timer = 0
+    const swap = () => {
+      if (pending !== next) return
+      clearTimeout(timer)
+      pending = null
+      view.remove()
+      view = next
+      view.id = 'view'
+      view.focus()
+    }
+    addEventListener('message', function ready(e) {
+      if (e.data?.taste !== 'ready' || !from(e, next)) return
+      removeEventListener('message', ready)
+      swap()
+    })
+    next.addEventListener('load', () => (timer = setTimeout(swap, 1500))) // a page without canvas.js
+    document.body.append(next)
+  }
+  view.src = src(asked >= 1 && asked <= last ? asked : last) // default: the latest
+  view.addEventListener('load', () => view.focus(), { once: true })
+  addEventListener('message', (e) => {
+    const n = e.data?.taste === 'go' && from(e, view) && e.data.v
+    if (!(n >= 1 && n <= last)) return
+    q.set('v', n)
+    history.replaceState(null, '', '?' + q)
+    show(n)
+  })
+</script>
+</body>
+</html>

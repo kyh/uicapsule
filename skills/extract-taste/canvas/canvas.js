@@ -32,7 +32,7 @@ body{background:var(--canvas,#efefed);color:var(--canvas-ink,#6b6b68);font:13px/
 .tc-item{position:absolute;left:0;top:0}
 .tc-bar{position:absolute;left:0;bottom:100%;display:flex;align-items:center;gap:4px;transform-origin:0 100%;transform:scale(var(--inv));white-space:nowrap;height:${BAR}px;max-width:calc(var(--w) / var(--inv))}
 .tc-bar button{all:unset;cursor:default;border-radius:4px;color:inherit;font:inherit}
-.tc-bar button:focus-visible,.tc-controls button:focus-visible{outline:2px solid var(--canvas-focus,#3b82f6);outline-offset:1px}
+.tc-bar button:focus-visible{outline:2px solid var(--canvas-focus,#3b82f6);outline-offset:1px}
 .tc-bar .tc-name{padding:2px 4px;margin-left:-4px;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .tc-bar .tc-handle{flex:none}
 .tc-name:hover{color:var(--canvas-ink-strong,#1f1f1e)}
@@ -43,11 +43,23 @@ body{background:var(--canvas,#efefed);color:var(--canvas-ink,#6b6b68);font:13px/
 .tc-handle svg{display:block}
 .tc-frame{position:relative;display:flex;flex-direction:column;background:#fff;box-shadow:0 0 0 1px var(--canvas-line,rgba(0,0,0,.08));overflow:hidden;container-type:inline-size} /* cqw in a piece = a share of its own width, in the canvas and alone */
 .tc-preview{flex:1 0 auto;min-height:0} /* nothing else: outer styles beat :host, items own their display */
-.tc-controls{position:fixed;right:12px;bottom:12px;display:flex;gap:2px;padding:3px;border-radius:8px;background:var(--canvas-panel,rgba(255,255,255,.92));box-shadow:0 0 0 1px var(--canvas-line,rgba(0,0,0,.08));z-index:2}
-.tc-controls button{all:unset;cursor:default;min-width:28px;height:26px;padding:0 6px;box-sizing:border-box;text-align:center;border-radius:5px;font:12px/26px ui-sans-serif,system-ui,sans-serif;color:var(--canvas-ink-strong,#1f1f1e);font-variant-numeric:tabular-nums}
-.tc-controls button:hover{background:rgba(0,0,0,.05)}
+.tc-controls{position:fixed;right:12px;bottom:12px;display:flex;align-items:center;gap:1px;padding:2px;border-radius:6px;background:var(--canvas-panel,rgba(255,255,255,.92));box-shadow:0 0 0 1px var(--canvas-line,rgba(0,0,0,.08)),0 1px 2px rgba(0,0,0,.05);z-index:2;-webkit-font-smoothing:antialiased}
+.tc-controls button{all:unset;cursor:default;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;text-align:center;border-radius:4px;font:500 11.5px/24px ui-sans-serif,system-ui,sans-serif;letter-spacing:-.005em;color:var(--canvas-ink-strong,#1f1f1e);font-variant-numeric:tabular-nums}
+.tc-controls button:hover,.tc-controls button:focus-visible{background:color-mix(in srgb,currentColor 7%,transparent);outline:none}
+.tc-controls .tc-zoom{min-width:40px;padding:0 2px}
+.tc-controls .tc-icon{position:relative;display:inline-grid;place-items:center;padding:0}
+.tc-controls .tc-icon svg{display:block}
+.tc-controls .tc-caret{min-width:14px;width:14px}
+.tc-pill{position:absolute;top:-4px;right:-5px;min-width:14px;height:14px;padding:0 3.5px;box-sizing:border-box;border-radius:7px;box-shadow:0 0 0 1.5px var(--canvas-panel,#fff);background:var(--canvas-ink-strong,#1f1f1e);color:var(--canvas,#fff);font:600 9px/14px ui-sans-serif,system-ui,sans-serif;text-align:center;font-variant-numeric:tabular-nums;pointer-events:none}
+.tc-pill:empty{display:none}
+.tc-sep{width:1px;height:14px;margin:0 3px;background:var(--canvas-line,rgba(0,0,0,.08))}
+neueface-annotate::part(list){left:auto;right:12px;bottom:52px;translate:none}
+.tc-controls button[aria-pressed=true]{background:color-mix(in srgb,currentColor 11%,transparent)}
+.tc-controls button:disabled{opacity:.3;background:none}
+.tc-version{pointer-events:none;padding:0 2px!important;min-width:28px!important}
 .tc-sr{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`
 
+  let sync = () => {}
   document.addEventListener('DOMContentLoaded', () => {
     const templates = [...document.querySelectorAll('template[data-name]')]
     const style = document.createElement('style')
@@ -56,6 +68,21 @@ body{background:var(--canvas,#efefed);color:var(--canvas-ink,#6b6b68);font:13px/
     const solo = new URLSearchParams(location.search).get('solo')
     if (solo != null) return renderSolo(templates.find((t) => t.id === solo))
     start(templates)
+    // comments: annotate.js (github.com/Neueface/annotate) beside this file; M or the comment icon.
+    // Only the pieces take comments, never the canvas around them; its own bar is off, ours has the icons.
+    const s = document.createElement('script')
+    s.src = 'annotate.js'
+    s.dataset.trigger = '.tc-comment'
+    s.dataset.within = '.tc-frame'
+    s.dataset.toolbar = 'false'
+    s.dataset.storageKey = 'taste:' + location.pathname.split('/').slice(-2).join('/') // per page
+    // comment mode (and so the pins) stays on across reloads and versions, for this tab
+    s.onload = () => {
+      try { if (sessionStorage.getItem('taste-comment')) window.annotate.enable() } catch {}
+      window.annotate?.store.subscribe(() => sync())
+      sync()
+    }
+    document.head.append(s)
   })
 
   function mount(host, tpl) {
@@ -89,10 +116,15 @@ body{background:var(--canvas,#efefed);color:var(--canvas-ink,#6b6b68);font:13px/
     frame.append(host)
     document.body.append(frame)
     mount(host, tpl)
+    if (window.parent !== window) parent.postMessage({ taste: 'ready', at: location.href }, '*')
   }
 
   function start(templates) {
-    const key = `taste-canvas:v2:${location.pathname}` // v2 keeps only pieces moved by hand
+    // one view per canvas folder, shared by its versions: going from v3 to v4 keeps the camera
+    // and positions per version: moving a piece in v3 leaves v4 as it was; a version not arranged
+    // yet starts from the closest earlier one that was
+    const key = `taste-canvas:v2:${location.pathname.replace(/[^/]*$/, '')}`
+    const posKey = `taste-canvas:pos:${location.pathname}`
     const ids = new Set()
     const items = []
     for (const tpl of templates) {
@@ -154,18 +186,19 @@ body{background:var(--canvas,#efefed);color:var(--canvas-ink,#6b6b68);font:13px/
     }
     pack()
 
-    // saved layout: camera + positions for current ids only
+    // saved layout: camera, and positions for current ids only
     let saved = null
+    let pos = null
     try {
-      const raw = localStorage.getItem(key)
-      if (raw && raw.length < 200_000) {
-        const doc = JSON.parse(raw)
-        if (doc && doc.v === 2) saved = doc
-      }
+      const doc = JSON.parse(localStorage.getItem(key))
+      if (doc && doc.v === 2) saved = doc
+      pos = JSON.parse(localStorage.getItem(posKey))
+      const m = location.pathname.match(/^(.*\/v)(\d+)\.html$/)
+      for (let n = m ? +m[2] : 0; !pos && n > 1; ) pos = JSON.parse(localStorage.getItem(`taste-canvas:pos:${m[1]}${--n}.html`))
     } catch {}
-    if (saved && saved.pos && typeof saved.pos === 'object') {
+    if (pos && typeof pos === 'object') {
       for (const it of items) {
-        const p = saved.pos[it.id]
+        const p = pos[it.id]
         if (Array.isArray(p) && finite(p[0]) && finite(p[1])) {
           it.x = p[0]
           it.y = p[1]
@@ -240,6 +273,7 @@ body{background:var(--canvas,#efefed);color:var(--canvas-ink,#6b6b68);font:13px/
     controls.className = 'tc-controls'
     controls.setAttribute('role', 'toolbar')
     controls.setAttribute('aria-label', 'View')
+    controls.dataset.annotateUi = '' // presses here are never comments, in comment mode too
     const btn = (label, aria, fn) => {
       const b = document.createElement('button')
       b.type = 'button'
@@ -250,11 +284,56 @@ body{background:var(--canvas,#efefed);color:var(--canvas-ink,#6b6b68);font:13px/
       controls.append(b)
       return b
     }
-    btn('−', 'Zoom out', () => zoomCenter(1 / 1.25))
+    const glyph = (b, d) => ((b.className = 'tc-icon'), (b.innerHTML = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`), b)
+    const sep = () => {
+      const s = document.createElement('span')
+      s.className = 'tc-sep'
+      controls.append(s)
+      return s
+    }
+    // inside refine-taste's viewer: the URL hash says where this version sits (index.html sets it),
+    // so ‹ vN › are drawn with the rest of the toolbar and nothing moves once the page is up
+    const ver = new URLSearchParams(location.hash.slice(1))
+    if (window.parent !== window && +ver.get('v') >= 1) {
+      const v = +ver.get('v')
+      const last = +ver.get('last') || v
+      const go = (n) => () => (flush(), parent.postMessage({ taste: 'go', v: n, at: location.href }, '*'))
+      const prev = glyph(btn('', 'Previous version', go(v - 1)), 'M7.5 2.5 4 6l3.5 3.5')
+      const at = btn('v' + v, `v${v} of ${last}${ver.get('note') ? ': ' + ver.get('note') : ''}`, () => {})
+      const next = glyph(btn('', 'Next version', go(v + 1)), 'm4.5 2.5 3.5 3.5-3.5 3.5')
+      prev.disabled = v <= 1
+      next.disabled = v >= last
+      at.className = 'tc-version'
+      sep()
+    }
+    glyph(btn('', 'Zoom out', () => zoomCenter(1 / 1.25)), 'M2.5 6h7')
     const pct = btn('100%', 'Zoom to 100%', () => zoomCenter(1 / cam.z))
-    btn('+', 'Zoom in', () => zoomCenter(1.25))
+    pct.className = 'tc-zoom'
+    glyph(btn('', 'Zoom in', () => zoomCenter(1.25)), 'M2.5 6h7M6 2.5v7')
     btn('Fit', 'Fit all items', fit)
     btn('Reset', 'Reset view', reset)
+    sep()
+    // Mesurer's comment icon and caret; the pill counts open comments, 99+ past that (the list
+    // behind the caret scrolls, filters and searches, so any number stays manageable)
+    const note = btn('', 'Comment (M)', () => {})
+    note.className = 'tc-comment tc-icon'
+    note.innerHTML = '<svg width="20" height="20" viewBox="9.4 12.5 12 12" fill="none" stroke="currentColor" stroke-width=".6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.38 18.46C11.38 16.29 13.2 14.52 15.37 14.52C17.54 14.52 19.31 16.29 19.31 18.46C19.31 20.63 17.54 22.39 15.37 22.39H13.28C12.23 22.39 11.38 21.54 11.38 20.49V18.46Z"/><path d="M13.95 18.46H16.79M15.37 17.04V19.88"/></svg><span class="tc-pill"></span>'
+    const all = btn('', 'All comments', () => (window.annotate?.toggleList(), sync()))
+    all.className = 'tc-icon tc-caret'
+    all.innerHTML = '<svg width="8" height="8" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>'
+    sync = () => requestAnimationFrame(() => {
+      const a = window.annotate
+      const on = !!a?.enabled
+      note.setAttribute('aria-pressed', on)
+      all.setAttribute('aria-pressed', !!a?.listOpen)
+      const n = a ? a.getComments().filter((t) => t.status === 'open').length : 0
+      note.lastChild.textContent = n > 99 ? '99+' : n || ''
+      all.setAttribute('aria-label', n ? `All comments, ${n} open` : 'All comments')
+      all.title = all.getAttribute('aria-label')
+      try { sessionStorage.setItem('taste-comment', on ? '1' : '') } catch {}
+    })
+    addEventListener('click', sync, true)
+    addEventListener('keyup', sync, true)
     document.body.append(controls, live, help)
 
     // measured bounds, refreshed together when any frame resizes
@@ -329,7 +408,8 @@ body{background:var(--canvas,#efefed);color:var(--canvas-ink,#6b6b68);font:13px/
       setCam(40 - b.x0, 72 - b.y0, 1)
     }
 
-    // saving: debounced, small, versioned
+    // saving: debounced, small, versioned. Moving one piece pins them all where they are
+    const pin = () => items.forEach((t) => Object.assign(t, { moved: true, auto: false }))
     let saveTimer = 0
     const flush = () => {
       clearTimeout(saveTimer)
@@ -337,7 +417,8 @@ body{background:var(--canvas,#efefed);color:var(--canvas-ink,#6b6b68);font:13px/
       const pos = {}
       for (const it of items) if (it.moved) pos[it.id] = [Math.round(it.x * 100) / 100, Math.round(it.y * 100) / 100]
       try {
-        localStorage.setItem(key, JSON.stringify({ v: 2, cam: { x: cam.x, y: cam.y, z: cam.z }, pos }))
+        localStorage.setItem(key, JSON.stringify({ v: 2, cam: { x: cam.x, y: cam.y, z: cam.z } }))
+        localStorage.setItem(posKey, JSON.stringify(pos))
       } catch {}
     }
     function save() {
@@ -391,7 +472,7 @@ body{background:var(--canvas,#efefed);color:var(--canvas-ink,#6b6b68);font:13px/
         it.handle.removeEventListener('pointercancel', end)
         it.handle.removeEventListener('lostpointercapture', end)
         if (moving && moving.req) cancelAnimationFrame(moving.req)
-        if (moving && (it.x !== moving.ox || it.y !== moving.oy)) Object.assign(it, { moved: true, auto: false })
+        if (moving && (it.x !== moving.ox || it.y !== moving.oy)) pin()
         place(it)
         moving = null
         save()
@@ -409,7 +490,7 @@ body{background:var(--canvas,#efefed);color:var(--canvas-ink,#6b6b68);font:13px/
       e.stopPropagation()
       it.x = clamp(it.x + d[0] / Math.min(1, cam.z), -LIMIT, LIMIT)
       it.y = clamp(it.y + d[1] / Math.min(1, cam.z), -LIMIT, LIMIT)
-      Object.assign(it, { moved: true, auto: false })
+      pin()
       place(it)
       reveal(it.handle)
       save()
@@ -610,7 +691,8 @@ body{background:var(--canvas,#efefed);color:var(--canvas-ink,#6b6b68);font:13px/
       if (t instanceof Element && !panning && !moving) requestAnimationFrame(() => reveal(t))
     })
 
-    // first view
+    // first view: hidden until the pieces are packed from their real heights, so nothing jumps
+    world.style.visibility = 'hidden'
     write()
     // once fonts and pieces have rendered: pack from real heights, then fit a first visit
     const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()
@@ -620,6 +702,9 @@ body{background:var(--canvas,#efefed);color:var(--canvas-ink,#6b6b68);font:13px/
           measure()
           pack()
           if (!savedCam) fit()
+          write()
+          world.style.visibility = ''
+          if (window.parent !== window) parent.postMessage({ taste: 'ready', at: location.href }, '*')
         })
       )
     )
