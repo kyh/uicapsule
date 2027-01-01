@@ -1,6 +1,6 @@
 import type {
-  InferContractRouterInputs,
-  InferContractRouterOutputs,
+  InferRouterContractInputs,
+  InferRouterContractOutputs,
   RouterContractClient,
 } from "@orpc/contract";
 
@@ -24,11 +24,11 @@ export type ContractClient = RouterContractClient<Contract>;
  *
  * @public
  */
-export type RouterInputs = InferContractRouterInputs<Contract>;
+export type RouterInputs = InferRouterContractInputs<Contract>;
 
 /**
  * Every procedure's output, for a client that names one.
  *
  * @public
  */
-export type RouterOutputs = InferContractRouterOutputs<Contract>;
+export type RouterOutputs = InferRouterContractOutputs<Contract>;
