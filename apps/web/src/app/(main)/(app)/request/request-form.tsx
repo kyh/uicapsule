@@ -201,7 +201,7 @@ export const RequestForm = ({ className }: { className?: string }) => {
             <DropzoneButton
               dragging={dragging}
               filled={featured !== undefined}
-              aria-label="Attach a recording or screenshot"
+              aria-label={featured ? "Attach a recording or screenshot" : undefined}
               onClick={() => fileInputRef.current?.click()}
               onDragOver={(event) => {
                 event.preventDefault();
@@ -233,8 +233,7 @@ export const RequestForm = ({ className }: { className?: string }) => {
               type="file"
               accept={ATTACHMENT_ACCEPT}
               multiple
-              className="sr-only"
-              tabIndex={-1}
+              hidden
               onChange={(event) => {
                 if (event.target.files) {
                   addFiles(event.target.files);
