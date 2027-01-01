@@ -186,10 +186,11 @@ try {
           }, on)
         const hide = (on) =>
           handle.evaluate((el, [hidden, text]) => {
-            const style = document.getElementById('__align') ?? document.head.appendChild(Object.assign(document.createElement('style'), { id: '__align' }))
+            // A constructed sheet: a strict style-src blocks an injected <style>.
+            if (!window.__alignSheet) document.adoptedStyleSheets.push((window.__alignSheet = new CSSStyleSheet()))
             el.toggleAttribute('data-align-target', hidden)
             const all = '[data-align-target], [data-align-target] *'
-            style.textContent = `*, *::before, *::after { transition: none !important } ${all} { ${text ? '-webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important; text-shadow: none !important' : 'visibility: hidden !important'} }`
+            window.__alignSheet.replaceSync(`*, *::before, *::after { transition: none !important } ${all} { ${text ? '-webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important; text-shadow: none !important' : 'visibility: hidden !important'} }`)
           }, [on, kind !== 'ink'])
 
         await hide(false)

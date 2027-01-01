@@ -122,7 +122,7 @@ The label needs its own element: `text-box` does nothing to bare text inside a f
 - **Label side:** two rounded corners remove `2r²(1 - π/4)` of area. Spread over the button's height, that is the space the eye loses, and `--edge` gives it back. At a radius of 0 it is 0.
 - The `:first-child` and `:last-child` rules cover icon first, icon last, label only and icon only (a true circle) with no variants.
 - A border adds to the height: include its width in `--pill`, or draw it with an inset `box-shadow`.
-- Dividing a length by a length needs Chrome 140, Safari 26 or Firefox 158. Elsewhere the label's `--edge` is dropped and it gets plain `--px`. If the button is always a full pill, `calc(var(--pill) * (1 - pi / 4))` is the same number and works everywhere.
+- Dividing a length by a length needs Chrome 140, Safari 26 or Firefox 158. Elsewhere the label's `--edge` is dropped and it gets plain `--px`. If the button is always a full pill, `calc(var(--pill) * 0.2146)` is the same value (`1 - π/4` worked out) and works wherever `lh` does.
 
 ### Lopsided shapes: put the centroid in the center
 
