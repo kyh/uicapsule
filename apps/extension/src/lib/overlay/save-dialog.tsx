@@ -174,7 +174,7 @@ export const SaveDialog = ({
         onKeyDown={onKeyDown}
       >
         <DialogHeader>
-          <DialogTitle>Save a component</DialogTitle>
+          <DialogTitle>Save a reference</DialogTitle>
         </DialogHeader>
         <div className="relative flex h-50 items-center justify-center overflow-hidden rounded-lg bg-muted p-3">
           <img

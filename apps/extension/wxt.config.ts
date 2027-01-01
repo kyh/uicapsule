@@ -12,7 +12,7 @@ export default defineConfig({
     const store = mode === "production";
 
     const manifest: UserManifest = {
-      action: { default_title: "Save a component" },
+      action: { default_title: "Save a reference" },
       commands: {
         _execute_action: {
           description: "Open UICapsule",
@@ -27,7 +27,8 @@ export default defineConfig({
           suggested_key: { default: "Alt+Shift+V" },
         },
       },
-      description: "Select part of any page and save it to UICapsule to be built into a component.",
+      description:
+        "Select part of any page and save it to UICapsule as a reference for your agent to build from.",
       host_permissions: store
         ? ["https://www.uicapsule.com/*"]
         : ["https://www.uicapsule.com/*", "http://localhost/*"],

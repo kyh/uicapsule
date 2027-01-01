@@ -249,7 +249,7 @@ const respond = async (
 };
 
 const UNREACHABLE = "UICapsule can't capture this page. Open a regular web page and try again.";
-const TITLE = "Save a component";
+const TITLE = "Save a reference";
 
 const MENUS = {
   "uicapsule-image": { contexts: ["image"], title: "Save this image", tool: "media" },

@@ -277,7 +277,7 @@ const SaveDialog = ({ instant, scene }: { instant: boolean; scene: SaveState }) 
         >
           <div className="flex items-center justify-between gap-3">
             <span className="text-(length:--text-lead) font-semibold tracking-[-0.01em]">
-              Save a component
+              Save a reference
             </span>
             <span className="grid size-7 place-items-center text-(--uic-fg-2) shrink-0">
               <X size={16} strokeWidth={1.8} />

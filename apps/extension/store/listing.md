@@ -6,9 +6,9 @@ Item ID: `gnmicdmjhhjjpfjmfliegaeondebgick`. Every field the dashboard asks for,
 
 - [x] Vercel production: `EXTENSION_ORIGINS=chrome-extension://gnmicdmjhhjjpfjmfliegaeondebgick,chrome-extension://gndnanbepebpjjifhogmdlabbpddfgml`. Check: a POST to `/api/orpc` with that Origin answers 4xx other than 403, any other extension 403.
 - [x] Production has the schema (checked 2026-12-07: a push finds no changes) and /privacy has the full page, styles, tags and author copy.
-- [ ] Package tab: upload `apps/extension/.output/repoextension-0.5.0-chrome.zip` (`pnpm -F @repo/extension zip`; the version comes from `package.json`).
-- [ ] Store listing tab: paste the description below. The screenshots can wait for a later release: 1 and 2 predate the bar's Full page button, 3 the dialog's newer fields and filled-in name, and all four the neutral greys.
-- [ ] Privacy practices tab: paste the answers below. Since 0.4.1 nothing changed but the Website content note. No new permission.
+- [ ] Package tab: upload `apps/extension/.output/repoextension-0.6.0-chrome.zip` (`pnpm -F @repo/extension zip`; the version comes from `package.json`).
+- [ ] Store listing tab: paste the description below, and replace all four screenshots (re-shot for 0.6.0).
+- [ ] Privacy practices tab: paste the answers below. Since 0.5.0 only the Website content row changed: it adds a picked post's text, author and media links. No new permission.
 - [ ] Account tab: verify the contact email, fill in the trader declaration, and pay the one-time fee if you haven't.
 
 ## Store listing
@@ -28,7 +28,7 @@ Item ID: `gnmicdmjhhjjpfjmfliegaeondebgick`. Every field the dashboard asks for,
 | Support URL        | `https://github.com/kyh/uicapsule/issues`                                                                                  |
 | Mature content     | Off                                                                                                                        |
 
-Name and summary come from the manifest: "UICapsule" and "Select part of any page and save it to UICapsule to be built into a component."
+Name and summary come from the manifest: "UICapsule" and "Select part of any page and save it to UICapsule as a reference for your agent to build from."
 
 Description:
 
@@ -39,6 +39,7 @@ HOW IT WORKS
 • Optionally sign in on uicapsule.com with a code we email you. The extension saves to that account.
 • Click the toolbar icon (or press Alt+Shift+R, Option+Shift+R on Mac) to open the inspect bar at the bottom of the page.
 • Hover to highlight an element and click to snap to it, or drag a box and move or resize it. Or press V (Alt+Shift+V from anywhere) to take the whole visible area, or F for the full page, top to bottom.
+• On X, Pinterest and Dribbble, pick anywhere in a post: signed in, it saves the post itself, with its text, author and media.
 • Switch to Annotate to draw arrows, sketch, or pin notes on top. The screenshot grows to include what you draw.
 • Press Save (or Enter) when it's ready.
 • Right-click any image or video and choose "Save this image" or "Save this video".
@@ -53,7 +54,7 @@ A picked video is attached as its file when it's small enough, as a few seconds'
 ONLY WHAT YOU CAPTURE
 • Nothing on a page is read until you start a capture, and only in the tab you start it in.
 • Nothing is sent until you press Save.
-• A capture includes your screenshot, the page address, the name, notes, tags and maker (the name is prefilled from what you picked or the page title, the maker from the page's author tags; edit or clear either) and, for a snapped element, its CSS selector, its HTML with scripts removed and its styles: computed styles, the hover, focus and press rules that change them, keyframes, CSS variables and fonts. You can turn off HTML and styles, and video, in Settings.
+• A capture includes your screenshot, the page address, the name, notes, tags and maker (the name is prefilled from what you picked or the page title, the maker from the page's author tags; edit or clear either) and, for a snapped element, its CSS selector, its HTML with scripts removed and its styles: computed styles, the hover, focus and press rules that change them, keyframes, CSS variables and fonts. From a post, it includes the post's text, author and media links. You can turn off HTML and styles, and video, in Settings.
 • Signed-in references are private to your account; signed-out requests are public GitHub issues. No analytics.
 
 The extension is open source: https://github.com/kyh/uicapsule
@@ -128,5 +129,5 @@ Privacy policy URL: `https://www.uicapsule.com/privacy`
 ## Test instructions (if the dashboard has this tab)
 
 ```text
-No account or sign-in. Open any web page, click the toolbar icon (or press Alt+Shift+R, Option+Shift+R on Mac) to open the inspect bar at the bottom of the page. Click an element, press Enter, fill in a name and description, and press Send. The request is posted as a public issue at https://github.com/kyh/uicapsule/issues?q=label%3Arequest. Please file test requests with "Chrome review" in the name so we can close them.
+No account or sign-in. Open any web page, click the toolbar icon (or press Alt+Shift+R, Option+Shift+R on Mac) to open the inspect bar at the bottom of the page. Click an element, press Enter, edit the name or add notes if you like, and press Send. The request is posted as a public issue at https://github.com/kyh/uicapsule/issues?q=label%3Arequest. Please file test requests with "Chrome review" in the name so we can close them.
 ```
