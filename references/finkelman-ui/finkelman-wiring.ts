@@ -1,7 +1,9 @@
 /** The properties and methods Finkelman's elements share, each on the controls that have it. */
 export interface FinkelmanElement extends HTMLElement {
   arrive?: () => void;
+  done?: () => void;
   lock?: () => void;
+  notify?: () => void;
   reset?: () => void;
   ring?: (messages: number) => void;
   say?: (line: string) => void;
@@ -48,23 +50,34 @@ const cycle = (states: readonly string[]) => (el: FinkelmanElement) => {
   return null;
 };
 
-const resetAfter = (event: string, delay: number) => (el: FinkelmanElement) => {
-  let timer: ReturnType<typeof setTimeout> | undefined;
+const settleAfter =
+  (event: string, delay: number, settle: (el: FinkelmanElement) => void) =>
+  (el: FinkelmanElement) => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
-  const listen = () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      el.reset?.();
-    }, delay);
+    const listen = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        settle(el);
+      }, delay);
+    };
+
+    el.addEventListener(event, listen);
+
+    return () => {
+      clearTimeout(timer);
+      el.removeEventListener(event, listen);
+    };
   };
 
-  el.addEventListener(event, listen);
+const resetAfter = (event: string, delay: number) =>
+  settleAfter(event, delay, (el) => {
+    el.reset?.();
+  });
 
-  return () => {
-    clearTimeout(timer);
-    el.removeEventListener(event, listen);
-  };
-};
+const checkAfterClick = settleAfter("click", 760, (el) => {
+  el.done?.();
+});
 
 const REPLIES = [
   "On it. Give me a minute, then come back and be impressed.",
@@ -147,9 +160,42 @@ const reset = press((el) => {
   el.reset?.();
 });
 
+const LOADS = [9, 24, 31, 31, 47, 68, 68, 68, 86, 100] as const;
+
+const loadInStalls = (el: FinkelmanElement) => {
+  let step = 0;
+  el.value = 0;
+
+  const timer = setInterval(() => {
+    el.value = LOADS[step];
+    step += 1;
+
+    if (step === LOADS.length) {
+      clearInterval(timer);
+    }
+  }, 620);
+
+  return () => {
+    clearInterval(timer);
+  };
+};
+
+const notifyOnPress = (el: FinkelmanElement) => {
+  const arrive = () => {
+    el.notify?.();
+  };
+
+  el.addEventListener("press", arrive);
+
+  return () => {
+    el.removeEventListener("press", arrive);
+  };
+};
+
 const CONNECT = {
   "loud-ui/chat": cannedReplies,
   "loud-ui/voice": madeUpVoice,
+  "overkill-ui/toast": notifyOnPress,
   "paradise-os-ui/cd-dial": (el: FinkelmanElement, base: string) => {
     el.setAttribute("tracks", `${base}audio/`);
 
@@ -159,6 +205,7 @@ const CONNECT = {
   "pixel-worlds/hoard": resetAfter("hoard:delete", 2600),
   "pixel-worlds/raven": resetAfter("raven:sent", 2600),
   "pixel-worlds/sigil": summon,
+  "sakuga-vfx/button": checkAfterClick,
 } satisfies Record<string, (el: FinkelmanElement, base: string) => Cleanup | null>;
 
 const TRIGGERS = {
@@ -202,6 +249,19 @@ const TRIGGERS = {
       el.show?.("Saved");
     }),
   },
+  "rubber-hose-ui/toast": {
+    label: "Save",
+    run: press((el) => {
+      el.show?.("Saved successfully!", "Saved!");
+    }),
+  },
+  "sakuga-vfx/toast": {
+    label: "Save",
+    run: press((el) => {
+      el.show?.("Saved!");
+    }),
+  },
+  "specimen-ui/loading": { label: "Load", run: loadInStalls },
   "zen-sand-ui/thinking": {
     label: "Next state",
     run: cycle(["thinking", "searching", "tool", "writing", "idle"]),
@@ -210,9 +270,22 @@ const TRIGGERS = {
 
 const has = <T extends object>(map: T, key: PropertyKey): key is keyof T => Object.hasOwn(map, key);
 
+const HANG_TIME_LOOK = "original";
+
+const dressHangTime = () => {
+  if (window.HangTime && window.HangTime.look !== HANG_TIME_LOOK) {
+    window.HangTime.look = HANG_TIME_LOOK;
+  }
+};
+
 /** Attaches what a control's page must do for it, before it is placed. Returns the cleanup. */
-export const connectControl = (id: string, el: FinkelmanElement, base: string) =>
-  has(CONNECT, id) ? CONNECT[id](el, base) : null;
+export const connectControl = (id: string, el: FinkelmanElement, base: string) => {
+  if (id.startsWith("hang-time-ui/")) {
+    dressHangTime();
+  }
+
+  return has(CONNECT, id) ? CONNECT[id](el, base) : null;
+};
 
 /** The button a control needs beside it, such as the one that raises a toast. */
 export const triggerOf = (id: string) => (has(TRIGGERS, id) ? TRIGGERS[id] : null);

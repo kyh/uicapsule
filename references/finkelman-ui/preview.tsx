@@ -5,7 +5,7 @@ import { FinkelmanUi } from "./finkelman-ui";
 
 export const controls = {
   set: {
-    default: "loud-ui",
+    default: "overkill-ui",
     label: "Set",
     options: FINKELMAN_SETS.map(({ id, name }) => ({ label: name, value: id })),
     type: "select",
