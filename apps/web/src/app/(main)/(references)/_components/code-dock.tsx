@@ -215,7 +215,7 @@ const sourceElsewhere = (component: ComponentSummary) => {
 
   return component.upstream
     ? {
-        description: `${component.name} installs straight from its author's own registry.`,
+        description: `${component.name} installs one item at a time, as its author wrote it.`,
         label: `Get the source at ${upstreamHost(component.upstream)}`,
         url: component.upstream.url,
       }

@@ -3,6 +3,7 @@ import tailwindcss from "@tailwindcss/postcss";
 import postcss from "postcss";
 
 import { PREVIEW_SHELL_CLASSES } from "../apps/web/src/lib/references/preview-shell.ts";
+import { readBuiltOn, upstreamFolder } from "./upstream-source.ts";
 
 export const repoRoot = path.resolve(import.meta.dirname, "..");
 export const webRoot = path.join(repoRoot, "apps/web");
@@ -36,10 +37,18 @@ export const previewHotFooter = (previewFile: string) =>
     "}",
   ].join("\n");
 
-/** The Tailwind stylesheet for one component directory: theme tokens plus only the classes it uses. */
+/**
+ * The Tailwind stylesheet for one component directory: theme tokens plus only the classes it uses. Tailwind
+ * skips what git ignores, so the code a component is built on is named as a source.
+ */
 export const compilePreviewStylesheet = async (base: string, optimize: boolean) => {
+  const sources = readBuiltOn()
+    .map(({ builtOn, slug }) => upstreamFolder(slug, builtOn))
+    .filter((folder) => path.dirname(folder) === path.resolve(base))
+    .map((folder) => `@source ${JSON.stringify(folder)};\n`);
+
   const result = await postcss([tailwindcss({ base, optimize })]).process(
-    `@import ${JSON.stringify(themeStylesheet)};\n@source inline(${JSON.stringify(SHELL_CLASSES)});\n`,
+    `@import ${JSON.stringify(themeStylesheet)};\n@source inline(${JSON.stringify(SHELL_CLASSES)});\n${sources.join("")}`,
     { from: path.join(base, "preview.tailwind.css") },
   );
 

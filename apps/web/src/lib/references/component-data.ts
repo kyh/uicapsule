@@ -2,7 +2,7 @@ import { discoveryTags } from "./discovery-tags.ts";
 import { cacheLife } from "next/cache";
 import { z } from "zod";
 
-import { resolveCover } from "../assets.ts";
+import { assetUrl, resolveCover } from "../assets.ts";
 import { siteConfig } from "../site-config.ts";
 import {
   buildForwardedItem,
@@ -13,7 +13,7 @@ import {
 } from "./component-fs.ts";
 import { mixBatches } from "./gallery.ts";
 import { readRepoSkill } from "./skills-fs.ts";
-import { upstreamOf } from "./upstream.ts";
+import { backupFolder, upstreamItem, upstreamOf } from "./upstream.ts";
 
 export const getAllComponents = async () => {
   "use cache";
@@ -127,11 +127,59 @@ export const getShadcnRegistryItem = async (slug: string) => {
   return await buildShadcnRegistryItem(component);
 };
 
-/** One item of an `upstream` component, by its `<registry>/<item>` path, or null. */
+const backupRegistrySchema = z.object({
+  items: z.array(
+    z.looseObject({
+      files: z.array(z.looseObject({ path: z.string() })).default([]),
+      name: z.string(),
+    }),
+  ),
+});
+
+const readBackup = async (folder: string, file: string) => {
+  const response = await fetch(assetUrl(`${folder}/${encodeURI(file)}`));
+
+  if (!response.ok) {
+    throw new Error(`${response.status} for ${file} in our backup, ${folder}`);
+  }
+
+  return await response.text();
+};
+
+/** One item of an `upstream` component, by its `<registry>/<item>` path, from our backup, or null. */
 export const getUpstreamItem = async (slug: string, path: string) => {
   const component = await readComponentBySlug(slug);
+  const upstream = component ? upstreamOf(component) : null;
+  const wanted = upstream && upstreamItem(upstream.registries, path);
 
-  return component?.type === "local" ? buildForwardedItem(component, path) : null;
+  if (component?.type !== "local" || !wanted) {
+    return null;
+  }
+
+  const folder = backupFolder(wanted.address);
+
+  if (folder === null) {
+    return buildForwardedItem(component, path);
+  }
+
+  const registry = backupRegistrySchema.parse(
+    JSON.parse(await readBackup(folder, "registry.json")),
+  );
+
+  const item = registry.items.find(({ name }) => name === wanted.item);
+
+  return item
+    ? {
+        $schema: "https://ui.shadcn.com/schema/registry-item.json",
+        ...item,
+        files: await Promise.all(
+          item.files.map(async (file) => ({
+            ...file,
+            content: await readBackup(folder, file.path),
+          })),
+        ),
+      }
+    : null;
 };
 
 const directorySchema = z.array(z.object({ name: z.string(), url: z.string() }));
@@ -146,9 +194,9 @@ const getRegistryDirectory = async () => {
 
 const registryTemplate = async (address: string) => {
   if (!address.startsWith("@")) {
-    return address.includes("{name}")
-      ? address
-      : `https://raw.githubusercontent.com/${address}/HEAD/{name}.json`;
+    const folder = backupFolder(address);
+
+    return folder === null ? address : assetUrl(`${folder}/{name}.json`);
   }
 
   const directory = await getRegistryDirectory();

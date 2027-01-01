@@ -38,6 +38,8 @@
     "typecheck:references": "node scripts/typecheck-references.ts",
     "typecheck:scripts": "tsrs --project tsconfig.json && tsrs --project scripts/templates/tsconfig.json",
     "blob": "dotenv -e .env.local -e .env -- node scripts/blob.ts",
+    "postinstall": "node scripts/upstream-sync.ts",
+    "upstream:sync": "node scripts/upstream-sync.ts",
     "upstream:backup": "dotenv -e .env.local -e .env -- node scripts/upstream-backup.ts",
     "og:video": "dotenv -e .env.local -e .env -- node scripts/og-video.ts",
     "plugin:openai": "pnpm -F @repo/openai-plugin zip",

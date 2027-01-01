@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths: ["references/*/meta.json"]
   schedule:
-    - cron: "0 15 15 * *"
+    - cron: "0 15 1-26/5 * *"
   workflow_dispatch:
 
 permissions:

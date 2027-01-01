@@ -4,8 +4,8 @@ import { useState } from "react";
 
 import type { Generation } from "../lib/use-generation";
 import { useGenerationSummary } from "../lib/use-generation";
-import { Button } from "../tablecn/components/ui/button";
-import { Kbd } from "../tablecn/components/ui/kbd";
+import { Button } from "../tablecn/ui/button";
+import { Kbd } from "../tablecn/ui/kbd";
 
 const RING_LENGTH = 2 * Math.PI * 6;
 

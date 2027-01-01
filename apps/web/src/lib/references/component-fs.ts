@@ -191,8 +191,8 @@ export const buildShadcnRegistryItem = async (component: LocalComponentSummary) 
 };
 
 /**
- * One item of an `upstream` component as `shadcn add` takes it: nothing but a dependency on the
- * author's own item, which the CLI then installs from them, their instructions included.
+ * One item of an `upstream` component whose registry is a site of its own, which we keep no copy of:
+ * nothing but a dependency on the author's item, which the CLI then installs from them.
  */
 export const buildForwardedItem = (component: LocalComponentSummary, itemPath: string) => {
   const upstream = component.upstream && upstreamItem(component.upstream.registries, itemPath);

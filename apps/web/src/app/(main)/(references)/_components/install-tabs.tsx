@@ -131,7 +131,7 @@ const UPSTREAM_TABS = INSTALL_TABS.filter((tab) => tab !== "download");
 
 const UpstreamNote = ({ upstream }: { upstream: Upstream }) => (
   <p className="text-muted-foreground mt-2 text-xs text-pretty">
-    Installs one item, straight from its author. See the rest at{" "}
+    Installs one item at a time. See the rest at{" "}
     <a
       href={upstream.url}
       target="_blank"

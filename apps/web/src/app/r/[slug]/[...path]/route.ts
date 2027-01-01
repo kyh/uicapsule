@@ -6,11 +6,12 @@ import { getUpstreamItem, getUpstreamListing } from "#/lib/references/component-
 const LISTING = /^(?<registry>[^/]+)\/registry$/u;
 
 const notFound = (path: string) =>
-  NextResponse.json({ error: `Nothing to forward to: ${path}` }, { status: 404 });
+  NextResponse.json({ error: `No such item: ${path}` }, { status: 404 });
 
 /**
- * `/r/<slug>/<registry>/<item>.json` installs one item of an `upstream` component from its author, and
- * `/r/<slug>/<registry>/registry.json` lists that registry. Both only point: no source passes through.
+ * `/r/<slug>/<registry>/<item>.json` installs one item of an `upstream` component, and
+ * `/r/<slug>/<registry>/registry.json` lists that registry. Both come from our backup of the author's
+ * repository; a registry that isn't on GitHub has none, so those point at the author.
  */
 export const GET = async (_: NextRequest, { params }: RouteContext<"/r/[slug]/[...path]">) => {
   const { path, slug } = await params;

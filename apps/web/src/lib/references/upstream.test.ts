@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { shadcnAddress, upstreamItem } from "./upstream.ts";
+import { backupFolder, shadcnAddress, upstreamItem } from "./upstream.ts";
 
 const registries = {
   github: "ada/ui",
@@ -28,4 +28,10 @@ test("a path outside the component's registries forwards nowhere", () => {
   assert.equal(addressOf("github"), null);
   assert.equal(addressOf("github/../../eve/ui/knob"), null);
   assert.equal(addressOf("url/knob?x=1"), null);
+});
+
+test("only a GitHub registry has a backup of ours", () => {
+  assert.equal(backupFolder(registries.github), "upstream/ada/ui");
+  assert.equal(backupFolder(registries.namespace), null);
+  assert.equal(backupFolder(registries.url), null);
 });
