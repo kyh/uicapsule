@@ -1,6 +1,7 @@
 /** The properties and methods Finkelman's elements share, each on the controls that have it. */
 export interface FinkelmanElement extends HTMLElement {
   arrive?: () => void;
+  done?: () => void;
   lock?: () => void;
   notify?: () => void;
   reset?: () => void;
@@ -49,23 +50,34 @@ const cycle = (states: readonly string[]) => (el: FinkelmanElement) => {
   return null;
 };
 
-const resetAfter = (event: string, delay: number) => (el: FinkelmanElement) => {
-  let timer: ReturnType<typeof setTimeout> | undefined;
+const settleAfter =
+  (event: string, delay: number, settle: (el: FinkelmanElement) => void) =>
+  (el: FinkelmanElement) => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
-  const listen = () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      el.reset?.();
-    }, delay);
+    const listen = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        settle(el);
+      }, delay);
+    };
+
+    el.addEventListener(event, listen);
+
+    return () => {
+      clearTimeout(timer);
+      el.removeEventListener(event, listen);
+    };
   };
 
-  el.addEventListener(event, listen);
+const resetAfter = (event: string, delay: number) =>
+  settleAfter(event, delay, (el) => {
+    el.reset?.();
+  });
 
-  return () => {
-    clearTimeout(timer);
-    el.removeEventListener(event, listen);
-  };
-};
+const checkAfterClick = settleAfter("click", 760, (el) => {
+  el.done?.();
+});
 
 const REPLIES = [
   "On it. Give me a minute, then come back and be impressed.",
@@ -193,6 +205,7 @@ const CONNECT = {
   "pixel-worlds/hoard": resetAfter("hoard:delete", 2600),
   "pixel-worlds/raven": resetAfter("raven:sent", 2600),
   "pixel-worlds/sigil": summon,
+  "sakuga-vfx/button": checkAfterClick,
 } satisfies Record<string, (el: FinkelmanElement, base: string) => Cleanup | null>;
 
 const TRIGGERS = {
@@ -234,6 +247,18 @@ const TRIGGERS = {
     label: "Save",
     run: press((el) => {
       el.show?.("Saved");
+    }),
+  },
+  "rubber-hose-ui/toast": {
+    label: "Save",
+    run: press((el) => {
+      el.show?.("Saved successfully!", "Saved!");
+    }),
+  },
+  "sakuga-vfx/toast": {
+    label: "Save",
+    run: press((el) => {
+      el.show?.("Saved!");
     }),
   },
   "specimen-ui/loading": { label: "Load", run: loadInStalls },

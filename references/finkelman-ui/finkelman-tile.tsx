@@ -111,8 +111,8 @@ export const FinkelmanTile = ({
   children,
 }: {
   title: string;
-  /** `<set>/<control>`, as the install command names it. Left out for a control with no install. */
-  item?: string;
+  /** `<set>/<control>`, as the install command names it. */
+  item: string;
   /** Takes two rows, for a control drawn much taller than the rest. */
   tall?: boolean;
   /** Its caption turns with the page while a Hang Time control is held in mid-air. */
@@ -140,7 +140,7 @@ export const FinkelmanTile = ({
         data-hang-stage={turns ? "" : undefined}
       >
         <h3 className="font-sans text-[13px] leading-5 font-medium">{title}</h3>
-        {item === undefined ? null : <CopyInstall item={item} title={title} />}
+        <CopyInstall item={item} title={title} />
       </div>
     </section>
   );

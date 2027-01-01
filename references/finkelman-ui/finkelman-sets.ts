@@ -16,6 +16,8 @@ export interface FinkelmanControlSpec {
   file: string;
   /** The space it plays in, effects included, in pixels. */
   height: number;
+  /** The registry item it installs as, when that isn't `name`: two looks of one control. */
+  item?: string;
   name: string;
   /** What it needs clear above and below it once it opens up, in pixels. Counted in `height`. */
   room?: readonly [above: number, below: number];
@@ -2472,7 +2474,161 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     url: "https://cockpit-ui-kit.vercel.app",
   },
   {
-    controls: [],
+    controls: [
+      {
+        file: "button/button.js",
+        height: 210,
+        name: "button",
+        tag: "hose-button",
+        text: "Confirm",
+        title: "Button",
+        width: 300,
+      },
+      {
+        attributes: {
+          label: "Lights",
+        },
+        file: "toggle/toggle.js",
+        height: 210,
+        name: "toggle",
+        tag: "hose-toggle",
+        title: "Switch",
+        width: 300,
+      },
+      {
+        attributes: {
+          label: "Volume",
+          value: "35",
+        },
+        file: "slider/slider.js",
+        height: 210,
+        name: "slider",
+        tag: "hose-slider",
+        title: "Slider",
+        width: 300,
+      },
+      {
+        file: "checkbox/checkbox.js",
+        height: 210,
+        name: "checkbox",
+        tag: "hose-checkbox",
+        text: "Remember me",
+        title: "Checkbox",
+        width: 300,
+      },
+      {
+        attributes: {
+          label: "Options",
+        },
+        file: "radio/radio.js",
+        height: 210,
+        name: "radio",
+        slots: [
+          {
+            attributes: {
+              selected: "",
+              value: "a",
+            },
+            tag: "option",
+            text: "Option A",
+          },
+          {
+            attributes: {
+              value: "b",
+            },
+            tag: "option",
+            text: "Option B",
+          },
+        ],
+        tag: "hose-radio",
+        title: "Radio group",
+        width: 300,
+      },
+      {
+        attributes: {
+          label: "Text",
+          maxlength: "40",
+          placeholder: "Type something…",
+        },
+        file: "input/input.js",
+        height: 210,
+        name: "input",
+        tag: "hose-input",
+        title: "Input",
+        width: 300,
+      },
+      {
+        attributes: {
+          label: "Sections",
+        },
+        file: "tabs/tabs.js",
+        height: 210,
+        name: "tabs",
+        slots: [
+          {
+            tag: "option",
+            text: "Home",
+          },
+          {
+            tag: "option",
+            text: "Profile",
+          },
+          {
+            tag: "option",
+            text: "Settings",
+          },
+        ],
+        tag: "hose-tabs",
+        title: "Tabs",
+        width: 300,
+      },
+      {
+        attributes: {
+          demo: "",
+          label: "Loading",
+        },
+        file: "progress/progress.js",
+        height: 210,
+        name: "progress",
+        tag: "hose-progress",
+        title: "Progress",
+        width: 300,
+      },
+      {
+        attributes: {
+          label: "Rating",
+          value: "3",
+        },
+        file: "rating/rating.js",
+        height: 210,
+        name: "rating",
+        tag: "hose-rating",
+        title: "Rating",
+        width: 300,
+      },
+      {
+        attributes: {
+          stay: "",
+        },
+        file: "toast/toast.js",
+        height: 210,
+        name: "toast",
+        tag: "hose-toast",
+        title: "Toast",
+        width: 300,
+      },
+      {
+        attributes: {
+          text: "Helpful hint!",
+        },
+        file: "tooltip/tooltip.js",
+        height: 210,
+        name: "tooltip",
+        tag: "hose-tooltip",
+        title: "Tooltip",
+        width: 300,
+      },
+    ],
     id: "rubber-hose-ui",
     name: "Rubber Hose UI",
     paper: "#ecd7ac",
@@ -2642,6 +2798,214 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
         tag: "sakuga-dial",
         title: "Dial",
         width: 260,
+      },
+      {
+        file: "button/button.js",
+        height: 55,
+        name: "button",
+        tag: "sakuga-button",
+        text: "Confirm",
+        title: "Primary button",
+        width: 142,
+      },
+      {
+        attributes: {
+          variant: "secondary",
+        },
+        file: "button/button.js",
+        height: 55,
+        item: "button",
+        name: "button-secondary",
+        tag: "sakuga-button",
+        text: "Cancel",
+        title: "Secondary button",
+        width: 131,
+      },
+      {
+        attributes: {
+          label: "Volume",
+          value: "30",
+        },
+        file: "slider/slider.js",
+        height: 46,
+        name: "slider",
+        tag: "sakuga-slider",
+        title: "Slider",
+        width: 230,
+      },
+      {
+        file: "checkbox/checkbox.js",
+        height: 38,
+        name: "checkbox",
+        tag: "sakuga-checkbox",
+        text: "Remember me",
+        title: "Checkbox",
+        width: 154,
+      },
+      {
+        attributes: {
+          label: "Plan",
+        },
+        file: "radio/radio.js",
+        height: 76,
+        name: "radio",
+        slots: [
+          {
+            attributes: {
+              selected: "",
+              value: "a",
+            },
+            tag: "option",
+            text: "Option A",
+          },
+          {
+            attributes: {
+              value: "b",
+            },
+            tag: "option",
+            text: "Option B",
+          },
+        ],
+        tag: "sakuga-radio",
+        title: "Radio group",
+        width: 130,
+      },
+      {
+        attributes: {
+          label: "Text",
+          placeholder: "Type something",
+        },
+        file: "input/input.js",
+        height: 54,
+        name: "input",
+        tag: "sakuga-input",
+        title: "Input",
+        width: 230,
+      },
+      {
+        attributes: {
+          label: "Sections",
+        },
+        file: "tabs/tabs.js",
+        height: 44,
+        name: "tabs",
+        slots: [
+          {
+            tag: "option",
+            text: "Home",
+          },
+          {
+            tag: "option",
+            text: "Profile",
+          },
+          {
+            tag: "option",
+            text: "Settings",
+          },
+        ],
+        tag: "sakuga-tabs",
+        title: "Tabs",
+        width: 252,
+      },
+      {
+        attributes: {
+          demo: "",
+          label: "Loading",
+        },
+        file: "progress/progress.js",
+        height: 206,
+        name: "progress",
+        tag: "sakuga-progress",
+        title: "Progress",
+        width: 280,
+      },
+      {
+        attributes: {
+          label: "Rating",
+        },
+        file: "rating/rating.js",
+        height: 44,
+        name: "rating",
+        tag: "sakuga-rating",
+        title: "Rating",
+        width: 220,
+      },
+      {
+        file: "toast/toast.js",
+        height: 56,
+        name: "toast",
+        tag: "sakuga-toast",
+        title: "Toast",
+        width: 236,
+      },
+      {
+        attributes: {
+          text: "Helpful hint!",
+        },
+        file: "tooltip/tooltip.js",
+        height: 42,
+        name: "tooltip",
+        tag: "sakuga-tooltip",
+        title: "Tooltip",
+        width: 42,
+      },
+      {
+        attributes: {
+          value: "4",
+        },
+        file: "stepper/stepper.js",
+        height: 60,
+        name: "stepper",
+        tag: "sakuga-stepper",
+        title: "Number field",
+        width: 196,
+      },
+      {
+        attributes: {
+          placeholder: "Choose model",
+          style: "min-height: 184px",
+        },
+        file: "select/select.js",
+        height: 184,
+        name: "select",
+        slots: [
+          {
+            attributes: {
+              value: "flash",
+            },
+            tag: "option",
+            text: "Flash",
+          },
+          {
+            attributes: {
+              value: "pro",
+            },
+            tag: "option",
+            text: "Pro",
+          },
+          {
+            attributes: {
+              value: "ultra",
+            },
+            tag: "option",
+            text: "Ultra",
+          },
+        ],
+        tag: "sakuga-select",
+        title: "Select",
+        width: 196,
+      },
+      {
+        attributes: {
+          heading: "Tool trace · 3 steps",
+          style: "min-height: 172px",
+        },
+        file: "accordion/accordion.js",
+        height: 172,
+        name: "accordion",
+        tag: "sakuga-accordion",
+        title: "Accordion",
+        width: 256,
       },
     ],
     id: "sakuga-vfx",
