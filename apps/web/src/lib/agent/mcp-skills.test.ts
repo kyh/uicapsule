@@ -11,7 +11,6 @@ import { REPO_SKILLS, skillCatalog, skillUri } from "./mcp-skills.ts";
 
 const sha256 = (text: string) => `sha256:${createHash("sha256").update(text).digest("hex")}`;
 
-/** Written in this repo, so no upstream pins them. */
 const OWN_SKILLS = ["visually-align"];
 
 const skills = await Promise.all(REPO_SKILLS.map(readRepoSkill));
