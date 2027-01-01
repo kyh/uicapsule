@@ -37,7 +37,6 @@ import {
 } from "./sakuga-number-field";
 import { SakugaTabs, SakugaTabsList, SakugaTabsTrigger } from "./sakuga-tabs";
 import { SakugaToaster, sakugaToast } from "./sakuga-toast";
-import { SakugaSwitch } from "./sakuga-switch";
 import { SakugaTooltip, SakugaTooltipContent, SakugaTooltipTrigger } from "./sakuga-tooltip";
 import { FONT_BODY, SakugaStyle } from "./sakuga-react";
 
@@ -155,20 +154,18 @@ const LoadingDemo = () => {
   );
 };
 
-/** Sakuga VFX, as React, in the gallery's grid. */
-export const SakugaVfx = ({ className, ...props }: ComponentProps<"div">) => (
+/** Sakuga VFX in the gallery's grid: the tiles it is given, then the older controls as React. */
+export const SakugaVfx = ({ className, children, ...props }: ComponentProps<"div">) => (
   <div
     data-slot="sakuga-vfx"
     className={cn(TILE_GRID, "text-(--sk-ink)", FONT_BODY, className)}
     {...props}
   >
     <SakugaStyle />
+    {children}
     <PrimaryTile />
     <FinkelmanTile title="Secondary button" item="sakuga-vfx/button">
       <SakugaButton variant="secondary">Cancel</SakugaButton>
-    </FinkelmanTile>
-    <FinkelmanTile title="Switch" item="sakuga-vfx/toggle">
-      <SakugaSwitch aria-label="Notifications" className="my-0" />
     </FinkelmanTile>
     <FinkelmanTile title="Slider" item="sakuga-vfx/slider">
       <SakugaSlider defaultValue={30} aria-label="Volume" />

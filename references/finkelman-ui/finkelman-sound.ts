@@ -2,6 +2,10 @@ interface Mutable {
   muted?: boolean;
 }
 
+interface Dressed extends Mutable {
+  look?: string;
+}
+
 interface Switchable {
   on?: boolean;
 }
@@ -12,12 +16,15 @@ declare global {
     Fellowship?: Mutable;
     Fishbowl?: Mutable;
     FruitStudio?: { Sound?: Switchable };
+    HangTime?: Dressed;
     Hangtag?: { sound?: boolean };
     Kaiju?: { effectsMuted?: boolean };
     Loud?: Mutable;
     Moveset?: Mutable;
+    Overkill?: Mutable;
     ParadiseSound?: Mutable;
     PinballKit?: { sound?: boolean };
+    Specimen?: Mutable;
     ZenSand?: { Sound?: Switchable };
   }
 }
@@ -28,9 +35,12 @@ export const setFinkelmanSound = (audible: boolean) => {
     window.AuraClash,
     window.Fellowship,
     window.Fishbowl,
+    window.HangTime,
     window.Loud,
     window.Moveset,
+    window.Overkill,
     window.ParadiseSound,
+    window.Specimen,
   ]) {
     if (kit) {
       kit.muted = !audible;

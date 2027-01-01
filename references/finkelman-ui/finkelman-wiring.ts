@@ -2,6 +2,7 @@
 export interface FinkelmanElement extends HTMLElement {
   arrive?: () => void;
   lock?: () => void;
+  notify?: () => void;
   reset?: () => void;
   ring?: (messages: number) => void;
   say?: (line: string) => void;
@@ -147,9 +148,42 @@ const reset = press((el) => {
   el.reset?.();
 });
 
+const LOADS = [9, 24, 31, 31, 47, 68, 68, 68, 86, 100] as const;
+
+const loadInStalls = (el: FinkelmanElement) => {
+  let step = 0;
+  el.value = 0;
+
+  const timer = setInterval(() => {
+    el.value = LOADS[step];
+    step += 1;
+
+    if (step === LOADS.length) {
+      clearInterval(timer);
+    }
+  }, 620);
+
+  return () => {
+    clearInterval(timer);
+  };
+};
+
+const notifyOnPress = (el: FinkelmanElement) => {
+  const arrive = () => {
+    el.notify?.();
+  };
+
+  el.addEventListener("press", arrive);
+
+  return () => {
+    el.removeEventListener("press", arrive);
+  };
+};
+
 const CONNECT = {
   "loud-ui/chat": cannedReplies,
   "loud-ui/voice": madeUpVoice,
+  "overkill-ui/toast": notifyOnPress,
   "paradise-os-ui/cd-dial": (el: FinkelmanElement, base: string) => {
     el.setAttribute("tracks", `${base}audio/`);
 
@@ -202,6 +236,7 @@ const TRIGGERS = {
       el.show?.("Saved");
     }),
   },
+  "specimen-ui/loading": { label: "Load", run: loadInStalls },
   "zen-sand-ui/thinking": {
     label: "Next state",
     run: cycle(["thinking", "searching", "tool", "writing", "idle"]),
@@ -210,9 +245,22 @@ const TRIGGERS = {
 
 const has = <T extends object>(map: T, key: PropertyKey): key is keyof T => Object.hasOwn(map, key);
 
+const HANG_TIME_LOOK = "original";
+
+const dressHangTime = () => {
+  if (window.HangTime && window.HangTime.look !== HANG_TIME_LOOK) {
+    window.HangTime.look = HANG_TIME_LOOK;
+  }
+};
+
 /** Attaches what a control's page must do for it, before it is placed. Returns the cleanup. */
-export const connectControl = (id: string, el: FinkelmanElement, base: string) =>
-  has(CONNECT, id) ? CONNECT[id](el, base) : null;
+export const connectControl = (id: string, el: FinkelmanElement, base: string) => {
+  if (id.startsWith("hang-time-ui/")) {
+    dressHangTime();
+  }
+
+  return has(CONNECT, id) ? CONNECT[id](el, base) : null;
+};
 
 /** The button a control needs beside it, such as the one that raises a toast. */
 export const triggerOf = (id: string) => (has(TRIGGERS, id) ? TRIGGERS[id] : null);
