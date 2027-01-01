@@ -125,7 +125,7 @@ interface PagerButtonProps {
 
 const PagerButton = ({ direction, component, onSelect }: PagerButtonProps) => {
   const { Icon, label, shortcut } = PAGER[direction];
-  const icon = <Icon />;
+  const icon = <Icon data-icon={direction === "prev" ? "inline-start" : "inline-end"} />;
 
   return (
     <Button
@@ -135,8 +135,10 @@ const PagerButton = ({ direction, component, onSelect }: PagerButtonProps) => {
       aria-label={component ? `${label}: ${component.name}` : label}
       aria-keyshortcuts={shortcut}
       className={cn(
-        "max-w-full min-w-0",
-        direction === "prev" ? "justify-self-start" : "justify-self-end",
+        "max-w-[calc(100%+var(--pad-icon))] min-w-0",
+        direction === "prev"
+          ? "-ml-(--pad-icon) justify-self-start"
+          : "-mr-(--pad-icon) justify-self-end",
       )}
       onClick={() => {
         if (component) {
@@ -160,7 +162,7 @@ interface InfoPagerProps {
 const InfoPagerBase = ({ prev, next, onSelect }: InfoPagerProps) => (
   <nav
     aria-label="Browse components"
-    className="grid h-12 shrink-0 grid-cols-2 items-center gap-1 border-t px-2"
+    className="grid h-12 shrink-0 grid-cols-2 items-center gap-1 border-t px-4"
   >
     <PagerButton direction="prev" component={prev} onSelect={onSelect} />
     <PagerButton direction="next" component={next} onSelect={onSelect} />

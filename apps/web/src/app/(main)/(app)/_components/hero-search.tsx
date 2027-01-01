@@ -89,7 +89,7 @@ const PromptBox = ({ applied, playing }: { applied: string; playing: boolean }) 
       </span>
       <SearchIcon
         aria-hidden="true"
-        className="text-muted-foreground pointer-events-none absolute top-3.5 left-4 size-5"
+        className="text-muted-foreground pointer-events-none absolute top-3.5 left-3.5 size-5"
       />
       <div className="relative min-w-0 flex-1">
         {query === "" && <HeroExamples index={index} />}

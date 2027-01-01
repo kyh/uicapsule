@@ -230,7 +230,10 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchMenu }) =
           setOpen(true);
         }}
       >
-        <SearchIcon className="text-muted-foreground group-hover:text-primary transition-colors" />
+        <SearchIcon
+          data-icon="inline-start"
+          className="text-muted-foreground group-hover:text-primary transition-colors"
+        />
         <span className="cap-center text-muted-foreground group-hover:text-primary transition-colors">
           Search
         </span>

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { cn } from "cn";
 import {
   Accordion,
   AccordionContent,
@@ -162,9 +163,14 @@ const Prompts = ({ prompts }: { prompts: NonNullable<InstallGuide["prompts"]> })
 type GuideCard = NonNullable<InstallGuide["card"]>;
 
 const CardRow = ({ row }: { row: GuideCard["rows"][number] }) => (
-  <div className="grid gap-x-6 gap-y-1 sm:grid-cols-[11rem_minmax(0,1fr)]">
+  <div
+    className={cn(
+      "grid gap-x-6 gap-y-1 leading-relaxed sm:grid-cols-[11rem_minmax(0,1fr)]",
+      row.copy !== undefined && "sm:items-center",
+    )}
+  >
     <dt className="text-muted-foreground">{row.label}</dt>
-    <dd className="text-foreground flex min-w-0 items-center gap-1 leading-relaxed">
+    <dd className="text-foreground flex min-w-0 items-center gap-1">
       {row.copy === undefined ? (
         (row.text ?? (
           <span className="flex flex-wrap gap-x-1">
@@ -281,7 +287,7 @@ const Aside = ({ guide }: { guide: InstallGuide }) => (
         {guide.installsNote}
       </p>
     </section>
-    <section className="flex flex-col gap-1.5 px-1">
+    <section className="flex flex-col gap-1.5">
       <h2 className="text-muted-foreground">{installSectionHeadings.links}</h2>
       <ul className="flex flex-col gap-1.5">
         {guide.links.map((link) => (

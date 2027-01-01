@@ -164,7 +164,7 @@ const SearchFiltersBase = ({
     <div className="flex min-h-0 flex-1 flex-col md:flex-row">
       <nav
         aria-label="Filter groups"
-        className="flex shrink-0 gap-1 overflow-x-auto px-4 pb-3 [scrollbar-width:none] md:w-56 md:flex-col md:overflow-y-auto md:px-3 md:pb-3"
+        className="flex shrink-0 gap-1 overflow-x-auto px-4 pb-3 [scrollbar-width:none] md:w-56 md:flex-col md:overflow-y-auto md:pb-3"
       >
         {sections.map(({ key }) => {
           const Icon = icons[key];
@@ -179,7 +179,7 @@ const SearchFiltersBase = ({
                 jump(key);
               }}
             >
-              <Icon aria-hidden="true" />
+              <Icon data-icon="inline-start" aria-hidden="true" />
               {labels.get(key)}
             </Button>
           );

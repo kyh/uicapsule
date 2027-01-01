@@ -1,9 +1,10 @@
 "use client";
 
 import { cn } from "cn";
-import { Heart, Play } from "lucide-react";
+import { Heart } from "lucide-react";
 import { motion } from "motion/react";
 import { arrowHead } from "@repo/inspector/annotations";
+import { PlayIcon } from "@repo/ui/components/play-icon";
 
 import type { CSSProperties } from "react";
 import type { Transition } from "motion/react";
@@ -62,7 +63,7 @@ export const PlayerCard = ({ live = false, style }: { live?: boolean; style?: CS
       </span>
       <Heart className="size-4 text-zinc-400" strokeWidth={1.75} />
       <span className="grid size-9 place-items-center rounded-full bg-zinc-900 text-white">
-        <Play className="ml-0.5 size-4 fill-current" strokeWidth={0} />
+        <PlayIcon className="size-4 fill-current" strokeWidth={0} />
       </span>
     </div>
     <div className="mt-auto flex flex-col gap-1.5">
