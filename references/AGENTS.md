@@ -84,6 +84,15 @@
   source is never handed out, React ports of the author's controls included. This is the one list of the
   registries: a showcase that needs them imports its `meta.json`. Use it when the author publishes a registry; port
   and credit with `inspiredBy` when they don't.
+- We back up every GitHub repository in `upstream.registries`, so the showcase works when the author's is
+  gone (Kai). Listing it there is all the config: `.github/workflows/upstream-backup.yml` runs
+  `pnpm upstream:backup` when a `meta.json` changes on `main` and on the 15th of each month, and overwrites
+  the one copy in Blob, `upstream/<owner>/<repo>/`. A file the author dropped stays there, and a repository
+  that is gone keeps its copy. One with no license file is not copied. Load each file from the author's
+  latest on jsDelivr (`gh/<owner>/<repo>@HEAD/`), then from our copy, as `finkelman-control.tsx` does; a
+  component can't import another's code, so a new one carries its own few lines. jsDelivr leads because
+  Vercel's firewall challenged some script requests to Blob in testing. Nothing is pinned, so the author's
+  updates show up by themselves, broken ones included. The install command still goes to the author.
 
 ## Curation Philosophy
 

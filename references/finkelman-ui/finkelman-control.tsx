@@ -4,21 +4,19 @@ import { cn } from "cn";
 import { useEffect, useRef, useState } from "react";
 import type { ComponentProps } from "react";
 
-import { copyOf, FINKELMAN_SETS, repositoryOf, revisionOf } from "./finkelman-sets";
+import { FINKELMAN_SETS, repositoryOf } from "./finkelman-sets";
 import type { FinkelmanControlSpec, FinkelmanSet } from "./finkelman-sets";
 import { setFinkelmanSound } from "./finkelman-sound";
 import { connectControl, triggerOf } from "./finkelman-wiring";
 import type { FinkelmanElement } from "./finkelman-wiring";
 
-const GITHUB = "https://cdn.jsdelivr.net/gh/";
-const ASSETS = "https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com/";
+const LATEST = "https://cdn.jsdelivr.net/gh/";
+const BACKUP = "https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com/upstream/";
 
 const isFirstSource = (attempt: number) => attempt % 2 === 0;
 
 const repository = (set: FinkelmanSet, attempt: number) =>
-  isFirstSource(attempt)
-    ? `${GITHUB}${repositoryOf(set)}@${revisionOf(set)}/`
-    : `${ASSETS}${copyOf(set, revisionOf(set))}`;
+  isFirstSource(attempt) ? `${LATEST}${repositoryOf(set)}@HEAD/` : `${BACKUP}${repositoryOf(set)}/`;
 
 const scripts = new Map<string, HTMLScriptElement>();
 
