@@ -1,4 +1,5 @@
-import meta from "./meta.json";
+import meta from "./meta.json" with { type: "json" };
+import revisions from "./revisions.json" with { type: "json" };
 
 const REGISTRIES = meta.upstream.registries;
 
@@ -30,6 +31,8 @@ export interface FinkelmanControlSpec {
 
 export interface FinkelmanSet {
   controls: readonly FinkelmanControlSpec[];
+  /** Folders of its repository its scripts load more files from, such as recorded sounds. */
+  folders?: readonly string[];
   /** Its registry's key in `meta.json`, which holds the repository. */
   id: keyof typeof REGISTRIES;
   name: string;
@@ -39,15 +42,12 @@ export interface FinkelmanSet {
   paper: string;
   /** The CSS variable its controls take their size from, and its value at full size. */
   size?: { property: string; unit?: string; unscaled: number };
-  /** The commit its scripts are loaded at. */
-  revision: string;
   /** Its scripts are ES modules rather than classic ones. */
   module?: boolean;
   url: string;
 }
 
-/** Every set on https://ui-sets.vercel.app, in its order. Rubber Hose UI, and Sakuga VFX's
- * older controls, ship here as React. */
+/** Every set on https://ui-sets.vercel.app, in its order. */
 export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
   {
     controls: [
@@ -420,7 +420,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     id: "overkill-ui",
     name: "Overkill UI",
     paper: "#ffffff",
-    revision: "44a58a4fb549a724f1667dd1b47cab73a0c3e374",
     size: {
       property: "--overkill",
       unscaled: 1,
@@ -709,7 +708,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     id: "hang-time-ui",
     name: "Hang Time UI",
     paper: "#fdf1e0",
-    revision: "bd13b11d20d2b6d903f10160039ccf303ab73310",
     size: {
       property: "--hang",
       unscaled: 46,
@@ -862,7 +860,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     name: "Specimen UI",
     narrowest: 200,
     paper: "#ffffff",
-    revision: "077f0f49fa87eebe840ad4d9c9b5abfe03adf8bc",
     url: "https://finktheartist.tech/specimen",
   },
   {
@@ -1173,7 +1170,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     id: "loud-ui",
     name: "Loud UI",
     paper: "#fef9f5",
-    revision: "c73c05441e15af83542458f3d46ad6f6dfddc2f5",
     url: "https://finktheartist.tech/loud",
   },
   {
@@ -1323,7 +1319,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     id: "moveset-ui",
     name: "Moveset UI",
     paper: "#ffffff",
-    revision: "ea692c51a701564e9870b9adcbc7fa56f31ebf34",
     url: "https://moveset-ui.vercel.app",
   },
   {
@@ -1434,7 +1429,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     id: "fishbowl-ui",
     name: "Fishbowl UI",
     paper: "#d5dad8",
-    revision: "291f92eb39772772f7fc56a7cd3cb651861ddbf9",
     url: "https://fishbowl-ui.vercel.app",
   },
   {
@@ -1665,7 +1659,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     id: "fellowship-ui",
     name: "The Fellowship",
     paper: "#0f1113",
-    revision: "8b5cf2dc6e8dc90fb101355caa4acc5833bc5f2e",
     url: "https://fellowship-ui.vercel.app",
   },
   {
@@ -1832,7 +1825,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     id: "kaiju-ui",
     name: "Kaiju UI",
     paper: "#f5f1e7",
-    revision: "f63a66961d3c4db164631a18f32c8cb0445b8f3e",
     url: "https://kaiju-ui.vercel.app",
   },
   {
@@ -1950,7 +1942,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     id: "hangtag-ui",
     name: "Hangtag UI",
     paper: "#ffffff",
-    revision: "6a390dd3f4f2e82357276abc3edfe18054a55b24",
     url: "https://hangtag-ui.vercel.app",
   },
   {
@@ -2093,12 +2084,12 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
         width: 640,
       },
     ],
+    folders: ["sounds"],
     id: "aura-clash-ui",
     module: true,
     name: "Aura Clash UI",
     narrowest: 440,
     paper: "#f6f1e7",
-    revision: "5097316240b75a64fe9958ef4700c2f141d59bc3",
     url: "https://aura-clash-ui.vercel.app",
   },
   {
@@ -2152,7 +2143,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     id: "fruit-studio-ui",
     name: "Fruit Studio UI",
     paper: "#f1eae0",
-    revision: "0ed9b8a4acdf79dc5d6d96377ed549441d042854",
     url: "https://fruit-studio-ui.vercel.app",
   },
   {
@@ -2233,10 +2223,10 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
         width: 381,
       },
     ],
+    folders: ["audio"],
     id: "paradise-os-ui",
     name: "Paradise OS UI",
     paper: "#f4f1ea",
-    revision: "f7313fae02fd3b85b599a27470e3a58c0ab0c203",
     url: "https://paradise-os-ui.vercel.app",
   },
   {
@@ -2287,7 +2277,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     id: "zen-sand-ui",
     name: "Zen Sand UI",
     paper: "#e9e4da",
-    revision: "214b9f0888b167f2e746e551aee67cfaf85b92ab",
     url: "https://zen-sand-ui.vercel.app",
   },
   {
@@ -2364,7 +2353,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     id: "pinball-ui",
     name: "Pinball UI",
     paper: "#f3efe5",
-    revision: "d66f222241762b299ec7833d702ee96a8acb59a2",
     url: "https://pinball-ui.vercel.app",
   },
   {
@@ -2470,7 +2458,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     id: "cockpit-ui",
     name: "Cockpit UI",
     paper: "#000000",
-    revision: "415c763b80dcd4dabd2ca26abe82df4896d52975",
     url: "https://cockpit-ui-kit.vercel.app",
   },
   {
@@ -2632,7 +2619,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     id: "rubber-hose-ui",
     name: "Rubber Hose UI",
     paper: "#ecd7ac",
-    revision: "e1f52997ceb4752449deb145b35fa62d5cdd4caa",
     url: "https://rubber-hose-ui.vercel.app",
   },
   {
@@ -3011,7 +2997,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     id: "sakuga-vfx",
     name: "Sakuga VFX",
     paper: "#ffffff",
-    revision: "32ff1acf808b23ef773b5d3e753b584fb4d17e20",
     url: "https://sakuga-vfx.vercel.app",
   },
   {
@@ -3080,10 +3065,18 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
     id: "pixel-worlds",
     name: "Pixel Worlds",
     paper: "#efe6d2",
-    revision: "0c3da8446f8a4fb1182bebc0eab72b0114605ed5",
     url: "https://pixel-worlds.vercel.app",
   },
 ];
 
 /** The GitHub repository a set lives in, as owner/repo. */
 export const repositoryOf = (set: FinkelmanSet) => REGISTRIES[set.id];
+
+/** The commit a set's scripts are loaded at. `pnpm finkelman:refresh` moves it to his latest. */
+export const revisionOf = (set: FinkelmanSet) => revisions[set.id];
+
+/** Where every copy of his files is kept in the assets Blob store. */
+export const COPIES = "finkelman-ui/sets/";
+
+/** Where the copy of a set at one commit is kept in the assets Blob store. */
+export const copyOf = (set: FinkelmanSet, revision: string) => `${COPIES}${set.id}/${revision}/`;

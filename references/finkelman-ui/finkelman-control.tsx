@@ -4,16 +4,21 @@ import { cn } from "cn";
 import { useEffect, useRef, useState } from "react";
 import type { ComponentProps } from "react";
 
-import { FINKELMAN_SETS, repositoryOf } from "./finkelman-sets";
+import { copyOf, FINKELMAN_SETS, repositoryOf, revisionOf } from "./finkelman-sets";
 import type { FinkelmanControlSpec, FinkelmanSet } from "./finkelman-sets";
 import { setFinkelmanSound } from "./finkelman-sound";
 import { connectControl, triggerOf } from "./finkelman-wiring";
 import type { FinkelmanElement } from "./finkelman-wiring";
 
-const HOSTS = ["https://cdn.jsdelivr.net/gh/", "https://cdn.statically.io/gh/"] as const;
+const GITHUB = "https://cdn.jsdelivr.net/gh/";
+const ASSETS = "https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com/";
+
+const isFirstSource = (attempt: number) => attempt % 2 === 0;
 
 const repository = (set: FinkelmanSet, attempt: number) =>
-  `${HOSTS[attempt % 2 === 0 ? 0 : 1]}${repositoryOf(set)}@${set.revision}/`;
+  isFirstSource(attempt)
+    ? `${GITHUB}${repositoryOf(set)}@${revisionOf(set)}/`
+    : `${ASSETS}${copyOf(set, revisionOf(set))}`;
 
 const scripts = new Map<string, HTMLScriptElement>();
 
@@ -174,7 +179,7 @@ const LiveElement = ({
     const fit = new ResizeObserver(resize);
 
     const fail = () => {
-      if (attempt === 0) {
+      if (isFirstSource(attempt)) {
         retry.current();
       } else {
         setStatus("failed");

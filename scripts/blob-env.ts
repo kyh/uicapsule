@@ -10,10 +10,14 @@ const filled = (value: string | undefined) => (value === "" ? undefined : value)
 const contentTypes = new Map([
   [".jpeg", "image/jpeg"],
   [".jpg", "image/jpeg"],
+  [".js", "text/javascript"],
   [".json", "application/json"],
+  [".md", "text/markdown"],
+  [".mp3", "audio/mpeg"],
   [".mp4", "video/mp4"],
   [".png", "image/png"],
   [".txt", "text/plain"],
+  [".wav", "audio/wav"],
   [".webm", "video/webm"],
   [".webp", "image/webp"],
 ]);
