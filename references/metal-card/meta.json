@@ -2,7 +2,7 @@
   "name": "Metal Card",
   "description": "A brushed black metal payment card that tilts under the light, hides its details and flips over",
   "addedAt": "2026-12-29",
-  "cover": "metal-card/metal-card.20261230.mp4",
+  "cover": "components/metal-card/metal-card.20261230.mp4",
   "tags": ["effects", "metallic", "skeuomorphism", "3d", "spring"],
   "inspiredBy": [
     {

@@ -2,6 +2,6 @@
   "name": "Geometric Orb",
   "description": "3D animated spherical orb with flowing latitude lines and depth-based opacity",
   "addedAt": "2026-03-10",
-  "cover": "geometric-orb/geometric-orb.mp4",
+  "cover": "components/geometric-orb/geometric-orb.mp4",
   "tags": ["effects", "geometric"]
 }

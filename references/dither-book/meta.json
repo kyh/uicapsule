@@ -3,7 +3,7 @@
   "description": "A paperback you turn in 3D and open, with a halftone cover that swells around the pointer.",
   "addedAt": "2026-12-29",
   "featured": true,
-  "cover": "dither-book/dither-book.20261230.mp4",
+  "cover": "components/dither-book/dither-book.20261230.mp4",
   "tags": ["effects", "3d", "paper", "drag", "inertia"],
   "inspiredBy": [
     {

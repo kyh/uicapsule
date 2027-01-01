@@ -2,7 +2,7 @@
   "name": "Radial Dial Menu",
   "description": "Pull the knob toward a tool and let go, or turn it and feel each one click past.",
   "addedAt": "2026-12-29",
-  "cover": "radial-dial-menu/radial-dial-menu.20261230.mp4",
+  "cover": "components/radial-dial-menu/radial-dial-menu.20261230.mp4",
   "tags": ["navigation", "menus", "skeuomorphism", "drag", "spring"],
   "inspiredBy": [
     {

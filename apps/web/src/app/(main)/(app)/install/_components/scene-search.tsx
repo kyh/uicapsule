@@ -51,7 +51,7 @@ interface SearchState extends Pointer {
 const LENGTH = 15_600;
 
 const PICK = {
-  cover: "ios-volume-slider/ios-volume-slider",
+  cover: "components/ios-volume-slider/ios-volume-slider",
   description:
     "iOS-style vertical volume slider — drag past the top and the bar stretches, past the bottom it squashes, with sigmoid rubber-band resistance and a spring back.",
   install: "npx shadcn@latest add https://www.uicapsule.com/r/ios-volume-slider.json",
@@ -64,8 +64,8 @@ const THREAD_SCALE = STAGE_WIDTH / THREAD_WIDTH;
 const THREAD_HEIGHT = (STAGE_HEIGHT - 36) / THREAD_SCALE;
 
 const OTHERS = [
-  { cover: "volume-control/volume-control.20261126", name: "Volume Control" },
-  { cover: "radial-slider/radial-slider", name: "Radial Slider" },
+  { cover: "components/volume-control/volume-control.20261126", name: "Volume Control" },
+  { cover: "components/radial-slider/radial-slider", name: "Radial Slider" },
 ];
 
 const initial: SearchState = {

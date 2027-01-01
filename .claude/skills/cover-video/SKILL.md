@@ -8,7 +8,7 @@ description: Record a cover video for a gallery component, verify it looks right
 Produce the looping cover video shown on the gallery card for a `references/<slug>` component.
 Pipeline: stage → record → convert → frame-check → upload → update meta.json → confirm live.
 A component with no motion at all (static markup) gets a 1600×900 screenshot uploaded as
-`<slug>/<slug>.webp` instead — a video of nothing moving is dead weight on the card.
+`components/<slug>/<slug>.webp` instead — a video of nothing moving is dead weight on the card.
 
 Target spec (matches existing covers + the `aspect-video` gallery card):
 
@@ -188,7 +188,7 @@ Read every frame as an image and check ALL of:
 Covers live in the `uicapsule-assets` Vercel Blob store. Blob serves them with
 `cache-control: max-age=2592000` (30 days), so **never overwrite a published key** — browsers
 and the CDN edge keep the old video for up to a month. Every cover gets a dated key,
-`<slug>/<slug>.<YYYYMMDD>.mp4`, and replacing one means a new date (add `-2` on a same-day
+`components/<slug>/<slug>.<YYYYMMDD>.mp4`, and replacing one means a new date (add `-2` on a same-day
 redo) plus a `meta.json` update.
 
 Upload with `pnpm blob put` (`scripts/blob.ts`) from the repo root, never the `vercel` CLI: its blob commands stop at
@@ -198,8 +198,8 @@ that already exists, picks the content type from the extension, and waits until
 `NEXT_PUBLIC_ASSETS_URL/<key>` serves 200 with that type. Don't work around a refused upload with another token.
 
 ```bash
-pnpm blob put <scratch>/<slug>.mp4 --key <slug>/<slug>.$(date +%Y%m%d).mp4
-# ✔ https://…public.blob.vercel-storage.com/<slug>/<slug>.<YYYYMMDD>.mp4 (200 video/mp4)
+pnpm blob put <scratch>/<slug>.mp4 --key components/<slug>/<slug>.$(date +%Y%m%d).mp4
+# ✔ https://…public.blob.vercel-storage.com/components/<slug>/<slug>.<YYYYMMDD>.mp4 (200 video/mp4)
 ```
 
 `pnpm blob del <key> [<key>…]` deletes. Don't delete the old key yet: step 7's `og:video`
@@ -211,7 +211,7 @@ Add to `references/<slug>/meta.json` (key before `tags`) — a bucket key, never
 app resolves the host and derives image/video from the extension:
 
 ```json
-"cover": "<slug>/<slug>.<YYYYMMDD>.mp4",
+"cover": "components/<slug>/<slug>.<YYYYMMDD>.mp4",
 ```
 
 Open `http://localhost:3000/`, wait 2.5s for the page to draw itself in, screenshot, and confirm the component's card is playing the

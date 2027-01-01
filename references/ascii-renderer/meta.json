@@ -2,6 +2,6 @@
   "name": "ASCII Renderer",
   "description": "Take any 3D model and render it as ASCII art",
   "addedAt": "2025-06-13",
-  "cover": "ascii/ascii.mp4",
+  "cover": "components/ascii-renderer/ascii.mp4",
   "tags": ["effects", "pixel-art"]
 }

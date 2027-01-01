@@ -2,6 +2,6 @@
   "name": "Tooltip Grid",
   "description": "Tooltip with a direction aware pixel grid background animation",
   "addedAt": "2025-08-15",
-  "cover": "tooltip-grid/tooltip-grid.mp4",
+  "cover": "components/tooltip-grid/tooltip-grid.mp4",
   "tags": ["navigation", "minimal"]
 }

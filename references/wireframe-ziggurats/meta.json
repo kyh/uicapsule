@@ -2,7 +2,7 @@
   "name": "Wireframe Ziggurats",
   "description": "Stepped pyramids pressed into a woven field of lines; drag to turn them, press one to raise its steps",
   "addedAt": "2026-12-29",
-  "cover": "wireframe-ziggurats/wireframe-ziggurats.20261230.mp4",
+  "cover": "components/wireframe-ziggurats/wireframe-ziggurats.20261230.mp4",
   "tags": ["effects", "geometric", "canvas", "drag", "3d"],
   "inspiredBy": [
     {

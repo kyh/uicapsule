@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { FormationMode, Work } from "./formation-poses";
 import { Formation } from "./formation";
 
-const rootUrl = "https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com/formation";
+const rootUrl = "https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com/components/formation";
 
 const works: Work[] = [
   {

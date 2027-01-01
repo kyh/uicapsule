@@ -2,7 +2,7 @@
   "name": "Eye Tuner",
   "description": "A radio tuned along an arch, watched by an eye that follows the needle and widens when a station comes in.",
   "addedAt": "2026-12-29",
-  "cover": "eye-tuner/eye-tuner.20261230.mp4",
+  "cover": "components/eye-tuner/eye-tuner.20261230.mp4",
   "tags": ["controls", "sliders", "drag", "spring", "paper"],
   "inspiredBy": [
     {

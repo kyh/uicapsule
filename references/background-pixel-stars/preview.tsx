@@ -141,7 +141,7 @@ interface PreviewProps {
 }
 
 const textureImage =
-  "url('https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com/background-pixel-stars/bg.png')";
+  "url('https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com/components/background-pixel-stars/bg.png')";
 
 const TestMeteor = ({
   flight,

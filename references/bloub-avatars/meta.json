@@ -2,7 +2,7 @@
   "name": "Bloub Avatars",
   "description": "Bloub's agent avatars as a cast of fourteen that watch your cursor, wink, think and hop, then trade materials together: flat, fuzzy plush, holographic sticker and dot-matrix",
   "addedAt": "2026-12-20",
-  "cover": "bloub-avatars/bloub-avatars.20261228.mp4",
+  "cover": "components/bloub-avatars/bloub-avatars.20261228.mp4",
   "tags": ["effects", "colorful", "silly", "ai", "loading", "hover"],
   "inspiredBy": [
     {

@@ -4,7 +4,7 @@ import { useMemo } from "react";
 
 import { CardStack } from "./card-stack";
 
-const rootUrl = "https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com/card-stack-1";
+const rootUrl = "https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com/components/card-stack";
 
 const cards = [
   { alt: "UI Capsule", href: "https://www.uicapsule.com", src: `${rootUrl}/uic.webp` },

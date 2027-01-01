@@ -25,7 +25,7 @@ const putCommand = defineCommand({
   args: {
     file: { description: "Local file to upload", required: true, type: "positional" },
     key: {
-      description: "Bucket key, e.g. <slug>/<slug>.<YYYYMMDD>.mp4",
+      description: "Bucket key, e.g. components/<slug>/<slug>.<YYYYMMDD>.mp4",
       required: true,
       type: "string",
     },

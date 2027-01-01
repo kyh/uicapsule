@@ -2,7 +2,7 @@
   "name": "Image Canvas Viewer",
   "description": "An image on a dotted canvas you can pinch, fling and double-click into, with a floating pill of zoom controls.",
   "addedAt": "2026-12-29",
-  "cover": "image-canvas-viewer/image-canvas-viewer.20261230.mp4",
+  "cover": "components/image-canvas-viewer/image-canvas-viewer.20261230.mp4",
   "tags": ["effects", "drag", "pinch", "inertia", "minimal"],
   "inspiredBy": [
     {

@@ -2,7 +2,7 @@
   "name": "Like Button",
   "description": "Twitter style like button",
   "addedAt": "2025-05-03",
-  "cover": "like-button/like-button.mp4",
+  "cover": "components/like-button/like-button.mp4",
   "tags": ["controls", "colorful"],
   "inspiredBy": [
     {
