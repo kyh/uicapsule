@@ -1,17 +1,28 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { put } from "@vercel/blob";
 import { consola } from "consola";
+import { parseSync } from "oxc-parser";
+import { z } from "zod";
 
-import { componentMetaSchema } from "../apps/web/src/lib/references/component-schema.ts";
 import { assetsUrl } from "./blob-env.ts";
 import { blobEnv, gitEnv } from "./env.ts";
 import { inOrder } from "./in-order.ts";
+import {
+  SOURCE_FILE,
+  isLicense,
+  isSource,
+  readBuiltOn,
+  readComponentMetas,
+  upstreamSourceSchema,
+  writeUpstreamSource,
+} from "./upstream-source.ts";
+import type { UpstreamSource } from "./upstream-source.ts";
 
-const REFERENCES = path.resolve(import.meta.dirname, "../references");
+const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const UPLOADS_AT_ONCE = 16;
 const DAY_SECONDS = 86_400;
 
@@ -22,18 +33,16 @@ const assets = await assetsUrl(blobEnv());
 const git = (cwd: string, ...args: string[]) =>
   execFileSync("git", args, { cwd, env: gitEnv(), maxBuffer: Number.POSITIVE_INFINITY });
 
-const repositoriesOf = (slug: string) => {
-  const file = path.join(REFERENCES, slug, "meta.json");
+const showcased = new Set(
+  readComponentMetas()
+    .flatMap(({ meta }) =>
+      Object.values(meta.type === "local" ? (meta.upstream?.registries ?? {}) : {}),
+    )
+    .filter((address) => /^[\w.-]+\/[\w.-]+$/u.test(address)),
+);
 
-  if (!existsSync(file)) {
-    return [];
-  }
-
-  const meta = componentMetaSchema.parse(JSON.parse(readFileSync(file, "utf-8")));
-  const registries = meta.type === "local" ? (meta.upstream?.registries ?? {}) : {};
-
-  return Object.values(registries).filter((address) => /^[\w.-]+\/[\w.-]+$/u.test(address));
-};
+const components = readBuiltOn();
+const builtOnRepositories = new Set(components.map(({ builtOn }) => builtOn.repository));
 
 const store = async (key: string, body: Buffer | string) => {
   await put(`upstream/${key}`, body, {
@@ -45,12 +54,77 @@ const store = async (key: string, body: Buffer | string) => {
   });
 };
 
-const backedUpCommit = async (repository: string) => {
-  const response = await fetch(
-    `${assets}/upstream/${repository}/${COMMIT_FILE}?check=${Date.now()}`,
-  );
+const read = async (repository: string, file: string) => {
+  const response = await fetch(`${assets}/upstream/${repository}/${file}?check=${Date.now()}`);
 
   return response.ok ? await response.text() : null;
+};
+
+const backedUpCommit = async (repository: string) => {
+  if (!builtOnRepositories.has(repository)) {
+    return await read(repository, COMMIT_FILE);
+  }
+
+  const source = await read(repository, SOURCE_FILE);
+
+  return source === null ? null : upstreamSourceSchema.parse(JSON.parse(source)).commit;
+};
+
+const runScript = (script: string, ...args: string[]) => {
+  execFileSync(process.execPath, [path.join("scripts", script), ...args], {
+    cwd: REPO_ROOT,
+    stdio: "inherit",
+  });
+};
+
+// WARNING: only typecheck and bundle upstream code here, never run it: this process holds the Blob token.
+const checkCompiles = (repository: string, source: UpstreamSource) => {
+  for (const { builtOn, slug } of components.filter(
+    (component) => component.builtOn.repository === repository,
+  )) {
+    const out = mkdtempSync(path.join(tmpdir(), "uicapsule-bundle-"));
+
+    try {
+      writeUpstreamSource(slug, builtOn, source);
+      runScript("typecheck-references.ts", slug);
+      runScript("bundle-component.ts", `references/${slug}`, "--out", out, "--asset-base", "/");
+    } finally {
+      rmSync(out, { force: true, recursive: true });
+    }
+  }
+};
+
+const registrySchema = z.object({
+  items: z.array(z.object({ files: z.array(z.object({ path: z.string() })).default([]) })),
+});
+
+const checkServedScripts = (files: ReadonlyMap<string, () => string>) => {
+  const registry = files.get("registry.json");
+
+  const listed = registry
+    ? registrySchema.parse(JSON.parse(registry())).items.flatMap((item) => item.files)
+    : [];
+
+  const served = new Set([
+    ...listed.map((file) => path.posix.normalize(file.path)),
+    ...[...files.keys()].filter((file) => !file.includes("/")),
+  ]);
+
+  for (const file of served) {
+    const contents = files.get(file);
+
+    if (!contents) {
+      throw new Error(`registry.json lists ${file}, which isn't there`);
+    }
+
+    const [error] = /\.(?:[cm]?[jt]s|[jt]sx)$/u.test(file)
+      ? parseSync(file, contents(), { sourceType: "unambiguous" }).errors
+      : [];
+
+    if (error) {
+      throw new Error(`${file} doesn't parse: ${error.message}`);
+    }
+  }
 };
 
 const FILE_ENTRY = /^100(?:644|755) blob (?<object>[\da-f]+)\t(?<file>.+)$/su;
@@ -76,9 +150,28 @@ const backUp = async (repository: string, dir: string) => {
       return file === undefined || object === undefined ? [] : [{ file, object }];
     });
 
-  if (!files.some(({ file }) => /^(?:licen[cs]e|copying)/iu.test(file))) {
+  if (!files.some(({ file }) => isLicense(file))) {
     throw new Error("no license file, so we can't keep a copy");
   }
+
+  const contents = (object: string) => git(dir, "cat-file", "blob", object);
+
+  if (showcased.has(repository)) {
+    checkServedScripts(
+      new Map(files.map(({ file, object }) => [file, () => contents(object).toString("utf-8")])),
+    );
+  }
+
+  const source = {
+    commit,
+    files: Object.fromEntries(
+      files
+        .filter(({ file }) => builtOnRepositories.has(repository) && isSource(file))
+        .map(({ file, object }) => [file, contents(object).toString("utf-8")]),
+    ),
+  } satisfies UpstreamSource;
+
+  checkCompiles(repository, source);
 
   const lanes = Array.from({ length: UPLOADS_AT_ONCE }, (_, lane) =>
     files.filter((_file, index) => index % UPLOADS_AT_ONCE === lane),
@@ -87,18 +180,20 @@ const backUp = async (repository: string, dir: string) => {
   await Promise.all(
     lanes.map(async (lane) => {
       await inOrder(lane, async ({ file, object }) => {
-        await store(`${repository}/${file}`, git(dir, "cat-file", "blob", object));
+        await store(`${repository}/${file}`, contents(object));
       });
     }),
   );
 
   // WARNING: write the commit last, or a backup cut short would pass for a complete one.
-  await store(`${repository}/${COMMIT_FILE}`, commit);
+  await (builtOnRepositories.has(repository)
+    ? store(`${repository}/${SOURCE_FILE}`, JSON.stringify(source))
+    : store(`${repository}/${COMMIT_FILE}`, commit));
 
   return `${files.length} files`;
 };
 
-const repositories = [...new Set(readdirSync(REFERENCES).flatMap(repositoriesOf))];
+const repositories = [...new Set([...showcased, ...builtOnRepositories])];
 
 await inOrder(repositories, async (repository) => {
   const dir = mkdtempSync(path.join(tmpdir(), "uicapsule-upstream-"));

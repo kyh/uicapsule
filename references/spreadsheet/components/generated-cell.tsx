@@ -2,12 +2,15 @@
 
 import { createContext, use, useCallback, useMemo, useSyncExternalStore } from "react";
 import type { CSSProperties, MouseEvent } from "react";
+import type { RowData } from "@tanstack/react-table";
 import { Check, RotateCw, X } from "lucide-react";
 import { cn } from "cn";
 
+import type { GeneratedValue } from "../lib/generation-store";
 import type { Generation } from "../lib/use-generation";
-import type { DataGridCellOverlayProps } from "../tablecn/components/data-grid/data-grid-cell-overlay";
+import { getPreviewContent } from "../tablecn/components/data-grid/data-grid-cell-preview";
 import { getCellKey } from "../tablecn/lib/data-grid-utils";
+import type { CellOverlayProps, RenderCellOverlay } from "./cell-overlay";
 
 interface GenerationContextValue {
   generation: Generation;
@@ -34,10 +37,25 @@ const keepGridFocus = (event: MouseEvent) => {
 const ACTION_CLASS =
   "flex size-6 items-center justify-center rounded-md text-(--muted-foreground) transition-colors duration-100 after:absolute after:inset-y-[-6px] after:w-6 hover:bg-(--muted) hover:text-(--foreground) active:scale-95 [&>svg]:size-3.5";
 
-export const GeneratedCell = ({ rowId, columnId, renderValue }: DataGridCellOverlayProps) => {
+const CellValue = <TData extends RowData>({
+  cell,
+  value,
+}: CellOverlayProps<TData> & { value: GeneratedValue }) => {
+  const { className, content } = getPreviewContent({
+    cell,
+    cellFormat: { locale: cell.table.options.locale },
+    rowHeight: cell.table.getRowHeight(),
+    value,
+    width: cell.column.getSize(),
+  });
+
+  return <div className={cn("size-full", className)}>{content}</div>;
+};
+
+const GeneratedCell = <TData extends RowData>({ cell: gridCell }: CellOverlayProps<TData>) => {
   const { generation, placeholder } = useGenerationContext();
   const { store } = generation;
-  const key = getCellKey(rowId, columnId);
+  const key = getCellKey(gridCell.row.id, gridCell.column.id);
 
   const subscribe = useCallback(
     (listener: () => void) => store.subscribeCell(key, listener),
@@ -88,7 +106,7 @@ export const GeneratedCell = ({ rowId, columnId, renderValue }: DataGridCellOver
           title={cell.value?.toString()}
         >
           {isProposed && <span className="sr-only">Suggestion: </span>}
-          {renderValue(cell.value)}
+          <CellValue cell={gridCell} value={cell.value} />
         </div>
       )}
       {cell.status === "failed" && (
@@ -148,3 +166,5 @@ export const GeneratedCell = ({ rowId, columnId, renderValue }: DataGridCellOver
     </div>
   );
 };
+
+export const renderGeneratedCell: RenderCellOverlay = (cell) => <GeneratedCell cell={cell} />;

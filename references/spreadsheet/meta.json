@@ -8,6 +8,10 @@
       "url": "https://github.com/sadmann7/tablecn"
     }
   ],
+  "builtOn": {
+    "repository": "sadmann7/tablecn",
+    "roots": ["src/registry/bases/base", "src"]
+  },
   "cover": "components/spreadsheet/spreadsheet.20261230-2.mp4",
   "defaultSize": "full",
   "tags": ["data", "minimal"]

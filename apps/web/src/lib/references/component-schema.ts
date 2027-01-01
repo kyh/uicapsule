@@ -75,6 +75,17 @@ const upstreamSchema = z
 /** The author's own shadcn registries, which a component we only showcase is installed from. */
 export type Upstream = z.infer<typeof upstreamSchema>;
 
+const builtOnSchema = z.object({
+  repository: z.string().regex(/^[\w.-]+\/[\w-][\w.-]*$/u, { error: "a GitHub owner/repo" }),
+  roots: z.array(z.string().regex(/^src(?:\/[\w-]+)*$/u, { error: "a folder under src/" })).min(1),
+});
+
+/**
+ * The repository a component's source starts from. Its code comes from our backup into a folder named after
+ * the repository, never committed. `roots` are the folders it is looked up in, the first match winning.
+ */
+export type BuiltOn = z.infer<typeof builtOnSchema>;
+
 /**
  * A gallery component's slug, its folder under `references/`: lowercase words joined by dashes. It never
  * holds `_`, so it can't be mistaken for a reference's `ref_` id, which shares `/ui/<slug>`.
@@ -86,6 +97,7 @@ export const gallerySlugSchema = z.string().regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)
 export const componentMetaSchema = z.discriminatedUnion("type", [
   z.object({
     ...metadataFields,
+    builtOn: builtOnSchema.optional(),
     type: z.literal("local").default("local"),
     upstream: upstreamSchema.optional(),
   }),

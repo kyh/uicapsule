@@ -1,0 +1,181 @@
+diff --git a/src/lib/data-grid-utils.ts b/src/lib/data-grid-utils.ts
+index f8afe51..7e6a6a0 100644
+--- a/src/lib/data-grid-utils.ts
++++ b/src/lib/data-grid-utils.ts
+@@ -753,7 +753,7 @@ export const CELL_TINTS = {
+   invalid:
+     "[--cell-tint:color-mix(in_srgb,var(--color-destructive)_8%,var(--background))]",
+   selected:
+-    "[--cell-tint:color-mix(in_srgb,var(--color-primary)_10%,var(--background))]",
++    "[--cell-tint:color-mix(in_oklab,var(--selection-tint)_12%,var(--background))]",
+   activeSearchMatch: "[--cell-tint:var(--color-orange-200)]",
+   searchMatch: "[--cell-tint:var(--color-yellow-100)]",
+   darkActiveSearchMatch:
+diff --git a/src/registry/bases/base/components/data-grid/data-grid-cell-preview.tsx b/src/registry/bases/base/components/data-grid/data-grid-cell-preview.tsx
+index 0a38362..965d123 100644
+--- a/src/registry/bases/base/components/data-grid/data-grid-cell-preview.tsx
++++ b/src/registry/bases/base/components/data-grid/data-grid-cell-preview.tsx
+@@ -35,6 +35,7 @@ import {
+ } from "@/registry/bases/base/components/data-grid/data-grid-cell";
+ import { badgeVariants } from "@/registry/bases/base/ui/badge";
+ import { IconPlaceholder } from "@/registry/icons/icon-placeholder";
++import { CellOverlay } from "../../../components/cell-overlay";
+ 
+ const BADGE_CLASS_NAME = cn(
+   badgeVariants({ variant: "secondary" }),
+@@ -128,11 +129,12 @@ export function DataGridCellPreview<TData extends RowData>({
+       style={getCellLayoutStyle({ width, pinned, pinnedOffset })}
+     >
+       {content}
++      <CellOverlay key={cell.row.id} cell={cell} />
+     </div>
+   );
+ }
+ 
+-function getPreviewContent<TData extends RowData>({
++export function getPreviewContent<TData extends RowData>({
+   cell,
+   value,
+   cellFormat,
+diff --git a/src/registry/bases/base/components/data-grid/data-grid-cell.tsx b/src/registry/bases/base/components/data-grid/data-grid-cell.tsx
+index f883bcb..8e6f38c 100644
+--- a/src/registry/bases/base/components/data-grid/data-grid-cell.tsx
++++ b/src/registry/bases/base/components/data-grid/data-grid-cell.tsx
+@@ -25,6 +25,7 @@ import {
+   getIsInPopover,
+ } from "@/lib/data-grid-utils";
+ import { IconPlaceholder } from "@/registry/icons/icon-placeholder";
++import { CellOverlay } from "../../../components/cell-overlay";
+ 
+ interface DataGridCellElementProps<TData extends RowData>
+   extends DataGridCellProps<TData>, React.ComponentProps<"div"> {
+@@ -183,7 +184,7 @@ export function DataGridCell<TData extends RowData>({
+           "ring-1 ring-inset": isFocused || !!presence || isInvalid,
+           "ring-destructive": isInvalid && !isFocused && !presence,
+           "pe-7": showError,
+-          "ring-ring": isFocused,
++          "ring-(--selection-tint)": isFocused,
+           "bg-background": !isTinted && !isInvalid,
+           [CELL_TINTS.invalid]: isInvalid && !isTinted,
+           [CELL_TINTS.tinted]: isTinted || isInvalid,
+@@ -221,6 +222,7 @@ export function DataGridCell<TData extends RowData>({
+       onKeyDown={onKeyDown}
+     >
+       {props.children}
++      {!isEditing && <CellOverlay cell={cell} />}
+       {isInvalid && (
+         <span id={errorId} hidden>
+           {errorMessage}
+diff --git a/src/registry/bases/base/components/data-grid/data-grid-row-height-menu.tsx b/src/registry/bases/base/components/data-grid/data-grid-row-height-menu.tsx
+index a899937..c280f5e 100644
+--- a/src/registry/bases/base/components/data-grid/data-grid-row-height-menu.tsx
++++ b/src/registry/bases/base/components/data-grid/data-grid-row-height-menu.tsx
+@@ -117,7 +117,7 @@ export function DataGridRowHeightMenu<TData extends RowData>({
+           >
+             <SelectTrigger
+               aria-label="Row height"
+-              className="[&_svg:nth-child(2)]:hidden"
++              className="font-medium [&_svg:nth-child(2)]:hidden"
+               onFocus={() => setLastUsedGrid(table)}
+             >
+               <SelectValue placeholder="Row height">
+diff --git a/src/registry/bases/base/components/data-grid/data-grid-row.tsx b/src/registry/bases/base/components/data-grid/data-grid-row.tsx
+index dbf954e..aae7ee4 100644
+--- a/src/registry/bases/base/components/data-grid/data-grid-row.tsx
++++ b/src/registry/bases/base/components/data-grid/data-grid-row.tsx
+@@ -405,7 +405,7 @@ function DataGridUtilityCellImpl<TData extends RowData>({
+         "bg-background": !isRowSelected,
+         [CELL_TINTS.tinted]: isRowSelected,
+         [CELL_TINTS.selected]: isRowSelected,
+-        "ring-1 ring-ring ring-inset": isFocused,
++        "ring-1 ring-(--selection-tint) ring-inset": isFocused,
+       })}
+       style={getCellLayoutStyle({ width, pinned, pinnedOffset })}
+     >
+diff --git a/src/registry/bases/base/ui/dialog.tsx b/src/registry/bases/base/ui/dialog.tsx
+index cbc1021..db24287 100644
+--- a/src/registry/bases/base/ui/dialog.tsx
++++ b/src/registry/bases/base/ui/dialog.tsx
+@@ -31,7 +31,7 @@ function DialogOverlay({
+     <DialogPrimitive.Backdrop
+       data-slot="dialog-overlay"
+       className={cn(
+-        "fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
++        "spreadsheet fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+         className,
+       )}
+       {...props}
+@@ -53,7 +53,7 @@ function DialogContent({
+       <DialogPrimitive.Popup
+         data-slot="dialog-content"
+         className={cn(
+-          "fixed start-1/2 top-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm rtl:translate-x-1/2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
++          "spreadsheet fixed start-1/2 top-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm rtl:translate-x-1/2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+           className,
+         )}
+         {...props}
+diff --git a/src/registry/bases/base/ui/dropdown-menu.tsx b/src/registry/bases/base/ui/dropdown-menu.tsx
+index 9030eef..50fff90 100644
+--- a/src/registry/bases/base/ui/dropdown-menu.tsx
++++ b/src/registry/bases/base/ui/dropdown-menu.tsx
+@@ -32,7 +32,7 @@ function DropdownMenuContent({
+   return (
+     <MenuPrimitive.Portal>
+       <MenuPrimitive.Positioner
+-        className="isolate z-50 outline-none"
++        className="spreadsheet isolate z-50 outline-none"
+         align={align}
+         alignOffset={alignOffset}
+         side={side}
+diff --git a/src/registry/bases/base/ui/popover.tsx b/src/registry/bases/base/ui/popover.tsx
+index 5ea03db..f9d4a55 100644
+--- a/src/registry/bases/base/ui/popover.tsx
++++ b/src/registry/bases/base/ui/popover.tsx
+@@ -31,7 +31,7 @@ function PopoverContent({
+         alignOffset={alignOffset}
+         side={side}
+         sideOffset={sideOffset}
+-        className="isolate z-50"
++        className="spreadsheet isolate z-50"
+       >
+         <PopoverPrimitive.Popup
+           data-slot="popover-content"
+diff --git a/src/registry/bases/base/ui/select.tsx b/src/registry/bases/base/ui/select.tsx
+index 1a93f5d..e87e721 100644
+--- a/src/registry/bases/base/ui/select.tsx
++++ b/src/registry/bases/base/ui/select.tsx
+@@ -77,7 +77,7 @@ function SelectContent({
+         align={align}
+         alignOffset={alignOffset}
+         alignItemWithTrigger={alignItemWithTrigger}
+-        className="isolate z-50"
++        className="spreadsheet isolate z-50"
+       >
+         <SelectPrimitive.Popup
+           data-slot="select-content"
+diff --git a/src/registry/bases/base/ui/sortable.tsx b/src/registry/bases/base/ui/sortable.tsx
+index 56367b2..0761dbb 100644
+--- a/src/registry/bases/base/ui/sortable.tsx
++++ b/src/registry/bases/base/ui/sortable.tsx
+@@ -601,7 +601,7 @@ function SortableOverlay(props: SortableOverlayProps) {
+     <DragOverlay
+       dropAnimation={getPrefersReducedMotion() ? null : dropAnimation}
+       modifiers={context.modifiers}
+-      className={cn(!context.flatCursor && "cursor-grabbing")}
++      className={cn("spreadsheet", !context.flatCursor && "cursor-grabbing")}
+       {...overlayProps}
+     >
+       <SortableOverlayContext.Provider value={true}>
+diff --git a/src/registry/bases/base/ui/tooltip.tsx b/src/registry/bases/base/ui/tooltip.tsx
+index e9eff57..6c8deaf 100644
+--- a/src/registry/bases/base/ui/tooltip.tsx
++++ b/src/registry/bases/base/ui/tooltip.tsx
+@@ -44,7 +44,7 @@ function TooltipContent({
+         alignOffset={alignOffset}
+         side={side}
+         sideOffset={sideOffset}
+-        className="isolate z-50"
++        className="spreadsheet isolate z-50"
+       >
+         <TooltipPrimitive.Popup
+           data-slot="tooltip-content"

@@ -47,6 +47,15 @@ export const validateComponentDirectory = async (directory: string) => {
     issues.push("missing preview.tsx");
   }
 
+  if (meta.data.builtOn) {
+    const folder = path.posix.basename(meta.data.builtOn.repository);
+    const source = await lstat(path.join(directory, folder)).catch(() => null);
+
+    if (source?.isDirectory() !== true) {
+      issues.push(`missing ${folder}/, the code it is built on: run pnpm upstream:sync`);
+    }
+  }
+
   const pkg = await readFile(path.join(directory, "package.json"), "utf-8")
     .then((source) => componentPackageSchema.safeParse(JSON.parse(source)))
     .catch(() => null);

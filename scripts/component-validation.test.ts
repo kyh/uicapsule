@@ -127,3 +127,14 @@ test("requires valid metadata and a real preview before publishing a local compo
   await rm(path.join(directory, "preview.tsx"));
   assert.deepEqual(await validateComponentDirectory(directory), ["missing preview.tsx"]);
 });
+
+test("asks for the code a component is built on when it isn't there", async (context) => {
+  const builtOn = { repository: "ada/ui", roots: ["src"] };
+  const meta: [string, string] = ["meta.json", JSON.stringify({ ...validMeta, builtOn })];
+
+  const [issue] = await validateComponentDirectory(await fixture(context, [meta]));
+  assert.match(issue ?? "", /upstream:sync/u);
+
+  const synced = await fixture(context, [meta, ["ui/knob.tsx", "export const Knob = 1;"]]);
+  assert.deepEqual(await validateComponentDirectory(synced), []);
+});

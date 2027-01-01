@@ -10,13 +10,11 @@ import { setFinkelmanSound } from "./finkelman-sound";
 import { connectControl, triggerOf } from "./finkelman-wiring";
 import type { FinkelmanElement } from "./finkelman-wiring";
 
-const LATEST = "https://cdn.jsdelivr.net/gh/";
 const BACKUP = "https://d24l2zb4cwkekfpl.public.blob.vercel-storage.com/upstream/";
 
-const isFirstSource = (attempt: number) => attempt % 2 === 0;
+const repository = (set: FinkelmanSet) => `${BACKUP}${repositoryOf(set)}/`;
 
-const repository = (set: FinkelmanSet, attempt: number) =>
-  isFirstSource(attempt) ? `${LATEST}${repositoryOf(set)}@HEAD/` : `${BACKUP}${repositoryOf(set)}/`;
+const RETRY_DELAYS = [400, 1500, 4000];
 
 const scripts = new Map<string, HTMLScriptElement>();
 
@@ -155,7 +153,7 @@ const LiveElement = ({
   }, [sound]);
 
   useEffect(() => {
-    const script = scriptFor(`${repository(set, attempt)}${spec.file}`, set.module);
+    const script = scriptFor(`${repository(set)}${spec.file}`, set.module);
     let live = true;
     let disconnect: (() => void) | null = null;
 
@@ -176,11 +174,17 @@ const LiveElement = ({
 
     const fit = new ResizeObserver(resize);
 
+    let waiting: ReturnType<typeof setTimeout> | undefined;
+
     const fail = () => {
-      if (isFirstSource(attempt)) {
-        retry.current();
-      } else {
+      const delay = RETRY_DELAYS[attempt];
+
+      if (delay === undefined) {
         setStatus("failed");
+      } else {
+        waiting = setTimeout(() => {
+          retry.current();
+        }, delay);
       }
     };
 
@@ -193,7 +197,7 @@ const LiveElement = ({
 
       setFinkelmanSound(audible.current);
       const el = build(spec);
-      disconnect = connectControl(id, el, repository(set, attempt));
+      disconnect = connectControl(id, el, repository(set));
       resize();
       host.current.replaceChildren(el);
       element.current = el;
@@ -207,6 +211,7 @@ const LiveElement = ({
 
     return () => {
       live = false;
+      clearTimeout(waiting);
       fit.disconnect();
       script.removeEventListener("error", fail);
       stop.current?.();
