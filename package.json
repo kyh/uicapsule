@@ -38,7 +38,7 @@
     "typecheck:references": "node scripts/typecheck-references.ts",
     "typecheck:scripts": "tsrs --project tsconfig.json && tsrs --project scripts/templates/tsconfig.json",
     "blob": "dotenv -e .env.local -e .env -- node scripts/blob.ts",
-    "finkelman:refresh": "dotenv -e .env.local -e .env -- node scripts/finkelman-refresh.ts",
+    "upstream:refresh": "dotenv -e .env.local -e .env -- node scripts/upstream-refresh.ts",
     "og:video": "dotenv -e .env.local -e .env -- node scripts/og-video.ts",
     "plugin:openai": "pnpm -F @repo/openai-plugin zip",
     "skills:sync": "node scripts/vendor-skills.ts sync",

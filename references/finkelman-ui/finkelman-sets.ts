@@ -1,7 +1,5 @@
 import meta from "./meta.json" with { type: "json" };
-import revisions from "./revisions.json" with { type: "json" };
-
-const REGISTRIES = meta.upstream.registries;
+import copies from "./upstream.lock.json" with { type: "json" };
 
 /** A child element a control reads its content from, such as one message of an inbox. */
 export interface FinkelmanSlot {
@@ -31,10 +29,8 @@ export interface FinkelmanControlSpec {
 
 export interface FinkelmanSet {
   controls: readonly FinkelmanControlSpec[];
-  /** Folders of its repository its scripts load more files from, such as recorded sounds. */
-  folders?: readonly string[];
   /** Its registry's key in `meta.json`, which holds the repository. */
-  id: keyof typeof REGISTRIES;
+  id: keyof typeof meta.upstream.registries;
   name: string;
   /** The narrowest its controls lay out at, in pixels: in less room they are scaled down instead. */
   narrowest?: number;
@@ -2084,7 +2080,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
         width: 640,
       },
     ],
-    folders: ["sounds"],
     id: "aura-clash-ui",
     module: true,
     name: "Aura Clash UI",
@@ -2223,7 +2218,6 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
         width: 381,
       },
     ],
-    folders: ["audio"],
     id: "paradise-os-ui",
     name: "Paradise OS UI",
     paper: "#f4f1ea",
@@ -3069,14 +3063,5 @@ export const FINKELMAN_SETS: readonly FinkelmanSet[] = [
   },
 ];
 
-/** The GitHub repository a set lives in, as owner/repo. */
-export const repositoryOf = (set: FinkelmanSet) => REGISTRIES[set.id];
-
-/** The commit a set's scripts are loaded at. `pnpm finkelman:refresh` moves it to his latest. */
-export const revisionOf = (set: FinkelmanSet) => revisions[set.id];
-
-/** Where every copy of his files is kept in the assets Blob store. */
-export const COPIES = "finkelman-ui/sets/";
-
-/** Where the copy of a set at one commit is kept in the assets Blob store. */
-export const copyOf = (set: FinkelmanSet, revision: string) => `${COPIES}${set.id}/${revision}/`;
+/** Where a set's files are served from, as base URLs in the order to try them. */
+export const sourcesOf = (set: FinkelmanSet) => copies[set.id].sources;

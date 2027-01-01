@@ -1,0 +1,65 @@
+name: Refresh upstream copies
+
+on:
+  schedule:
+    - cron: "0 15 15 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: upstream-copies
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/setup@v3.2.0
+        with:
+          cache: true
+
+      - name: Copy each repository's latest commit to Blob
+        env:
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+        run: |
+          : "${BLOB_READ_WRITE_TOKEN:?Missing BLOB_READ_WRITE_TOKEN secret}"
+          touch .env
+          pnpm upstream:refresh --report "$RUNNER_TEMP/report.md"
+
+      # Runs after a failed refresh too: one repository held back must not hold back the others.
+      - name: Open a pull request
+        if: ${{ !cancelled() }}
+        env:
+          BRANCH: upstream-copies
+          GH_TOKEN: ${{ github.token }}
+          TITLE: "chore(references): move upstream copies to their latest commits"
+        run: |
+          report="$RUNNER_TEMP/report.md"
+          if [ ! -f "$report" ]; then exit 0; fi
+          cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          if git diff --quiet -- references; then exit 0; fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git commit -m "$TITLE" -- references
+          gh auth setup-git
+          git push --force origin "$BRANCH"
+
+          printf '\n%s\n' "Open each page before merging: an author's change may need one of ours. Our copies of the new commits are already stored." >> "$report"
+          number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --body-file "$report"
+          else
+            gh pr create --head "$BRANCH" --title "$TITLE" --body-file "$report"
+          fi
