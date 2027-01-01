@@ -15,7 +15,7 @@ How this repo does it, and where each choice is documented. This file is a point
 
 | Practice | Where | Upstream |
 | --- | --- | --- |
-| The repo commits only what every contributor needs, or what it ships: the `practices-*` skills, its own build and release skills, and the skills `/mcp` and the plugin zip serve (`skills/`, pinned by `skills-lock.json`). Workflow skills and the browser agent are each developer's choice: install them at user level, never into `.agents/skills/` or `skills/`. | `.agents/skills/`, `skills/`, `.claude/skills/` | [skills CLI](https://github.com/vercel-labs/skills) |
+| The repo commits only what every contributor needs, or what it ships: the `practices-*` skills, its own build and release skills, and the skills `/mcp` and the plugin zip serve (`skills/`, the third-party ones pinned by `skills-lock.json`). Workflow skills and the browser agent are each developer's choice: install them at user level, never into `.agents/skills/` or `skills/`. | `.agents/skills/`, `skills/`, `.claude/skills/` | [skills CLI](https://github.com/vercel-labs/skills) |
 | Recommended: Matt Pocock's engineering skills, for planning, TDD, debugging and review. Install per its README, at user level. | user level | [mattpocock/skills](https://github.com/mattpocock/skills) |
 | A browser agent for exploring the running app by hand: agent-browser by default, any works. Install and drive it per its own docs. The skills that record covers need agent-browser itself. Exploring finds a problem; a `pnpm e2e` flow tests the fix. | user level, `.claude/skills/cover-video` | [agent-browser](https://github.com/vercel-labs/agent-browser) |
 

@@ -3,7 +3,10 @@
 Covers this folder (the served skills) and the third-party skills in `.claude/skills/`.
 
 Vendored from upstream at the commits below, then run through `oxfmt` (except `lock` rows, below, and `stageshow`). `build-content`,
-`build-references` and `cover-video` are first-party and not listed.
+`build-references` and `cover-video` are first-party and not listed. Neither is `visually-align`, the
+one served skill written here: edit it in place, and `skills:sync` and `skills:update` leave it alone.
+Its icon box, pill and play button formulas come from posts by [Haz](https://x.com/diegohaz), which
+its `SKILL.md` links.
 
 | Skill                          | Source                                                                            | Commit    | License    |
 | ------------------------------ | --------------------------------------------------------------------------------- | --------- | ---------- |
@@ -68,7 +71,9 @@ project and copies its output here.
   <name> -a claude-code --copy -y` in a scratch project and copy the entry it writes), then
   `pnpm skills:sync`, add a row here, its name to `REPO_SKILLS` and its license notice to
   `NOTICES.md`, which the OpenAI plugin zip carries. Tests fail until the lock,
-  `skills/` and `REPO_SKILLS` agree.
+  `skills/` and `REPO_SKILLS` agree. One of our own skips the lock: add its folder, its
+  `.claude/skills/` link, its name to `REPO_SKILLS` and to `OWN_SKILLS` in `mcp-skills.test.ts`, and
+  a line in `NOTICES.md`.
 
 Local deviations:
 

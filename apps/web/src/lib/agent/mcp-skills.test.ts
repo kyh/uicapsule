@@ -11,6 +11,9 @@ import { REPO_SKILLS, skillCatalog, skillUri } from "./mcp-skills.ts";
 
 const sha256 = (text: string) => `sha256:${createHash("sha256").update(text).digest("hex")}`;
 
+/** Written in this repo, so no upstream pins them. */
+const OWN_SKILLS = ["visually-align"];
+
 const skills = await Promise.all(REPO_SKILLS.map(readRepoSkill));
 
 describe("mcp skills", () => {
@@ -92,7 +95,7 @@ describe("mcp skills", () => {
     }
   });
 
-  test("REPO_SKILLS is exactly skills/ and exactly what skills-lock.json pins", async () => {
+  test("REPO_SKILLS is exactly skills/: what skills-lock.json pins, and our own", async () => {
     const root = path.resolve(process.cwd(), "..", "..");
 
     const lock = z
@@ -105,6 +108,6 @@ describe("mcp skills", () => {
     const served = REPO_SKILLS.toSorted();
 
     assert.deepEqual(folders.toSorted(), served);
-    assert.deepEqual(Object.keys(lock.skills).toSorted(), served);
+    assert.deepEqual([...Object.keys(lock.skills), ...OWN_SKILLS].toSorted(), served);
   });
 });
