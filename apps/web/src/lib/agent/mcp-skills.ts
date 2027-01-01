@@ -18,7 +18,7 @@ export interface Skill {
   name: string;
 }
 
-/** The skills `/mcp` and the OpenAI plugin zip ship: exactly the folders in the repo's `skills/`, which `skills-lock.json` pins and `.claude/skills/` links to. Provenance lives in `skills/THIRD_PARTY.md`. */
+/** The skills `/mcp` and the OpenAI plugin zip ship: exactly the folders in the repo's `skills/`, which `.claude/skills/` links to. `skills-lock.json` pins the third-party ones. Provenance lives in `skills/THIRD_PARTY.md`. */
 export const REPO_SKILLS = [
   "animation-vocabulary",
   "apple-design",
@@ -54,6 +54,7 @@ export const REPO_SKILLS = [
   "vercel-composition-patterns",
   "vercel-react-best-practices",
   "viewport-audit",
+  "visually-align",
 ] as const;
 
 export const skillUri = (skill: Skill, path = "SKILL.md") => `skill://${skill.name}/${path}`;

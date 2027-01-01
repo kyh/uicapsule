@@ -107,13 +107,16 @@ export const FinkelmanTile = ({
   title,
   item,
   tall = false,
+  turns = false,
   children,
 }: {
   title: string;
-  /** `<set>/<control>`, as the install command names it. Left out for a control with no install. */
-  item?: string;
+  /** `<set>/<control>`, as the install command names it. */
+  item: string;
   /** Takes two rows, for a control drawn much taller than the rest. */
   tall?: boolean;
+  /** Its caption turns with the page while a Hang Time control is held in mid-air. */
+  turns?: boolean;
   children: ReactNode;
 }) => {
   const tile = useRef<HTMLElement>(null);
@@ -132,9 +135,12 @@ export const FinkelmanTile = ({
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center px-5 pt-5">
         {near ? children : null}
       </div>
-      <div className="flex items-center justify-between gap-4 px-5 py-3.5">
+      <div
+        className="flex items-center justify-between gap-4 px-5 py-3.5"
+        data-hang-stage={turns ? "" : undefined}
+      >
         <h3 className="font-sans text-[13px] leading-5 font-medium">{title}</h3>
-        {item === undefined ? null : <CopyInstall item={item} title={title} />}
+        <CopyInstall item={item} title={title} />
       </div>
     </section>
   );
