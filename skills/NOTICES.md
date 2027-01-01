@@ -4,9 +4,9 @@ These skills are other people's work, bundled unchanged. Each stays under its ow
 
 ## MIT
 
-- [emilkowalski/skills](https://github.com/emilkowalski/skills), Copyright (c) 2026 Emil Kowalski: `animate`, `animation-performance`, `animation-vocabulary`, `apple-design`, `ask-sonner`, `break-ui`, `choreograph`, `emil-design-eng`, `find-animation-opportunities`, `fix-layout-shift`, `gestures`, `improve-animations`, `interrupt-ui`, `mobile-native`, `pick-ui-library`, `prototype`, `remove-animations`, `review-animations`
+- [emilkowalski/skills](https://github.com/emilkowalski/skills), Copyright (c) 2026 Emil Kowalski: `animation-vocabulary`, `apple-design`, `ask-sonner`, `break-ui`, `choreograph`, `emil-design-eng`, `fix-layout-shift`, `gestures`, `improve-animations`, `mobile-native`, `pick-ui-library`, `prototype`
 - [jakubkrehel/skills](https://github.com/jakubkrehel/skills), Copyright (c) 2026 Jakub Krehel: `better-accessibility`, `better-colors`, `better-interface`, `better-layout`, `better-motion`, `better-typography`, `better-ui`, `better-writing`, `break`, `build-design`, `explain-interface`, `interface-review`, `state-machine`, `variant`, `viewport-audit`
-- [ibelick/skills](https://github.com/ibelick/skills), Copyright (c) 2026 Julien Thibeaut: `create-canvas`, `extract-taste`
+- [ibelick/skills](https://github.com/ibelick/skills), Copyright (c) 2026 Julien Thibeaut: `create-canvas`, `extract-taste`, `refine-taste`. `extract-taste` bundles [@neueface/annotate](https://github.com/neueface/annotate), by the same author under the same license
 - [una/unslop-ui](https://github.com/una/unslop-ui), Copyright (c) 2026 Una Kravets: `unslop-ui`
 - [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), by Vercel, marked MIT without a copyright line: `vercel-composition-patterns`, `vercel-react-best-practices`
 

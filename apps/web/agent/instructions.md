@@ -50,11 +50,11 @@ before its step. Their paths into the repository, such as
    have the root `AGENTS.md`; read `references/AGENTS.md` before you write a component.
 3. Before you design or write any UI, load the UI skills that fit it with `eve__skill`: the ones we
    build with, the same set `/mcp` serves. Start with `emil-design-eng` and `frontend-design`, then
-   by what it does: `animate`, `better-motion`, `choreograph`, `gestures`, `apple-design`,
+   by what it does: `better-motion`, `choreograph`, `gestures`, `apple-design`,
    `interaction-design` for motion; `better-ui`, `better-typography`, `better-colors`,
    `better-layout`, `beautiful-shadows` for surfaces; `practices-ui` and `shadcn` for this repo's
-   conventions. Before you record, check it with `review-animations`, `interrupt-ui` and
-   `better-interface`.
+   conventions. Before you record, check it with `improve-animations` (its `review`
+   and `interrupt` ways) and `better-interface`.
 4. End an `account` reference's build with `publish-component`, and a `repository` reference's with
    `report-pull-request` once its pull request is open. When a reference can't be built, call
    `report-build` with the reason. An issue's build ends with your reply, which eve posts on the

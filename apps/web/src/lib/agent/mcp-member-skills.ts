@@ -36,7 +36,7 @@ export const servableSkills = (
 
 /**
  * The skills one account is served, one per name since the name is the address: a member's own takes
- * the place of the repo's (animations.dev's `animate` is the full version of the free one), and of
+ * the place of the repo's (a library's full version of a free one, say), and of
  * two makers' the one connected first stays.
  */
 export const withMemberSkills = (repo: readonly Skill[], own: readonly Skill[]) => {

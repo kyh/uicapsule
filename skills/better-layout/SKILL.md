@@ -7,9 +7,11 @@ description: Sets grouping, alignment, reading order, responsive structure and r
 
 This skill sets grouping, alignment, spacing and responsive structure. It then stress-tests that structure by resizing it, translating it and mirroring it for RTL.
 
-Write every fix in the project's styling system. The numbers below apply only where the project has no spacing scale or density system; otherwise use its tokens. A finding needs a failure you can show, such as a clip, an overlap, a broken mirror or a misread group. A value that differs from these starting points is not one.
-
 Hit areas and focus behavior belong to `better-accessibility`. Radius and shadows belong to `better-ui`, and animation to `better-motion`. Line length, text spacing and truncation mechanics belong to `better-typography`. The words themselves belong to `better-writing`.
+
+## Show the failure, not the difference
+
+Write every fix in the project's styling system. The numbers below apply only where the project has no spacing scale or density system; otherwise use its tokens. A finding needs a failure you can show, such as a clip, an overlap, a broken mirror or a misread group. A value that differs from these starting points is not one.
 
 ## Group with space, not lines
 
@@ -17,7 +19,7 @@ Space groups first, background shapes second, separator lines last and only wher
 
 ## Keep controls distinct from content
 
-Give every interactive element a background shape, a border, an underline or a consistent placement zone such as a toolbar. A control styled like the static text beside it does not read as a control. See [grouping-and-alignment.md](grouping-and-alignment.md#keep-controls-distinct-from-content).
+Give every interactive element a background shape, a border, an underline or a consistent placement zone, such as a toolbar or the last column of a table. One of these is enough. A control styled like the static text beside it does not read as a control. When a dedicated column makes repeated actions easy to spot, leave them borderless. Keep the secondary action quieter than the primary one. See [grouping-and-alignment.md](grouping-and-alignment.md#keep-controls-distinct-from-content).
 
 ## Align to shared edges
 
@@ -57,7 +59,7 @@ Content scrolls beneath sticky chrome. Set `scroll-padding-block-start` to the s
 
 ## Hold structure until it breaks
 
-Breakpoints come from the content, not device presets. Keep the expanded layout until it stops fitting, then collapse. Prefer container queries for component-level adaptation, and test the smallest and largest supported sizes first. See [spacing-and-adaptivity.md](spacing-and-adaptivity.md#hold-structure-until-it-breaks).
+Breakpoints come from the content, not device presets. Keep the expanded layout until it stops fitting, then collapse. Short cards share a row for as long as they fit, so what follows them stays on the first screen. When a table turns into a list on a phone, keep the number people compare at the trailing edge of every row. If a long status or translation would shift the number, move the status to its own line. Prefer container queries for component-level adaptation, and test the smallest and largest supported sizes first. See [spacing-and-adaptivity.md](spacing-and-adaptivity.md#hold-structure-until-it-breaks).
 
 ## Say which children shrink
 
@@ -71,7 +73,7 @@ Set `min-width: 0` on the child that holds text and `minmax(0, 1fr)` on a `1fr` 
 
 Translated strings grow, and short ones grow proportionally more, so a one-word button label is the riskiest thing on the screen. Size text containers with `max-width` and `min-height`, never a fixed width or height, and let rows wrap. Test with pseudo-localization and one long-string locale such as German.
 
-Never park a critical action where resizing, zoom or scrolling clips it. Keep it in the normal flow or in stable chrome. See [spacing-and-adaptivity.md](spacing-and-adaptivity.md#plan-for-growth-and-clipping).
+Never park a critical action where resizing, zoom or scrolling clips it. Keep it in the normal flow or in stable chrome. On wide screens, prefer the top bar or page header. A sticky footer can keep the action within reach on a long form. Leave enough room to scroll the last field and its error message above it. See [spacing-and-adaptivity.md](spacing-and-adaptivity.md#plan-for-growth-and-clipping).
 
 ## Before you finish
 
@@ -89,7 +91,7 @@ Never park a critical action where resizing, zoom or scrolling clips it. Keep it
 | `inset-inline-*` or `*-inline-*` combined with `safe-area-inset-left` or `-right` | Physical `left` or `right` with the matching inset, plus a `[dir="rtl"]` override |
 | `float: left` on mirrored UI | `float: inline-start` |
 | `translateX` or `background-position: left` on mirrored UI | A `[dir="rtl"]` override; neither has a logical form |
-| Sticky header with no `scroll-padding-block-start` | Set it to the header height |
+| `position: sticky` or `fixed` header with no `scroll-padding-block-start` on its scroller | Set it to the header height |
 
 ## Reporting
 

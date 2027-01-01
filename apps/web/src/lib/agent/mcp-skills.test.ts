@@ -52,6 +52,7 @@ describe("mcp skills", () => {
       extractTaste?.files.map((file) => [file.path, file.mimeType]),
       [
         ["SKILL.md", "text/markdown"],
+        ["canvas/annotate.js", "text/javascript"],
         ["canvas/canvas.js", "text/javascript"],
         ["canvas/index.html", "text/html"],
         ["measure.mjs", "text/javascript"],
