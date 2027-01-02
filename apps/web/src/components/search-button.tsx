@@ -237,7 +237,7 @@ export const SearchButton = ({ searchEntries }: { searchEntries: SearchMenu }) =
         <span className="cap-center text-muted-foreground group-hover:text-primary transition-colors">
           Search
         </span>
-        <Kbd variant="plain" className="ml-auto">
+        <Kbd variant="plain" className="ml-auto max-sm:hidden">
           ⌘K
         </Kbd>
       </Button>

@@ -26,10 +26,18 @@ const OutlineLink = ({ item }: { item: ProseListItem }) => {
   }
 
   if (rendersOutsideRouter(item.href)) {
-    return <a href={item.href}>{item.label}</a>;
+    return (
+      <a href={item.href} tabIndex={-1}>
+        {item.label}
+      </a>
+    );
   }
 
-  return <Link href={item.href}>{item.label}</Link>;
+  return (
+    <Link href={item.href} tabIndex={-1}>
+      {item.label}
+    </Link>
+  );
 };
 
 const OutlineList = ({ items }: { items: ProseListItem[] }) => (
@@ -74,7 +82,7 @@ export const GalleryOutline = async () => {
       <ul>
         {components.map((component) => (
           <li key={component.slug}>
-            <Link href={`/ui/${component.slug}`}>{component.name}</Link>
+            <OutlineLink item={{ href: `/ui/${component.slug}`, label: component.name }} />
             {` — ${component.description}`}
             {(component.tags ?? []).length > 0
               ? ` Tags: ${(component.tags ?? []).join(", ")}.`
