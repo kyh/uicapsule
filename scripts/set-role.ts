@@ -1,6 +1,7 @@
+import { getAuth } from "@repo/service/auth";
 import { z } from "zod";
 
-import { getAuth } from "./auth/auth.ts";
+import "./workspace-folder.ts";
 
 const args = z.tuple([z.email(), z.enum(["admin", "user"])]).safeParse(process.argv.slice(2));
 
