@@ -135,7 +135,7 @@ The gallery is filesystem-driven; the web app never depends on a component's pac
     immutable (409 on a second write). Uploads pass through our function rather than Blob client
     tokens so a plain `curl` can do it, which caps a file at 4MB (Vercel's body limit). Blob keys
     use the user id, never the username: `components/<userId>/<slug>/<bundle>/<file>`.
-    `reference.unpublish` / `delete_ui` deletes the row, then the slug's whole prefix. A
+    `reference.unpublish` / `delete_ui` deletes the slug's whole prefix, then the row, so a failed Blob delete keeps the component to delete again (`reference.remove` does the same for a capture, and sweeps its folder once more after the row goes). A
     bundle published meanwhile comes down with it: unpublish deletes a row that points at a bundle it deleted, and a publish checks its files again inside its transaction, once it holds the database's write lock, so a refused one writes nothing.
   - **`/settings`** (`user.account`, `user.revokeApp`; `service/src/user/`) shows the username
     (claimable there, never changed once set), agent builds left this month, the

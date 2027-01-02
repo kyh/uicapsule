@@ -446,17 +446,33 @@ export const getReference = async (owner: AccountHolder, id: string) => {
   return await readReference(owner, id);
 };
 
-/** Deletes a reference's row, then its files. */
+const sweepDeletedReference = async (prefix: string, deleteFiles: typeof deletePrefix) => {
+  try {
+    await deleteFiles(prefix);
+  } catch (error) {
+    console.error("[reference] files may be left for deleted reference", prefix, error);
+  }
+};
+
+/**
+ * Deletes a reference's files, then its row, so a failed Blob delete keeps the reference to delete
+ * again rather than orphan its files. The files are swept once more after the row goes, for one its
+ * workflow run stored in between; the reference is already gone, so a failure there is only logged.
+ */
 export const removeReference = async (
   owner: AccountHolder,
   id: string,
   { deleteFiles = deletePrefix }: { deleteFiles?: typeof deletePrefix } = {},
 ) => {
-  if (!(await deleteOwnReference(owner.id, id))) {
+  if (!(await findOwnReference(owner.id, id))) {
     throw notFound(id);
   }
 
-  await deleteFiles(referenceKey(owner.id, id));
+  const prefix = referenceKey(owner.id, id);
+
+  await deleteFiles(prefix);
+  await deleteOwnReference(owner.id, id);
+  await sweepDeletedReference(prefix, deleteFiles);
 
   return { id };
 };
