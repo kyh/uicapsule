@@ -176,7 +176,7 @@ The surfaces here, the first three each held to `@repo/contract` by a parity tes
 apps/
   web/           # Next.js 16 app + the request builder agent — has its own AGENTS.md
   extension/     # Chrome MV3 extension (WXT) — has its own AGENTS.md
-  openai-plugin/ # ChatGPT/Codex plugin manifest; its `zip` script packs it with skills/ (`pnpm plugin:openai`)
+  openai-plugin/ # ChatGPT/Codex plugin manifest; its `zip` script packs it with skills/ (`pnpm build:openai-plugin`)
 packages/
   contract/      # oRPC contract: zod inputs, outputs, client-safe request schemas
   service/       # oRPC implementation of the contract + better-auth
@@ -265,7 +265,7 @@ pnpm build:previews   # Bundle every gallery preview into apps/web/public/previe
 pnpm dev:previews     # Vite dev server for previews on :5174 with hot reload (dev:web runs it)
 pnpm skills:update    # Bump the skills-lock.json skills (emilkowalski, jakubkrehel, ibelick, una) to upstream HEAD; review the diff
 pnpm skills:sync      # Restore skills/ to exactly what skills-lock.json pins
-pnpm plugin:openai    # Zip apps/openai-plugin/ + the served skills for the ChatGPT/Codex portal (uicapsule-<version>.zip)
+pnpm build:openai-plugin  # Zip apps/openai-plugin/ + the served skills for the ChatGPT/Codex portal (uicapsule-<version>.zip)
 pnpm blob put <file> --key <key>  # Upload to the assets Blob store (new keys only; `del <key>…` deletes); works locally and in cloud sessions
 pnpm upstream:backup  # Overwrite our Blob copy of every GitHub repository a meta.json names with its latest, once it compiles and, for code we build on, works in a browser; a repository that is gone keeps its copy. CI runs it every 5 days and when a meta.json changes on main
 pnpm check:built-on   # Bundle each component built on someone's source and use it in Chromium, after build:previews; CI and the backup run it

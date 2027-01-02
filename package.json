@@ -43,7 +43,7 @@
     "upstream:sync": "node scripts/upstream-sync.ts",
     "upstream:backup": "dotenv -e .env.local -e .env -- node scripts/upstream-backup.ts",
     "og:video": "dotenv -e .env.local -e .env -- node scripts/og-video.ts",
-    "plugin:openai": "pnpm -F @repo/openai-plugin zip",
+    "build:openai-plugin": "pnpm -F @repo/openai-plugin zip",
     "skills:sync": "node scripts/vendor-skills.ts sync",
     "skills:update": "node scripts/vendor-skills.ts update"
   },
