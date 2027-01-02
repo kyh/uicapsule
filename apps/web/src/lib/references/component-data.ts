@@ -3,6 +3,7 @@ import { cacheLife } from "next/cache";
 import { z } from "zod";
 
 import { assetUrl, resolveCover } from "../assets.ts";
+import { siteCommit } from "../env.ts";
 import { siteConfig } from "../site-config.ts";
 import {
   buildForwardedItem,
@@ -13,7 +14,15 @@ import {
 } from "./component-fs.ts";
 import { mixBatches } from "./gallery.ts";
 import { readRepoSkill } from "./skills-fs.ts";
+import {
+  STORED_BUILD_FILE,
+  storedBuildSchema,
+  storedBuildsFolder,
+  withStoredFiles,
+} from "./stored-build.ts";
 import { backupFolder, upstreamItem, upstreamOf } from "./upstream.ts";
+
+import type { LocalComponentSummary } from "./component-schema.ts";
 
 export const getAllComponents = async () => {
   "use cache";
@@ -77,17 +86,65 @@ export const getSearchEntries = async () => {
   return { tagCounts };
 };
 
-/** A component's own files, or null when its source is someone else's: hosted, or `upstream`. */
-export const getSourceFiles = async (slug: string) => {
-  "use cache";
-  cacheLife("max");
-  const component = await readComponentBySlug(slug);
+const STORED_BUILD_WAIT_MS = 5000;
 
-  if (!component || component.type !== "local" || component.upstream) {
+const getStoredBuild = async (slug: string) => {
+  "use cache";
+  cacheLife("minutes");
+  const component = await readComponentBySlug(slug);
+  const commit = siteCommit();
+
+  if (component?.type !== "local" || !component.builtOn || commit === undefined) {
     return null;
   }
 
-  return await readSourceFiles(component);
+  const key = `${storedBuildsFolder(slug, component.builtOn)}/${commit}/${STORED_BUILD_FILE}`;
+
+  try {
+    const response = await fetch(`${assetUrl(key)}?at=${Date.now()}`, {
+      signal: AbortSignal.timeout(STORED_BUILD_WAIT_MS),
+    });
+
+    return response.ok ? storedBuildSchema.parse(await response.json()) : null;
+  } catch {
+    return null;
+  }
+};
+
+/** Where a component's stored build loads from, or null when the deployment's own is the newest. */
+export const getStoredBundle = async (slug: string) => {
+  const stored = await getStoredBuild(slug);
+
+  return stored && assetUrl(stored.bundle);
+};
+
+const readNewestFiles = async (component: LocalComponentSummary) => {
+  const [files, stored] = await Promise.all([
+    readSourceFiles(component),
+    component.builtOn ? getStoredBuild(component.slug) : null,
+  ]);
+
+  return component.builtOn && stored ? withStoredFiles(files, component.builtOn, stored) : files;
+};
+
+/** A component's own files, or null when its source is someone else's: hosted, or `upstream`. */
+export const getSourceFiles = async (slug: string) => {
+  "use cache";
+  const component = await readComponentBySlug(slug);
+
+  if (!component || component.type !== "local" || component.upstream) {
+    cacheLife("max");
+
+    return null;
+  }
+
+  if (component.builtOn) {
+    cacheLife("minutes");
+  } else {
+    cacheLife("max");
+  }
+
+  return await readNewestFiles(component);
 };
 
 export const getShadcnRegistry = async () => {
@@ -117,14 +174,21 @@ export const getShadcnRegistry = async () => {
 
 export const getShadcnRegistryItem = async (slug: string) => {
   "use cache";
-  cacheLife("max");
   const component = await readComponentBySlug(slug);
 
   if (!component || component.type !== "local") {
+    cacheLife("max");
+
     return null;
   }
 
-  return await buildShadcnRegistryItem(component);
+  if (component.builtOn) {
+    cacheLife("minutes");
+  } else {
+    cacheLife("max");
+  }
+
+  return await buildShadcnRegistryItem(component, readNewestFiles);
 };
 
 const backupRegistrySchema = z.object({

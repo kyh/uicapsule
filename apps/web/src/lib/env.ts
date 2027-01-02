@@ -20,6 +20,9 @@ export const serverRenderOrigin = () => {
     : `https://${host}`;
 };
 
+/** The commit of ours this deployment was built from, or undefined off Vercel. */
+export const siteCommit = () => text(process.env.VERCEL_GIT_COMMIT_SHA);
+
 /** Public origin of the assets store, or undefined when unset or blank. Next inlines it. */
 export const publicAssetsUrl = () => text(process.env.NEXT_PUBLIC_ASSETS_URL);
 

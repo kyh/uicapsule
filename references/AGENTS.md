@@ -88,8 +88,9 @@
   reference our backup, not their Git repo directly"). Naming a GitHub repository in a `meta.json`,
   under `upstream.registries` or `builtOn`, is all the config: `.github/workflows/upstream-backup.yml`
   runs `pnpm upstream:backup` when a `meta.json` changes on `main` and every 5 days, and overwrites the
-  one copy in Blob, `upstream/<owner>/<repo>/`. Each new version is checked first: what a showcase serves
-  has to parse, and a component built on it has to typecheck and bundle. One that fails is not copied,
+  one copy in Blob, `upstream/<owner>/<repo>/`. Which of the two fields names it is the setting: `upstream` serves
+  the author's files raw, `builtOn` has the backup build them. Each new version is checked first: what a showcase serves
+  has to parse, and a component built on it has to typecheck, bundle and work in a browser. One that fails is not copied,
   the old copy keeps serving, and the run fails. A file the author dropped stays there, a repository
   that is gone keeps its copy, and one with no license file is not copied. Nothing is pinned.
   - **A showcase** (`upstream`) loads the author's files from our copy in the browser, as
@@ -101,11 +102,17 @@
     (`scripts/upstream-source.ts`). That folder is ignored by git: add it to `.gitignore`, and never edit it.
     A change to their code goes in `references/<slug>/<repo>.patch`, a `git diff` from their repository
     root; keep it to the few lines our layer hooks into. Run the sync again after changing the patch or
-    an import. For a new repository, run `pnpm upstream:backup` on the branch first: the pull request's build needs the copy. A refresh reaches the site with the next deploy, and the registry item ships the files like any other.
+    an import. For a new repository, run `pnpm upstream:backup` on the branch first: the pull request's build needs the copy. The registry item ships the files like any other.
+    Every deploy builds the component from our newest copy. When the author changes something later, the backup builds
+    it again and stores the bundle and the author's files under the site commit it built from
+    (`.uicapsule-builds/<slug>/<commit>/`), and the deployment of that commit switches its demo, code and installs to them
+    within minutes (`lib/references/stored-build.ts`). Any other deployment keeps what it shipped with.
+    `pnpm check:built-on` is the browser check, run in CI and before a build is stored. Give a new component its steps in
+    `scripts/built-on-checks.ts`; without any it only has to render without an error.
   - When an author's update breaks our layer, fix the layer on a branch, run `pnpm upstream:backup` from
     it, and merge straight after: until then `main` builds against the copy you just replaced.
-  - Nobody reviews a refresh, so no script runs upstream code. It is typechecked and bundled, and it
-    only ever runs in the sandboxed preview. Keep our modules free of top-level calls into it: the
+  - Nobody reviews a refresh, so no script runs upstream code beside a secret. It is typechecked and bundled, and it
+    only ever runs in the sandboxed preview and in the browser check, whose process gets no token and whose browser gets no network. Keep our modules free of top-level calls into it: the
     controls check loads the preview with that code left out.
 
 ## Curation Philosophy

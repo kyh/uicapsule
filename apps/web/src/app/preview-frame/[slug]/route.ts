@@ -1,9 +1,14 @@
 import type { NextRequest } from "next/server";
 
-import { getAllComponents, getLocalSlugs } from "#/lib/references/component-data.ts";
+import {
+  getAllComponents,
+  getLocalSlugs,
+  getStoredBundle,
+} from "#/lib/references/component-data.ts";
 import {
   previewNotFound,
   previewShellHeaders,
+  renderComponentShell,
   renderPreviewShell,
 } from "#/lib/references/preview-shell.ts";
 import { isDevelopment } from "#/lib/env.ts";
@@ -17,13 +22,19 @@ export const generateStaticParams = async () => {
 export const GET = async (_: NextRequest, { params }: RouteContext<"/preview-frame/[slug]">) => {
   const { slug } = await params;
   const all = await getAllComponents();
-  const component = all.find((entry) => entry.slug === slug && entry.type === "local");
+  const component = all.find((entry) => entry.slug === slug);
 
-  if (!component) {
+  if (component?.type !== "local") {
     return previewNotFound();
   }
 
-  return new Response(renderPreviewShell({ dev: isDevelopment, name: component.name, slug }), {
-    headers: previewShellHeaders,
-  });
+  const { builtOn, name } = component;
+  const entry = builtOn ? await getStoredBundle(slug) : null;
+
+  const document =
+    entry === null
+      ? renderPreviewShell({ dev: isDevelopment, name, slug })
+      : renderComponentShell({ entry, name, shellOrigin: "" }).body;
+
+  return new Response(document, { headers: previewShellHeaders });
 };

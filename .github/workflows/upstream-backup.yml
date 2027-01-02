@@ -31,6 +31,7 @@ jobs:
       - name: Copy changed repositories to Blob
         env:
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+          E2E_CHROMIUM: /usr/bin/google-chrome
         run: |
           : "${BLOB_READ_WRITE_TOKEN:?Missing BLOB_READ_WRITE_TOKEN secret}"
           touch .env
