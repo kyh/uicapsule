@@ -26,7 +26,13 @@ export const upstreamItem = (registries: Record<string, string>, path: string) =
 export const shadcnAddress = ({ address, item }: { address: string; item: string }) =>
   address.includes("{name}") ? address.replace("{name}", item) : `${address}/${item}`;
 
-/** Our shadcn command for one upstream item, `<registry>/<item>`, which `/r` forwards. */
+const REPOSITORY = /^[\w.-]+\/[\w.-]+$/u;
+
+/** Where our backup of a GitHub registry lives in the assets store, or null for a registry we don't back up. */
+export const backupFolder = (address: string) =>
+  REPOSITORY.test(address) ? `upstream/${address}` : null;
+
+/** Our shadcn command for one upstream item, `<registry>/<item>`, which `/r` serves. */
 export const forwardCommand = (slug: string, path: string) =>
   `npx shadcn@latest add ${siteConfig.url}/r/${slug}/${path}.json`;
 
@@ -36,7 +42,7 @@ export const forwardListCommand = (slug: string, registry: string) =>
 
 /** How to install any upstream item through us, for the CLI, the prompt and MCP alike. */
 export const upstreamGuide = (slug: string, upstream: Upstream) =>
-  `UICapsule showcases this library and forwards each install to its author's own shadcn registry, one item at a time.
+  `UICapsule showcases this library and serves its author's own shadcn registry, one item at a time.
 Registries: ${Object.keys(upstream.registries).join(", ")}
 List a registry's items: ${forwardListCommand(slug, "<registry>")}
 Install one: ${forwardCommand(slug, "<registry>/<item>")}

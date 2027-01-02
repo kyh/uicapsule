@@ -29,6 +29,7 @@ import {
   themeStylesheet,
   webRoot,
 } from "./preview-bundle.ts";
+import { readBuiltOn, upstreamFolder } from "./upstream-source.ts";
 
 const referencesRoot = path.join(repoRoot, "references");
 const outRoot = path.join(webRoot, "public/previews");
@@ -245,6 +246,18 @@ const exportsControls = async (slug: string) => {
   );
 };
 
+const upstreamFolders = readBuiltOn().map(
+  ({ builtOn, slug }) => `${upstreamFolder(slug, builtOn)}${path.sep}`,
+);
+
+// WARNING: reading controls runs the preview here, beside the build's secrets, and nobody reviews a backup refresh: never run upstream code.
+const withoutUpstreamCode = {
+  enforce: "pre",
+  load: (id) =>
+    upstreamFolders.some((folder) => path.normalize(id).startsWith(folder)) ? "export {};" : null,
+  name: "uicapsule-without-upstream-code",
+} satisfies Plugin;
+
 const checkPreviewControls = async (slugs: string[]) => {
   const exported = await Promise.all(slugs.map(exportsControls));
   const controlled = slugs.filter((_, index) => exported[index] === true);
@@ -254,6 +267,7 @@ const checkPreviewControls = async (slugs: string[]) => {
     assetsInclude: EXTRA_ASSET_GLOBS,
     configFile: false,
     logLevel: "warn",
+    plugins: [withoutUpstreamCode],
     root: referencesRoot,
     server: { hmr: false, middlewareMode: true, ws: false },
   });

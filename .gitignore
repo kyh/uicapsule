@@ -79,3 +79,6 @@ apps/web/public/previews/
 
 # extract-taste canvases: study material, rebuilt from other sites
 /taste/
+
+# code a component is built on, from our backup of its repository (pnpm upstream:sync)
+references/spreadsheet/tablecn/

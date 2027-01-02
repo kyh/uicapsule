@@ -267,7 +267,9 @@ pnpm skills:update    # Bump the skills-lock.json skills (emilkowalski, jakubkre
 pnpm skills:sync      # Restore skills/ to exactly what skills-lock.json pins
 pnpm plugin:openai    # Zip apps/openai-plugin/ + the served skills for the ChatGPT/Codex portal (uicapsule-<version>.zip)
 pnpm blob put <file> --key <key>  # Upload to the assets Blob store (new keys only; `del <key>…` deletes); works locally and in cloud sessions
-pnpm upstream:backup  # Overwrite our Blob copy of every GitHub repository an `upstream` component showcases with its latest; a repository that is gone keeps its copy. CI runs it monthly and when a meta.json changes on main
+pnpm upstream:backup  # Overwrite our Blob copy of every GitHub repository a meta.json names with its latest, once it compiles and, for code we build on, works in a browser; a repository that is gone keeps its copy. CI runs it every 5 days and when a meta.json changes on main
+pnpm check:built-on   # Bundle each component built on someone's source and use it in Chromium, after build:previews; CI and the backup run it
+pnpm upstream:sync    # Write the code components are built on (`builtOn`) from that copy into their folders; pnpm install runs it
 pnpm og:video         # By hand, never in verify: records the home loop and share stills to Blob (apps/web/AGENTS.md)
 cd packages/ui && pnpm dlx shadcn@latest add <component>
 ```

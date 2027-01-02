@@ -42,3 +42,20 @@ test("an upstream component's example item comes from one of its registries", ()
   assert.ok(!showcase("other/knob", "ada/ui"));
   assert.ok(!showcase("ui", "ada/ui"));
 });
+
+const builtOn = (repository: string, roots: string[]) =>
+  componentMetaSchema.safeParse({
+    addedAt: "2026-01-01",
+    builtOn: { repository, roots },
+    description: "Local.",
+    name: "Local",
+    tags: ["effects"],
+  }).success;
+
+test("a component is built on a GitHub repository, from folders under its src", () => {
+  assert.ok(builtOn("ada/ui", ["src/registry/bases/base", "src"]));
+  assert.ok(!builtOn("ada/ui", []));
+  assert.ok(!builtOn("ada/ui", ["src/../.."]));
+  assert.ok(!builtOn("ada/..", ["src"]));
+  assert.ok(!builtOn("https://ada.example/ui", ["src"]));
+});

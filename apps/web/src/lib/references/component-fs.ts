@@ -148,7 +148,10 @@ const registryFields = (component: LocalComponentSummary) => ({
  * is a `registry:item`, which the CLI installs into any project, with no components.json. One whose
  * source is `upstream` carries no files: installing it prints how to install its items.
  */
-export const buildShadcnRegistryItem = async (component: LocalComponentSummary) => {
+export const buildShadcnRegistryItem = async (
+  component: LocalComponentSummary,
+  readFiles: typeof readSourceFiles = readSourceFiles,
+) => {
   if (component.upstream) {
     return {
       ...registryFields(component),
@@ -161,7 +164,7 @@ export const buildShadcnRegistryItem = async (component: LocalComponentSummary) 
 
   const [pkg, sourceFiles] = await Promise.all([
     readJson(path.join(referencesRoot, component.slug, "package.json"), componentPackageSchema),
-    readSourceFiles(component),
+    readFiles(component),
   ]);
 
   const dependencies = [
@@ -191,8 +194,8 @@ export const buildShadcnRegistryItem = async (component: LocalComponentSummary) 
 };
 
 /**
- * One item of an `upstream` component as `shadcn add` takes it: nothing but a dependency on the
- * author's own item, which the CLI then installs from them, their instructions included.
+ * One item of an `upstream` component whose registry is a site of its own, which we keep no copy of:
+ * nothing but a dependency on the author's item, which the CLI then installs from them.
  */
 export const buildForwardedItem = (component: LocalComponentSummary, itemPath: string) => {
   const upstream = component.upstream && upstreamItem(component.upstream.registries, itemPath);

@@ -8,22 +8,22 @@ import type { ColumnDef, Row, RowData, Table } from "@tanstack/react-table";
 import { toast } from "sonner";
 import "./spreadsheet.css";
 
-import { GeneratedCell, GenerationContext } from "./components/generated-cell";
+import { CellOverlayContext } from "./components/cell-overlay";
+import { GenerationContext, renderGeneratedCell } from "./components/generated-cell";
 import { ReviewBar } from "./components/review-bar";
 import { StatusBar } from "./components/status-bar";
 import type { GenerationOptions } from "./lib/use-generation";
 import { useGeneration } from "./lib/use-generation";
 import { DataGrid } from "./tablecn/components/data-grid/data-grid";
 import { getDataGridActionsColumn } from "./tablecn/components/data-grid/data-grid-actions-column";
-import { DataGridCellOverlayContext } from "./tablecn/components/data-grid/data-grid-cell-overlay";
 import { DataGridFilterMenu } from "./tablecn/components/data-grid/data-grid-filter-menu";
 import { DataGridKeyboardShortcuts } from "./tablecn/components/data-grid/data-grid-keyboard-shortcuts";
 import { DataGridRowHeightMenu } from "./tablecn/components/data-grid/data-grid-row-height-menu";
 import { getDataGridSelectColumn } from "./tablecn/components/data-grid/data-grid-select-column";
 import { DataGridSortMenu } from "./tablecn/components/data-grid/data-grid-sort-menu";
 import { DataGridViewMenu } from "./tablecn/components/data-grid/data-grid-view-menu";
-import { Button } from "./tablecn/components/ui/button";
-import { DropdownMenuItem } from "./tablecn/components/ui/dropdown-menu";
+import { Button } from "./tablecn/ui/button";
+import { DropdownMenuItem } from "./tablecn/ui/dropdown-menu";
 import type { UseDataGridProps } from "./tablecn/hooks/use-data-grid";
 import { useDataGrid } from "./tablecn/hooks/use-data-grid";
 import type { DataGridFeatures } from "./tablecn/lib/data-grid-features";
@@ -283,7 +283,7 @@ export const Spreadsheet = <TData extends RowData>({
       </div>
       <DataGridKeyboardShortcuts table={table} />
       <GenerationContext value={generationContext}>
-        <DataGridCellOverlayContext value={canGenerate ? GeneratedCell : null}>
+        <CellOverlayContext value={canGenerate ? renderGeneratedCell : null}>
           <div ref={gridAreaRef} className="min-h-0 flex-1" onKeyDownCapture={reviewWithKeys}>
             <DataGrid
               {...grid}
@@ -293,7 +293,7 @@ export const Spreadsheet = <TData extends RowData>({
               aria-label={ariaLabel}
             />
           </div>
-        </DataGridCellOverlayContext>
+        </CellOverlayContext>
       </GenerationContext>
       {canGenerate && <ReviewBar generation={generation} onAction={focusGrid} />}
       {showStatusBar && <StatusBar table={table} />}
