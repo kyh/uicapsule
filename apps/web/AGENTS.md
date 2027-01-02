@@ -548,9 +548,9 @@ Next imports, no filesystem — so it can be unit-tested without a runtime. The 
   `.claude/skills` (first-party workflow skills, other third-party) is never served. How to use uicapsule itself lives in the server instructions
   (`serverInstructions`), not a skill. The ChatGPT/Codex plugin manifest lives in the
   `apps/openai-plugin/` workspace (`plugin.json`, `mcp.json`, `assets/`, and the `zip` script) and ships only inside the ZIP
-  `pnpm plugin:openai [out.zip]` builds and uploads to OpenAI's plugin portal (`plugin.json` at the
+  `pnpm build:openai-plugin [out.zip]` builds and uploads to OpenAI's plugin portal (`plugin.json` at the
   zip root, default `uicapsule-<version>.zip`: the same contract as vibedgames'
-  `pnpm plugin:openai`, so keep it stable). The portal lists only skills bundled in the package,
+  `pnpm build:openai-plugin`, so keep it stable). The portal lists only skills bundled in the package,
   not ones `/mcp` serves, so the script stages every `skills/` folder in it, and the zip and `/mcp`
   ship exactly the same set; the script copies only the manifest files from `apps/openai-plugin/`, never a `skills/` folder there.
   The MCP server it declares (`mcp.json`) shows in the listing as an App. The portal verifies the domain through

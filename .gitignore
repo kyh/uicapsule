@@ -74,7 +74,7 @@ test.db*
 !.agents/skills/practices-*/
 apps/web/public/previews/
 
-# pnpm plugin:openai output
+# pnpm build:openai-plugin output
 /uicapsule-*.zip
 
 # extract-taste canvases: study material, rebuilt from other sites
