@@ -1,4 +1,6 @@
-import { getAuth } from "./auth/auth.ts";
+import { getAuth } from "@repo/service/auth";
+
+import "./workspace-folder.ts";
 
 const [email] = process.argv.slice(2);
 

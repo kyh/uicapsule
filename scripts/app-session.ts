@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import path from "node:path";
 
 const deadline = () => AbortSignal.timeout(15_000);
 
@@ -12,7 +13,11 @@ export const describeResponse = async (response: Response) => {
 
 /** A fresh sign-in code for `email`, minted straight into the database. */
 export const mintSignInCode = (email: string) =>
-  execFileSync("pnpm", ["--silent", "sign-in-code", email], { encoding: "utf-8" }).trim();
+  execFileSync(
+    process.execPath,
+    ["--conditions=react-server", path.join(import.meta.dirname, "sign-in-code.ts"), email],
+    { encoding: "utf-8" },
+  ).trim();
 
 interface SignInRequest {
   readonly baseUrl: string;
