@@ -86,6 +86,8 @@ export const getSearchEntries = async () => {
   return { tagCounts };
 };
 
+const STORED_BUILD_WAIT_MS = 5000;
+
 const getStoredBuild = async (slug: string) => {
   "use cache";
   cacheLife("minutes");
@@ -99,7 +101,9 @@ const getStoredBuild = async (slug: string) => {
   const key = `${storedBuildsFolder(slug, component.builtOn)}/${commit}/${STORED_BUILD_FILE}`;
 
   try {
-    const response = await fetch(`${assetUrl(key)}?at=${Date.now()}`);
+    const response = await fetch(`${assetUrl(key)}?at=${Date.now()}`, {
+      signal: AbortSignal.timeout(STORED_BUILD_WAIT_MS),
+    });
 
     return response.ok ? storedBuildSchema.parse(await response.json()) : null;
   } catch {
